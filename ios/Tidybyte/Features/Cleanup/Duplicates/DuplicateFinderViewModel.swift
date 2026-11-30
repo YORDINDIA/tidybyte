@@ -96,7 +96,8 @@ final class DuplicateFinderViewModel {
 
     func startScan() {
         suppressCheckpointSaves = false
-        scanRunner.start { [self] token in
+        scanRunner.start { [weak self] token in
+            guard let self else { return }
             await self.scan(token: token)
         }
     }

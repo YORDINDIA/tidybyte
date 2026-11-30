@@ -518,7 +518,8 @@ final class SimilarPhotosViewModel {
 
     func startScan(timeWindow: Double) {
         suppressCheckpointSaves = false
-        scanRunner.start { [self] token in
+        scanRunner.start { [weak self] token in
+            guard let self else { return }
             await self.scan(timeWindow: timeWindow, token: token)
         }
     }
