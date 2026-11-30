@@ -180,6 +180,46 @@ func cleanupDestinationView(for tool: CleanupTool) -> some View {
     }
 }
 
+/// Hosts a cleanup destination while allowing an in-flight scan to outlive a
+/// popped navigation destination. A new host shows the continuation controls
+/// until the runner finishes, then the existing tool view restores its result.
+struct CleanupDestinationHost: View {
+    let tool: CleanupTool
+
+    @Environment(ScanSessionCoordinator.self) private var scanCoordinator
+    @State private var showingTool = false
+
+    var body: some View {
+        Group {
+            if showingTool || !scanCoordinator.isRunning(tool) {
+                cleanupDestinationView(for: tool)
+            } else if let session = scanCoordinator.session(for: tool) {
+                ScanSessionContinuationView(tool: tool, session: session)
+            }
+        }
+        .onAppear {
+            guard !showingTool else { return }
+            if scanCoordinator.isRunning(tool) {
+                // Keep the detached scan on its continuation screen. The
+                // existing view model cannot display an in-flight run created
+                // by an earlier destination instance.
+                return
+            }
+            scanCoordinator.attach(tool)
+            showingTool = true
+        }
+        .onChange(of: scanCoordinator.isRunning(tool)) { _, isRunning in
+            if !isRunning {
+                scanCoordinator.attach(tool)
+                showingTool = true
+            }
+        }
+        .onDisappear {
+            scanCoordinator.detach(tool)
+        }
+    }
+}
+
 /// The last scan result per scan-only tool, kept for this app run, so the
 /// Cleanup home shows "12 found" instead of "Not scanned" after a scan.
 @MainActor

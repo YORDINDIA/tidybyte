@@ -5,6 +5,7 @@ struct RootView: View {
     @State private var appNavigation = AppNavigation()
     @State private var permissionHandler = PhotoPermissionHandler()
     @State private var libraryMonitor = LibraryChangeMonitor()
+    @State private var scanSessionCoordinator = ScanSessionCoordinator.shared
     /// Owned here rather than in `TidybyteApp` so the SwiftUI environment can
     /// carry it; the app's `init` cannot publish an observable into the view
     /// tree. Read by Settings to change the language, and by nothing else —
@@ -60,7 +61,7 @@ struct RootView: View {
                 MediaSourceGate(mode: .cleanup) { permissionGatedView { CleanupHomeView() } }
                     .recentlyDeletedNoticeInset()
                     .navigationDestination(for: CleanupTool.self) { tool in
-                        permissionGatedView { cleanupDestinationView(for: tool) }
+                        permissionGatedView { CleanupDestinationHost(tool: tool) }
                             .recentlyDeletedNoticeInset()
                     }
             }
@@ -101,6 +102,7 @@ struct RootView: View {
         .adaptiveSidebarStyle()
         .environment(appNavigation)
         .environment(libraryMonitor)
+        .environment(scanSessionCoordinator)
         // Injected so any tab can react to limited access (the shared
         // `LimitedLibraryBanner`) without threading the handler through every
         // initializer.
@@ -208,6 +210,13 @@ struct RootView: View {
             // discard, the back button) is the signal. The replayed link is
             // itself guarded, so an early call is a no-op.
             appNavigation.applyDeferredLinkIfPossible()
+        }
+        .onChange(of: appNavigation.selectedTab) { oldTab, newTab in
+            scanSessionCoordinator.prepareForTabChange(
+                from: oldTab,
+                to: newTab,
+                path: appNavigation.cleanupPath
+            )
         }
         .task {
             // Cold launch where the intent's perform() ran before the view
@@ -366,6 +375,11 @@ struct RootView: View {
         Binding(
             get: { appNavigation.selectedTab },
             set: { newTab in
+                scanSessionCoordinator.prepareForTabChange(
+                    from: appNavigation.selectedTab,
+                    to: newTab,
+                    path: appNavigation.cleanupPath
+                )
                 // A tap on a tab is the user naming a destination, so it also
                 // retires any request parked behind a session's pending
                 // deletions — otherwise that older request could replay much
@@ -379,7 +393,13 @@ struct RootView: View {
     private var cleanupPathBinding: Binding<[CleanupTool]> {
         Binding(
             get: { appNavigation.cleanupPath },
-            set: { appNavigation.cleanupPath = $0 }
+            set: { newPath in
+                scanSessionCoordinator.prepareForNavigation(
+                    from: appNavigation.cleanupPath,
+                    to: newPath
+                )
+                appNavigation.cleanupPath = newPath
+            }
         )
     }
 

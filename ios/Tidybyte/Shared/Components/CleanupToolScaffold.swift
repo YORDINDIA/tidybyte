@@ -275,6 +275,72 @@ struct ToolLoadingView<Skeleton: View>: View {
     }
 }
 
+/// Re-entry screen for a scan that is still running after its destination was
+/// popped. The scan keeps running automatically. Resume marks the session as
+/// attached again, and Start Over cancels it before the normal idle screen is
+/// shown.
+struct ScanSessionContinuationView: View {
+    let tool: CleanupTool
+    let session: ScanSessionSnapshot
+
+    @Environment(ScanSessionCoordinator.self) private var scanCoordinator
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: Spacing.xl) {
+                Spacer(minLength: Spacing.xxl)
+
+                ToolStateGlyph(icon: tool.icon, tint: tool.color)
+
+                VStack(spacing: Spacing.sm) {
+                    Text(tool.name)
+                        .font(.title2.bold())
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    Text("Scanning…")
+                        .font(.headline)
+
+                    if session.progress > 0 {
+                        ProgressView(value: session.progress)
+                            .tint(tool.color)
+                    } else {
+                        ProgressView()
+                            .tint(tool.color)
+                    }
+                }
+                .glassCard()
+                .padding(.horizontal, Spacing.lg)
+                .readableWidth()
+
+                if session.isDetached {
+                    Button("Resume Session") {
+                        scanCoordinator.resume(tool)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(tool.color)
+                    .scaleOnPress()
+                }
+
+                Button("Start Over", role: .destructive) {
+                    scanCoordinator.startOver(tool)
+                }
+                .buttonStyle(.bordered)
+                .scaleOnPress()
+
+                Spacer(minLength: Spacing.xxl)
+            }
+            .padding(.horizontal, Spacing.xxl)
+            .frame(maxWidth: .infinity)
+            .readableWidth()
+        }
+        .localizedNavigationTitle(tool.nameKey)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(tool.name)
+        .accessibilityValue("Scanning…")
+    }
+}
+
 /// The skeleton list shared by the row-backed tools (bursts, large files, live
 /// photos, both compression flows) — four byte-identical copies before this.
 struct ToolSkeletonList: View {
