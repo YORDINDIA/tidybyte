@@ -92,6 +92,8 @@ final class TextPhotosViewModel {
     /// When the results were scanned. A re-save after a delete keeps it.
     private var scannedAt = Date.now
     static let savedName = "textPhotos"
+    private static let progressUpdateInterval = 10
+    private static let checkpointBatchSize = 100
 
     var selectedSize: Int64 {
         visiblePhotos.totalFileSize(selectedIds: selectedIds, idOf: \.id, sizeOf: { $0.asset.fileSize })
@@ -309,8 +311,12 @@ final class TextPhotosViewModel {
                   let image = await photoService.loadAnalysisImage(for: phAsset, targetSize: CGSize(width: 1024, height: 1024))?.cgImage else {
                 if scanRunner.isCurrent(token) { skippedAnalysisCount += 1 }
                 checkpointCursor = index + 1
-                if index % 10 == 0 {
-                    saveCheckpoint(token: token, progress: Float(index + 1) / Float(max(total, 1)))
+                let progress = Float(index + 1) / Float(max(total, 1))
+                if (index + 1) % Self.progressUpdateInterval == 0 {
+                    scanRunner.update(token, progress: progress) { self.scanState = .scanning(progress) }
+                }
+                if (index + 1) % Self.checkpointBatchSize == 0 {
+                    saveCheckpoint(token: token, progress: progress)
                 }
                 continue
             }
@@ -321,12 +327,14 @@ final class TextPhotosViewModel {
                 found.append(TextPhoto(id: photo.id, asset: photo, characterCount: amount.characterCount))
             }
             checkpointCursor = index + 1
-            if index % 10 == 0 {
-                let progress = Float(index + 1) / Float(max(total, 1))
+            let progress = Float(index + 1) / Float(max(total, 1))
+            if (index + 1) % Self.progressUpdateInterval == 0 {
                 scanRunner.update(token, progress: progress) {
                     self.scanState = .scanning(progress)
                     self.photos = found
                 }
+            }
+            if (index + 1) % Self.checkpointBatchSize == 0 {
                 saveCheckpoint(token: token, progress: progress)
             }
         }

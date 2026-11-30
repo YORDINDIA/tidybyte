@@ -410,7 +410,9 @@ final class DuplicateFinderViewModel {
     /// listed are dropped. The saved picks are used as they are (the automatic
     /// selection does not run over them), except that a keeper is never checked.
     func restoreSavedScan() async {
+        guard scanState == .idle, exactGroups.isEmpty, visualGroups.isEmpty else { return }
         if await loadCheckpoint(for: scanType) != nil {
+            guard scanState == .idle, exactGroups.isEmpty, visualGroups.isEmpty else { return }
             startScan()
             return
         }
