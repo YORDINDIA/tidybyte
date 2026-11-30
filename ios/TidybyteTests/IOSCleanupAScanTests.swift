@@ -180,6 +180,28 @@ final class IOSCleanupAScanTests: XCTestCase {
         XCTAssertTrue(viewModel.selectedForDeletion.isEmpty)
     }
 
+    func testSimilarResumeRestoresExplicitDeletionMarksButFreshScanStartsEmpty() {
+        let group = SimilarGroup(
+            id: "g",
+            assets: [makeAsset(id: "a"), makeAsset(id: "b"), makeAsset(id: "c")],
+            bestAssetId: "a",
+            qualityScores: [:],
+            bestReason: .bestOverall
+        )
+
+        let resumed = SimilarPhotosViewModel.selectionAfterScan(
+            resumeSelection: ["a", "b", "gone"],
+            groups: [group]
+        )
+        XCTAssertEqual(resumed, ["b"])
+
+        let fresh = SimilarPhotosViewModel.selectionAfterScan(
+            resumeSelection: nil,
+            groups: [group]
+        )
+        XCTAssertTrue(fresh.isEmpty)
+    }
+
     // MARK: - Large Files: a complete share clears the earlier shortfall
 
     func testCompleteShareClearsEarlierShortfallWarning() async throws {

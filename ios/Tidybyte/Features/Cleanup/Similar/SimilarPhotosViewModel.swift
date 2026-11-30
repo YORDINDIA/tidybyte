@@ -124,6 +124,20 @@ final class SimilarPhotosViewModel {
         }
     }
 
+    /// Restores explicit deletion marks from a resumed checkpoint while
+    /// keeping every group's recommended keeper protected. A fresh scan passes
+    /// nil and therefore starts with no deletion marks.
+    static func selectionAfterScan(
+        resumeSelection: Set<String>?,
+        groups: [SimilarGroup]
+    ) -> Set<String> {
+        let visibleIds = Set(groups.flatMap { $0.assets.map(\.id) })
+        let keepers = Set(groups.map(\.bestAssetId))
+        return (resumeSelection ?? [])
+            .intersection(visibleIds)
+            .subtracting(keepers)
+    }
+
     /// `timeWindow` (seconds) is owned by the view as shared `@AppStorage` on
     /// `AppPreferences.Key.similarPhotoTimeWindow`, so the Similar Photos slider
     /// and the Settings mirror are a single source of truth. It's passed in (by
@@ -272,9 +286,10 @@ final class SimilarPhotosViewModel {
         }
 
         groups = foundGroups
-        selectedForDeletion = Set(resumePayload?.selectedForDeletion ?? [])
-            .intersection(foundGroups.flatMap { $0.assets.map(\.id) })
-            .subtracting(foundGroups.map(\.bestAssetId))
+        selectedForDeletion = Self.selectionAfterScan(
+            resumeSelection: resumePayload.map { Set($0.selectedForDeletion) },
+            groups: foundGroups
+        )
         scanState = .completed
         scannedAt = .now
         scanTimeWindow = timeWindow
@@ -290,10 +305,6 @@ final class SimilarPhotosViewModel {
         checkpointScope = nil
         ScanResults.record(.similar, count: totalDuplicateCount, epoch: scanEpoch)
 
-        // Similar shots are different photos: start with nothing selected.
-        // "Select All" applies the suggestion (all but each keeper, never a
-        // favorite).
-        selectedForDeletion.removeAll()
     }
 
     private func loadCheckpoint(timeWindow: Double) async -> SavedScanStore.ScanCheckpoint<CheckpointPayload>? {
