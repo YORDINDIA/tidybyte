@@ -93,6 +93,23 @@ struct KeeperMark: View {
     }
 }
 
+/// Plain "Keep" line under an extra photo that is protected from deletion.
+struct KeptMark: View {
+    var body: some View {
+        HStack(spacing: 2) {
+            Image(systemName: "checkmark.circle.fill")
+                .foregroundStyle(Color.successText)
+                .accessibilityHidden(true)
+            Text(L10n.string("Keep"))
+                .foregroundStyle(.primary)
+        }
+        .font(.caption2.bold())
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+        .accessibilityLabel("Kept")
+    }
+}
+
 /// "Select" in a group header (Duplicates, Similar Photos, Bursts): marks every
 /// photo in the group but the keeper.
 /// Same glyph and colour as `DeleteToggle`, on the list background.
@@ -123,7 +140,7 @@ struct GroupSelectToggle: View {
     }
 }
 
-/// Text button under a non-keeper that makes it the keeper.
+/// Text button under a non-keeper that makes it the recommended keeper.
 struct MakeKeeperButton: View {
     let action: () -> Void
 
@@ -132,7 +149,7 @@ struct MakeKeeperButton: View {
             HapticHelper.selection()
             action()
         } label: {
-            Text("Keep This")
+            Text("Keep as Best")
                 .font(.caption2.bold())
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())

@@ -18,23 +18,12 @@ struct SelectionState {
         ids.toggle(id)
     }
 
-    /// After a group's best asset changes, the new best leaves the deletion set
-    /// and the previous best enters it — "delete everything but one per group"
-    /// stays true without manual bookkeeping. Re-selecting the same best is a
-    /// no-op.
-    ///
-    /// The previous best is marked only when the group already had something
-    /// checked, and never when it is a favorite. Groups that start with nothing
-    /// selected (similar shots) stay unselected, and a favorite is only marked
-    /// by the user's own tap.
-    mutating func setBest(newBest: String, oldBest: String, groupAssets: [AssetSummary]) {
+    /// After a group's best asset changes, the new best leaves the deletion set.
+    /// The previous best stays as the user left it, so a group can keep several
+    /// photos instead of forcing a single survivor.
+    mutating func setBest(newBest: String, oldBest: String) {
         guard newBest != oldBest else { return }
-        let groupWasSelecting = groupAssets.contains { ids.contains($0.id) }
-        let oldBestIsFavorite = groupAssets.first { $0.id == oldBest }?.isFavorite ?? false
         ids.remove(newBest)
-        if groupWasSelecting && !oldBestIsFavorite {
-            ids.insert(oldBest)
-        }
     }
 
     /// The group header's Select: every asset but the keeper is marked.

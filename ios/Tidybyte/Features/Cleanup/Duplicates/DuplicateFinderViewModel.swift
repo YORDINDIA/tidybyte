@@ -378,7 +378,7 @@ final class DuplicateFinderViewModel {
     /// The group's Select control: marks every copy but the keeper, or clears
     /// them when they are all marked already.
     func toggleGroupSelection(_ group: DuplicateGroup) {
-        // The current copy: "Keep This" may have moved the keeper since the caller read it.
+        // The current copy: "Keep as Best" may have moved the keeper since the caller read it.
         let group = (exactGroups + visualGroups).first { $0.id == group.id } ?? group
         var state = SelectionState(ids: selectedForDeletion)
         state.toggleGroup(group.assets.map(\.id), keeper: group.bestAssetId)
@@ -395,7 +395,7 @@ final class DuplicateFinderViewModel {
                 type: exactGroups[exactIndex].type
             )
             var state = SelectionState(ids: selectedForDeletion)
-            state.setBest(newBest: assetId, oldBest: oldBest, groupAssets: exactGroups[exactIndex].assets)
+            state.setBest(newBest: assetId, oldBest: oldBest)
             selectedForDeletion = state.ids
             return
         }
@@ -409,7 +409,7 @@ final class DuplicateFinderViewModel {
                 type: visualGroups[visualIndex].type
             )
             var state = SelectionState(ids: selectedForDeletion)
-            state.setBest(newBest: assetId, oldBest: oldBest, groupAssets: visualGroups[visualIndex].assets)
+            state.setBest(newBest: assetId, oldBest: oldBest)
             selectedForDeletion = state.ids
         }
     }

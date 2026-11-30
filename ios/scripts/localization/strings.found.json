@@ -988,10 +988,6 @@
       "file": "Tidybyte/Features/Cleanup/SmartCategories/SmartCategoriesView.swift"
     },
     {
-      "key": "Don't Delete",
-      "file": "Tidybyte/Shared/Components/GroupComparisonView.swift"
-    },
-    {
       "key": "Done",
       "file": "Tidybyte/Features/Cleanup/LivePhotos/LivePhotoSwipeReview.swift"
     },
@@ -1278,10 +1274,6 @@
       "file": "Tidybyte/Features/Cleanup/LivePhotos/LivePhotoSwipeReview.swift"
     },
     {
-      "key": "Keep This",
-      "file": "Tidybyte/Shared/Components/GroupThumbnailControls.swift"
-    },
-    {
       "key": "Keep this photo instead",
       "file": "Tidybyte/Shared/Components/GroupThumbnailControls.swift"
     },
@@ -1296,6 +1288,10 @@
     {
       "key": "Keeps this photo without prompting",
       "file": "Tidybyte/Features/Swipe/SwipeCardDeck.swift"
+    },
+    {
+      "key": "Kept",
+      "file": "Tidybyte/Shared/Components/GroupThumbnailControls.swift"
     },
     {
       "key": "Kept: auto pick",
@@ -1764,7 +1760,7 @@
     },
     {
       "key": "Opens the side-by-side comparison",
-      "file": "Tidybyte/Features/Cleanup/Duplicates/DuplicateFinderView.swift"
+      "file": "Tidybyte/Features/Cleanup/Bursts/BurstCleanerView.swift"
     },
     {
       "key": "Original kept — both versions in your library",
@@ -2034,7 +2030,7 @@
     },
     {
       "key": "Review",
-      "file": "Tidybyte/Features/Cleanup/Similar/SimilarPhotosView.swift"
+      "file": "Tidybyte/Features/Cleanup/Bursts/BurstCleanerView.swift"
     },
     {
       "key": "Review & clean up screenshots",
@@ -2054,7 +2050,7 @@
     },
     {
       "key": "Review Group",
-      "file": "Tidybyte/Features/Cleanup/Similar/SimilarPhotosView.swift"
+      "file": "Tidybyte/Features/Cleanup/Bursts/BurstCleanerView.swift"
     },
     {
       "key": "Review Marked Items",
@@ -2820,5 +2816,5 @@
       "file": "Tidybyte/Features/Storage/StorageDashboardView.swift"
     }
   ],
-  "total": 695
+  "total": 694
 }
