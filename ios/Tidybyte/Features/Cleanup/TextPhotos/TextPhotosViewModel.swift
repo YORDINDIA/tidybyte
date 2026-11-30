@@ -313,7 +313,10 @@ final class TextPhotosViewModel {
                 checkpointCursor = index + 1
                 let progress = Float(index + 1) / Float(max(total, 1))
                 if (index + 1) % Self.progressUpdateInterval == 0 {
-                    scanRunner.update(token, progress: progress) { self.scanState = .scanning(progress) }
+                    scanRunner.update(token, progress: progress) {
+                        self.scanState = .scanning(progress)
+                        self.photos = found
+                    }
                 }
                 if (index + 1) % Self.checkpointBatchSize == 0 {
                     saveCheckpoint(token: token, progress: progress)
