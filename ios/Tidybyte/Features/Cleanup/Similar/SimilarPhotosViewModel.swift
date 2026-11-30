@@ -365,8 +365,8 @@ final class SimilarPhotosViewModel {
         startedAt: Date,
         scope: SavedScanStore.ScanScope?
     ) {
-        _ = token
-        guard epoch == ScanResults.epoch, SavedScanStore.canPersistScan(),
+        guard scanRunner.isCurrent(token), !Task.isCancelled,
+              epoch == ScanResults.epoch, SavedScanStore.canPersistScan(),
               checkpointRunID == runID, let scope,
               SavedScanStore.currentScanScope() == scope else { return }
         SavedScanStore.saveCheckpoint(
