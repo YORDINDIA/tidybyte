@@ -278,7 +278,7 @@ final class BurstCleanerViewModel {
     /// included, as Select All does), or clears them when all are marked.
     /// Touches the group, so a refresh keeps the choice.
     func toggleGroupSelection(_ group: BurstGroup) {
-        // The current copy: "Keep This" may have moved the keeper since the caller read it.
+        // The current copy: "Keep as Best" may have moved the keeper since the caller read it.
         let group = groups.first { $0.id == group.id } ?? group
         var state = SelectionState(ids: selectedForDeletion)
         state.toggleGroup(group.assets.map(\.id), keeper: group.bestAssetId)

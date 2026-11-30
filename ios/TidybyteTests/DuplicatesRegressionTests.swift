@@ -315,7 +315,7 @@ final class DuplicatesRegressionTests: XCTestCase {
         XCTAssertFalse(viewModel.isGroupSelected(g1))
     }
 
-    /// After "Keep This" moves the keeper, Select works on the current group,
+    /// After Keep as Best moves the keeper, Select works on the current group,
     /// even when the caller still holds the old copy, and never marks the new keeper.
     func testGroupSelectAfterKeeperChangeNeverMarksNewKeeper() {
         let viewModel = DuplicateFinderViewModel()
@@ -431,14 +431,14 @@ final class DuplicatesRegressionTests: XCTestCase {
         let group = [makeAsset(id: "new-best"), makeAsset(id: "old-best")]
         var state = SelectionState(ids: ["new-best"])
         state.setBest(newBest: "new-best", oldBest: "old-best", groupAssets: group)
-        XCTAssertEqual(state.ids, ["old-best"])
+        XCTAssertTrue(state.ids.isEmpty)
 
         // No-op when the best doesn't change.
         state.setBest(newBest: "old-best", oldBest: "old-best", groupAssets: group)
-        XCTAssertEqual(state.ids, ["old-best"])
+        XCTAssertTrue(state.ids.isEmpty)
     }
 
-    func testSetBestDoesNotMarkOldKeeperInUnselectedGroupOrFavorite() {
+    func testSetBestPreservesEveryExistingKeepChoice() {
         let plain = makeAsset(id: "plain")
         let other = makeAsset(id: "other")
         let favorite = AssetSummary(
@@ -457,10 +457,12 @@ final class DuplicatesRegressionTests: XCTestCase {
         withFavorite.setBest(newBest: "other", oldBest: "fav", groupAssets: [favorite, other])
         XCTAssertTrue(withFavorite.ids.isEmpty)
 
-        // Group selecting, plain old keeper: marked, as before.
-        var selecting = SelectionState(ids: ["other"])
-        selecting.setBest(newBest: "other", oldBest: "plain", groupAssets: [plain, other])
-        XCTAssertEqual(selecting.ids, ["plain"])
+        // The new best leaves deletion, another deletion choice stays armed,
+        // and the old keeper stays kept.
+        let third = makeAsset(id: "third")
+        var selecting = SelectionState(ids: ["other", "third"])
+        selecting.setBest(newBest: "other", oldBest: "plain", groupAssets: [plain, other, third])
+        XCTAssertEqual(selecting.ids, ["third"])
     }
 
     func testSelectionStateSelectNonBestSkipsFavorites() {

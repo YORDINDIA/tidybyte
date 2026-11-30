@@ -14,6 +14,7 @@ struct BurstCleanerView: View {
     @State private var showAutoCleanConfirm = false
     @State private var showDeleteConfirm = false
     @State private var preview: BurstPreviewContext?
+    @State private var selectedGroup: BurstGroup?
     // statLine is captured at success time: deletableCount/selectedCount are
     // pre-delete values that reset once the action lands.
     @State private var isCelebrating = false
@@ -167,6 +168,18 @@ struct BurstCleanerView: View {
                     onDelete: { await viewModel.deleteAsset(id: $0.id, fromGroup: context.groupId) }
                 )
             }
+        }
+        .navigationDestination(item: $selectedGroup) { group in
+            GroupComparisonView(
+                group: BurstComparison(group),
+                selectedForDeletion: $viewModel.selectedForDeletion,
+                onSetBest: { assetId, groupId in
+                    viewModel.setBest(assetId: assetId, in: groupId)
+                },
+                descriptor: .bursts
+            )
+            .localizedNavigationTitle("Review Group")
+            .navigationBarTitleDisplayMode(.inline)
         }
         // If the previewed group collapses away (delete down to a single frame),
         // dismiss the cover instead of showing a dead pager (LF-04).
@@ -327,7 +340,7 @@ struct BurstCleanerView: View {
         return L10n.string("Kept: auto pick")
     }
 
-    /// Accessibility sizes need room for "Keep This" and the star label; the
+    /// Accessibility sizes need room for "Keep as Best" and the star label; the
     /// thumbnails stay 96 pt, centered in a wider column.
     private var groupColumnWidth: CGFloat { dynamicTypeSize.isAccessibilitySize ? 150 : 96 }
 
@@ -348,12 +361,29 @@ struct BurstCleanerView: View {
                 GroupSelectToggle(isMarked: viewModel.isGroupSelected(group)) {
                     viewModel.toggleGroupSelection(group)
                 }
+                .padding(.trailing, Spacing.md)
+                Button {
+                    selectedGroup = group
+                } label: {
+                    HStack(spacing: Spacing.xs) {
+                        Text("Review")
+                            .font(.caption.bold())
+                        Image(systemName: "chevron.forward")
+                            .font(.caption)
+                            .foregroundStyle(.tertiary)
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Opens the side-by-side comparison")
             }
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: Spacing.sm) {
                     ForEach(group.assets) { asset in
                         let isKeeper = asset.id == group.bestAssetId
+                        let isKept = !viewModel.selectedForDeletion.contains(asset.id)
                         VStack(spacing: Spacing.xs) {
                             AsyncThumbnailView(assetId: asset.id, photoService: photoService)
                                 .frame(width: 96, height: 96)
@@ -386,8 +416,14 @@ struct BurstCleanerView: View {
                                 KeeperMark()
                                     .frame(minHeight: 44)
                             } else {
-                                MakeKeeperButton {
-                                    viewModel.setBest(assetId: asset.id, in: group.id)
+                                VStack(spacing: 0) {
+                                    if isKept {
+                                        KeptMark()
+                                            .frame(minHeight: 24)
+                                    }
+                                    MakeKeeperButton {
+                                        viewModel.setBest(assetId: asset.id, in: group.id)
+                                    }
                                 }
                             }
                         }

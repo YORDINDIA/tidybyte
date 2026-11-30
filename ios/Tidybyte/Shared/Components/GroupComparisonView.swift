@@ -51,6 +51,22 @@ struct SimilarComparison: ComparisonGroup {
     }
 }
 
+/// Adapter over `BurstGroup` (declared in BurstSelectionPolicy.swift).
+struct BurstComparison: ComparisonGroup {
+    let base: BurstGroup
+    var id: String { base.id }
+    var assets: [AssetSummary] { base.assets }
+    var bestAssetId: String { base.bestAssetId }
+
+    init(_ base: BurstGroup) {
+        self.base = base
+    }
+
+    func withBest(_ assetId: String) -> Self {
+        Self(BurstGroup(id: base.id, assets: base.assets, bestAssetId: assetId))
+    }
+}
+
 /// Per-screen copy/behavior knobs. Closures take the current group (so the
 /// keeper pill/status follow a keeper swap) and run on the main thread only,
 /// hence plain closure types with no Sendable requirement.
@@ -62,7 +78,7 @@ struct ComparisonDescriptor<G: ComparisonGroup> {
     let statusColor: (G, Bool) -> Color
     let keepBestTitle: String
     let keepTitle: String
-    /// Same wording in every tool: "Delete" marks, "Don't Delete" unmarks.
+    /// Same wording in every tool: "Delete" marks, "Keep" unmarks.
     let deleteTitle: String
 }
 
@@ -73,7 +89,7 @@ extension ComparisonDescriptor where G == DuplicateComparison {
             statusText: { _, isBest in isBest ? L10n.string("Best quality") : nil },
             statusColor: { _, _ in Color.successText },
             keepBestTitle: L10n.string("Keep as Best"),
-            keepTitle: L10n.string("Don't Delete"),
+            keepTitle: L10n.string("Keep"),
             deleteTitle: L10n.string("Delete"),
         )
     }
@@ -90,14 +106,27 @@ extension ComparisonDescriptor where G == SimilarComparison {
             },
             statusColor: { _, isBest in isBest ? Color.successText : .secondary },
             keepBestTitle: L10n.string("Keep as Best"),
-            keepTitle: L10n.string("Don't Delete"),
+            keepTitle: L10n.string("Keep"),
             deleteTitle: L10n.string("Delete"),
         )
     }
 }
 
-/// Shared group-comparison pager. Title-free body: the call site sets
-/// `localizedNavigationTitle` (Duplicates: "Compare", Similar: "Review Group").
+extension ComparisonDescriptor where G == BurstComparison {
+    static var bursts: Self {
+        Self(
+            bestPillText: { _ in L10n.string("Best") },
+            statusText: { _, isBest in isBest ? L10n.string("Best") : nil },
+            statusColor: { _, _ in Color.successText },
+            keepBestTitle: L10n.string("Keep as Best"),
+            keepTitle: L10n.string("Keep"),
+            deleteTitle: L10n.string("Delete")
+        )
+    }
+}
+
+/// Shared group-comparison pager. Title-free body: each call site sets its
+/// localized navigation title.
 /// `Detail` is a generic slot (not AnyView) so the Similar quality section can
 /// be injected with no type erasure; Duplicates uses `EmptyView`.
 struct GroupComparisonView<G: ComparisonGroup, Detail: View>: View {
@@ -243,32 +272,42 @@ struct GroupComparisonView<G: ComparisonGroup, Detail: View>: View {
                 .aspectRatio(1, contentMode: .fit)
                 .overlay {
                     ZStack {
-                        // Instant placeholder from the thumbnail cache.
-                        AsyncThumbnailView(
-                            assetId: asset.id,
-                            photoService: photoService,
-                            targetSize: CGSize(width: 600, height: 600),
-                            contentMode: .fit
-                        )
-                        SharpPhotoLayer(assetId: asset.id, isActive: isActive, photoService: photoService)
+                        if isActive {
+                            ZoomableImageView(assetId: asset.id, photoService: photoService)
+                        } else {
+                            AsyncThumbnailView(
+                                assetId: asset.id,
+                                photoService: photoService,
+                                targetSize: CGSize(width: 600, height: 600),
+                                contentMode: .fit
+                            )
+                        }
                     }
                 }
                 .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    fullScreenPreview = GroupPreviewContext(
-                        assets: group.assets,
-                        startIndex: group.assets.firstIndex { $0.id == asset.id } ?? 0
-                    )
+                .overlay(alignment: .topLeading) {
+                    Button {
+                        fullScreenPreview = GroupPreviewContext(
+                            assets: group.assets,
+                            startIndex: group.assets.firstIndex { $0.id == asset.id } ?? 0
+                        )
+                    } label: {
+                        Image(systemName: "arrow.up.left.and.arrow.down.right")
+                            .font(.caption.bold())
+                            .foregroundStyle(.white)
+                            .frame(width: 44, height: 44)
+                            .background(.black.opacity(0.45), in: Circle())
+                    }
+                    .padding(Spacing.sm)
+                    .accessibilityLabel("Opens the photo full screen")
                 }
-                .accessibilityAddTraits(.isButton)
-                .accessibilityLabel("Preview photo, \(asset.displaySize)")
-                .accessibilityHint("Opens the photo full screen")
                 .overlay(alignment: .topTrailing) {
                     if asset.id == group.bestAssetId {
                         statusPill(icon: "star.fill", text: descriptor.bestPillText(group), color: Color.successFill)
                     } else if selectedForDeletion.contains(asset.id) {
                         statusPill(icon: "trash.fill", text: L10n.string("Delete"), color: Color.destructiveFill)
+                    } else {
+                        statusPill(icon: "checkmark.circle.fill", text: L10n.string("Keep"), color: Color.successFill)
                     }
                 }
                 .padding(.horizontal, Spacing.lg)
@@ -369,68 +408,6 @@ struct GroupComparisonView<G: ComparisonGroup, Detail: View>: View {
         .background(color)
         .clipShape(Capsule())
         .padding(padding)
-    }
-}
-
-/// Card-sized, high-quality decode drawn over the thumbnail placeholder. The
-/// thumbnail loader uses `.fastFormat`, which returns PhotoKit's small cached
-/// thumbnail, so a full-width card looked blurred while the full-screen
-/// preview was sharp. Loads only for the visible page: off-screen pager pages
-/// are not torn down (COMP-14 in `MediaPreviewView`), so each would otherwise
-/// hold its own decode.
-private struct SharpPhotoLayer: View {
-    let assetId: String
-    let isActive: Bool
-    let photoService: PhotoLibraryService
-
-    @Environment(\.displayScale) private var displayScale
-    @State private var size: CGSize = .zero
-    @State private var image: UIImage?
-
-    private struct LoadKey: Equatable {
-        let assetId: String
-        let size: CGSize
-        let isActive: Bool
-    }
-
-    var body: some View {
-        // `Color.clear` gives the layer a frame to measure before any image
-        // exists; an empty conditional is never laid out.
-        Color.clear
-            .overlay {
-                if let image {
-                    Image(uiImage: image)
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .transition(.opacity)
-                }
-            }
-            .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
-            .task(id: LoadKey(assetId: assetId, size: size, isActive: isActive)) {
-                guard isActive else {
-                    image = nil
-                    return
-                }
-                // Unmeasured: a request now would decode a 64 px image.
-                guard size != .zero else { return }
-                // A live resize sends many sizes; wait for it to settle before
-                // a reload. A new size cancels this task during the wait.
-                if image != nil {
-                    try? await Task.sleep(for: .milliseconds(200))
-                    guard !Task.isCancelled else { return }
-                }
-                let target = CardImageRequest.size(deckTarget: .zero, frame: size, displayScale: displayScale)
-                // `.exact` caps the decode at the card's pixels; `.none` returns the
-                // full original. A failed load keeps what is on screen.
-                let loaded = await photoService.loadImage(
-                    for: assetId,
-                    targetSize: target,
-                    contentMode: .aspectFit,
-                    resizeMode: .exact
-                )
-                guard !Task.isCancelled, let loaded else { return }
-                withAnimation(.easeIn(duration: 0.2)) { image = loaded }
-            }
     }
 }
 

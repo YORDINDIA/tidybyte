@@ -309,7 +309,7 @@ struct SimilarPhotosView: View {
 
     // MARK: - Group Row
 
-    /// Accessibility sizes need room for "Keep This" and the star label; the
+    /// Accessibility sizes need room for "Keep as Best" and the star label; the
     /// thumbnails stay 96 pt, centered in a wider column.
     private var groupColumnWidth: CGFloat { dynamicTypeSize.isAccessibilitySize ? 150 : 96 }
 
@@ -352,6 +352,7 @@ struct SimilarPhotosView: View {
                     ForEach(Array(group.assets.enumerated()), id: \.element.id) { index, asset in
                         let quality = group.qualityScores[asset.id]
                         let isKeeper = asset.id == group.bestAssetId
+                        let isKept = !viewModel.selectedForDeletion.contains(asset.id)
                         VStack(spacing: Spacing.xs) {
                             AsyncThumbnailView(assetId: asset.id, photoService: photoService)
                                 .frame(width: 96, height: 96)
@@ -415,8 +416,14 @@ struct SimilarPhotosView: View {
                                     .frame(minHeight: 44)
                                     .accessibilityLabel("Recommended to keep: \(group.bestReason.displayName)")
                             } else {
-                                MakeKeeperButton {
-                                    viewModel.setBest(assetId: asset.id, in: group.id)
+                                VStack(spacing: 0) {
+                                    if isKept {
+                                        KeptMark()
+                                            .frame(minHeight: 24)
+                                    }
+                                    MakeKeeperButton {
+                                        viewModel.setBest(assetId: asset.id, in: group.id)
+                                    }
                                 }
                             }
                         }

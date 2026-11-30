@@ -10,7 +10,7 @@ final class CleanupInteractionStateTests: XCTestCase {
         super.setUp()
         ScanResults.resetForTesting()
     }
-    func testDuplicateSetBestMovesDeletionSelectionToPreviousBest() {
+    func testDuplicateSetBestPreservesMultipleKeptPhotos() {
         let viewModel = DuplicateFinderViewModel()
         let first = makeAsset(id: "first")
         let second = makeAsset(id: "second")
@@ -22,11 +22,11 @@ final class CleanupInteractionStateTests: XCTestCase {
         viewModel.setBest(assetId: second.id, in: "group")
 
         XCTAssertEqual(viewModel.exactGroups.first?.bestAssetId, second.id)
-        XCTAssertTrue(viewModel.selectedForDeletion.contains(first.id))
+        XCTAssertFalse(viewModel.selectedForDeletion.contains(first.id))
         XCTAssertFalse(viewModel.selectedForDeletion.contains(second.id))
     }
 
-    func testSimilarSetBestMovesDeletionSelectionToPreviousBest() {
+    func testSimilarSetBestPreservesMultipleKeptPhotos() {
         let viewModel = SimilarPhotosViewModel()
         let first = makeAsset(id: "first")
         let second = makeAsset(id: "second")
@@ -38,7 +38,7 @@ final class CleanupInteractionStateTests: XCTestCase {
         viewModel.setBest(assetId: second.id, in: "group")
 
         XCTAssertEqual(viewModel.groups.first?.bestAssetId, second.id)
-        XCTAssertTrue(viewModel.selectedForDeletion.contains(first.id))
+        XCTAssertFalse(viewModel.selectedForDeletion.contains(first.id))
         XCTAssertFalse(viewModel.selectedForDeletion.contains(second.id))
     }
 
@@ -56,7 +56,7 @@ final class CleanupInteractionStateTests: XCTestCase {
     }
 
     /// Similar: Select marks a favorite too (Select All does not), and acts on
-    /// the current group after Keep This moves the keeper.
+    /// the current group after Keep as Best moves the keeper.
     func testSimilarGroupSelectMarksFavoritesAndFollowsKeeper() {
         let viewModel = SimilarPhotosViewModel()
         let stale = SimilarGroup(id: "group", assets: [makeAsset(id: "a"), makeAsset(id: "b"), makeAsset(id: "fav", isFavorite: true)], bestAssetId: "a")
@@ -84,13 +84,13 @@ final class CleanupInteractionStateTests: XCTestCase {
         viewModel.toggleGroupSelection(group)
         XCTAssertTrue(viewModel.selectedForDeletion.isEmpty)
 
-        // Keep This moves the keeper to b; Select with the old copy marks a and c.
+        // Keep as Best moves the keeper to b; Select with the old copy marks a and c.
         viewModel.setBest(assetId: "b", in: "burst")
         viewModel.toggleGroupSelection(group)
         XCTAssertEqual(viewModel.selectedForDeletion, ["a", "c"])
     }
 
-    func testBurstSetBestMovesDeletionSelectionToPreviousBest() {
+    func testBurstSetBestPreservesMultipleKeptPhotos() {
         let viewModel = BurstCleanerViewModel()
         let first = makeAsset(id: "first")
         let second = makeAsset(id: "second")

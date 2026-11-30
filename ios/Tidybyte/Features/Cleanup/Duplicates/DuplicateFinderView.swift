@@ -304,7 +304,7 @@ struct DuplicateFinderView: View {
         }
     }
 
-    /// Accessibility sizes need room for "Keep This" and the star label; the
+    /// Accessibility sizes need room for "Keep as Best" and the star label; the
     /// thumbnails stay 96 pt, centered in a wider column.
     private var groupColumnWidth: CGFloat { dynamicTypeSize.isAccessibilitySize ? 150 : 96 }
 
@@ -347,6 +347,7 @@ struct DuplicateFinderView: View {
                 HStack(alignment: .top, spacing: Spacing.sm) {
                     ForEach(Array(group.assets.enumerated()), id: \.element.id) { index, asset in
                         let isKeeper = asset.id == group.bestAssetId
+                        let isKept = !viewModel.selectedForDeletion.contains(asset.id)
                         VStack(spacing: Spacing.xs) {
                             AsyncThumbnailView(assetId: asset.id, photoService: photoService)
                                 .frame(width: 96, height: 96)
@@ -379,8 +380,14 @@ struct DuplicateFinderView: View {
                                 KeeperMark()
                                     .frame(minHeight: 44)
                             } else {
-                                MakeKeeperButton {
-                                    viewModel.setBest(assetId: asset.id, in: group.id)
+                                VStack(spacing: 0) {
+                                    if isKept {
+                                        KeptMark()
+                                            .frame(minHeight: 24)
+                                    }
+                                    MakeKeeperButton {
+                                        viewModel.setBest(assetId: asset.id, in: group.id)
+                                    }
                                 }
                             }
                         }

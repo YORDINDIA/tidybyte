@@ -1,6 +1,6 @@
 import Foundation
 
-struct BurstGroup: Identifiable {
+struct BurstGroup: Identifiable, Hashable, Sendable {
     let id: String
     let assets: [AssetSummary]
     var bestAssetId: String

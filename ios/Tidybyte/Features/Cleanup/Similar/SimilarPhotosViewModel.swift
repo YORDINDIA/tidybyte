@@ -567,7 +567,7 @@ final class SimilarPhotosViewModel {
     /// The group's Select control: marks every photo but the keeper, favorites
     /// included, unlike Select All's suggestion. All marked already: clears them.
     func toggleGroupSelection(_ group: SimilarGroup) {
-        // The current copy: "Keep This" may have moved the keeper since the caller read it.
+        // The current copy: "Keep as Best" may have moved the keeper since the caller read it.
         let group = groups.first { $0.id == group.id } ?? group
         var state = SelectionState(ids: selectedForDeletion)
         state.toggleGroup(group.assets.map(\.id), keeper: group.bestAssetId)
