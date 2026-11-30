@@ -526,6 +526,8 @@ final class SimilarPhotosViewModel {
 
     func cancelScan(persistCheckpoint: Bool = true) {
         suppressCheckpointSaves = !persistCheckpoint
+        // Capture while this token is current. ScanRunner clears the token on
+        // cancel, so later cancellation callbacks cannot replace this snapshot.
         if persistCheckpoint { saveCheckpoint() }
         if scanRunner.cancel(), case .scanning = scanState {
             scanState = .idle
