@@ -86,6 +86,15 @@ final class ScanSessionCoordinator {
         return sessions[tool]?.isDetached == true
     }
 
+    /// Explicit registration hook for tools that can pass their `CleanupTool`
+    /// into a runner. Existing models register through the visible destination
+    /// until they adopt the overload on `ScanRunner`.
+    func register(_ runner: ScanRunner, for tool: CleanupTool) {
+        visibleTool = tool
+        toolByRunner[ObjectIdentifier(runner)] = tool
+        runnerByTool[tool] = runner
+    }
+
     func didStart(_ runner: ScanRunner) {
         guard let tool = visibleTool else { return }
         let identity = ObjectIdentifier(runner)
@@ -168,6 +177,17 @@ final class ScanRunner {
             self.task = nil
             ScanSessionCoordinator.shared.didFinish(self)
         }
+    }
+
+    /// Starts a run with an explicit cleanup tool binding.
+    func start(for tool: CleanupTool, _ work: @escaping @MainActor (_ token: Int) async -> Void) {
+        ScanSessionCoordinator.shared.register(self, for: tool)
+        start(work)
+    }
+
+    /// Binds this runner before a caller invokes the existing `start` method.
+    func bind(to tool: CleanupTool) {
+        ScanSessionCoordinator.shared.register(self, for: tool)
     }
 
     /// Runs `work` as a runner-owned run and awaits its completion, so callers
