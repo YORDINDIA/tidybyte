@@ -190,9 +190,11 @@ final class TextPhotosViewModel {
     /// edited since drop out, and so do photos the tool now excludes (a new
     /// favorite) and picks that are no longer listed.
     func restoreSavedScan() async {
+        guard scanState == .idle, photos.isEmpty else { return }
         if await SavedScanStore.loadCheckpoint(
             CheckpointPayload.self, name: Self.savedName, stamp: age.rawValue
         ) != nil {
+            guard scanState == .idle, photos.isEmpty else { return }
             startScan()
             return
         }

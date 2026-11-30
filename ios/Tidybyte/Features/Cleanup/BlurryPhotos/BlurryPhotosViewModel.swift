@@ -433,9 +433,11 @@ final class BlurryPhotosViewModel {
     /// Shows the last saved scan when nothing is on screen. Photos deleted or
     /// edited since drop out, and so do picks that are no longer listed.
     func restoreSavedScan() async {
+        guard scanState == .idle, analyzedPhotos.isEmpty else { return }
         if await SavedScanStore.loadCheckpoint(
             CheckpointPayload.self, name: Self.savedName, stamp: sensitivity.rawValue
         ) != nil {
+            guard scanState == .idle, analyzedPhotos.isEmpty else { return }
             startScan()
             return
         }
