@@ -163,8 +163,8 @@ final class TextPhotosViewModel {
         )
     }
 
-    private func saveCheckpoint(progress: Float? = nil) {
-        guard SavedScanStore.canPersistScan(), let runID = checkpointRunID,
+    private func saveCheckpoint(token: Int, progress: Float? = nil) {
+        guard !Task.isCancelled, scanRunner.isCurrent(token), SavedScanStore.canPersistScan(), let runID = checkpointRunID,
               let startedAt = checkpointStartedAt, let scope = checkpointScope,
               SavedScanStore.currentScanScope() == scope else { return }
         SavedScanStore.saveCheckpoint(
@@ -230,8 +230,8 @@ final class TextPhotosViewModel {
     }
 
     func cancelScan() {
-        guard scanRunner.isRunning else { return }
-        saveCheckpoint()
+        guard let token = scanRunner.currentToken else { return }
+        saveCheckpoint(token: token)
         scanRunner.cancel()
         if case .scanning = scanState {
             scanState = .idle
@@ -293,7 +293,7 @@ final class TextPhotosViewModel {
             photos = found
             selectedIds = Set(resume.selectedIds).intersection(found.map(\.id))
         }
-        saveCheckpoint(progress: Float(checkpointCursor) / Float(max(total, 1)))
+        saveCheckpoint(token: token, progress: Float(checkpointCursor) / Float(max(total, 1)))
 
         for (index, photo) in candidates.enumerated() where index >= checkpointCursor {
             if Task.isCancelled { return }
@@ -305,7 +305,7 @@ final class TextPhotosViewModel {
                 if scanRunner.isCurrent(token) { skippedAnalysisCount += 1 }
                 checkpointCursor = index + 1
                 if index % 10 == 0 {
-                    saveCheckpoint(progress: Float(index + 1) / Float(max(total, 1)))
+                    saveCheckpoint(token: token, progress: Float(index + 1) / Float(max(total, 1)))
                 }
                 continue
             }
@@ -318,9 +318,11 @@ final class TextPhotosViewModel {
             checkpointCursor = index + 1
             if index % 10 == 0 {
                 let progress = Float(index + 1) / Float(max(total, 1))
-                scanRunner.update(token, progress: progress) { self.scanState = .scanning(progress) }
-                photos = found
-                saveCheckpoint(progress: progress)
+                scanRunner.update(token, progress: progress) {
+                    self.scanState = .scanning(progress)
+                    self.photos = found
+                }
+                saveCheckpoint(token: token, progress: progress)
             }
         }
 
@@ -341,7 +343,7 @@ final class TextPhotosViewModel {
             await pruneDeleted()
         }
         if checkpointScope == .limited {
-            saveCheckpoint(progress: 1)
+            saveCheckpoint(token: token, progress: 1)
         } else {
             SavedScanStore.removeCheckpoint(name: Self.savedName)
         }

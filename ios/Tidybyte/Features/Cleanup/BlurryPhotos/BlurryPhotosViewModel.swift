@@ -99,8 +99,8 @@ final class BlurryPhotosViewModel {
     /// Cancels an in-flight scan and returns the tool to `.idle`. No-op when
     /// nothing is scanning.
     func cancelScan() {
-        guard scanRunner.isRunning else { return }
-        saveCheckpoint()
+        guard let token = scanRunner.currentToken else { return }
+        saveCheckpoint(token: token)
         scanRunner.cancel()
         if case .scanning = scanState {
             scanState = .idle
@@ -211,7 +211,7 @@ final class BlurryPhotosViewModel {
             skippedAnalysisCount = resume.skippedAnalysisCount
             skippedSmudgeCount = resume.skippedSmudgeCount
         }
-        saveCheckpoint(progress: Float(checkpointCursor) / Float(max(total, 1)))
+        saveCheckpoint(token: token, progress: Float(checkpointCursor) / Float(max(total, 1)))
 
         for (index, photo) in allPhotos.enumerated() where index >= checkpointCursor {
             // A cancelled scan leaves the state alone: `cancelScan()` already
@@ -229,7 +229,7 @@ final class BlurryPhotosViewModel {
                 skippedScreenshotCount += 1
                 checkpointCursor = index + 1
                 if index % 10 == 0 {
-                    saveCheckpoint(progress: Float(index + 1) / Float(max(total, 1)))
+                    saveCheckpoint(token: token, progress: Float(index + 1) / Float(max(total, 1)))
                 }
                 continue
             }
@@ -240,7 +240,7 @@ final class BlurryPhotosViewModel {
                 if scanRunner.isCurrent(token) { skippedAnalysisCount += 1 }
                 checkpointCursor = index + 1
                 if index % 10 == 0 {
-                    saveCheckpoint(progress: Float(index + 1) / Float(max(total, 1)))
+                    saveCheckpoint(token: token, progress: Float(index + 1) / Float(max(total, 1)))
                 }
                 continue
             }
@@ -286,7 +286,7 @@ final class BlurryPhotosViewModel {
                 // C2: dropped when the scan is no longer current.
                 let progress = Float(index + 1) / Float(max(total, 1))
                 scanRunner.update(token, progress: progress) { self.scanState = .scanning(progress) }
-                saveCheckpoint(progress: progress)
+                saveCheckpoint(token: token, progress: progress)
             }
         }
 
@@ -314,7 +314,7 @@ final class BlurryPhotosViewModel {
         savedScanDate = nil
         saveScan()
         if checkpointScope == .limited {
-            saveCheckpoint(progress: 1)
+            saveCheckpoint(token: token, progress: 1)
         } else {
             SavedScanStore.removeCheckpoint(name: Self.savedName)
         }
@@ -383,8 +383,8 @@ final class BlurryPhotosViewModel {
         )
     }
 
-    private func saveCheckpoint(progress: Float? = nil) {
-        guard SavedScanStore.canPersistScan(),
+    private func saveCheckpoint(token: Int, progress: Float? = nil) {
+        guard !Task.isCancelled, scanRunner.isCurrent(token), SavedScanStore.canPersistScan(),
               let runID = checkpointRunID,
               let startedAt = checkpointStartedAt,
               let scope = checkpointScope,

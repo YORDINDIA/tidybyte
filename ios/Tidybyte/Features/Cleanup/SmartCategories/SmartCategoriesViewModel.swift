@@ -198,8 +198,8 @@ final class SmartCategoriesViewModel {
     /// Cancels an in-flight scan and returns the tool to `.idle`. No-op when
     /// nothing is scanning.
     func cancelScan() {
-        guard scanRunner.isRunning else { return }
-        saveCheckpoint()
+        guard let token = scanRunner.currentToken else { return }
+        saveCheckpoint(token: token)
         scanRunner.cancel()
         if case .scanning = scanState {
             scanState = .idle
@@ -256,7 +256,7 @@ final class SmartCategoriesViewModel {
             }
             selectedIds = Set(resume.selectedIds).intersection(categorizedPhotos.map(\.id))
         }
-        saveCheckpoint(progress: Float(checkpointCursor) / Float(max(assetIds.count, 1)))
+        saveCheckpoint(token: token, progress: Float(checkpointCursor) / Float(max(assetIds.count, 1)))
         let results = await categorizationService.categorize(
             assets: assets,
             sensitivity: sensitivity,
@@ -268,7 +268,7 @@ final class SmartCategoriesViewModel {
             },
             checkpoint: { [weak self] partial, cursor in
                 guard let self else { return }
-                await self.recordCheckpoint(partial, cursor: cursor)
+                await self.recordCheckpoint(partial, cursor: cursor, token: token)
             }
         )
 
@@ -298,7 +298,7 @@ final class SmartCategoriesViewModel {
         ScanResults.record(.smartCategories, count: categorizedPhotos.count, epoch: scanEpoch)
         if checkpointScope == .limited {
             checkpointCursor = checkpointAssetIds.count
-            saveCheckpoint(progress: 1)
+            saveCheckpoint(token: token, progress: 1)
         } else {
             SavedScanStore.removeCheckpoint(name: Self.savedName)
         }
@@ -357,8 +357,8 @@ final class SmartCategoriesViewModel {
         )
     }
 
-    private func saveCheckpoint(additional: [CategorizedPhoto] = [], progress: Float? = nil) {
-        guard SavedScanStore.canPersistScan(), let runID = checkpointRunID,
+    private func saveCheckpoint(token: Int, additional: [CategorizedPhoto] = [], progress: Float? = nil) {
+        guard !Task.isCancelled, scanRunner.isCurrent(token), SavedScanStore.canPersistScan(), let runID = checkpointRunID,
               let startedAt = checkpointStartedAt, let scope = checkpointScope,
               SavedScanStore.currentScanScope() == scope else { return }
         SavedScanStore.saveCheckpoint(
@@ -370,9 +370,10 @@ final class SmartCategoriesViewModel {
         )
     }
 
-    private func recordCheckpoint(_ partial: [CategorizedPhoto], cursor: Int) {
+    private func recordCheckpoint(_ partial: [CategorizedPhoto], cursor: Int, token: Int) {
+        guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
         checkpointCursor = cursor
-        saveCheckpoint(additional: partial, progress: Float(cursor) / Float(max(checkpointAssetIds.count, 1)))
+        saveCheckpoint(token: token, additional: partial, progress: Float(cursor) / Float(max(checkpointAssetIds.count, 1)))
     }
 
     private func saveScan() {

@@ -174,6 +174,10 @@ final class ScanRunner {
     /// True while a scan is in flight — re-entry guard and cancel visibility.
     var isRunning: Bool { task != nil }
 
+    /// The token for the active run. Callers that need to persist state before
+    /// requesting cancellation can pass this token to their guarded helper.
+    var currentToken: Int? { task == nil ? nil : generation }
+
     /// Starts `work` unless a scan is already running. `work` receives a token
     /// that identifies this run.
     func start(_ work: @escaping @MainActor (_ token: Int) async -> Void) {
