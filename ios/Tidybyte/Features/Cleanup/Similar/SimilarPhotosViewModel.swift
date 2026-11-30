@@ -314,7 +314,7 @@ final class SimilarPhotosViewModel {
             name: Self.savedName,
             stamp: Self.stamp(timeWindow)
         )
-        guard let checkpoint, checkpoint.scope == scope else { return nil }
+        guard let checkpoint, checkpoint.scope == scope, checkpoint.libraryEpoch == ScanResults.epoch else { return nil }
         return checkpoint
     }
 
