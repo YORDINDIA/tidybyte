@@ -202,6 +202,32 @@ final class IOSCleanupAScanTests: XCTestCase {
         XCTAssertTrue(fresh.isEmpty)
     }
 
+    func testSmartCategoriesMergePreservesCheckpointAssetOrder() {
+        let resumed = CategorizedPhoto(
+            id: "b",
+            asset: makeAsset(id: "b"),
+            categories: [.documents],
+            contentLabels: [:],
+            wasAnalyzed: true
+        )
+        let newlyAnalyzed = CategorizedPhoto(
+            id: "a",
+            asset: makeAsset(id: "a"),
+            categories: [.nature],
+            contentLabels: [:],
+            wasAnalyzed: true
+        )
+
+        let merged = SmartCategoriesViewModel.orderedCategorizedPhotos(
+            [resumed, newlyAnalyzed],
+            assetIds: ["a", "b"]
+        )
+
+        XCTAssertEqual(merged.map(\.id), ["a", "b"])
+        XCTAssertEqual(merged.first?.categories, [.nature])
+        XCTAssertEqual(merged.last?.categories, [.documents])
+    }
+
     // MARK: - Large Files: a complete share clears the earlier shortfall
 
     func testCompleteShareClearsEarlierShortfallWarning() async throws {

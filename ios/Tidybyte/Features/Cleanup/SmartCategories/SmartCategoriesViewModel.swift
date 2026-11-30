@@ -200,8 +200,7 @@ final class SmartCategoriesViewModel {
     func cancelScan() {
         guard let token = scanRunner.currentToken else { return }
         saveCheckpoint(token: token)
-        scanRunner.cancel()
-        if case .scanning = scanState {
+        if scanRunner.cancel(), case .scanning = scanState {
             scanState = .idle
         }
     }
@@ -285,7 +284,10 @@ final class SmartCategoriesViewModel {
             return
         }
         skippedAnalysisCount = max(0, photoCount - (categorizedPhotos + results).filter(\.wasAnalyzed).count)
-        categorizedPhotos = Dictionary((categorizedPhotos + results).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }).map(\.value)
+        categorizedPhotos = Self.orderedCategorizedPhotos(
+            categorizedPhotos + results,
+            assetIds: checkpointAssetIds
+        )
         // Land on the first category that actually has results.
         if let first = nonEmptyCategories.first {
             activeCategory = first
@@ -338,19 +340,40 @@ final class SmartCategoriesViewModel {
     private var checkpointAssetIds: [String] = []
     private var checkpointCursor = 0
 
-    private func checkpointPayload(with additional: [CategorizedPhoto] = []) -> CheckpointPayload {
-        let combined = Dictionary(
-            (categorizedPhotos + additional).map { photo in
-                (photo.id, SavedPhoto(id: photo.id, categories: photo.categories,
-                                      contentLabels: photo.contentLabels, wasAnalyzed: photo.wasAnalyzed,
-                                      modified: photo.asset.modificationDate))
-            },
+    /// Merges resumed and newly analyzed results in the same order as the
+    /// deterministic library snapshot used by the scan cursor.
+    static func orderedCategorizedPhotos(
+        _ photos: [CategorizedPhoto],
+        assetIds: [String]
+    ) -> [CategorizedPhoto] {
+        let byID = Dictionary(
+            photos.map { ($0.id, $0) },
             uniquingKeysWith: { first, _ in first }
+        )
+        let order = assetIds.enumerated().reduce(into: [String: Int]()) { result, entry in
+            result[entry.element] = entry.offset
+        }
+        return byID.values.sorted { lhs, rhs in
+            let lhsOrder = order[lhs.id] ?? Int.max
+            let rhsOrder = order[rhs.id] ?? Int.max
+            if lhsOrder != rhsOrder { return lhsOrder < rhsOrder }
+            return lhs.id < rhs.id
+        }
+    }
+
+    private func checkpointPayload(with additional: [CategorizedPhoto] = []) -> CheckpointPayload {
+        let ordered = Self.orderedCategorizedPhotos(
+            categorizedPhotos + additional,
+            assetIds: checkpointAssetIds
         )
         return CheckpointPayload(
             assetIds: checkpointAssetIds,
             cursor: checkpointCursor,
-            photos: Array(combined.values),
+            photos: ordered.map { photo in
+                SavedPhoto(id: photo.id, categories: photo.categories,
+                           contentLabels: photo.contentLabels, wasAnalyzed: photo.wasAnalyzed,
+                           modified: photo.asset.modificationDate)
+            },
             skippedAnalysisCount: skippedAnalysisCount,
             analyzedPhotoCount: analyzedPhotoCount,
             selectedIds: selectedIds.sorted()
