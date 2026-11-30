@@ -109,6 +109,7 @@ final class SimilarPhotosViewModel {
     private let visionService = VisionAnalysisService()
     /// C1/C2: owns the cancellable scan task + generation token.
     private let scanRunner = ScanRunner()
+    private var suppressCheckpointSaves = false
     @ObservationIgnored var performDelete: @MainActor ([String]) async throws -> PhotoDeletionOutcome = {
         try await PhotoLibraryService.shared.deleteAssets(identifiers: $0)
     }
@@ -443,7 +444,7 @@ final class SimilarPhotosViewModel {
     private var checkpointCursor = 0
 
     private func saveCheckpoint() {
-        guard !checkpointAssetIds.isEmpty, let runID = checkpointRunID,
+        guard !suppressCheckpointSaves, !checkpointAssetIds.isEmpty, let runID = checkpointRunID,
               let startedAt = checkpointStartedAt, let scope = checkpointScope,
               SavedScanStore.canPersistScan(), SavedScanStore.currentScanScope() == scope else { return }
         let payload = CheckpointPayload(
@@ -516,13 +517,15 @@ final class SimilarPhotosViewModel {
     // MARK: - Scan lifecycle (DUP-02/C1)
 
     func startScan(timeWindow: Double) {
+        suppressCheckpointSaves = false
         scanRunner.start { [self] token in
             await self.scan(timeWindow: timeWindow, token: token)
         }
     }
 
-    func cancelScan() {
-        saveCheckpoint()
+    func cancelScan(persistCheckpoint: Bool = true) {
+        suppressCheckpointSaves = !persistCheckpoint
+        if persistCheckpoint { saveCheckpoint() }
         if scanRunner.cancel(), case .scanning = scanState {
             scanState = .idle
         }

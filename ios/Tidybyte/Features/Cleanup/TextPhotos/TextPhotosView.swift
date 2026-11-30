@@ -185,7 +185,7 @@ struct TextPhotosView: View {
             },
             onStartOver: {
                 SavedScanStore.removeCheckpoint(name: TextPhotosViewModel.savedName)
-                viewModel.cancelScan()
+                viewModel.cancelScan(persistCheckpoint: false)
             }
         )
     }

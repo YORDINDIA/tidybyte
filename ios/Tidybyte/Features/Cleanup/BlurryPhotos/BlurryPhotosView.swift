@@ -220,7 +220,7 @@ struct BlurryPhotosView: View {
             },
             onStartOver: {
                 SavedScanStore.removeCheckpoint(name: BlurryPhotosViewModel.savedName)
-                viewModel.cancelScan()
+                viewModel.cancelScan(persistCheckpoint: false)
             }
         )
     }

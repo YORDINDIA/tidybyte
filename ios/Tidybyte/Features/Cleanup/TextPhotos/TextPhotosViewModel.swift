@@ -82,6 +82,7 @@ final class TextPhotosViewModel {
     private(set) var visiblePhotos: [TextPhoto] = []
 
     private let scanRunner = ScanRunner()
+    private var suppressCheckpointSaves = false
     private let photoService = PhotoLibraryService.shared
     private let visionService = VisionAnalysisService()
     /// Fixed for a scan's results, so the age choice compares against one moment.
@@ -164,7 +165,7 @@ final class TextPhotosViewModel {
     }
 
     private func saveCheckpoint(token: Int, progress: Float? = nil) {
-        guard !Task.isCancelled, scanRunner.isCurrent(token), SavedScanStore.canPersistScan(), let runID = checkpointRunID,
+        guard !suppressCheckpointSaves, !Task.isCancelled, scanRunner.isCurrent(token), SavedScanStore.canPersistScan(), let runID = checkpointRunID,
               let startedAt = checkpointStartedAt, let scope = checkpointScope,
               SavedScanStore.currentScanScope() == scope else { return }
         SavedScanStore.saveCheckpoint(
@@ -226,14 +227,16 @@ final class TextPhotosViewModel {
     }
 
     func startScan() {
+        suppressCheckpointSaves = false
         scanRunner.start { [self] token in
             await self.scan(token: token)
         }
     }
 
-    func cancelScan() {
+    func cancelScan(persistCheckpoint: Bool = true) {
         guard let token = scanRunner.currentToken else { return }
-        saveCheckpoint(token: token)
+        suppressCheckpointSaves = !persistCheckpoint
+        if persistCheckpoint { saveCheckpoint(token: token) }
         if scanRunner.cancel(), case .scanning = scanState {
             scanState = .idle
         }

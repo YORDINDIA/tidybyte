@@ -257,7 +257,7 @@ struct SmartCategoriesView: View {
             },
             onStartOver: {
                 SavedScanStore.removeCheckpoint(name: SmartCategoriesViewModel.savedName)
-                viewModel.cancelScan()
+                viewModel.cancelScan(persistCheckpoint: false)
             }
         )
         .fadeSlideIn()

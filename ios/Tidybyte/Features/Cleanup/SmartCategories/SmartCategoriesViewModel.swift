@@ -104,6 +104,7 @@ final class SmartCategoriesViewModel {
 
     /// C1/C2: owns the cancellable scan task + generation token.
     private let scanRunner = ScanRunner()
+    private var suppressCheckpointSaves = false
 
     /// One selection per photo, shared by all categories (a screenshot that
     /// is also a document shows the same check in both). The action bar, the
@@ -190,6 +191,7 @@ final class SmartCategoriesViewModel {
     /// Starts the scan unless one is already in flight. The scan runs in a
     /// tracked task so `cancelScan()` can stop it (D-01).
     func startScan() {
+        suppressCheckpointSaves = false
         scanRunner.start { [self] token in
             await self.scan(token: token)
         }
@@ -197,9 +199,10 @@ final class SmartCategoriesViewModel {
 
     /// Cancels an in-flight scan and returns the tool to `.idle`. No-op when
     /// nothing is scanning.
-    func cancelScan() {
+    func cancelScan(persistCheckpoint: Bool = true) {
         guard let token = scanRunner.currentToken else { return }
-        saveCheckpoint(token: token)
+        suppressCheckpointSaves = !persistCheckpoint
+        if persistCheckpoint { saveCheckpoint(token: token) }
         if scanRunner.cancel(), case .scanning = scanState {
             scanState = .idle
         }
@@ -381,7 +384,7 @@ final class SmartCategoriesViewModel {
     }
 
     private func saveCheckpoint(token: Int, additional: [CategorizedPhoto] = [], progress: Float? = nil) {
-        guard !Task.isCancelled, scanRunner.isCurrent(token), SavedScanStore.canPersistScan(), let runID = checkpointRunID,
+        guard !suppressCheckpointSaves, !Task.isCancelled, scanRunner.isCurrent(token), SavedScanStore.canPersistScan(), let runID = checkpointRunID,
               let startedAt = checkpointStartedAt, let scope = checkpointScope,
               SavedScanStore.currentScanScope() == scope else { return }
         SavedScanStore.saveCheckpoint(

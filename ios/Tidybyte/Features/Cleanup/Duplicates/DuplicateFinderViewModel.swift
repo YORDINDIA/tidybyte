@@ -42,6 +42,7 @@ final class DuplicateFinderViewModel {
     private let duplicateService: DuplicateDetectionService
     /// C1/C2: owns the cancellable scan task + generation token.
     private let scanRunner = ScanRunner()
+    private var suppressCheckpointSaves = false
 
     init() {
         duplicateService = DuplicateDetectionService(
@@ -94,12 +95,14 @@ final class DuplicateFinderViewModel {
     // MARK: - Scan lifecycle (DUP-02/C1)
 
     func startScan() {
+        suppressCheckpointSaves = false
         scanRunner.start { [self] token in
             await self.scan(token: token)
         }
     }
 
-    func cancelScan() {
+    func cancelScan(persistCheckpoint: Bool = true) {
+        suppressCheckpointSaves = !persistCheckpoint
         // The detection services publish a checkpoint as cancellation unwinds.
         // Keep the runner alive long enough for that callback to commit.
         if scanRunner.cancel(), case .scanning = scanState {
@@ -320,7 +323,7 @@ final class DuplicateFinderViewModel {
         startedAt: Date,
         scope: SavedScanStore.ScanScope?
     ) {
-        guard scanRunner.isCurrent(token), !Task.isCancelled,
+        guard !suppressCheckpointSaves, scanRunner.isCurrent(token), !Task.isCancelled,
               epoch == ScanResults.epoch, SavedScanStore.canPersistScan(),
               checkpointRunID == runID, let scope,
               SavedScanStore.currentScanScope() == scope else { return }

@@ -62,6 +62,7 @@ final class BlurryPhotosViewModel {
 
     /// C1/C2: owns the cancellable scan task + generation token.
     private let scanRunner = ScanRunner()
+    private var suppressCheckpointSaves = false
 
     var sensitivity: BlurSensitivity {
         AppPreferences.blurSensitivity()
@@ -96,6 +97,7 @@ final class BlurryPhotosViewModel {
     /// Starts the scan unless one is already in flight. The scan runs in a
     /// tracked task so `cancelScan()` can stop it (D-01).
     func startScan() {
+        suppressCheckpointSaves = false
         scanRunner.start { [self] token in
             await self.scan(token: token)
         }
@@ -103,9 +105,10 @@ final class BlurryPhotosViewModel {
 
     /// Cancels an in-flight scan and returns the tool to `.idle`. No-op when
     /// nothing is scanning.
-    func cancelScan() {
+    func cancelScan(persistCheckpoint: Bool = true) {
         guard let token = scanRunner.currentToken else { return }
-        saveCheckpoint(token: token)
+        suppressCheckpointSaves = !persistCheckpoint
+        if persistCheckpoint { saveCheckpoint(token: token) }
         if scanRunner.cancel(), case .scanning = scanState {
             scanState = .idle
         }
@@ -401,7 +404,7 @@ final class BlurryPhotosViewModel {
     }
 
     private func saveCheckpoint(token: Int, progress: Float? = nil) {
-        guard !Task.isCancelled, scanRunner.isCurrent(token), SavedScanStore.canPersistScan(),
+        guard !suppressCheckpointSaves, !Task.isCancelled, scanRunner.isCurrent(token), SavedScanStore.canPersistScan(),
               let runID = checkpointRunID,
               let startedAt = checkpointStartedAt,
               let scope = checkpointScope,
