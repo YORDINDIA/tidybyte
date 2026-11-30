@@ -190,8 +190,8 @@ struct SimilarPhotosView: View {
                 viewModel.cancelScan()
             },
             onStartOver: {
-                viewModel.cancelScan()
                 SavedScanStore.removeCheckpoint(name: SimilarPhotosViewModel.savedName)
+                viewModel.cancelScan()
             }
         )
         .fadeSlideIn()
