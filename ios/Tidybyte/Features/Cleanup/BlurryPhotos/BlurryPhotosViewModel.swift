@@ -37,6 +37,9 @@ final class BlurryPhotosViewModel {
     static let savedName = "blurry"
     /// Full checkpoint snapshots are written once per 100 processed items.
     private static let checkpointBatchSize = 100
+    /// Keep the progress bar responsive without writing a large snapshot for
+    /// every UI tick.
+    private static let progressUpdateInterval = 10
     var scanState: ScanState = .idle
     var activeTab: BlurryTab = .blurry
     /// Order inside a tab. The scan reads newest first, so Newest is the default.
@@ -229,6 +232,9 @@ final class BlurryPhotosViewModel {
             guard Self.shouldAnalyze(photo) else {
                 skippedScreenshotCount += 1
                 checkpointCursor = index + 1
+                if (index + 1) % Self.progressUpdateInterval == 0 {
+                    updateProgress(token: token, processedCount: index + 1, total: total)
+                }
                 if (index + 1) % Self.checkpointBatchSize == 0 {
                     saveCheckpoint(token: token, progress: Float(index + 1) / Float(max(total, 1)))
                 }
@@ -240,6 +246,9 @@ final class BlurryPhotosViewModel {
                   let cgImage = uiImage.cgImage else {
                 if scanRunner.isCurrent(token) { skippedAnalysisCount += 1 }
                 checkpointCursor = index + 1
+                if (index + 1) % Self.progressUpdateInterval == 0 {
+                    updateProgress(token: token, processedCount: index + 1, total: total)
+                }
                 if (index + 1) % Self.checkpointBatchSize == 0 {
                     saveCheckpoint(token: token, progress: Float(index + 1) / Float(max(total, 1)))
                 }
@@ -283,10 +292,11 @@ final class BlurryPhotosViewModel {
 
             checkpointCursor = index + 1
 
+            if (index + 1) % Self.progressUpdateInterval == 0 {
+                updateProgress(token: token, processedCount: index + 1, total: total)
+            }
             if (index + 1) % Self.checkpointBatchSize == 0 {
-                // C2: dropped when the scan is no longer current.
                 let progress = Float(index + 1) / Float(max(total, 1))
-                scanRunner.update(token, progress: progress) { self.scanState = .scanning(progress) }
                 saveCheckpoint(token: token, progress: progress)
             }
         }
@@ -326,6 +336,12 @@ final class BlurryPhotosViewModel {
             await pruneDeleted()
         }
         ScanResults.record(.blurry, count: analyzedPhotos.count, epoch: scanEpoch)
+    }
+
+    private func updateProgress(token: Int, processedCount: Int, total: Int) {
+        let progress = Float(processedCount) / Float(max(total, 1))
+        // C2: dropped when the scan is no longer current.
+        scanRunner.update(token, progress: progress) { self.scanState = .scanning(progress) }
     }
 
     // MARK: - Saved scan
