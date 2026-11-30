@@ -272,6 +272,7 @@ final class TextPhotosViewModel {
         let candidateIds = candidates.map(\.id)
         let resume = checkpoint.flatMap { saved in
             saved.scope == SavedScanStore.currentScanScope()
+                && saved.libraryEpoch == ScanResults.epoch
                 && saved.payload.candidateIds == candidateIds
                 ? saved.payload : nil
         }

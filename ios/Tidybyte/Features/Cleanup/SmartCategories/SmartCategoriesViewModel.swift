@@ -236,6 +236,7 @@ final class SmartCategoriesViewModel {
         let assetIds = assets.filter { $0.mediaType == .photo }.map(\.id)
         let resume = checkpoint.flatMap { saved in
             saved.scope == SavedScanStore.currentScanScope()
+                && saved.libraryEpoch == ScanResults.epoch
                 && saved.payload.assetIds == assetIds
                 ? saved.payload : nil
         }

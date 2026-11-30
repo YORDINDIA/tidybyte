@@ -188,6 +188,7 @@ final class BlurryPhotosViewModel {
         let assetIds = allPhotos.map(\.id)
         let resume = savedCheckpoint.flatMap { checkpoint in
             checkpoint.scope == SavedScanStore.currentScanScope()
+                && checkpoint.libraryEpoch == ScanResults.epoch
                 && checkpoint.payload.assetIds == assetIds
                 ? checkpoint.payload : nil
         }
