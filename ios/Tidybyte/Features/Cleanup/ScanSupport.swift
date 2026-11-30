@@ -120,13 +120,6 @@ final class ScanSessionCoordinator {
         remove(runner)
     }
 
-    func resume(_ tool: CleanupTool) {
-        guard var session = sessions[tool] else { return }
-        session.isDetached = false
-        sessions[tool] = session
-        visibleTool = tool
-    }
-
     func startOver(_ tool: CleanupTool) {
         if let checkpointName = tool.scanCheckpointName {
             SavedScanStore.removeCheckpoint(name: checkpointName)

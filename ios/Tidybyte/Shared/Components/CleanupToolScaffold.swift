@@ -287,9 +287,8 @@ struct ToolLoadingView<Skeleton: View>: View {
 }
 
 /// Re-entry screen for a scan that is still running after its destination was
-/// popped. The scan keeps running automatically. Resume marks the session as
-/// attached again, and Start Over cancels it before the normal idle screen is
-/// shown.
+/// popped. The scan keeps running automatically. Start Over cancels it before
+/// the normal idle screen is shown.
 struct ScanSessionContinuationView: View {
     let tool: CleanupTool
     let session: ScanSessionSnapshot
@@ -323,15 +322,6 @@ struct ScanSessionContinuationView: View {
                 .glassCard()
                 .padding(.horizontal, Spacing.lg)
                 .readableWidth()
-
-                if session.isDetached {
-                    Button("Resume Session") {
-                        scanCoordinator.resume(tool)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(tool.color)
-                    .scaleOnPress()
-                }
 
                 Button("Start Over", role: .destructive) {
                     scanCoordinator.startOver(tool)
