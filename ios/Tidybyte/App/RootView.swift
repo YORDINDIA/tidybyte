@@ -202,7 +202,8 @@ struct RootView: View {
                 appNavigation.handle(link)
             }
         }
-        .onChange(of: appNavigation.cleanupPath) { _, _ in
+        .onChange(of: appNavigation.cleanupPath) { oldPath, newPath in
+            scanSessionCoordinator.prepareForNavigation(from: oldPath, to: newPath)
             // The Cleanup stack can host a swipe session (Screenshots, Blurry,
             // Smart Categories). A navigation request parked behind that
             // session's pending deletions replays only once the stack is no
