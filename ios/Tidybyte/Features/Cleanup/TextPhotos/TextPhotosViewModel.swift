@@ -265,6 +265,10 @@ final class TextPhotosViewModel {
         let checkpoint = await SavedScanStore.loadCheckpoint(
             CheckpointPayload.self, name: Self.savedName, stamp: age.rawValue
         )
+        // Start Over may cancel while PhotoKit or checkpoint storage is
+        // suspended. Do not create a new run after cancellation, because its
+        // timestamp could be newer than the checkpoint tombstone.
+        guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
         let candidateIds = candidates.map(\.id)
         let resume = checkpoint.flatMap { saved in
             saved.scope == SavedScanStore.currentScanScope()

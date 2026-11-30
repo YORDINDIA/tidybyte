@@ -72,6 +72,10 @@ enum SavedScanStore {
     /// after its scan was cleared. A newer run starts after the clear and is
     /// still allowed to create a fresh checkpoint.
     private static var checkpointClearDates: [String: Date] = [:]
+    /// A Settings > Clear Saved Scans operation removes every checkpoint. Keep
+    /// a tombstone per directory so a callback from any pre-clear run cannot
+    /// recreate one of those files after the directory deletion is queued.
+    private static var checkpointClearAllDates: [URL: Date] = [:]
 
     private struct Envelope<Payload: Codable>: Codable {
         let version: Int
@@ -164,6 +168,7 @@ enum SavedScanStore {
         let file = checkpointURL(name)
         let version = checkpointFormatVersion
         let clearDate = checkpointClearDates[name]
+        let clearAllDate = checkpointClearAllDates[folder]
         queue.async {
             let checkpoint = ScanCheckpoint(
                 runID: runID,
@@ -180,6 +185,7 @@ enum SavedScanStore {
                 payload: payload
             )
             if let clearDate, checkpoint.startedAt <= clearDate { return }
+            if let clearAllDate, checkpoint.startedAt <= clearAllDate { return }
             guard shouldWriteCheckpoint(checkpoint, version: version, file: file) else { return }
             writeCheckpoint(checkpoint, version: version, folder: folder, file: file, name: name)
         }
@@ -246,6 +252,7 @@ enum SavedScanStore {
     static func removeAll() {
         checkpointClearDates.removeAll()
         let folder = directory
+        checkpointClearAllDates[folder] = .now
         queue.async { try? FileManager.default.removeItem(at: folder) }
     }
 

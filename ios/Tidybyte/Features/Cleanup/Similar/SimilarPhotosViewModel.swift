@@ -166,6 +166,10 @@ final class SimilarPhotosViewModel {
         let photos = await photoService.fetchAllPhotos()
             .sorted { ($0.creationDate ?? .distantPast) < ($1.creationDate ?? .distantPast) }
 
+        // Start Over may cancel while PhotoKit is fetching. Do not create a
+        // new run after cancellation, because its timestamp would be newer
+        // than the checkpoint tombstone and could recreate the cleared file.
+        guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
         let assetIds = photos.map(\.id).sorted()
         let resumePayload = savedCheckpoint.flatMap { $0.payload.assetIds == assetIds ? $0.payload : nil }
         let runID = UUID()

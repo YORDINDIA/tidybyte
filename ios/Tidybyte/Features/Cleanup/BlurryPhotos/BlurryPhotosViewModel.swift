@@ -181,6 +181,10 @@ final class BlurryPhotosViewModel {
         // (plus a second for every iCloud fallback).
         let phById = photoService.phAssetsById(allPhotos.map(\.id))
 
+        // Start Over may cancel while PhotoKit is fetching. Do not create a
+        // new run after cancellation, because its timestamp would be newer
+        // than the checkpoint tombstone and could recreate the cleared file.
+        guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
         let assetIds = allPhotos.map(\.id)
         let resume = savedCheckpoint.flatMap { checkpoint in
             checkpoint.scope == SavedScanStore.currentScanScope()
