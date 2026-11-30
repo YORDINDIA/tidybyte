@@ -35,6 +35,8 @@ final class BlurryPhotosViewModel {
     /// The sensitivity the results were scanned with: their saved stamp.
     private var scanStamp = ""
     static let savedName = "blurry"
+    /// Full checkpoint snapshots are written once per 100 processed items.
+    private static let checkpointBatchSize = 100
     var scanState: ScanState = .idle
     var activeTab: BlurryTab = .blurry
     /// Order inside a tab. The scan reads newest first, so Newest is the default.
@@ -228,7 +230,7 @@ final class BlurryPhotosViewModel {
             guard Self.shouldAnalyze(photo) else {
                 skippedScreenshotCount += 1
                 checkpointCursor = index + 1
-                if index % 10 == 0 {
+                if (index + 1) % Self.checkpointBatchSize == 0 {
                     saveCheckpoint(token: token, progress: Float(index + 1) / Float(max(total, 1)))
                 }
                 continue
@@ -239,7 +241,7 @@ final class BlurryPhotosViewModel {
                   let cgImage = uiImage.cgImage else {
                 if scanRunner.isCurrent(token) { skippedAnalysisCount += 1 }
                 checkpointCursor = index + 1
-                if index % 10 == 0 {
+                if (index + 1) % Self.checkpointBatchSize == 0 {
                     saveCheckpoint(token: token, progress: Float(index + 1) / Float(max(total, 1)))
                 }
                 continue
@@ -282,7 +284,7 @@ final class BlurryPhotosViewModel {
 
             checkpointCursor = index + 1
 
-            if index % 10 == 0 {
+            if (index + 1) % Self.checkpointBatchSize == 0 {
                 // C2: dropped when the scan is no longer current.
                 let progress = Float(index + 1) / Float(max(total, 1))
                 scanRunner.update(token, progress: progress) { self.scanState = .scanning(progress) }
