@@ -46,6 +46,9 @@ final class ScanSessionCoordinator {
 
     func detach(_ tool: CleanupTool) {
         guard var session = sessions[tool] else {
+            if let runner = runnerByTool.removeValue(forKey: tool) {
+                toolByRunner.removeValue(forKey: ObjectIdentifier(runner))
+            }
             if visibleTool == tool { visibleTool = nil }
             return
         }
