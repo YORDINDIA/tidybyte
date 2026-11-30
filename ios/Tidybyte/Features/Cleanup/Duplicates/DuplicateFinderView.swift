@@ -130,17 +130,12 @@ struct DuplicateFinderView: View {
         } message: {
             Text(CleanupDeletion.confirmMessage(L10n.string("The best copy of each group will be kept.")))
         }
-        // DUP-02: leaving the screen must stop the scan (it would otherwise run
-        // to completion in the background and re-enter on return).
         // Items deleted elsewhere leave their groups when the library changes.
         .task {
             await viewModel.restoreSavedScan()
         }
         .task(id: libraryMonitor.generation) {
             await viewModel.pruneDeleted()
-        }
-        .onDisappear {
-            viewModel.cancelScan()
         }
     }
 

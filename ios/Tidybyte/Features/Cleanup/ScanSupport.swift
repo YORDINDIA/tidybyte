@@ -224,9 +224,11 @@ final class ScanRunner {
     /// (e.g. `scanState = .idle`) right after. Cancellation propagates to
     /// structured children of the run — keep scan work structured (cf.
     /// `AlbumMembershipLoader`); detached tasks would not observe it.
-    func cancel() {
-        guard !ScanSessionCoordinator.shared.shouldPreserve(self) else { return }
+    @discardableResult
+    func cancel() -> Bool {
+        guard task != nil, !ScanSessionCoordinator.shared.shouldPreserve(self) else { return false }
         forceCancel()
+        return true
     }
 
     /// Cancels a run even when it is detached from the navigation stack.

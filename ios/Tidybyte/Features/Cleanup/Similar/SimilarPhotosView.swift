@@ -143,9 +143,6 @@ struct SimilarPhotosView: View {
         .task(id: libraryMonitor.generation) {
             await viewModel.pruneDeleted()
         }
-        .onDisappear {
-            viewModel.cancelScan()
-        }
     }
 
     // MARK: - Idle View

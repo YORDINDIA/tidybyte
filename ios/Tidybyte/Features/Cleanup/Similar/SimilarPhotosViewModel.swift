@@ -523,8 +523,7 @@ final class SimilarPhotosViewModel {
 
     func cancelScan() {
         saveCheckpoint()
-        scanRunner.cancel()
-        if case .scanning = scanState {
+        if scanRunner.cancel(), case .scanning = scanState {
             scanState = .idle
         }
     }

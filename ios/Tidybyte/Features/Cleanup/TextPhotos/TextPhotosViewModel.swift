@@ -232,8 +232,7 @@ final class TextPhotosViewModel {
     func cancelScan() {
         guard let token = scanRunner.currentToken else { return }
         saveCheckpoint(token: token)
-        scanRunner.cancel()
-        if case .scanning = scanState {
+        if scanRunner.cancel(), case .scanning = scanState {
             scanState = .idle
         }
     }

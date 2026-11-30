@@ -102,8 +102,7 @@ final class DuplicateFinderViewModel {
     func cancelScan() {
         // The detection services publish a checkpoint as cancellation unwinds.
         // Keep the runner alive long enough for that callback to commit.
-        scanRunner.cancel()
-        if case .scanning = scanState {
+        if scanRunner.cancel(), case .scanning = scanState {
             scanState = .idle
         }
     }
