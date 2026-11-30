@@ -395,7 +395,7 @@ final class DuplicateFinderViewModel {
                 type: exactGroups[exactIndex].type
             )
             var state = SelectionState(ids: selectedForDeletion)
-            state.setBest(newBest: assetId, oldBest: oldBest, groupAssets: exactGroups[exactIndex].assets)
+            state.setBest(newBest: assetId, oldBest: oldBest)
             selectedForDeletion = state.ids
             return
         }
@@ -409,7 +409,7 @@ final class DuplicateFinderViewModel {
                 type: visualGroups[visualIndex].type
             )
             var state = SelectionState(ids: selectedForDeletion)
-            state.setBest(newBest: assetId, oldBest: oldBest, groupAssets: visualGroups[visualIndex].assets)
+            state.setBest(newBest: assetId, oldBest: oldBest)
             selectedForDeletion = state.ids
         }
     }

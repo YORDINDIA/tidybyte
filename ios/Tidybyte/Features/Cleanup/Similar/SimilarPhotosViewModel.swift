@@ -585,7 +585,7 @@ final class SimilarPhotosViewModel {
         groups[index].bestAssetId = assetId
         groups[index].bestReason = .userChosen
         var state = SelectionState(ids: selectedForDeletion)
-        state.setBest(newBest: assetId, oldBest: oldBest, groupAssets: groups[index].assets)
+        state.setBest(newBest: assetId, oldBest: oldBest)
         selectedForDeletion = state.ids
     }
 

@@ -21,7 +21,7 @@ struct SelectionState {
     /// After a group's best asset changes, the new best leaves the deletion set.
     /// The previous best stays as the user left it, so a group can keep several
     /// photos instead of forcing a single survivor.
-    mutating func setBest(newBest: String, oldBest: String, groupAssets _: [AssetSummary]) {
+    mutating func setBest(newBest: String, oldBest: String) {
         guard newBest != oldBest else { return }
         ids.remove(newBest)
     }
