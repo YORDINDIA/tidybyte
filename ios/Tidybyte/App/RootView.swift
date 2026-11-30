@@ -154,6 +154,7 @@ struct RootView: View {
                 Task { await offerLimitedLibraryPickerIfNeeded() }
             } else if newPhase == .background {
                 saveCachedLibraryReads()
+                Task { await SavedScanStore.flush() }
             }
         }
         .onChange(of: hasCompletedOnboarding) { _, _ in

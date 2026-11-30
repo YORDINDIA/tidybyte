@@ -255,7 +255,7 @@ final class SimilarPhotosViewModel {
                 scope: scope
             )
             // C2: dropped when the scan is no longer current.
-            scanRunner.update(token) { self.scanState = .scanning(progress) }
+            scanRunner.update(token, progress: progress) { self.scanState = .scanning(progress) }
         }
 
         // A cancelled or superseded run must never publish results (its token is
@@ -272,6 +272,9 @@ final class SimilarPhotosViewModel {
         }
 
         groups = foundGroups
+        selectedForDeletion = Set(resumePayload?.selectedForDeletion ?? [])
+            .intersection(foundGroups.flatMap { $0.assets.map(\.id) })
+            .subtracting(foundGroups.map(\.bestAssetId))
         scanState = .completed
         scannedAt = .now
         scanTimeWindow = timeWindow
@@ -300,7 +303,7 @@ final class SimilarPhotosViewModel {
             name: Self.savedName,
             stamp: Self.stamp(timeWindow)
         )
-        guard let checkpoint, checkpoint.scope == scope, checkpoint.libraryEpoch == ScanResults.epoch else { return nil }
+        guard let checkpoint, checkpoint.scope == scope else { return nil }
         return checkpoint
     }
 
@@ -395,6 +398,27 @@ final class SimilarPhotosViewModel {
         let assetIds: [String]
         let clusterCursor: Int
         let groups: [CheckpointGroup]
+        let selectedForDeletion: [String]
+
+        init(
+            assetIds: [String],
+            clusterCursor: Int,
+            groups: [CheckpointGroup],
+            selectedForDeletion: [String] = []
+        ) {
+            self.assetIds = assetIds
+            self.clusterCursor = clusterCursor
+            self.groups = groups
+            self.selectedForDeletion = selectedForDeletion
+        }
+
+        init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            assetIds = try container.decode([String].self, forKey: .assetIds)
+            clusterCursor = try container.decode(Int.self, forKey: .clusterCursor)
+            groups = try container.decode([CheckpointGroup].self, forKey: .groups)
+            selectedForDeletion = try container.decodeIfPresent([String].self, forKey: .selectedForDeletion) ?? []
+        }
     }
 
     private var checkpointRunID: UUID?
@@ -410,7 +434,8 @@ final class SimilarPhotosViewModel {
         let payload = CheckpointPayload(
             assetIds: checkpointAssetIds,
             clusterCursor: checkpointCursor,
-            groups: checkpointGroups(from: groups)
+            groups: checkpointGroups(from: groups),
+            selectedForDeletion: selectedForDeletion.sorted()
         )
         SavedScanStore.saveCheckpoint(
             payload, name: Self.savedName, stamp: Self.stamp(scanTimeWindow), phase: "clusters",

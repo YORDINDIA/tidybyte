@@ -158,7 +158,7 @@ final class DuplicateFinderViewModel {
                 progress: { [weak self] progress in
                     Task { @MainActor in
                         // C2: dropped when the scan is no longer current.
-                        self?.scanRunner.update(token) { self?.scanState = .scanning(progress * scale) }
+                        self?.scanRunner.update(token, progress: progress * scale) { self?.scanState = .scanning(progress * scale) }
                     }
                 },
                 checkpoint: { [weak self] state, progress in
@@ -202,16 +202,18 @@ final class DuplicateFinderViewModel {
                 resume: resumePayload?.visual,
                 progress: { [weak self] progress in
                     Task { @MainActor in
-                        self?.scanRunner.update(token) { self?.scanState = .scanning(startProgress + progress * scale) }
+                        let value = startProgress + progress * scale
+                        self?.scanRunner.update(token, progress: value) { self?.scanState = .scanning(value) }
                     }
                 },
                 checkpoint: { [weak self] state, progress in
                     Task { @MainActor in
+                        let cursor = max(state.generationCursor, state.anchorCursor)
                         self?.persistCheckpoint(
                             token: token,
                             phase: "visual",
-                            cursor: state.anchorCursor,
-                            processedCount: state.anchorCursor,
+                            cursor: cursor,
+                            processedCount: cursor,
                             totalCount: assets.count,
                             progress: startProgress + progress * scale,
                             stamp: currentScanType.rawValue,
@@ -258,6 +260,7 @@ final class DuplicateFinderViewModel {
         scannedAt = .now
         savedScanDate = nil
         saveScan()
+        selectNonBestAssets()
         if checkpointScope == .limited {
             // Keep a complete limited-scope result as a resumable partial scan.
             // The next entry restores it without treating hidden assets as gone.
@@ -276,7 +279,8 @@ final class DuplicateFinderViewModel {
                     }
                 )
                 SavedScanStore.saveCheckpoint(
-                    CheckpointPayload(assetIds: assetIds, exact: exactCheckpoint, visual: visualCheckpoint),
+                    CheckpointPayload(assetIds: assetIds, exact: exactCheckpoint, visual: visualCheckpoint,
+                                     selectedForDeletion: selectedForDeletion.sorted()),
                     name: Self.savedName, stamp: currentScanType.rawValue, phase: "complete",
                     cursor: assetIds.count, processedCount: assetIds.count, totalCount: assetIds.count,
                     progress: 1, libraryEpoch: scanEpoch, scope: scope, runID: runID, startedAt: startedAt
@@ -290,7 +294,6 @@ final class DuplicateFinderViewModel {
         checkpointScope = nil
         ScanResults.record(.duplicates, count: totalDuplicateCount, epoch: scanEpoch)
 
-        selectNonBestAssets()
     }
 
     private func loadCheckpoint(for type: DuplicateScanType) async -> SavedScanStore.ScanCheckpoint<CheckpointPayload>? {
@@ -300,7 +303,7 @@ final class DuplicateFinderViewModel {
             name: Self.savedName,
             stamp: type.rawValue
         )
-        guard let checkpoint, checkpoint.scope == scope, checkpoint.libraryEpoch == ScanResults.epoch else { return nil }
+        guard let checkpoint, checkpoint.scope == scope else { return nil }
         return checkpoint
     }
 
@@ -359,6 +362,27 @@ final class DuplicateFinderViewModel {
         let assetIds: [String]
         let exact: ExactDuplicateCheckpoint?
         let visual: VisualDuplicateCheckpoint?
+        let selectedForDeletion: [String]
+
+        init(
+            assetIds: [String],
+            exact: ExactDuplicateCheckpoint?,
+            visual: VisualDuplicateCheckpoint?,
+            selectedForDeletion: [String] = []
+        ) {
+            self.assetIds = assetIds
+            self.exact = exact
+            self.visual = visual
+            self.selectedForDeletion = selectedForDeletion
+        }
+
+        init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            assetIds = try container.decode([String].self, forKey: .assetIds)
+            exact = try container.decodeIfPresent(ExactDuplicateCheckpoint.self, forKey: .exact)
+            visual = try container.decodeIfPresent(VisualDuplicateCheckpoint.self, forKey: .visual)
+            selectedForDeletion = try container.decodeIfPresent([String].self, forKey: .selectedForDeletion) ?? []
+        }
     }
 
     private var checkpointRunID: UUID?

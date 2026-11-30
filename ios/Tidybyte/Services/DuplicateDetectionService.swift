@@ -368,8 +368,10 @@ actor DuplicateDetectionService {
             }
             processed = index + 1
             let value = 0.1 + Float(processed) / Float(max(totalAssets, 1)) * 0.9
-            let state = Self.exactCheckpoint(cursor: processed, hashGroups: hashGroups, skippedCount: skipped)
-            checkpoint(state, value)
+            if processed % 10 == 0 || processed == flattened.count {
+                let state = Self.exactCheckpoint(cursor: processed, hashGroups: hashGroups, skippedCount: skipped)
+                checkpoint(state, value)
+            }
             if step.advances(to: value) { progress(value) }
         }
 
@@ -465,15 +467,17 @@ actor DuplicateDetectionService {
                 }
             }
             let value = generationWeight * Float(index + 1) / Float(max(total, 1))
-            checkpoint(
-                VisualDuplicateCheckpoint(
-                    generationCursor: index + 1,
-                    anchorCursor: 0,
-                    attemptedPairs: 0,
-                    groups: []
-                ),
-                value
-            )
+            if (index + 1) % 10 == 0 || index + 1 == total {
+                checkpoint(
+                    VisualDuplicateCheckpoint(
+                        generationCursor: index + 1,
+                        anchorCursor: 0,
+                        attemptedPairs: 0,
+                        groups: []
+                    ),
+                    value
+                )
+            }
             if step.advances(to: value) { progress(value) }
         }
 
@@ -606,7 +610,9 @@ actor DuplicateDetectionService {
             }
 
             let value = min(generationWeight + comparisonWeight * Float(attemptedPairs) / Float(comparisonTotal), 1.0)
-            checkpoint(Self.visualCheckpoint(anchorCursor: i + 1, attemptedPairs: attemptedPairs, groups: groups), value)
+            if (i + 1) % 10 == 0 || i + 1 == featurePrints.count {
+                checkpoint(Self.visualCheckpoint(anchorCursor: i + 1, attemptedPairs: attemptedPairs, groups: groups), value)
+            }
             if step.advances(to: value) { progress(value) }
         }
 

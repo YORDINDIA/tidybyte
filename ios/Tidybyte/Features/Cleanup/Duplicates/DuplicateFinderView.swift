@@ -188,6 +188,10 @@ struct DuplicateFinderView: View {
             onCancel: {
                 HapticHelper.impact(.light)
                 viewModel.cancelScan()
+            },
+            onStartOver: {
+                viewModel.cancelScan()
+                SavedScanStore.removeCheckpoint(name: DuplicateFinderViewModel.savedName)
             }
         )
         .fadeSlideIn()
@@ -196,7 +200,12 @@ struct DuplicateFinderView: View {
     // MARK: - Results
 
     private var resultsView: some View {
-        Group {
+        VStack(spacing: 0) {
+            LimitedLibraryBanner()
+                .padding(.horizontal, Spacing.lg)
+                .padding(.top, Spacing.sm)
+
+            Group {
             if viewModel.allGroups.isEmpty {
                 EmptyStateView(icon: "checkmark.circle", title: "No Duplicates Found", message: "Your photo library is clean!", iconColor: .green, actionTitle: "Scan Again") {
                     viewModel.scanState = .idle
@@ -300,6 +309,7 @@ struct DuplicateFinderView: View {
                         }
                     }
                 }
+            }
             }
         }
     }

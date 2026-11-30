@@ -222,6 +222,10 @@ struct BlurryPhotosView: View {
             onCancel: {
                 HapticHelper.impact(.light)
                 viewModel.cancelScan()
+            },
+            onStartOver: {
+                viewModel.cancelScan()
+                SavedScanStore.removeCheckpoint(name: BlurryPhotosViewModel.savedName)
             }
         )
     }

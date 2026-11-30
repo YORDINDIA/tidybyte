@@ -128,6 +128,9 @@ final class ScanSessionCoordinator {
     }
 
     func startOver(_ tool: CleanupTool) {
+        if let checkpointName = tool.scanCheckpointName {
+            SavedScanStore.removeCheckpoint(name: checkpointName)
+        }
         guard let runner = runnerByTool[tool] else {
             sessions.removeValue(forKey: tool)
             return
@@ -141,6 +144,19 @@ final class ScanSessionCoordinator {
         runnerByTool.removeValue(forKey: tool)
         sessions.removeValue(forKey: tool)
         if visibleTool == tool { visibleTool = nil }
+    }
+}
+
+private extension CleanupTool {
+    var scanCheckpointName: String? {
+        switch self {
+        case .duplicates: "duplicates"
+        case .similar: "similar"
+        case .blurry: "blurry"
+        case .smartCategories: "smartCategories"
+        case .textPhotos: "textPhotos"
+        default: nil
+        }
     }
 }
 
@@ -234,10 +250,11 @@ final class ScanRunner {
     func update(_ token: Int, _ apply: @MainActor () -> Void) {
         guard isCurrent(token) else { return }
         apply()
-        // Existing scanner call sites publish their determinate value through
-        // the view model. The shared session still receives a heartbeat here,
-        // so a detached continuation remains observable even for scans whose
-        // progress is not yet exposed by their model.
-        ScanSessionCoordinator.shared.didProgress(self, progress: 0)
+    }
+
+    func update(_ token: Int, progress: Float, _ apply: @MainActor () -> Void) {
+        guard isCurrent(token) else { return }
+        apply()
+        ScanSessionCoordinator.shared.didProgress(self, progress: progress)
     }
 }

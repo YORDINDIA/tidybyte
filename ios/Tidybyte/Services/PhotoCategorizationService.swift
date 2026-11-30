@@ -46,6 +46,19 @@ actor PhotoCategorizationService {
         sensitivity: CategorySensitivity,
         progress: @Sendable (Float) -> Void
     ) async -> [CategorizedPhoto] {
+        await categorize(assets: assets, sensitivity: sensitivity, startIndex: 0,
+                         progress: progress, checkpoint: { _, _ in })
+    }
+
+    /// Resumable categorization. The callback receives the processed result
+    /// set and the next photo index after each bounded batch.
+    func categorize(
+        assets: [AssetSummary],
+        sensitivity: CategorySensitivity,
+        startIndex: Int,
+        progress: @Sendable (Float) -> Void,
+        checkpoint: @Sendable ([CategorizedPhoto], Int) async -> Void
+    ) async -> [CategorizedPhoto] {
         let photos = assets.filter { $0.mediaType == .photo }
         let total = photos.count
         var results: [CategorizedPhoto] = []
@@ -53,7 +66,8 @@ actor PhotoCategorizationService {
         // below would otherwise do one identifier lookup per image.
         let phById = photoService.phAssetsById(photos.map(\.id))
 
-        for (index, asset) in photos.enumerated() {
+        let firstIndex = min(max(startIndex, 0), photos.count)
+        for (index, asset) in photos.enumerated() where index >= firstIndex {
             if Task.isCancelled { return results }
             if index % 20 == 0 {
                 await Task.yield()
@@ -93,6 +107,7 @@ actor PhotoCategorizationService {
 
             if index % 10 == 0 {
                 progress(Float(index + 1) / Float(max(total, 1)))
+                await checkpoint(results, index + 1)
             }
         }
 

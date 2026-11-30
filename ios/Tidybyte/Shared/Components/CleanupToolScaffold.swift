@@ -149,6 +149,8 @@ struct ToolScanningView: View {
     var detail: String?
     var cancelTitle: LocalizedStringKey = "Cancel"
     let onCancel: () -> Void
+    var startOverTitle: LocalizedStringKey = "Start Over"
+    var onStartOver: (() -> Void)?
 
     /// The percentage alone. Language-independent, so it stays out of the
     /// catalog: a bare number is the same everywhere and needs no translation.
@@ -217,6 +219,15 @@ struct ToolScanningView: View {
                     .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
             }
             .scaleOnPress()
+
+            if let onStartOver {
+                Button(role: .destructive, action: onStartOver) {
+                    Text(startOverTitle)
+                        .font(.subheadline.weight(.semibold))
+                }
+                .buttonStyle(.bordered)
+                .scaleOnPress()
+            }
 
             Spacer()
         }

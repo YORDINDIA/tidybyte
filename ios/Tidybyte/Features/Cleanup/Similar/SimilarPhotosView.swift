@@ -191,6 +191,10 @@ struct SimilarPhotosView: View {
             onCancel: {
                 HapticHelper.impact(.light)
                 viewModel.cancelScan()
+            },
+            onStartOver: {
+                viewModel.cancelScan()
+                SavedScanStore.removeCheckpoint(name: SimilarPhotosViewModel.savedName)
             }
         )
         .fadeSlideIn()
@@ -199,7 +203,12 @@ struct SimilarPhotosView: View {
     // MARK: - Results View
 
     private var resultsView: some View {
-        Group {
+        VStack(spacing: 0) {
+            LimitedLibraryBanner()
+                .padding(.horizontal, Spacing.lg)
+                .padding(.top, Spacing.sm)
+
+            Group {
             if viewModel.groups.isEmpty {
                 EmptyStateView(
                     icon: "checkmark.circle",
@@ -303,6 +312,7 @@ struct SimilarPhotosView: View {
                         }
                     }
                 }
+            }
             }
         }
     }

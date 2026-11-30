@@ -186,6 +186,10 @@ struct TextPhotosView: View {
             onCancel: {
                 HapticHelper.impact(.light)
                 viewModel.cancelScan()
+            },
+            onStartOver: {
+                viewModel.cancelScan()
+                SavedScanStore.removeCheckpoint(name: TextPhotosViewModel.savedName)
             }
         )
     }

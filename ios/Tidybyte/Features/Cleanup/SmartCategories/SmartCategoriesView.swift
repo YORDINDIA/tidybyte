@@ -257,6 +257,10 @@ struct SmartCategoriesView: View {
                 HapticHelper.impact(.light)
                 viewModel.cancelScan()
                 viewModel.cancelSearch()
+            },
+            onStartOver: {
+                viewModel.cancelScan()
+                SavedScanStore.removeCheckpoint(name: SmartCategoriesViewModel.savedName)
             }
         )
         .fadeSlideIn()
