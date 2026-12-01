@@ -86,12 +86,13 @@ final class BlurryPhotosViewModel {
         selectedIds.subtracting(filteredPhotos.map(\.id)).count
     }
 
-    /// Eligibility for quality analysis: screenshots are excluded — they're
-    /// covered by the dedicated Screenshots tool. Live Photos ARE analyzed:
-    /// their still frame can still be blurry/overexposed and no other tool
-    /// covers them (D-04).
+    /// Eligibility for quality analysis: screenshots are excluded because they
+    /// are covered by the dedicated Screenshots tool. Portrait-mode photos
+    /// are excluded because their intentional depth blur is not a quality issue.
+    /// Live Photos remain eligible because their still frame can be blurry or
+    /// overexposed and no other tool covers them (D-04).
     nonisolated static func shouldAnalyze(_ asset: AssetSummary) -> Bool {
-        !asset.isScreenshot
+        !asset.isScreenshot && !asset.isPortraitMode
     }
 
     /// Starts the scan unless one is already in flight. The scan runs in a
@@ -208,7 +209,9 @@ final class BlurryPhotosViewModel {
         if let resume {
             let summaries = await SavedScanStore.summaries(for: resume.photos.map(\.id))
             analyzedPhotos = resume.photos.compactMap { photo in
-                guard let asset = summaries[photo.id], SavedScanStore.sameModification(photo.modified, asset.modificationDate) else { return nil }
+                guard let asset = summaries[photo.id],
+                      Self.shouldAnalyze(asset),
+                      SavedScanStore.sameModification(photo.modified, asset.modificationDate) else { return nil }
                 return AnalyzedPhoto(id: photo.id, asset: asset, blurScore: photo.blurScore,
                                      luminance: photo.luminance, categories: photo.categories,
                                      smudgeConfidence: photo.smudgeConfidence)
@@ -232,9 +235,10 @@ final class BlurryPhotosViewModel {
             }
 
             // D-04: screenshots are handled by the dedicated Screenshots tool;
-            // Live Photos stay eligible (see `shouldAnalyze`).
+            // Portrait-mode depth blur is intentional; Live Photos stay
+            // eligible (see `shouldAnalyze`).
             guard Self.shouldAnalyze(photo) else {
-                skippedScreenshotCount += 1
+                if photo.isScreenshot { skippedScreenshotCount += 1 }
                 checkpointCursor = index + 1
                 if (index + 1) % Self.progressUpdateInterval == 0 {
                     updateProgress(token: token, processedCount: index + 1, total: total)
@@ -454,7 +458,9 @@ final class BlurryPhotosViewModel {
         // The user left, or started a scan meanwhile: that wins.
         guard !Task.isCancelled, scanState == .idle, analyzedPhotos.isEmpty else { return }
         let restored = saved.payload.photos.compactMap { photo -> AnalyzedPhoto? in
-            guard let asset = summaries[photo.id], SavedScanStore.sameModification(photo.modified, asset.modificationDate) else { return nil }
+            guard let asset = summaries[photo.id],
+                  Self.shouldAnalyze(asset),
+                  SavedScanStore.sameModification(photo.modified, asset.modificationDate) else { return nil }
             return AnalyzedPhoto(id: photo.id, asset: asset, blurScore: photo.blurScore, luminance: photo.luminance,
                                  categories: photo.categories, smudgeConfidence: photo.smudgeConfidence)
         }

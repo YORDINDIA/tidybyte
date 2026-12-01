@@ -62,6 +62,10 @@ final class CategorizationRegressionTests: XCTestCase {
         XCTAssertFalse(BlurryPhotosViewModel.shouldAnalyze(makeAsset(isScreenshot: true)))
     }
 
+    func testShouldAnalyzeExcludesPortraitModePhotos() {
+        XCTAssertFalse(BlurryPhotosViewModel.shouldAnalyze(makeAsset(isPortraitMode: true)))
+    }
+
     func testShouldAnalyzeIncludesRegularAndLivePhotos() {
         XCTAssertTrue(BlurryPhotosViewModel.shouldAnalyze(makeAsset(isScreenshot: false)))
         XCTAssertTrue(BlurryPhotosViewModel.shouldAnalyze(makeAsset(isScreenshot: false, isLivePhoto: true)))
@@ -69,8 +73,12 @@ final class CategorizationRegressionTests: XCTestCase {
 
     // MARK: - Helpers
 
-    private func makeAsset(isScreenshot: Bool, isLivePhoto: Bool = false) -> AssetSummary {
-        AssetSummary(
+    private func makeAsset(
+        isScreenshot: Bool = false,
+        isLivePhoto: Bool = false,
+        isPortraitMode: Bool = false
+    ) -> AssetSummary {
+        var asset = AssetSummary(
             id: UUID().uuidString,
             mediaType: .photo,
             creationDate: .now,
@@ -87,5 +95,7 @@ final class CategorizationRegressionTests: XCTestCase {
             isScreenshot: isScreenshot,
             isLocallyAvailable: true
         )
+        asset.isPortraitMode = isPortraitMode
+        return asset
     }
 }

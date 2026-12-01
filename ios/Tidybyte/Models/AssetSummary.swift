@@ -43,6 +43,8 @@ struct AssetSummary: Identifiable, Sendable, Hashable {
     let isLivePhoto: Bool
     let isScreenshot: Bool
     let isLocallyAvailable: Bool
+    /// Captured with the Camera app's Portrait mode and its depth effect.
+    var isPortraitMode = false
     var assetOrigin: AssetOrigin = .unknown
     /// The frame the user or the camera picked inside a burst. `.none` for
     /// every asset that is not a burst frame.

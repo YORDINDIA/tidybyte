@@ -1289,7 +1289,7 @@ actor PhotoLibraryService {
             mediaType = .unknown
         }
 
-        return AssetSummary(
+        var summary = AssetSummary(
             id: asset.localIdentifier,
             mediaType: mediaType,
             creationDate: asset.creationDate,
@@ -1316,6 +1316,8 @@ actor PhotoLibraryService {
             isSpatial: asset.mediaSubtypes.contains(.spatialMedia),
             primaryResourceSize: resources.primaryFileSize
         )
+        summary.isPortraitMode = asset.mediaSubtypes.contains(.photoDepthEffect)
+        return summary
     }
 
     /// Best-effort classification of where an asset came from, used by the Smart
