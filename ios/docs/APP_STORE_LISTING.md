@@ -1,10 +1,8 @@
 # App Store Connect Listing — TidyByte
 
-> **Status (2026-11-25):** 1.4.0 (build 15) is live, and the website shows
-> it. 1.4.1 (build 16) is next: sharp photos on the comparison screens (#44)
-> and Select for one whole group in Duplicates (#45). Its copy is below and in
-> `docs/appstore/listings.json`. Update the website after App Review approves
-> 1.4.1.
+> **Status (2026-12-01):** 1.4.1 (build 16) is live. 1.4.2 (build 17) is
+> next: scan progress survives leaving cleanup screens, with saved checkpoints
+> and automatic resume. Its copy is below and in `docs/appstore/listings.json`.
 > The site's `/changelog` is the canonical version history.
 
 Paste-ready copy for App Store Connect. Char-count annotations are inline. Anything marked **TODO** needs a human decision before submission.
@@ -304,7 +302,14 @@ Both are fixed sizes — the 1179-vs-1206 slack the iPhone row allows does not a
 
 ---
 
-## 12. What's New (v1.4.1 release notes)
+## 12. What's New (v1.4.2 release notes)
+
+```
+Scan progress now survives leaving a cleanup screen. Duplicates, Similar Photos, Blurry Photos, Smart Categories, and Text Photos resume from saved checkpoints, including limited Photos access. Start Over lets you discard a saved scan and begin again. Everything still runs on your device: no account, no ads, no subscription.
+```
+Length: 326 chars. The English note is updated for 1.4.2. Existing localized notes remain from 1.4.1 until native translations are reviewed.
+
+### v1.4.1 release notes, for the record
 
 ```
 When you compare photos in Duplicates and Similar Photos, they are now sharp, the same as in the full-screen view. In Duplicates, a new Select button on each group marks every copy except the one you keep. Everything still runs on your device: no account, no ads, no subscription.
@@ -377,6 +382,7 @@ Length: 268 chars. Source: `scripts/localization/translations/_notes-1.1.0.mjs`.
 
 | Version | Build | Release notes source |
 |---|---|---|
+| 1.4.2 | 17 | §12 above. Scan progress survives leaving cleanup screens, with saved checkpoints, automatic resume, limited-access scope checks, and Start Over. |
 | 1.4.1 | 16 | §12 above. The Compare screen (Duplicates) and Review Group screen (Similar Photos) load a sharp photo at the card's pixel size; before, they showed PhotoKit's fast thumbnail, often a small degraded copy (#44). Select in each Duplicates group header marks every copy but the keeper (#45). |
 | 1.4.0 | 15 | §12, "v1.4.0 release notes, for the record". Build 14 was uploaded but never submitted; build 15 adds #42. Batches survive leaving the app (BGContinuedProcessingTask on iOS 26, resume on return before; Stop deletes originals again), saved swipe sessions (Swipe tab, Cleanup review and Live Photo decks) with Keep for Later, Start Over on finished saved decks (not Not Swiped Yet or Largest First), Undo in the button row, Reduce Swipe Motion, and saved scans and picks in the Cleanup tools. |
 | 1.3.0 | 13 | §12, "v1.3.0 release notes, for the record". Live Photo swipe review (marked photos convert in one batch, one iOS delete prompt), the Text Photos tool, sort options in every Cleanup tool, and the Largest First swipe deck. |
