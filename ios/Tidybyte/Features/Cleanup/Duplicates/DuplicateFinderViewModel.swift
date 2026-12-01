@@ -42,6 +42,7 @@ final class DuplicateFinderViewModel {
     private let duplicateService: DuplicateDetectionService
     /// C1/C2: owns the cancellable scan task + generation token.
     private let scanRunner = ScanRunner()
+    private var suppressCheckpointSaves = false
 
     init() {
         duplicateService = DuplicateDetectionService(
@@ -94,14 +95,18 @@ final class DuplicateFinderViewModel {
     // MARK: - Scan lifecycle (DUP-02/C1)
 
     func startScan() {
+        suppressCheckpointSaves = false
         scanRunner.start { [weak self] token in
-            await self?.scan(token: token)
+            guard let self else { return }
+            await self.scan(token: token)
         }
     }
 
-    func cancelScan() {
-        scanRunner.cancel()
-        if case .scanning = scanState {
+    func cancelScan(persistCheckpoint: Bool = true) {
+        suppressCheckpointSaves = !persistCheckpoint
+        // The detection services publish a checkpoint as cancellation unwinds.
+        // Keep the runner alive long enough for that callback to commit.
+        if scanRunner.cancel(), case .scanning = scanState {
             scanState = .idle
         }
     }
@@ -115,6 +120,9 @@ final class DuplicateFinderViewModel {
         // epoch, and this run's result must then be dropped rather than
         // published as a pre-change count.
         let scanEpoch = ScanResults.epoch
+        let currentScanType = scanType
+        let savedCheckpoint = await loadCheckpoint(for: currentScanType)
+        guard !Task.isCancelled, scanRunner.isCurrent(token), scanEpoch == ScanResults.epoch else { return }
         scanState = .scanning(0)
         selectedForDeletion.removeAll()
         // Both lists go, not only the scanned type's: a result from an earlier
@@ -128,7 +136,6 @@ final class DuplicateFinderViewModel {
         // Capture the scan type once so progress math stays consistent even if the
         // view model is deallocated mid-scan (the @Sendable closures would otherwise
         // read self?.scanType and silently default to the wrong multiplier).
-        let currentScanType = scanType
         let assets = await photoService.fetchAssets(filter: .allMedia)
 
         // A cancelled scan leaves the state alone: `cancelScan()` already moved
@@ -136,27 +143,92 @@ final class DuplicateFinderViewModel {
         // restarted while this one was still unwinding (C1/C2).
         if Task.isCancelled { return }
 
+        let assetIds = assets.map(\.id).sorted()
+        let resumePayload = savedCheckpoint.flatMap { $0.payload.assetIds == assetIds ? $0.payload : nil }
+        let runID = UUID()
+        let startedAt = Date.now
+        let scope = SavedScanStore.currentScanScope()
+        checkpointRunID = runID
+        checkpointStartedAt = startedAt
+        checkpointScope = scope
+        var exactCheckpointForVisual: ExactDuplicateCheckpoint?
+
         if currentScanType == .exact || currentScanType == .all {
             let scale: Float = currentScanType == .all ? 0.5 : 1.0
-            let result = await duplicateService.findExactDuplicates(assets: assets) { [weak self] progress in
-                Task { @MainActor in
-                    // C2: dropped when the scan is no longer current.
-                    self?.scanRunner.update(token) { self?.scanState = .scanning(progress * scale) }
+            let result = await duplicateService.findExactDuplicates(
+                assets: assets,
+                resume: resumePayload?.exact,
+                progress: { [weak self] progress in
+                    Task { @MainActor in
+                        // C2: dropped when the scan is no longer current.
+                        self?.scanRunner.update(token, progress: progress * scale) { self?.scanState = .scanning(progress * scale) }
+                    }
+                },
+                checkpoint: { [weak self] state, progress in
+                    Task { @MainActor in
+                        self?.persistCheckpoint(
+                            token: token,
+                            phase: "exact",
+                            cursor: state.cursor,
+                            processedCount: state.cursor,
+                            totalCount: assets.count,
+                            progress: progress * scale,
+                            stamp: currentScanType.rawValue,
+                            payload: CheckpointPayload(assetIds: assetIds, exact: state, visual: nil),
+                            epoch: scanEpoch,
+                            runID: runID,
+                            startedAt: startedAt,
+                            scope: scope
+                        )
+                    }
                 }
-            }
+            )
             guard !Task.isCancelled else { return }
             exactGroups = result.groups
             skippedICloudCount = result.skippedCount
+            if currentScanType == .all {
+                exactCheckpointForVisual = ExactDuplicateCheckpoint(
+                    cursor: assets.count,
+                    hashGroups: Dictionary(uniqueKeysWithValues: result.groups.map { ($0.id, $0.assets.map(\.id)) }),
+                    skippedCount: result.skippedCount
+                )
+            }
         }
+
+        let savedExactCheckpoint = exactCheckpointForVisual
 
         if currentScanType == .visual || currentScanType == .all {
             let startProgress: Float = currentScanType == .all ? 0.5 : 0
             let scale: Float = currentScanType == .all ? 0.5 : 1.0
-            let foundVisualGroups = await duplicateService.findVisualDuplicates(assets: assets) { [weak self] progress in
-                Task { @MainActor in
-                    self?.scanRunner.update(token) { self?.scanState = .scanning(startProgress + progress * scale) }
+            let foundVisualGroups = await duplicateService.findVisualDuplicates(
+                assets: assets,
+                resume: resumePayload?.visual,
+                progress: { [weak self] progress in
+                    Task { @MainActor in
+                        let value = startProgress + progress * scale
+                        self?.scanRunner.update(token, progress: value) { self?.scanState = .scanning(value) }
+                    }
+                },
+                checkpoint: { [weak self] state, progress in
+                    Task { @MainActor in
+                        let cursor = max(state.generationCursor, state.anchorCursor)
+                        self?.persistCheckpoint(
+                            token: token,
+                            phase: "visual",
+                            cursor: cursor,
+                            processedCount: cursor,
+                            totalCount: assets.count,
+                            progress: startProgress + progress * scale,
+                            stamp: currentScanType.rawValue,
+                            payload: CheckpointPayload(assetIds: assetIds, exact: savedExactCheckpoint, visual: state),
+                            epoch: scanEpoch,
+                            runID: runID,
+                            startedAt: startedAt,
+                            scope: scope
+                        )
+                    }
                 }
-            }
+            )
             guard !Task.isCancelled else { return }
             visualGroups = foundVisualGroups
         }
@@ -191,9 +263,85 @@ final class DuplicateFinderViewModel {
         scannedAt = .now
         savedScanDate = nil
         saveScan()
+        selectNonBestAssets()
+        if checkpointScope == .limited {
+            // Keep a complete limited-scope result as a resumable partial scan.
+            // The next entry restores it without treating hidden assets as gone.
+            if let scope = checkpointScope {
+                let exactCheckpoint = ExactDuplicateCheckpoint(
+                    cursor: Int.max,
+                    hashGroups: Dictionary(uniqueKeysWithValues: exactGroups.map { ($0.id, $0.assets.map(\.id)) }),
+                    skippedCount: skippedICloudCount
+                )
+                let visualCheckpoint = VisualDuplicateCheckpoint(
+                    generationCursor: Int.max,
+                    anchorCursor: Int.max,
+                    attemptedPairs: 0,
+                    groups: visualGroups.map { group in
+                        DuplicateGroupCheckpoint(id: group.id, assetIds: group.assets.map(\.id), bestAssetId: group.bestAssetId)
+                    }
+                )
+                SavedScanStore.saveCheckpoint(
+                    CheckpointPayload(assetIds: assetIds, exact: exactCheckpoint, visual: visualCheckpoint,
+                                     selectedForDeletion: selectedForDeletion.sorted()),
+                    name: Self.savedName, stamp: currentScanType.rawValue, phase: "complete",
+                    cursor: assetIds.count, processedCount: assetIds.count, totalCount: assetIds.count,
+                    progress: 1, libraryEpoch: scanEpoch, scope: scope, runID: runID, startedAt: startedAt
+                )
+            }
+        } else {
+            SavedScanStore.removeCheckpoint(name: Self.savedName)
+        }
+        checkpointRunID = nil
+        checkpointStartedAt = nil
+        checkpointScope = nil
         ScanResults.record(.duplicates, count: totalDuplicateCount, epoch: scanEpoch)
 
-        selectNonBestAssets()
+    }
+
+    private func loadCheckpoint(for type: DuplicateScanType) async -> SavedScanStore.ScanCheckpoint<CheckpointPayload>? {
+        guard SavedScanStore.canPersistScan(), let scope = SavedScanStore.currentScanScope(), scanState == .idle else { return nil }
+        let checkpoint = await SavedScanStore.loadCheckpoint(
+            CheckpointPayload.self,
+            name: Self.savedName,
+            stamp: type.rawValue
+        )
+        guard let checkpoint, checkpoint.scope == scope, checkpoint.libraryEpoch == ScanResults.epoch else { return nil }
+        return checkpoint
+    }
+
+    private func persistCheckpoint(
+        token: Int,
+        phase: String,
+        cursor: Int,
+        processedCount: Int,
+        totalCount: Int,
+        progress: Float,
+        stamp: String,
+        payload: CheckpointPayload,
+        epoch: Int,
+        runID: UUID,
+        startedAt: Date,
+        scope: SavedScanStore.ScanScope?
+    ) {
+        guard !suppressCheckpointSaves, scanRunner.isCurrent(token), !Task.isCancelled,
+              epoch == ScanResults.epoch, SavedScanStore.canPersistScan(),
+              checkpointRunID == runID, let scope,
+              SavedScanStore.currentScanScope() == scope else { return }
+        SavedScanStore.saveCheckpoint(
+            payload,
+            name: Self.savedName,
+            stamp: stamp,
+            phase: phase,
+            cursor: cursor,
+            processedCount: processedCount,
+            totalCount: totalCount,
+            progress: progress,
+            libraryEpoch: epoch,
+            scope: scope,
+            runID: runID,
+            startedAt: startedAt
+        )
     }
 
     // MARK: - Saved scan
@@ -213,6 +361,37 @@ final class DuplicateFinderViewModel {
         let skippedICloudCount: Int
     }
 
+    private struct CheckpointPayload: Codable, Sendable {
+        let assetIds: [String]
+        let exact: ExactDuplicateCheckpoint?
+        let visual: VisualDuplicateCheckpoint?
+        let selectedForDeletion: [String]
+
+        init(
+            assetIds: [String],
+            exact: ExactDuplicateCheckpoint?,
+            visual: VisualDuplicateCheckpoint?,
+            selectedForDeletion: [String] = []
+        ) {
+            self.assetIds = assetIds
+            self.exact = exact
+            self.visual = visual
+            self.selectedForDeletion = selectedForDeletion
+        }
+
+        init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            assetIds = try container.decode([String].self, forKey: .assetIds)
+            exact = try container.decodeIfPresent(ExactDuplicateCheckpoint.self, forKey: .exact)
+            visual = try container.decodeIfPresent(VisualDuplicateCheckpoint.self, forKey: .visual)
+            selectedForDeletion = try container.decodeIfPresent([String].self, forKey: .selectedForDeletion) ?? []
+        }
+    }
+
+    private var checkpointRunID: UUID?
+    private var checkpointStartedAt: Date?
+    private var checkpointScope: SavedScanStore.ScanScope?
+
     private func saveScan() {
         // A scan made with limited access covers part of the library only.
         guard SavedScanStore.canTrustLibrary() else { return }
@@ -231,6 +410,12 @@ final class DuplicateFinderViewModel {
     /// listed are dropped. The saved picks are used as they are (the automatic
     /// selection does not run over them), except that a keeper is never checked.
     func restoreSavedScan() async {
+        guard scanState == .idle, exactGroups.isEmpty, visualGroups.isEmpty else { return }
+        if await loadCheckpoint(for: scanType) != nil {
+            guard scanState == .idle, exactGroups.isEmpty, visualGroups.isEmpty else { return }
+            startScan()
+            return
+        }
         guard scanState == .idle, exactGroups.isEmpty, visualGroups.isEmpty, SavedScanStore.canTrustLibrary(),
               let saved = await SavedScanStore.load(SavedScan.self, name: Self.savedName) else { return }
         let epoch = ScanResults.epoch

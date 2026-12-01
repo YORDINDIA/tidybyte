@@ -5,6 +5,7 @@ struct RootView: View {
     @State private var appNavigation = AppNavigation()
     @State private var permissionHandler = PhotoPermissionHandler()
     @State private var libraryMonitor = LibraryChangeMonitor()
+    @State private var scanSessionCoordinator = ScanSessionCoordinator.shared
     /// Owned here rather than in `TidybyteApp` so the SwiftUI environment can
     /// carry it; the app's `init` cannot publish an observable into the view
     /// tree. Read by Settings to change the language, and by nothing else —
@@ -60,7 +61,7 @@ struct RootView: View {
                 MediaSourceGate(mode: .cleanup) { permissionGatedView { CleanupHomeView() } }
                     .recentlyDeletedNoticeInset()
                     .navigationDestination(for: CleanupTool.self) { tool in
-                        permissionGatedView { cleanupDestinationView(for: tool) }
+                        permissionGatedView { CleanupDestinationHost(tool: tool) }
                             .recentlyDeletedNoticeInset()
                     }
             }
@@ -96,47 +97,25 @@ struct RootView: View {
         }
     }
 
-    var body: some View {
+    /// Keeps the environment modifier chain separate from the lifecycle
+    /// modifiers below so older Swift compilers can type-check both quickly.
+    private var baseContent: some View {
         tabs
-        .adaptiveSidebarStyle()
-        .environment(appNavigation)
-        .environment(libraryMonitor)
-        // Injected so any tab can react to limited access (the shared
-        // `LimitedLibraryBanner`) without threading the handler through every
-        // initializer.
-        .environment(permissionHandler)
-        .environment(languageStore)
-        // Localization, applied at the one place every screen is below.
-        //
-        // `\.locale` is what makes `Text("Some key")` resolve against the
-        // chosen language; verified in the simulator that a child view which
-        // never reads the environment still re-renders when this changes.
-        //
-        // Text that is built in code (`Text(tool.name)`, where `name` is a
-        // computed `String`) is passed to `Text` as a `LocalizedStringKey` at
-        // its own call site, so it reads the same environment value instead of
-        // selecting the verbatim `String` overload. That is the whole
-        // mechanism: an environment change re-renders the text.
-        //
-        // Deliberately NOT `.id(languageStore.effectiveLanguage)`. Keying the
-        // tree on the language forced a full rebuild of everything below this
-        // point, and that rebuild destroyed child `@State` rather than just
-        // re-rendering it: a live Swipe session's `SwipeSessionViewModel` (and
-        // the deletions it had marked but not committed) was thrown away, and
-        // `SwipeSessionView.onDisappear` never calls `endSession()`, so the
-        // completion review that every other exit path guards was skipped and
-        // the marked photos silently came back as "Not Swiped Yet". The state
-        // above this point (`appNavigation`, `permissionHandler`,
-        // `libraryMonitor`, `languageStore`) was never at risk; the state below
-        // it is what the rebuild cost.
-        .environment(\.locale, languageStore.locale)
-        .environment(\.layoutDirection, languageStore.layoutDirection)
-        .environment(\.reduceSwipeMotion, reduceSwipeMotion)
-        // `nil` for the default: SwiftUI then keeps following the device's
-        // light/dark setting and any automatic schedule, which is the behavior
-        // the app had before this setting existed.
-        .preferredColorScheme(languageStore.appearance.colorScheme?.swiftUI)
-        .tint(.blue)
+            .adaptiveSidebarStyle()
+            .environment(appNavigation)
+            .environment(libraryMonitor)
+            .environment(scanSessionCoordinator)
+            .environment(permissionHandler)
+            .environment(languageStore)
+            .environment(\.locale, languageStore.locale)
+            .environment(\.layoutDirection, languageStore.layoutDirection)
+            .environment(\.reduceSwipeMotion, reduceSwipeMotion)
+            .preferredColorScheme(languageStore.appearance.colorScheme?.swiftUI)
+            .tint(.blue)
+    }
+
+    var body: some View {
+        baseContent
         .fullScreenCover(isPresented: onboardingBinding) {
             OnboardingView(
                 onFinish: { hasCompletedOnboarding = true },
@@ -152,6 +131,7 @@ struct RootView: View {
                 Task { await offerLimitedLibraryPickerIfNeeded() }
             } else if newPhase == .background {
                 saveCachedLibraryReads()
+                Task { await SavedScanStore.flush() }
             }
         }
         .onChange(of: hasCompletedOnboarding) { _, _ in
@@ -200,7 +180,8 @@ struct RootView: View {
                 appNavigation.handle(link)
             }
         }
-        .onChange(of: appNavigation.cleanupPath) { _, _ in
+        .onChange(of: appNavigation.cleanupPath) { oldPath, newPath in
+            scanSessionCoordinator.prepareForNavigation(from: oldPath, to: newPath)
             // The Cleanup stack can host a swipe session (Screenshots, Blurry,
             // Smart Categories). A navigation request parked behind that
             // session's pending deletions replays only once the stack is no
@@ -208,6 +189,13 @@ struct RootView: View {
             // discard, the back button) is the signal. The replayed link is
             // itself guarded, so an early call is a no-op.
             appNavigation.applyDeferredLinkIfPossible()
+        }
+        .onChange(of: appNavigation.selectedTab) { oldTab, newTab in
+            scanSessionCoordinator.prepareForTabChange(
+                from: oldTab,
+                to: newTab,
+                path: appNavigation.cleanupPath
+            )
         }
         .task {
             // Cold launch where the intent's perform() ran before the view
@@ -379,7 +367,9 @@ struct RootView: View {
     private var cleanupPathBinding: Binding<[CleanupTool]> {
         Binding(
             get: { appNavigation.cleanupPath },
-            set: { appNavigation.cleanupPath = $0 }
+            set: { newPath in
+                appNavigation.cleanupPath = newPath
+            }
         )
     }
 

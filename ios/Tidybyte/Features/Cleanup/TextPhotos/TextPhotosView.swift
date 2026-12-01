@@ -62,10 +62,6 @@ struct TextPhotosView: View {
             isPresented: $isCelebrating,
             statLine: L10n.format("cleared %lld photo", fallback: "cleared %lld photos", viewModel.deletedCount)
         )
-        .onDisappear {
-            // A scan left running off screen would keep using CPU and PhotoKit.
-            viewModel.cancelScan()
-        }
         .toolbar {
             if viewModel.scanState == .completed {
                 ToolbarItemGroup(placement: .topBarTrailing) {
@@ -186,6 +182,10 @@ struct TextPhotosView: View {
             onCancel: {
                 HapticHelper.impact(.light)
                 viewModel.cancelScan()
+            },
+            onStartOver: {
+                SavedScanStore.removeCheckpoint(name: TextPhotosViewModel.savedName)
+                viewModel.cancelScan(persistCheckpoint: false)
             }
         )
     }

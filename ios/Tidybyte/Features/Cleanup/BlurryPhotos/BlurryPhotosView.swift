@@ -76,11 +76,6 @@ struct BlurryPhotosView: View {
                 viewModel.deletedCount
             )
         )
-        .onDisappear {
-            // D-01: a scan left running after the user leaves the screen would
-            // keep consuming CPU (and PhotoKit calls) in the background.
-            viewModel.cancelScan()
-        }
         .toolbar {
             if viewModel.scanState == .completed {
                 ToolbarItemGroup(placement: .topBarTrailing) {
@@ -222,6 +217,10 @@ struct BlurryPhotosView: View {
             onCancel: {
                 HapticHelper.impact(.light)
                 viewModel.cancelScan()
+            },
+            onStartOver: {
+                SavedScanStore.removeCheckpoint(name: BlurryPhotosViewModel.savedName)
+                viewModel.cancelScan(persistCheckpoint: false)
             }
         )
     }

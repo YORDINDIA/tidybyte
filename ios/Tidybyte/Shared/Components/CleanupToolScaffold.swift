@@ -149,6 +149,8 @@ struct ToolScanningView: View {
     var detail: String?
     var cancelTitle: LocalizedStringKey = "Cancel"
     let onCancel: () -> Void
+    var startOverTitle: LocalizedStringKey = "Start Over"
+    var onStartOver: (() -> Void)?
 
     /// The percentage alone. Language-independent, so it stays out of the
     /// catalog: a bare number is the same everywhere and needs no translation.
@@ -218,6 +220,15 @@ struct ToolScanningView: View {
             }
             .scaleOnPress()
 
+            if let onStartOver {
+                Button(role: .destructive, action: onStartOver) {
+                    Text(startOverTitle)
+                        .font(.subheadline.weight(.semibold))
+                }
+                .buttonStyle(.bordered)
+                .scaleOnPress()
+            }
+
             Spacer()
         }
         .padding(.horizontal, Spacing.lg)
@@ -272,6 +283,62 @@ struct ToolLoadingView<Skeleton: View>: View {
             }
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Loading")
+    }
+}
+
+/// Re-entry screen for a scan that is still running after its destination was
+/// popped. The scan keeps running automatically. Start Over cancels it before
+/// the normal idle screen is shown.
+struct ScanSessionContinuationView: View {
+    let tool: CleanupTool
+    let session: ScanSessionSnapshot
+
+    @Environment(ScanSessionCoordinator.self) private var scanCoordinator
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: Spacing.xl) {
+                Spacer(minLength: Spacing.xxl)
+
+                ToolStateGlyph(icon: tool.icon, tint: tool.color)
+
+                VStack(spacing: Spacing.sm) {
+                    Text(tool.name)
+                        .font(.title2.bold())
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    Text("Scanning…")
+                        .font(.headline)
+
+                    if session.progress > 0 {
+                        ProgressView(value: session.progress)
+                            .tint(tool.color)
+                    } else {
+                        ProgressView()
+                            .tint(tool.color)
+                    }
+                }
+                .glassCard()
+                .padding(.horizontal, Spacing.lg)
+                .readableWidth()
+
+                Button("Start Over", role: .destructive) {
+                    scanCoordinator.startOver(tool)
+                }
+                .buttonStyle(.bordered)
+                .scaleOnPress()
+
+                Spacer(minLength: Spacing.xxl)
+            }
+            .padding(.horizontal, Spacing.xxl)
+            .frame(maxWidth: .infinity)
+            .readableWidth()
+        }
+        .localizedNavigationTitle(tool.nameKey)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(tool.name)
+        .accessibilityValue("Scanning…")
     }
 }
 

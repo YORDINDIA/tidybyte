@@ -180,6 +180,54 @@ final class IOSCleanupAScanTests: XCTestCase {
         XCTAssertTrue(viewModel.selectedForDeletion.isEmpty)
     }
 
+    func testSimilarResumeRestoresExplicitDeletionMarksButFreshScanStartsEmpty() {
+        let group = SimilarGroup(
+            id: "g",
+            assets: [makeAsset(id: "a"), makeAsset(id: "b"), makeAsset(id: "c")],
+            bestAssetId: "a",
+            qualityScores: [:],
+            bestReason: .bestOverall
+        )
+
+        let resumed = SimilarPhotosViewModel.selectionAfterScan(
+            resumeSelection: ["a", "b", "gone"],
+            groups: [group]
+        )
+        XCTAssertEqual(resumed, ["b"])
+
+        let fresh = SimilarPhotosViewModel.selectionAfterScan(
+            resumeSelection: nil,
+            groups: [group]
+        )
+        XCTAssertTrue(fresh.isEmpty)
+    }
+
+    func testSmartCategoriesMergePreservesCheckpointAssetOrder() {
+        let resumed = CategorizedPhoto(
+            id: "b",
+            asset: makeAsset(id: "b"),
+            categories: [.documents],
+            contentLabels: [:],
+            wasAnalyzed: true
+        )
+        let newlyAnalyzed = CategorizedPhoto(
+            id: "a",
+            asset: makeAsset(id: "a"),
+            categories: [.nature],
+            contentLabels: [:],
+            wasAnalyzed: true
+        )
+
+        let merged = SmartCategoriesViewModel.orderedCategorizedPhotos(
+            [resumed, newlyAnalyzed],
+            assetIds: ["a", "b"]
+        )
+
+        XCTAssertEqual(merged.map(\.id), ["a", "b"])
+        XCTAssertEqual(merged.first?.categories, [.nature])
+        XCTAssertEqual(merged.last?.categories, [.documents])
+    }
+
     // MARK: - Large Files: a complete share clears the earlier shortfall
 
     func testCompleteShareClearsEarlierShortfallWarning() async throws {

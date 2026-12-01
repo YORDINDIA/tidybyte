@@ -113,9 +113,6 @@ struct SmartCategoriesView: View {
             statLine: L10n.format("cleared %lld photo", fallback: "cleared %lld photos", viewModel.deletedCount)
         )
         .onDisappear {
-            // D-01: a scan left running after the user leaves the screen would
-            // keep consuming CPU (and PhotoKit calls) in the background.
-            viewModel.cancelScan()
             viewModel.cancelSearch()
         }
         .toolbar {
@@ -257,6 +254,10 @@ struct SmartCategoriesView: View {
                 HapticHelper.impact(.light)
                 viewModel.cancelScan()
                 viewModel.cancelSearch()
+            },
+            onStartOver: {
+                SavedScanStore.removeCheckpoint(name: SmartCategoriesViewModel.savedName)
+                viewModel.cancelScan(persistCheckpoint: false)
             }
         )
         .fadeSlideIn()

@@ -130,17 +130,12 @@ struct DuplicateFinderView: View {
         } message: {
             Text(CleanupDeletion.confirmMessage(L10n.string("The best copy of each group will be kept.")))
         }
-        // DUP-02: leaving the screen must stop the scan (it would otherwise run
-        // to completion in the background and re-enter on return).
         // Items deleted elsewhere leave their groups when the library changes.
         .task {
             await viewModel.restoreSavedScan()
         }
         .task(id: libraryMonitor.generation) {
             await viewModel.pruneDeleted()
-        }
-        .onDisappear {
-            viewModel.cancelScan()
         }
     }
 
@@ -188,6 +183,10 @@ struct DuplicateFinderView: View {
             onCancel: {
                 HapticHelper.impact(.light)
                 viewModel.cancelScan()
+            },
+            onStartOver: {
+                SavedScanStore.removeCheckpoint(name: DuplicateFinderViewModel.savedName)
+                viewModel.cancelScan(persistCheckpoint: false)
             }
         )
         .fadeSlideIn()
@@ -196,7 +195,12 @@ struct DuplicateFinderView: View {
     // MARK: - Results
 
     private var resultsView: some View {
-        Group {
+        VStack(spacing: 0) {
+            LimitedLibraryBanner()
+                .padding(.horizontal, Spacing.lg)
+                .padding(.top, Spacing.sm)
+
+            Group {
             if viewModel.allGroups.isEmpty {
                 EmptyStateView(icon: "checkmark.circle", title: "No Duplicates Found", message: "Your photo library is clean!", iconColor: .green, actionTitle: "Scan Again") {
                     viewModel.scanState = .idle
@@ -300,6 +304,7 @@ struct DuplicateFinderView: View {
                         }
                     }
                 }
+            }
             }
         }
     }

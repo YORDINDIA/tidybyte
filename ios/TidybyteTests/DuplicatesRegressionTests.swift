@@ -216,6 +216,31 @@ final class DuplicatesRegressionTests: XCTestCase {
         XCTAssertEqual(Set(candidates.map(\.id)), ["a", "b"])
     }
 
+    // MARK: Resumable scanner state
+
+    func testExactCheckpointRoundTripsCursorAndHashGroups() throws {
+        let checkpoint = ExactDuplicateCheckpoint(
+            cursor: 4,
+            hashGroups: ["hash": ["a", "b"]],
+            skippedCount: 2
+        )
+        let data = try JSONEncoder().encode(checkpoint)
+        let restored = try JSONDecoder().decode(ExactDuplicateCheckpoint.self, from: data)
+        XCTAssertEqual(restored, checkpoint)
+    }
+
+    func testVisualCheckpointRoundTripsAnchorAndPartialGroups() throws {
+        let checkpoint = VisualDuplicateCheckpoint(
+            generationCursor: 8,
+            anchorCursor: 3,
+            attemptedPairs: 5,
+            groups: [DuplicateGroupCheckpoint(id: "g", assetIds: ["a", "b"], bestAssetId: "a")]
+        )
+        let data = try JSONEncoder().encode(checkpoint)
+        let restored = try JSONDecoder().decode(VisualDuplicateCheckpoint.self, from: data)
+        XCTAssertEqual(restored, checkpoint)
+    }
+
     // MARK: Exact scan hashes only assets that share a size
 
     private func sized(_ id: String, _ primarySize: Int64, width: Int = 4032) -> AssetSummary {

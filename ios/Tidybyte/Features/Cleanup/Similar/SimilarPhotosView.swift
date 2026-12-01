@@ -143,9 +143,6 @@ struct SimilarPhotosView: View {
         .task(id: libraryMonitor.generation) {
             await viewModel.pruneDeleted()
         }
-        .onDisappear {
-            viewModel.cancelScan()
-        }
     }
 
     // MARK: - Idle View
@@ -191,6 +188,10 @@ struct SimilarPhotosView: View {
             onCancel: {
                 HapticHelper.impact(.light)
                 viewModel.cancelScan()
+            },
+            onStartOver: {
+                SavedScanStore.removeCheckpoint(name: SimilarPhotosViewModel.savedName)
+                viewModel.cancelScan(persistCheckpoint: false)
             }
         )
         .fadeSlideIn()
@@ -199,7 +200,12 @@ struct SimilarPhotosView: View {
     // MARK: - Results View
 
     private var resultsView: some View {
-        Group {
+        VStack(spacing: 0) {
+            LimitedLibraryBanner()
+                .padding(.horizontal, Spacing.lg)
+                .padding(.top, Spacing.sm)
+
+            Group {
             if viewModel.groups.isEmpty {
                 EmptyStateView(
                     icon: "checkmark.circle",
@@ -303,6 +309,7 @@ struct SimilarPhotosView: View {
                         }
                     }
                 }
+            }
             }
         }
     }

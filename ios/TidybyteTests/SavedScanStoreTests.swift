@@ -9,15 +9,18 @@ final class SavedScanStoreTests: XCTestCase {
     private var originalDirectory: URL!
     private var originalEnabled = false
     private var originalTrust: (() -> Bool)!
+    private var originalCanPersist: (() -> Bool)!
 
     override func setUp() async throws {
         try await super.setUp()
         originalDirectory = SavedScanStore.directory
         originalEnabled = SavedScanStore.isEnabled
         originalTrust = SavedScanStore.canTrustLibrary
+        originalCanPersist = SavedScanStore.canPersistScan
         SavedScanStore.directory = URL.temporaryDirectory.appending(path: "SavedScansTests-\(UUID().uuidString)")
         SavedScanStore.isEnabled = true
         SavedScanStore.canTrustLibrary = { true }
+        SavedScanStore.canPersistScan = { true }
     }
 
     override func tearDown() async throws {
@@ -25,10 +28,15 @@ final class SavedScanStoreTests: XCTestCase {
         SavedScanStore.directory = originalDirectory
         SavedScanStore.isEnabled = originalEnabled
         SavedScanStore.canTrustLibrary = originalTrust
+        SavedScanStore.canPersistScan = originalCanPersist
         try await super.tearDown()
     }
 
     private struct Payload: Codable, Equatable, Sendable {
+        let ids: [String]
+    }
+
+    private struct ProgressPayload: Codable, Equatable, Sendable {
         let ids: [String]
     }
 
@@ -68,6 +76,173 @@ final class SavedScanStoreTests: XCTestCase {
         SavedScanStore.removeAll()
         let cleared = await SavedScanStore.selection(name: "tool")
         XCTAssertEqual(cleared, [])
+    }
+
+    func testCheckpointRoundTripStoresProgressMetadataAndLimitedScope() async {
+        let started = Date(timeIntervalSince1970: 100)
+        let runID = UUID()
+        SavedScanStore.saveCheckpoint(
+            ProgressPayload(ids: ["a"]),
+            name: "progress",
+            stamp: "medium",
+            phase: "analyze",
+            cursor: 3,
+            processedCount: 3,
+            totalCount: 10,
+            progress: 0.3,
+            libraryEpoch: 7,
+            scope: .limited,
+            runID: runID,
+            startedAt: started
+        )
+        await SavedScanStore.flush()
+
+        let loaded = await SavedScanStore.loadCheckpoint(ProgressPayload.self, name: "progress", stamp: "medium")
+        XCTAssertEqual(loaded?.runID, runID)
+        XCTAssertEqual(loaded?.startedAt, started)
+        XCTAssertEqual(loaded?.phase, "analyze")
+        XCTAssertEqual(loaded?.cursor, 3)
+        XCTAssertEqual(loaded?.processedCount, 3)
+        XCTAssertEqual(loaded?.totalCount, 10)
+        XCTAssertEqual(loaded?.progress, 0.3)
+        XCTAssertEqual(loaded?.libraryEpoch, 7)
+        XCTAssertEqual(loaded?.scope, .limited)
+        XCTAssertEqual(loaded?.payload, ProgressPayload(ids: ["a"]))
+    }
+
+    func testOlderRunCannotOverwriteNewerCheckpoint() async {
+        let older = Date(timeIntervalSince1970: 100)
+        let newer = Date(timeIntervalSince1970: 200)
+        let oldRun = UUID()
+        let newRun = UUID()
+        SavedScanStore.saveCheckpoint(
+            ProgressPayload(ids: ["old"]), name: "progress", phase: "scan", cursor: 1,
+            processedCount: 1, totalCount: 2, progress: 0.5, libraryEpoch: 1,
+            scope: .full, runID: oldRun, startedAt: older
+        )
+        SavedScanStore.saveCheckpoint(
+            ProgressPayload(ids: ["new"]), name: "progress", phase: "scan", cursor: 2,
+            processedCount: 2, totalCount: 2, progress: 1, libraryEpoch: 1,
+            scope: .full, runID: newRun, startedAt: newer
+        )
+        SavedScanStore.saveCheckpoint(
+            ProgressPayload(ids: ["late-old"]), name: "progress", phase: "scan", cursor: 1,
+            processedCount: 1, totalCount: 2, progress: 0.5, libraryEpoch: 1,
+            scope: .full, runID: oldRun, startedAt: older
+        )
+        await SavedScanStore.flush()
+
+        let loaded = await SavedScanStore.loadCheckpoint(ProgressPayload.self, name: "progress")
+        XCTAssertEqual(loaded?.runID, newRun)
+        XCTAssertEqual(loaded?.payload, ProgressPayload(ids: ["new"]))
+    }
+
+    func testCheckpointStampAndClear() async {
+        SavedScanStore.saveCheckpoint(
+            ProgressPayload(ids: ["a"]), name: "progress", stamp: "medium", phase: "scan", cursor: 1,
+            processedCount: 1, totalCount: 1, progress: 1, libraryEpoch: 1,
+            scope: .full, runID: UUID(), startedAt: .now
+        )
+        await SavedScanStore.flush()
+        let wrongStamp = await SavedScanStore.loadCheckpoint(ProgressPayload.self, name: "progress", stamp: "high")
+        XCTAssertNil(wrongStamp)
+
+        SavedScanStore.removeCheckpoint(name: "progress")
+        await SavedScanStore.flush()
+        let cleared = await SavedScanStore.loadCheckpoint(ProgressPayload.self, name: "progress", stamp: "medium")
+        XCTAssertNil(cleared)
+    }
+
+    func testClearBlocksLateOlderRunButAllowsNewRun() async {
+        let oldRun = UUID()
+        let oldStart = Date(timeIntervalSince1970: 100)
+        SavedScanStore.saveCheckpoint(
+            ProgressPayload(ids: ["old"]), name: "progress", phase: "scan", cursor: 1,
+            processedCount: 1, totalCount: 2, progress: 0.5, libraryEpoch: 1,
+            scope: .full, runID: oldRun, startedAt: oldStart
+        )
+        await SavedScanStore.flush()
+        SavedScanStore.removeCheckpoint(name: "progress")
+        SavedScanStore.saveCheckpoint(
+            ProgressPayload(ids: ["late-old"]), name: "progress", phase: "scan", cursor: 1,
+            processedCount: 1, totalCount: 2, progress: 0.5, libraryEpoch: 1,
+            scope: .full, runID: oldRun, startedAt: oldStart
+        )
+        let newStart = Date(timeIntervalSinceNow: 1)
+        let newRun = UUID()
+        SavedScanStore.saveCheckpoint(
+            ProgressPayload(ids: ["new"]), name: "progress", phase: "scan", cursor: 1,
+            processedCount: 1, totalCount: 2, progress: 0.5, libraryEpoch: 1,
+            scope: .full, runID: newRun, startedAt: newStart
+        )
+        await SavedScanStore.flush()
+
+        let loaded = await SavedScanStore.loadCheckpoint(ProgressPayload.self, name: "progress")
+        XCTAssertEqual(loaded?.runID, newRun)
+        XCTAssertEqual(loaded?.payload, ProgressPayload(ids: ["new"]))
+    }
+
+    func testRemovedCheckpointRejectsLateSaveWhenNoNewRunStarts() async {
+        let runID = UUID()
+        let startedAt = Date(timeIntervalSinceNow: -1)
+        SavedScanStore.saveCheckpoint(
+            ProgressPayload(ids: ["before-clear"]), name: "progress", phase: "scan", cursor: 1,
+            processedCount: 1, totalCount: 2, progress: 0.5, libraryEpoch: 1,
+            scope: .full, runID: runID, startedAt: startedAt
+        )
+        await SavedScanStore.flush()
+
+        SavedScanStore.removeCheckpoint(name: "progress")
+        // This models a callback already in flight when Start Over clears the
+        // scan. It must not recreate the removed checkpoint.
+        SavedScanStore.saveCheckpoint(
+            ProgressPayload(ids: ["late-callback"]), name: "progress", phase: "scan", cursor: 1,
+            processedCount: 1, totalCount: 2, progress: 0.5, libraryEpoch: 1,
+            scope: .full, runID: runID, startedAt: startedAt
+        )
+        await SavedScanStore.flush()
+
+        let loaded = await SavedScanStore.loadCheckpoint(ProgressPayload.self, name: "progress")
+        XCTAssertNil(loaded)
+    }
+
+    func testRemoveAllRejectsLateSaveAndAllowsNewRun() async {
+        let oldRun = UUID()
+        let oldStart = Date(timeIntervalSinceNow: -1)
+        SavedScanStore.saveCheckpoint(
+            ProgressPayload(ids: ["before-clear"]), name: "progress", phase: "scan", cursor: 1,
+            processedCount: 1, totalCount: 2, progress: 0.5, libraryEpoch: 1,
+            scope: .full, runID: oldRun, startedAt: oldStart
+        )
+        await SavedScanStore.flush()
+
+        SavedScanStore.removeAll()
+        SavedScanStore.saveCheckpoint(
+            ProgressPayload(ids: ["late-old"]), name: "progress", phase: "scan", cursor: 1,
+            processedCount: 1, totalCount: 2, progress: 0.5, libraryEpoch: 1,
+            scope: .full, runID: oldRun, startedAt: oldStart
+        )
+
+        let newRun = UUID()
+        let newStart = Date(timeIntervalSinceNow: 1)
+        SavedScanStore.saveCheckpoint(
+            ProgressPayload(ids: ["new"]), name: "progress", phase: "scan", cursor: 2,
+            processedCount: 2, totalCount: 2, progress: 1, libraryEpoch: 1,
+            scope: .full, runID: newRun, startedAt: newStart
+        )
+        await SavedScanStore.flush()
+
+        let loaded = await SavedScanStore.loadCheckpoint(ProgressPayload.self, name: "progress")
+        XCTAssertEqual(loaded?.runID, newRun)
+        XCTAssertEqual(loaded?.payload, ProgressPayload(ids: ["new"]))
+    }
+
+    func testScanScopeMapsAuthorizationStatuses() {
+        XCTAssertEqual(SavedScanStore.scanScope(for: .authorized), .full)
+        XCTAssertEqual(SavedScanStore.scanScope(for: .limited), .limited)
+        XCTAssertNil(SavedScanStore.scanScope(for: .denied))
+        XCTAssertNil(SavedScanStore.scanScope(for: .restricted))
+        XCTAssertNil(SavedScanStore.scanScope(for: .notDetermined))
     }
 
     /// With limited access the visible picks must not replace the saved set,

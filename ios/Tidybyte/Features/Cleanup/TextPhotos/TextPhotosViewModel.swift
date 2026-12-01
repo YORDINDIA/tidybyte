@@ -82,6 +82,7 @@ final class TextPhotosViewModel {
     private(set) var visiblePhotos: [TextPhoto] = []
 
     private let scanRunner = ScanRunner()
+    private var suppressCheckpointSaves = false
     private let photoService = PhotoLibraryService.shared
     private let visionService = VisionAnalysisService()
     /// Fixed for a scan's results, so the age choice compares against one moment.
@@ -91,6 +92,8 @@ final class TextPhotosViewModel {
     /// When the results were scanned. A re-save after a delete keeps it.
     private var scannedAt = Date.now
     static let savedName = "textPhotos"
+    private static let progressUpdateInterval = 10
+    private static let checkpointBatchSize = 100
 
     var selectedSize: Int64 {
         visiblePhotos.totalFileSize(selectedIds: selectedIds, idOf: \.id, sizeOf: { $0.asset.fileSize })
@@ -131,6 +134,51 @@ final class TextPhotosViewModel {
         let photos: [String: SavedPhoto]
     }
 
+    private struct CheckpointPayload: Codable, Sendable {
+        let candidateIds: [String]
+        let cursor: Int
+        let scanDate: Date
+        let photos: [String: SavedPhoto]
+        let skippedAnalysisCount: Int
+        let failedAnalysisCount: Int
+        let selectedIds: [String]
+    }
+
+    private var checkpointRunID: UUID?
+    private var checkpointStartedAt: Date?
+    private var checkpointScope: SavedScanStore.ScanScope?
+    private var checkpointCandidateIds: [String] = []
+    private var checkpointCursor = 0
+
+    private func checkpointPayload() -> CheckpointPayload {
+        let saved = Dictionary(
+            photos.map { ($0.id, SavedPhoto(characterCount: $0.characterCount, modified: $0.asset.modificationDate)) },
+            uniquingKeysWith: { first, _ in first }
+        )
+        return CheckpointPayload(
+            candidateIds: checkpointCandidateIds,
+            cursor: checkpointCursor,
+            scanDate: scanDate,
+            photos: saved,
+            skippedAnalysisCount: skippedAnalysisCount,
+            failedAnalysisCount: failedAnalysisCount,
+            selectedIds: selectedIds.sorted()
+        )
+    }
+
+    private func saveCheckpoint(token: Int, progress: Float? = nil) {
+        guard !suppressCheckpointSaves, !Task.isCancelled, scanRunner.isCurrent(token), SavedScanStore.canPersistScan(), let runID = checkpointRunID,
+              let startedAt = checkpointStartedAt, let scope = checkpointScope,
+              SavedScanStore.currentScanScope() == scope else { return }
+        SavedScanStore.saveCheckpoint(
+            checkpointPayload(), name: Self.savedName, stamp: age.rawValue,
+            phase: "analyze", cursor: checkpointCursor,
+            processedCount: checkpointCursor, totalCount: checkpointCandidateIds.count,
+            progress: progress ?? Float(checkpointCursor) / Float(max(checkpointCandidateIds.count, 1)),
+            libraryEpoch: ScanResults.epoch, scope: scope, runID: runID, startedAt: startedAt
+        )
+    }
+
     private func saveScan() {
         // A scan made with limited access covers part of the library only.
         guard SavedScanStore.canTrustLibrary() else { return }
@@ -145,6 +193,14 @@ final class TextPhotosViewModel {
     /// edited since drop out, and so do photos the tool now excludes (a new
     /// favorite) and picks that are no longer listed.
     func restoreSavedScan() async {
+        guard scanState == .idle, photos.isEmpty else { return }
+        if await SavedScanStore.loadCheckpoint(
+            CheckpointPayload.self, name: Self.savedName, stamp: age.rawValue
+        ) != nil {
+            guard scanState == .idle, photos.isEmpty else { return }
+            startScan()
+            return
+        }
         guard scanState == .idle, photos.isEmpty, SavedScanStore.canTrustLibrary(),
               let saved = await SavedScanStore.load(SavedScan.self, name: Self.savedName) else { return }
         let epoch = ScanResults.epoch
@@ -173,15 +229,18 @@ final class TextPhotosViewModel {
     }
 
     func startScan() {
+        suppressCheckpointSaves = false
         scanRunner.start { [weak self] token in
-            await self?.scan(token: token)
+            guard let self else { return }
+            await self.scan(token: token)
         }
     }
 
-    func cancelScan() {
-        guard scanRunner.isRunning else { return }
-        scanRunner.cancel()
-        if case .scanning = scanState {
+    func cancelScan(persistCheckpoint: Bool = true) {
+        guard let token = scanRunner.currentToken else { return }
+        suppressCheckpointSaves = !persistCheckpoint
+        if persistCheckpoint { saveCheckpoint(token: token) }
+        if scanRunner.cancel(), case .scanning = scanState {
             scanState = .idle
         }
     }
@@ -205,11 +264,45 @@ final class TextPhotosViewModel {
         // PhotoKit narrows the fetch; the policy check is the same rule, kept as a guard.
         let candidates = await photoService.fetchTextPhotoCandidates(takenOnOrBefore: cutoff)
             .filter { TextPhotoPolicy.isCandidate($0, cutoff: cutoff) }
+            .sorted { $0.id < $1.id }
         let total = candidates.count
         let phById = photoService.phAssetsById(candidates.map(\.id))
         var found: [TextPhoto] = []
 
-        for (index, photo) in candidates.enumerated() {
+        let checkpoint = await SavedScanStore.loadCheckpoint(
+            CheckpointPayload.self, name: Self.savedName, stamp: age.rawValue
+        )
+        // Start Over may cancel while PhotoKit or checkpoint storage is
+        // suspended. Do not create a new run after cancellation, because its
+        // timestamp could be newer than the checkpoint tombstone.
+        guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
+        let candidateIds = candidates.map(\.id)
+        let resume = checkpoint.flatMap { saved in
+            saved.scope == SavedScanStore.currentScanScope()
+                && saved.libraryEpoch == ScanResults.epoch
+                && saved.payload.candidateIds == candidateIds
+                ? saved.payload : nil
+        }
+        checkpointCandidateIds = candidateIds
+        checkpointCursor = resume?.cursor ?? 0
+        checkpointRunID = UUID()
+        checkpointStartedAt = .now
+        checkpointScope = SavedScanStore.currentScanScope()
+        if let resume {
+            scanDate = resume.scanDate
+            skippedAnalysisCount = resume.skippedAnalysisCount
+            failedAnalysisCount = resume.failedAnalysisCount
+            let summaries = await SavedScanStore.summaries(for: Array(resume.photos.keys))
+            found = resume.photos.compactMap { id, saved -> TextPhoto? in
+                guard let asset = summaries[id], SavedScanStore.sameModification(saved.modified, asset.modificationDate) else { return nil }
+                return TextPhoto(id: id, asset: asset, characterCount: saved.characterCount)
+            }
+            photos = found
+            selectedIds = Set(resume.selectedIds).intersection(found.map(\.id))
+        }
+        saveCheckpoint(token: token, progress: Float(checkpointCursor) / Float(max(total, 1)))
+
+        for (index, photo) in candidates.enumerated() where index >= checkpointCursor {
             if Task.isCancelled { return }
             if index % 20 == 0 { await Task.yield() }
 
@@ -217,6 +310,17 @@ final class TextPhotosViewModel {
             guard let phAsset = phById[photo.id],
                   let image = await photoService.loadAnalysisImage(for: phAsset, targetSize: CGSize(width: 1024, height: 1024))?.cgImage else {
                 if scanRunner.isCurrent(token) { skippedAnalysisCount += 1 }
+                checkpointCursor = index + 1
+                let progress = Float(index + 1) / Float(max(total, 1))
+                if (index + 1) % Self.progressUpdateInterval == 0 {
+                    scanRunner.update(token, progress: progress) {
+                        self.scanState = .scanning(progress)
+                        self.photos = found
+                    }
+                }
+                if (index + 1) % Self.checkpointBatchSize == 0 {
+                    saveCheckpoint(token: token, progress: progress)
+                }
                 continue
             }
             let amount = await visionService.analyzeText(image: image)
@@ -225,8 +329,16 @@ final class TextPhotosViewModel {
             if TextPhotoPolicy.isTextHeavy(amount) {
                 found.append(TextPhoto(id: photo.id, asset: photo, characterCount: amount.characterCount))
             }
-            if index % 10 == 0 {
-                scanRunner.update(token) { self.scanState = .scanning(Float(index + 1) / Float(max(total, 1))) }
+            checkpointCursor = index + 1
+            let progress = Float(index + 1) / Float(max(total, 1))
+            if (index + 1) % Self.progressUpdateInterval == 0 {
+                scanRunner.update(token, progress: progress) {
+                    self.scanState = .scanning(progress)
+                    self.photos = found
+                }
+            }
+            if (index + 1) % Self.checkpointBatchSize == 0 {
+                saveCheckpoint(token: token, progress: progress)
             }
         }
 
@@ -245,6 +357,11 @@ final class TextPhotosViewModel {
         if pendingPrune {
             pendingPrune = false
             await pruneDeleted()
+        }
+        if checkpointScope == .limited {
+            saveCheckpoint(token: token, progress: 1)
+        } else {
+            SavedScanStore.removeCheckpoint(name: Self.savedName)
         }
         ScanResults.record(.textPhotos, count: visiblePhotos.count, epoch: scanEpoch)
     }

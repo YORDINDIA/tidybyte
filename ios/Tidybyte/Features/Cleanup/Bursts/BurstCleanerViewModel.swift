@@ -45,6 +45,9 @@ final class BurstCleanerViewModel {
         didSet { saveChoices() }
     }
 
+    /// When the stored burst choices were last written or restored.
+    private(set) var savedScanDate: Date?
+
     // MARK: - Saved choices
 
     static let savedName = "bursts"
@@ -70,6 +73,7 @@ final class BurstCleanerViewModel {
             SavedChoices(selected: selectedForDeletion, touchedGroups: touchedGroups, manualBests: bests),
             name: Self.savedName
         )
+        savedScanDate = .now
     }
 
     /// The first load after a launch puts the saved choices back: picked best
@@ -221,9 +225,11 @@ final class BurstCleanerViewModel {
             errorMessage = nil
             let burstGroups = await fetchBursts()
             // The first load after a launch puts the saved choices back.
-            let saved = hasLoadedGroups || !SavedScanStore.canTrustLibrary()
+            let savedRecord = hasLoadedGroups || !SavedScanStore.canTrustLibrary()
                 ? nil
-                : await SavedScanStore.load(SavedChoices.self, name: Self.savedName)?.payload
+                : await SavedScanStore.load(SavedChoices.self, name: Self.savedName)
+            let saved = savedRecord?.payload
+            savedScanDate = savedRecord?.savedAt
             apply(BurstSelectionPolicy.rebuildGroups(from: burstGroups), preservingUserState: preservingUserState, saved: saved)
             hasLoadedGroups = true
             isLoading = false

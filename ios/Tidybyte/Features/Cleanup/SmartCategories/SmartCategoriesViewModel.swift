@@ -104,6 +104,7 @@ final class SmartCategoriesViewModel {
 
     /// C1/C2: owns the cancellable scan task + generation token.
     private let scanRunner = ScanRunner()
+    private var suppressCheckpointSaves = false
 
     /// One selection per photo, shared by all categories (a screenshot that
     /// is also a document shows the same check in both). The action bar, the
@@ -190,17 +191,20 @@ final class SmartCategoriesViewModel {
     /// Starts the scan unless one is already in flight. The scan runs in a
     /// tracked task so `cancelScan()` can stop it (D-01).
     func startScan() {
+        suppressCheckpointSaves = false
         scanRunner.start { [weak self] token in
-            await self?.scan(token: token)
+            guard let self else { return }
+            await self.scan(token: token)
         }
     }
 
     /// Cancels an in-flight scan and returns the tool to `.idle`. No-op when
     /// nothing is scanning.
-    func cancelScan() {
-        guard scanRunner.isRunning else { return }
-        scanRunner.cancel()
-        if case .scanning = scanState {
+    func cancelScan(persistCheckpoint: Bool = true) {
+        guard let token = scanRunner.currentToken else { return }
+        suppressCheckpointSaves = !persistCheckpoint
+        if persistCheckpoint { saveCheckpoint(token: token) }
+        if scanRunner.cancel(), case .scanning = scanState {
             scanState = .idle
         }
     }
@@ -221,19 +225,55 @@ final class SmartCategoriesViewModel {
         deletedCount = 0
         analyzedPhotoCount = 0
 
-        let assets = await photoService.fetchAllPhotos()
+        let assets = await photoService.fetchAllPhotos().sorted { $0.id < $1.id }
         // C9: counted live so the "N sorted" indicator ticks during the scan.
         let photoCount = assets.filter { $0.mediaType == .photo }.count
         scanRunner.update(token) { self.analyzedPhotoCount = photoCount }
+        let checkpoint = await SavedScanStore.loadCheckpoint(
+            CheckpointPayload.self, name: Self.savedName, stamp: sensitivity.rawValue
+        )
+        // Start Over may cancel while PhotoKit or checkpoint storage is
+        // suspended. Do not create a new run after cancellation, because its
+        // timestamp could be newer than the checkpoint tombstone.
+        guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
+        let assetIds = assets.filter { $0.mediaType == .photo }.map(\.id)
+        let resume = checkpoint.flatMap { saved in
+            saved.scope == SavedScanStore.currentScanScope()
+                && saved.libraryEpoch == ScanResults.epoch
+                && saved.payload.assetIds == assetIds
+                ? saved.payload : nil
+        }
+        checkpointAssetIds = assetIds
+        checkpointCursor = resume?.cursor ?? 0
+        checkpointRunID = UUID()
+        checkpointStartedAt = .now
+        checkpointScope = SavedScanStore.currentScanScope()
+        if let resume {
+            skippedAnalysisCount = resume.skippedAnalysisCount
+            analyzedPhotoCount = resume.analyzedPhotoCount
+            let summaries = await SavedScanStore.summaries(for: resume.photos.map(\.id))
+            categorizedPhotos = resume.photos.compactMap { photo in
+                guard let asset = summaries[photo.id], SavedScanStore.sameModification(photo.modified, asset.modificationDate) else { return nil }
+                return CategorizedPhoto(id: photo.id, asset: asset, categories: photo.categories,
+                                        contentLabels: photo.contentLabels, wasAnalyzed: photo.wasAnalyzed)
+            }
+            selectedIds = Set(resume.selectedIds).intersection(categorizedPhotos.map(\.id))
+        }
+        saveCheckpoint(token: token, progress: Float(checkpointCursor) / Float(max(assetIds.count, 1)))
         let results = await categorizationService.categorize(
             assets: assets,
-            sensitivity: sensitivity
-        ) { [weak self] progress in
-            Task { @MainActor in
-                // C2: dropped when the scan is no longer current.
-                self?.scanRunner.update(token) { self?.scanState = .scanning(progress) }
+            sensitivity: sensitivity,
+            startIndex: checkpointCursor,
+            progress: { [weak self] progress in
+                Task { @MainActor in
+                    self?.scanRunner.update(token, progress: progress) { self?.scanState = .scanning(progress) }
+                }
+            },
+            checkpoint: { [weak self] partial, cursor in
+                guard let self else { return }
+                await self.recordCheckpoint(partial, cursor: cursor, token: token)
             }
-        }
+        )
 
         // A cancelled or superseded run must never publish results: the user may
         // have restarted the scan while this one was still unwinding, and
@@ -247,8 +287,11 @@ final class SmartCategoriesViewModel {
             errorMessage = L10n.string("Your library changed during analysis. Scan again for current results.")
             return
         }
-        skippedAnalysisCount = max(0, photoCount - results.filter(\.wasAnalyzed).count)
-        categorizedPhotos = results
+        skippedAnalysisCount = max(0, photoCount - (categorizedPhotos + results).filter(\.wasAnalyzed).count)
+        categorizedPhotos = Self.orderedCategorizedPhotos(
+            categorizedPhotos + results,
+            assetIds: checkpointAssetIds
+        )
         // Land on the first category that actually has results.
         if let first = nonEmptyCategories.first {
             activeCategory = first
@@ -259,6 +302,12 @@ final class SmartCategoriesViewModel {
         savedScanDate = nil
         saveScan()
         ScanResults.record(.smartCategories, count: categorizedPhotos.count, epoch: scanEpoch)
+        if checkpointScope == .limited {
+            checkpointCursor = checkpointAssetIds.count
+            saveCheckpoint(token: token, progress: 1)
+        } else {
+            SavedScanStore.removeCheckpoint(name: Self.savedName)
+        }
     }
 
     // MARK: - Saved scan
@@ -280,6 +329,80 @@ final class SmartCategoriesViewModel {
         let analyzedPhotoCount: Int
     }
 
+    private struct CheckpointPayload: Codable, Sendable {
+        let assetIds: [String]
+        let cursor: Int
+        let photos: [SavedPhoto]
+        let skippedAnalysisCount: Int
+        let analyzedPhotoCount: Int
+        let selectedIds: [String]
+    }
+
+    private var checkpointRunID: UUID?
+    private var checkpointStartedAt: Date?
+    private var checkpointScope: SavedScanStore.ScanScope?
+    private var checkpointAssetIds: [String] = []
+    private var checkpointCursor = 0
+
+    /// Merges resumed and newly analyzed results in the same order as the
+    /// deterministic library snapshot used by the scan cursor.
+    static func orderedCategorizedPhotos(
+        _ photos: [CategorizedPhoto],
+        assetIds: [String]
+    ) -> [CategorizedPhoto] {
+        let byID = Dictionary(
+            photos.map { ($0.id, $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
+        let order = assetIds.enumerated().reduce(into: [String: Int]()) { result, entry in
+            result[entry.element] = entry.offset
+        }
+        return byID.values.sorted { lhs, rhs in
+            let lhsOrder = order[lhs.id] ?? Int.max
+            let rhsOrder = order[rhs.id] ?? Int.max
+            if lhsOrder != rhsOrder { return lhsOrder < rhsOrder }
+            return lhs.id < rhs.id
+        }
+    }
+
+    private func checkpointPayload(with additional: [CategorizedPhoto] = []) -> CheckpointPayload {
+        let ordered = Self.orderedCategorizedPhotos(
+            categorizedPhotos + additional,
+            assetIds: checkpointAssetIds
+        )
+        return CheckpointPayload(
+            assetIds: checkpointAssetIds,
+            cursor: checkpointCursor,
+            photos: ordered.map { photo in
+                SavedPhoto(id: photo.id, categories: photo.categories,
+                           contentLabels: photo.contentLabels, wasAnalyzed: photo.wasAnalyzed,
+                           modified: photo.asset.modificationDate)
+            },
+            skippedAnalysisCount: skippedAnalysisCount,
+            analyzedPhotoCount: analyzedPhotoCount,
+            selectedIds: selectedIds.sorted()
+        )
+    }
+
+    private func saveCheckpoint(token: Int, additional: [CategorizedPhoto] = [], progress: Float? = nil) {
+        guard !suppressCheckpointSaves, !Task.isCancelled, scanRunner.isCurrent(token), SavedScanStore.canPersistScan(), let runID = checkpointRunID,
+              let startedAt = checkpointStartedAt, let scope = checkpointScope,
+              SavedScanStore.currentScanScope() == scope else { return }
+        SavedScanStore.saveCheckpoint(
+            checkpointPayload(with: additional), name: Self.savedName, stamp: sensitivity.rawValue,
+            phase: "categorize", cursor: checkpointCursor,
+            processedCount: checkpointCursor, totalCount: checkpointAssetIds.count,
+            progress: progress ?? Float(checkpointCursor) / Float(max(checkpointAssetIds.count, 1)),
+            libraryEpoch: ScanResults.epoch, scope: scope, runID: runID, startedAt: startedAt
+        )
+    }
+
+    private func recordCheckpoint(_ partial: [CategorizedPhoto], cursor: Int, token: Int) {
+        guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
+        checkpointCursor = cursor
+        saveCheckpoint(token: token, additional: partial, progress: Float(cursor) / Float(max(checkpointAssetIds.count, 1)))
+    }
+
     private func saveScan() {
         // A scan made with limited access covers part of the library only.
         guard SavedScanStore.canTrustLibrary() else { return }
@@ -299,6 +422,14 @@ final class SmartCategoriesViewModel {
     /// Shows the last saved scan when nothing is on screen. Photos deleted or
     /// edited since drop out, and so do picks that are no longer listed.
     func restoreSavedScan() async {
+        guard scanState == .idle, categorizedPhotos.isEmpty else { return }
+        if await SavedScanStore.loadCheckpoint(
+            CheckpointPayload.self, name: Self.savedName, stamp: sensitivity.rawValue
+        ) != nil {
+            guard scanState == .idle, categorizedPhotos.isEmpty else { return }
+            startScan()
+            return
+        }
         guard scanState == .idle, categorizedPhotos.isEmpty, SavedScanStore.canTrustLibrary() else { return }
         let stamp = sensitivity.rawValue
         guard let saved = await SavedScanStore.load(SavedScan.self, name: Self.savedName, stamp: stamp) else { return }
