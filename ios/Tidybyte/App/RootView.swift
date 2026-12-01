@@ -354,11 +354,6 @@ struct RootView: View {
         Binding(
             get: { appNavigation.selectedTab },
             set: { newTab in
-                scanSessionCoordinator.prepareForTabChange(
-                    from: appNavigation.selectedTab,
-                    to: newTab,
-                    path: appNavigation.cleanupPath
-                )
                 // A tap on a tab is the user naming a destination, so it also
                 // retires any request parked behind a session's pending
                 // deletions — otherwise that older request could replay much
@@ -373,10 +368,6 @@ struct RootView: View {
         Binding(
             get: { appNavigation.cleanupPath },
             set: { newPath in
-                scanSessionCoordinator.prepareForNavigation(
-                    from: appNavigation.cleanupPath,
-                    to: newPath
-                )
                 appNavigation.cleanupPath = newPath
             }
         )
