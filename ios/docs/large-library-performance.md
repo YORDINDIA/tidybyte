@@ -251,8 +251,10 @@ iPhone 18 Pro simulator, Release build, 27,015 items:
   the app's caches reads the whole library once.
 - Swipe home fetches every swipe record on the main actor after each library
   change.
-- The visual duplicate scan keeps one Vision feature print per photo, so its
-  memory grows with the library.
+- The visual duplicate scan keeps compact perceptual hashes and generates Vision
+  feature prints on demand for candidate comparisons, so its Vision memory does
+  not grow with the library. Candidate-heavy libraries can use more CPU because
+  a feature print may be generated again when an asset becomes an anchor.
 
 ## Checklist for a pull request that touches library loading
 

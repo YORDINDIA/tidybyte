@@ -70,18 +70,87 @@ struct PairKey: Hashable, Sendable {
 
 /// DUP-01/DUP-12: cheap perceptual pre-filter for the visual duplicate scan.
 /// Every asset is hashed to a 64-bit "average hash" (8x8 grayscale luminance
-/// grid, one bit per cell against the grid mean) alongside its feature print.
-/// Pairs whose Hamming distance exceeds `maxHammingDistance` are pruned before
-/// the expensive Vision distance call. The bound is a recall/cost tradeoff,
-/// not an exact-equality gate: 12 of 64 bits tolerates small crops, status-bar
-/// / UI drift, and brightness-contrast edits, while only ~1 in 4 million
-/// random pairs pass (at the 12-bit bound), so the pairwise Vision work is
-/// still reduced by orders of magnitude. Assets whose luminance grid failed
-/// (sentinel hash 0) carry NO information and are never pruned — they pair
-/// with everything and the real Vision comparison decides (see
-/// `candidatePairs`).
+/// grid, one bit per cell against the grid mean). Pairs whose Hamming distance
+/// exceeds `maxHammingDistance` are pruned before the expensive Vision distance
+/// call. The bound is a recall/cost tradeoff, not an exact-equality gate: 12 of
+/// 64 bits tolerates small crops, status-bar / UI drift, and brightness-contrast
+/// edits, while only ~1 in 4 million random pairs pass at the 12-bit bound, so
+/// the pairwise Vision work is still reduced by orders of magnitude. Assets
+/// whose luminance grid failed (sentinel hash 0) carry NO information and are
+/// never pruned. They pair with everything and the real Vision comparison
+/// decides (see `candidatePairs`).
 enum VisualPreFilter {
     static let maxHammingDistance = 12
+
+    /// A compact index for querying later candidate assets without retaining
+    /// every candidate pair or its adjacency list.
+    struct CandidateIndex {
+        private let hashes: [UInt64]
+        private let buckets: [Int: [Int]]
+        private let sentinelIndices: [Int]
+        private let neighborhoods: [[Int]]
+
+        init(hashes: [UInt64]) {
+            self.hashes = hashes
+
+            let chunkCount = 8
+            let chunkWidth = 8
+            var buckets: [Int: [Int]] = [:]
+            var sentinelIndices: [Int] = []
+            let neighborhoods = (0..<(1 << chunkWidth)).map {
+                nearValues(to: $0, radius: 1, width: chunkWidth)
+            }
+            for (index, hash) in hashes.enumerated() {
+                if hash == 0 {
+                    sentinelIndices.append(index)
+                }
+                for chunk in 0..<chunkCount {
+                    let value = Int((hash >> UInt64(chunkWidth * chunk)) & 0xFF)
+                    let baseKey = chunk * (1 << chunkWidth)
+                    buckets[baseKey + value, default: []].append(index)
+                }
+            }
+
+            self.buckets = buckets
+            self.sentinelIndices = sentinelIndices
+            self.neighborhoods = neighborhoods
+        }
+
+        /// Returns later asset indexes that survive the perceptual pre-filter.
+        /// The result is sorted to preserve the visual group's existing order.
+        func laterNeighbors(of index: Int) -> [Int] {
+            guard hashes.indices.contains(index) else { return [] }
+
+            let hash = hashes[index]
+            if hash == 0 {
+                return index + 1 < hashes.count ? Array((index + 1)..<hashes.count) : []
+            }
+            var neighbors = Set<Int>()
+            let chunkCount = 8
+            let chunkWidth = 8
+
+            for chunk in 0..<chunkCount {
+                let value = Int((hash >> UInt64(chunkWidth * chunk)) & 0xFF)
+                let baseKey = chunk * (1 << chunkWidth)
+                let near = neighborhoods[value]
+                for candidate in near {
+                    for other in buckets[baseKey + candidate] ?? [] where other > index {
+                        if shouldCompare(hash, hashes[other]) {
+                            neighbors.insert(other)
+                        }
+                    }
+                }
+            }
+
+            // A sentinel hash carries no information, so it pairs with every
+            // later asset regardless of the other asset's hash.
+            for sentinel in sentinelIndices where sentinel > index {
+                neighbors.insert(sentinel)
+            }
+
+            return neighbors.sorted()
+        }
+    }
 
     /// Pairs within the Hamming bound still go through the real Vision
     /// comparison; only pairs beyond the bound are pruned. The sentinel (0)
@@ -142,58 +211,12 @@ enum VisualPreFilter {
     /// information means no pruning.
     static func candidatePairs(_ hashes: [String: UInt64]) -> Set<PairKey> {
         guard hashes.count > 1 else { return [] }
-        // Eight 8-bit chunks with a 1-bit radius are complete for the 12-bit
-        // bound (a pair within the bound has some chunk differing in <= 1 bit)
-        // at a fraction of the cost of wider chunks: 72 bucket lookups per
-        // asset instead of ~2,800.
-        let chunkCount = 8
-        let chunkWidth = 8
-        let chunkRadius = 1
-        var buckets: [Int: [String]] = [:]
+        let ids = hashes.keys.sorted()
+        let index = CandidateIndex(hashes: ids.map { hashes[$0] ?? 0 })
         var pairs = Set<PairKey>()
-        // The radius-1 neighborhood is 9 values per 8-bit chunk value (at most
-        // 256 distinct per chunk), so the memoization stays tiny and the
-        // enumeration runs once per distinct value, not once per asset.
-        var nearCache: [Int: [Int]] = [:]
-
-        for (id, hash) in hashes {
-            for chunk in 0..<chunkCount {
-                let value = Int((hash >> UInt64(chunkWidth * chunk)) & 0xFF)
-                let baseKey = chunk * (1 << chunkWidth)
-                let near = nearCache[value] ?? {
-                    let values = nearValues(to: value, radius: chunkRadius, width: chunkWidth)
-                    nearCache[value] = values
-                    return values
-                }()
-                for candidate in near {
-                    let key = baseKey + candidate
-                    if let earlier = buckets[key] {
-                        for other in earlier where other != id {
-                            guard let otherHash = hashes[other] else { continue }
-                            // The shared rule, not a second copy of it: the
-                            // sentinel branch inside `shouldCompare` cannot
-                            // widen the result here, because `PairKey` is a set
-                            // and the sentinel pass below already pairs every
-                            // hash-0 asset with everything.
-                            if shouldCompare(hash, otherHash) {
-                                pairs.insert(PairKey(id, other))
-                            }
-                        }
-                    }
-                }
-                buckets[baseKey + value, default: []].append(id)
-            }
-        }
-
-        // Sentinel: an asset with hash 0 has NO hash — it must never be pruned,
-        // so pair it with every other asset and let the Vision comparison
-        // decide. (Grid failures are rare; the cost is a handful of extra
-        // pairwise comparisons, and the alternative — silently dropping
-        // potentially-duplicate assets — is worse.)
-        let sentinelIds = hashes.compactMap { $0.value == 0 ? $0.key : nil }
-        for sentinel in sentinelIds {
-            for (id, _) in hashes where id != sentinel {
-                pairs.insert(PairKey(sentinel, id))
+        for (offset, id) in ids.enumerated() {
+            for neighbor in index.laterNeighbors(of: offset) {
+                pairs.insert(PairKey(id, ids[neighbor]))
             }
         }
         return pairs
@@ -434,13 +457,15 @@ actor DuplicateDetectionService {
         let generationWeight: Float = 0.9
         let comparisonWeight = 1 - generationWeight
 
-        // Phase 1 (0 → generationWeight): feature prints plus the cheap
-        // perceptual pre-filter hash, both from the same 300px CGImage.
+        // Phase 1 (0 → generationWeight): the cheap perceptual pre-filter hash
+        // from a 300px CGImage. Feature prints are generated on demand in phase
+        // 2 so a large library does not retain one Vision object per photo.
         // One batched PhotoKit resolve for the whole scan — no per-asset fetch.
         // (Missing = deleted externally mid-scan; skip like a nil image.)
         let phById = photoService.phAssetsById(photoAssets.map(\.id))
-        var featurePrints: [(asset: AssetSummary, print: FeaturePrint, hash: UInt64)] = []
+        var candidates: [(asset: AssetSummary, hash: UInt64)] = []
         var step = ProgressStep()
+        let checkpointInterval = max(total / 100, 100)
         for (index, asset) in photoAssets.enumerated() {
             if Task.isCancelled {
                 checkpoint(
@@ -462,12 +487,10 @@ actor DuplicateDetectionService {
                 if let grid = VisualPreFilter.luminanceGrid(from: image) {
                     hash = VisualPreFilter.hash64(from: grid)
                 }
-                if let fp = await visionService.generateFeaturePrint(image: image) {
-                    featurePrints.append((asset, fp, hash))
-                }
+                candidates.append((asset, hash))
             }
             let value = generationWeight * Float(index + 1) / Float(max(total, 1))
-            if (index + 1) % 10 == 0 || index + 1 == total {
+            if (index + 1) % checkpointInterval == 0 || index + 1 == total {
                 checkpoint(
                     VisualDuplicateCheckpoint(
                         generationCursor: index + 1,
@@ -481,65 +504,9 @@ actor DuplicateDetectionService {
             if step.advances(to: value) { progress(value) }
         }
 
-        // DUP-01: pre-filter the comparison set — only pairs whose perceptual
-        // hash is within the loose Hamming bound can be duplicates, so the
-        // expensive Vision distance call is skipped for every other pair.
-        // The map is built defensively: PhotoKit identifiers are unique, but a
-        // trap on a duplicate key would kill the whole scan — keep the FIRST
-        // hash for a repeated id instead of crashing.
-        let hashesByAsset = featurePrints.reduce(into: [String: UInt64]()) { result, entry in
-            if result[entry.asset.id] == nil {
-                result[entry.asset.id] = entry.hash
-            }
-        }
-        let candidateSet = VisualPreFilter.candidatePairs(hashesByAsset)
-        // Progress denominator for phase 2: the actual candidate pairs, not
-        // the raw pair count (C3).
-        let comparisonTotal = max(candidateSet.count, 1)
-
-        // Phase 2 (generationWeight → 1): greedy grouping, unchanged semantics
-        // (same anchor order, same threshold, same visited handling) — but the
-        // inner loop walks the candidate adjacency list instead of the full i/j
-        // triangle. The old loop ran O(n²) `candidateSet` membership probes
-        // (one PairKey hash per pair) even when the pre-filter had pruned
-        // nearly everything; now an anchor with no candidates costs nothing.
-        //
-        // Equivalence notes: the old inner loop only compared j > i, and every
-        // pair (k, i) with k < i was already decided when k was the anchor —
-        // so only later-neighbors are compared here. Neighbor indices are
-        // sorted to preserve the old comparison order (group member order is
-        // user-visible); `candidateSet` iteration order is deliberately not
-        // used. The index map keeps the FIRST index per id, mirroring the
-        // defensive `hashesByAsset` build above.
-        let indexById = featurePrints.enumerated().reduce(into: [String: Int]()) { result, entry in
-            if result[entry.element.asset.id] == nil {
-                result[entry.element.asset.id] = entry.offset
-            }
-        }
-        var laterNeighbors = Array(repeating: [Int](), count: featurePrints.count)
-        for (pairIndex, pair) in candidateSet.enumerated() {
-            if Task.isCancelled {
-                checkpoint(
-                    VisualDuplicateCheckpoint(generationCursor: photoAssets.count, anchorCursor: 0, attemptedPairs: 0, groups: []),
-                    generationWeight
-                )
-                return []
-            }
-            if pairIndex % 20 == 0 { await Task.yield() }
-            guard let a = indexById[pair.a], let b = indexById[pair.b], a != b else { continue }
-            laterNeighbors[min(a, b)].append(max(a, b))
-        }
-        for i in laterNeighbors.indices {
-            if Task.isCancelled {
-                checkpoint(
-                    VisualDuplicateCheckpoint(generationCursor: photoAssets.count, anchorCursor: 0, attemptedPairs: 0, groups: []),
-                    generationWeight
-                )
-                return []
-            }
-            if i % 20 == 0 { await Task.yield() }
-            laterNeighbors[i].sort()
-        }
+        // DUP-01: the index stores buckets, not every candidate pair. This
+        // keeps the pre-filter memory proportional to the number of photos.
+        let candidateIndex = VisualPreFilter.CandidateIndex(hashes: candidates.map(\.hash))
 
         var visited = Set<String>()
         var groups: [DuplicateGroup] = []
@@ -549,7 +516,7 @@ actor DuplicateDetectionService {
         // drops out of the checkpoint and will be reconsidered by the next
         // anchor, which keeps the resumed scan safe after library changes.
         if let resume {
-            let assetsById = Dictionary(featurePrints.map { ($0.asset.id, $0.asset) }, uniquingKeysWith: { first, _ in first })
+            let assetsById = Dictionary(candidates.map { ($0.asset.id, $0.asset) }, uniquingKeysWith: { first, _ in first })
             for saved in resume.groups {
                 let restoredAssets = saved.assetIds.compactMap { assetsById[$0] }
                 guard restoredAssets.count > 1 else { continue }
@@ -561,61 +528,68 @@ actor DuplicateDetectionService {
             }
         }
 
-        let startAnchor = min(max(resume?.anchorCursor ?? 0, 0), featurePrints.count)
+        let startAnchor = min(max(resume?.anchorCursor ?? 0, 0), candidates.count)
 
-        for i in startAnchor..<featurePrints.count {
+        for i in startAnchor..<candidates.count {
             // Preserve groups already found rather than discarding completed work on cancel.
             if Task.isCancelled {
                 checkpoint(Self.visualCheckpoint(anchorCursor: i, attemptedPairs: attemptedPairs, groups: groups),
-                           min(generationWeight + comparisonWeight * Float(attemptedPairs) / Float(comparisonTotal), 1.0))
+                           generationWeight + comparisonWeight * Float(i) / Float(max(candidates.count, 1)))
                 return groups.sorted { $0.assets.count > $1.assets.count }
             }
-            guard !visited.contains(featurePrints[i].asset.id) else { continue }
 
-            var group: [AssetSummary] = [featurePrints[i].asset]
-            visited.insert(featurePrints[i].asset.id)
+            if !visited.contains(candidates[i].asset.id) {
+                let neighbors = candidateIndex.laterNeighbors(of: i)
+                var group: [AssetSummary] = [candidates[i].asset]
+                visited.insert(candidates[i].asset.id)
 
-            for j in laterNeighbors[i] {
-                if Task.isCancelled {
-                    checkpoint(Self.visualCheckpoint(anchorCursor: i, attemptedPairs: attemptedPairs, groups: groups),
-                               min(generationWeight + comparisonWeight * Float(attemptedPairs) / Float(comparisonTotal), 1.0))
-                    return groups.sorted { $0.assets.count > $1.assets.count }
+                if !neighbors.isEmpty,
+                   let anchorPrint = await loadFeaturePrint(for: candidates[i].asset, phById: phById) {
+                    for j in neighbors {
+                        if Task.isCancelled {
+                            checkpoint(Self.visualCheckpoint(anchorCursor: i, attemptedPairs: attemptedPairs, groups: groups),
+                                       generationWeight + comparisonWeight * Float(i) / Float(max(candidates.count, 1)))
+                            return groups.sorted { $0.assets.count > $1.assets.count }
+                        }
+                        guard !visited.contains(candidates[j].asset.id) else { continue }
+
+                        attemptedPairs += 1
+                        guard let candidatePrint = await loadFeaturePrint(for: candidates[j].asset, phById: phById) else {
+                            continue
+                        }
+
+                        let distance = await visionService.computeDistance(
+                            between: anchorPrint,
+                            and: candidatePrint
+                        )
+
+                        if distance < threshold {
+                            group.append(candidates[j].asset)
+                            visited.insert(candidates[j].asset.id)
+                        }
+                    }
                 }
-                guard !visited.contains(featurePrints[j].asset.id) else { continue }
 
-                // Count only real Vision comparisons: `comparisonTotal` is the
-                // post-prune candidate count, so counting pre-filter pairs made
-                // progress overshoot 1.0 by a wide factor.
-                attemptedPairs += 1
-
-                let distance = await visionService.computeDistance(
-                    between: featurePrints[i].print,
-                    and: featurePrints[j].print
-                )
-
-                if distance < threshold {
-                    group.append(featurePrints[j].asset)
-                    visited.insert(featurePrints[j].asset.id)
+                if group.count > 1 {
+                    let best = selectBestAsset(from: group)
+                    groups.append(DuplicateGroup(
+                        id: UUID().uuidString,
+                        assets: group,
+                        bestAssetId: best.id,
+                        type: .visual
+                    ))
                 }
             }
 
-            if group.count > 1 {
-                let best = selectBestAsset(from: group)
-                groups.append(DuplicateGroup(
-                    id: UUID().uuidString,
-                    assets: group,
-                    bestAssetId: best.id,
-                    type: .visual
-                ))
-            }
-
-            let value = min(generationWeight + comparisonWeight * Float(attemptedPairs) / Float(comparisonTotal), 1.0)
-            if (i + 1) % 10 == 0 || i + 1 == featurePrints.count {
+            let value = generationWeight + comparisonWeight * Float(i + 1) / Float(max(candidates.count, 1))
+            if (i + 1) % checkpointInterval == 0 || i + 1 == candidates.count {
                 checkpoint(Self.visualCheckpoint(anchorCursor: i + 1, attemptedPairs: attemptedPairs, groups: groups), value)
             }
             if step.advances(to: value) { progress(value) }
         }
 
+        checkpoint(Self.visualCheckpoint(anchorCursor: candidates.count, attemptedPairs: attemptedPairs, groups: groups), 1)
+        progress(1)
         return groups.sorted { $0.assets.count > $1.assets.count }
     }
 
@@ -646,5 +620,15 @@ actor DuplicateDetectionService {
             return nil
         }
         return uiImage.cgImage
+    }
+
+    private func loadFeaturePrint(
+        for asset: AssetSummary,
+        phById: [String: PHAsset]
+    ) async -> FeaturePrint? {
+        guard let phAsset = phById[asset.id], let image = await loadCGImage(for: phAsset) else {
+            return nil
+        }
+        return await visionService.generateFeaturePrint(image: image)
     }
 }
