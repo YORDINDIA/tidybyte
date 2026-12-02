@@ -136,6 +136,21 @@ final class DuplicatesRegressionTests: XCTestCase {
         }
     }
 
+    func testCandidateIndexMatchesCandidatePairs() {
+        let hashes = pseudoRandomHashes(count: 40)
+        let ids = hashes.keys.sorted()
+        let index = VisualPreFilter.CandidateIndex(hashes: ids.map { hashes[$0] ?? 0 })
+        var indexedPairs = Set<PairKey>()
+
+        for (offset, id) in ids.enumerated() {
+            for neighbor in index.laterNeighbors(of: offset) {
+                indexedPairs.insert(PairKey(id, ids[neighbor]))
+            }
+        }
+
+        XCTAssertEqual(indexedPairs, VisualPreFilter.candidatePairs(hashes))
+    }
+
     func testCandidatePairsRejectsFarPair() {
         let a: UInt64 = 0xAAAAAAAAAAAAAAAA
         // 16 differing bits spread 2 per 8-bit chunk — every chunk differs by
