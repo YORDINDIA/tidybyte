@@ -11,6 +11,8 @@ struct SlaneToolView: View {
     @State private var maintenanceMessage: String?
     @State private var selectedEraseURLs: [URL] = []
     @State private var showsEraseConfirmation = false
+    @State private var pendingMaintenanceCommand: MaintenanceCommand?
+    @State private var showsMaintenanceConfirmation = false
 
     private let service = SlaneToolService()
 
@@ -62,6 +64,27 @@ struct SlaneToolView: View {
             Button(String(localized: "Cancel"), role: .cancel) { selectedEraseURLs = [] }
         } message: {
             Text(String(localized: "This bypasses the Trash and cannot be undone. APFS does not guarantee forensic erasure."))
+        }
+        .confirmationDialog(
+            String(localized: "Run maintenance command?"),
+            isPresented: $showsMaintenanceConfirmation,
+            titleVisibility: .visible
+        ) {
+            if let command = pendingMaintenanceCommand {
+                Button(command.title) {
+                    pendingMaintenanceCommand = nil
+                    Task {
+                        let result = await service.run(command)
+                        maintenanceMessage = result.message
+                        await reload()
+                    }
+                }
+            }
+            Button(String(localized: "Cancel"), role: .cancel) {
+                pendingMaintenanceCommand = nil
+            }
+        } message: {
+            Text(String(localized: "This runs a macOS maintenance command and may take several minutes."))
         }
     }
 
@@ -133,11 +156,8 @@ struct SlaneToolView: View {
                 }
                 if tool == .maintenance, let command = MaintenanceCommand(rawValue: item.id) {
                     Button(String(localized: "Run")) {
-                        Task {
-                            let result = await service.run(command)
-                            maintenanceMessage = result.message
-                            await reload()
-                        }
+                        pendingMaintenanceCommand = command
+                        showsMaintenanceConfirmation = true
                     }
                     .buttonStyle(.bordered)
                 } else if let url = item.url {

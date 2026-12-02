@@ -1,3 +1,4 @@
+import MacOSCleanerCore
 import SwiftUI
 
 struct CommandPaletteView: View {
@@ -24,13 +25,6 @@ struct CommandPaletteView: View {
                 action: .settings
             ),
             PaletteCommand(
-                id: "ask",
-                title: String(localized: "Ask Tidybyte"),
-                subtitle: String(localized: "Describe a cleanup plan"),
-                icon: "text.bubble",
-                action: .planner
-            ),
-            PaletteCommand(
                 id: "undo",
                 title: String(localized: "Undo Last Cleanup"),
                 subtitle: String(localized: "Restore the latest completed cleanup"),
@@ -38,6 +32,18 @@ struct CommandPaletteView: View {
                 action: .undo
             )
         ]
+        if DistributionChannel.supportsAdvanced {
+            values.insert(
+                PaletteCommand(
+                    id: "ask",
+                    title: String(localized: "Ask Tidybyte"),
+                    subtitle: String(localized: "Describe a cleanup plan"),
+                    icon: "text.bubble",
+                    action: .planner
+                ),
+                at: 2
+            )
+        }
         values.append(contentsOf: AppDestination.available.map { destination in
             PaletteCommand(
                 id: destination.id,
