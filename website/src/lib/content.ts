@@ -9,6 +9,7 @@ import { PAGES } from "../data/pages";
 import { IOS_VERSION, MAC_DOWNLOAD_URL, MAC_VERSION } from "../data/releases";
 import { blogCards, blogFilters, blogPosts, categoryLabel, dateLabel } from "./blog-index";
 import { escapeHtml } from "./escape-html.mjs";
+import { sanitizeEvidenceHtml } from "./evidence-claims.mjs";
 
 const contentFiles = import.meta.glob("../content/pages/*.html", {
   query: "?raw",
@@ -45,7 +46,7 @@ export function bodyFor(contentFile: string): string {
       .replace("<!-- BLOG_FILTERS -->", () => blogFilters(PAGES))
       .replace("<!-- BLOG_CARDS -->", () => blogCards(PAGES));
   }
-  return body;
+  return sanitizeEvidenceHtml(body);
 }
 
 /**

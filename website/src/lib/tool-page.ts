@@ -7,6 +7,7 @@ import { PAGES } from "../data/pages";
 import { bodyFor } from "./content";
 import { escapeHtml } from "./escape-html.mjs";
 import { TOOLS, toolBySlug, plain, SCREENSHOT_SIZE, type Tool } from "../data/tools";
+import { sanitizeEvidenceHtml, sanitizeEvidenceText } from "./evidence-claims.mjs";
 
 const APP_STORE = "https://apps.apple.com/app/id6775769763";
 
@@ -300,7 +301,8 @@ function toolProse(slug: string): string {
 export function renderToolMain(slug: string): string {
   const t = toolBySlug(slug);
   if (!t) throw new Error(`unknown tool slug ${slug}`);
-  return (
+  return sanitizeEvidenceHtml(
+    (
     `  <main id="main">\n` +
     breadcrumb(t) +
     hero(t) +
@@ -314,6 +316,7 @@ export function renderToolMain(slug: string): string {
     relatedPosts(t) +
     finalCta(t) +
     `  </main>`
+    ),
   );
 }
 
@@ -331,5 +334,5 @@ export function renderToolMarkdown(slug: string): string {
   for (const f of t.faqs) {
     lines.push(`### ${plain(f.q)}`, "", plain(f.a), "");
   }
-  return lines.join("\n");
+  return sanitizeEvidenceText(lines.join("\n"));
 }
