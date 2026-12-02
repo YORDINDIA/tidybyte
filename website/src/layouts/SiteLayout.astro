@@ -28,6 +28,7 @@ import { plainText } from "../lib/plain-text";
 import Header from "../components/chrome/Header.astro";
 import Footer from "../components/chrome/Footer.astro";
 import { chrome } from "../lib/chrome";
+import { sanitizeJsonLdTail, sanitizeMetaDescription } from "../lib/evidence-claims.mjs";
 
 interface Props {
   meta: PageMeta;
@@ -49,7 +50,7 @@ const robots = meta.route === "/404" ? "noindex, follow" : meta.robots;
 const ogWidth = meta.ogImage === ICON_OG ? "1024" : meta.ogWidth;
 const ogHeight = meta.ogImage === ICON_OG ? "1024" : meta.ogHeight;
 const title = plainText(meta.title);
-const description = plainText(meta.description);
+const description = sanitizeMetaDescription(plainText(meta.description));
 const ogAlt = title;
 
 /**
@@ -133,7 +134,7 @@ function breadcrumbScript(): string {
 // JSON-LD region from the data file, plus Speakable for articles and a
 // BreadcrumbList for any route that does not already define one.
 let jsonLdTail =
-  meta.ogType === "article" ? meta.headTail + speakableScript() : meta.headTail;
+  meta.ogType === "article" ? sanitizeJsonLdTail(meta.headTail) + speakableScript() : sanitizeJsonLdTail(meta.headTail);
 // Speakable for the remaining content pages (home, support, privacy,
 // changelog, blog hub). Blog posts get it above; tool pages declare their
 // own inside the WebPage block, so they are skipped here to avoid a second

@@ -10,7 +10,7 @@
     "preview": "astro preview",
     "audit:aeo": "node scripts/aeo-audit.mjs",
     "sync:netlify": "node scripts/sync-netlify-routes.mjs",
-    "check": "node --test scripts/lib/html-files.test.mjs scripts/lib/netlify-routes.test.mjs scripts/lib/blog-metadata.test.mjs scripts/lib/plain-text.test.mjs scripts/lib/chrome.test.mjs scripts/lib/ui-invariants.test.mjs scripts/lib/aeo-audit.test.mjs scripts/localization/site/markup-strings.test.mjs && node scripts/hash-assets.mjs --check && node scripts/seo-audit.mjs && node scripts/sync-netlify-routes.mjs --check && node scripts/og-cards.mjs --check",
+    "check": "node --test scripts/lib/html-files.test.mjs scripts/lib/netlify-routes.test.mjs scripts/lib/blog-metadata.test.mjs scripts/lib/plain-text.test.mjs scripts/lib/chrome.test.mjs scripts/lib/ui-invariants.test.mjs scripts/lib/aeo-audit.test.mjs scripts/lib/evidence-claims.test.mjs scripts/localization/site/markup-strings.test.mjs && node scripts/hash-assets.mjs --check && node scripts/seo-audit.mjs && node scripts/sync-netlify-routes.mjs --check && node scripts/og-cards.mjs --check",
     "og": "node scripts/og-cards.mjs"
   },
   "devDependencies": {
