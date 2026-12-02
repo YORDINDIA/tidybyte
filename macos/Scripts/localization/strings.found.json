@@ -10470,6 +10470,13 @@
       "file": "Sources/MacOSCleanerAppKit/UI/SettingsView.swift"
     },
     {
+      "key": "Run maintenance command?",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/SlaneToolView.swift"
+    },
+    {
       "key": "Run Package Cleanup",
       "targets": [
         "appkit"
@@ -13025,6 +13032,13 @@
         "core"
       ],
       "file": "Sources/MacOSCleanerCore/Services/ReviewExecutor.swift"
+    },
+    {
+      "key": "This runs a macOS maintenance command and may take several minutes.",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/SlaneToolView.swift"
     },
     {
       "key": "This scan uses local rules. File data is not sent to an AI provider.",
@@ -15912,6 +15926,7 @@
     "Run a scan to refresh this tool.",
     "Run a scan to start reviewing.",
     "Run daily when idle",
+    "Run maintenance command?",
     "Run package manager cleanup command",
     "Running containers appear here with memory, CPU, and ports. Docker Desktop must be running.",
     "SIP-protected system path",
@@ -16145,6 +16160,7 @@
     "This media file cannot be played.",
     "This permanently erases %@. You can't undo this action.",
     "This permanently erases everything in the Trash. You can't undo this action.",
+    "This runs a macOS maintenance command and may take several minutes.",
     "This scan uses local rules. File data is not sent to an AI provider.",
     "This selection cannot be changed. Scan again if the results are out of date.",
     "This tool needs the direct Mac build.",
@@ -16321,5 +16337,5 @@
       "file": "Scripts/build-app.sh"
     }
   ],
-  "total": 2028
+  "total": 2030
 }

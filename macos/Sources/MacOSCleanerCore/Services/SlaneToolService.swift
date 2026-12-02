@@ -197,11 +197,12 @@ public actor SlaneToolService {
 
     public func removePermanently(urls: [URL]) -> String {
         // shortcut: APFS flash storage cannot guarantee forensic erasure, use a platform erase API when one is available.
+        let policy = PathSafetyPolicy()
         var removed = 0
         for url in urls {
             let isDirectory = (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true
             guard url.isFileURL,
-                  !PathSafetyPolicy().isProtectedFromCleanup(url: url, isDirectory: isDirectory),
+                  policy.decide(target: url, isDirectory: isDirectory, descendants: isDirectory) == .allow,
                   fileManager.fileExists(atPath: url.path) else { continue }
             do {
                 try fileManager.removeItem(at: url)

@@ -36,6 +36,18 @@ final class SlaneToolServiceTests: XCTestCase {
         XCTAssertTrue(result.contains("1"))
     }
 
+    func testPermanentRemovalRefusesDirectoriesWithProtectedDescendants() async throws {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("slane-protected-\(UUID().uuidString)", isDirectory: true)
+        let folder = root.appendingPathComponent("folder", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder.appendingPathComponent(".ssh"), withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+
+        _ = await SlaneToolService(home: root).removePermanently(urls: [folder])
+
+        XCTAssertTrue(FileManager.default.fileExists(atPath: folder.path))
+    }
+
     func testCloudReportUsesProviderNativeOffloadCopy() async throws {
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("slane-cloud-\(UUID().uuidString)", isDirectory: true)

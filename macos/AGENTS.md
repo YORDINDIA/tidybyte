@@ -64,6 +64,8 @@ The Mac app has two exceptions to the root rule (no third-party dependencies, ne
   - Endpoint: `<apiBaseURL>/chat/completions`, default `https://api.openai.com/v1`. HTTPS is required (loopback HTTP is allowed for local models without an API key).
   - Leaves the device: model, temperature, token limit, a fixed system prompt, and up to 30 findings with up to 5 files each. Per file: ID, path (home folder replaced with `/~`), name, extension, size, kind, and risk flags. In Snippets, Vision, and Full Document modes, also up to 500 characters of text preview and 500 of OCR text, plus image and video labels. Full Document AI is extracted at Snippets level. Metadata Only AI sends no file contents.
 
+- **Cloud provider OAuth** (direct builds only): an explicit user-requested Slane parity feature. Dropbox, Google Drive, OneDrive, and Box connections use user-provided client IDs, PKCE, and Keychain tokens. Account metadata requests run only after the user connects a provider.
+
 ### Dependency Injection
 
 No DI framework. Services are created with sensible defaults via default parameter values. `AppViewModel.bootstrap()` is a static factory that constructs the full graph, with fallback to a temporary database if the primary store fails.
