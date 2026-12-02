@@ -8,6 +8,12 @@ test("parseRobots keeps explicit allow and disallow rules per crawler", () => {
   assert.deepEqual(policies.get("CCBot"), { allow: [], disallow: ["/private"] });
 });
 
+test("parseRobots applies one group to consecutive user-agent lines", () => {
+  const policies = parseRobots("User-agent: GPTBot\nUser-agent: Google-Extended\nAllow: /\n");
+  assert.deepEqual(policies.get("GPTBot"), { allow: ["/"], disallow: [] });
+  assert.deepEqual(policies.get("Google-Extended"), { allow: ["/"], disallow: [] });
+});
+
 test("inspectHtml reads raw answer-engine signals", () => {
   const html = `<!doctype html><html lang="en"><head>
     <title>TidyByte</title>
