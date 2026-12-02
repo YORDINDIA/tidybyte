@@ -869,7 +869,8 @@
     "to": "a",
     "today": "hoy",
     "used": "usado",
-    "→ %@": "→ %@"
+    "→ %@": "→ %@",
+    "Buy Me a Coffee": "Invítame a un café"
   },
   "plurals": {
     "%lld issues found": {

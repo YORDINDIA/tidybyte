@@ -268,6 +268,11 @@ extension SettingsView {
                 L10n.string("Build", language: override),
                 value: Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? devFallback
             )
+            Button {
+                if let url = URL(string: "https://buymeacoffee.com/sakshammittal") { NSWorkspace.shared.open(url) }
+            } label: {
+                Label(L10n.string("Buy Me a Coffee", language: override), systemImage: "cup.and.saucer.fill")
+            }
         } header: {
             Text(L10n.string("About", language: override))
         } footer: {

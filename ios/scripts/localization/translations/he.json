@@ -869,7 +869,8 @@
     "to": "עד",
     "today": "היום",
     "used": "בשימוש",
-    "→ %@": "→ %@"
+    "→ %@": "→ %@",
+    "Buy Me a Coffee": "קנו לי קפה"
   },
   "plurals": {
     "%lld issues found": {

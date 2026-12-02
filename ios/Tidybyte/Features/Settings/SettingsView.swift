@@ -502,6 +502,14 @@ struct SettingsView: View {
                 ShareLink(item: AppStoreLinks.shareMessage(statLine: nil)) {
                     Label("Share with Friends", systemImage: "square.and.arrow.up")
                 }
+
+                Button {
+                    if let url = URL(string: "https://buymeacoffee.com/sakshammittal") {
+                        openURL(url)
+                    }
+                } label: {
+                    Label("Buy Me a Coffee", systemImage: "cup.and.saucer.fill")
+                }
             }
 
             // MARK: - About

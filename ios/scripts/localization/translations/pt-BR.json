@@ -869,7 +869,8 @@
     "to": "a",
     "today": "hoje",
     "used": "usado",
-    "→ %@": "→ %@"
+    "→ %@": "→ %@",
+    "Buy Me a Coffee": "Pague-me um café"
   },
   "plurals": {
     "%lld issues found": {

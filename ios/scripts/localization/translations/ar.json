@@ -869,7 +869,8 @@
     "to": "إلى",
     "today": "اليوم",
     "used": "مستخدم",
-    "→ %@": "→ %@"
+    "→ %@": "→ %@",
+    "Buy Me a Coffee": "اشترِ لي قهوة"
   },
   "plurals": {
     "%lld issues found": {

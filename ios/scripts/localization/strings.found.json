@@ -524,6 +524,10 @@
       "file": "Tidybyte/Features/Cleanup/Bursts/BurstCleanerView.swift"
     },
     {
+      "key": "Buy Me a Coffee",
+      "file": "Tidybyte/Features/Settings/SettingsView.swift"
+    },
+    {
       "key": "By Source",
       "file": "Tidybyte/Features/Storage/StorageDashboardView.swift"
     },
@@ -2816,5 +2820,5 @@
       "file": "Tidybyte/Features/Storage/StorageDashboardView.swift"
     }
   ],
-  "total": 694
+  "total": 695
 }

@@ -869,7 +869,8 @@
     "to": "~",
     "today": "오늘",
     "used": "사용됨",
-    "→ %@": "→ %@"
+    "→ %@": "→ %@",
+    "Buy Me a Coffee": "커피 한 잔 사주기"
   },
   "plurals": {
     "%lld issues found": {

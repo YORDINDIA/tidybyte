@@ -869,7 +869,8 @@
     "to": "〜",
     "today": "今日",
     "used": "使用中",
-    "→ %@": "→ %@"
+    "→ %@": "→ %@",
+    "Buy Me a Coffee": "コーヒーを一杯おごる"
   },
   "plurals": {
     "%lld issues found": {
