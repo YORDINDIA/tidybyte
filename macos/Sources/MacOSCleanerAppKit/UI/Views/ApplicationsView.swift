@@ -75,6 +75,7 @@ struct ApplicationsView: View {
 struct ApplicationDetailsView: View {
     @Bindable var model: AppViewModel
     @State private var showsStagingConfirmation = false
+    @State private var showsResetConfirmation = false
 
     private var app: InstalledApplication? {
         model.installedApplications.first { $0.id == model.selectedApplicationID }
@@ -120,6 +121,19 @@ struct ApplicationDetailsView: View {
                         .foregroundStyle(.secondary)
                     }
                     .disabled(model.isScanning || model.isExecuting || model.isPlanning)
+                    Section(L10n.string("Reset", language: override)) {
+                        Button(L10n.string("Reset App Data…", language: override)) {
+                            showsResetConfirmation = true
+                        }
+                        .disabled(model.footprintItemsByAppID[app.id] == nil)
+                        Text(L10n.string(
+                            "Keeps the app installed and moves its user-level caches, preferences, and profile data to Review.",
+                            language: override
+                        ))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    }
+                    .disabled(model.isScanning || model.isExecuting || model.isPlanning)
                 }
                 .formStyle(.grouped)
                 .confirmationDialog(
@@ -139,6 +153,26 @@ struct ApplicationDetailsView: View {
                 } message: {
                     Text(L10n.string(
                         "Add the app and its data to Review. Files change only after approval and confirmation.",
+                        language: override
+                    ))
+                }
+                .confirmationDialog(
+                    L10n.format("Reset data for %@?", language: override, app.name),
+                    isPresented: $showsResetConfirmation,
+                    titleVisibility: .visible
+                ) {
+                    Button(L10n.string("Add Reset to Review", language: override)) {
+                        Task {
+                            await model.stageReset(for: app)
+                            if let id = model.selectedActionID {
+                                model.showReviewAction(id: id)
+                            }
+                        }
+                    }
+                    Button(L10n.string("Cancel", language: override), role: .cancel) {}
+                } message: {
+                    Text(L10n.string(
+                        "The app stays installed. Its user data changes only after approval and confirmation.",
                         language: override
                     ))
                 }

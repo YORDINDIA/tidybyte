@@ -281,6 +281,13 @@
       "file": "Sources/MacOSCleanerCore/Services/Monitoring/AlertEngine.swift"
     },
     {
+      "key": "%@ items permanently removed.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
       "key": "%@ MB",
       "targets": [
         "appkit"
@@ -933,6 +940,13 @@
       "file": "Sources/MacOSCleanerAppKit/App/CleanupModel.swift"
     },
     {
+      "key": "1 item permanently removed.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
       "key": "1 item processed",
       "targets": [
         "appkit"
@@ -1143,6 +1157,13 @@
       "file": "Sources/MacOSCleanerAppKit/Monitor/MonitorExportView.swift"
     },
     {
+      "key": "Accepted by Gatekeeper.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
       "key": "Action",
       "targets": [
         "appkit"
@@ -1185,11 +1206,25 @@
       "file": "Sources/MacOSCleanerAppKit/UI/Views/LoginItemsView.swift"
     },
     {
+      "key": "Add a client ID for %@ before connecting.",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/Cloud/CloudOAuthService.swift"
+    },
+    {
       "key": "Add Downloads",
       "targets": [
         "appkit"
       ],
       "file": "Sources/MacOSCleanerAppKit/UI/Views/ScanSetupView.swift"
+    },
+    {
+      "key": "Add Reset to Review",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/ApplicationsView.swift"
     },
     {
       "key": "Add the app and its data to Review. Files change only after approval and confirmation.",
@@ -1822,6 +1857,20 @@
       "file": "Sources/MacOSCleanerAppKit/UI/Components/DomainDisplayNames.swift"
     },
     {
+      "key": "Application data that can remain after an app is removed.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
+      "key": "Application Firewall",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
       "key": "Application or package cache.",
       "targets": [
         "core"
@@ -1856,6 +1905,13 @@
         "appkit"
       ],
       "file": "Sources/MacOSCleanerAppKit/App/AppDestination.swift"
+    },
+    {
+      "key": "Applications and downloaded app bundles were assessed with Gatekeeper.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
     },
     {
       "key": "Apply & Teach Style",
@@ -2286,6 +2342,13 @@
       "file": "Sources/MacOSCleanerAppKit/Monitor/MonitoringSettingsView.swift"
     },
     {
+      "key": "Black",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/ScreenCleaning/ScreenCleaningView.swift"
+    },
+    {
       "key": "Blocked",
       "targets": [
         "appkit"
@@ -2298,6 +2361,13 @@
         "appkit"
       ],
       "file": "Sources/MacOSCleanerAppKit/UI/Views/WhyPanelView.swift"
+    },
+    {
+      "key": "Blue",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/ScreenCleaning/ScreenCleaningView.swift"
     },
     {
       "key": "Bluetooth",
@@ -2326,6 +2396,13 @@
         "core"
       ],
       "file": "Sources/MacOSCleanerCore/Models/ReviewModels.swift"
+    },
+    {
+      "key": "Box",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Models/CloudProviderModels.swift"
     },
     {
       "key": "Branches fanning out from your scan.",
@@ -2368,6 +2445,13 @@
         "core"
       ],
       "file": "Sources/MacOSCleanerCore/Models/DomainModels.swift"
+    },
+    {
+      "key": "Browser traces and recent activity stay on this Mac.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
     },
     {
       "key": "Browsers",
@@ -2770,6 +2854,13 @@
       "file": "Sources/MacOSCleanerCore/Services/ApplicationFootprintService.swift"
     },
     {
+      "key": "Change Tidybyte preferences",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/CommandPaletteView.swift"
+    },
+    {
       "key": "Changes",
       "targets": [
         "appkit"
@@ -2819,6 +2910,13 @@
       "file": "Sources/MacOSCleanerAppKit/Monitor/ProcessInspectorView.swift"
     },
     {
+      "key": "Choose",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/SlaneToolView.swift"
+    },
+    {
       "key": "Choose %@ to grant folder access.",
       "targets": [
         "core"
@@ -2859,6 +2957,20 @@
         "appkit"
       ],
       "file": "Sources/MacOSCleanerAppKit/UI/Cleanup/CleanupToolView+Actions.swift"
+    },
+    {
+      "key": "Choose Files",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/SlaneToolView.swift"
+    },
+    {
+      "key": "Choose files for permanent filesystem removal. APFS may retain recoverable blocks.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
     },
     {
       "key": "Choose Folder",
@@ -2936,6 +3048,13 @@
         "appkit"
       ],
       "file": "Sources/MacOSCleanerAppKit/App/AppViewModel+StoreSelection.swift"
+    },
+    {
+      "key": "Chrome cache",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
     },
     {
       "key": "Claude plan",
@@ -3057,6 +3176,13 @@
       "file": "Sources/MacOSCleanerAppKit/UI/Cleanup/SwipeReviewView.swift"
     },
     {
+      "key": "Cloud Cleanup",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
       "key": "Cloud Copy",
       "targets": [
         "appkit"
@@ -3069,6 +3195,13 @@
         "appkit"
       ],
       "file": "Sources/MacOSCleanerAppKit/UI/Views/Explore/SelectionInspectorView.swift"
+    },
+    {
+      "key": "Cloud provider connections",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/Cloud/CloudProviderConnectionsView.swift"
     },
     {
       "key": "Cloud storage",
@@ -3181,6 +3314,13 @@
         "appkit"
       ],
       "file": "Sources/MacOSCleanerAppKit/UI/SettingsView.swift"
+    },
+    {
+      "key": "Command Palette…",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/App/AppDestination.swift"
     },
     {
       "key": "Command preview",
@@ -3352,11 +3492,25 @@
       "file": "Sources/MacOSCleanerAppKit/UI/Cleanup/SwipeReviewView.swift"
     },
     {
+      "key": "Connect",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/Cloud/CloudProviderConnectionsView.swift"
+    },
+    {
+      "key": "Connect a provider with OAuth to review account usage alongside mounted cloud folders.",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/Cloud/CloudProviderConnectionsView.swift"
+    },
+    {
       "key": "Connected",
       "targets": [
         "appkit"
       ],
-      "file": "Sources/MacOSCleanerAppKit/Monitor/MonitorDeviceViews.swift"
+      "file": "Sources/MacOSCleanerAppKit/Cloud/CloudProviderConnectionsView.swift"
     },
     {
       "key": "Conservative",
@@ -3619,6 +3773,13 @@
       "file": "Sources/MacOSCleanerAppKit/UI/SettingsView.swift"
     },
     {
+      "key": "Cover every connected display with a clean surface while you wipe it.",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/ScreenCleaning/ScreenCleaningView.swift"
+    },
+    {
       "key": "CPU",
       "targets": [
         "core",
@@ -3842,6 +4003,13 @@
         "appkit"
       ],
       "file": "Sources/MacOSCleanerAppKit/UI/Cleanup/SwipeAlbumPickerSheet.swift"
+    },
+    {
+      "key": "Create a native app with the callback URL tidybyte://oauth/callback, then enter its client ID.",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/Cloud/CloudProviderConnectionsView.swift"
     },
     {
       "key": "Create a safe organized alias from the Inbox before moving the original.",
@@ -4083,6 +4251,13 @@
       "file": "Sources/MacOSCleanerAppKit/UI/Views/Explore/ExploreViewSwitcher.swift"
     },
     {
+      "key": "Describe a cleanup plan",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/CommandPaletteView.swift"
+    },
+    {
       "key": "Describe the cleanup you want to review. This changes the plan, not your files.",
       "targets": [
         "appkit"
@@ -4125,13 +4300,6 @@
       "file": "Sources/MacOSCleanerCore/Services/SafetyAuditor.swift"
     },
     {
-      "key": "Developer",
-      "targets": [
-        "appkit"
-      ],
-      "file": "Sources/MacOSCleanerAppKit/App/AppDestination.swift"
-    },
-    {
       "key": "Developer Artifact",
       "targets": [
         "core"
@@ -4144,6 +4312,13 @@
         "core"
       ],
       "file": "Sources/MacOSCleanerCore/Services/PlannerAgent.swift"
+    },
+    {
+      "key": "Developer caches",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
     },
     {
       "key": "Developer Cleanup",
@@ -4230,6 +4405,13 @@
       "file": "Sources/MacOSCleanerAppKit/Monitor/MonitorExportView.swift"
     },
     {
+      "key": "Disconnect",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/Cloud/CloudProviderConnectionsView.swift"
+    },
+    {
       "key": "Disk",
       "targets": [
         "appkit"
@@ -4244,6 +4426,27 @@
       "file": "Sources/MacOSCleanerAppKit/UI/Views/OverviewView.swift"
     },
     {
+      "key": "Disk health unavailable",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/DiskHealthProbe.swift"
+    },
+    {
+      "key": "Disk health: Failing",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/DiskHealthProbe.swift"
+    },
+    {
+      "key": "Disk health: Healthy",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/DiskHealthProbe.swift"
+    },
+    {
       "key": "Disk read",
       "targets": [
         "appkit"
@@ -4256,6 +4459,34 @@
         "appkit"
       ],
       "file": "Sources/MacOSCleanerAppKit/Monitor/MonitoringSettingsView.swift"
+    },
+    {
+      "key": "Disk space unavailable",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/Explore/ExploreModels.swift"
+    },
+    {
+      "key": "Disk space: Critical free space",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/Explore/ExploreModels.swift"
+    },
+    {
+      "key": "Disk space: Healthy",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/Explore/ExploreModels.swift"
+    },
+    {
+      "key": "Disk space: Low free space",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/Explore/ExploreModels.swift"
     },
     {
       "key": "Disk written",
@@ -4284,6 +4515,13 @@
         "appkit"
       ],
       "file": "Sources/MacOSCleanerAppKit/App/CleanupModel.swift"
+    },
+    {
+      "key": "DNS cache flushed.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
     },
     {
       "key": "Do you want to quit “%@”? Unsaved work in this app could be lost.",
@@ -4461,6 +4699,13 @@
       "file": "Sources/MacOSCleanerAppKit/UI/Views/Screenshots/ScreenshotsView.swift"
     },
     {
+      "key": "Dropbox",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Models/CloudProviderModels.swift"
+    },
+    {
       "key": "Duplicate",
       "targets": [
         "core",
@@ -4500,8 +4745,7 @@
     {
       "key": "Duplicates",
       "targets": [
-        "core",
-        "appkit"
+        "core"
       ],
       "file": "Sources/MacOSCleanerCore/Models/ReviewModels.swift"
     },
@@ -4744,6 +4988,13 @@
       "file": "Sources/MacOSCleanerAppKit/App/AppViewModel+Reports.swift"
     },
     {
+      "key": "Exit",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/ScreenCleaning/ScreenCleaningView.swift"
+    },
+    {
       "key": "Expired",
       "targets": [
         "appkit"
@@ -4791,6 +5042,13 @@
         "appkit"
       ],
       "file": "Sources/MacOSCleanerAppKit/UI/ContentView.swift"
+    },
+    {
+      "key": "Extensions",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
     },
     {
       "key": "Extracted Text",
@@ -5019,6 +5277,13 @@
       "file": "Sources/MacOSCleanerAppKit/App/AppDestination.swift"
     },
     {
+      "key": "Find cleanup opportunities",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/CommandPaletteView.swift"
+    },
+    {
       "key": "Find more old downloads",
       "targets": [
         "appkit"
@@ -5069,11 +5334,25 @@
       "file": "Sources/MacOSCleanerAppKit/UI/Views/OverviewView.swift"
     },
     {
+      "key": "Firefox profiles",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
       "key": "Flame",
       "targets": [
         "appkit"
       ],
       "file": "Sources/MacOSCleanerAppKit/UI/Views/Explore/ExploreViewSwitcher.swift"
+    },
+    {
+      "key": "Flush DNS cache",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
     },
     {
       "key": "Focus",
@@ -5272,6 +5551,13 @@
       "file": "Sources/MacOSCleanerAppKit/UI/Views/Screenshots/ScreenshotsView.swift"
     },
     {
+      "key": "Gatekeeper rejected this app.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
       "key": "General",
       "targets": [
         "appkit"
@@ -5305,6 +5591,13 @@
         "appkit"
       ],
       "file": "Sources/MacOSCleanerAppKit/UI/Cleanup/SwipeReviewView.swift"
+    },
+    {
+      "key": "Google Drive",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Models/CloudProviderModels.swift"
     },
     {
       "key": "GPU",
@@ -5791,6 +6084,13 @@
       "file": "Sources/MacOSCleanerAppKit/UI/SettingsView.swift"
     },
     {
+      "key": "Installed applications with Sparkle feeds were checked.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
       "key": "Installed symlink at %@.",
       "targets": [
         "appkit"
@@ -5960,6 +6260,13 @@
       "file": "Sources/MacOSCleanerAppKit/Monitor/MonitorView.swift"
     },
     {
+      "key": "Keeps the app installed and moves its user-level caches, preferences, and profile data to Review.",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/ApplicationsView.swift"
+    },
+    {
       "key": "Keeps the newest version per platform. Xcode copies symbols again when a device with an older system connects.",
       "targets": [
         "core"
@@ -6014,13 +6321,6 @@
         "appkit"
       ],
       "file": "Sources/MacOSCleanerAppKit/UI/SettingsView.swift"
-    },
-    {
-      "key": "Large & Old Files",
-      "targets": [
-        "appkit"
-      ],
-      "file": "Sources/MacOSCleanerAppKit/App/AppDestination.swift"
     },
     {
       "key": "Large File",
@@ -6494,6 +6794,13 @@
       "file": "Sources/MacOSCleanerCore/Services/ReviewInventory.swift"
     },
     {
+      "key": "Local snapshots",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
       "key": "Local storage",
       "targets": [
         "appkit"
@@ -6599,6 +6906,27 @@
       "file": "Sources/MacOSCleanerCore/Models/ScreenshotNamingModels.swift"
     },
     {
+      "key": "macOS could not flush the DNS cache.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
+      "key": "macOS could not start a Spotlight reindex.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
+      "key": "macOS did not return a status.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
       "key": "macOS does not let apps change other apps' volume; control each app from its own window.",
       "targets": [
         "appkit"
@@ -6646,6 +6974,20 @@
         "appkit"
       ],
       "file": "Sources/MacOSCleanerAppKit/UI/Components/DomainDisplayNames.swift"
+    },
+    {
+      "key": "Maintenance",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
+      "key": "Malware Removal",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
     },
     {
       "key": "Manifest Of",
@@ -6984,6 +7326,13 @@
       "file": "Sources/MacOSCleanerCore/Services/ImageQualityAnalysis.swift"
     },
     {
+      "key": "Mounted cloud providers are ready for provider-native online-only review.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
       "key": "Move",
       "targets": [
         "core",
@@ -7011,6 +7360,13 @@
         "appkit"
       ],
       "file": "Sources/MacOSCleanerAppKit/UI/Views/WhyPanelView.swift"
+    },
+    {
+      "key": "Move %d user-level data locations for %@ to Trash. The app stays installed and starts with a clean profile.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/ApplicationFootprintService.swift"
     },
     {
       "key": "Move %lld leftover data locations for %@ (caches, preferences, logs) to Trash. Rebuildable or regenerable data; preferences are lost unless restored from Trash.%@",
@@ -7419,6 +7775,13 @@
       "file": "Sources/MacOSCleanerAppKit/Monitor/MonitorDeviceViews.swift"
     },
     {
+      "key": "No browser extensions or Quick Look plug-ins were found.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
       "key": "No change",
       "targets": [
         "appkit"
@@ -7622,6 +7985,13 @@
       "file": "Sources/MacOSCleanerAppKit/UI/Views/ActionStackView.swift"
     },
     {
+      "key": "No mounted cloud providers were found.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
       "key": "No open ports.",
       "targets": [
         "appkit"
@@ -7732,6 +8102,13 @@
         "appkit"
       ],
       "file": "Sources/MacOSCleanerAppKit/Monitor/MonitorDeviceViews.swift"
+    },
+    {
+      "key": "No Sparkle update feeds were found in installed applications.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
     },
     {
       "key": "No third-party agents or daemons start with this Mac.",
@@ -7923,6 +8300,13 @@
       "file": "Sources/MacOSCleanerAppKit/UI/Views/OnboardingView.swift"
     },
     {
+      "key": "Nothing found",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/SlaneToolView.swift"
+    },
+    {
       "key": "Nothing is preventing sleep right now.",
       "targets": [
         "appkit"
@@ -8019,6 +8403,13 @@
         "core"
       ],
       "file": "Sources/MacOSCleanerCore/Services/PackageManagerScanner.swift"
+    },
+    {
+      "key": "OAuth client ID",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/Cloud/CloudProviderConnectionsView.swift"
     },
     {
       "key": "Offer to clean up after I delete an app",
@@ -8155,11 +8546,25 @@
       "file": "Sources/MacOSCleanerCore/Models/ReviewModels.swift"
     },
     {
+      "key": "OneDrive",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Models/CloudProviderModels.swift"
+    },
+    {
       "key": "Only local folders can be added to a scan.",
       "targets": [
         "appkit"
       ],
       "file": "Sources/MacOSCleanerAppKit/UI/Views/ScanSetupView.swift"
+    },
+    {
+      "key": "Open",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/SlaneToolView.swift"
     },
     {
       "key": "Open files",
@@ -8225,11 +8630,25 @@
       "file": "Sources/MacOSCleanerAppKit/UI/Views/OverviewView.swift"
     },
     {
+      "key": "Open Settings",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/CommandPaletteView.swift"
+    },
+    {
       "key": "Open System Settings › General › Login Items",
       "targets": [
         "appkit"
       ],
       "file": "Sources/MacOSCleanerAppKit/UI/ContentView.swift"
+    },
+    {
+      "key": "Open this Tidybyte area",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/CommandPaletteView.swift"
     },
     {
       "key": "Open Tidybyte",
@@ -8421,7 +8840,7 @@
       "targets": [
         "appkit"
       ],
-      "file": "Sources/MacOSCleanerAppKit/App/AppDestination.swift"
+      "file": "Sources/MacOSCleanerAppKit/Monitor/MonitorModel.swift"
     },
     {
       "key": "Owner",
@@ -8557,6 +8976,20 @@
       "file": "Sources/MacOSCleanerAppKit/Monitor/MonitoringSettingsView.swift"
     },
     {
+      "key": "Permanent filesystem removal",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
+      "key": "Permanently Remove",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/SlaneToolView.swift"
+    },
+    {
       "key": "Permission Status",
       "targets": [
         "appkit"
@@ -8589,7 +9022,7 @@
       "targets": [
         "appkit"
       ],
-      "file": "Sources/MacOSCleanerAppKit/App/AppDestination.swift"
+      "file": "Sources/MacOSCleanerAppKit/UI/ContentView.swift"
     },
     {
       "key": "Photos Access Denied",
@@ -8803,6 +9236,13 @@
       "file": "Sources/MacOSCleanerAppKit/UI/Views/Screenshots/ScreenshotInspectorView.swift"
     },
     {
+      "key": "Press Escape or select Exit on any display to finish.",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/ScreenCleaning/ScreenCleaningView.swift"
+    },
+    {
       "key": "Pressure critical",
       "targets": [
         "appkit"
@@ -8861,9 +9301,10 @@
     {
       "key": "Privacy",
       "targets": [
+        "core",
         "appkit"
       ],
-      "file": "Sources/MacOSCleanerAppKit/UI/SettingsView.swift"
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
     },
     {
       "key": "Privileged Helpers",
@@ -8969,6 +9410,13 @@
         "appkit"
       ],
       "file": "Sources/MacOSCleanerAppKit/UI/Components/DomainDisplayNames.swift"
+    },
+    {
+      "key": "Protected paths are refused. Files bypass the Trash. APFS does not guarantee forensic erasure.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
     },
     {
       "key": "Provider",
@@ -9139,6 +9587,13 @@
       "file": "Sources/MacOSCleanerAppKit/UI/Cleanup/CleanupActivityView.swift"
     },
     {
+      "key": "Recent items",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
       "key": "Recently Added",
       "targets": [
         "core"
@@ -9202,6 +9657,13 @@
       "file": "Sources/MacOSCleanerAppKit/UI/Views/WhyPanelView.swift"
     },
     {
+      "key": "Refresh",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/Cloud/CloudProviderConnectionsView.swift"
+    },
+    {
       "key": "Refusing to stage an uninstall of the running app (%@).",
       "targets": [
         "core"
@@ -9214,6 +9676,13 @@
         "core"
       ],
       "file": "Sources/MacOSCleanerCore/Services/MemoryEngine.swift"
+    },
+    {
+      "key": "Reindex Spotlight",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
     },
     {
       "key": "Reinstallable",
@@ -9298,6 +9767,13 @@
         "appkit"
       ],
       "file": "Sources/MacOSCleanerAppKit/UI/Views/Explore/SelectionInspectorView.swift"
+    },
+    {
+      "key": "Remove selected files from the filesystem?",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/SlaneToolView.swift"
     },
     {
       "key": "Remove to Trash or Recently Deleted",
@@ -9461,6 +9937,41 @@
       "file": "Sources/MacOSCleanerAppKit/UI/Cleanup/CompressionControlsView.swift"
     },
     {
+      "key": "Reset",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/ApplicationsView.swift"
+    },
+    {
+      "key": "Reset %@",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/App/AppViewModel+Tabs.swift"
+    },
+    {
+      "key": "Reset %@ data (%lld locations, %@)",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/ApplicationFootprintService.swift"
+    },
+    {
+      "key": "Reset App Data…",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/ApplicationsView.swift"
+    },
+    {
+      "key": "Reset data for %@?",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/ApplicationsView.swift"
+    },
+    {
       "key": "Reset Review History",
       "targets": [
         "appkit"
@@ -9572,6 +10083,13 @@
         "appkit"
       ],
       "file": "Sources/MacOSCleanerAppKit/UI/Views/UndoHistoryView.swift"
+    },
+    {
+      "key": "Restore the latest completed cleanup",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/CommandPaletteView.swift"
     },
     {
       "key": "Restore this change?",
@@ -9700,6 +10218,20 @@
       "file": "Sources/MacOSCleanerAppKit/UI/Views/Explore/SelectionInspectorView.swift"
     },
     {
+      "key": "Review before removing private activity.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
+      "key": "Review browser extensions and plug-ins by source.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
       "key": "Review card for %@, %@",
       "targets": [
         "appkit"
@@ -9726,6 +10258,13 @@
         "appkit"
       ],
       "file": "Sources/MacOSCleanerAppKit/UI/SettingsView.swift"
+    },
+    {
+      "key": "Review files already stored with this provider and use its native controls to make them online-only.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
     },
     {
       "key": "Review Later",
@@ -9875,6 +10414,13 @@
       "file": "Sources/MacOSCleanerCore/Services/ScanOrchestrator.swift"
     },
     {
+      "key": "Run",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/SlaneToolView.swift"
+    },
+    {
       "key": "Run a Photos & Media scan to refresh this breakdown.",
       "targets": [
         "appkit"
@@ -9924,6 +10470,13 @@
       "file": "Sources/MacOSCleanerAppKit/UI/SettingsView.swift"
     },
     {
+      "key": "Run maintenance command?",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/SlaneToolView.swift"
+    },
+    {
       "key": "Run Package Cleanup",
       "targets": [
         "appkit"
@@ -9952,6 +10505,13 @@
       "file": "Sources/MacOSCleanerAppKit/UI/Components/DomainDisplayNames.swift"
     },
     {
+      "key": "Run small macOS maintenance tasks with an explicit confirmation.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
       "key": "Running AI classification",
       "targets": [
         "core"
@@ -9964,6 +10524,13 @@
         "appkit"
       ],
       "file": "Sources/MacOSCleanerAppKit/Monitor/MonitorDeviceViews.swift"
+    },
+    {
+      "key": "Safari history",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
     },
     {
       "key": "Safe actions completed. Higher-risk approved actions are still pending.",
@@ -10099,6 +10666,13 @@
       "file": "Sources/MacOSCleanerCore/Services/ApplicationFootprintService.swift"
     },
     {
+      "key": "Saved Wi-Fi networks",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
       "key": "Saves still copies for %lld Live Photos and keeps originals.",
       "targets": [
         "appkit"
@@ -10174,6 +10748,13 @@
         "appkit"
       ],
       "file": "Sources/MacOSCleanerAppKit/UI/ContentView.swift"
+    },
+    {
+      "key": "Scan in Review",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/SlaneToolView.swift"
     },
     {
       "key": "Scan mode",
@@ -10337,6 +10918,13 @@
       "file": "Sources/MacOSCleanerAppKit/UI/Cleanup/LivePhotoPlayerView.swift"
     },
     {
+      "key": "Screen Cleaning",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/ScreenCleaning/ScreenCleaningView.swift"
+    },
+    {
       "key": "Screen Recordings",
       "targets": [
         "core"
@@ -10387,6 +10975,13 @@
       "file": "Sources/MacOSCleanerAppKit/UI/ContentView.swift"
     },
     {
+      "key": "Search commands",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/CommandPaletteView.swift"
+    },
+    {
       "key": "Search processes",
       "targets": [
         "appkit"
@@ -10399,6 +10994,20 @@
         "appkit"
       ],
       "file": "Sources/MacOSCleanerAppKit/UI/Components/DomainDisplayNames.swift"
+    },
+    {
+      "key": "Security",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
+      "key": "Security posture is read from macOS without changing settings.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
     },
     {
       "key": "See the latest execution errors in History for failure details.",
@@ -10814,6 +11423,13 @@
       "file": "Sources/MacOSCleanerAppKit/UI/Views/MediaTrendView.swift"
     },
     {
+      "key": "Shredder",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
       "key": "Side-by-Side Comparison",
       "targets": [
         "appkit"
@@ -11151,6 +11767,13 @@
       "file": "Sources/MacOSCleanerAppKit/UI/Cleanup/CleanupActivityView.swift"
     },
     {
+      "key": "Spotlight reindex started.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
       "key": "SQLite database is unavailable.",
       "targets": [
         "core"
@@ -11219,6 +11842,13 @@
         "appkit"
       ],
       "file": "Sources/MacOSCleanerAppKit/UI/Views/ScanSetupView.swift"
+    },
+    {
+      "key": "Start Screen Cleaning",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/ScreenCleaning/ScreenCleaningView.swift"
     },
     {
       "key": "Start session",
@@ -11417,6 +12047,13 @@
       "file": "Sources/MacOSCleanerAppKit/UI/Views/Explore/ExploreViewSwitcher.swift"
     },
     {
+      "key": "Surface",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/ScreenCleaning/ScreenCleaningView.swift"
+    },
+    {
       "key": "Sustained for %lld minutes",
       "targets": [
         "appkit"
@@ -11429,6 +12066,13 @@
         "appkit"
       ],
       "file": "Sources/MacOSCleanerAppKit/Monitor/MonitoringSettingsView.swift"
+    },
+    {
+      "key": "Swap and temporary files",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
     },
     {
       "key": "Swap Used",
@@ -11487,11 +12131,25 @@
       "file": "Sources/MacOSCleanerCore/Services/ApplicationFootprintService.swift"
     },
     {
-      "key": "System Junk",
+      "key": "System Data",
       "targets": [
-        "appkit"
+        "core"
       ],
-      "file": "Sources/MacOSCleanerAppKit/App/AppDestination.swift"
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
+      "key": "System Data is grouped by source so every reclaimable area has an explanation.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
+      "key": "System Integrity Protection",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
     },
     {
       "key": "System Launch Agents",
@@ -11667,6 +12325,41 @@
         "appkit"
       ],
       "file": "Sources/MacOSCleanerAppKit/Monitor/ProcessInspectorView.swift"
+    },
+    {
+      "key": "The app stays installed. Its user data changes only after approval and confirmation.",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/ApplicationsView.swift"
+    },
+    {
+      "key": "The cloud provider authorization did not complete.",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/Cloud/CloudOAuthService.swift"
+    },
+    {
+      "key": "The cloud provider request failed.",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/Cloud/CloudOAuthService.swift"
+    },
+    {
+      "key": "The cloud provider returned an invalid callback.",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/Cloud/CloudOAuthService.swift"
+    },
+    {
+      "key": "The cloud provider returned an invalid response.",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/Cloud/CloudOAuthService.swift"
     },
     {
       "key": "The compressed copy is not smaller. The original was kept.",
@@ -11956,6 +12649,13 @@
       "file": "Sources/MacOSCleanerAppKit/Monitor/ProcessInspectorView.swift"
     },
     {
+      "key": "The provider did not issue an access token.",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/Cloud/CloudOAuthService.swift"
+    },
+    {
       "key": "The recovery path changed. Check Trash in Finder.",
       "targets": [
         "core"
@@ -12096,6 +12796,13 @@
       "file": "Sources/MacOSCleanerAppKit/UI/Views/WhyPanelView.swift"
     },
     {
+      "key": "This action runs the macOS command and cannot be undone.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
       "key": "This action type is not supported by the executor: %@",
       "targets": [
         "core"
@@ -12115,6 +12822,13 @@
         "core"
       ],
       "file": "Sources/MacOSCleanerCore/Services/PhotoLibraryService.swift"
+    },
+    {
+      "key": "This bypasses the Trash and cannot be undone. APFS does not guarantee forensic erasure.",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/SlaneToolView.swift"
     },
     {
       "key": "This command has no restore action.",
@@ -12320,6 +13034,13 @@
       "file": "Sources/MacOSCleanerCore/Services/ReviewExecutor.swift"
     },
     {
+      "key": "This runs a macOS maintenance command and may take several minutes.",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/SlaneToolView.swift"
+    },
+    {
       "key": "This scan uses local rules. File data is not sent to an AI provider.",
       "targets": [
         "appkit"
@@ -12339,6 +13060,13 @@
         "core"
       ],
       "file": "Sources/MacOSCleanerCore/Services/CleanerRuleEngine.swift"
+    },
+    {
+      "key": "This tool needs the direct Mac build.",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/App/AppViewModel+Review.swift"
     },
     {
       "key": "This undo expired on %@ and can no longer be restored.",
@@ -12495,6 +13223,13 @@
       "file": "Sources/MacOSCleanerAppKit/UI/Views/OnboardingView.swift"
     },
     {
+      "key": "Tidybyte did not find anything in this area.",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/UI/Views/SlaneToolView.swift"
+    },
+    {
       "key": "Tidybyte does not have permission to access your Photos library. Allow access in System Settings › Privacy & Security › Photos.",
       "targets": [
         "appkit"
@@ -12579,6 +13314,13 @@
       "file": "Sources/MacOSCleanerAppKit/UI/Components/DomainDisplayNames.swift"
     },
     {
+      "key": "Time Machine snapshots retained on this Mac.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
       "key": "Title",
       "targets": [
         "appkit"
@@ -12606,6 +13348,13 @@
         "appkit"
       ],
       "file": "Sources/MacOSCleanerCore/Services/MediaAnalysisService.swift"
+    },
+    {
+      "key": "Tools",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/App/AppDestination.swift"
     },
     {
       "key": "Top %lld by CPU",
@@ -12952,11 +13701,25 @@
       "file": "Sources/MacOSCleanerAppKit/Monitor/MonitoringSettingsView.swift"
     },
     {
+      "key": "Update feed unavailable.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
       "key": "Update Plan",
       "targets": [
         "appkit"
       ],
       "file": "Sources/MacOSCleanerAppKit/UI/Views/NaturalLanguagePlanView.swift"
+    },
+    {
+      "key": "Updates",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
     },
     {
       "key": "Upload",
@@ -13156,6 +13919,13 @@
       "file": "Sources/MacOSCleanerAppKit/UI/Components/DomainDisplayNames.swift"
     },
     {
+      "key": "Virtual memory and temporary data managed by macOS.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
+    },
+    {
       "key": "Vision AI",
       "targets": [
         "appkit"
@@ -13296,6 +14066,13 @@
       "file": "Sources/MacOSCleanerAppKit/UI/Views/OverviewView.swift"
     },
     {
+      "key": "White",
+      "targets": [
+        "appkit"
+      ],
+      "file": "Sources/MacOSCleanerAppKit/ScreenCleaning/ScreenCleaningView.swift"
+    },
+    {
       "key": "Why Best Shot won: %@",
       "targets": [
         "appkit"
@@ -13378,6 +14155,13 @@
         "core"
       ],
       "file": "Sources/MacOSCleanerCore/Services/CleanerRuleEngine.swift"
+    },
+    {
+      "key": "Xcode, simulator, and package caches that can be rebuilt.",
+      "targets": [
+        "core"
+      ],
+      "file": "Sources/MacOSCleanerCore/Services/SlaneToolService.swift"
     },
     {
       "key": "You Could Free",
@@ -13475,6 +14259,7 @@
     "%@ is moving a lot of data right now.",
     "%@ is not a Trash folder.",
     "%@ is writing to disk heavily right now.",
+    "%@ items permanently removed.",
     "%@ was removed",
     "%@ was skipped: it is a protected or system location, so it was not scanned.",
     "%@: %@ (%@)",
@@ -13488,6 +14273,7 @@
     "%lld simulators belong to runtimes that are no longer installed.",
     "%lld visually similar images detected.",
     "0 bytes",
+    "1 item permanently removed.",
     "1 local Time Machine snapshot, oldest %@",
     "1 screenshot in %@ (%@)",
     "A lens smudge may have reduced image clarity.",
@@ -13502,6 +14288,7 @@
     "ANE / Fabric 3",
     "ANE / Fabric 4",
     "ANE / Fabric 5",
+    "Accepted by Gatekeeper.",
     "Action %@ was already executed and cannot run again.",
     "Action destination is not safe: %@",
     "Agent (all users)",
@@ -13523,10 +14310,13 @@
     "App leftovers were not checked because Spotlight indexing is off. Turn Spotlight on to scan this section.",
     "Apple Silicon Update",
     "Apple Silicon updates",
+    "Application Firewall",
     "Application Scripts",
     "Application Support",
     "Application Support Cache",
+    "Application data that can remain after an app is removed.",
     "Application or package cache.",
+    "Applications and downloaded app bundles were assessed with Gatekeeper.",
     "Archive Candidate",
     "Archives",
     "At your current growth rate, your disk could reach 80%% full in approximately %lld days.",
@@ -13543,8 +14333,10 @@
     "Before a Date",
     "Belongs to the same developer team",
     "Blurry Images",
+    "Box",
     "Broken symbolic link.",
     "Browser Cache",
+    "Browser traces and recent activity stay on this Mac.",
     "Browsers",
     "Bun install cache files are rebuildable. Review before moving to Trash.",
     "Bun package cache.",
@@ -13601,9 +14393,12 @@
     "Choose a different file. The export would overwrite the live database.",
     "Choose a local folder outside protected and cloud locations.",
     "Choose an export destination.",
+    "Choose files for permanent filesystem removal. APFS may retain recoverable blocks.",
+    "Chrome cache",
     "Claude plan",
     "Clone action has no keeper file on record: %@",
     "Clone action names no keeper file.",
+    "Cloud Cleanup",
     "Cloud Storage Cache",
     "Cloud storage",
     "Cloud-synced local path rejected for Phase 1 deletion: %@",
@@ -13627,6 +14422,7 @@
     "Crawl",
     "Crawling files",
     "Create a safe organized alias from the Inbox before moving the original.",
+    "DNS cache flushed.",
     "Daemon",
     "Database export could not be finalized.",
     "Database export failed with code %d.",
@@ -13637,9 +14433,13 @@
     "Destructive actions against symlinks are rejected: %@",
     "Developer Artifact",
     "Developer Tool Cache",
+    "Developer caches",
     "Developer tools",
     "Development App Cache",
     "Development applications",
+    "Disk health unavailable",
+    "Disk health: Failing",
+    "Disk health: Healthy",
     "Docker Cleanup",
     "Docker Volume Prune (%@ reclaimable; removes unused named volumes).",
     "Docker aggressive cleanup prunes %@ including unused volumes. Volumes may contain persistent data.",
@@ -13653,6 +14453,7 @@
     "Downloaded file may belong in an archive or tagged collection.",
     "Downloads & Chat Media",
     "Downloads folder",
+    "Dropbox",
     "Duplicate",
     "Duplicate-Format Pairs",
     "Duplicates",
@@ -13669,6 +14470,7 @@
     "Exact content match",
     "Execution cancelled; %lld remaining actions were not run.",
     "Export verification failed. The Photos original was kept.",
+    "Extensions",
     "Failed",
     "Favorited",
     "Feature-print distance < %@.",
@@ -13679,6 +14481,8 @@
     "Finalizing scan",
     "Finder Metadata",
     "Finder metadata",
+    "Firefox profiles",
+    "Flush DNS cache",
     "Fold each copy onto the newest file as an APFS clone. Every file keeps its name, contents and metadata. Nothing is deleted, the space is reclaimed immediately, and this can be undone.",
     "Food",
     "Full SHA-256 hash matched.",
@@ -13690,7 +14494,9 @@
     "GPU diode",
     "GPU heatsink",
     "GPU proximity",
+    "Gatekeeper rejected this app.",
     "Generated Export",
+    "Google Drive",
     "Group Containers",
     "HTTP Storage",
     "Heat pipe 1",
@@ -13713,6 +14519,7 @@
     "Image source is unavailable.",
     "Images",
     "Inspection-only action.",
+    "Installed applications with Sparkle feeds were checked.",
     "Interrupted operation dismissed.",
     "Interrupted restore dismissed.",
     "Interrupted; check outputs",
@@ -13739,11 +14546,14 @@
     "Live Photos",
     "Local LLM weights are large and slow to re-download. Inspect with `ollama rm` before removing.",
     "Local Photos preview unavailable.",
+    "Local snapshots",
     "Locations that could not be read: %lld",
     "Log",
     "Logs",
     "Loose file organization candidate.",
     "Lower confidence for similar cleanup suggestions.",
+    "Maintenance",
+    "Malware Removal",
     "Manual review is still required before executing %@.",
     "Memes",
     "Memory (%@)",
@@ -13755,7 +14565,9 @@
     "Missing target %@.",
     "Modified close together",
     "Most recent",
+    "Mounted cloud providers are ready for provider-native online-only review.",
     "Move",
+    "Move %d user-level data locations for %@ to Trash. The app stays installed and starts with a clean profile.",
     "Move %lld leftover data locations for %@ (caches, preferences, logs) to Trash. Rebuildable or regenerable data; preferences are lost unless restored from Trash.%@",
     "Move the %@ app bundle to Trash. The app stops working once trashed; restore from Trash or reinstall to recover. Review before approving.",
     "NAND 1",
@@ -13769,8 +14581,11 @@
     "Never suggest %@ in this directory (rejected %lld times).",
     "No API key is stored for the configured provider.",
     "No Photos resources are available to download.",
+    "No Sparkle update feeds were found in installed applications.",
+    "No browser extensions or Quick Look plug-ins were found.",
     "No cleanup actions are currently recommended.",
     "No installed app uses %@, and none of its data changed in 30 days.",
+    "No mounted cloud providers were found.",
     "No preview is available.",
     "No screenshot renames are available to undo.",
     "Not Reviewed Yet",
@@ -13786,6 +14601,7 @@
     "Ollama local AI models.",
     "One Subfolder",
     "One of the selected snapshots no longer exists.",
+    "OneDrive",
     "Organization",
     "Original Photos resources are not available.",
     "Original file missing.",
@@ -13801,6 +14617,7 @@
     "Paired formats. Removing a component loses its editing or motion data",
     "Palm rest",
     "Palm rest 2",
+    "Permanent filesystem removal",
     "Pets",
     "Photos Library",
     "Photos access was not granted. You can still scan folders.",
@@ -13814,21 +14631,29 @@
     "Possible match",
     "Preferences",
     "Prepared",
+    "Privacy",
     "Privileged Helpers",
     "Protected",
+    "Protected paths are refused. Files bypass the Trash. APFS does not guarantee forensic erasure.",
     "Python caches and environments",
     "Quit %@ first, then try again.",
     "Raw Photo",
     "Reading Photos resources",
     "Reading files",
+    "Recent items",
     "Recently Added",
     "Refusing to stage an uninstall of the running app (%@).",
+    "Reindex Spotlight",
     "Remove to Trash or Recently Deleted",
+    "Reset %@ data (%lld locations, %@)",
     "Resolving scan scope",
     "Restore destination already exists: %@",
     "Restored all original actions.",
     "Review Later",
+    "Review before removing private activity.",
+    "Review browser extensions and plug-ins by source.",
     "Review cleanup suggestions for %@.",
+    "Review files already stored with this provider and use its native controls to make them online-only.",
     "Review only: %@ may hold data you still need, such as dSYMs for shipped builds or a global package store. Remove it yourself if you no longer need it.",
     "Review only: %lld more items that may belong to %@",
     "Review only: Docker's virtual machine disk. Trashing it deletes every image, container and volume.",
@@ -13836,11 +14661,14 @@
     "Review whether you still need this screen recording.",
     "Review whether you still need this screenshot.",
     "Rules and packages",
+    "Run small macOS maintenance tasks with an explicit confirmation.",
     "Running AI classification",
     "SQLite database is unavailable.",
+    "Safari history",
     "Sandboxed App Cache",
     "Sandboxed app caches",
     "Saved State",
+    "Saved Wi-Fi networks",
     "Saved from Apps",
     "Scan Complete",
     "Scan completed: %@",
@@ -13853,6 +14681,8 @@
     "Screenshot",
     "Screenshot or Export",
     "Screenshots",
+    "Security",
+    "Security posture is read from macOS without changing settings.",
     "Select at least one folder before scanning.",
     "Select two different snapshots to compare.",
     "Selfies",
@@ -13860,6 +14690,7 @@
     "Sentence case",
     "Shared app group of this app",
     "Sharpest photo",
+    "Shredder",
     "Similar Files",
     "Size measurement is supported for images only.",
     "Skip",
@@ -13868,14 +14699,19 @@
     "Smart Categories",
     "Socket",
     "Some app data folders were skipped because Full Disk Access is off, so app caches and leftovers are missing from these results.",
+    "Spotlight reindex started.",
     "Starts with the app's bundle ID",
     "Storage",
     "Storage (%@)",
     "Store: %@",
     "Stored JSON was not UTF-8.",
+    "Swap and temporary files",
     "Swipe Review",
     "System Application Support",
     "System Caches",
+    "System Data",
+    "System Data is grouped by source so every reclaimable area has an explanation.",
+    "System Integrity Protection",
     "System Launch Agents",
     "System Launch Daemons",
     "System Logs",
@@ -13934,6 +14770,7 @@
     "These items match only by developer team or need administrator rights. Check them in Finder before you remove them.",
     "This Application Support folder does not clearly match an installed app. Review carefully before moving it to Trash.",
     "This Photos item is not available for changes.",
+    "This action runs the macOS command and cannot be undone.",
     "This action type is not supported by the executor: %@",
     "This asset is not downloaded. Download it in Photos first.",
     "This file does not support compression.",
@@ -13965,6 +14802,7 @@
     "Tidybyte needs Full Disk Access to empty the Trash. You can also empty it in Finder.",
     "Time Machine Backup",
     "Time Machine backups",
+    "Time Machine snapshots retained on this Mac.",
     "Title Case",
     "Too dark",
     "Unable to create PDF report.",
@@ -13980,6 +14818,8 @@
     "Unsafe path rejected: %@ (%@)",
     "Unsupported action: %@",
     "Untitled Album",
+    "Update feed unavailable.",
+    "Updates",
     "Use the package manager's own cleanup command after reviewing its dry-run output. This is not fully undoable.",
     "User Essentials",
     "User essentials",
@@ -13987,6 +14827,7 @@
     "Video Compression",
     "Videos",
     "Virtual machine tools",
+    "Virtual memory and temporary data managed by macOS.",
     "Visual near-match. Check before removing",
     "WebKit Data",
     "Weekly Storage Digest",
@@ -13997,6 +14838,7 @@
     "Xcode archive (.xcarchive) found.",
     "Xcode archives keep the debug symbols for builds you shipped. They cannot be rebuilt from source. Delete them in Xcode Organizer only when you no longer need to read crash reports.",
     "Xcode rebuilds ModuleCache.noindex automatically on the next build.",
+    "Xcode, simulator, and package caches that can be rebuilt.",
     "Your disk is filling up fast. Consider running a cleanup scan.",
     "Your disk usage is stable or shrinking. No forecast needed.",
     "Your weekly storage report is ready. Open Tidybyte to review what grew this week.",
@@ -14020,6 +14862,9 @@
     "log files",
     "lowercase-dashes",
     "macOS System Cache",
+    "macOS could not flush the DNS cache.",
+    "macOS could not start a Spotlight reindex.",
+    "macOS did not return a status.",
     "macOS removes local snapshots when it needs the space. To remove them now, run \"tmutil thinlocalsnapshots / 999999999999 4\" in Terminal.",
     "macOS system caches",
     "metadata could not be kept exactly",
@@ -14179,7 +15024,9 @@
     "Acts on largest member: %@ (%@)",
     "Add %@ to Leftovers?",
     "Add Downloads",
+    "Add Reset to Review",
     "Add Watched Folder…",
+    "Add a client ID for %@ before connecting.",
     "Add the app and its data to Review. Files change only after approval and confirmation.",
     "Add to Album",
     "Add to Album…",
@@ -14279,8 +15126,10 @@
     "Biggest groups first, ranked.",
     "Biggest win: %@",
     "Binary (KiB, MiB)",
+    "Black",
     "Blocked",
     "Blocked actions cannot run.",
+    "Blue",
     "Bluetooth",
     "Blur sensitivity",
     "Blurry / Smudged",
@@ -14321,6 +15170,7 @@
     "Category",
     "Category sensitivity",
     "Category shifts",
+    "Change Tidybyte preferences",
     "Changes",
     "Charged",
     "Charging",
@@ -14328,6 +15178,8 @@
     "Check Result Sizes",
     "Check for Updates…",
     "Children",
+    "Choose",
+    "Choose Files",
     "Choose Folder",
     "Choose Folders…",
     "Choose Folder…",
@@ -14357,6 +15209,7 @@
     "Cloud Copy",
     "Cloud Storage",
     "Cloud provider",
+    "Cloud provider connections",
     "Cloud-synced file. Read only",
     "Cloud-synced path",
     "Coding agent memory or config",
@@ -14364,6 +15217,7 @@
     "Command '%@' converted into %lld actions.",
     "Command '%@' converted into 1 action.",
     "Command Line Tool",
+    "Command Palette…",
     "Command line",
     "Command preview",
     "Compact rows",
@@ -14386,6 +15240,8 @@
     "Confidence",
     "Confirm compression",
     "Confirm session",
+    "Connect",
+    "Connect a provider with OAuth to review account usage alongside mounted cloud folders.",
     "Connected",
     "Conservative",
     "Containers",
@@ -14414,6 +15270,7 @@
     "Could not stage. A scan, execution, or plan change is in flight.",
     "Could not start a review for %@: %@",
     "Could not update launch at login: %@",
+    "Cover every connected display with a clean surface while you wipe it.",
     "Crawling… %lld items",
     "Crawling… %lld items · %@",
     "Create & Add",
@@ -14423,6 +15280,7 @@
     "Create Inbox Folder",
     "Create Symlink",
     "Create ZIP archive of %@, then trash originals",
+    "Create a native app with the callback URL tidybyte://oauth/callback, then enter its client ID.",
     "Create symbolic link for %@",
     "Created",
     "Creates verified still photos and moves %lld original Live Photos to Recently Deleted, reclaiming about %@.",
@@ -14444,11 +15302,11 @@
     "Denied",
     "Depth",
     "Depth as stacked bars, top group first.",
+    "Describe a cleanup plan",
     "Describe the cleanup you want to review. This changes the plan, not your files.",
     "Describe what to clean in your own words",
     "Deselect",
     "Deselect All",
-    "Developer",
     "Developer Cleanup",
     "Developer Tools",
     "Development",
@@ -14456,10 +15314,15 @@
     "Discard draft",
     "Discard pending decisions? Completed changes stay in Activity.",
     "Discharging",
+    "Disconnect",
     "Disk",
     "Disk capacity is unavailable.",
     "Disk read",
     "Disk read & write exceed %lld MB/s",
+    "Disk space unavailable",
+    "Disk space: Critical free space",
+    "Disk space: Healthy",
+    "Disk space: Low free space",
     "Disk written",
     "Dismiss",
     "Dismissed %lld interrupted operations.",
@@ -14479,7 +15342,6 @@
     "Duplicate",
     "Duplicate resolution",
     "Duplicate results appear when the scan finishes.",
-    "Duplicates",
     "Each item shows a live reading and opens a list of the apps behind it.",
     "Each scan saves a snapshot. Start another scan to compare results.",
     "Edit name to teach your style",
@@ -14501,6 +15363,7 @@
     "Executing",
     "Executing %@ actions...",
     "Execution completed with pending approved actions.",
+    "Exit",
     "Expired",
     "Export Database…",
     "Export Of",
@@ -14528,6 +15391,7 @@
     "Filter",
     "Filter by App",
     "Find",
+    "Find cleanup opportunities",
     "Find more old downloads",
     "Find what you can clean",
     "Finder Metadata",
@@ -14618,12 +15482,12 @@
     "Keep one component…",
     "Keep this component",
     "Keeping the Mac awake",
+    "Keeps the app installed and moves its user-level caches, preferences, and profile data to Review.",
     "Keep…",
     "Kept file: %@",
     "Kind",
     "LIVE",
     "Language",
-    "Large & Old Files",
     "Large Files",
     "Large files: %lld MB",
     "Largest",
@@ -14827,6 +15691,7 @@
     "Nothing active right now.",
     "Nothing changes until you approve it in Leftovers and confirm.",
     "Nothing changes until you approve it.",
+    "Nothing found",
     "Nothing is preventing sleep right now.",
     "Nothing is using sound right now.",
     "Nothing removable found for %@. It may be missing or protected.",
@@ -14838,6 +15703,7 @@
     "Nothing to visualize yet. Run a scan or clear the name filter.",
     "Notifications are disabled in System Settings.",
     "Notify me when an app misbehaves",
+    "OAuth client ID",
     "OK",
     "Offer to clean up after I delete an app",
     "Office Applications",
@@ -14847,6 +15713,7 @@
     "On AC power",
     "On-Device OCR & Vision Active",
     "Only local folders can be added to a scan.",
+    "Open",
     "Open Folder",
     "Open Monitor",
     "Open Photos Settings",
@@ -14854,10 +15721,12 @@
     "Open Privacy & Security",
     "Open Privacy Settings",
     "Open Report",
+    "Open Settings",
     "Open System Settings › General › Login Items",
     "Open Tidybyte",
     "Open Trash",
     "Open files",
+    "Open this Tidybyte area",
     "Opened last report.",
     "Operation",
     "Optional AI features are off by default and send data only to the provider you configure.",
@@ -14889,6 +15758,7 @@
     "Partially Undoable",
     "Pending approved actions",
     "Per-app history is kept for up to 90 days.",
+    "Permanently Remove",
     "Permission Status",
     "Photo sort order",
     "Photos",
@@ -14909,6 +15779,7 @@
     "Preference saved.",
     "Preparing your plan…",
     "Preserved Dates",
+    "Press Escape or select Exit on any display to finish.",
     "Pressure critical",
     "Pressure normal",
     "Pressure warning",
@@ -14956,6 +15827,7 @@
     "Reconcile & Dismiss",
     "Recover in Photos → Recently Deleted (normally 30 days)",
     "Recovery",
+    "Refresh",
     "Reinstallable",
     "Reject",
     "Reject Actions",
@@ -14968,6 +15840,7 @@
     "Reminders quote the date and multi-category counts from the last scan.",
     "Remove %@",
     "Remove from Plan",
+    "Remove selected files from the filesystem?",
     "Removed %@ from the cleanup plan.",
     "Removed RAW components contain editing data. Removed paired videos contain motion. These capabilities will not be preserved in the retained components.",
     "Remove…",
@@ -14989,8 +15862,12 @@
     "Replace and trash originals after compression",
     "Replacement Photos asset: %@",
     "Replacing originals reclaims about %@.",
+    "Reset",
+    "Reset %@",
+    "Reset App Data…",
     "Reset Review History",
     "Reset Review History…",
+    "Reset data for %@?",
     "Reset review history and discard saved review drafts? Activity and recovery records will remain.",
     "Resets %@",
     "Resolution: %lld × %lld",
@@ -15004,6 +15881,7 @@
     "Restore options appear in History. Recovery needs the saved record and available files.",
     "Restore record",
     "Restore records",
+    "Restore the latest completed cleanup",
     "Restore this change?",
     "Restore without answering",
     "Restored",
@@ -15037,6 +15915,7 @@
     "Risk",
     "Risk information",
     "Risk: %@",
+    "Run",
     "Run Package Cleanup",
     "Run Package-Manager Commands",
     "Run Provider Cleanup",
@@ -15047,6 +15926,7 @@
     "Run a scan to refresh this tool.",
     "Run a scan to start reviewing.",
     "Run daily when idle",
+    "Run maintenance command?",
     "Run package manager cleanup command",
     "Running containers appear here with memory, CPU, and ports. Docker Desktop must be running.",
     "SIP-protected system path",
@@ -15077,6 +15957,7 @@
     "Scan failed.",
     "Scan folders to compare files.",
     "Scan for cleanup opportunities",
+    "Scan in Review",
     "Scan mode",
     "Scan on two different days to see how this scope changes.",
     "Scan results changed. Review the selected items again before continuing.",
@@ -15092,9 +15973,11 @@
     "Scanning files…",
     "Scanning…",
     "Score %@",
+    "Screen Cleaning",
     "Screenshots",
     "Screenshots by App",
     "Search %@",
+    "Search commands",
     "Search processes",
     "Secret or certificate",
     "See the latest execution errors in History for failure details.",
@@ -15197,6 +16080,7 @@
     "Start",
     "Start Another Session",
     "Start Scan",
+    "Start Screen Cleaning",
     "Start a scan to browse files and storage.",
     "Start session",
     "Started",
@@ -15221,6 +16105,7 @@
     "Style",
     "Summarized Folders",
     "Sunburst",
+    "Surface",
     "Sustained for %lld minutes",
     "Sustained for 1 minute",
     "Swap Used",
@@ -15228,7 +16113,6 @@
     "Swipe left/right, use arrow keys, or press Delete. Changes wait for confirmation.",
     "Symbolic Link",
     "System & background",
-    "System Junk",
     "Tabs",
     "Tag",
     "Tags",
@@ -15242,6 +16126,11 @@
     "Text model",
     "The AI & Privacy settings control which data is sent to your provider.",
     "The app is asked to quit normally. Unsaved work could be lost.",
+    "The app stays installed. Its user data changes only after approval and confirmation.",
+    "The cloud provider authorization did not complete.",
+    "The cloud provider request failed.",
+    "The cloud provider returned an invalid callback.",
+    "The cloud provider returned an invalid response.",
     "The database could not be exported: no window is available to attach the save panel to.",
     "The latest scan found nothing in this area.",
     "The monitor image could not be rendered.",
@@ -15251,6 +16140,7 @@
     "The plan changed. Close this sheet and review it again.",
     "The plan changed. Review the current actions and confirm again.",
     "The process is killed immediately. Unsaved work is lost.",
+    "The provider did not issue an access token.",
     "The selected folder no longer exists.",
     "The selection changed. Review it again before continuing.",
     "The start time of this process is unavailable, so it cannot be quit safely.",
@@ -15262,6 +16152,7 @@
     "This Mac does not have a battery.",
     "This PDF cannot be opened.",
     "This action is for review only. Tidybyte cannot execute it.",
+    "This bypasses the Trash and cannot be undone. APFS does not guarantee forensic erasure.",
     "This command has no restore action.",
     "This deletes scan data, restore records, rules, and preferences. It cannot be undone.",
     "This folder has no scanned files.",
@@ -15269,8 +16160,10 @@
     "This media file cannot be played.",
     "This permanently erases %@. You can't undo this action.",
     "This permanently erases everything in the Trash. You can't undo this action.",
+    "This runs a macOS maintenance command and may take several minutes.",
     "This scan uses local rules. File data is not sent to an AI provider.",
     "This selection cannot be changed. Scan again if the results are out of date.",
+    "This tool needs the direct Mac build.",
     "Tidied %lld files in %@.",
     "Tidy Up %@",
     "Tidy Up %lld Files",
@@ -15288,6 +16181,7 @@
     "Tidybyte cannot read or clean your Photos library while Photos permission is denied. Open System Settings › Privacy & Security › Photos to allow access.",
     "Tidybyte checks /Applications and ~/Applications.",
     "Tidybyte continues on its own once access is on.",
+    "Tidybyte did not find anything in this area.",
     "Tidybyte does not have permission to access your Photos library. Allow access in System Settings › Privacy & Security › Photos.",
     "Tidybyte looks for caches, leftovers, duplicates, and large files. Nothing changes until you approve it.",
     "Tidybyte notices apps removed from Applications while it runs.",
@@ -15298,6 +16192,7 @@
     "Title",
     "Too aggressive",
     "Too dark",
+    "Tools",
     "Top %lld by CPU",
     "Top %lld by Memory",
     "Top Sizes",
@@ -15372,6 +16267,7 @@
     "What changed? %@, %lld candidates, %lld reviewable actions, %lld high-risk.",
     "When files were touched, plus big untouched ones.",
     "Where Space Goes",
+    "White",
     "Why Best Shot won: %@",
     "Wired",
     "Write",
@@ -15441,5 +16337,5 @@
       "file": "Scripts/build-app.sh"
     }
   ],
-  "total": 1918
+  "total": 2030
 }

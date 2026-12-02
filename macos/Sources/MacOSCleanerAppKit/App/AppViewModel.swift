@@ -135,6 +135,7 @@ final class AppViewModel {
     var searchText = ""
     var showsScanSetup = false
     var showsPlanner = false
+    var showsCommandPalette = false
     var showsInspector = false
     var searchFocusRequest = 0
     var installedApplications: [InstalledApplication] = []

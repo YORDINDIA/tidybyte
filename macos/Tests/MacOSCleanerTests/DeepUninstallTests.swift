@@ -103,6 +103,30 @@ final class DeepUninstallTests: XCTestCase {
         XCTAssertFalse(unnamedItems.contains { $0.url.lastPathComponent == bare.lastPathComponent })
     }
 
+    func testResetStagesUserDataWithoutTheAppBundleOrSystemLocations() async throws {
+        let root = try TestFixtures.makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let home = root.appendingPathComponent("home")
+        let system = root.appendingPathComponent("Library")
+        let app = root.appendingPathComponent("Applications/X App.app")
+        try make(app.appendingPathComponent("Contents/MacOS/x"))
+        try make(home.appendingPathComponent("Library/Caches/com.x.app/cache"))
+        try make(home.appendingPathComponent("Library/Preferences/com.x.app.plist"))
+        try make(system.appendingPathComponent("Caches/com.x.app/cache"))
+
+        let service = ApplicationFootprintService(
+            homeDirectoryOverride: home, systemLibraryOverride: system, installedBundles: [])
+        let target = InstalledApplication(
+            id: "com.x.app", name: "X App", bundleURL: app, bundleIdentifier: "com.x.app", bundleSizeBytes: 0)
+
+        let staged = try await service.stagedReset(for: target, sessionID: "reset")
+        XCTAssertFalse(staged.files.isEmpty)
+        XCTAssertTrue(staged.files.allSatisfy { $0.url.path.contains(home.path) })
+        XCTAssertFalse(staged.files.contains { $0.url == app.standardizedFileURL })
+        XCTAssertEqual(staged.recommendations.count, 1)
+        XCTAssertEqual(staged.recommendations.first?.actionType, .moveToTrash)
+    }
+
     private func make(_ file: URL) throws {
         try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
         try Data("x".utf8).write(to: file)

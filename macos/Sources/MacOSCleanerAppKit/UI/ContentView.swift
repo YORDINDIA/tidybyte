@@ -31,6 +31,7 @@ struct ContentView: View {
         .toolbar { toolbar(override: override) }
         .sheet(isPresented: $model.showsScanSetup) { ScanSetupView(model: model) }
         .sheet(isPresented: $model.showsPlanner) { NaturalLanguagePlanView(model: model) }
+        .sheet(isPresented: $model.showsCommandPalette) { CommandPaletteView(model: model) }
         .sheet(isPresented: Bindable(model.cleanup).showsScope) { CleanupScopeView(model: model.cleanup) }
         .sheet(item: $executionRequest) { request in ExecutionConfirmView(model: model, request: request) }
         .sheet(item: $model.pendingUndoRestore) { request in
@@ -135,6 +136,16 @@ struct ContentView: View {
         case .duplicates: DuplicatesTabView(model: model)
         case .screenshots: ScreenshotsView(model: model)
         case .media: MediaWorkspace(model: model.cleanup)
+        case .systemData: SlaneToolView(model: model, tool: .systemData)
+        case .cloudCleanup: SlaneToolView(model: model, tool: .cloudCleanup)
+        case .maintenance: SlaneToolView(model: model, tool: .maintenance)
+        case .updates: SlaneToolView(model: model, tool: .updates)
+        case .extensions: SlaneToolView(model: model, tool: .extensions)
+        case .security: SlaneToolView(model: model, tool: .security)
+        case .malwareRemoval: SlaneToolView(model: model, tool: .malwareRemoval)
+        case .privacy: SlaneToolView(model: model, tool: .privacy)
+        case .shredder: SlaneToolView(model: model, tool: .shredder)
+        case .screenCleaning: ScreenCleaningView()
         case .applications: ApplicationsView(model: model)
         case .loginItems: LoginItemsView(model: model)
         case .explorer: FilesView(model: model)

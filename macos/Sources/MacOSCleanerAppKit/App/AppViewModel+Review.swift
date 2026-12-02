@@ -301,6 +301,17 @@ extension AppViewModel {
         runScan()
     }
 
+    func runScan(mode: ScanMode) {
+        guard DistributionChannel.supportsAdvanced else {
+            errorMessage = L10n.string("This tool needs the direct Mac build.", language: languageStore.activeOverride)
+            return
+        }
+        selectedMode = mode
+        selectedFolders = []
+        saveSettings()
+        runScan()
+    }
+
     static func isLocalFolder(_ url: URL) -> Bool {
         let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey, .volumeIsLocalKey])
         return values?.isDirectory == true && values?.isSymbolicLink == false && values?.volumeIsLocal != false

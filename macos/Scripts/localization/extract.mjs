@@ -960,6 +960,12 @@ const INTENTIONAL_LITERALS = new Set([
   'Claude Code',
   'Cursor Agent',
   'GitHub Copilot',
+
+  // OAuth scope identifiers sent to cloud providers (protocol values, not UI copy)
+  'account_info.read files.metadata.read',
+  'openid email profile https://www.googleapis.com/auth/drive.metadata.readonly',
+  'User.Read Files.Read offline_access',
+  'root_readonly offline_access',
 ]);
 
 const PROSE_EXCLUDED_FILES = new Set([
