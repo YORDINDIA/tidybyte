@@ -522,3 +522,72 @@ public actor ApplicationFootprintService {
         return total
     }
 }
+
+extension ApplicationFootprintService {
+    /// Builds a reviewable reset that removes user-level app data while keeping
+    /// the app bundle and shared system locations intact.
+    public func stagedReset(for app: InstalledApplication, sessionID: String) async throws -> StagedUninstall {
+        if app.bundleURL.standardizedFileURL == Bundle.main.bundleURL.standardizedFileURL {
+            throw ApplicationFootprintError.selfUninstallBlocked(app.name)
+        }
+        let excluded: [FootprintLocation] = [
+            .bundle, .launchAgents, .systemLaunchAgents, .systemLaunchDaemons, .privilegedHelperTools
+        ]
+        let candidates = await footprintItems(for: app).filter {
+            $0.confidence >= .likely
+                && !excluded.contains($0.location)
+                && !$0.location.isSystemWide
+                && canTrash($0.url)
+        }
+        let files: [FileRecord] = candidates.compactMap { item in
+            guard let record = makeRecord(url: item.url, sessionID: sessionID, sizeBytes: max(0, item.sizeBytes)),
+                  isAllowed(record) else { return nil }
+            return record
+        }
+        guard !files.isEmpty else {
+            return StagedUninstall(files: [], findings: [], recommendations: [])
+        }
+        return resetResult(files: files, app: app, sessionID: sessionID)
+    }
+
+    private func resetResult(
+        files: [FileRecord],
+        app: InstalledApplication,
+        sessionID: String
+    ) -> StagedUninstall {
+        let bytes = files.reduce(Int64(0)) { $0 + $1.sizeBytes }
+        let findingID = UUID().uuidString
+        let finding = Finding(
+            id: findingID,
+            scanSessionID: sessionID,
+            category: .appLeftover,
+            severity: .medium,
+            confidence: 0.85,
+            bytesReclaimable: bytes,
+            summary: String(
+                localized: "Reset \(app.name) data (\(files.count) locations, \(bytes.formattedByteCount))",
+                comment: "App reset finding"
+            ),
+            evidence: ["bundle_id": app.bundleIdentifier ?? "", "bytes": String(bytes)],
+            targetFileIDs: files.map(\.id)
+        )
+        let recommendation = Recommendation(
+            id: UUID().uuidString,
+            findingID: findingID,
+            actionType: .moveToTrash,
+            targetFileIDs: files.map(\.id),
+            confidence: 0.85,
+            risk: .medium,
+            reason: L10n.format(
+                "Move %d user-level data locations for %@ to Trash. The app stays installed and starts with a clean profile.",
+                files.count,
+                app.name
+            ),
+            expectedBytesReclaimed: bytes,
+            requiresConfirmation: true,
+            llmTraceID: nil,
+            policyTraceID: "app_reset_user_data"
+        )
+        return StagedUninstall(files: files, findings: [finding], recommendations: [recommendation])
+    }
+}

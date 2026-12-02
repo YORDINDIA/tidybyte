@@ -42,6 +42,14 @@ extension AppViewModel {
         if staged { stagedUninstallAppIDs.insert(app.id) }
     }
 
+    /// Stages user-level app data for a clean-profile reset while keeping the
+    /// installed app bundle in place.
+    func stageReset(for app: InstalledApplication) async {
+        _ = await stage(name: L10n.format("Reset %@", language: languageStore.activeOverride, app.name)) { service, sessionID in
+            try await service.stagedReset(for: app, sessionID: sessionID)
+        }
+    }
+
     /// Adds a user launch agent's plist to Leftovers. It stops at next login.
     @discardableResult
     func stageRemoval(of item: LaunchItem) async -> Bool {

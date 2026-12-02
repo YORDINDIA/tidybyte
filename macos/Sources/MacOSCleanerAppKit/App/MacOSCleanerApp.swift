@@ -131,13 +131,17 @@ private struct MainWindowRegistration: ViewModifier {
 struct MenuBarView: View {
     @Bindable var model: AppViewModel
     @Environment(\.openWindow) private var openWindow
+    @State private var diskHealth = DiskHealthProbe.Status.unavailable
 
     var body: some View {
         let override = model.languageStore.activeOverride
         let disk = DiskGaugeData.currentHomeVolume()
+        let diskSpace = DiskGaugeData.health(for: disk)
         if let free = disk.freeBytes {
             Text(L10n.format("%@ free on disk", language: override, free.formattedByteCount))
         }
+        Label(diskHealth.title, systemImage: diskHealth.icon)
+        Label(diskSpace.title, systemImage: diskSpace.icon)
         if let memory = SystemStatus.memory() {
             Text(memoryLine(memory, override: override))
         }
@@ -181,6 +185,9 @@ struct MenuBarView: View {
             AppDelegate.shared?.requestQuit()
         }
         .keyboardShortcut("q", modifiers: [.command])
+        .task {
+            diskHealth = await DiskHealthProbe.current()
+        }
     }
 
     private func showMainWindow() {

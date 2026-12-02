@@ -143,6 +143,39 @@ enum DiskGaugeData {
         var freeBytes: Int64?
     }
 
+    enum Health: String, Sendable, Equatable {
+        case healthy
+        case low
+        case critical
+        case unavailable
+
+        var title: String {
+            switch self {
+            case .healthy: String(localized: "Disk space: Healthy")
+            case .low: String(localized: "Disk space: Low free space")
+            case .critical: String(localized: "Disk space: Critical free space")
+            case .unavailable: String(localized: "Disk space unavailable")
+            }
+        }
+
+        var icon: String {
+            switch self {
+            case .healthy: "checkmark.circle.fill"
+            case .low: "exclamationmark.triangle.fill"
+            case .critical: "xmark.octagon.fill"
+            case .unavailable: "questionmark.circle"
+            }
+        }
+    }
+
+    static func health(for snapshot: Snapshot) -> Health {
+        guard let total = snapshot.totalBytes, let free = snapshot.freeBytes, total > 0 else { return .unavailable }
+        let fraction = Double(max(0, free)) / Double(total)
+        if fraction <= 0.05 { return .critical }
+        if fraction <= 0.15 { return .low }
+        return .healthy
+    }
+
     /// Free space counts purgeable space, as System Settings › Storage does.
     static func currentHomeVolume() -> Snapshot {
         let keys: Set<URLResourceKey> = [.volumeTotalCapacityKey, .volumeAvailableCapacityForImportantUsageKey]

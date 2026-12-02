@@ -30,8 +30,12 @@ public actor KeychainStore {
     }
 
     public func saveAPIKey(_ apiKey: String, account: String = "openai-compatible") throws {
-        if inMemory { testValues[account] = apiKey; return }
-        let data = Data(apiKey.utf8)
+        try saveSecret(apiKey, account: account)
+    }
+
+    public func saveSecret(_ value: String, account: String) throws {
+        if inMemory { testValues[account] = value; return }
+        let data = Data(value.utf8)
         let updateQuery: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -64,6 +68,10 @@ public actor KeychainStore {
     }
 
     public func loadAPIKey(account: String = "openai-compatible") throws -> String? {
+        try loadSecret(account: account)
+    }
+
+    public func loadSecret(account: String) throws -> String? {
         if let injectedLoadError { throw injectedLoadError }
         if inMemory { return testValues[account] }
         let query: [String: Any] = [
@@ -88,6 +96,10 @@ public actor KeychainStore {
     }
 
     public func deleteAPIKey(account: String = "openai-compatible") throws {
+        try deleteSecret(account: account)
+    }
+
+    public func deleteSecret(account: String) throws {
         if inMemory { testValues.removeValue(forKey: account); return }
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,

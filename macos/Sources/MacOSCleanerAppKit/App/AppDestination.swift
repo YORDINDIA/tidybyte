@@ -7,6 +7,7 @@ enum AppDestination: String, CaseIterable, Identifiable {
     case overview
     case monitor
     case systemJunk, developer, largeFiles, duplicates, screenshots, media
+    case systemData, cloudCleanup, maintenance, updates, extensions, security, malwareRemoval, privacy, shredder, screenCleaning
     case applications, leftovers, loginItems
     case explorer, changes, history
 
@@ -19,7 +20,7 @@ enum AppDestination: String, CaseIterable, Identifiable {
     /// The Monitor owns its own search field, so the shared one stands down
     /// there (attaching a second would bind it to the wrong model).
     var supportsSearch: Bool {
-        isReview || [.duplicates, .screenshots, .applications, .explorer].contains(self)
+        isReview || [.duplicates, .screenshots, .applications, .explorer, .updates, .extensions, .privacy].contains(self)
             || ((self == .history || self == .changes) && DistributionChannel.supportsAdvanced)
     }
 
@@ -31,7 +32,13 @@ enum AppDestination: String, CaseIterable, Identifiable {
     var usesEmbeddedSearch: Bool { self == .monitor }
 
     /// The monitor reads system-wide state, which the sandboxed build cannot.
-    var isAvailable: Bool { self != .monitor || DistributionChannel.supportsAdvanced }
+    var isAvailable: Bool {
+        if [.monitor, .systemData, .cloudCleanup, .maintenance, .updates, .extensions, .security,
+            .malwareRemoval, .privacy, .shredder, .screenCleaning].contains(self) {
+            return DistributionChannel.supportsAdvanced
+        }
+        return true
+    }
 
     var title: String { title(language: nil) }
 
@@ -39,18 +46,24 @@ enum AppDestination: String, CaseIterable, Identifiable {
         scanDestinationTitle(language: language) ?? managementDestinationTitle(language: language)
     }
 
+    private static let scanTitleKeys = [
+        "overview": "Overview",
+        "monitor": "Monitor",
+        "systemJunk": "System Junk",
+        "developer": "Developer",
+        "largeFiles": "Large & Old Files",
+        "duplicates": "Duplicates",
+        "screenshots": "Screenshots",
+        "media": "Photos & Media",
+        "screenCleaning": "Screen Cleaning"
+    ]
+
     private func scanDestinationTitle(language: AppLanguage?) -> String? {
-        switch self {
-        case .overview: L10n.string("Overview", language: language)
-        case .monitor: L10n.string("Monitor", language: language)
-        case .systemJunk: L10n.string("System Junk", language: language)
-        case .developer: L10n.string("Developer", language: language)
-        case .largeFiles: L10n.string("Large & Old Files", language: language)
-        case .duplicates: L10n.string("Duplicates", language: language)
-        case .screenshots: L10n.string("Screenshots", language: language)
-        case .media: L10n.string("Photos & Media", language: language)
-        default: nil
+        if let tool = SlaneTool(rawValue: rawValue) {
+            return L10n.string(tool.title, language: language)
         }
+        guard let key = Self.scanTitleKeys[rawValue] else { return nil }
+        return L10n.string(key, language: language)
     }
 
     private func managementDestinationTitle(language: AppLanguage?) -> String {
@@ -75,6 +88,16 @@ enum AppDestination: String, CaseIterable, Identifiable {
         case .duplicates: "square.on.square"
         case .screenshots: "camera.viewfinder"
         case .media: "photo.on.rectangle"
+        case .systemData: "chart.bar.xaxis"
+        case .cloudCleanup: "icloud"
+        case .maintenance: "wrench.and.screwdriver"
+        case .updates: "arrow.down.circle"
+        case .extensions: "puzzlepiece.extension"
+        case .security: "checkmark.shield"
+        case .malwareRemoval: "ladybug"
+        case .privacy: "hand.raised"
+        case .shredder: "flame"
+        case .screenCleaning: "sparkles.rectangle"
         case .applications: "square.grid.3x3"
         case .leftovers: "shippingbox"
         case .loginItems: "power"
@@ -100,6 +123,8 @@ enum AppDestination: String, CaseIterable, Identifiable {
             (L10n.string("Monitor", language: language), [.monitor]),
             (L10n.string("Clean", language: language), [.systemJunk, .developer, .largeFiles, .duplicates, .screenshots, .media]),
             (L10n.string("Apps", language: language), [.applications, .leftovers, .loginItems]),
+            (L10n.string("Tools", language: language), [.systemData, .cloudCleanup, .maintenance, .updates, .extensions,
+                .security, .malwareRemoval, .privacy, .shredder, .screenCleaning]),
             (L10n.string("Insights", language: language), [.explorer, .changes, .history])
         ]
     }
@@ -188,6 +213,10 @@ struct CleanerCommands: Commands {
             .disabled(model.outcome == nil || isBusy)
         }
         CommandGroup(after: .textEditing) {
+            Button(L10n.string("Command Palette…", language: override)) {
+                model.showsCommandPalette = true
+            }
+            .keyboardShortcut("k", modifiers: .command)
             Button(L10n.string("Find", language: override)) {
                 if !model.destination.supportsSearch, !model.destination.usesEmbeddedSearch,
                    DistributionChannel.supportsAdvanced {
@@ -210,7 +239,6 @@ struct CleanerCommands: Commands {
         if DistributionChannel.supportsAdvanced {
             CommandMenu(L10n.string("Review", language: override)) {
                 Button(L10n.string("Ask Tidybyte…", language: override)) { model.showsPlanner = true }
-                    .keyboardShortcut("k", modifiers: .command)
                     .disabled(model.plan == nil || isBusy)
                 Divider()
                 Button(L10n.string("Approve Selected Action", language: override)) {
