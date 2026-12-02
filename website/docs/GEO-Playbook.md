@@ -6,6 +6,26 @@
 
 Last updated: 2026-10-18.
 
+## OpenAEO execution in this repository
+
+Run the repository checks after every content or metadata change, then run the
+raw HTTP audit against the deployed site:
+
+```bash
+npm run check
+npm run audit:aeo -- --url https://tidybyte.yord.si
+```
+
+The audit checks the crawler-facing HTML, explicit AI crawler rules,
+`robots.txt`, `llms.txt`, `llms-full.txt`, sitemap origin, canonical and Open
+Graph URL parity, visible quick-answer content, and JSON-LD parsing. It does
+not claim that a bot cited TidyByte. Record mentions, citations, and actual
+recommendations separately during monthly answer spot checks.
+
+The current policy allows all named AI crawlers, including Google-Extended,
+GPTBot, CCBot, and the search-user agents. Change that policy only with an
+explicit product decision because it permits training and grounding access.
+
 ---
 
 ## 1. Why off-site matters more for AI answers than for classic SEO
