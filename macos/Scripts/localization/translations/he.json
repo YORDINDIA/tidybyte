@@ -295,6 +295,7 @@
     "Burst sequence": "צילום רצף",
     "Burst Sequences": "צילומי רצף",
     "Busiest right now": "העמוסים ביותר כרגע",
+    "Buy Me a Coffee": "קנו לי קפה",
     "By Age": "לפי גיל",
     "By App": "לפי אפליקציה",
     "By Folder": "לפי תיקייה",
@@ -1781,8 +1782,7 @@
     "Zoom": "תקריב",
     "Zoom In": "הגדל",
     "Zoom out": "הקטן תצוגה",
-    "Zoomed into %@": "מיקוד על %@",
-    "Buy Me a Coffee": "קנו לי קפה"
+    "Zoomed into %@": "מיקוד על %@"
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {

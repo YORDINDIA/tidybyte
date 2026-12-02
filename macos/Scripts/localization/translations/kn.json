@@ -295,6 +295,7 @@
     "Burst sequence": "ಬರ್ಸ್ಟ್ ಅನುಕ್ರಮ",
     "Burst Sequences": "ಬರ್ಸ್ಟ್ ಅನುಕ್ರಮಗಳು",
     "Busiest right now": "ಪ್ರಸ್ತುತ ಅತ್ಯಂತ ಕಾರ್ಯನಿರತ",
+    "Buy Me a Coffee": "ನನಗೆ ಒಂದು ಕಾಫಿ ಕೊಂಡುಕೊಡಿ",
     "By Age": "ವಯಸ್ಸಿನ ಪ್ರಕಾರ",
     "By App": "ಆ್ಯಪ್ ಪ್ರಕಾರ",
     "By Folder": "ಫೋಲ್ಡರ್ ಪ್ರಕಾರ",
@@ -1781,8 +1782,7 @@
     "Zoom": "ಜೂಮ್",
     "Zoom In": "ಝೂಮ್ ಇನ್",
     "Zoom out": "ಜೂಮ್ ಔಟ್",
-    "Zoomed into %@": "%@ ಒಳಗೆ ಜೂಮ್ ಮಾಡಲಾಗಿದೆ",
-    "Buy Me a Coffee": "ನನಗೆ ಒಂದು ಕಾಫಿ ಕೊಂಡುಕೊಡಿ"
+    "Zoomed into %@": "%@ ಒಳಗೆ ಜೂಮ್ ಮಾಡಲಾಗಿದೆ"
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {

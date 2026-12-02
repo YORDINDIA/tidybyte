@@ -295,6 +295,7 @@
     "Burst sequence": "बर्स्ट मालिका",
     "Burst Sequences": "बर्स्ट मालिका",
     "Busiest right now": "सध्या सर्वात व्यस्त",
+    "Buy Me a Coffee": "मला एक कॉफी विकत घ्या",
     "By Age": "वयानुसार",
     "By App": "अ‍ॅपनुसार",
     "By Folder": "फोल्डरनुसार",
@@ -1781,8 +1782,7 @@
     "Zoom": "झूम",
     "Zoom In": "झूम इन",
     "Zoom out": "झूम आउट",
-    "Zoomed into %@": "%@ मध्ये झूम केले",
-    "Buy Me a Coffee": "मला एक कॉफी विकत घ्या"
+    "Zoomed into %@": "%@ मध्ये झूम केले"
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {

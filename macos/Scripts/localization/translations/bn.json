@@ -295,6 +295,7 @@
     "Burst sequence": "বার্স্ট সিকোয়েন্স",
     "Burst Sequences": "বার্স্ট সিকোয়েন্স",
     "Busiest right now": "এই মুহূর্তে সবচেয়ে ব্যস্ত",
+    "Buy Me a Coffee": "আমাকে এক কাপ কফি কিনে দিন",
     "By Age": "বয়স অনুযায়ী",
     "By App": "অ্যাপ অনুযায়ী",
     "By Folder": "ফোল্ডার অনুযায়ী",
@@ -1781,8 +1782,7 @@
     "Zoom": "জুম",
     "Zoom In": "জুম ইন",
     "Zoom out": "জুম আউট",
-    "Zoomed into %@": "%@-এ জুম করা হয়েছে",
-    "Buy Me a Coffee": "আমাকে এক কাপ কফি কিনে দিন"
+    "Zoomed into %@": "%@-এ জুম করা হয়েছে"
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {

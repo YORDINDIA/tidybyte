@@ -295,6 +295,7 @@
     "Burst sequence": "தொடர் பட வரிசை",
     "Burst Sequences": "தொடர் பட வரிசைகள்",
     "Busiest right now": "இப்போது மிகவும் பரபரப்பானது",
+    "Buy Me a Coffee": "எனக்கு ஒரு காபி வாங்கித் தாருங்கள்",
     "By Age": "வயது வாரியாக",
     "By App": "செயலி வாரியாக",
     "By Folder": "கோப்புறை வாரியாக",
@@ -1781,8 +1782,7 @@
     "Zoom": "பெரிதாக்கு",
     "Zoom In": "பெரிதாக்கு",
     "Zoom out": "சிறிதாக்கு",
-    "Zoomed into %@": "%@ க்குள் பெரிதாக்கப்பட்டது",
-    "Buy Me a Coffee": "எனக்கு ஒரு காபி வாங்கித் தாருங்கள்"
+    "Zoomed into %@": "%@ க்குள் பெரிதாக்கப்பட்டது"
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {
