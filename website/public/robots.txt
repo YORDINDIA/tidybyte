@@ -5,7 +5,7 @@ Allow: /
 # CSS/JS are NOT blocked: crawlers need them to render the page, and blocking
 # render resources degrades Google's rendering-based evaluation.
 
-# AI search crawlers (allow — content appears in real-time answers)
+# AI search and training crawlers (allow — maximum AI discoverability)
 User-agent: OAI-SearchBot
 Allow: /
 
@@ -21,6 +21,18 @@ Allow: /
 User-agent: anthropic-ai
 Allow: /
 
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
 # Apple Intelligence
 User-agent: Applebot-Extended
 Allow: /
@@ -32,22 +44,22 @@ Allow: /
 # Machine-readable index for AI agents and answer engines.
 # See https://tidybyte.yord.si/llms.txt (full text: /llms-full.txt)
 
-# AI training crawlers (block — content not used for model training)
+# AI training crawlers (allow — the site owner chose maximum AI discoverability)
 User-agent: GPTBot
-Disallow: /
+Allow: /
 
 User-agent: Google-Extended
-Disallow: /
+Allow: /
 
 User-agent: Meta-ExternalAgent
-Disallow: /
+Allow: /
 
 User-agent: Bytespider
-Disallow: /
+Allow: /
 
 # Common Crawl (used by many AI companies for training)
 User-agent: CCBot
-Disallow: /
+Allow: /
 
 # Allow image crawling for Google Images
 User-agent: Googlebot-Image
