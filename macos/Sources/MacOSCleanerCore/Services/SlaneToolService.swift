@@ -13,18 +13,22 @@ public enum SlaneTool: String, CaseIterable, Identifiable, Equatable, Sendable {
 
     public var id: String { rawValue }
 
-    public var title: String {
+    public var titleKey: String {
         switch self {
-        case .systemData: String(localized: "System Data")
-        case .cloudCleanup: String(localized: "Cloud Cleanup")
-        case .maintenance: String(localized: "Maintenance")
-        case .updates: String(localized: "Updates")
-        case .extensions: String(localized: "Extensions")
-        case .security: String(localized: "Security")
-        case .malwareRemoval: String(localized: "Malware Removal")
-        case .privacy: String(localized: "Privacy")
-        case .shredder: String(localized: "Shredder")
+        case .systemData: L10n.key("System Data")
+        case .cloudCleanup: L10n.key("Cloud Cleanup")
+        case .maintenance: L10n.key("Maintenance")
+        case .updates: L10n.key("Updates")
+        case .extensions: L10n.key("Extensions")
+        case .security: L10n.key("Security")
+        case .malwareRemoval: L10n.key("Malware Removal")
+        case .privacy: L10n.key("Privacy")
+        case .shredder: L10n.key("Shredder")
         }
+    }
+
+    public var title: String {
+        L10n.string(titleKey)
     }
 
     public var icon: String {

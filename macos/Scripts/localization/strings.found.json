@@ -2539,13 +2539,6 @@
       "file": "Sources/MacOSCleanerAppKit/Monitor/MonitorExportView.swift"
     },
     {
-      "key": "Buy Me a Coffee",
-      "targets": [
-        "appkit"
-      ],
-      "file": "Sources/MacOSCleanerAppKit/UI/SettingsView.swift"
-    },
-    {
       "key": "By Age",
       "targets": [
         "appkit"
@@ -9419,7 +9412,7 @@
       "file": "Sources/MacOSCleanerAppKit/UI/Components/DomainDisplayNames.swift"
     },
     {
-      "key": "Protected paths are refused. Selected files bypass the Trash, but APFS does not guarantee forensic erasure.",
+      "key": "Protected paths are refused. Files bypass the Trash. APFS does not guarantee forensic erasure.",
       "targets": [
         "core"
       ],
@@ -14627,7 +14620,7 @@
     "Privacy",
     "Privileged Helpers",
     "Protected",
-    "Protected paths are refused. Selected files bypass the Trash, but APFS does not guarantee forensic erasure.",
+    "Protected paths are refused. Files bypass the Trash. APFS does not guarantee forensic erasure.",
     "Python caches and environments",
     "Quit %@ first, then try again.",
     "Raw Photo",
@@ -15138,7 +15131,6 @@
     "Bundle size",
     "Burst Pick",
     "Busiest right now",
-    "Buy Me a Coffee",
     "By Age",
     "By App",
     "By Folder",
@@ -16329,5 +16321,5 @@
       "file": "Scripts/build-app.sh"
     }
   ],
-  "total": 2029
+  "total": 2028
 }

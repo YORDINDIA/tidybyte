@@ -57441,6 +57441,136 @@
         }
       }
     },
+    "Protected paths are refused. Files bypass the Trash. APFS does not guarantee forensic erasure.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protected paths are refused. Files bypass the Trash. APFS does not guarantee forensic erasure."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Protected paths are refused. Files bypass the Trash. APFS does not guarantee forensic erasure."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Protected paths are refused. Files bypass the Trash. APFS does not guarantee forensic erasure."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Protected paths are refused. Files bypass the Trash. APFS does not guarantee forensic erasure."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Protected paths are refused. Files bypass the Trash. APFS does not guarantee forensic erasure."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Protected paths are refused. Files bypass the Trash. APFS does not guarantee forensic erasure."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Protected paths are refused. Files bypass the Trash. APFS does not guarantee forensic erasure."
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Protected paths are refused. Files bypass the Trash. APFS does not guarantee forensic erasure."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Protected paths are refused. Files bypass the Trash. APFS does not guarantee forensic erasure."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Protected paths are refused. Files bypass the Trash. APFS does not guarantee forensic erasure."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Protected paths are refused. Files bypass the Trash. APFS does not guarantee forensic erasure."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Protected paths are refused. Files bypass the Trash. APFS does not guarantee forensic erasure."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Protected paths are refused. Files bypass the Trash. APFS does not guarantee forensic erasure."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Protected paths are refused. Files bypass the Trash. APFS does not guarantee forensic erasure."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Protected paths are refused. Files bypass the Trash. APFS does not guarantee forensic erasure."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Protected paths are refused. Files bypass the Trash. APFS does not guarantee forensic erasure."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Protected paths are refused. Files bypass the Trash. APFS does not guarantee forensic erasure."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Protected paths are refused. Files bypass the Trash. APFS does not guarantee forensic erasure."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Protected paths are refused. Files bypass the Trash. APFS does not guarantee forensic erasure."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Protected paths are refused. Files bypass the Trash. APFS does not guarantee forensic erasure."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Protected paths are refused. Files bypass the Trash. APFS does not guarantee forensic erasure."
+          }
+        }
+      }
+    },
     "Protected paths are refused. Selected files bypass the Trash, but APFS does not guarantee forensic erasure.": {
       "localizations": {
         "en": {

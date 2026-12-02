@@ -60,7 +60,7 @@ enum AppDestination: String, CaseIterable, Identifiable {
 
     private func scanDestinationTitle(language: AppLanguage?) -> String? {
         if let tool = SlaneTool(rawValue: rawValue) {
-            return L10n.string(tool.title, language: language)
+            return L10n.string(tool.titleKey, language: language)
         }
         guard let key = Self.scanTitleKeys[rawValue] else { return nil }
         return L10n.string(key, language: language)

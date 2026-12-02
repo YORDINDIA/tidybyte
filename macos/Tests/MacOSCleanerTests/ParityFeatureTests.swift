@@ -9,6 +9,13 @@ final class ParityFeatureTests: XCTestCase {
         XCTAssertEqual(CloudProvider.box.accountKeychainAccount, "cloud.box.account")
     }
 
+    func testSlaneToolTitlesRespectLanguageOverrides() {
+        XCTAssertEqual(
+            AppDestination.systemData.title(language: .german),
+            L10n.string("System Data", language: .german)
+        )
+    }
+
     func testDiskHealthUsesFreeSpaceThresholds() {
         let total: Int64 = 100
         XCTAssertEqual(
