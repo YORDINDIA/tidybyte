@@ -1781,7 +1781,8 @@
     "Zoom": "Масштаб",
     "Zoom In": "Увеличить",
     "Zoom out": "Уменьшить",
-    "Zoomed into %@": "Увеличено: %@"
+    "Zoomed into %@": "Увеличено: %@",
+    "Buy Me a Coffee": "Угостить меня кофе"
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {

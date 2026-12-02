@@ -1781,7 +1781,8 @@
     "Zoom": "ズーム",
     "Zoom In": "拡大",
     "Zoom out": "縮小",
-    "Zoomed into %@": "%@ を拡大表示"
+    "Zoomed into %@": "%@ を拡大表示",
+    "Buy Me a Coffee": "コーヒーを一杯おごる"
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {

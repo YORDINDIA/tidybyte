@@ -1781,7 +1781,8 @@
     "Zoom": "பெரிதாக்கு",
     "Zoom In": "பெரிதாக்கு",
     "Zoom out": "சிறிதாக்கு",
-    "Zoomed into %@": "%@ க்குள் பெரிதாக்கப்பட்டது"
+    "Zoomed into %@": "%@ க்குள் பெரிதாக்கப்பட்டது",
+    "Buy Me a Coffee": "எனக்கு ஒரு காபி வாங்கித் தாருங்கள்"
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {

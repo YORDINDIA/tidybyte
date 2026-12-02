@@ -869,7 +869,8 @@
     "to": "至",
     "today": "今天",
     "used": "已用",
-    "→ %@": "→ %@"
+    "→ %@": "→ %@",
+    "Buy Me a Coffee": "请我喝杯咖啡"
   },
   "plurals": {
     "%lld issues found": {

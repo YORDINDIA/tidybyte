@@ -1781,7 +1781,8 @@
     "Zoom": "Zoom",
     "Zoom In": "Ingrandisci",
     "Zoom out": "Riduci zoom",
-    "Zoomed into %@": "Ingrandito su %@"
+    "Zoomed into %@": "Ingrandito su %@",
+    "Buy Me a Coffee": "Offrimi un caffè"
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {

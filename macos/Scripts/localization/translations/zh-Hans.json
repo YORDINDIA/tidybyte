@@ -1781,7 +1781,8 @@
     "Zoom": "缩放",
     "Zoom In": "放大",
     "Zoom out": "缩小",
-    "Zoomed into %@": "已缩放至 %@"
+    "Zoomed into %@": "已缩放至 %@",
+    "Buy Me a Coffee": "请我喝杯咖啡"
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {

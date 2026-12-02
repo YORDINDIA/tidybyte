@@ -1781,7 +1781,8 @@
     "Zoom": "Zoom",
     "Zoom In": "Vergrößern",
     "Zoom out": "Verkleinern",
-    "Zoomed into %@": "Hineingezoomt in %@"
+    "Zoomed into %@": "Hineingezoomt in %@",
+    "Buy Me a Coffee": "Kauf mir einen Kaffee"
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {

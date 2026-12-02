@@ -869,7 +869,8 @@
     "to": "bis",
     "today": "heute",
     "used": "belegt",
-    "→ %@": "→ %@"
+    "→ %@": "→ %@",
+    "Buy Me a Coffee": "Kauf mir einen Kaffee"
   },
   "plurals": {
     "%lld issues found": {

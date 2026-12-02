@@ -1781,7 +1781,8 @@
     "Zoom": "জুম",
     "Zoom In": "জুম ইন",
     "Zoom out": "জুম আউট",
-    "Zoomed into %@": "%@-এ জুম করা হয়েছে"
+    "Zoomed into %@": "%@-এ জুম করা হয়েছে",
+    "Buy Me a Coffee": "আমাকে এক কাপ কফি কিনে দিন"
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {

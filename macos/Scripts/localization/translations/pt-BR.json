@@ -1781,7 +1781,8 @@
     "Zoom": "Zoom",
     "Zoom In": "Ampliar",
     "Zoom out": "Reduzir zoom",
-    "Zoomed into %@": "Aproximado em %@"
+    "Zoomed into %@": "Aproximado em %@",
+    "Buy Me a Coffee": "Pague-me um café"
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {

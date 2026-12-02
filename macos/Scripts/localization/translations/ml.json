@@ -1781,7 +1781,8 @@
     "Zoom": "സൂം",
     "Zoom In": "സൂം ഇൻ",
     "Zoom out": "സൂം ഔട്ട്",
-    "Zoomed into %@": "%@-ലേക്ക് സൂം ചെയ്തു"
+    "Zoomed into %@": "%@-ലേക്ക് സൂം ചെയ്തു",
+    "Buy Me a Coffee": "എനിക്ക് ഒരു കാപ്പി വാങ്ങിത്തരൂ"
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {

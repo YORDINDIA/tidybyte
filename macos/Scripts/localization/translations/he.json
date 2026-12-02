@@ -1781,7 +1781,8 @@
     "Zoom": "תקריב",
     "Zoom In": "הגדל",
     "Zoom out": "הקטן תצוגה",
-    "Zoomed into %@": "מיקוד על %@"
+    "Zoomed into %@": "מיקוד על %@",
+    "Buy Me a Coffee": "קנו לי קפה"
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {

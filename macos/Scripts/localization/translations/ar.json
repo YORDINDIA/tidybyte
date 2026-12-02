@@ -1781,7 +1781,8 @@
     "Zoom": "تكبير",
     "Zoom In": "تكبير",
     "Zoom out": "تصغير",
-    "Zoomed into %@": "تم التكبير على %@"
+    "Zoomed into %@": "تم التكبير على %@",
+    "Buy Me a Coffee": "اشترِ لي قهوة"
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {

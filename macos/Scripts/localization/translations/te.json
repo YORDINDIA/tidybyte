@@ -1781,7 +1781,8 @@
     "Zoom": "జూమ్",
     "Zoom In": "జూమ్ ఇన్",
     "Zoom out": "జూమ్ అవుట్",
-    "Zoomed into %@": "%@ లోకి జూమ్ చేయబడింది"
+    "Zoomed into %@": "%@ లోకి జూమ్ చేయబడింది",
+    "Buy Me a Coffee": "నాకు ఒక కాఫీ కొనిపెట్టండి"
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {

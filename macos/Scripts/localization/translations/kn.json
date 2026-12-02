@@ -1781,7 +1781,8 @@
     "Zoom": "ಜೂಮ್",
     "Zoom In": "ಝೂಮ್ ಇನ್",
     "Zoom out": "ಜೂಮ್ ಔಟ್",
-    "Zoomed into %@": "%@ ಒಳಗೆ ಜೂಮ್ ಮಾಡಲಾಗಿದೆ"
+    "Zoomed into %@": "%@ ಒಳಗೆ ಜೂಮ್ ಮಾಡಲಾಗಿದೆ",
+    "Buy Me a Coffee": "ನನಗೆ ಒಂದು ಕಾಫಿ ಕೊಂಡುಕೊಡಿ"
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {

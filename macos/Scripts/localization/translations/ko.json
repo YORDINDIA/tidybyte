@@ -1781,7 +1781,8 @@
     "Zoom": "확대/축소",
     "Zoom In": "확대",
     "Zoom out": "축소",
-    "Zoomed into %@": "%@ 확대됨"
+    "Zoomed into %@": "%@ 확대됨",
+    "Buy Me a Coffee": "커피 한 잔 사주기"
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {
