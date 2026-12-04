@@ -171,7 +171,7 @@ for (const file of htmlFiles()) {
     }
   }
 
-  if (rel.startsWith("blog/") && rel !== "blog/index.html" && !types.has("Article")) {
+  if (rel.startsWith("blog/") && !types.has("Article")) {
     fail("missing Article JSON-LD");
   }
 
