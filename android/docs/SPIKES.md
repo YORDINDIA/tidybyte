@@ -9,7 +9,8 @@ Agent W0-Q ran these spikes on 2026-12-04, on branch `android/w0-qa`. Each spike
 | SP1 trash | tb36 (36), tb30 (30) | PASS | `trashed_item` table: **not needed**. Chunks of 2,000 on every API level. |
 | SP2 MANAGE_MEDIA | tb36 (36), favorite control on tb30 (30) | PASS | Dialog-free trash and restore need `MANAGE_MEDIA`. Dialog-free write (move) also needs `ACCESS_MEDIA_LOCATION`. Favorite requests show no dialog even without `MANAGE_MEDIA`. |
 | SP3 move | tb36 (36), tb30 (30) | PASS | Move contract: `RELATIVE_PATH` update after `createWriteRequest`. No copy-then-trash. |
-| SP7 no network | tb36aosp (36, no Google APIs) | PASS | Keep the CCT removal. Open question on Play services telemetry (unverified, see SP7). |
+| SP7 no network | tb36aosp (36, no Google APIs) | PASS | Keep the CCT removal. Play services telemetry: see SP7b. |
+| SP7b ML Kit telemetry via Play services | tb36 (36), tb36aosp (36) | PASS | ML Kit reports each detection to Play services over IPC. The R8 rules in `app/proguard-rules.pro` stop it in release builds; text, labels and faces still work. |
 | SP8 LiteRT embedder | tb36 (36) | PASS, crops PARTIAL | `com.google.ai.edge.litert:litert:1.4.2`. Near-duplicate threshold cosine >= 0.94. Similar threshold cosine >= 0.90. |
 | SP12 locales | tb36 (36), tb30 (30) | PASS | `values-iw`, `values-b+zh+Hans`, `values-pt-rBR` and AppCompat per-app locales work on API 30 and 36. |
 
@@ -183,7 +184,107 @@ On tb36 (with Play services) the results and the 14 "cct is not registered" line
 **Decisions:**
 
 - Keep the CCT backend removal in the main manifest. It works, and ML Kit runs without Play services.
-- Open question (unverified): the class name `com.google.android.gms.common.internal.service.zap` suggests a Play services client-telemetry service. If so, on a phone with Play services ML Kit hands telemetry to Play services over IPC. That is not network traffic from the app UID, so the manifest removal and the `INTERNET` check do not cover it. I did not confirm what the service is or what Play services sends.
+- The `zap` warning is the Play services ClientTelemetry client. SP7b identifies it and removes the calls.
+
+## SP7b: ML Kit telemetry through Play services
+
+- **Date:** 2026-12-04
+- **AVD:** tb36 (API 36, Play services 25.26.35) and tb36aosp (API 36, no Play services)
+- **Build:** `standardRelease` (R8, signed with the upload key) with the test-only harness below, then `am instrument -e class com.sakshammittal.tidybyte.spike.Sp7NoNetworkTest`
+- **Result:** PASS. ML Kit sends usage telemetry to Play services. The R8 rules stop it in the release build, and text, labels and faces still work.
+
+### What ML Kit sends
+
+From `javap -c -p` on the AARs of the `standardReleaseRuntimeClasspath`:
+
+| Library | Class | Method key |
+|---|---|---|
+| `play-services-mlkit-text-recognition-common:19.1.0` | `mlkit_vision_text_common.zzue` | 24317 (bundled), 24306 (thin) |
+| `image-labeling:17.0.9` | `mlkit_vision_label_bundled.zztf` | 24307 |
+| `face-detection:16.1.7` | `mlkit_vision_face_bundled.zzsg` | 25503 |
+| `play-services-mlkit-face-detection:17.1.0` | `mlkit_vision_face.zzoe` | 24303 |
+
+- Each class creates `TelemetryLogging.getClient(context, TelemetryLoggingOptions.builder().setApi("mlkit:vision").build())`.
+- After each detection the detector calls `zzc(methodKey, resultCode, startMs, endMs)`. It sends `TelemetryData(0, [MethodInvocation(methodKey, resultCode, 0, startMs, endMs, null, null, 0, -1)])` through `TelemetryLoggingClient.log`. `resultCode` is the ML Kit error code. The two wall-clock times give the latency.
+- The record holds no image, no recognized text, no labels and no model name. Play services can add its own context to it; that part is not visible.
+- When `log` fails, the class waits 30 minutes before it tries again. When it succeeds, every detection logs.
+- `TelemetryLoggingClient` is `com.google.android.gms.common.internal.service.zao` (`ClientTelemetry.API`). Its connection is `service.zap`, which binds to action `com.google.android.gms.common.telemetry.service.START` with descriptor `IClientTelemetryService`. This is the `zap` in the SP7 warning.
+- The same libraries also send `Event.ofTelemetry` through datatransport (`Transport.send`). The SP7 CCT backend removal blocks that channel.
+
+### Evidence
+
+The probe in `Sp7NoNetworkTest` reads `dumpsys activity services com.google.android.gms` after the detections and looks for this process under the telemetry service. The Play services log line `BoundBrokerSvc: onRebind/onUnbind ... telemetry.service.START` and the `zap is not available` warning on tb36aosp are independent checks.
+
+| Build | tb36: app bound to the telemetry service | tb36: `BoundBrokerSvc` telemetry lines | tb36aosp: `zap is not available` lines | Text / labels / faces |
+|---|---|---|---|---|
+| debug (no R8) | yes | not captured | 6 (SP7) | 8 blocks / 11 / 3 |
+| release, no rule | yes (2 runs) | onRebind and onUnbind | 6 | 8 blocks / 11 / 3 |
+| release, `zzc` rules only | yes (2 runs) | onRebind at "Start loading thick OCR module" | 3 | 8 blocks / 11 / 3 |
+| release, final rules | no (2 runs) | 0 | 0 | 8 blocks / 11 / 3 |
+
+- The `zzc`-only build still bound when the text recognizer loaded, before the first detection. So creating the client is enough to bind. The `getClient` rule removes the creation.
+- `TrafficStats` for the app UID stayed 0 in every run, as in SP7.
+- Static check with `dexdump -d` on the release APK:
+  - No rule: `zao.log` and `MethodInvocation.<init>` in `TextRecognizerTaskWithResource.zzf`, the label `zze.zzf`, the face `zzbq.zzc` and one more class that R8 merged. `new zao` in the constructors of the text, label and both face classes.
+  - Final rules: no ML Kit class creates `zao` or calls `log`. The only callers left are in `GoogleApiManager.handleMessage` and `zacd`. That is Play services' own telemetry for `GoogleApi` calls. The bundled detectors made no such call in these runs; I did not examine this path further.
+
+Not observed: the binder payload, and what Play services does with the record (whether, when and with which identifiers it uploads). The scope is the Standard flavor and these three detectors.
+
+### Google's disclosure
+
+[ML Kit Android data disclosure](https://developers.google.com/ml-kit/android-data-disclosure) (last modified 2025-05-14) lists, for all features: "Device information (such as manufacturer, model, OS version and build) and available ML hardware accelerators", "Package name and app versions", "Performance metrics (such as latency)", "API configuration (such as image format and resolution)", "Event type (such as feature initializations, model downloads, detection, resource releases)" and error codes. Bundled features use "Per-installation identifiers that are not intended to uniquely identify a user or physical device." The purpose is "Used for diagnostics and usage analytics." It says "ML Kit encrypts the data in transit using HTTPS" and "ML Kit does not transfer this data to third-parties."
+
+The page does not say whether the data goes through Play services or directly, so its list is not mapped to the ClientTelemetry record above. It describes no way to turn collection off.
+
+### Mitigation
+
+1. **Official switch: none found.** The disclosure page has no opt-out. `TelemetryLoggingOptions.Builder` has only `setApi`. The ML Kit manifests declare only Firebase component registrars.
+2. **R8 rules: PASS.** These rules are in `app/proguard-rules.pro`:
+
+   ```
+   -assumenosideeffects class com.google.android.gms.internal.mlkit_vision_text_common.zzue { void zzc(int, int, long, long); }
+   -assumenosideeffects class com.google.android.gms.internal.mlkit_vision_label_bundled.zztf { void zzc(int, int, long, long); }
+   -assumenosideeffects class com.google.android.gms.internal.mlkit_vision_face_bundled.zzsg { void zzc(int, int, long, long); }
+   -assumenosideeffects class com.google.android.gms.internal.mlkit_vision_face.zzoe { void zzc(int, int, long, long); }
+   -assumenosideeffects class com.google.android.gms.common.internal.TelemetryLogging { public static *** getClient(...); }
+   ```
+
+   - `TelemetryLoggingClient.log` cannot be the target, because ML Kit uses its return value (`addOnFailureListener`).
+   - The four `zz*` names are obfuscated. A new ML Kit version can rename them, and a stale rule matches nothing with no build error. After each ML Kit or `play-services-mlkit` update, rerun the static check (release APK through the harness, then `dexdump -d` and search for `service/zao;.log` and `new-instance ... service/zao` in ML Kit classes). If that finds ML Kit callers, find the new class with `javap -c -p` on the AAR (`grep -l TelemetryLoggingClient`) and update the rule.
+   - Debug builds are not minified, so they still send this telemetry.
+
+### Harness
+
+Main source does not call ML Kit yet, so R8 strips ML Kit from a plain `assembleStandardRelease`. This init script runs the androidTest APK against the R8 release build and does not change the repo:
+
+```
+// release-test.init.gradle; run: ./gradlew -I release-test.init.gradle :app:assembleStandardRelease :app:assembleStandardReleaseAndroidTest
+allprojects {
+    plugins.withId('com.android.application') {
+        android {
+            testBuildType = 'release'
+            buildTypes.getByName('release').proguardFile(new File('<abs path>/release-test-keep.pro'))
+        }
+    }
+}
+```
+
+```
+# release-test-keep.pro: keep what the test APK shares with the app. Do not keep gms.internal.
+-dontobfuscate
+-keep class kotlin.** { *; }
+-keep class kotlinx.** { *; }
+-keep class androidx.** { *; }
+-keep class com.google.android.gms.tasks.** { *; }
+-keep public class com.google.mlkit.** { public *; }
+```
+
+- The test APK is then signed with the release key, so uninstall the debug-signed pair first, and uninstall the release pair afterwards.
+- Tests that read `R` fail in this harness because R8 strips `R` (SP12 fails with `NoClassDefFoundError`). SP7 does not read `R`.
+
+### Play Data safety
+
+Without the rules, the bundled ML Kit detectors hand a usage record (feature id, result code, start and end time) to Play services on every detection, and Google's page lists ML Kit diagnostics and usage analytics. That collection would have to be declared, and it would contradict "no data collected". With the rules, the release Standard build makes neither ML Kit telemetry call that SP7 and SP7b found: the CCT backend is removed, the ClientTelemetry calls are gone, and the app has no `INTERNET` permission. On that evidence the Standard flavor can keep "no data collected" for ML Kit, on two conditions. The rules must be rechecked at every ML Kit update. The Google flavor, which has `INTERNET`, and anything Play services collects under its own terms are outside this result.
 
 ## SP8: LiteRT embedder
 
@@ -305,5 +406,6 @@ The decor view resolves RTL only after its first layout pass. Read the direction
 - `gradle/libs.versions.toml`: `uiautomator = "2.4.1"`, `litert = "1.4.2"`, and the library aliases `androidx-test-uiautomator` and `litert`.
 - `app/build.gradle.kts`: `implementation(libs.litert)` and `androidTestImplementation(libs.androidx.test.uiautomator)`.
 - `app/src/main/assets/models/mobilenet_v3_small.tflite` (new asset).
+- `app/proguard-rules.pro`: the five SP7b `-assumenosideeffects` rules (ML Kit telemetry through Play services).
 
 `testInstrumentationRunner` was already set by the scaffold.

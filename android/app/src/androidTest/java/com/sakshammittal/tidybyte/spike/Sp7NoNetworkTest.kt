@@ -51,6 +51,8 @@ class Sp7NoNetworkTest {
         }
         log("SP7 faces n=${faces.size} ${faces.joinToString { "box=${it.boundingBox} leftEyeOpen=${it.leftEyeOpenProbability} smile=${it.smilingProbability}" }}")
 
+        log("SP7b telemetry bind from this process: ${telemetryBinds().ifEmpty { listOf("none") }}")
+
         val tx1 = TrafficStats.getUidTxBytes(uid)
         val rx1 = TrafficStats.getUidRxBytes(uid)
         log("SP7 after tx=$tx1 rx=$rx1 deltaTx=${tx1 - tx0} deltaRx=${rx1 - rx0}")
@@ -60,6 +62,28 @@ class Sp7NoNetworkTest {
         assertTrue(faces.isNotEmpty())
         assertEquals(0L, tx1 - tx0)
         assertEquals(0L, rx1 - rx0)
+    }
+
+    /**
+     * ML Kit logs each detection through Play services ClientTelemetry (IPC, not our socket).
+     * The bind exists only while the client is connected, so poll right after the detections.
+     */
+    private fun telemetryBinds(): List<String> {
+        val pkg = Spike.ctx.packageName
+        var clients = emptyList<String>()
+        repeat(12) {
+            var inTelemetry = false
+            clients = Spike.shell("dumpsys activity services com.google.android.gms").lines().filter { line ->
+                if ("IntentBindRecord" in line) inTelemetry = false
+                if ("intent=" in line && "telemetry.service.START" in line) inTelemetry = true
+                inTelemetry && "AppBindRecord" in line
+            }.map { it.substringAfter("ProcessRecord{").substringBefore("}") }
+            if (clients.any { pkg in it }) return clients.filter { pkg in it }
+            Thread.sleep(250)
+        }
+        // Other clients, if any, show that the dump was readable when this process is absent.
+        log("SP7b telemetry service clients (all processes) n=${clients.size} $clients")
+        return emptyList()
     }
 
     private fun bitmap(path: String, name: String): Bitmap {
