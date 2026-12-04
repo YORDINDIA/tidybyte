@@ -1,7 +1,7 @@
 ---
-import SiteLayout from "../../layouts/SiteLayout.astro";
-import { PAGES } from "../../data/pages";
-import { bodyFor, withQuickAnswer } from "../../lib/content";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { PAGES } from "../data/pages";
+import { bodyFor, withQuickAnswer } from "../lib/content";
 
 const meta = PAGES.find((p) => p.route === "/blog")!;
 ---

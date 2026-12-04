@@ -171,7 +171,7 @@ for (const file of htmlFiles()) {
     }
   }
 
-  if (rel.startsWith("blog/") && rel !== "blog/index.html" && !types.has("Article")) {
+  if (rel.startsWith("blog/") && !types.has("Article")) {
     fail("missing Article JSON-LD");
   }
 
@@ -452,7 +452,7 @@ if (existsSync(llmsFile)) {
   }
 }
 
-const blogIndex = join(DIST, "blog", "index.html");
+const blogIndex = join(DIST, "blog.html");
 if (existsSync(blogIndex)) {
   const html = readFileSync(blogIndex, "utf8");
   const cards = [...html.matchAll(/<article data-cats="([^"]+)" data-date="[^"]+">\s*<a href="\/blog\/([^"]+)"/g)];
