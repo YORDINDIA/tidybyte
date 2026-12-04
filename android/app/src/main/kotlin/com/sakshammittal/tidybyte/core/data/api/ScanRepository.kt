@@ -20,6 +20,9 @@ interface ScanRepository {
     /** "12 found" badges. Scan counts expire on a library change; derived counts survive. */
     val counts: StateFlow<Map<CleanupTool, Int>>
 
+    /** The last failure of each tool's scan. Cleared when the tool starts again. */
+    val errors: StateFlow<Map<CleanupTool, Throwable>>
+
     /** Starts or restarts [tool]'s scan. The block's return value is saved as the result. */
     fun <R, C> start(
         tool: CleanupTool,
@@ -34,6 +37,10 @@ interface ScanRepository {
     /** The saved result for [stamp]; null while there is none. */
     fun <R> result(tool: CleanupTool, stamp: String, serializer: KSerializer<R>): Flow<Saved<R>?>
 
+    /** Writes the newest checkpoint of every running scan now. Call it when the app goes to the background. */
+    suspend fun flush()
+
+    /** A derived count, for example from a saved result. It never expires. A scan counts with [ScanRun.recordCount]. */
     fun recordCount(tool: CleanupTool, count: Int)
 }
 
@@ -45,4 +52,7 @@ interface ScanRun<C> {
     suspend fun progress(fraction: Float)
 
     suspend fun checkpoint(state: C)
+
+    /** This run's count. Dropped if the library changed since the run started; expires on the next library change. */
+    fun recordCount(count: Int)
 }

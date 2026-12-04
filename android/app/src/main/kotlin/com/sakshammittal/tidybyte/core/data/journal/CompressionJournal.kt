@@ -75,6 +75,9 @@ class CompressionJournal(
     /**
      * Settles every `Pending` row against MediaStore ([resolve]). With partial or no access a missing item may
      * only be hidden, so the rows stay `Pending` until a run with full access (SAFE-11, SAFE-17).
+     *
+     * Do not call it while a compression batch is active: it would settle the batch's live rows as crashed ones.
+     * AND-33 owns that coordination.
      */
     suspend fun reconcile() {
         if (access.state.value.media != MediaAccess.Full) return

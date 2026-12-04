@@ -8,6 +8,7 @@ import com.sakshammittal.tidybyte.core.media.api.AccessRepository
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
 import com.sakshammittal.tidybyte.core.media.api.LibraryChangeSource
 import com.sakshammittal.tidybyte.core.media.api.MediaAccess
+import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -28,6 +29,8 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.KSerializer
 
@@ -51,6 +54,9 @@ class DefaultScanRepository(
         lateinit var job: Job
 
         @Volatile var dropCheckpoint = false
+
+        /** Writes the run's unsaved checkpoint. Set once the run has loaded its resume state. */
+        @Volatile var flush: (suspend () -> Unit)? = null
     }
 
     private val lock = Any()
@@ -58,8 +64,10 @@ class DefaultScanRepository(
     private val progressFlow = MutableStateFlow<Map<CleanupTool, Float>>(emptyMap())
     private val countFlow = MutableStateFlow<Map<CleanupTool, Count>>(emptyMap())
     private val results = MutableStateFlow<Map<CleanupTool, Pair<String, Saved<*>>>>(emptyMap())
+    private val errorFlow = MutableStateFlow<Map<CleanupTool, Throwable>>(emptyMap())
 
     override val progress: StateFlow<Map<CleanupTool, Float>> = progressFlow.asStateFlow()
+    override val errors: StateFlow<Map<CleanupTool, Throwable>> = errorFlow.asStateFlow()
 
     override val counts: StateFlow<Map<CleanupTool, Int>> =
         combine(countFlow, library.epoch) { counts, epoch ->
@@ -94,6 +102,7 @@ class DefaultScanRepository(
             }
             runs[tool] = run
             progressFlow.update { it + (tool to 0f) }
+            errorFlow.update { it - tool }
         }
     }
 
@@ -123,15 +132,19 @@ class DefaultScanRepository(
                     ?: if (full) store.load(tool.key, stamp, serializer) else null
             }
 
-    /**
-     * shortcut: the contract has no channel for a run's own count, so a call made while [tool]'s run is active
-     * counts as that run's scan count: dropped when the library changed since the run started, expired on the
-     * next change. Any other call is a derived count. Replace with the `ScanRun.recordCount` of the CR.
-     */
+    override suspend fun flush() {
+        for (flush in synchronized(lock) { runs.values.mapNotNull { it.flush } }) {
+            // Called from onStop: a full disk loses a checkpoint, not the app.
+            try {
+                flush()
+            } catch (e: IOException) {
+                Log.e(TAG, "Checkpoint flush failed", e)
+            }
+        }
+    }
+
     override fun recordCount(tool: CleanupTool, count: Int) {
-        val runEpoch = synchronized(lock) { runs[tool]?.takeUnless { it.job.isCancelled }?.epoch }
-        if (runEpoch != null && runEpoch != library.epoch.value) return
-        countFlow.update { it + (tool to Count(count, runEpoch)) }
+        countFlow.update { it + (tool to Count(count, null)) }
     }
 
     private suspend fun <R, C> execute(
@@ -145,8 +158,10 @@ class DefaultScanRepository(
         block: suspend ScanRun<C>.() -> R,
     ) {
         val checkpointName = checkpointName(tool)
+        // Orders this run's checkpoint writes, a flush from another coroutine, and the final save or remove.
+        val files = Mutex()
         var unsaved: C? = null
-        suspend fun saveUnsaved() {
+        suspend fun saveUnsaved() = files.withLock {
             unsaved?.let { store.save(checkpointName, stamp, it, checkpointSerializer, nowMs()) }
             unsaved = null
         }
@@ -156,6 +171,7 @@ class DefaultScanRepository(
             withContext(NonCancellable) { previous?.join() }
             currentCoroutineContext().ensureActive()
             val resume = if (full) store.load(checkpointName, stamp, checkpointSerializer)?.value else null
+            run.flush = { saveUnsaved() }
             val scan = object : ScanRun<C> {
                 override val resumeFrom: C? = resume
                 private var percent = 0
@@ -174,27 +190,45 @@ class DefaultScanRepository(
                 override suspend fun checkpoint(state: C) {
                     currentCoroutineContext().ensureActive()
                     if (!full) return
-                    unsaved = state
+                    files.withLock { unsaved = state }
                     if (nowMs() - lastWriteMs < CHECKPOINT_INTERVAL_MS) return
                     saveUnsaved()
                     lastWriteMs = nowMs()
+                }
+
+                override fun recordCount(count: Int) {
+                    synchronized(lock) {
+                        if (run.job.isCancelled || run.epoch != library.epoch.value) return
+                        countFlow.update { it + (tool to Count(count, run.epoch)) }
+                    }
                 }
             }
             val value = scan.block()
             val saved = Saved(value, nowMs())
             if (full) {
-                store.save(tool.key, stamp, value, resultSerializer, saved.savedAt)
-                store.remove(checkpointName)
+                files.withLock {
+                    unsaved = null
+                    store.save(tool.key, stamp, value, resultSerializer, saved.savedAt)
+                    store.remove(checkpointName)
+                }
             }
             results.update { it + (tool to (stamp to saved)) }
         } catch (e: CancellationException) {
             withContext(NonCancellable) {
-                if (run.dropCheckpoint) store.remove(checkpointName) else saveUnsaved()
+                if (run.dropCheckpoint) {
+                    files.withLock {
+                        unsaved = null
+                        store.remove(checkpointName)
+                    }
+                } else {
+                    saveUnsaved()
+                }
             }
             throw e
         } catch (e: Exception) {
-            // shortcut: the contract has no error channel; the run ends with no result and keeps its checkpoint, so a retry resumes. Add one with the CR.
+            // The run ends with no result and keeps its checkpoint, so a retry resumes.
             Log.e(TAG, "Scan of ${tool.key} failed", e)
+            synchronized(lock) { if (runs[tool] === run) errorFlow.update { it + (tool to e) } }
             runCatching { saveUnsaved() }
         }
     }

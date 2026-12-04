@@ -148,15 +148,16 @@ class FingerprintRemapTest {
         media.library = listOf(mediaItem(2))
         for (state in listOf(MediaAccess.Partial, MediaAccess.None)) {
             access.current.value = access.current.value.copy(media = state)
-            assertEquals(RemapResult(remapped = 0, dropped = 0), guard.onVersionChanged())
+            assertEquals(RemapResult(remapped = 0, dropped = 0, skipped = true), guard.onVersionChanged())
         }
         assertEquals(setOf("external_primary:1", "external_primary:2"), markedKeys())
     }
 
+    /** The change source keeps the old version when the re-map is skipped, so the next check re-maps. */
     @Test
     fun anEmptyLibraryChangesNothing() = runTest {
         store(mediaItem(1))
-        assertEquals(RemapResult(remapped = 0, dropped = 0), guard.onVersionChanged())
+        assertEquals(RemapResult(remapped = 0, dropped = 0, skipped = true), guard.onVersionChanged())
         assertEquals(setOf("external_primary:1"), markedKeys())
     }
 

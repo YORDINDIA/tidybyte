@@ -8,6 +8,7 @@ import com.sakshammittal.tidybyte.core.media.api.RemapResult
 /** Verifies against [stored]. A key with no stored fingerprint does not match, like the contract says. */
 class FakeAssetKeyGuard : AssetKeyGuard {
     val stored = mutableMapOf<String, AssetFingerprint>()
+    /** What [onVersionChanged] returns. Set `skipped = true` to test a change source that must not save the version. */
     var remapResult = RemapResult(remapped = 0, dropped = 0)
 
     fun store(vararg items: MediaItem) = items.forEach { stored[it.key] = AssetFingerprint.of(it) }
