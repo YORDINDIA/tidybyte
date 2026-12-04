@@ -8,3 +8,5 @@
 # Only the app's own files may be here: pending or not-smaller compression output in filesDir or
 # cacheDir. Never user media. The reason is required. Name each new entry in your report; the
 # orchestrator reviews it.
+app/src/main/kotlin/com/sakshammittal/tidybyte/core/data/scan/SavedScanStore.kt:file(name).delete()  # own saved-scan JSON in filesDir/scans
+app/src/main/kotlin/com/sakshammittal/tidybyte/core/data/scan/SavedScanStore.kt:dir.deleteRecursively()  # own saved-scan folder filesDir/scans (Clear Saved Scans)
