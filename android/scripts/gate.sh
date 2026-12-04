@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# The gate. Every build agent runs it before each commit, and CI runs it. Run it from any directory.
+#
+#   scripts/gate.sh          all steps
+#   scripts/gate.sh --fast   all steps except lintStandardDebug
+#
+# Steps, in order. The gate stops at the first failure and prints "GATE FAILED: <step>".
+#   1. strings     node scripts/localization/build.mjs --check, node --test scripts/localization/
+#   2. boundary    scripts/check-boundary.sh
+#   3. delete      scripts/check-no-permanent-delete.sh
+#   4. gradle      assembleStandardDebug lintStandardDebug testStandardDebugUnitTest
+#   5. schema      the exported Room schema in app/schemas has no unstaged change or untracked file
+# Standard variants only: tasks for every variant also build google, which fails without
+# GOOGLE_OAUTH_CLIENT_ID by design.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+# env.sh also has zsh branches, which shellcheck cannot parse.
+# shellcheck source=/dev/null
+source scripts/env.sh
+
+lint=lintStandardDebug
+case "${1:-}" in
+  "") ;;
+  --fast) lint="" ;;
+  *) echo "usage: scripts/gate.sh [--fast]" >&2; exit 2 ;;
+esac
+
+strings_check() { node scripts/localization/build.mjs --check && node --test scripts/localization/; }
+gradle_build() { ./gradlew assembleStandardDebug ${lint:+"$lint"} testStandardDebugUnitTest; }
+schema_check() {
+  local untracked
+  git diff --exit-code -- app/schemas || { echo "The Room schema changed. Commit app/schemas."; return 1; }
+  untracked=$(git ls-files --others --exclude-standard -- app/schemas) || return 1
+  [ -z "$untracked" ] || { printf 'Untracked schema files. Commit them:\n%s\n' "$untracked"; return 1; }
+}
+
+times=""
+step() {
+  local name=$1 start=$SECONDS
+  shift
+  echo "==> $name"
+  if ! "$@"; then
+    echo "GATE FAILED: $name ($((SECONDS - start))s)"
+    exit 1
+  fi
+  times+="$(printf '  %-9s %5ss' "$name" $((SECONDS - start)))"$'\n'
+}
+
+step strings strings_check
+step boundary scripts/check-boundary.sh
+step delete scripts/check-no-permanent-delete.sh
+step gradle gradle_build
+step schema schema_check
+
+printf '\nStep times:\n%s  %-9s %5ss\n' "$times" total "$SECONDS"
+if [ -n "$lint" ]; then echo "GATE PASSED"; else echo "GATE PASSED (--fast: lint skipped)"; fi

@@ -7,6 +7,7 @@ own. Run a folder's commands from inside that folder.
 |---|---|---|
 | `ios/` | iPhone and iPad app (Swift, SwiftUI, XcodeGen) | `ios/AGENTS.md` |
 | `macos/` | Mac app (SwiftPM, Swift 6) | `macos/AGENTS.md` |
+| `android/` | Android app (Kotlin, Jetpack Compose, Gradle) | `android/AGENTS.md` |
 | `website/` | Marketing site (Astro, Tailwind) | `website/DEPLOY_CHECKLIST.md` |
 
 Toolchain: Xcode 26+ (CI pins `Xcode_26.3`), XcodeGen, Node 22.12+, macOS 26
@@ -63,6 +64,9 @@ Run these from inside each folder:
   The site serves it from `website/public/mac/appcast.xml`. Replace that file
   with the `appcast.xml` that `macos/Scripts/package-release.sh` writes for each
   release.
+- `android/scripts/localization/build.mjs` reads `ios/scripts/localization/*.mjs`
+  and `ios/Tidybyte/Resources/Localizable.xcstrings`. A change to either can fail
+  the Android strings check, so `.github/workflows/android.yml` also runs on them.
 - Netlify builds the site from `website/`. The root `netlify.toml` sets
   `base = "website"`.
 
