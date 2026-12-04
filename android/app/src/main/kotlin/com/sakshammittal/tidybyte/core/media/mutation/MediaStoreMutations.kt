@@ -102,7 +102,7 @@ class MediaStoreMutations internal constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                // shortcut: MutationResult has no error field (CR-2), so the cause is only logged and the batch
+                // shortcut: MutationResult has no error field (CR-1), so the cause is only logged and the batch
                 // stops with the earlier chunks credited; add the field when the CR lands.
                 Log.w(TAG, "Consent request failed; ${affected.size} of ${byKey.size} credited", e)
                 break
