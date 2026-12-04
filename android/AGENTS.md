@@ -134,7 +134,7 @@ generates from it. Do not change files that another lane owns. Owners come from 
 | `core.analysis.image`, `core.analysis` embedder | AND-10, AND-49 (1C) |
 | `core.analysis.ml`, `core.analysis.quality` | AND-11, AND-12 (2C) |
 | `core.designsystem` components | AND-13 (1C). The theme is Wave 0 and frozen |
-| `core.work.monitor` | AND-09 (1C) |
+| `core.media.monitor` | AND-09 (1C) |
 | `core.work.snapshot` | AND-38 (2C) |
 | `core.work.compression`, `core.work.reminder` | AND-33, AND-41 (4C) |
 | `feature.swipe.home`, `feature.swipe.deck` | AND-14, AND-15 (2B) |

@@ -37,6 +37,16 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        (application as TidyApplication).container.onResume()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        (application as TidyApplication).container.onStop()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         offer(intent)
