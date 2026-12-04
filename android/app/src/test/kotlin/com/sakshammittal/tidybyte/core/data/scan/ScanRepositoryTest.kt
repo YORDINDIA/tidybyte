@@ -196,7 +196,7 @@ class ScanRepositoryTest {
     fun scanCountsExpireOnALibraryChangeAndDerivedCountsSurvive() = runTest {
         val scans = repository()
         scans.start(Duplicates, "s1", int, int) {
-            scans.recordCount(Duplicates, 4)
+            recordCount(4)
             0
         }
         scans.awaitResult(Duplicates, "s1")
@@ -208,7 +208,7 @@ class ScanRepositoryTest {
         scans.start(Blurry, "s1", int, int, script.block)
         script.step {}
         media.emitChange(removedKeys = setOf("external_primary:1"))
-        script.step { scans.recordCount(Blurry, 3) }
+        script.step { recordCount(3) }
         script.finish()
         scans.awaitResult(Blurry, "s1")
         scans.recordCount(Similar, 1)
@@ -235,7 +235,23 @@ class ScanRepositoryTest {
     }
 
     @Test
-    fun aFailedScanKeepsItsCheckpoint() = runTest {
+    fun flushWritesThePendingCheckpoint() = runTest {
+        val scans = repository()
+        val script = Script()
+        scans.start(Blurry, "s1", int, int, script.block)
+        now = 1_000
+        script.step { checkpoint(4) }
+        assertNull(store.load("blurry.progress", "s1", int))
+
+        now = 3_000
+        scans.flush()
+
+        assertEquals(Saved(4, 3_000L), store.load("blurry.progress", "s1", int))
+        script.finish()
+    }
+
+    @Test
+    fun aFailedScanKeepsItsCheckpointAndReportsTheError() = runTest {
         val scans = repository()
         scans.start(Blurry, "s1", int, int) {
             checkpoint(6)
@@ -244,6 +260,9 @@ class ScanRepositoryTest {
         // The run ends without a result, and the app does not crash.
         scans.progress.first { Blurry !in it }
         assertNull(scans.result(Blurry, "s1", int).first())
+        assertEquals("decoder crashed", scans.errors.value[Blurry]?.message)
+        // A restart clears the error.
         assertEquals(6, scans.resumeValue(Blurry, "s1"))
+        assertEquals(emptyMap<CleanupTool, Throwable>(), scans.errors.value)
     }
 }
