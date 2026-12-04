@@ -17,6 +17,7 @@ import com.sakshammittal.tidybyte.fakes.mediaItem
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -150,6 +151,7 @@ class TrashEngineTest {
         assertEquals(1, system.requests.size)
         assertFalse(result.declined)
         assertEquals(items.take(2000).map { it.key }.toSet(), result.affected)
+        assertNotNull(result.error)
     }
 
     /** SAFE-07: a re-query that fails after RESULT_OK confirms nothing, even under full access. */

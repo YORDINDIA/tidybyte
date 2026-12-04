@@ -43,8 +43,8 @@ data class MediaItem(
     val dateMs: Long get() = dateTakenMs ?: dateModifiedMs
 
     /**
-     * The URI for consent requests and reads. PENDING SP1/SP3: report 04 says `create*Request` rejects
-     * `MediaStore.Files` URIs, PRD §1.1 names the Files URI. Change only this property if a spike disagrees.
+     * The URI for consent requests and reads: the Images or Video collection URI. `create*Request` rejects
+     * `MediaStore.Files` URIs; SP1 and SP3 passed with these.
      */
     val uri: Uri
         get() = ContentUris.withAppendedId(

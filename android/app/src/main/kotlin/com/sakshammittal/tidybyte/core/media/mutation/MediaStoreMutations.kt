@@ -70,6 +70,9 @@ class MediaStoreMutations internal constructor(
     // shortcut: moves are AND-05 (Wave 2), replace this error() with the queue apply then.
     override suspend fun applyPendingMoves(sessionId: String?): MutationResult = error("Wave 2: AND-05")
 
+    // shortcut: undo after apply is AND-05 (Wave 2) too.
+    override suspend fun reverseMoves(keys: Collection<String>): MutationResult = error("Wave 2: AND-05")
+
     /** SP2: no dialog today, but it still goes through the consent launcher, and a cancel is a decline. */
     override suspend fun setFavorite(items: Collection<MediaItem>, favorite: Boolean) =
         mutate(items, send = { it.present }, request = { requests.favorite(it, favorite) }) {
@@ -104,10 +107,8 @@ class MediaStoreMutations internal constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                // shortcut: MutationResult has no error field (CR-1), so the cause is only logged and the batch
-                // stops with the earlier chunks credited; add the field when the CR lands.
                 Log.w(TAG, "Consent request failed; ${affected.size} of ${byKey.size} credited", e)
-                break
+                return MutationResult(byKey.keys, affected, declined = false, error = e)
             }
         }
         return MutationResult(byKey.keys, affected, declined = false)
