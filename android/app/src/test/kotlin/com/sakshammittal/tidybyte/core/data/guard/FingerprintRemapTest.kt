@@ -1,13 +1,10 @@
 package com.sakshammittal.tidybyte.core.data.guard
 
 import androidx.room.Room
-import androidx.room.withTransaction
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.core.data.db.AssetFingerprint
-import com.sakshammittal.tidybyte.core.data.db.CompressionMediaType
-import com.sakshammittal.tidybyte.core.data.db.CompressionOutcome
-import com.sakshammittal.tidybyte.core.data.db.CompressionRecord
+import com.sakshammittal.tidybyte.core.data.db.FingerprintDao
 import com.sakshammittal.tidybyte.core.data.db.SwipeRecord
 import com.sakshammittal.tidybyte.core.data.db.TidyDatabase
 import com.sakshammittal.tidybyte.core.media.api.DeckDecision
@@ -162,33 +159,52 @@ class FingerprintRemapTest {
         assertEquals(setOf("external_primary:1"), markedKeys())
     }
 
-    /** The MediaProvider reset of SP4: every one of 25,000 stored keys moves to a new `_ID`. */
+    /**
+     * The MediaProvider reset of SP4: all 25,000 stored keys move, each onto another stored key's old `_ID`. Timed
+     * on an in-memory DAO that runs the real `remap`: Room under Robolectric takes 1.1-1.5 s here when the machine
+     * is idle and 4-5 s when other builds run, so it measures the host, not the re-map. Device timing is SP4.
+     */
     @Test
     fun twentyFiveThousandMovedKeysUnderTwoSeconds() = runTest {
         val n = 25_000
         val stored = (1..n).map { mediaItem(it.toLong(), sizeBytes = 1_000L + it) }
-        db.fingerprints().upsert(stored.map(AssetFingerprint::of))
-        db.withTransaction {
-            stored.forEach { db.deck().upsertRecord(SwipeRecord(it.key, SwipeDecision.Kept, null, 1)) }
-            stored.take(200).forEach {
-                db.compression().insert(
-                    CompressionRecord(
-                        originalKey = it.key, replacementKey = "external_primary:${it.id + 2 * n}",
-                        mediaType = CompressionMediaType.Photo, originalSizeBytes = 2, compressedSizeBytes = 1,
-                        preset = "high", outcome = CompressionOutcome.Completed, saveAttempted = true,
-                        deletesOriginal = true, compressedAt = 1,
-                    ),
-                )
-            }
-        }
-        media.library = stored.map { moved(it, it.id + n) }
+        val dao = InMemoryFingerprintDao(stored.map(AssetFingerprint::of))
+        media.library = stored.map { moved(it, n + 1 - it.id) }
 
         val start = System.nanoTime()
-        val result = guard.onVersionChanged()
+        val result = FingerprintAssetKeyGuard(dao, media, access).onVersionChanged()
         val elapsedMs = (System.nanoTime() - start) / 1_000_000
 
         assertEquals(RemapResult(remapped = n, dropped = 0), result)
-        assertEquals(media.library.map { it.key }.toSet(), db.deck().swipedKeys().toSet())
+        assertEquals(media.library.map(AssetFingerprint::of).toSet(), dao.rows.values.toSet())
         assertTrue("re-map took $elapsedMs ms", elapsedMs < 2_000)
+    }
+
+    /** Only the fingerprint table, in a map; every other table of `remap` is empty. */
+    private class InMemoryFingerprintDao(rows: List<AssetFingerprint>) : FingerprintDao() {
+        val rows = rows.associateByTo(HashMap()) { it.assetKey }
+
+        override suspend fun upsert(fingerprints: List<AssetFingerprint>) = fingerprints.forEach { rows[it.assetKey] = it }
+
+        override suspend fun all() = rows.values.toList()
+
+        override suspend fun getChunk(keys: List<String>) = keys.mapNotNull { rows[it] }
+
+        override suspend fun deleteChunk(keys: List<String>) {
+            rows.keys.removeAll(keys.toSet())
+        }
+
+        override suspend fun rekeyFingerprint(from: String, to: String) {
+            rows.remove(from)?.let { rows[to] = it.copy(assetKey = to) }
+        }
+
+        override suspend fun deleteRecords(keys: List<String>) = Unit
+        override suspend fun deleteEntries(keys: List<String>) = Unit
+        override suspend fun deleteMoves(keys: List<String>) = Unit
+        override suspend fun rekeyRecord(from: String, to: String) = Unit
+        override suspend fun rekeyEntry(from: String, to: String) = Unit
+        override suspend fun rekeyMove(from: String, to: String) = Unit
+        override suspend fun rekeyOriginal(from: String, to: String) = Unit
+        override suspend fun rekeyReplacement(from: String, to: String) = Unit
     }
 }
