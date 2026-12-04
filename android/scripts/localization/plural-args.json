@@ -1,0 +1,8 @@
+{
+  "%lld photos over %lld MB that can shrink": 1,
+  "%lld selected (%lld not shown) · %@": 1,
+  "%lld selected (%lld on other tabs) · %@": 1,
+  "%lld selected · %@ (%lld hidden by filter)": 1,
+  "%lld total · %lld removable · %@": 2,
+  "%lld videos over %lld MB": 1
+}

@@ -1,0 +1,182 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  LOCALES,
+  androidArgumentCount,
+  assignNames,
+  convertTranslation,
+  escapeAndroid,
+  iosToAndroid,
+  pluralCategoriesFor,
+  renderResources,
+  slugify,
+} from './lib.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+
+test('escapes each special character', () => {
+  assert.equal(escapeAndroid('a\\b'), 'a\\\\b');
+  assert.equal(escapeAndroid("can't"), "can\\'t");
+  assert.equal(escapeAndroid('say "hi"'), 'say \\"hi\\"');
+  assert.equal(escapeAndroid('Apps & <tags>'), 'Apps &amp; &lt;tags&gt;');
+  assert.equal(escapeAndroid('@string/x'), '\\@string/x');
+  assert.equal(escapeAndroid('?attr'), '\\?attr');
+  assert.equal(escapeAndroid('a @ b?'), 'a @ b?');
+  assert.equal(escapeAndroid('tab\there'), 'tab\\there');
+});
+
+test('backslash is escaped before the escapes it adds', () => {
+  assert.equal(escapeAndroid("\\'"), "\\\\\\'");
+});
+
+test('a string with a newline', () => {
+  assert.equal(escapeAndroid('1. Save.\n2. Delete.\n\nDone.'), '1. Save.\\n2. Delete.\\n\\nDone.');
+});
+
+test('leading, trailing and repeated spaces survive', () => {
+  assert.equal(escapeAndroid(' Favorites are kept.'), '\\u0020Favorites are kept.');
+  assert.equal(escapeAndroid('Start here. '), 'Start here.\\u0020');
+  assert.equal(escapeAndroid('a  b'), 'a\\u0020\\u0020b');
+});
+
+test('slugs: placeholders, punctuation, digits, keywords, length', () => {
+  assert.equal(slugify('%lld selected · %@'), 'n_selected_x');
+  assert.equal(slugify("Couldn't load"), 'couldn_t_load');
+  assert.equal(slugify('Español'), 'espanol');
+  assert.equal(slugify('1. TidyByte saves %@.'), 's_1_tidybyte_saves_x');
+  assert.equal(slugify('Continue'), 's_continue');
+  assert.equal(slugify('Default'), 's_default');
+  assert.equal(slugify('New'), 's_new');
+  assert.equal(slugify('word '.repeat(30)).length <= 60, true);
+  assert.throws(() => slugify('日本語'), /No ASCII name/);
+});
+
+test('names: collisions get _2, _3', () => {
+  const names = assignNames(['%@ %@', '%@ (%@)', '%@: %@', 'Delete', 'DELETE']);
+  assert.deepEqual(names, { '%@ %@': 'x_x', '%@ (%@)': 'x_x_2', '%@: %@': 'x_x_3', Delete: 'delete', DELETE: 'delete_2' });
+});
+
+test('names: existing entries never change, new keys append, removed keys go', () => {
+  const existing = { Delete: 'delete', Keep: 'keep', Gone: 'gone' };
+  // "DELETE" sorts before "Delete" but must not take its name.
+  const names = assignNames(['DELETE', 'Delete', 'Keep', 'Added'], existing);
+  assert.deepEqual(names, { Delete: 'delete', Keep: 'keep', DELETE: 'delete_2', Added: 'added' });
+  assert.deepEqual(Object.keys(names), ['Delete', 'Keep', 'DELETE', 'Added']);
+});
+
+test('names: a long colliding slug stays within 60 characters', () => {
+  const long = 'a'.repeat(70);
+  const names = assignNames([long, `${long}!`]);
+  assert.equal(names[long].length, 60);
+  assert.equal(names[`${long}!`], `${'a'.repeat(58)}_2`);
+});
+
+test('placeholders: single argument stays plain', () => {
+  assert.equal(iosToAndroid('%@ available', 1), '%s available');
+  assert.equal(iosToAndroid('%lld photos', 1), '%d photos');
+  assert.equal(iosToAndroid('%llds left', 1), '%ds left');
+});
+
+test('placeholders: 2 or more arguments become positional', () => {
+  assert.equal(iosToAndroid('%lld total · %lld removable · %@', 3), '%1$d total · %2$d removable · %3$s');
+  assert.equal(iosToAndroid('%1$lld photo over %2$lld MB', 2), '%1$d photo over %2$d MB');
+});
+
+test('placeholders: reordered translations keep their argument', () => {
+  // Already positional (Hindi in the catalog).
+  assert.equal(convertTranslation('%@ of %lld', '%2$lld में से %1$@'), '%2$d में से %1$s');
+  // Reordered without positions: positionalize() pins them first.
+  assert.equal(convertTranslation('%@ of %lld', '%lld 中的 %@'), '%2$d 中的 %1$s');
+  // Same order, plain.
+  assert.equal(convertTranslation('%@ of %lld', '%@ von %lld'), '%1$s von %2$d');
+});
+
+test('placeholders: a literal % fails loudly', () => {
+  assert.throws(() => iosToAndroid('50% done', 0), /Unsupported %/);
+  assert.throws(() => iosToAndroid('100%% of %@', 1), /Unsupported %/);
+  assert.throws(() => iosToAndroid('%2$lld of %@', 2), /Mixed/);
+  assert.throws(() => androidArgumentCount('%s and %s'), /positional/);
+  assert.throws(() => androidArgumentCount('%.1f MB'), /Unsupported %/);
+  assert.equal(androidArgumentCount('%1$s and %2$d'), 2);
+});
+
+test('plurals: CLDR categories for ru, ar, ja, he', () => {
+  assert.deepEqual(pluralCategoriesFor('ru'), ['one', 'few', 'many', 'other']);
+  assert.deepEqual(pluralCategoriesFor('ar'), ['zero', 'one', 'two', 'few', 'many', 'other']);
+  assert.deepEqual(pluralCategoriesFor('ja'), ['other']);
+  assert.deepEqual(pluralCategoriesFor('he'), ['one', 'two', 'other']);
+  assert.equal(LOCALES.find((locale) => locale.ios === 'he').folder, 'values-iw');
+});
+
+test('plurals: rendered with one item per category', () => {
+  const render = (language, word) =>
+    renderResources([
+      { name: 'n_photos', value: Object.fromEntries(pluralCategoriesFor(language).map((c) => [c, `%d ${word}-${c}`])) },
+    ]);
+  assert.match(
+    render('ru', 'фото'),
+    /<plurals name="n_photos">\n {8}<item quantity="one">%d фото-one<\/item>\n {8}<item quantity="few">%d фото-few<\/item>\n {8}<item quantity="many">%d фото-many<\/item>\n {8}<item quantity="other">%d фото-other<\/item>\n {4}<\/plurals>/,
+  );
+  const arabic = render('ar', 'صورة');
+  assert.deepEqual([...arabic.matchAll(/quantity="(\w+)"/g)].map((m) => m[1]), ['zero', 'one', 'two', 'few', 'many', 'other']);
+  assert.deepEqual([...render('ja', '枚').matchAll(/quantity="(\w+)"/g)].map((m) => m[1]), ['other']);
+});
+
+test('drafts and untranslatable strings carry their attributes', () => {
+  const xml = renderResources([
+    { name: 'app_name', value: 'TidyByte', translatable: false },
+    { name: 'platform_x', value: 'Moved to trash', draft: true },
+  ]);
+  assert.match(xml, /^<!-- Generated by scripts\/localization\/build.mjs. Do not edit. -->\n<resources xmlns:tools=/);
+  assert.match(xml, /<string name="app_name" translatable="false">TidyByte<\/string>/);
+  assert.match(xml, /<string name="platform_x" tools:ignore="MissingTranslation">Moved to trash<\/string>/);
+});
+
+test('real build: plural categories, and --check detects drift on a temp copy', () => {
+  const root = mkdtempSync(join(tmpdir(), 'tb-strings-'));
+  try {
+    const repo = join(HERE, '..', '..', '..');
+    cpSync(HERE, join(root, 'android/scripts/localization'), { recursive: true });
+    mkdirSync(join(root, 'ios/scripts/localization'), { recursive: true });
+    for (const file of ['plural-categories.mjs', 'format-placeholders.mjs']) {
+      cpSync(join(repo, 'ios/scripts/localization', file), join(root, 'ios/scripts/localization', file));
+    }
+    cpSync(join(repo, 'ios/Tidybyte/Resources/Localizable.xcstrings'), join(root, 'ios/Tidybyte/Resources/Localizable.xcstrings'));
+
+    const cwd = join(root, 'android');
+    const run = (...args) => spawnSync(process.execPath, ['scripts/localization/build.mjs', ...args], { cwd, encoding: 'utf8' });
+
+    assert.equal(run().status, 0);
+    assert.equal(run('--check').status, 0);
+
+    const res = join(cwd, 'app/src/main/res');
+    // A real catalog plural, as the build wrote it.
+    const quantities = (folder) => {
+      const xml = readFileSync(join(res, folder, 'strings_ios.xml'), 'utf8');
+      const block = xml.match(/<plurals name="n_photos_x">[\s\S]*?<\/plurals>/)[0];
+      return [...block.matchAll(/quantity="(\w+)">%1\$d[^<]* · %2\$s</g)].map((match) => match[1]);
+    };
+    assert.deepEqual(quantities('values-ru'), ['one', 'few', 'many', 'other']);
+    assert.deepEqual(quantities('values-ar'), ['zero', 'one', 'two', 'few', 'many', 'other']);
+    assert.deepEqual(quantities('values-ja'), ['other']);
+    assert.deepEqual(quantities('values-iw'), ['one', 'two', 'other']);
+
+    appendFileSync(join(res, 'values-ru/strings_ios.xml'), '<!-- hand edit -->\n');
+    let result = run('--check');
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /DRIFT: app\/src\/main\/res\/values-ru\/strings_ios.xml/);
+
+    assert.equal(run().status, 0);
+    mkdirSync(join(res, 'values-he'));
+    result = run('--check');
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /values-he/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
