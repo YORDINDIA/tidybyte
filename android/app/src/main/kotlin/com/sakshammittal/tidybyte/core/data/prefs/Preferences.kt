@@ -14,6 +14,8 @@ import com.sakshammittal.tidybyte.core.media.api.CategorySensitivity
 import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
 import com.sakshammittal.tidybyte.core.media.api.deckKey
 import java.io.IOException
+import java.time.temporal.WeekFields
+import java.util.Locale
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
@@ -84,7 +86,8 @@ data class AppSettings(
     val deletePhotoOriginalsAfterCompression: Boolean = true,
     val photoCompressionSortOrder: String = "recentlyAdded",
     val cleanupRemindersEnabled: Boolean = false,
-    val reminderWeekday: Int = 7,
+    /** Unset = the device's first weekday, as iOS (`AppPreferences.swift:149-152`). */
+    val reminderWeekday: Int = deviceFirstWeekday(),
     val recentAlbumIds: List<String> = emptyList(),
     val lastStorageScanAt: Long? = null,
     val successfulActionCount: Int = 0,
@@ -166,7 +169,7 @@ class Preferences(private val store: DataStore<StorePreferences>) {
             photoCompressionSortOrder = p[PrefKeys.photoCompressionSortOrder]
                 ?.takeIf { it in setOf("recentlyAdded", "dateTaken", "largestFirst") } ?: "recentlyAdded",
             cleanupRemindersEnabled = p[PrefKeys.cleanupRemindersEnabled] ?: false,
-            reminderWeekday = p[PrefKeys.reminderWeekday]?.takeIf { it in 1..7 } ?: 7,
+            reminderWeekday = p[PrefKeys.reminderWeekday]?.takeIf { it in 1..7 } ?: deviceFirstWeekday(),
             recentAlbumIds = p[PrefKeys.recentAlbumIds]?.split('\n')?.filter { it.isNotEmpty() }.orEmpty(),
             lastStorageScanAt = p[PrefKeys.lastStorageScanAt]?.takeIf { it != 0L },
             successfulActionCount = p[PrefKeys.successfulActionCount] ?: 0,
@@ -186,3 +189,6 @@ class Preferences(private val store: DataStore<StorePreferences>) {
         )
     }
 }
+
+/** ISO day 1-7 (Monday = 1) on which the default locale's week starts. */
+private fun deviceFirstWeekday(): Int = WeekFields.of(Locale.getDefault()).firstDayOfWeek.value

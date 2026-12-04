@@ -182,7 +182,7 @@ Room v1 (`core/data/db/TidyDatabase.kt`). The schema is exported to `app/schemas
 | `deletePhotoOriginalsAfterCompression` | true |
 | `photoCompressionSortOrder` | `recentlyAdded` |
 | `cleanupRemindersEnabled` | false |
-| `reminderWeekday` | ISO day 1-7, Monday = 1. Default 7 (Sunday). iOS defaults to the first weekday of the device calendar (`AppPreferences.swift:149-152`); open question W0-C1. iOS stores Sunday as 1. No conversion is needed, because data does not move between the platforms. |
+| `reminderWeekday` | ISO day 1-7, Monday = 1. Unset = the first weekday of the device locale (`WeekFields.of(Locale.getDefault())`), as iOS (`AppPreferences.swift:149-152`). iOS stores Sunday as 1. No conversion is needed, because data does not move between the platforms. |
 | `recentAlbumIds` | empty. Holds up to 5 recent `RELATIVE_PATH` values, for example `Pictures/Trips/`, newest first, in one string joined with `\n` (a string set loses the order). |
 | `chatAlbumIDs` | the default chat folders (§3.2). Holds `RELATIVE_PATH` values, for example `Pictures/WhatsApp/`, because the media query filters on `RELATIVE_PATH`. |
 | `lastStorageScanAt` | unset. Epoch ms (iOS stores seconds as a Double). |
@@ -216,7 +216,7 @@ Home is `Features/Swipe/SwipeHomeView.swift:105-182`, in this order:
 2. Hero: "X of Y reviewed" and "Start with <default>".
 3. Filter cards: Not Swiped Yet (default), Worst Shots ("Scans library"), Largest First ("Scans library"), All Media (with count), Photos Before a Date, Not in Any Album, Specific Album.
    - Photos Before a Date opens a date sheet with the presets 6 Months, 1 Year and 3 Years. The default is one year ago. The cutoff is 23:59:59 of the chosen day.
-   - Specific Album opens a searchable list of folders (`BUCKET_ID`) (`Features/Swipe/SwipeAlbumPickerSheet.swift`).
+   - Specific Album opens a searchable list of folders, by `RELATIVE_PATH` (`Features/Swipe/SwipeAlbumPickerSheet.swift`).
 
 Each saved deck card shows "N marked" from `markedByDeck` (`Models/SwipeDeckEntry.swift:118`).
 
@@ -228,7 +228,7 @@ Each saved deck card shows "N marked" from `markedByDeck` (`Models/SwipeDeckEntr
 | All Media | `allMedia` | same | yes |
 | Before a date | `allMediaBefore.YYYY-MM-DD` | same | yes |
 | Not in Any Album | `notInAnyAlbum` | same | yes |
-| Specific Album | `album.<localId>` | `album.<BUCKET_ID>` | yes |
+| Specific Album | `album.<localId>` | `album.<RELATIVE_PATH>`, for example `album.Pictures/Trips/`. Not `BUCKET_ID`: a folder that only queued moves target has no `BUCKET_ID` yet, and queries filter on `RELATIVE_PATH`. | yes |
 | Screenshots | `screenshots` | same | yes |
 | Custom ID list | `nil` | `null` (not saved) | not applicable |
 | Blurry tool | `blurry` (`Features/Cleanup/BlurryPhotos/BlurryPhotosView.swift:171`) | same | yes |
@@ -238,7 +238,7 @@ Each saved deck card shows "N marked" from `markedByDeck` (`Models/SwipeDeckEntr
 | Storage bucket | `storage.<bucketId>` (`Features/Storage/StorageDashboardView.swift:862`) | same | yes |
 | Saved from apps | `storage.savedFromApp` (`Features/Storage/StorageDashboardViewModel.swift:226`) | same | yes |
 
-When a decision other than a mark is recorded for an asset, its marks in all other decks are cleared (`Models/SwipeDeckEntry.swift:62`).
+When a decision other than a mark is recorded for an asset in a saved deck, its marks in all other decks are cleared (`Models/SwipeDeckEntry.swift:62-71`). An unsaved session records no deck decision, so it clears no mark (`Features/Swipe/SwipeSessionViewModel.swift:406-412`).
 
 ### 2.2 Card stack and media
 

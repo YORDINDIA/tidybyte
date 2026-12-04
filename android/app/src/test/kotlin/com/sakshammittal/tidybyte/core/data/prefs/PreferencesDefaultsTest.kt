@@ -4,6 +4,7 @@ import com.sakshammittal.tidybyte.core.media.api.BlurSensitivity
 import com.sakshammittal.tidybyte.core.media.api.CategorySensitivity
 import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
 import com.sakshammittal.tidybyte.fakes.testPreferences
+import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -81,6 +82,22 @@ class PreferencesDefaultsTest {
         assertEquals(emptySet<String>(), settings.chatAlbumIDs)
         assertEquals(false, settings.reduceSwipeMotion)
         assertEquals("dark", settings.appAppearancePreference)
+    }
+
+    @Test
+    fun unsetWeekdayIsTheDeviceFirstWeekday() = runTest {
+        val prefs = testPreferences(tmp.root, scope)
+        val saved = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.US)
+            assertEquals(7, prefs.settings.first().reminderWeekday)
+            Locale.setDefault(Locale.GERMANY)
+            assertEquals(1, prefs.settings.first().reminderWeekday)
+            prefs.set(PrefKeys.reminderWeekday, 5)
+            assertEquals(5, prefs.settings.first().reminderWeekday)
+        } finally {
+            Locale.setDefault(saved)
+        }
     }
 
     @Test

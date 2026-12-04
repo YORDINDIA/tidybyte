@@ -24,22 +24,29 @@ class DeepLinkTest {
     }
 
     @Test
-    fun allowsATrailingSlash() {
+    fun ignoresExtraPathLikeIos() {
         assertEquals(DeepLink.Storage, DeepLink.parse("tidybyte://storage/"))
+        assertEquals(DeepLink.Storage, DeepLink.parse("tidybyte://storage/extra"))
         assertEquals(DeepLink.Tool(CleanupTool.Screenshots), DeepLink.parse("tidybyte://cleanup/screenshots/"))
+        assertEquals(DeepLink.Tool(CleanupTool.Duplicates), DeepLink.parse("tidybyte://cleanup/duplicates/extra"))
+    }
+
+    @Test
+    fun unknownToolOpensCleanupHome() {
+        assertEquals(DeepLink.CleanupHome, DeepLink.parse("tidybyte://cleanup/livePhotos"))
+        assertEquals(DeepLink.CleanupHome, DeepLink.parse("tidybyte://cleanup/"))
     }
 
     @Test
     fun rejectsInvalidInput() {
         listOf(
             null,
-            "https://storage",
-            "tidybyte://settings",
-            "tidybyte://cleanup/livePhotos",
-            "tidybyte://cleanup/duplicates/extra",
-            "tidybyte://storage/extra",
-            "tidybyte://cleanup/%zz",
             "",
+            "https://storage",
+            "tidybyte:storage",
+            "tidybyte://settings",
+            "tidybyte://Storage",
+            "tidybyte://cleanup/%zz",
         ).forEach { assertNull(it, DeepLink.parse(it)) }
     }
 }

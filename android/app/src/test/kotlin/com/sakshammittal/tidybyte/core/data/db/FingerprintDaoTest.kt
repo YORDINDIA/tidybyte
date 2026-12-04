@@ -33,9 +33,8 @@ class FingerprintDaoTest {
 
     /** One row per key in every table that holds keys. */
     private suspend fun seed(key: String, size: Long, decision: DeckDecision) {
-        db.fingerprints().upsert(listOf(fingerprint(key, size)))
         db.deck().upsertRecord(SwipeRecord(key, SwipeDecision.Kept, null, size))
-        db.deck().record("allMedia", key, decision, "Pictures/Trips/", "DCIM/Camera/", "s1", size)
+        db.deck().record("allMedia", fingerprint(key, size), decision, "Pictures/Trips/", "DCIM/Camera/", "s1", size)
         db.compression().insert(
             CompressionRecord(
                 originalKey = key, replacementKey = "$key-new", mediaType = CompressionMediaType.Video,
