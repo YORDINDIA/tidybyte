@@ -13,7 +13,6 @@
     <string name="x_of_x_used">%1$s ਵਿੱਚੋਂ %2$s ਵਰਤਿਆ</string>
     <string name="x_of_n">%2$d ਵਿੱਚੋਂ %1$s</string>
     <string name="x_of_n_reviewed">%2$d ਵਿੱਚੋਂ %1$s ਦੀ ਸਮੀਖਿਆ ਹੋਈ</string>
-    <string name="x_of_media_will_be_deleted_from_photos">ਫ਼ੋਟੋਜ਼ ਤੋਂ %s ਮੀਡੀਆ ਮਿਟਾਇਆ ਜਾਵੇਗਾ।</string>
     <string name="x_total">ਕੁੱਲ %s</string>
     <string name="x_used">%s ਵਰਤਿਆ</string>
     <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s TidyByte ਨਾਲ — ਇੱਕ ਨਿੱਜੀ, ਡੀਵਾਈਸ ਉੱਤੇ ਹੀ ਚੱਲਣ ਵਾਲੀ ਫ਼ੋਟੋ ਸਫ਼ਾਈ ਐਪ. %2$s</string>
@@ -114,21 +113,9 @@
         <item quantity="one">%d ਫ਼ੋਟੋ ਦਾ ਵਿਸ਼ਲੇਸ਼ਣ ਨਹੀਂ ਹੋ ਸਕਿਆ।</item>
         <item quantity="other">%d ਫ਼ੋਟੋਆਂ ਦਾ ਵਿਸ਼ਲੇਸ਼ਣ ਨਹੀਂ ਹੋ ਸਕਿਆ।</item>
     </plurals>
-    <plurals name="n_photo_could_not_be_scored_from_a_local_image">
-        <item quantity="one">%d ਫ਼ੋਟੋ ਨੂੰ ਲੋਕਲ ਤਸਵੀਰ ਤੋਂ ਮੁਲਾਂਕਣ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ.</item>
-        <item quantity="other">%d ਫ਼ੋਟੋਆਂ ਨੂੰ ਲੋਕਲ ਤਸਵੀਰ ਤੋਂ ਮੁਲਾਂਕਣ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ.</item>
-    </plurals>
-    <plurals name="n_photo_had_no_local_analysis_image">
-        <item quantity="one">%d ਫ਼ੋਟੋ ਕੋਲ ਲੋਕਲ ਵਿਸ਼ਲੇਸ਼ਣ ਤਸਵੀਰ ਨਹੀਂ ਸੀ.</item>
-        <item quantity="other">%d ਫ਼ੋਟੋਆਂ ਕੋਲ ਲੋਕਲ ਵਿਸ਼ਲੇਸ਼ਣ ਤਸਵੀਰ ਨਹੀਂ ਸੀ.</item>
-    </plurals>
     <plurals name="n_photos">
         <item quantity="one">%d ਫ਼ੋਟੋ</item>
         <item quantity="other">%d ਫ਼ੋਟੋਆਂ</item>
-    </plurals>
-    <plurals name="n_photos_could_not_be_indexed_from_a_local_image">
-        <item quantity="one">%d ਫ਼ੋਟੋ ਨੂੰ ਲੋਕਲ ਤਸਵੀਰ ਤੋਂ ਇੰਡੈਕਸ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ.</item>
-        <item quantity="other">%d ਫ਼ੋਟੋਆਂ ਨੂੰ ਲੋਕਲ ਤਸਵੀਰ ਤੋਂ ਇੰਡੈਕਸ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ.</item>
     </plurals>
     <plurals name="n_photos_over_n_mb_that_can_shrink">
         <item quantity="one">%1$d ਫ਼ੋਟੋ %2$d MB ਤੋਂ ਵੱਧ ਜੋ ਛੋਟੀ ਹੋ ਸਕਦੀ ਹੈ</item>
@@ -204,8 +191,6 @@
     <string name="s_1_burst_cleaned_down_to_a_single_photo">1 ਬਰਸਟ ਇੱਕ ਹੀ ਫ਼ੋਟੋ ਤੱਕ ਸਾਫ਼ ਹੋਇਆ.</string>
     <string name="s_3_years">3 ਸਾਲ</string>
     <string name="s_6_months">6 ਮਹੀਨੇ</string>
-    <string name="a_screen_time_or_device_management_restriction_is_blocking_p">ਸਕਰੀਨ ਟਾਈਮ ਜਾਂ ਡੀਵਾਈਸ-ਪ੍ਰਬੰਧਨ ਦੀ ਪਾਬੰਦੀ ਫ਼ੋਟੋ ਪਹੁੰਚ ਨੂੰ ਰੋਕ ਰਹੀ ਹੈ. ਸੈਟਿੰਗਾਂ ਵਿੱਚਲਾ ਫ਼ੋਟੋ ਸਵਿੱਚ ਇਸਨੂੰ ਬਦਲ ਨਹੀਂ ਸਕਦਾ — ਪਹਿਲਾਂ ਉਹ ਪਾਬੰਦੀ ਹਟਾਉਣੀ ਪਵੇਗੀ.</string>
-    <string name="a_lens_smudge_may_have_reduced_image_clarity">ਲੈਂਸ ਉੱਤੇ ਧੱਬੇ ਕਾਰਨ ਤਸਵੀਰ ਦੀ ਸਪਸ਼ਟਤਾ ਘੱਟ ਹੋ ਸਕਦੀ ਹੈ.</string>
     <string name="album">ਐਲਬਮ</string>
     <string name="about">ਬਾਰੇ</string>
     <string name="access_to_your_photos">ਤੁਹਾਡੀਆਂ ਫ਼ੋਟੋਆਂ ਤੱਕ ਪਹੁੰਚ</string>
@@ -221,8 +206,6 @@
     <string name="album_name">ਐਲਬਮ ਦਾ ਨਾਂ</string>
     <string name="album_not_found">ਐਲਬਮ ਨਹੀਂ ਮਿਲੀ.</string>
     <string name="albums">ਐਲਬਮਾਂ</string>
-    <string name="albums_need_full_access">ਐਲਬਮਾਂ ਲਈ ਪੂਰੀ ਪਹੁੰਚ ਚਾਹੀਦੀ ਹੈ</string>
-    <string name="albums_group_this_media_their_names_do_not_verify_which_app">ਐਲਬਮਾਂ ਇਹ ਮੀਡੀਆ ਗਰੁੱਪ ਕਰਦੀਆਂ ਹਨ; ਉਨ੍ਹਾਂ ਦੇ ਨਾਂ ਇਹ ਨਹੀਂ ਦੱਸਦੇ ਕਿ ਕਿਹੜੀ ਐਪ ਨੇ ਇਸਨੂੰ ਸੇਵ ਕੀਤਾ. ਮਿਟਾਉਣ ਨਾਲ ਆਈਟਮਾਂ ਫ਼ੋਟੋਜ਼ ਤੋਂ ਹਟਦੀਆਂ ਹਨ, ਚੈਟ ਸਟੋਰੇਜ ਤੋਂ ਨਹੀਂ.</string>
     <string name="all">ਸਭ</string>
     <string name="all_albums">ਸਾਰੀਆਂ ਐਲਬਮਾਂ</string>
     <string name="all_caught_up">ਸਭ ਕੁਝ ਹੋ ਗਿਆ!</string>
@@ -268,7 +251,6 @@
     <string name="by_source">ਸਰੋਤ ਅਨੁਸਾਰ</string>
     <string name="by_year">ਸਾਲ ਅਨੁਸਾਰ</string>
     <string name="camera">ਕੈਮਰਾ</string>
-    <string name="camera_formats">ਕੈਮਰਾ ਫਾਰਮੈਟ</string>
     <string name="can_t_fit">ਫਿੱਟ ਨਹੀਂ ਹੋ ਸਕਦਾ</string>
     <string name="can_t_reach_the_size_limit_kept_original">ਆਕਾਰ ਸੀਮਾ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚ ਸਕਿਆ — ਅਸਲੀ ਰੱਖੀ</string>
     <string name="cancel">ਰੱਦ ਕਰੋ</string>
@@ -319,7 +301,6 @@
     <string name="convert_now">ਹੁਣੇ ਕਨਵਰਟ ਕਰੋ</string>
     <string name="convert_to_stills_save_space">ਸਥਿਰ ਫ਼ੋਟੋਆਂ ਵਿੱਚ ਕਨਵਰਟ ਕਰੋ ਅਤੇ ਥਾਂ ਬਚਾਓ</string>
     <string name="converted_n_of_n_n_failed">%1$d ਵਿੱਚੋਂ %2$d ਕਨਵਰਟ ਕੀਤੇ. %3$d ਕਨਵਰਟ ਨਹੀਂ ਕੀਤੇ ਜਾ ਸਕੇ.</string>
-    <string name="copies_kept_both_versions_are_in_your_library_delete_either">ਕਾਪੀਆਂ ਰੱਖੀਆਂ. ਦੋਵੇਂ ਰੂਪ ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਹਨ; ਫ਼ੋਟੋਜ਼ ਵਿੱਚੋਂ ਕੋਈ ਇੱਕ ਮਿਟਾ ਦਿਓ.</string>
     <string name="copy_saved">ਕਾਪੀ ਸੇਵ ਹੋਈ</string>
     <string name="copy_saved_x_original_kept">ਕਾਪੀ ਸੇਵ ਹੋਈ (%s) — ਅਸਲੀ ਰੱਖੀ</string>
     <string name="could_not_clear_swipe_history_please_try_again">ਸਵਾਈਪ ਇਤਿਹਾਸ ਸਾਫ਼ ਨਹੀਂ ਹੋ ਸਕਿਆ. ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ.</string>
@@ -373,10 +354,6 @@
     <plurals name="delete_n_item">
         <item quantity="one">%d ਆਈਟਮ ਮਿਟਾਓ</item>
         <item quantity="other">%d ਆਈਟਮਾਂ ਮਿਟਾਓ</item>
-    </plurals>
-    <plurals name="delete_n_items_from_photos">
-        <item quantity="one">ਫ਼ੋਟੋਜ਼ ਤੋਂ %d ਆਈਟਮ ਮਿਟਾਉਣੀ ਹੈ?</item>
-        <item quantity="other">ਫ਼ੋਟੋਜ਼ ਤੋਂ %d ਆਈਟਮਾਂ ਮਿਟਾਉਣੀਆਂ ਹਨ?</item>
     </plurals>
     <string name="delete_1_item">1 ਆਈਟਮ ਮਿਟਾਓ</string>
     <string name="delete_item">ਆਈਟਮ ਮਿਟਾਉਣੀ ਹੈ?</string>
@@ -450,11 +427,9 @@
     <string name="find_exact_visual_duplicates">ਬਿਲਕੁਲ ਸਮਾਨ ਅਤੇ ਦਿੱਖੀ ਡੁਪਲੀਕੇਟ ਲੱਭੋ</string>
     <string name="find_exact_and_near_duplicate_photos">ਬਿਲਕੁਲ ਸਮਾਨ ਅਤੇ ਲਗਭਗ ਸਮਾਨ ਡੁਪਲੀਕੇਟ ਫ਼ੋਟੋਆਂ ਲੱਭੋ</string>
     <string name="food">ਖਾਣਾ</string>
-    <string name="for_smaller_future_captures_open_settings_camera_formats_and">ਭਵਿੱਖ ਵਿੱਚ ਛੋਟੀਆਂ ਫ਼ੋਟੋਆਂ ਲਈ, ਸੈਟਿੰਗਾਂ → ਕੈਮਰਾ → ਫਾਰਮੈਟ ਖੋਲ੍ਹੋ ਅਤੇ ਜਿੱਥੇ ਉਪਲਬਧ ਹੋਵੇ, High Efficiency, ProRAW ਅਤੇ ProRes ਵੇਖੋ. ਇਸ ਨਾਲ ਮੌਜੂਦਾ ਮੀਡੀਆ ਨਹੀਂ ਬਦਲਦਾ.</string>
     <string name="free_up_space">ਥਾਂ ਖਾਲੀ ਕਰੋ</string>
     <string name="free_up_x">%s ਖਾਲੀ ਕਰੋ</string>
     <string name="freed">ਖਾਲੀ ਕੀਤਾ</string>
-    <string name="full_access">ਪੂਰੀ ਪਹੁੰਚ</string>
     <string name="go_to_cleanup_tools">ਸਫ਼ਾਈ ਟੂਲ ਵੱਲ ਜਾਓ</string>
     <string name="good">ਵਧੀਆ</string>
     <string name="good_quality_moderate_savings">ਚੰਗੀ ਕੁਆਲਿਟੀ, ਦਰਮਿਆਨੀ ਬਚਤ</string>
@@ -475,13 +450,9 @@
     <string name="high_quality">ਉੱਚ ਕੁਆਲਿਟੀ</string>
     <string name="highest_res">ਸਭ ਤੋਂ ਵੱਧ ਰੈਜ਼ੋਲਿਊਸ਼ਨ</string>
     <string name="history">ਇਤਿਹਾਸ</string>
-    <string name="how_much_can_i_free_up">ਮੈਂ ਕਿੰਨੀ ਥਾਂ ਖਾਲੀ ਕਰ ਸਕਦਾ ਹਾਂ?</string>
-    <string name="how_much_can_i_free">ਮੈਂ ਕਿੰਨੀ ਥਾਂ ਖਾਲੀ ਕਰ ਸਕਦਾ ਹਾਂ?</string>
     <string name="i_just_x">ਮੈਂ ਹੁਣੇ %s</string>
     <string name="i_m_cleaning_up_my_photo_library">ਮੇਰੀ ਫ਼ੋਟੋ ਲਾਇਬ੍ਰੇਰੀ ਸਾਫ਼ ਹੋ ਰਹੀ ਹੈ</string>
     <string name="identical_local_files_matched_byte_for_byte">ਬਾਈਟ-ਦਰ-ਬਾਈਟ ਮੇਲ ਖਾਂਦੀਆਂ ਇਕੋ ਜਿਹੀਆਂ ਸਥਾਨਕ ਫ਼ਾਈਲਾਂ।</string>
-    <string name="in_settings_tap_photos_and_choose_full_access">ਸੈਟਿੰਗਜ਼ ਵਿੱਚ Photos \'ਤੇ ਟੈਪ ਕਰੋ ਅਤੇ ਪੂਰੀ ਪਹੁੰਚ ਚੁਣੋ।</string>
-    <string name="in_settings_turn_tidybyte_s_photos_access_off_then_on_again">ਸੈਟਿੰਗਾਂ ਵਿੱਚ TidyByte ਦਾ ਫ਼ੋਟੋ ਐਕਸੈੱਸ ਬੰਦ ਕਰਕੇ ਦੁਬਾਰਾ ਚਾਲੂ ਕਰੋ, ਅਤੇ “ਪੂਰਾ ਐਕਸੈੱਸ” ਚੁਣੋ।</string>
     <string name="invalid_image_data">ਅਵੈਧ ਤਸਵੀਰ ਡਾਟਾ.</string>
     <string name="keep">ਰੱਖੋ</string>
     <string name="keep_2">ਰੱਖੋ</string>
@@ -501,7 +472,6 @@
     <string name="kept_highest_resolution">ਰੱਖੀ: ਸਭ ਤੋਂ ਵੱਧ ਰੈਜ਼ੋਲਿਊਸ਼ਨ</string>
     <string name="kept_last_frame">ਰੱਖੀ: ਆਖ਼ਰੀ ਫਰੇਮ</string>
     <string name="kept_your_choice">ਰੱਖੀ: ਤੁਹਾਡੀ ਚੋਣ</string>
-    <string name="kept_your_pick_in_photos">ਰੱਖੀ: ਫ਼ੋਟੋਜ਼ ਵਿੱਚ ਤੁਹਾਡੀ ਚੋਣ</string>
     <string name="language">ਭਾਸ਼ਾ</string>
     <string name="large_file_threshold">ਵੱਡੀ ਫ਼ਾਈਲ ਦੀ ਹੱਦ</string>
     <string name="large_files">ਵੱਡੀਆਂ ਫ਼ਾਈਲਾਂ</string>
@@ -513,13 +483,6 @@
     <string name="last_scan_x_x_to_review">ਆਖਰੀ ਸਕੈਨ, %1$s: ਸਮੀਖਿਆ ਲਈ %2$s.</string>
     <string name="last_scan_x">ਆਖਰੀ ਸਕੈਨ: %s</string>
     <string name="leaves_this_photo_unchanged_and_won_t_show_it_in_not_swiped">ਇਹ ਫ਼ੋਟੋ ਬਿਨਾਂ ਬਦਲਾਅ ਰਹਿੰਦੀ ਹੈ ਅਤੇ ਰੀਸੈੱਟ ਕੀਤੇ ਬਿਨਾਂ «ਹਾਲੇ ਸਵਾਈਪ ਨਹੀਂ ਕੀਤੀ» ਵਿੱਚ ਨਹੀਂ ਦਿਖੇਗੀ</string>
-    <string name="lens_smudge_n">ਲੈਂਸ ਦੇ ਧੱਬੇ (%d)</string>
-    <plurals name="lens_analysis_skipped_n_photo">
-        <item quantity="one">ਲੈਂਸ ਵਿਸ਼ਲੇਸ਼ਣ ਨੇ %d ਫ਼ੋਟੋ ਛੱਡੀ.</item>
-        <item quantity="other">ਲੈਂਸ ਵਿਸ਼ਲੇਸ਼ਣ ਨੇ %d ਫ਼ੋਟੋਆਂ ਛੱਡੀਆਂ.</item>
-    </plurals>
-    <string name="lens_smudge_analysis_is_unavailable_on_this_device">ਲੈਂਸ ਦੇ ਧੱਬਿਆਂ ਦਾ ਵਿਸ਼ਲੇਸ਼ਣ ਇਸ ਡੀਵਾਈਸ ਉੱਤੇ ਉਪਲਬਧ ਨਹੀਂ ਹੈ.</string>
-    <string name="lens_smudge_confidence">ਲੈਂਸ ਧੱਬੇ ਦਾ ਭਰੋਸਾ</string>
     <string name="library">ਲਾਇਬ੍ਰੇਰੀ</string>
     <string name="library_breakdown">ਲਾਇਬ੍ਰੇਰੀ ਵੰਡ</string>
     <string name="library_size">ਲਾਇਬ੍ਰੇਰੀ ਦਾ ਆਕਾਰ</string>
@@ -529,7 +492,6 @@
     <string name="library_shrank_by_x_x">ਲਾਇਬ੍ਰੇਰੀ %1$s %2$s ਘਟੀ</string>
     <string name="library_size_chart">ਲਾਇਬ੍ਰੇਰੀ ਆਕਾਰ ਚਾਰਟ</string>
     <string name="light">ਹਲਕਾ</string>
-    <string name="limited_access">ਸੀਮਤ ਪਹੁੰਚ</string>
     <string name="limited_photo_access">ਸੀਮਤ ਫ਼ੋਟੋ ਪਹੁੰਚ</string>
     <string name="loading">ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ</string>
     <string name="loading_albums">ਐਲਬਮਾਂ ਲੋਡ ਹੋ ਰਹੀਆਂ ਹਨ...</string>
@@ -538,8 +500,6 @@
     <string name="loading_photos">ਫ਼ੋਟੋਆਂ ਲੋਡ ਹੋ ਰਹੀਆਂ ਹਨ...</string>
     <string name="loading_video">ਵੀਡੀਓ ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ</string>
     <string name="local">ਲੋਕਲ</string>
-    <string name="local_ai_could_not_interpret_this_search">ਸਥਾਨਕ AI ਇਸ ਖੋਜ ਨੂੰ ਸਮਝ ਨਹੀਂ ਸਕਿਆ.</string>
-    <string name="local_ai_is_unavailable">ਸਥਾਨਕ AI ਉਪਲਬਧ ਨਹੀਂ ਹੈ.</string>
     <string name="longest">ਸਭ ਤੋਂ ਲੰਬੇ</string>
     <string name="low">ਘੱਟ</string>
     <string name="lower_quality_maximum_savings">ਘੱਟ ਕੁਆਲਿਟੀ, ਵੱਧ ਤੋਂ ਵੱਧ ਬਚਤ</string>
@@ -572,7 +532,6 @@
     <string name="no_large_files">ਕੋਈ ਵੱਡੀ ਫ਼ਾਈਲ ਨਹੀਂ</string>
     <string name="no_large_photos">ਕੋਈ ਵੱਡੀ ਫ਼ੋਟੋ ਨਹੀਂ</string>
     <string name="no_large_videos">ਕੋਈ ਵੱਡਾ ਵੀਡੀਓ ਨਹੀਂ</string>
-    <string name="no_mail_account">ਕੋਈ ਮੇਲ ਖਾਤਾ ਨਹੀਂ</string>
     <string name="no_media">ਕੋਈ ਮੀਡੀਆ ਨਹੀਂ</string>
     <string name="no_photos">ਕੋਈ ਫ਼ੋਟੋ ਨਹੀਂ</string>
     <string name="no_photos_found">ਕੋਈ ਫ਼ੋਟੋ ਨਹੀਂ ਮਿਲੀ</string>
@@ -581,16 +540,13 @@
     <string name="no_screenshots">ਕੋਈ ਸਕਰੀਨਸ਼ਾਟ ਨਹੀਂ</string>
     <string name="no_similar_photos_found">ਕੋਈ ਸਮਾਨ ਫ਼ੋਟੋ ਨਹੀਂ ਮਿਲੀ</string>
     <string name="no_videos">ਕੋਈ ਵੀਡੀਓ ਨਹੀਂ</string>
-    <string name="no_accessible_user_albums">ਕੋਈ ਪਹੁੰਚਯੋਗ ਯੂਜ਼ਰ ਐਲਬਮ ਨਹੀਂ.</string>
     <string name="no_activity">ਕੋਈ ਗਤੀਵਿਧੀ ਨਹੀਂ</string>
     <string name="no_albums_with_photos_were_found">ਫ਼ੋਟੋਆਂ ਵਾਲੀ ਕੋਈ ਐਲਬਮ ਨਹੀਂ ਮਿਲੀ.</string>
     <string name="no_authorization_code">ਕੋਈ ਅਧਿਕਾਰ ਕੋਡ ਨਹੀਂ.</string>
     <string name="no_change_x">ਕੋਈ ਤਬਦੀਲੀ ਨਹੀਂ %s</string>
     <string name="no_data_available">ਕੋਈ ਡਾਟਾ ਉਪਲਬਧ ਨਹੀਂ</string>
-    <string name="no_email_account_is_set_up_on_this_device_please_email_us_at">ਇਸ ਡੀਵਾਈਸ ਉੱਤੇ ਕੋਈ ਈਮੇਲ ਖਾਤਾ ਸੈੱਟ ਨਹੀਂ ਹੈ. ਕਿਰਪਾ ਕਰਕੇ ਸਾਨੂੰ %s ਉੱਤੇ ਈਮੇਲ ਕਰੋ.</string>
     <string name="no_files_larger_than_n_mb_lower_the_threshold_to_see_more">%d MB ਤੋਂ ਵੱਡੀਆਂ ਫ਼ਾਈਲਾਂ ਨਹੀਂ. ਹੋਰ ਵੇਖਣ ਲਈ ਹੱਦ ਘਟਾਓ.</string>
     <string name="no_issues_found_in_this_category">ਇਸ ਸ਼੍ਰੇਣੀ ਵਿੱਚ ਕੋਈ ਸਮੱਸਿਆ ਨਹੀਂ ਮਿਲੀ.</string>
-    <string name="no_mail_account_is_set_up_on_this_device_email_us_at_x">ਇਸ ਡੀਵਾਈਸ ਉੱਤੇ ਕੋਈ ਮੇਲ ਖਾਤਾ ਸੈੱਟ ਨਹੀਂ ਹੈ. ਸਾਨੂੰ %s ਉੱਤੇ ਈਮੇਲ ਕਰੋ.</string>
     <string name="no_matching_media">ਕੋਈ ਮੇਲ ਖਾਂਦਾ ਮੀਡੀਆ ਨਹੀਂ</string>
     <string name="no_matching_photos">ਕੋਈ ਮੇਲ ਖਾਂਦੀ ਫ਼ੋਟੋ ਨਹੀਂ</string>
     <string name="no_more_items">ਹੋਰ ਆਈਟਮਾਂ ਨਹੀਂ</string>
@@ -599,7 +555,6 @@
     <string name="no_photos_full_of_text_are_this_old">ਇੰਨੀਆਂ ਪੁਰਾਣੀਆਂ ਲਿਖਤ ਨਾਲ ਭਰੀਆਂ ਫ਼ੋਟੋਆਂ ਨਹੀਂ ਹਨ।</string>
     <string name="no_photos_in_this_category">ਇਸ ਸ਼੍ਰੇਣੀ ਵਿੱਚ ਕੋਈ ਫ਼ੋਟੋ ਨਹੀਂ.</string>
     <string name="no_photos_larger_than_n_mb_lower_the_threshold_or_switch_to">%d MB ਤੋਂ ਵੱਡੀਆਂ ਫ਼ੋਟੋਆਂ ਨਹੀਂ. ਹੱਦ ਘਟਾਓ ਜਾਂ ਸਭ/ਵੀਡੀਓ ਉੱਤੇ ਜਾਓ.</string>
-    <string name="no_photos_over_n_mb_are_left_to_compress_heic_photos_are_alr">ਕੰਪਰੈਸ ਕਰਨ ਲਈ %d MB ਤੋਂ ਵੱਡੀਆਂ ਫ਼ੋਟੋਆਂ ਨਹੀਂ ਬਚੀਆਂ. HEIC ਫ਼ੋਟੋਆਂ ਪਹਿਲਾਂ ਹੀ ਛੋਟੀਆਂ ਹੁੰਦੀਆਂ ਹਨ.</string>
     <string name="no_savings">ਕੋਈ ਬਚਤ ਨਹੀਂ</string>
     <string name="no_savings_kept_original">ਕੋਈ ਬਚਤ ਨਹੀਂ — ਅਸਲੀ ਰੱਖੀ</string>
     <string name="no_screen_recordings_were_found">ਕੋਈ ਸਕਰੀਨ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਮਿਲੀ.</string>
@@ -610,7 +565,6 @@
     <string name="not_now">ਹੁਣ ਨਹੀਂ</string>
     <string name="not_swiped_yet">ਹਾਲੇ ਸਵਾਈਪ ਨਹੀਂ ਕੀਤੀ</string>
     <string name="not_enough_data_yet_tidybyte_records_the_size_once_a_day_whe">ਹਾਲੇ ਲੋੜੀਂਦਾ ਡਾਟਾ ਨਹੀਂ ਹੈ. ਜਦੋਂ ਤੁਸੀਂ ਐਪ ਖੋਲ੍ਹਦੇ ਹੋ ਤਾਂ TidyByte ਦਿਨ ਵਿੱਚ ਇੱਕ ਵਾਰ ਆਕਾਰ ਦਰਜ ਕਰਦਾ ਹੈ.</string>
-    <string name="not_in_any_user_album">ਕਿਸੇ ਵੀ ਯੂਜ਼ਰ ਐਲਬਮ ਵਿੱਚ ਨਹੀਂ</string>
     <string name="not_loaded_yet_delete_is_off_until_it_shows">ਹਾਲੇ ਲੋਡ ਨਹੀਂ ਹੋਈ. ਇਹ ਦਿਖਣ ਤੱਕ ਮਿਟਾਉਣਾ ਬੰਦ ਹੈ.</string>
     <string name="not_marked_for_deletion">ਮਿਟਾਉਣ ਲਈ ਨਿਸ਼ਾਨਬੱਧ ਨਹੀਂ</string>
     <string name="not_now_2">ਹੁਣ ਨਹੀਂ</string>
@@ -634,18 +588,10 @@
     <string name="older_than_3_months">3 ਮਹੀਨਿਆਂ ਤੋਂ ਪੁਰਾਣੀਆਂ</string>
     <string name="oldest">ਪੁਰਾਣੇ</string>
     <string name="open_google_photos">Google Photos ਖੋਲ੍ਹੋ</string>
-    <string name="open_photos">ਫ਼ੋਟੋਜ਼ ਖੋਲ੍ਹੋ</string>
     <string name="open_settings">ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ</string>
-    <string name="open_tidybyte_and_start_reviewing_photos">TidyByte ਖੋਲ੍ਹੋ ਅਤੇ ਫ਼ੋਟੋਆਂ ਦੀ ਸਮੀਖਿਆ ਸ਼ੁਰੂ ਕਰੋ.</string>
-    <string name="open_tidybyte_once_so_it_can_scan_your_library">TidyByte ਇੱਕ ਵਾਰ ਖੋਲ੍ਹੋ ਤਾਂ ਜੋ ਇਹ ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਸਕੈਨ ਕਰ ਸਕੇ.</string>
     <string name="open_tidybyte_to_finish">ਪੂਰਾ ਕਰਨ ਲਈ TidyByte ਖੋਲ੍ਹੋ</string>
     <string name="open_tidybyte_to_refresh">ਰਿਫ਼ਰੈਸ਼ ਕਰਨ ਲਈ TidyByte ਖੋਲ੍ਹੋ</string>
     <string name="open_tidybyte_to_scan_your_library">ਆਪਣੀ ਲਾਇਬ੍ਰੇਰੀ ਸਕੈਨ ਕਰਨ ਲਈ TidyByte ਖੋਲ੍ਹੋ</string>
-    <string name="open_tidybyte_s_duplicate_finder">TidyByte ਦਾ ਡੁਪਲੀਕੇਟ ਲੱਭਣ ਵਾਲਾ ਖੋਲ੍ਹੋ.</string>
-    <string name="open_tidybyte_s_savings_summary">TidyByte ਦਾ ਬਚਤ ਸਾਰ ਖੋਲ੍ਹੋ.</string>
-    <string name="open_tidybyte_s_screenshot_cleaner">TidyByte ਦਾ ਸਕਰੀਨਸ਼ਾਟ ਸਾਫ਼ ਕਰਨ ਵਾਲਾ ਖੋਲ੍ਹੋ.</string>
-    <string name="open_tidybyte_s_storage_dashboard">TidyByte ਦਾ ਸਟੋਰੇਜ ਡੈਸ਼ਬੋਰਡ ਖੋਲ੍ਹੋ.</string>
-    <string name="open_tidybyte_s_video_compression_tool">TidyByte ਦਾ ਵੀਡੀਓ ਕੰਪਰੈਸ਼ਨ ਟੂਲ ਖੋਲ੍ਹੋ.</string>
     <string name="opens_the_album_picker_to_file_this_photo">ਇਸ ਫ਼ੋਟੋ ਨੂੰ ਰੱਖਣ ਲਈ ਐਲਬਮ ਚੋਣਕਾਰ ਖੋਲ੍ਹਦਾ ਹੈ</string>
     <string name="opens_the_photo_full_screen">ਫ਼ੋਟੋ ਨੂੰ ਪੂਰੀ ਸਕਰੀਨ ਵਿੱਚ ਖੋਲ੍ਹਦਾ ਹੈ</string>
     <string name="opens_the_side_by_side_comparison">ਨਾਲ-ਨਾਲ ਤੁਲਨਾ ਖੋਲ੍ਹਦਾ ਹੈ</string>
@@ -661,7 +607,6 @@
     <string name="photo">ਫ਼ੋਟੋ</string>
     <string name="photo_access_is_off">ਫ਼ੋਟੋ ਪਹੁੰਚ ਬੰਦ ਹੈ</string>
     <string name="photo_access_is_on">ਫ਼ੋਟੋ ਪਹੁੰਚ ਚਾਲੂ ਹੈ</string>
-    <string name="photo_access_is_restricted">ਫ਼ੋਟੋ ਪਹੁੰਚ ਸੀਮਤ ਹੈ</string>
     <string name="photo_compression">ਫ਼ੋਟੋ ਕੰਪਰੈਸ਼ਨ</string>
     <string name="photo_library">ਫ਼ੋਟੋ ਲਾਇਬ੍ਰੇਰੀ</string>
     <string name="photo_not_found">ਫ਼ੋਟੋ ਨਹੀਂ ਮਿਲੀ.</string>
@@ -691,13 +636,11 @@
     <string name="preview_screenshot_x">ਸਕ੍ਰੀਨਸ਼ਾਟ ਪੂਰਵਦਰਸ਼ਨ, %s</string>
     <string name="preview_video_x">ਵੀਡੀਓ ਦੀ ਝਲਕ, %s</string>
     <string name="previous">ਪਿਛਲਾ</string>
-    <string name="proraw_prores_and_raw_jpeg_totals_are_unavailable_from_the_p">ਇੱਥੇ ਵਰਤੇ ਗਏ ਫ਼ੋਟੋਜ਼ ਸਬਟਾਈਪ ਮੈਟਾਡਾਟਾ ਤੋਂ ProRAW, ProRes ਅਤੇ RAW+JPEG ਦੇ ਕੁੱਲ ਉਪਲਬਧ ਨਹੀਂ ਹਨ.</string>
     <string name="quality_analyzed_from_a_low_resolution_copy">ਕੁਆਲਿਟੀ ਘੱਟ ਰੈਜ਼ੋਲਿਊਸ਼ਨ ਕਾਪੀ ਤੋਂ ਵਿਸ਼ਲੇਸ਼ਿਤ</string>
     <string name="quality_for_selected_items">ਚੁਣੀਆਂ ਆਈਟਮਾਂ ਲਈ ਕੁਆਲਿਟੀ</string>
     <string name="quality_x">ਕੁਆਲਿਟੀ: %s</string>
     <string name="quality_x_keep_originals">ਕੁਆਲਿਟੀ: %s · ਅਸਲੀਆਂ ਰੱਖੋ</string>
     <string name="re_encode_photos_to_save_space">ਥਾਂ ਬਚਾਉਣ ਲਈ ਫ਼ੋਟੋਆਂ ਦੁਬਾਰਾ ਐਨਕੋਡ ਕਰੋ</string>
-    <string name="re_encode_to_heic_full_resolution">HEIC ਵਿੱਚ ਦੁਬਾਰਾ ਐਨਕੋਡ ਕਰੋ, ਪੂਰੀ ਰੈਜ਼ੋਲਿਊਸ਼ਨ</string>
     <string name="reads_the_text_in_your_photos_on_this_device">ਇਸੇ ਡਿਵਾਈਸ \'ਤੇ ਤੁਹਾਡੀਆਂ ਫ਼ੋਟੋਆਂ ਦੀ ਲਿਖਤ ਪੜ੍ਹਦਾ ਹੈ</string>
     <string name="recent">ਹਾਲੀਆ</string>
     <string name="recent_cleanups">ਹਾਲੀਆ ਸਫ਼ਾਈਆਂ</string>
@@ -721,7 +664,6 @@
     <string name="resize_to_2k_maximum_savings">2K ਵਿੱਚ ਆਕਾਰ ਬਦਲੋ, ਵੱਧ ਤੋਂ ਵੱਧ ਬਚਤ</string>
     <string name="resize_to_3k_good_savings">3K ਵਿੱਚ ਆਕਾਰ ਬਦਲੋ, ਚੰਗੀ ਬਚਤ</string>
     <string name="resolution">ਰੈਜ਼ੋਲਿਊਸ਼ਨ</string>
-    <string name="restricted">ਪਾਬੰਦ</string>
     <string name="resume_session">ਸੈਸ਼ਨ ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ</string>
     <string name="returns_to_the_swipe_home">ਸਵਾਈਪ ਹੋਮ \'ਤੇ ਵਾਪਸ ਜਾਂਦਾ ਹੈ</string>
     <string name="reverts_your_last_swipe">ਤੁਹਾਡੀ ਪਿਛਲੀ ਸਵਾਈਪ ਵਾਪਸ ਲਿਆਉਂਦਾ ਹੈ</string>
@@ -858,7 +800,6 @@
     <string name="swipe_sessions_cleared">ਸਵਾਈਪ ਸੈਸ਼ਨ ਸਾਫ਼ ਕੀਤੇ</string>
     <string name="swipe_to_organize">ਸੰਗਠਿਤ ਕਰਨ ਲਈ ਸਵਾਈਪ ਕਰੋ</string>
     <string name="tell_us_what_got_in_the_way">ਦੱਸੋ ਕੀ ਰੁਕਾਵਟ ਬਣਿਆ.</string>
-    <string name="tells_you_how_much_space_tidybyte_can_help_you_reclaim">ਦੱਸਦਾ ਹੈ ਕਿ TidyByte ਤੁਹਾਨੂੰ ਕਿੰਨੀ ਥਾਂ ਵਾਪਸ ਲੈਣ ਵਿੱਚ ਮਦਦ ਕਰ ਸਕਦਾ ਹੈ.</string>
     <string name="text_photos">ਲਿਖਤ ਵਾਲੀਆਂ ਫ਼ੋਟੋਆਂ</string>
     <string name="thanks_for_the_support">ਸਾਥ ਲਈ ਧੰਨਵਾਦ</string>
     <string name="that_photo_can_t_be_undone_anymore">ਉਹ ਫ਼ੋਟੋ ਹੁਣ ਵਾਪਸ ਨਹੀਂ ਲਿਆਂਦੀ ਜਾ ਸਕਦੀ.</string>
@@ -869,26 +810,17 @@
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">ਸੁਨੇਹਾ ਨਹੀਂ ਭੇਜਿਆ ਜਾ ਸਕਿਆ. ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ ਸਾਨੂੰ %s ਉੱਤੇ ਈਮੇਲ ਕਰੋ.</string>
     <string name="the_message_couldn_t_be_sent_try_again_or_email_us_at_x">ਸੁਨੇਹਾ ਭੇਜਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ. ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ ਸਾਨੂੰ %s ਉੱਤੇ ਈਮੇਲ ਕਰੋ.</string>
     <string name="the_selected_burst_frames_will_be_deleted_your_chosen_best_p">ਚੁਣੇ ਗਏ ਬਰਸਟ ਫ਼ਰੇਮ ਮਿਟਾਏ ਜਾਣਗੇ। ਤੁਹਾਡੀਆਂ ਚੁਣੀਆਂ ਸਭ ਤੋਂ ਵਧੀਆ ਫ਼ੋਟੋਆਂ ਰੱਖੀਆਂ ਜਾਣਗੀਆਂ।</string>
-    <string name="the_selected_items_will_be_deleted_from_photos">ਚੁਣੀਆਂ ਆਈਟਮਾਂ ਫ਼ੋਟੋਆਂ ਤੋਂ ਮਿਟਾਈਆਂ ਜਾਣਗੀਆਂ।</string>
-    <string name="the_selected_photos_will_be_deleted_from_photos">ਚੁਣੀਆਂ ਫ਼ੋਟੋਆਂ ਫ਼ੋਟੋਆਂ ਤੋਂ ਮਿਟਾਈਆਂ ਜਾਣਗੀਆਂ।</string>
-    <string name="the_selected_screenshots_will_be_deleted_from_photos">ਚੁਣੇ ਸਕ੍ਰੀਨਸ਼ਾਟ ਫ਼ੋਟੋਆਂ ਤੋਂ ਮਿਟਾਏ ਜਾਣਗੇ।</string>
     <string name="the_session_includes_every_photo_and_video_taken_on_or_befor">ਸੈਸ਼ਨ ਵਿੱਚ ਇਸ ਤਾਰੀਖ਼ ਨੂੰ ਜਾਂ ਇਸ ਤੋਂ ਪਹਿਲਾਂ ਖਿੱਚੀਆਂ ਸਾਰੀਆਂ ਫ਼ੋਟੋਆਂ ਅਤੇ ਵੀਡੀਓ ਸ਼ਾਮਲ ਹਨ.</string>
     <string name="there_isn_t_enough_free_space_to_compress_the_selected_photo">ਚੁਣੀਆਂ ਫ਼ੋਟੋਆਂ ਨੂੰ ਕੰਪਰੈਸ ਕਰਨ ਲਈ ਲੋੜੀਂਦੀ ਖਾਲੀ ਥਾਂ ਨਹੀਂ ਹੈ. ਕੁਝ ਥਾਂ ਖਾਲੀ ਕਰੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ.</string>
     <string name="there_isn_t_enough_free_space_to_compress_the_selected_video">ਚੁਣੇ ਵੀਡੀਓ ਨੂੰ ਕੰਪਰੈਸ ਕਰਨ ਲਈ ਲੋੜੀਂਦੀ ਖਾਲੀ ਥਾਂ ਨਹੀਂ ਹੈ. ਕੁਝ ਥਾਂ ਖਾਲੀ ਕਰੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ.</string>
-    <string name="these_formats_can_overlap_sizes_describe_your_library_not_sp">ਇਹ ਫਾਰਮੈਟ ਇੱਕ-ਦੂਜੇ ਉੱਤੇ ਹੋ ਸਕਦੇ ਹਨ. ਆਕਾਰ ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਦੱਸਦੇ ਹਨ, ਖਾਲੀ ਹੋਣ ਵਾਲੀ ਥਾਂ ਨਹੀਂ.</string>
     <string name="these_words_do_not_form_a_supported_label_search_try_visible">ਇਹ ਸ਼ਬਦ ਸਮਰਥਿਤ ਲੇਬਲ ਖੋਜ ਨਹੀਂ ਬਣਾਉਂਦੇ. ਕੁੱਤਾ ਜਾਂ ਸਮੁੰਦਰ ਕੰਢਾ ਵਰਗੀ ਦਿਖਣ ਵਾਲੀ ਸਮੱਗਰੀ ਅਜ਼ਮਾਓ. ਲੇਬਲ ਖੋਜ ਤਾਰੀਖਾਂ, ਨਾਮ ਜਾਂ ਬਾਹਰ ਰੱਖਣ ਦਾ ਸਮਰਥਨ ਨਹੀਂ ਕਰਦੀ.</string>
-    <string name="this_build_has_no_google_client_id_see_ios_docs_google_photo">ਇਸ ਬਿਲਡ ਵਿੱਚ Google ਕਲਾਇੰਟ ID ਨਹੀਂ ਹੈ. ios/docs/google-photos-oauth-setup.md ਵੇਖੋ.</string>
     <string name="this_deletes_this_item_from_your_photo_library_x">ਇਹ ਇਸ ਆਈਟਮ ਨੂੰ ਤੁਹਾਡੀ ਫ਼ੋਟੋ ਲਾਇਬ੍ਰੇਰੀ ਤੋਂ ਮਿਟਾ ਦਿੰਦਾ ਹੈ. %s</string>
     <string name="this_item_can_t_be_compressed_as_a_photo">ਇਹ ਆਈਟਮ ਫ਼ੋਟੋ ਵਜੋਂ ਕੰਪ੍ਰੈਸ ਨਹੀਂ ਕੀਤੀ ਜਾ ਸਕਦੀ.</string>
     <string name="this_item_uses_x_review_whether_you_need_it">ਇਹ ਆਈਟਮ %s ਵਰਤਦੀ ਹੈ; ਇਸਦੀ ਲੋੜ ਹੈ ਕਿ ਨਹੀਂ, ਵੇਖੋ.</string>
-    <string name="this_item_will_be_deleted_from_photos">ਇਹ ਆਈਟਮ ਫ਼ੋਟੋਆਂ ਤੋਂ ਮਿਟਾਈ ਜਾਵੇਗੀ।</string>
-    <string name="this_language_is_not_supported_by_local_ai">ਇਸ ਭਾਸ਼ਾ ਨੂੰ ਸਥਾਨਕ AI ਦਾ ਸਮਰਥਨ ਨਹੀਂ ਹੈ.</string>
     <string name="this_photo_has_very_high_brightness">ਇਸ ਫ਼ੋਟੋ ਦੀ ਚਮਕ ਬਹੁਤ ਵੱਧ ਹੈ.</string>
     <string name="this_photo_has_very_low_brightness">ਇਸ ਫ਼ੋਟੋ ਦੀ ਚਮਕ ਬਹੁਤ ਘੱਟ ਹੈ.</string>
     <string name="this_photo_may_be_out_of_focus">ਇਹ ਫ਼ੋਟੋ ਫੋਕਸ ਤੋਂ ਬਾਹਰ ਹੋ ਸਕਦੀ ਹੈ.</string>
     <string name="this_photo_received_a_low_visual_quality_score">ਇਸ ਫ਼ੋਟੋ ਨੂੰ ਦਿੱਖ-ਗੁਣਵੱਤਾ ਦਾ ਘੱਟ ਸਕੋਰ ਮਿਲਿਆ.</string>
-    <string name="this_photo_will_be_deleted_from_photos">ਇਹ ਫ਼ੋਟੋ ਫ਼ੋਟੋਆਂ ਤੋਂ ਮਿਟਾਈ ਜਾਵੇਗੀ।</string>
-    <string name="this_screenshot_will_be_deleted_from_photos">ਇਹ ਸਕ੍ਰੀਨਸ਼ਾਟ ਫ਼ੋਟੋਆਂ ਤੋਂ ਮਿਟਾਇਆ ਜਾਵੇਗਾ।</string>
     <string name="this_will_delete_x_x">ਇਹ %1$s ਮਿਟਾ ਦੇਵੇਗਾ. %2$s</string>
     <plurals name="this_will_delete_n_duplicate_items_x">
         <item quantity="one">ਇਹ %1$d ਡੁਪਲੀਕੇਟ ਮਿਟਾ ਦੇਵੇਗਾ. %2$s</item>
@@ -900,14 +832,10 @@
     <string name="tidybyte_can_only_see_the_photos_you_picked_add_more_wheneve">TidyByte ਸਿਰਫ਼ ਉਹ ਫ਼ੋਟੋਆਂ ਦੇਖ ਸਕਦਾ ਹੈ ਜੋ ਤੁਸੀਂ ਚੁਣੀਆਂ. ਬਾਕੀ ਲਾਇਬ੍ਰੇਰੀ ਦੀ ਸਮੀਖਿਆ ਕਰਨ ਲਈ ਜਦੋਂ ਚਾਹੋ ਹੋਰ ਫ਼ੋਟੋਆਂ ਸ਼ਾਮਲ ਕਰੋ.</string>
     <string name="tidybyte_can_only_see_the_photos_you_selected">TidyByte ਸਿਰਫ਼ ਉਹ ਫ਼ੋਟੋਆਂ ਦੇਖ ਸਕਦਾ ਹੈ ਜੋ ਤੁਸੀਂ ਚੁਣੀਆਂ.</string>
     <string name="tidybyte_can_review_your_library_on_this_device_nothing_is_u">TidyByte ਇਸ ਡੀਵਾਈਸ ਉੱਤੇ ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਦੀ ਸਮੀਖਿਆ ਕਰ ਸਕਦਾ ਹੈ. ਕੁਝ ਵੀ ਅੱਪਲੋਡ ਨਹੀਂ ਹੁੰਦਾ ਅਤੇ ਤੁਹਾਡੀ ਮਨਜ਼ੂਰੀ ਤੋਂ ਬਿਨਾਂ ਕੁਝ ਨਹੀਂ ਬਦਲਦਾ.</string>
-    <string name="tidybyte_has_access_to_some_of_your_photos_but_none_are_shar">TidyByte ਨੂੰ ਤੁਹਾਡੀਆਂ ਕੁਝ ਫ਼ੋਟੋਆਂ ਦੇਖਣ ਦੀ ਇਜਾਜ਼ਤ ਹੈ, ਪਰ ਹੁਣ ਕੋਈ ਫ਼ੋਟੋ ਸਾਂਝੀ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਦਿਖਾਉਣ ਲਈ ਕੋਈ ਐਲਬਮ ਨਹੀਂ। ਜੋ ਫ਼ੋਟੋਆਂ ਇਹ ਦੇਖ ਸਕਦਾ ਹੈ ਉਹ ਚੁਣੋ, ਜਾਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਸਨੂੰ “ਪੂਰਾ ਐਕਸੈੱਸ” ’ਤੇ ਬਦਲੋ।</string>
     <string name="tidybyte_has_no_account_and_no_servers_every_scan_comparison">TidyByte ਦਾ ਕੋਈ ਖਾਤਾ ਅਤੇ ਕੋਈ ਸਰਵਰ ਨਹੀਂ ਹੈ. ਹਰ ਸਕੈਨ, ਤੁਲਨਾ ਅਤੇ ਵਿਸ਼ਲੇਸ਼ਣ ਇੱਥੇ ਇਸੇ ਡੀਵਾਈਸ ਉੱਤੇ ਚੱਲਦਾ ਹੈ.</string>
     <string name="tidybyte_has_no_account_and_no_servers_your_photos_and_activ">TidyByte ਦਾ ਕੋਈ ਖਾਤਾ ਅਤੇ ਕੋਈ ਸਰਵਰ ਨਹੀਂ ਹੈ. ਤੁਹਾਡੀਆਂ ਫ਼ੋਟੋਆਂ ਅਤੇ ਗਤੀਵਿਧੀ ਕਦੇ ਵੀ ਤੁਹਾਡੇ ਡੀਵਾਈਸ ਤੋਂ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦੀਆਂ.</string>
     <string name="tidybyte_has_no_account_and_no_servers_your_photos_and_act_2">TidyByte ਦਾ ਕੋਈ ਖਾਤਾ ਨਹੀਂ ਅਤੇ ਕੋਈ ਸਰਵਰ ਨਹੀਂ. ਤੁਹਾਡੀਆਂ ਫ਼ੋਟੋਆਂ ਅਤੇ ਗਤੀਵਿਧੀ ਕਦੇ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਤੋਂ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦੀਆਂ. TidyByte ਸਿਰਫ਼ ਤਾਂ ਹੀ ਆਨਲਾਈਨ ਜਾਂਦਾ ਹੈ ਜੇ ਤੁਸੀਂ Google Photos ਕਨੈਕਟ ਕਰੋ, ਅਤੇ ਉਦੋਂ ਵੀ ਸਿਰਫ਼ Google ਨਾਲ.</string>
-    <string name="tidybyte_has_permission_to_see_some_of_your_photos_but_none">TidyByte ਨੂੰ ਤੁਹਾਡੀਆਂ ਕੁਝ ਫ਼ੋਟੋਆਂ ਦੇਖਣ ਦੀ ਇਜਾਜ਼ਤ ਹੈ, ਪਰ ਹੁਣ ਕੋਈ ਫ਼ੋਟੋ ਸਾਂਝੀ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਸਮੀਖਿਆ ਲਈ ਕੁਝ ਨਹੀਂ। ਜੋ ਫ਼ੋਟੋਆਂ ਇਹ ਦੇਖ ਸਕਦਾ ਹੈ ਉਹ ਚੁਣੋ, ਜਾਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਸਨੂੰ “ਪੂਰਾ ਐਕਸੈੱਸ” ’ਤੇ ਬਦਲੋ।</string>
-    <string name="tidybyte_is_built_only_with_apple_frameworks_it_includes_no">TidyByte ਸਿਰਫ਼ Apple ਫਰੇਮਵਰਕ ਨਾਲ ਬਣਿਆ ਹੈ. ਇਸ ਵਿੱਚ ਕੋਈ ਤੀਜੀ ਧਿਰ ਦਾ ਕੋਡ ਨਹੀਂ ਹੈ.</string>
     <string name="tidybyte_saves_a_new_smaller_copy_of_each_photo_and_keeps_th">TidyByte ਹਰ ਫ਼ੋਟੋ ਦੀ ਨਵੀਂ, ਛੋਟੀ ਕਾਪੀ ਸੇਵ ਕਰਦਾ ਹੈ ਅਤੇ ਅਸਲੀਆਂ ਰੱਖਦਾ ਹੈ. ਤੁਹਾਨੂੰ ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਦੋਵੇਂ ਰੂਪ ਮਿਲਦੇ ਹਨ.</string>
-    <string name="tidybyte_stopped_compression_because_it_left_the_foreground">ਐਪ ਫ਼ੋਰਗਰਾਊਂਡ ਤੋਂ ਬਾਹਰ ਚਲੀ ਜਾਣ ਕਰਕੇ TidyByte ਨੇ ਕੰਪ੍ਰੈਸ਼ਨ ਰੋਕ ਦਿੱਤੀ। ਕੰਪ੍ਰੈਸ ਹੋਣ ਦੌਰਾਨ TidyByte ਨੂੰ ਖੁੱਲ੍ਹਾ ਰੱਖੋ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="time_window_n_s">ਸਮਾਂ ਵਿੰਡੋ: %d ਸ</string>
     <string name="time_for_a_photo_cleanup">ਫ਼ੋਟੋ ਸਫ਼ਾਈ ਦਾ ਸਮਾਂ</string>
     <string name="time_window_photos_taken_this_close_together_count_as_simila">ਸਮਾਂ ਵਿੰਡੋ: ਇੰਨੇ ਨੇੜੇ ਖਿੱਚੀਆਂ ਫ਼ੋਟੋਆਂ ਸਮਾਨ ਗਿਣੀਆਂ ਜਾਂਦੀਆਂ ਹਨ. ਵੱਧ ਧੁੰਦਲਾਪਣ ਸੰਵੇਦਨਸ਼ੀਲਤਾ ਵੱਧ ਫ਼ੋਟੋਆਂ ਨਿਸ਼ਾਨਬੱਧ ਕਰਦੀ ਹੈ. ਚੌੜੀ ਲੜੀਬੱਧਤਾ ਵੱਧ ਫ਼ੋਟੋਆਂ ਸ਼੍ਰੇਣੀਆਂ ਵਿੱਚ ਪਾਉਂਦੀ ਹੈ, ਜਿਸ ਨਾਲ ਵੱਧ ਗਲਤੀਆਂ ਹੁੰਦੀਆਂ ਹਨ.</string>
@@ -974,7 +902,6 @@
     <string name="your_library_changed_scan_again_before_searching">ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਬਦਲ ਗਈ. ਖੋਜਣ ਤੋਂ ਪਹਿਲਾਂ ਦੁਬਾਰਾ ਸਕੈਨ ਕਰੋ.</string>
     <string name="your_library_is_empty">ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਖਾਲੀ ਹੈ.</string>
     <string name="your_library_looks_clean">ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਸਾਫ਼ ਲੱਗਦੀ ਹੈ!</string>
-    <string name="your_library_looks_tidy_nothing_obvious_to_clean_up">ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਸਾਫ਼-ਸੁਥਰੀ ਲੱਗਦੀ ਹੈ. ਸਾਫ਼ ਕਰਨ ਲਈ ਕੁਝ ਸਪਸ਼ਟ ਨਹੀਂ.</string>
     <string name="your_new_copies_are_saved_nothing_was_lost_try_again_to_dele">ਤੁਹਾਡੀਆਂ ਨਵੀਆਂ ਕਾਪੀਆਂ ਸੇਵ ਹੋ ਗਈਆਂ ਹਨ. ਕੁਝ ਵੀ ਨਹੀਂ ਗੁਆਇਆ. ਅਸਲੀ ਫ਼ਾਈਲਾਂ ਮਿਟਾਉਣ ਅਤੇ ਥਾਂ ਖਾਲੀ ਕਰਨ ਲਈ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ ਨਵੀਆਂ ਕਾਪੀਆਂ ਹਟਾਓ.</string>
     <string name="your_new_copies_are_saved_nothing_was_lost_try_again_to_de_2">ਤੁਹਾਡੀਆਂ ਨਵੀਆਂ ਕਾਪੀਆਂ ਸੇਵ ਹੋ ਗਈਆਂ. ਕੁਝ ਵੀ ਨਹੀਂ ਗੁਆਚਿਆ. ਅਸਲੀਆਂ ਮਿਟਾਉਣ, ਨਵੀਆਂ ਕਾਪੀਆਂ ਹਟਾਉਣ, ਜਾਂ ਦੋਵੇਂ ਰੂਪ ਰੱਖਣ ਲਈ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ.</string>
     <string name="your_photo_library_is_clean">ਤੁਹਾਡੀ ਫ਼ੋਟੋ ਲਾਇਬ੍ਰੇਰੀ ਸਾਫ਼ ਹੈ!</string>

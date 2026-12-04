@@ -13,7 +13,6 @@
     <string name="x_of_x_used">%1$s из %2$s использовано</string>
     <string name="x_of_n">%1$s из %2$d</string>
     <string name="x_of_n_reviewed">Просмотрено %1$s из %2$d</string>
-    <string name="x_of_media_will_be_deleted_from_photos">%s медиафайлов будут удалены из «Фото».</string>
     <string name="x_total">Всего %s</string>
     <string name="x_used">Использовано %s</string>
     <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s с TidyByte — приватным приложением для очистки фото, которое работает только на вашем устройстве. %2$s</string>
@@ -158,29 +157,11 @@
         <item quantity="many">Не удалось проанализировать %d фото.</item>
         <item quantity="other">Не удалось проанализировать %d фото.</item>
     </plurals>
-    <plurals name="n_photo_could_not_be_scored_from_a_local_image">
-        <item quantity="one">%d снимок не удалось оценить по локальному изображению.</item>
-        <item quantity="few">%d снимка не удалось оценить по локальному изображению.</item>
-        <item quantity="many">%d снимков не удалось оценить по локальному изображению.</item>
-        <item quantity="other">%d снимка не удалось оценить по локальному изображению.</item>
-    </plurals>
-    <plurals name="n_photo_had_no_local_analysis_image">
-        <item quantity="one">%d снимок без локального изображения для анализа.</item>
-        <item quantity="few">%d снимка без локального изображения для анализа.</item>
-        <item quantity="many">%d снимков без локального изображения для анализа.</item>
-        <item quantity="other">%d снимка без локального изображения для анализа.</item>
-    </plurals>
     <plurals name="n_photos">
         <item quantity="one">%d снимок</item>
         <item quantity="few">%d снимка</item>
         <item quantity="many">%d снимков</item>
         <item quantity="other">%d снимка</item>
-    </plurals>
-    <plurals name="n_photos_could_not_be_indexed_from_a_local_image">
-        <item quantity="one">%d снимок не удалось проиндексировать по локальному изображению.</item>
-        <item quantity="few">%d снимка не удалось проиндексировать по локальному изображению.</item>
-        <item quantity="many">%d снимков не удалось проиндексировать по локальному изображению.</item>
-        <item quantity="other">%d снимка не удалось проиндексировать по локальному изображению.</item>
     </plurals>
     <plurals name="n_photos_over_n_mb_that_can_shrink">
         <item quantity="one">%1$d снимок больше %2$d MB, который можно сжать</item>
@@ -290,8 +271,6 @@
     <string name="s_1_burst_cleaned_down_to_a_single_photo">1 серия сокращена до одного фото.</string>
     <string name="s_3_years">3 года</string>
     <string name="s_6_months">6 месяцев</string>
-    <string name="a_screen_time_or_device_management_restriction_is_blocking_p">Доступ к фото блокирует ограничение Экранное время или управления устройством. Переключатель «Фото» в «Настройках» этого не изменит — сначала нужно снять само ограничение.</string>
-    <string name="a_lens_smudge_may_have_reduced_image_clarity">Загрязнение объектива могло снизить четкость изображения.</string>
     <string name="album">АЛЬБОМ</string>
     <string name="about">О приложении</string>
     <string name="access_to_your_photos">Доступ к вашим фото</string>
@@ -307,8 +286,6 @@
     <string name="album_name">Название альбома</string>
     <string name="album_not_found">Альбом не найден.</string>
     <string name="albums">Альбомы</string>
-    <string name="albums_need_full_access">Для альбомов нужен полный доступ</string>
-    <string name="albums_group_this_media_their_names_do_not_verify_which_app">Альбомы лишь группируют эти медиафайлы; по их названиям нельзя определить, какое приложение сохранило файл. Удаление убирает объекты из «Фото», но не из хранилища чата.</string>
     <string name="all">Все</string>
     <string name="all_albums">Все альбомы</string>
     <string name="all_caught_up">Все просмотрено!</string>
@@ -354,7 +331,6 @@
     <string name="by_source">По источникам</string>
     <string name="by_year">По годам</string>
     <string name="camera">Камера</string>
-    <string name="camera_formats">Форматы камеры</string>
     <string name="can_t_fit">Не помещается</string>
     <string name="can_t_reach_the_size_limit_kept_original">Не удалось уложиться в лимит размера — оригинал сохранен</string>
     <string name="cancel">Отмена</string>
@@ -409,7 +385,6 @@
     <string name="convert_now">Преобразовать сейчас</string>
     <string name="convert_to_stills_save_space">Преобразуйте в статичные фото и освободите место</string>
     <string name="converted_n_of_n_n_failed">Преобразовано %1$d из %2$d. Не удалось преобразовать %3$d.</string>
-    <string name="copies_kept_both_versions_are_in_your_library_delete_either">Копии сохранены. Обе версии есть в вашей медиатеке; удалите любую из них в «Фото».</string>
     <string name="copy_saved">Копия сохранена</string>
     <string name="copy_saved_x_original_kept">Копия сохранена (%s) — оригинал сохранен</string>
     <string name="could_not_clear_swipe_history_please_try_again">Не удалось очистить историю свайпов. Повторите попытку.</string>
@@ -475,12 +450,6 @@
         <item quantity="few">Удалить %d объекта</item>
         <item quantity="many">Удалить %d объектов</item>
         <item quantity="other">Удалить %d объекта</item>
-    </plurals>
-    <plurals name="delete_n_items_from_photos">
-        <item quantity="one">Удалить %d объект из «Фото»?</item>
-        <item quantity="few">Удалить %d объекта из «Фото»?</item>
-        <item quantity="many">Удалить %d объектов из «Фото»?</item>
-        <item quantity="other">Удалить %d объекта из «Фото»?</item>
     </plurals>
     <string name="delete_1_item">Удалить 1 элемент</string>
     <string name="delete_item">Удалить объект?</string>
@@ -556,11 +525,9 @@
     <string name="find_exact_visual_duplicates">Найти точные и визуальные дубликаты</string>
     <string name="find_exact_and_near_duplicate_photos">Находит точные и почти одинаковые дубликаты фото</string>
     <string name="food">Еда</string>
-    <string name="for_smaller_future_captures_open_settings_camera_formats_and">Чтобы будущие снимки занимали меньше места, откройте «Настройки» → «Камера» → «Форматы» и проверьте «Высокая эффективность», ProRAW и ProRes, если они доступны. Это не меняет уже имеющиеся медиафайлы.</string>
     <string name="free_up_space">Освободить место</string>
     <string name="free_up_x">Освободить %s</string>
     <string name="freed">Освобождено</string>
-    <string name="full_access">Полный доступ</string>
     <string name="go_to_cleanup_tools">Перейти к инструментам очистки</string>
     <string name="good">Хорошо</string>
     <string name="good_quality_moderate_savings">Хорошее качество, средняя экономия</string>
@@ -581,13 +548,9 @@
     <string name="high_quality">Высокое качество</string>
     <string name="highest_res">Макс. разрешение</string>
     <string name="history">История</string>
-    <string name="how_much_can_i_free_up">Сколько места можно освободить?</string>
-    <string name="how_much_can_i_free">Сколько можно освободить?</string>
     <string name="i_just_x">Я только что %s</string>
     <string name="i_m_cleaning_up_my_photo_library">Я привожу в порядок свою медиатеку</string>
     <string name="identical_local_files_matched_byte_for_byte">Идентичные локальные файлы, сравненные побайтово.</string>
-    <string name="in_settings_tap_photos_and_choose_full_access">В Настройках откройте «Фото» и выберите «Полный доступ».</string>
-    <string name="in_settings_turn_tidybyte_s_photos_access_off_then_on_again">В «Настройках» выключите и снова включите доступ TidyByte к «Фото», затем выберите «Полный доступ».</string>
     <string name="invalid_image_data">Недопустимые данные изображения.</string>
     <string name="keep">ОСТАВИТЬ</string>
     <string name="keep_2">Оставить</string>
@@ -607,7 +570,6 @@
     <string name="kept_highest_resolution">Оставлено: самое высокое разрешение</string>
     <string name="kept_last_frame">Оставлено: последний кадр</string>
     <string name="kept_your_choice">Оставлено: ваш выбор</string>
-    <string name="kept_your_pick_in_photos">Оставлено: ваш выбор в «Фото»</string>
     <string name="language">Язык</string>
     <string name="large_file_threshold">Порог больших файлов</string>
     <string name="large_files">Большие файлы</string>
@@ -619,15 +581,6 @@
     <string name="last_scan_x_x_to_review">Последнее сканирование, %1$s: %2$s для проверки.</string>
     <string name="last_scan_x">Последнее сканирование: %s</string>
     <string name="leaves_this_photo_unchanged_and_won_t_show_it_in_not_swiped">Оставляет фото без изменений и скрывает его из «Не просмотрено» до сброса</string>
-    <string name="lens_smudge_n">Загрязнение объектива (%d)</string>
-    <plurals name="lens_analysis_skipped_n_photo">
-        <item quantity="one">Анализ объектива пропустил %d снимок.</item>
-        <item quantity="few">Анализ объектива пропустил %d снимка.</item>
-        <item quantity="many">Анализ объектива пропустил %d снимков.</item>
-        <item quantity="other">Анализ объектива пропустил %d снимка.</item>
-    </plurals>
-    <string name="lens_smudge_analysis_is_unavailable_on_this_device">Анализ загрязнения объектива недоступен на этом устройстве.</string>
-    <string name="lens_smudge_confidence">Достоверность загрязнения объектива</string>
     <string name="library">Медиатека</string>
     <string name="library_breakdown">Состав медиатеки</string>
     <string name="library_size">Размер медиатеки</string>
@@ -637,7 +590,6 @@
     <string name="library_shrank_by_x_x">Медиатека уменьшилась на %1$s %2$s</string>
     <string name="library_size_chart">Диаграмма размера медиатеки</string>
     <string name="light">Светлое</string>
-    <string name="limited_access">Ограниченный доступ</string>
     <string name="limited_photo_access">Ограниченный доступ к фото</string>
     <string name="loading">Загрузка</string>
     <string name="loading_albums">Загрузка альбомов...</string>
@@ -646,8 +598,6 @@
     <string name="loading_photos">Загрузка фото...</string>
     <string name="loading_video">Загрузка видео</string>
     <string name="local">Локально</string>
-    <string name="local_ai_could_not_interpret_this_search">Локальный ИИ не смог обработать этот запрос.</string>
-    <string name="local_ai_is_unavailable">Локальный ИИ недоступен.</string>
     <string name="longest">Сначала длинные</string>
     <string name="low">Низкая</string>
     <string name="lower_quality_maximum_savings">Ниже качество, максимальная экономия</string>
@@ -680,7 +630,6 @@
     <string name="no_large_files">Больших файлов нет</string>
     <string name="no_large_photos">Больших фото нет</string>
     <string name="no_large_videos">Больших видео нет</string>
-    <string name="no_mail_account">Нет почтового аккаунта</string>
     <string name="no_media">Нет медиафайлов</string>
     <string name="no_photos">Нет фото</string>
     <string name="no_photos_found">Фотографии не найдены</string>
@@ -689,16 +638,13 @@
     <string name="no_screenshots">Нет скриншотов</string>
     <string name="no_similar_photos_found">Похожие фото не найдены</string>
     <string name="no_videos">Нет видео</string>
-    <string name="no_accessible_user_albums">Нет доступных пользовательских альбомов.</string>
     <string name="no_activity">Нет активности</string>
     <string name="no_albums_with_photos_were_found">Альбомы с фото не найдены.</string>
     <string name="no_authorization_code">Нет кода авторизации.</string>
     <string name="no_change_x">Без изменений %s</string>
     <string name="no_data_available">Нет данных</string>
-    <string name="no_email_account_is_set_up_on_this_device_please_email_us_at">На этом устройстве не настроен аккаунт электронной почты. Напишите нам на %s.</string>
     <string name="no_files_larger_than_n_mb_lower_the_threshold_to_see_more">Нет файлов больше %d MB. Снизьте порог, чтобы увидеть больше.</string>
     <string name="no_issues_found_in_this_category">В этой категории проблем не найдено.</string>
-    <string name="no_mail_account_is_set_up_on_this_device_email_us_at_x">На этом устройстве не настроен аккаунт электронной почты. Напишите нам на %s.</string>
     <string name="no_matching_media">Нет подходящих медиафайлов</string>
     <string name="no_matching_photos">Нет подходящих фото</string>
     <string name="no_more_items">Больше нет объектов</string>
@@ -707,7 +653,6 @@
     <string name="no_photos_full_of_text_are_this_old">Нет таких старых фото с текстом.</string>
     <string name="no_photos_in_this_category">В этой категории нет фото.</string>
     <string name="no_photos_larger_than_n_mb_lower_the_threshold_or_switch_to">Нет фото больше %d MB. Снизьте порог или переключитесь на «Все»/«Видео».</string>
-    <string name="no_photos_over_n_mb_are_left_to_compress_heic_photos_are_alr">Не осталось фото больше %d MB для сжатия. Фото HEIC и так небольшие.</string>
     <string name="no_savings">Без экономии</string>
     <string name="no_savings_kept_original">Без экономии — оригинал сохранен</string>
     <string name="no_screen_recordings_were_found">Записи экрана не найдены.</string>
@@ -718,7 +663,6 @@
     <string name="not_now">Не сейчас</string>
     <string name="not_swiped_yet">Не просмотрено</string>
     <string name="not_enough_data_yet_tidybyte_records_the_size_once_a_day_whe">Пока недостаточно данных. TidyByte записывает размер раз в день при открытии приложения.</string>
-    <string name="not_in_any_user_album">Не в пользовательском альбоме</string>
     <string name="not_loaded_yet_delete_is_off_until_it_shows">Еще не загружено. Удаление недоступно, пока оно не появится.</string>
     <string name="not_marked_for_deletion">Не помечено для удаления</string>
     <string name="not_now_2">Не сейчас</string>
@@ -742,18 +686,10 @@
     <string name="older_than_3_months">Старше 3 месяцев</string>
     <string name="oldest">Сначала старые</string>
     <string name="open_google_photos">Открыть Google Photos</string>
-    <string name="open_photos">Открыть «Фото»</string>
     <string name="open_settings">Открыть «Настройки»</string>
-    <string name="open_tidybyte_and_start_reviewing_photos">Откройте TidyByte и начните просмотр фото.</string>
-    <string name="open_tidybyte_once_so_it_can_scan_your_library">Откройте TidyByte один раз, чтобы он просканировал медиатеку.</string>
     <string name="open_tidybyte_to_finish">Откройте TidyByte, чтобы завершить</string>
     <string name="open_tidybyte_to_refresh">Откройте TidyByte для обновления</string>
     <string name="open_tidybyte_to_scan_your_library">Откройте TidyByte, чтобы просканировать медиатеку</string>
-    <string name="open_tidybyte_s_duplicate_finder">Откройте поиск дубликатов TidyByte.</string>
-    <string name="open_tidybyte_s_savings_summary">Откройте сводку экономии TidyByte.</string>
-    <string name="open_tidybyte_s_screenshot_cleaner">Откройте очистку скриншотов TidyByte.</string>
-    <string name="open_tidybyte_s_storage_dashboard">Откройте панель хранилища TidyByte.</string>
-    <string name="open_tidybyte_s_video_compression_tool">Откройте инструмент сжатия видео TidyByte.</string>
     <string name="opens_the_album_picker_to_file_this_photo">Открывает выбор альбома, чтобы поместить это фото</string>
     <string name="opens_the_photo_full_screen">Открывает фото на весь экран</string>
     <string name="opens_the_side_by_side_comparison">Открывает сравнение бок о бок</string>
@@ -769,7 +705,6 @@
     <string name="photo">Фото</string>
     <string name="photo_access_is_off">Доступ к фото выключен</string>
     <string name="photo_access_is_on">Доступ к фото включен</string>
-    <string name="photo_access_is_restricted">Доступ к фото ограничен</string>
     <string name="photo_compression">Сжатие фото</string>
     <string name="photo_library">Медиатека</string>
     <string name="photo_not_found">Фото не найдено.</string>
@@ -799,13 +734,11 @@
     <string name="preview_screenshot_x">Просмотреть скриншот, %s</string>
     <string name="preview_video_x">Просмотр видео, %s</string>
     <string name="previous">Назад</string>
-    <string name="proraw_prores_and_raw_jpeg_totals_are_unavailable_from_the_p">Итоги по ProRAW, ProRes и RAW+JPEG недоступны из используемых здесь метаданных подтипов «Фото».</string>
     <string name="quality_analyzed_from_a_low_resolution_copy">Качество оценено по копии низкого разрешения</string>
     <string name="quality_for_selected_items">Качество для выбранных объектов</string>
     <string name="quality_x">Качество: %s</string>
     <string name="quality_x_keep_originals">Качество: %s · оригиналы сохраняются</string>
     <string name="re_encode_photos_to_save_space">Перекодируйте фото, чтобы освободить место</string>
-    <string name="re_encode_to_heic_full_resolution">Перекодировать в HEIC, полное разрешение</string>
     <string name="reads_the_text_in_your_photos_on_this_device">Читает текст на ваших фото на этом устройстве</string>
     <string name="recent">Недавние</string>
     <string name="recent_cleanups">Недавние очистки</string>
@@ -829,7 +762,6 @@
     <string name="resize_to_2k_maximum_savings">Изменить до 2K, максимальная экономия</string>
     <string name="resize_to_3k_good_savings">Изменить до 3K, хорошая экономия</string>
     <string name="resolution">Разрешение</string>
-    <string name="restricted">Ограничено</string>
     <string name="resume_session">Продолжить сеанс</string>
     <string name="returns_to_the_swipe_home">Возвращает на главный экран свайпов</string>
     <string name="reverts_your_last_swipe">Отменяет последний свайп</string>
@@ -966,7 +898,6 @@
     <string name="swipe_sessions_cleared">Сеансы свайпов очищены</string>
     <string name="swipe_to_organize">Сортируйте свайпами</string>
     <string name="tell_us_what_got_in_the_way">Расскажите, что вам помешало.</string>
-    <string name="tells_you_how_much_space_tidybyte_can_help_you_reclaim">Показывает, сколько места TidyByte поможет вам вернуть.</string>
     <string name="text_photos">Фото с текстом</string>
     <string name="thanks_for_the_support">Спасибо за поддержку</string>
     <string name="that_photo_can_t_be_undone_anymore">Это фото больше нельзя вернуть.</string>
@@ -977,26 +908,17 @@
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">Не удалось отправить сообщение. Повторите попытку или напишите нам на %s.</string>
     <string name="the_message_couldn_t_be_sent_try_again_or_email_us_at_x">Не удалось отправить сообщение. Повторите попытку или напишите нам на %s.</string>
     <string name="the_selected_burst_frames_will_be_deleted_your_chosen_best_p">Выбранные кадры серии будут удалены. Выбранные вами лучшие фото сохранятся.</string>
-    <string name="the_selected_items_will_be_deleted_from_photos">Выбранные элементы будут удалены из «Фото».</string>
-    <string name="the_selected_photos_will_be_deleted_from_photos">Выбранные фото будут удалены из «Фото».</string>
-    <string name="the_selected_screenshots_will_be_deleted_from_photos">Выбранные скриншоты будут удалены из «Фото».</string>
     <string name="the_session_includes_every_photo_and_video_taken_on_or_befor">Сеанс включает все фото и видео, снятые в этот день или раньше.</string>
     <string name="there_isn_t_enough_free_space_to_compress_the_selected_photo">Недостаточно свободного места, чтобы сжать выбранные фото. Освободите место и повторите попытку.</string>
     <string name="there_isn_t_enough_free_space_to_compress_the_selected_video">Недостаточно свободного места, чтобы сжать выбранные видео. Освободите место и повторите попытку.</string>
-    <string name="these_formats_can_overlap_sizes_describe_your_library_not_sp">Эти форматы могут пересекаться. Размеры описывают медиатеку, а не место, которое вы освободите.</string>
     <string name="these_words_do_not_form_a_supported_label_search_try_visible">Эти слова не образуют поддерживаемый поиск по меткам. Попробуйте видимое содержимое, например «собака» или «пляж». Поиск по меткам не поддерживает даты, имена и исключения.</string>
-    <string name="this_build_has_no_google_client_id_see_ios_docs_google_photo">В этой сборке нет клиентского ID Google. См. ios/docs/google-photos-oauth-setup.md.</string>
     <string name="this_deletes_this_item_from_your_photo_library_x">Это удалит этот объект из вашей медиатеки. %s</string>
     <string name="this_item_can_t_be_compressed_as_a_photo">Этот объект нельзя сжать как фото.</string>
     <string name="this_item_uses_x_review_whether_you_need_it">Этот объект занимает %s; проверьте, нужен ли он вам.</string>
-    <string name="this_item_will_be_deleted_from_photos">Этот элемент будет удалён из «Фото».</string>
-    <string name="this_language_is_not_supported_by_local_ai">Этот язык не поддерживается локальным ИИ.</string>
     <string name="this_photo_has_very_high_brightness">У этого фото очень высокая яркость.</string>
     <string name="this_photo_has_very_low_brightness">У этого фото очень низкая яркость.</string>
     <string name="this_photo_may_be_out_of_focus">Это фото может быть не в фокусе.</string>
     <string name="this_photo_received_a_low_visual_quality_score">Это фото получило низкую оценку визуального качества.</string>
-    <string name="this_photo_will_be_deleted_from_photos">Это фото будет удалено из «Фото».</string>
-    <string name="this_screenshot_will_be_deleted_from_photos">Этот скриншот будет удалён из «Фото».</string>
     <string name="this_will_delete_x_x">Это удалит %1$s. %2$s</string>
     <plurals name="this_will_delete_n_duplicate_items_x">
         <item quantity="one">Это удалит %1$d дубликат. %2$s</item>
@@ -1010,14 +932,10 @@
     <string name="tidybyte_can_only_see_the_photos_you_picked_add_more_wheneve">TidyByte видит только выбранные вами фото. Добавьте еще, когда захотите просмотреть остальную часть медиатеки.</string>
     <string name="tidybyte_can_only_see_the_photos_you_selected">TidyByte видит только выбранные вами фото.</string>
     <string name="tidybyte_can_review_your_library_on_this_device_nothing_is_u">TidyByte может просматривать вашу медиатеку на этом устройстве. Ничего не загружается в сеть, и ничего не меняется без вашего согласия.</string>
-    <string name="tidybyte_has_access_to_some_of_your_photos_but_none_are_shar">У TidyByte есть разрешение видеть часть ваших фото, но ни одно из них пока не добавлено, поэтому альбомов для показа нет. Выберите фото, которые ему видны, или включите «Полный доступ» в «Настройках».</string>
     <string name="tidybyte_has_no_account_and_no_servers_every_scan_comparison">У TidyByte нет аккаунта и серверов. Каждое сканирование, сравнение и анализ выполняются прямо на этом устройстве.</string>
     <string name="tidybyte_has_no_account_and_no_servers_your_photos_and_activ">У TidyByte нет аккаунта и серверов. Ваши фото и активность никогда не покидают устройство.</string>
     <string name="tidybyte_has_no_account_and_no_servers_your_photos_and_act_2">У TidyByte нет аккаунта и серверов. Ваши фото и активность никогда не покидают устройство. TidyByte выходит в сеть, только если вы подключите Google Photos, и только к Google.</string>
-    <string name="tidybyte_has_permission_to_see_some_of_your_photos_but_none">У TidyByte есть разрешение видеть часть ваших фото, но сейчас ни одно из них не открыто, поэтому проверять нечего. Выберите фото, которые ему видны, или включите «Полный доступ» в «Настройках».</string>
-    <string name="tidybyte_is_built_only_with_apple_frameworks_it_includes_no">TidyByte создан только на фреймворках Apple и не содержит стороннего кода.</string>
     <string name="tidybyte_saves_a_new_smaller_copy_of_each_photo_and_keeps_th">TidyByte сохраняет новую уменьшенную копию каждого фото и оставляет оригиналы. Обе версии останутся в вашей медиатеке.</string>
-    <string name="tidybyte_stopped_compression_because_it_left_the_foreground">TidyByte остановил сжатие, потому что приложение ушло в фон. Держите TidyByte открытым во время сжатия и попробуйте снова.</string>
     <string name="time_window_n_s">Временное окно: %d с</string>
     <string name="time_for_a_photo_cleanup">Пора очистить фото</string>
     <string name="time_window_photos_taken_this_close_together_count_as_simila">Временное окно: снимки, сделанные с таким интервалом, считаются похожими. Выше чувствительность к размытию — больше фото отмечается. Широкая сортировка относит больше фото к категориям, но и ошибок больше.</string>
@@ -1086,7 +1004,6 @@
     <string name="your_library_changed_scan_again_before_searching">Медиатека изменилась. Повторите сканирование перед поиском.</string>
     <string name="your_library_is_empty">Ваша медиатека пуста.</string>
     <string name="your_library_looks_clean">Ваша медиатека выглядит чистой!</string>
-    <string name="your_library_looks_tidy_nothing_obvious_to_clean_up">Ваша медиатека выглядит опрятно. Очевидного для очистки нет.</string>
     <string name="your_new_copies_are_saved_nothing_was_lost_try_again_to_dele">Новые копии сохранены. Ничего не потеряно. Повторите, чтобы удалить оригиналы и освободить место, или удалите новые копии.</string>
     <string name="your_new_copies_are_saved_nothing_was_lost_try_again_to_de_2">Новые копии сохранены. Ничего не потеряно. Повторите, чтобы удалить оригиналы, убрать новые копии или оставить обе версии.</string>
     <string name="your_photo_library_is_clean">Ваша медиатека чиста!</string>

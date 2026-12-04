@@ -13,7 +13,6 @@
     <string name="x_of_x_used">تم استخدام %1$s من %2$s</string>
     <string name="x_of_n">%1$s من %2$d</string>
     <string name="x_of_n_reviewed">تمت مراجعة %1$s من %2$d</string>
-    <string name="x_of_media_will_be_deleted_from_photos">سيتم حذف %s من الوسائط من تطبيق الصور.</string>
     <string name="x_total">%s إجمالًا</string>
     <string name="x_used">%s مستخدم</string>
     <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s باستخدام TidyByte — تطبيق خاص لتنظيف الصور على جهازك. %2$s</string>
@@ -202,22 +201,6 @@
         <item quantity="many">تعذّر تحليل %d صورة.</item>
         <item quantity="other">تعذّر تحليل %d صورة.</item>
     </plurals>
-    <plurals name="n_photo_could_not_be_scored_from_a_local_image">
-        <item quantity="zero">%d صور تعذر تقييمها من صورة محلية.</item>
-        <item quantity="one">%d صورة تعذر تقييمها من صورة محلية.</item>
-        <item quantity="two">%d صورتان تعذر تقييمهما من صورة محلية.</item>
-        <item quantity="few">%d صور تعذر تقييمها من صورة محلية.</item>
-        <item quantity="many">%d صورة تعذر تقييمها من صورة محلية.</item>
-        <item quantity="other">%d صورة تعذر تقييمها من صورة محلية.</item>
-    </plurals>
-    <plurals name="n_photo_had_no_local_analysis_image">
-        <item quantity="zero">%d صور ليس لها صورة تحليل محلية.</item>
-        <item quantity="one">%d صورة ليس لها صورة تحليل محلية.</item>
-        <item quantity="two">%d صورتان ليس لهما صورة تحليل محلية.</item>
-        <item quantity="few">%d صور ليس لها صورة تحليل محلية.</item>
-        <item quantity="many">%d صورة ليس لها صورة تحليل محلية.</item>
-        <item quantity="other">%d صورة ليس لها صورة تحليل محلية.</item>
-    </plurals>
     <plurals name="n_photos">
         <item quantity="zero">%d صور</item>
         <item quantity="one">%d صورة</item>
@@ -225,14 +208,6 @@
         <item quantity="few">%d صور</item>
         <item quantity="many">%d صورةً</item>
         <item quantity="other">%d صورة</item>
-    </plurals>
-    <plurals name="n_photos_could_not_be_indexed_from_a_local_image">
-        <item quantity="zero">%d صور تعذر فهرستها من صورة محلية.</item>
-        <item quantity="one">%d صورة تعذر فهرستها من صورة محلية.</item>
-        <item quantity="two">%d صورتان تعذر فهرستهما من صورة محلية.</item>
-        <item quantity="few">%d صور تعذر فهرستها من صورة محلية.</item>
-        <item quantity="many">%d صورة تعذر فهرستها من صورة محلية.</item>
-        <item quantity="other">%d صورة تعذر فهرستها من صورة محلية.</item>
     </plurals>
     <plurals name="n_photos_over_n_mb_that_can_shrink">
         <item quantity="zero">%1$d صور أكبر من %2$d MB يمكن تصغيرها</item>
@@ -376,8 +351,6 @@
     <string name="s_1_burst_cleaned_down_to_a_single_photo">تم تنظيف مجموعة صور متتابعة واحدة لتصل إلى صورة واحدة.</string>
     <string name="s_3_years">3 سنوات</string>
     <string name="s_6_months">6 أشهر</string>
-    <string name="a_screen_time_or_device_management_restriction_is_blocking_p">هناك قيد من وقت الشاشة أو من إدارة الجهاز يمنع الوصول إلى الصور. لا يستطيع مفتاح «الصور» في «الإعدادات» تغييره — يجب رفع هذا القيد أولًا.</string>
-    <string name="a_lens_smudge_may_have_reduced_image_clarity">قد يكون اتساخ العدسة قد قلّل وضوح الصورة.</string>
     <string name="album">ألبوم</string>
     <string name="about">حول</string>
     <string name="access_to_your_photos">الوصول إلى صورك</string>
@@ -393,8 +366,6 @@
     <string name="album_name">اسم الألبوم</string>
     <string name="album_not_found">لم يُعثر على الألبوم.</string>
     <string name="albums">الألبومات</string>
-    <string name="albums_need_full_access">الألبومات تحتاج إلى وصول كامل</string>
-    <string name="albums_group_this_media_their_names_do_not_verify_which_app">تقوم الألبومات بتجميع هذه الوسائط؛ لا تؤكد أسماؤها التطبيق الذي حفظتها. الحذف يزيل العناصر من «الصور»، وليس من مساحة تخزين الدردشة.</string>
     <string name="all">الكل</string>
     <string name="all_albums">كل الألبومات</string>
     <string name="all_caught_up">لا يوجد جديد!</string>
@@ -440,7 +411,6 @@
     <string name="by_source">حسب المصدر</string>
     <string name="by_year">حسب السنة</string>
     <string name="camera">الكاميرا</string>
-    <string name="camera_formats">تنسيقات الكاميرا</string>
     <string name="can_t_fit">لا يتّسع</string>
     <string name="can_t_reach_the_size_limit_kept_original">تعذّر الوصول إلى حد الحجم — تم الاحتفاظ بالأصل</string>
     <string name="cancel">إلغاء</string>
@@ -499,7 +469,6 @@
     <string name="convert_now">التحويل الآن</string>
     <string name="convert_to_stills_save_space">حوّل إلى صور ثابتة ووفّر المساحة</string>
     <string name="converted_n_of_n_n_failed">تم تحويل %1$d من أصل %2$d. تعذر تحويل %3$d.</string>
-    <string name="copies_kept_both_versions_are_in_your_library_delete_either">تم الاحتفاظ بالنسخ. النسختان موجودتان في مكتبتك؛ احذف أيًّا منهما في «الصور».</string>
     <string name="copy_saved">تم حفظ النسخة</string>
     <string name="copy_saved_x_original_kept">تم حفظ النسخة (%s) — تم الاحتفاظ بالأصل</string>
     <string name="could_not_clear_swipe_history_please_try_again">تعذر مسح سجل السحب. حاول مرة أخرى.</string>
@@ -578,14 +547,6 @@
         <item quantity="many">حذف %d عنصرًا</item>
         <item quantity="other">حذف %d عنصر</item>
     </plurals>
-    <plurals name="delete_n_items_from_photos">
-        <item quantity="zero">هل تريد حذف %d عناصر من «الصور»؟</item>
-        <item quantity="one">هل تريد حذف %d عنصر من «الصور»؟</item>
-        <item quantity="two">هل تريد حذف %d عنصرين من «الصور»؟</item>
-        <item quantity="few">هل تريد حذف %d عناصر من «الصور»؟</item>
-        <item quantity="many">هل تريد حذف %d عنصرًا من «الصور»؟</item>
-        <item quantity="other">هل تريد حذف %d عنصر من «الصور»؟</item>
-    </plurals>
     <string name="delete_1_item">حذف عنصر واحد</string>
     <string name="delete_item">هل تريد حذف العنصر؟</string>
     <string name="delete_originals">حذف الأصول</string>
@@ -662,11 +623,9 @@
     <string name="find_exact_visual_duplicates">البحث عن المكررات المطابقة والمتشابهة بصريًا</string>
     <string name="find_exact_and_near_duplicate_photos">العثور على الصور المكررة تمامًا وشبه المكررة</string>
     <string name="food">الطعام</string>
-    <string name="for_smaller_future_captures_open_settings_camera_formats_and">لتصغير ما تلتقطه مستقبلًا، افتح «الإعدادات» → «الكاميرا» → «التنسيقات» وراجع «الكفاءة العالية» وProRAW وProRes حيث تتوفر. لا يغيّر ذلك الوسائط الحالية.</string>
     <string name="free_up_space">تحرير المساحة</string>
     <string name="free_up_x">حرّر %s</string>
     <string name="freed">تم التحرير</string>
-    <string name="full_access">الوصول الكامل</string>
     <string name="go_to_cleanup_tools">الانتقال إلى أدوات التنظيف</string>
     <string name="good">جيدة</string>
     <string name="good_quality_moderate_savings">جودة جيدة، توفير متوسط</string>
@@ -687,13 +646,9 @@
     <string name="high_quality">جودة عالية</string>
     <string name="highest_res">أعلى دقة</string>
     <string name="history">السجل</string>
-    <string name="how_much_can_i_free_up">كم يمكنني تحريره؟</string>
-    <string name="how_much_can_i_free">كم يمكنني تحرير؟</string>
     <string name="i_just_x">لقد %s</string>
     <string name="i_m_cleaning_up_my_photo_library">أنظّف مكتبة صوري</string>
     <string name="identical_local_files_matched_byte_for_byte">ملفات محلية متطابقة بايت ببايت.</string>
-    <string name="in_settings_tap_photos_and_choose_full_access">في الإعدادات، اضغط على الصور واختر الوصول الكامل.</string>
-    <string name="in_settings_turn_tidybyte_s_photos_access_off_then_on_again">في «الإعدادات»، أوقف وصول TidyByte إلى «الصور» ثم شغّله مرة أخرى، واختر «وصول كامل».</string>
     <string name="invalid_image_data">بيانات الصورة غير صالحة.</string>
     <string name="keep">احتفاظ</string>
     <string name="keep_2">احتفاظ</string>
@@ -713,7 +668,6 @@
     <string name="kept_highest_resolution">محتفظ بها: أعلى دقة</string>
     <string name="kept_last_frame">محتفظ بها: آخر إطار</string>
     <string name="kept_your_choice">محتفظ بها: اختيارك</string>
-    <string name="kept_your_pick_in_photos">محتفظ بها: اختيارك في «الصور»</string>
     <string name="language">اللغة</string>
     <string name="large_file_threshold">حد الملفات الكبيرة</string>
     <string name="large_files">الملفات الكبيرة</string>
@@ -725,17 +679,6 @@
     <string name="last_scan_x_x_to_review">آخر فحص، %1$s: %2$s للمراجعة.</string>
     <string name="last_scan_x">آخر فحص: %s</string>
     <string name="leaves_this_photo_unchanged_and_won_t_show_it_in_not_swiped">يترك هذه الصورة دون تغيير ولن تظهر في «لم يتم السحب بعد» إلا عند إعادة التعيين</string>
-    <string name="lens_smudge_n">اتساخ العدسة (%d)</string>
-    <plurals name="lens_analysis_skipped_n_photo">
-        <item quantity="zero">تخطى تحليل العدسة %d صور.</item>
-        <item quantity="one">تخطى تحليل العدسة %d صورة.</item>
-        <item quantity="two">تخطى تحليل العدسة %d صورتين.</item>
-        <item quantity="few">تخطى تحليل العدسة %d صور.</item>
-        <item quantity="many">تخطى تحليل العدسة %d صورة.</item>
-        <item quantity="other">تخطى تحليل العدسة %d صورة.</item>
-    </plurals>
-    <string name="lens_smudge_analysis_is_unavailable_on_this_device">تحليل اتساخ العدسة غير متاح على هذا الجهاز.</string>
-    <string name="lens_smudge_confidence">احتمالية لطخة العدسة</string>
     <string name="library">المكتبة</string>
     <string name="library_breakdown">تفصيل المكتبة</string>
     <string name="library_size">حجم المكتبة</string>
@@ -745,7 +688,6 @@
     <string name="library_shrank_by_x_x">انخفضت المكتبة بمقدار %1$s %2$s</string>
     <string name="library_size_chart">مخطط حجم المكتبة</string>
     <string name="light">فاتح</string>
-    <string name="limited_access">وصول محدود</string>
     <string name="limited_photo_access">وصول محدود إلى الصور</string>
     <string name="loading">جارٍ التحميل</string>
     <string name="loading_albums">جارٍ تحميل الألبومات...</string>
@@ -754,8 +696,6 @@
     <string name="loading_photos">جارٍ تحميل الصور...</string>
     <string name="loading_video">جارٍ تحميل الفيديو</string>
     <string name="local">محلي</string>
-    <string name="local_ai_could_not_interpret_this_search">تعذر على الذكاء الاصطناعي المحلي تفسير هذا البحث.</string>
-    <string name="local_ai_is_unavailable">الذكاء الاصطناعي المحلي غير متاح.</string>
     <string name="longest">الأطول</string>
     <string name="low">منخفض</string>
     <string name="lower_quality_maximum_savings">جودة أقل، توفير أقصى</string>
@@ -788,7 +728,6 @@
     <string name="no_large_files">لا توجد ملفات كبيرة</string>
     <string name="no_large_photos">لا توجد صور كبيرة</string>
     <string name="no_large_videos">لا توجد فيديوهات كبيرة</string>
-    <string name="no_mail_account">لا يوجد حساب بريد</string>
     <string name="no_media">لا توجد وسائط</string>
     <string name="no_photos">لا توجد صور</string>
     <string name="no_photos_found">لم يتم العثور على صور</string>
@@ -797,16 +736,13 @@
     <string name="no_screenshots">لا توجد لقطات شاشة</string>
     <string name="no_similar_photos_found">لم يُعثر على صور مشابهة</string>
     <string name="no_videos">لا توجد فيديوهات</string>
-    <string name="no_accessible_user_albums">لا توجد ألبومات مستخدم يمكن الوصول إليها.</string>
     <string name="no_activity">لا نشاط</string>
     <string name="no_albums_with_photos_were_found">لم يُعثر على ألبومات تحتوي على صور.</string>
     <string name="no_authorization_code">لا يوجد رمز تفويض.</string>
     <string name="no_change_x">لا تغيير %s</string>
     <string name="no_data_available">لا تتوفر بيانات</string>
-    <string name="no_email_account_is_set_up_on_this_device_please_email_us_at">لا يوجد حساب بريد إلكتروني على هذا الجهاز. راسلنا على %s.</string>
     <string name="no_files_larger_than_n_mb_lower_the_threshold_to_see_more">لا توجد ملفات أكبر من %d MB. خفّض الحد لرؤية المزيد.</string>
     <string name="no_issues_found_in_this_category">لم يُعثر على أي مشكلات في هذه الفئة.</string>
-    <string name="no_mail_account_is_set_up_on_this_device_email_us_at_x">لا يوجد حساب بريد مُعدّ على هذا الجهاز. راسلنا على %s.</string>
     <string name="no_matching_media">لا توجد وسائط مطابقة</string>
     <string name="no_matching_photos">لا توجد صور مطابقة</string>
     <string name="no_more_items">لا مزيد من العناصر</string>
@@ -815,7 +751,6 @@
     <string name="no_photos_full_of_text_are_this_old">لا توجد صور مليئة بالنصوص بهذا القِدم.</string>
     <string name="no_photos_in_this_category">لا توجد صور في هذه الفئة.</string>
     <string name="no_photos_larger_than_n_mb_lower_the_threshold_or_switch_to">لا توجد صور أكبر من %d MB. خفّض الحد أو بدّل إلى «الكل»/«الفيديوهات».</string>
-    <string name="no_photos_over_n_mb_are_left_to_compress_heic_photos_are_alr">لم تبقَ صور أكبر من %d MB لضغطها. صور HEIC صغيرة بالفعل.</string>
     <string name="no_savings">بلا توفير</string>
     <string name="no_savings_kept_original">بلا توفير — تم الاحتفاظ بالأصل</string>
     <string name="no_screen_recordings_were_found">لم يُعثر على تسجيلات شاشة.</string>
@@ -826,7 +761,6 @@
     <string name="not_now">ليس الآن</string>
     <string name="not_swiped_yet">لم يتم السحب بعد</string>
     <string name="not_enough_data_yet_tidybyte_records_the_size_once_a_day_whe">لا توجد بيانات كافية بعد. يسجّل TidyByte الحجم مرة يوميًا عند فتح التطبيق.</string>
-    <string name="not_in_any_user_album">ليس في أي ألبوم مستخدم</string>
     <string name="not_loaded_yet_delete_is_off_until_it_shows">لم يتم التحميل بعد. الحذف معطّل حتى تظهر.</string>
     <string name="not_marked_for_deletion">غير محددة للحذف</string>
     <string name="not_now_2">ليس الآن</string>
@@ -850,18 +784,10 @@
     <string name="older_than_3_months">أقدم من 3 أشهر</string>
     <string name="oldest">الأقدم</string>
     <string name="open_google_photos">فتح Google Photos</string>
-    <string name="open_photos">فتح «الصور»</string>
     <string name="open_settings">فتح «الإعدادات»</string>
-    <string name="open_tidybyte_and_start_reviewing_photos">افتح TidyByte وابدأ بمراجعة الصور.</string>
-    <string name="open_tidybyte_once_so_it_can_scan_your_library">افتح TidyByte مرة واحدة ليفحص مكتبتك.</string>
     <string name="open_tidybyte_to_finish">افتح TidyByte للإنهاء</string>
     <string name="open_tidybyte_to_refresh">افتح TidyByte للتحديث</string>
     <string name="open_tidybyte_to_scan_your_library">افتح TidyByte لفحص مكتبتك</string>
-    <string name="open_tidybyte_s_duplicate_finder">افتح أداة البحث عن المكررات في TidyByte.</string>
-    <string name="open_tidybyte_s_savings_summary">افتح ملخص التوفير في TidyByte.</string>
-    <string name="open_tidybyte_s_screenshot_cleaner">افتح أداة تنظيف لقطات الشاشة في TidyByte.</string>
-    <string name="open_tidybyte_s_storage_dashboard">افتح لوحة التخزين في TidyByte.</string>
-    <string name="open_tidybyte_s_video_compression_tool">افتح أداة ضغط الفيديوهات في TidyByte.</string>
     <string name="opens_the_album_picker_to_file_this_photo">يفتح منتقي الألبومات لوضع هذه الصورة</string>
     <string name="opens_the_photo_full_screen">يفتح الصورة بملء الشاشة</string>
     <string name="opens_the_side_by_side_comparison">يفتح المقارنة جنبًا إلى جنب</string>
@@ -877,7 +803,6 @@
     <string name="photo">صورة</string>
     <string name="photo_access_is_off">الوصول إلى الصور متوقف</string>
     <string name="photo_access_is_on">الوصول إلى الصور مُفعَّل</string>
-    <string name="photo_access_is_restricted">الوصول إلى الصور مقيّد</string>
     <string name="photo_compression">ضغط الصور</string>
     <string name="photo_library">مكتبة الصور</string>
     <string name="photo_not_found">لم يُعثر على الصورة.</string>
@@ -907,13 +832,11 @@
     <string name="preview_screenshot_x">معاينة لقطة الشاشة، %s</string>
     <string name="preview_video_x">معاينة الفيديو، %s</string>
     <string name="previous">السابق</string>
-    <string name="proraw_prores_and_raw_jpeg_totals_are_unavailable_from_the_p">إجماليات ProRAW وProRes وRAW+JPEG غير متاحة من بيانات النوع الفرعي لتطبيق «الصور» المستخدمة هنا.</string>
     <string name="quality_analyzed_from_a_low_resolution_copy">حُلّلت الجودة من نسخة منخفضة الدقة</string>
     <string name="quality_for_selected_items">الجودة للعناصر المحددة</string>
     <string name="quality_x">الجودة: %s</string>
     <string name="quality_x_keep_originals">الجودة: %s · الاحتفاظ بالأصول</string>
     <string name="re_encode_photos_to_save_space">أعد ترميز الصور لتوفير المساحة</string>
-    <string name="re_encode_to_heic_full_resolution">إعادة الترميز إلى HEIC بدقة كاملة</string>
     <string name="reads_the_text_in_your_photos_on_this_device">يقرأ النص في صورك على هذا الجهاز</string>
     <string name="recent">الأحدث</string>
     <string name="recent_cleanups">عمليات التنظيف الأخيرة</string>
@@ -937,7 +860,6 @@
     <string name="resize_to_2k_maximum_savings">تغيير الحجم إلى 2K، توفير أقصى</string>
     <string name="resize_to_3k_good_savings">تغيير الحجم إلى 3K، توفير جيد</string>
     <string name="resolution">الدقة</string>
-    <string name="restricted">مقيّد</string>
     <string name="resume_session">استئناف الجلسة</string>
     <string name="returns_to_the_swipe_home">يعود إلى الصفحة الرئيسية للسحب</string>
     <string name="reverts_your_last_swipe">يتراجع عن آخر سحب</string>
@@ -1074,7 +996,6 @@
     <string name="swipe_sessions_cleared">تم مسح جلسات السحب</string>
     <string name="swipe_to_organize">اسحب للتنظيم</string>
     <string name="tell_us_what_got_in_the_way">أخبرنا بما أعاقك.</string>
-    <string name="tells_you_how_much_space_tidybyte_can_help_you_reclaim">يخبرك بمقدار المساحة التي يمكن أن يساعدك TidyByte في استردادها.</string>
     <string name="text_photos">صور النصوص</string>
     <string name="thanks_for_the_support">شكرًا لدعمك</string>
     <string name="that_photo_can_t_be_undone_anymore">لم يعد ممكنًا التراجع عن هذه الصورة.</string>
@@ -1085,26 +1006,17 @@
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">تعذر إرسال الرسالة. حاول مرة أخرى أو راسلنا على %s.</string>
     <string name="the_message_couldn_t_be_sent_try_again_or_email_us_at_x">تعذر إرسال الرسالة. حاول مرة أخرى، أو راسلنا على %s.</string>
     <string name="the_selected_burst_frames_will_be_deleted_your_chosen_best_p">ستُحذف إطارات التسلسل المحددة. تبقى أفضل الصور التي اخترتها.</string>
-    <string name="the_selected_items_will_be_deleted_from_photos">سيتم حذف العناصر المحددة من تطبيق الصور.</string>
-    <string name="the_selected_photos_will_be_deleted_from_photos">سيتم حذف الصور المحددة من تطبيق الصور.</string>
-    <string name="the_selected_screenshots_will_be_deleted_from_photos">سيتم حذف لقطات الشاشة المحددة من تطبيق الصور.</string>
     <string name="the_session_includes_every_photo_and_video_taken_on_or_befor">تشمل الجلسة كل صورة وفيديو تم التقاطه في هذا التاريخ أو قبله.</string>
     <string name="there_isn_t_enough_free_space_to_compress_the_selected_photo">لا توجد مساحة خالية كافية لضغط الصور المحددة. حرّر بعض المساحة وحاول مرة أخرى.</string>
     <string name="there_isn_t_enough_free_space_to_compress_the_selected_video">لا توجد مساحة خالية كافية لضغط الفيديوهات المحددة. حرّر بعض المساحة وحاول مرة أخرى.</string>
-    <string name="these_formats_can_overlap_sizes_describe_your_library_not_sp">قد تتداخل هذه التنسيقات. الأحجام تصف مكتبتك، وليس المساحة التي ستحررها.</string>
     <string name="these_words_do_not_form_a_supported_label_search_try_visible">هذه الكلمات لا تشكل بحثًا بالتسميات مدعومًا. جرّب محتوى مرئيًا مثل «كلب» أو «شاطئ». لا يدعم البحث بالتسميات التواريخ أو الأسماء أو الاستثناءات.</string>
-    <string name="this_build_has_no_google_client_id_see_ios_docs_google_photo">لا يحتوي هذا الإصدار على معرّف عميل Google. راجع ios/docs/google-photos-oauth-setup.md.</string>
     <string name="this_deletes_this_item_from_your_photo_library_x">هذا يحذف هذا العنصر من مكتبة صورك. %s</string>
     <string name="this_item_can_t_be_compressed_as_a_photo">لا يمكن ضغط هذا العنصر كصورة.</string>
     <string name="this_item_uses_x_review_whether_you_need_it">يستخدم هذا العنصر %s؛ راجع ما إذا كنت تحتاج إليه.</string>
-    <string name="this_item_will_be_deleted_from_photos">سيتم حذف هذا العنصر من تطبيق الصور.</string>
-    <string name="this_language_is_not_supported_by_local_ai">الذكاء الاصطناعي المحلي لا يدعم هذه اللغة.</string>
     <string name="this_photo_has_very_high_brightness">سطوع هذه الصورة مرتفع جدًا.</string>
     <string name="this_photo_has_very_low_brightness">سطوع هذه الصورة منخفض جدًا.</string>
     <string name="this_photo_may_be_out_of_focus">قد تكون هذه الصورة غير واضحة التركيز.</string>
     <string name="this_photo_received_a_low_visual_quality_score">حصلت هذه الصورة على تقييم منخفض للجودة البصرية.</string>
-    <string name="this_photo_will_be_deleted_from_photos">ستُحذف هذه الصورة من تطبيق الصور.</string>
-    <string name="this_screenshot_will_be_deleted_from_photos">سيتم حذف لقطة الشاشة هذه من تطبيق الصور.</string>
     <string name="this_will_delete_x_x">سيحذف هذا %1$s. %2$s</string>
     <plurals name="this_will_delete_n_duplicate_items_x">
         <item quantity="zero">سيحذف هذا %1$d عناصر مكررة. %2$s</item>
@@ -1120,14 +1032,10 @@
     <string name="tidybyte_can_only_see_the_photos_you_picked_add_more_wheneve">لا يرى TidyByte إلا الصور التي اخترتها. أضف المزيد متى شئت أن يراجع بقية مكتبتك.</string>
     <string name="tidybyte_can_only_see_the_photos_you_selected">لا يرى TidyByte سوى الصور التي حددتها.</string>
     <string name="tidybyte_can_review_your_library_on_this_device_nothing_is_u">يمكن لـTidyByte مراجعة مكتبتك على هذا الجهاز. لا يُرفع أي شيء، ولا يتغير أي شيء دون موافقتك.</string>
-    <string name="tidybyte_has_access_to_some_of_your_photos_but_none_are_shar">يملك TidyByte إذنًا برؤية بعض صورك، لكن لا توجد أي صورة متاحة له بعد، لذا لا توجد ألبومات لعرضها. اختر الصور التي يمكنه رؤيتها، أو بدّل إلى «وصول كامل» في «الإعدادات».</string>
     <string name="tidybyte_has_no_account_and_no_servers_every_scan_comparison">لا يملك TidyByte حسابًا ولا خوادم. كل فحص ومقارنة وتحليل يتم هنا على هذا الجهاز.</string>
     <string name="tidybyte_has_no_account_and_no_servers_your_photos_and_activ">لا يملك TidyByte حسابًا ولا خوادم. لا تغادر صورك ونشاطك جهازك أبدًا.</string>
     <string name="tidybyte_has_no_account_and_no_servers_your_photos_and_act_2">لا يملك TidyByte حسابًا ولا خوادم. لا تغادر صورك ونشاطك جهازك أبدًا. لا يتصل TidyByte بالإنترنت إلا إذا وصّلت Google Photos، وحتى ذلك الحين لا يتصل إلا بـ Google.</string>
-    <string name="tidybyte_has_permission_to_see_some_of_your_photos_but_none">يملك TidyByte إذنًا برؤية بعض صورك، لكن لا توجد أي صورة متاحة له الآن، لذا لا يوجد ما يمكن مراجعته. اختر الصور التي يمكنه رؤيتها، أو بدّل إلى «وصول كامل» في «الإعدادات».</string>
-    <string name="tidybyte_is_built_only_with_apple_frameworks_it_includes_no">TidyByte مبني على أطر Apple فقط ولا يتضمن أي تعليمات برمجية من جهات خارجية.</string>
     <string name="tidybyte_saves_a_new_smaller_copy_of_each_photo_and_keeps_th">يحفظ TidyByte نسخة جديدة أصغر من كل صورة ويحتفظ بالأصول. وستحصل على النسختين في مكتبتك.</string>
-    <string name="tidybyte_stopped_compression_because_it_left_the_foreground">أوقف TidyByte الضغط لأن التطبيق غادر الواجهة. أبقِ TidyByte مفتوحًا أثناء الضغط، ثم أعد المحاولة.</string>
     <string name="time_window_n_s">النطاق الزمني: %d ث</string>
     <string name="time_for_a_photo_cleanup">حان وقت تنظيف الصور</string>
     <string name="time_window_photos_taken_this_close_together_count_as_simila">النطاق الزمني: تُعد الصور الملتقطة بهذا التقارب متشابهة. تزيد حساسية الضبابية الأعلى عدد الصور المعلَّمة. الترتيب الواسع يضع مزيدًا من الصور في الفئات، مع أخطاء أكثر.</string>
@@ -1198,7 +1106,6 @@
     <string name="your_library_changed_scan_again_before_searching">تغيّرت مكتبتك. أعد الفحص قبل البحث.</string>
     <string name="your_library_is_empty">مكتبتك فارغة.</string>
     <string name="your_library_looks_clean">تبدو مكتبتك نظيفة!</string>
-    <string name="your_library_looks_tidy_nothing_obvious_to_clean_up">تبدو مكتبتك مرتبة. لا شيء واضح لتنظيفه.</string>
     <string name="your_new_copies_are_saved_nothing_was_lost_try_again_to_dele">تم حفظ نسخك الجديدة ولم يُفقد شيء. حاول مرة أخرى لحذف الأصول وتحرير المساحة، أو أزل النسخ الجديدة.</string>
     <string name="your_new_copies_are_saved_nothing_was_lost_try_again_to_de_2">تم حفظ نسخك الجديدة. لم يُفقد أي شيء. حاول مرة أخرى لحذف الأصول أو إزالة النسخ الجديدة أو الاحتفاظ بالنسختين.</string>
     <string name="your_photo_library_is_clean">مكتبة صورك نظيفة!</string>

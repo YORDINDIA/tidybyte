@@ -68,4 +68,46 @@
     <string name="platform_iphone" tools:ignore="MissingTranslation">This phone</string>
     <string name="platform_the_live_photos" tools:ignore="MissingTranslation">the motion photos</string>
     <string name="platform_the_still_image_of_each_live_photo_as_a_new_photo" tools:ignore="MissingTranslation">the still image of each motion photo as a new photo</string>
+    <string name="platform_x_of_media_will_be_deleted_from_photos" tools:ignore="MissingTranslation">%s of media will be moved to the trash.</string>
+    <plurals name="platform_n_photo_could_not_be_scored_from_a_local_image" tools:ignore="MissingTranslation">
+        <item quantity="one">%d photo could not be scored.</item>
+        <item quantity="other">%d photos could not be scored.</item>
+    </plurals>
+    <plurals name="platform_n_photo_had_no_local_analysis_image" tools:ignore="MissingTranslation">
+        <item quantity="one">%d photo had no image to analyze.</item>
+        <item quantity="other">%d photos had no image to analyze.</item>
+    </plurals>
+    <plurals name="platform_n_photos_could_not_be_indexed_from_a_local_image" tools:ignore="MissingTranslation">
+        <item quantity="one">%d photo could not be indexed.</item>
+        <item quantity="other">%d photos could not be indexed.</item>
+    </plurals>
+    <string name="platform_albums_need_full_access" tools:ignore="MissingTranslation">Albums Need Access to All Photos</string>
+    <string name="platform_albums_group_this_media_their_names_do_not_verify_which_app" tools:ignore="MissingTranslation">Albums group this media; their names do not verify which app saved it. Deleting moves these files to the trash, so the chat app can no longer show them.</string>
+    <string name="platform_copies_kept_both_versions_are_in_your_library_delete_either" tools:ignore="MissingTranslation">Copies kept. Both versions are in your library; delete either one in your gallery app.</string>
+    <plurals name="platform_delete_n_items_from_photos" tools:ignore="MissingTranslation">
+        <item quantity="one">Move %d item to trash?</item>
+        <item quantity="other">Move %d items to trash?</item>
+    </plurals>
+    <string name="platform_full_access" tools:ignore="MissingTranslation">Allow all</string>
+    <string name="platform_in_settings_tap_photos_and_choose_full_access" tools:ignore="MissingTranslation">In Settings, tap Permissions &gt; Photos and videos, then choose Allow all.</string>
+    <string name="platform_in_settings_turn_tidybyte_s_photos_access_off_then_on_again" tools:ignore="MissingTranslation">In Settings, tap Permissions &gt; Photos and videos. Choose Don\'t allow, then choose Allow all.</string>
+    <string name="platform_limited_access" tools:ignore="MissingTranslation">Allow limited access</string>
+    <string name="platform_no_mail_account" tools:ignore="MissingTranslation">No Email App</string>
+    <string name="platform_no_accessible_user_albums" tools:ignore="MissingTranslation">No accessible albums.</string>
+    <string name="platform_no_email_account_is_set_up_on_this_device_please_email_us_at" tools:ignore="MissingTranslation">No email app is set up on this device. Please email us at %s.</string>
+    <string name="platform_no_mail_account_is_set_up_on_this_device_email_us_at_x" tools:ignore="MissingTranslation">No email app is set up on this device. Email us at %s.</string>
+    <string name="platform_no_photos_over_n_mb_are_left_to_compress_heic_photos_are_alr" tools:ignore="MissingTranslation">No photos over %d MB are left to compress. HEIF photos are already small.</string>
+    <string name="platform_not_in_any_user_album" tools:ignore="MissingTranslation">Not in Any Album</string>
+    <string name="platform_open_photos" tools:ignore="MissingTranslation">Open Gallery App</string>
+    <string name="platform_re_encode_to_heic_full_resolution" tools:ignore="MissingTranslation">Re-encode at full resolution</string>
+    <string name="platform_the_selected_items_will_be_deleted_from_photos" tools:ignore="MissingTranslation">The selected items will be moved to the trash.</string>
+    <string name="platform_the_selected_photos_will_be_deleted_from_photos" tools:ignore="MissingTranslation">The selected photos will be moved to the trash.</string>
+    <string name="platform_the_selected_screenshots_will_be_deleted_from_photos" tools:ignore="MissingTranslation">The selected screenshots will be moved to the trash.</string>
+    <string name="platform_this_build_has_no_google_client_id_see_ios_docs_google_photo" tools:ignore="MissingTranslation">This build has no Google client ID.</string>
+    <string name="platform_this_item_will_be_deleted_from_photos" tools:ignore="MissingTranslation">This item will be moved to the trash.</string>
+    <string name="platform_this_photo_will_be_deleted_from_photos" tools:ignore="MissingTranslation">This photo will be moved to the trash.</string>
+    <string name="platform_this_screenshot_will_be_deleted_from_photos" tools:ignore="MissingTranslation">This screenshot will be moved to the trash.</string>
+    <string name="platform_tidybyte_has_access_to_some_of_your_photos_but_none_are_shar" tools:ignore="MissingTranslation">TidyByte has access to some of your photos, but none are shared with it yet, so there are no albums to list. Pick the photos it can see, or allow access to all photos in Settings.</string>
+    <string name="platform_tidybyte_has_permission_to_see_some_of_your_photos_but_none" tools:ignore="MissingTranslation">TidyByte has permission to see some of your photos, but none are shared with it right now, so there is nothing to review. Pick the photos it can see, or allow access to all photos in Settings.</string>
+    <string name="platform_tidybyte_is_built_only_with_apple_frameworks_it_includes_no" tools:ignore="MissingTranslation">TidyByte uses open-source libraries. Their licenses are listed below.</string>
 </resources>

@@ -13,7 +13,6 @@
     <string name="x_of_x_used">%1$s / %2$s பயன்படுத்தப்பட்டது</string>
     <string name="x_of_n">%2$d-இல் %1$s</string>
     <string name="x_of_n_reviewed">%2$d-இல் %1$s பார்க்கப்பட்டது</string>
-    <string name="x_of_media_will_be_deleted_from_photos">புகைப்படங்களிலிருந்து %s மீடியா நீக்கப்படும்.</string>
     <string name="x_total">%s மொத்தம்</string>
     <string name="x_used">%s பயன்படுத்தப்பட்டது</string>
     <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s TidyByte உடன் — தனியுரிமை கொண்ட, சாதனத்திலேயே இயங்கும் புகைப்பட சுத்தம் செய்யும் ஆப். %2$s</string>
@@ -114,21 +113,9 @@
         <item quantity="one">%d புகைப்படத்தைப் பகுப்பாய்வு செய்ய முடியவில்லை.</item>
         <item quantity="other">%d புகைப்படங்களைப் பகுப்பாய்வு செய்ய முடியவில்லை.</item>
     </plurals>
-    <plurals name="n_photo_could_not_be_scored_from_a_local_image">
-        <item quantity="one">%d புகைப்படத்தை உள்ளக படத்திலிருந்து மதிப்பிட முடியவில்லை.</item>
-        <item quantity="other">%d புகைப்படங்களை உள்ளக படங்களிலிருந்து மதிப்பிட முடியவில்லை.</item>
-    </plurals>
-    <plurals name="n_photo_had_no_local_analysis_image">
-        <item quantity="one">%d புகைப்படத்திற்கு உள்ளக பரிசோதனை படம் இல்லை.</item>
-        <item quantity="other">%d புகைப்படங்களுக்கு உள்ளக பரிசோதனை படம் இல்லை.</item>
-    </plurals>
     <plurals name="n_photos">
         <item quantity="one">%d புகைப்படம்</item>
         <item quantity="other">%d புகைப்படங்கள்</item>
-    </plurals>
-    <plurals name="n_photos_could_not_be_indexed_from_a_local_image">
-        <item quantity="one">%d புகைப்படத்தை உள்ளக படத்திலிருந்து குறியிட முடியவில்லை.</item>
-        <item quantity="other">%d புகைப்படங்களை உள்ளக படங்களிலிருந்து குறியிட முடியவில்லை.</item>
     </plurals>
     <plurals name="n_photos_over_n_mb_that_can_shrink">
         <item quantity="one">%1$d புகைப்படம் %2$d MB-க்கு மேல், சுருக்கக்கூடியது</item>
@@ -204,8 +191,6 @@
     <string name="s_1_burst_cleaned_down_to_a_single_photo">1 பர்ஸ்ட் ஒரே புகைப்படமாகச் சுத்தம் செய்யப்பட்டது.</string>
     <string name="s_3_years">3 ஆண்டுகள்</string>
     <string name="s_6_months">6 மாதங்கள்</string>
-    <string name="a_screen_time_or_device_management_restriction_is_blocking_p">ஸ்கிரீன் டைம் அல்லது சாதன-நிர்வாகக் கட்டுப்பாடு புகைப்பட அணுகலைத் தடுக்கிறது. அமைப்புகளில் உள்ள புகைப்படம் சுவிட்ச் அதை மாற்ற முடியாது — அந்தக் கட்டுப்பாட்டை முதலில் நீக்க வேண்டும்.</string>
-    <string name="a_lens_smudge_may_have_reduced_image_clarity">லென்ஸில் உள்ள கறையால் படத்தின் தெளிவு குறைந்திருக்கலாம்.</string>
     <string name="album">ஆல்பம்</string>
     <string name="about">பற்றி</string>
     <string name="access_to_your_photos">உங்கள் புகைப்படங்களுக்கான அணுகல்</string>
@@ -221,8 +206,6 @@
     <string name="album_name">ஆல்பம் பெயர்</string>
     <string name="album_not_found">ஆல்பம் கிடைக்கவில்லை.</string>
     <string name="albums">ஆல்பங்கள்</string>
-    <string name="albums_need_full_access">ஆல்பங்களுக்கு முழு அணுகல் தேவை</string>
-    <string name="albums_group_this_media_their_names_do_not_verify_which_app">ஆல்பங்கள் இந்த மீடியாவைத் தொகுத்து வைக்கின்றன; அவற்றின் பெயர்கள் எந்த ஆப் இதைச் சேமித்தது என்பதை உறுதிப்படுத்தாது. நீக்கினால் உருப்படிகள் புகைப்படங்களிலிருந்து நீங்கும், அரட்டைச் சேமிப்பகத்திலிருந்து அல்ல.</string>
     <string name="all">அனைத்தும்</string>
     <string name="all_albums">எல்லா ஆல்பங்களும்</string>
     <string name="all_caught_up">அனைத்தும் முடிந்தது!</string>
@@ -268,7 +251,6 @@
     <string name="by_source">மூலம் வாரியாக</string>
     <string name="by_year">ஆண்டு வாரியாக</string>
     <string name="camera">கேமரா</string>
-    <string name="camera_formats">கேமரா வடிவங்கள்</string>
     <string name="can_t_fit">பொருந்தவில்லை</string>
     <string name="can_t_reach_the_size_limit_kept_original">அளவு வரம்பை எட்ட முடியவில்லை — மூலம் வைக்கப்பட்டது</string>
     <string name="cancel">ரத்து செய்</string>
@@ -319,7 +301,6 @@
     <string name="convert_now">இப்போது மாற்று</string>
     <string name="convert_to_stills_save_space">நிலைப்படங்களாக மாற்றி இடத்தைச் சேமி</string>
     <string name="converted_n_of_n_n_failed">%1$d-இல் %2$d மாற்றப்பட்டன. %3$d மாற்ற முடியவில்லை.</string>
-    <string name="copies_kept_both_versions_are_in_your_library_delete_either">நகல்கள் வைக்கப்பட்டன. இரண்டு பதிப்புகளும் உங்கள் நூலகத்தில் உள்ளன; புகைப்படங்களில் ஏதேனும் ஒன்றை நீக்கவும்.</string>
     <string name="copy_saved">நகல் சேமிக்கப்பட்டது</string>
     <string name="copy_saved_x_original_kept">நகல் சேமிக்கப்பட்டது (%s) — மூலம் வைக்கப்பட்டது</string>
     <string name="could_not_clear_swipe_history_please_try_again">ஸ்வைப் வரலாற்றை அழிக்க முடியவில்லை. மீண்டும் முயற்சி செய்யவும்.</string>
@@ -373,10 +354,6 @@
     <plurals name="delete_n_item">
         <item quantity="one">%d உருப்படியை நீக்கு</item>
         <item quantity="other">%d உருப்படிகளை நீக்கு</item>
-    </plurals>
-    <plurals name="delete_n_items_from_photos">
-        <item quantity="one">புகைப்படங்களிலிருந்து %d உருப்படியை நீக்கவா?</item>
-        <item quantity="other">புகைப்படங்களிலிருந்து %d உருப்படிகளை நீக்கவா?</item>
     </plurals>
     <string name="delete_1_item">1 உருப்படியை நீக்கு</string>
     <string name="delete_item">உருப்படியை நீக்கவா?</string>
@@ -450,11 +427,9 @@
     <string name="find_exact_visual_duplicates">சரியான &amp; காட்சி நகல்களைக் கண்டறி</string>
     <string name="find_exact_and_near_duplicate_photos">சரியான மற்றும் கிட்டத்தட்ட ஒத்த நகல் புகைப்படங்களைக் கண்டறி</string>
     <string name="food">உணவு</string>
-    <string name="for_smaller_future_captures_open_settings_camera_formats_and">எதிர்காலத்தில் சிறிய அளவில் எடுக்க அமைப்புகள் → கேமரா → வடிவங்கள் என்பதைத் திறந்து, கிடைக்கும் இடத்தில் High Efficiency, ProRAW, ProRes ஆகியவற்றைப் பாருங்கள். இது ஏற்கனவே உள்ள மீடியாவை மாற்றாது.</string>
     <string name="free_up_space">இடத்தைக் காலி செய்</string>
     <string name="free_up_x">%s காலி செய்</string>
     <string name="freed">விடுவிக்கப்பட்டது</string>
-    <string name="full_access">முழு அணுகல்</string>
     <string name="go_to_cleanup_tools">சுத்தம் கருவிகளுக்குச் செல்</string>
     <string name="good">சரியானது</string>
     <string name="good_quality_moderate_savings">நல்ல தரம், மிதமான சேமிப்பு</string>
@@ -475,13 +450,9 @@
     <string name="high_quality">உயர் தரம்</string>
     <string name="highest_res">அதிக தெளிவுத்திறன்</string>
     <string name="history">வரலாறு</string>
-    <string name="how_much_can_i_free_up">நான் எவ்வளவு காலி செய்ய முடியும்?</string>
-    <string name="how_much_can_i_free">நான் எவ்வளவு விடுவிக்க முடியும்?</string>
     <string name="i_just_x">நான் இப்போதுதான் %s</string>
     <string name="i_m_cleaning_up_my_photo_library">நான் என் புகைப்பட நூலகத்தைச் சுத்தம் செய்கிறேன்</string>
     <string name="identical_local_files_matched_byte_for_byte">பைட் வாரியாக ஒரே மாதிரியான உள்ளூர் கோப்புகள்.</string>
-    <string name="in_settings_tap_photos_and_choose_full_access">அமைப்புகளில் Photos-ஐத் தட்டி முழு அணுகல் என்பதைத் தேர்ந்தெடுக்கவும்.</string>
-    <string name="in_settings_turn_tidybyte_s_photos_access_off_then_on_again">அமைப்புகளில் TidyByte-இன் புகைப்பட அணுகலை அணைத்து மீண்டும் இயக்கி, “முழு அணுகல்” தேர்ந்தெடுக்கவும்.</string>
     <string name="invalid_image_data">தவறான படத் தரவு.</string>
     <string name="keep">வைத்திரு</string>
     <string name="keep_2">வைத்திரு</string>
@@ -501,7 +472,6 @@
     <string name="kept_highest_resolution">வைக்கப்பட்டது: அதிக தெளிவுத்திறன்</string>
     <string name="kept_last_frame">வைக்கப்பட்டது: கடைசி சட்டகம்</string>
     <string name="kept_your_choice">வைக்கப்பட்டது: உங்கள் தேர்வு</string>
-    <string name="kept_your_pick_in_photos">வைக்கப்பட்டது: புகைப்படங்களில் உங்கள் தேர்வு</string>
     <string name="language">மொழி</string>
     <string name="large_file_threshold">பெரிய கோப்பு வரம்பு</string>
     <string name="large_files">பெரிய கோப்புகள்</string>
@@ -513,13 +483,6 @@
     <string name="last_scan_x_x_to_review">கடைசி ஸ்கேன், %1$s: மதிப்பாய்வு செய்ய %2$s.</string>
     <string name="last_scan_x">கடைசி ஸ்கேன்: %s</string>
     <string name="leaves_this_photo_unchanged_and_won_t_show_it_in_not_swiped">இந்தப் படத்தை மாற்றாமல் விட்டு, மீட்டமைக்கும் வரை «இன்னும் ஸ்வைப் செய்யப்படவில்லை» இல் காட்டாது</string>
-    <string name="lens_smudge_n">லென்ஸ் கறை (%d)</string>
-    <plurals name="lens_analysis_skipped_n_photo">
-        <item quantity="one">லென்ஸ் பரிசோதனை %d புகைப்படத்தைத் தவிர்த்தது.</item>
-        <item quantity="other">லென்ஸ் பரிசோதனை %d புகைப்படங்களைத் தவிர்த்தது.</item>
-    </plurals>
-    <string name="lens_smudge_analysis_is_unavailable_on_this_device">இந்தச் சாதனத்தில் லென்ஸ் கறை பரிசோதனை கிடைக்கவில்லை.</string>
-    <string name="lens_smudge_confidence">லென்ஸ் கறையின் நம்பகத்தன்மை</string>
     <string name="library">நூலகம்</string>
     <string name="library_breakdown">நூலக விவரம்</string>
     <string name="library_size">நூலக அளவு</string>
@@ -529,7 +492,6 @@
     <string name="library_shrank_by_x_x">நூலகம் %1$s %2$s குறைந்தது</string>
     <string name="library_size_chart">நூலக அளவு விளக்கப்படம்</string>
     <string name="light">ஒளி</string>
-    <string name="limited_access">வரம்புக்குட்பட்ட அணுகல்</string>
     <string name="limited_photo_access">வரம்புக்குட்பட்ட புகைப்பட அணுகல்</string>
     <string name="loading">ஏற்றுகிறது</string>
     <string name="loading_albums">ஆல்பங்கள் ஏற்றப்படுகின்றன...</string>
@@ -538,8 +500,6 @@
     <string name="loading_photos">புகைப்படங்கள் ஏற்றப்படுகின்றன...</string>
     <string name="loading_video">வீடியோ ஏற்றப்படுகிறது</string>
     <string name="local">உள்ளக</string>
-    <string name="local_ai_could_not_interpret_this_search">உள்ளூர் AI இந்தத் தேடலைப் புரிந்துகொள்ள முடியவில்லை.</string>
-    <string name="local_ai_is_unavailable">உள்ளூர் AI கிடைக்கவில்லை.</string>
     <string name="longest">மிக நீளமானது</string>
     <string name="low">குறைந்த</string>
     <string name="lower_quality_maximum_savings">குறைந்த தரம், அதிகபட்ச சேமிப்பு</string>
@@ -572,7 +532,6 @@
     <string name="no_large_files">பெரிய கோப்புகள் இல்லை</string>
     <string name="no_large_photos">பெரிய புகைப்படங்கள் இல்லை</string>
     <string name="no_large_videos">பெரிய வீடியோக்கள் இல்லை</string>
-    <string name="no_mail_account">மெயில் கணக்கு இல்லை</string>
     <string name="no_media">மீடியா இல்லை</string>
     <string name="no_photos">புகைப்படங்கள் இல்லை</string>
     <string name="no_photos_found">புகைப்படங்கள் எதுவும் கிடைக்கவில்லை</string>
@@ -581,16 +540,13 @@
     <string name="no_screenshots">ஸ்கிரீன்ஷாட்கள் இல்லை</string>
     <string name="no_similar_photos_found">ஒத்த புகைப்படங்கள் எதுவும் கிடைக்கவில்லை</string>
     <string name="no_videos">வீடியோக்கள் இல்லை</string>
-    <string name="no_accessible_user_albums">அணுகக்கூடிய பயனர் ஆல்பங்கள் இல்லை.</string>
     <string name="no_activity">செயல்பாடு இல்லை</string>
     <string name="no_albums_with_photos_were_found">புகைப்படங்கள் உள்ள ஆல்பங்கள் எதுவும் கிடைக்கவில்லை.</string>
     <string name="no_authorization_code">அங்கீகாரக் குறியீடு இல்லை.</string>
     <string name="no_change_x">%s மாற்றம் இல்லை</string>
     <string name="no_data_available">தரவு இல்லை</string>
-    <string name="no_email_account_is_set_up_on_this_device_please_email_us_at">இந்தச் சாதனத்தில் மின்னஞ்சல் கணக்கு அமைக்கப்படவில்லை. %s-க்கு எங்களுக்கு மின்னஞ்சல் அனுப்பவும்.</string>
     <string name="no_files_larger_than_n_mb_lower_the_threshold_to_see_more">%d MB-ஐ விட பெரிய கோப்புகள் இல்லை. மேலும் பார்க்க வரம்பைக் குறைக்கவும்.</string>
     <string name="no_issues_found_in_this_category">இந்த வகையில் எந்தப் பிரச்சினையும் கிடைக்கவில்லை.</string>
-    <string name="no_mail_account_is_set_up_on_this_device_email_us_at_x">இந்தச் சாதனத்தில் மெயில் கணக்கு அமைக்கப்படவில்லை. %s-க்கு எங்களுக்கு மின்னஞ்சல் அனுப்பவும்.</string>
     <string name="no_matching_media">பொருந்தும் மீடியா இல்லை</string>
     <string name="no_matching_photos">பொருந்தும் புகைப்படங்கள் இல்லை</string>
     <string name="no_more_items">மேலும் உருப்படிகள் இல்லை</string>
@@ -599,7 +555,6 @@
     <string name="no_photos_full_of_text_are_this_old">இவ்வளவு பழைய உரை நிறைந்த புகைப்படங்கள் இல்லை.</string>
     <string name="no_photos_in_this_category">இந்த வகையில் புகைப்படங்கள் இல்லை.</string>
     <string name="no_photos_larger_than_n_mb_lower_the_threshold_or_switch_to">%d MB-ஐ விட பெரிய புகைப்படங்கள் இல்லை. வரம்பைக் குறைக்கவும் அல்லது அனைத்தும்/வீடியோக்களுக்கு மாறவும்.</string>
-    <string name="no_photos_over_n_mb_are_left_to_compress_heic_photos_are_alr">சுருக்குவதற்கு %d MB-க்கு மேல் புகைப்படங்கள் எதுவும் மீதமில்லை. HEIC புகைப்படங்கள் ஏற்கனவே சிறியவை.</string>
     <string name="no_savings">சேமிப்பு இல்லை</string>
     <string name="no_savings_kept_original">சேமிப்பு இல்லை — மூலம் வைக்கப்பட்டது</string>
     <string name="no_screen_recordings_were_found">திரைப் பதிவுகள் எதுவும் கிடைக்கவில்லை.</string>
@@ -610,7 +565,6 @@
     <string name="not_now">இப்போது வேண்டாம்</string>
     <string name="not_swiped_yet">இன்னும் ஸ்வைப் செய்யப்படவில்லை</string>
     <string name="not_enough_data_yet_tidybyte_records_the_size_once_a_day_whe">இன்னும் போதுமான தரவு இல்லை. ஆப்பைத் திறக்கும்போது TidyByte நாளுக்கு ஒருமுறை அளவைப் பதிவு செய்யும்.</string>
-    <string name="not_in_any_user_album">எந்தப் பயனர் ஆல்பத்திலும் இல்லை</string>
     <string name="not_loaded_yet_delete_is_off_until_it_shows">இன்னும் ஏற்றப்படவில்லை. அது தெரியும் வரை நீக்கம் முடக்கப்பட்டுள்ளது.</string>
     <string name="not_marked_for_deletion">நீக்குவதற்குக் குறிக்கப்படவில்லை</string>
     <string name="not_now_2">இப்போது வேண்டாம்</string>
@@ -634,18 +588,10 @@
     <string name="older_than_3_months">3 மாதங்களுக்கு மேல் பழையவை</string>
     <string name="oldest">மிகப் பழையது</string>
     <string name="open_google_photos">Google Photos-ஐத் திற</string>
-    <string name="open_photos">புகைப்படங்களைத் திற</string>
     <string name="open_settings">அமைப்புகளைத் திற</string>
-    <string name="open_tidybyte_and_start_reviewing_photos">TidyByte-ஐத் திறந்து புகைப்படங்களைப் பார்க்கத் தொடங்குங்கள்.</string>
-    <string name="open_tidybyte_once_so_it_can_scan_your_library">உங்கள் நூலகத்தை ஸ்கேன் செய்ய TidyByte-ஐ ஒருமுறை திறக்கவும்.</string>
     <string name="open_tidybyte_to_finish">முடிக்க TidyByte-ஐத் திற</string>
     <string name="open_tidybyte_to_refresh">புதுப்பிக்க TidyByte-ஐத் திற</string>
     <string name="open_tidybyte_to_scan_your_library">உங்கள் நூலகத்தை ஸ்கேன் செய்ய TidyByte-ஐத் திற</string>
-    <string name="open_tidybyte_s_duplicate_finder">TidyByte-இன் நகல் கண்டறியியைத் திற.</string>
-    <string name="open_tidybyte_s_savings_summary">TidyByte-இன் சேமிப்புச் சுருக்கத்தைத் திற.</string>
-    <string name="open_tidybyte_s_screenshot_cleaner">TidyByte-இன் ஸ்கிரீன்ஷாட் கிளீனரைத் திற.</string>
-    <string name="open_tidybyte_s_storage_dashboard">TidyByte-இன் சேமிப்பக டாஷ்போர்டைத் திற.</string>
-    <string name="open_tidybyte_s_video_compression_tool">TidyByte-இன் வீடியோ சுருக்கக் கருவியைத் திற.</string>
     <string name="opens_the_album_picker_to_file_this_photo">இந்தப் புகைப்படத்தைச் சேர்க்க ஆல்பம் தேர்வியைத் திறக்கிறது</string>
     <string name="opens_the_photo_full_screen">புகைப்படத்தை முழுத்திரையில் திறக்கிறது</string>
     <string name="opens_the_side_by_side_comparison">பக்கத்துக்குப் பக்க ஒப்பீட்டைத் திறக்கிறது</string>
@@ -661,7 +607,6 @@
     <string name="photo">புகைப்படம்</string>
     <string name="photo_access_is_off">புகைப்பட அணுகல் அணைக்கப்பட்டுள்ளது</string>
     <string name="photo_access_is_on">புகைப்பட அணுகல் இயக்கத்தில் உள்ளது</string>
-    <string name="photo_access_is_restricted">புகைப்பட அணுகல் வரம்புக்குட்பட்டுள்ளது</string>
     <string name="photo_compression">புகைப்பட சுருக்கம்</string>
     <string name="photo_library">புகைப்பட நூலகம்</string>
     <string name="photo_not_found">புகைப்படம் கிடைக்கவில்லை.</string>
@@ -691,13 +636,11 @@
     <string name="preview_screenshot_x">ஸ்கிரீன்ஷாட் முன்னோட்டம், %s</string>
     <string name="preview_video_x">வீடியோ முன்னோட்டம், %s</string>
     <string name="previous">முந்தையது</string>
-    <string name="proraw_prores_and_raw_jpeg_totals_are_unavailable_from_the_p">இங்கு பயன்படுத்தப்படும் புகைப்பட துணைவகை மெட்டாடேட்டாவில் ProRAW, ProRes மற்றும் RAW+JPEG மொத்தங்கள் கிடைக்காது.</string>
     <string name="quality_analyzed_from_a_low_resolution_copy">குறைந்த தெளிவுத்திறன் நகலிலிருந்து தரம் பரிசோதிக்கப்பட்டது</string>
     <string name="quality_for_selected_items">தேர்ந்தெடுத்த உருப்படிகளின் தரம்</string>
     <string name="quality_x">தரம்: %s</string>
     <string name="quality_x_keep_originals">தரம்: %s · மூலங்களை வைத்திரு</string>
     <string name="re_encode_photos_to_save_space">இடத்தைச் சேமிக்க புகைப்படங்களை மீண்டும் என்கோட் செய்</string>
-    <string name="re_encode_to_heic_full_resolution">HEIC-ஆக மீண்டும் என்கோட் செய், முழு தெளிவுத்திறன்</string>
     <string name="reads_the_text_in_your_photos_on_this_device">இந்தச் சாதனத்திலேயே உங்கள் புகைப்படங்களில் உள்ள உரையைப் படிக்கிறது</string>
     <string name="recent">சமீபத்தியவை</string>
     <string name="recent_cleanups">சமீபத்திய சுத்தங்கள்</string>
@@ -721,7 +664,6 @@
     <string name="resize_to_2k_maximum_savings">2K-ஆக அளவு மாற்று, அதிகபட்ச சேமிப்பு</string>
     <string name="resize_to_3k_good_savings">3K-ஆக அளவு மாற்று, நல்ல சேமிப்பு</string>
     <string name="resolution">தெளிவுத்திறன்</string>
-    <string name="restricted">கட்டுப்படுத்தப்பட்டது</string>
     <string name="resume_session">அமர்வைத் தொடர்</string>
     <string name="returns_to_the_swipe_home">ஸ்வைப் முகப்பிற்குத் திரும்பும்</string>
     <string name="reverts_your_last_swipe">உங்கள் கடைசி ஸ்வைப்பை மீளச் செய்யும்</string>
@@ -858,7 +800,6 @@
     <string name="swipe_sessions_cleared">ஸ்வைப் அமர்வுகள் அழிக்கப்பட்டன</string>
     <string name="swipe_to_organize">ஒழுங்கமைக்க ஸ்வைப் செய்</string>
     <string name="tell_us_what_got_in_the_way">எது தடையாக இருந்தது என்று சொல்லுங்கள்.</string>
-    <string name="tells_you_how_much_space_tidybyte_can_help_you_reclaim">TidyByte எவ்வளவு இடத்தை மீட்க உதவும் என்பதைச் சொல்கிறது.</string>
     <string name="text_photos">உரைப் புகைப்படங்கள்</string>
     <string name="thanks_for_the_support">ஆதரவுக்கு நன்றி</string>
     <string name="that_photo_can_t_be_undone_anymore">அந்தப் புகைப்படத்தை இனி மீளச் செய்ய முடியாது.</string>
@@ -869,26 +810,17 @@
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">செய்தியை அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது %s-க்கு எங்களுக்கு மின்னஞ்சல் அனுப்பவும்.</string>
     <string name="the_message_couldn_t_be_sent_try_again_or_email_us_at_x">செய்தியை அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது %s-க்கு எங்களுக்கு மின்னஞ்சல் அனுப்பவும்.</string>
     <string name="the_selected_burst_frames_will_be_deleted_your_chosen_best_p">தேர்ந்தெடுத்த பர்ஸ்ட் சட்டங்கள் நீக்கப்படும். நீங்கள் தேர்ந்தெடுத்த சிறந்த புகைப்படங்கள் வைக்கப்படும்.</string>
-    <string name="the_selected_items_will_be_deleted_from_photos">தேர்ந்தெடுத்த உருப்படிகள் புகைப்படங்களிலிருந்து நீக்கப்படும்.</string>
-    <string name="the_selected_photos_will_be_deleted_from_photos">தேர்ந்தெடுத்த புகைப்படங்கள் புகைப்படங்களிலிருந்து நீக்கப்படும்.</string>
-    <string name="the_selected_screenshots_will_be_deleted_from_photos">தேர்ந்தெடுத்த ஸ்கிரீன்ஷாட்கள் புகைப்படங்களிலிருந்து நீக்கப்படும்.</string>
     <string name="the_session_includes_every_photo_and_video_taken_on_or_befor">இந்த அமர்வில் இந்தத் தேதியில் அல்லது அதற்கு முன் எடுத்த ஒவ்வொரு புகைப்படமும் வீடியோவும் அடங்கும்.</string>
     <string name="there_isn_t_enough_free_space_to_compress_the_selected_photo">தேர்ந்தெடுத்த புகைப்படங்களைச் சுருக்குவதற்குப் போதுமான காலி இடம் இல்லை. சிறிது இடத்தைக் காலி செய்து மீண்டும் முயற்சி செய்யுங்கள்.</string>
     <string name="there_isn_t_enough_free_space_to_compress_the_selected_video">தேர்ந்தெடுத்த வீடியோக்களைச் சுருக்குவதற்குப் போதுமான காலி இடம் இல்லை. சிறிது இடத்தைக் காலி செய்து மீண்டும் முயற்சி செய்யுங்கள்.</string>
-    <string name="these_formats_can_overlap_sizes_describe_your_library_not_sp">இந்த வடிவங்கள் ஒன்றின்மேல் ஒன்று இருக்கலாம். அளவுகள் உங்கள் நூலகத்தைக் குறிக்கின்றன, விடுவிக்கப்போகும் இடத்தை அல்ல.</string>
     <string name="these_words_do_not_form_a_supported_label_search_try_visible">இந்த வார்த்தைகள் ஆதரிக்கப்படும் லேபிள் தேடலை உருவாக்கவில்லை. நாய் அல்லது கடற்கரை போன்ற கண்ணுக்குத் தெரியும் உள்ளடக்கத்தை முயற்சி செய்யுங்கள். லேபிள் தேடல் தேதிகள், பெயர்கள், விலக்கல்களை ஆதரிக்காது.</string>
-    <string name="this_build_has_no_google_client_id_see_ios_docs_google_photo">இந்தப் பதிப்பில் Google கிளையன்ட் ID இல்லை. ios/docs/google-photos-oauth-setup.md பார்க்கவும்.</string>
     <string name="this_deletes_this_item_from_your_photo_library_x">இது இந்த உருப்படியை உங்கள் புகைப்பட நூலகத்திலிருந்து நீக்கும். %s</string>
     <string name="this_item_can_t_be_compressed_as_a_photo">இந்த உருப்படியை புகைப்படமாகச் சுருக்க முடியாது.</string>
     <string name="this_item_uses_x_review_whether_you_need_it">இந்த உருப்படி %s பயன்படுத்துகிறது; உங்களுக்கு இது தேவையா எனப் பாருங்கள்.</string>
-    <string name="this_item_will_be_deleted_from_photos">இந்த உருப்படி புகைப்படங்களிலிருந்து நீக்கப்படும்.</string>
-    <string name="this_language_is_not_supported_by_local_ai">இந்த மொழிக்கு உள்ளூர் AI ஆதரவு இல்லை.</string>
     <string name="this_photo_has_very_high_brightness">இந்தப் புகைப்படத்தின் ஒளிர்வு மிக அதிகம்.</string>
     <string name="this_photo_has_very_low_brightness">இந்தப் புகைப்படத்தின் ஒளிர்வு மிகக் குறைவு.</string>
     <string name="this_photo_may_be_out_of_focus">இந்தப் புகைப்படம் கவனம் விலகி இருக்கலாம்.</string>
     <string name="this_photo_received_a_low_visual_quality_score">இந்தப் புகைப்படத்திற்குக் காட்சித் தர மதிப்பெண் குறைவாக இருந்தது.</string>
-    <string name="this_photo_will_be_deleted_from_photos">இந்தப் புகைப்படம் புகைப்படங்களிலிருந்து நீக்கப்படும்.</string>
-    <string name="this_screenshot_will_be_deleted_from_photos">இந்த ஸ்கிரீன்ஷாட் புகைப்படங்களிலிருந்து நீக்கப்படும்.</string>
     <string name="this_will_delete_x_x">இது %1$s-ஐ நீக்கும். %2$s</string>
     <plurals name="this_will_delete_n_duplicate_items_x">
         <item quantity="one">இது %1$d நகல் உருப்படியை நீக்கும். %2$s</item>
@@ -900,14 +832,10 @@
     <string name="tidybyte_can_only_see_the_photos_you_picked_add_more_wheneve">நீங்கள் தேர்ந்தெடுத்த புகைப்படங்களை மட்டுமே TidyByte பார்க்க முடியும். மீதமுள்ள நூலகத்தை மதிப்பாய்வு செய்ய வேண்டும்போது மேலும் புகைப்படங்களைச் சேர்க்கலாம்.</string>
     <string name="tidybyte_can_only_see_the_photos_you_selected">நீங்கள் தேர்ந்தெடுத்த புகைப்படங்களை மட்டுமே TidyByte பார்க்க முடியும்.</string>
     <string name="tidybyte_can_review_your_library_on_this_device_nothing_is_u">TidyByte இந்தச் சாதனத்தில் உங்கள் நூலகத்தை மதிப்பாய்வு செய்ய முடியும். எதுவும் பதிவேற்றப்படாது, உங்கள் ஒப்புதல் இல்லாமல் எதுவும் மாறாது.</string>
-    <string name="tidybyte_has_access_to_some_of_your_photos_but_none_are_shar">TidyByte-க்கு உங்கள் சில புகைப்படங்களைப் பார்க்க அனுமதி உள்ளது, ஆனால் இப்போது எந்தப் புகைப்படமும் பகிரப்படவில்லை, எனவே காட்ட ஆல்பங்கள் இல்லை. அது பார்க்கக்கூடிய புகைப்படங்களைத் தேர்ந்தெடுக்கவும், அல்லது அமைப்புகளில் “முழு அணுகல்” என மாற்றவும்.</string>
     <string name="tidybyte_has_no_account_and_no_servers_every_scan_comparison">TidyByte-க்குக் கணக்கும் இல்லை, சர்வர்களும் இல்லை. ஒவ்வொரு ஸ்கேன், ஒப்பீடு மற்றும் பகுப்பாய்வும் இங்கே இந்தச் சாதனத்திலேயே நடக்கிறது.</string>
     <string name="tidybyte_has_no_account_and_no_servers_your_photos_and_activ">TidyByte-க்குக் கணக்கும் இல்லை, சர்வர்களும் இல்லை. உங்கள் புகைப்படங்களும் செயல்பாடும் உங்கள் சாதனத்தை விட்டு வெளியேறாது.</string>
     <string name="tidybyte_has_no_account_and_no_servers_your_photos_and_act_2">TidyByte-க்குக் கணக்கும் இல்லை, சர்வர்களும் இல்லை. உங்கள் புகைப்படங்களும் செயல்பாடும் உங்கள் சாதனத்தை விட்டு வெளியேறாது. நீங்கள் Google Photos-ஐ இணைத்தால் மட்டுமே TidyByte இணையத்தில் செல்லும், அப்போதும் Google-க்கு மட்டுமே.</string>
-    <string name="tidybyte_has_permission_to_see_some_of_your_photos_but_none">TidyByte-க்கு உங்கள் சில புகைப்படங்களைப் பார்க்க அனுமதி உள்ளது, ஆனால் இப்போது எந்தப் புகைப்படமும் பகிரப்படவில்லை, எனவே மதிப்பாய்வு செய்ய ஒன்றுமில்லை. அது பார்க்கக்கூடிய புகைப்படங்களைத் தேர்ந்தெடுக்கவும், அல்லது அமைப்புகளில் “முழு அணுகல்” என மாற்றவும்.</string>
-    <string name="tidybyte_is_built_only_with_apple_frameworks_it_includes_no">TidyByte Apple கட்டமைப்புகளை மட்டுமே கொண்டு உருவாக்கப்பட்டது. இதில் மூன்றாம் தரப்புக் குறியீடு இல்லை.</string>
     <string name="tidybyte_saves_a_new_smaller_copy_of_each_photo_and_keeps_th">TidyByte ஒவ்வொரு புகைப்படத்தின் புதிய, சிறிய நகலைச் சேமித்து மூலங்களை வைத்திருக்கும். இரண்டு பதிப்புகளும் உங்கள் நூலகத்தில் கிடைக்கும்.</string>
-    <string name="tidybyte_stopped_compression_because_it_left_the_foreground">பயன்பாடு முன்னணியிலிருந்து வெளியேறியதால் TidyByte சுருக்குதலை நிறுத்தியது. சுருக்கும் போது TidyByte-ஐ திறந்து வைத்திருந்து, மீண்டும் முயற்சிக்கவும்.</string>
     <string name="time_window_n_s">நேர வரம்பு: %d வினாடிகள்</string>
     <string name="time_for_a_photo_cleanup">புகைப்பட சுத்தத்திற்கான நேரம்</string>
     <string name="time_window_photos_taken_this_close_together_count_as_simila">நேர வரம்பு: இவ்வளவு நெருக்கமாக எடுத்த புகைப்படங்கள் ஒத்தவையாகக் கணக்கிடப்படும். அதிக மங்கல் உணர்திறன் அதிக புகைப்படங்களைக் குறிக்கும். பரந்த வரிசைப்படுத்தல் அதிக புகைப்படங்களை வகைகளில் சேர்க்கும், தவறுகளும் அதிகரிக்கும்.</string>
@@ -974,7 +902,6 @@
     <string name="your_library_changed_scan_again_before_searching">உங்கள் நூலகம் மாறியது. தேடுவதற்கு முன் மீண்டும் ஸ்கேன் செய்யவும்.</string>
     <string name="your_library_is_empty">உங்கள் நூலகம் காலியாக உள்ளது.</string>
     <string name="your_library_looks_clean">உங்கள் நூலகம் சுத்தமாகத் தெரிகிறது!</string>
-    <string name="your_library_looks_tidy_nothing_obvious_to_clean_up">உங்கள் நூலகம் ஒழுங்காகத் தெரிகிறது. சுத்தம் செய்ய தெளிவாக எதுவும் இல்லை.</string>
     <string name="your_new_copies_are_saved_nothing_was_lost_try_again_to_dele">உங்கள் புதிய நகல்கள் சேமிக்கப்பட்டன. எதுவும் இழக்கப்படவில்லை. மூலங்களை நீக்கி இடத்தைக் காலி செய்ய மீண்டும் முயற்சிக்கவும், அல்லது புதிய நகல்களை அகற்றவும்.</string>
     <string name="your_new_copies_are_saved_nothing_was_lost_try_again_to_de_2">உங்கள் புதிய நகல்கள் சேமிக்கப்பட்டன. எதுவும் இழக்கப்படவில்லை. மூலங்களை நீக்கவோ, புதிய நகல்களை அகற்றவோ, இரண்டு பதிப்புகளையும் வைத்திருக்கவோ மீண்டும் முயற்சிக்கவும்.</string>
     <string name="your_photo_library_is_clean">உங்கள் புகைப்பட நூலகம் சுத்தமாக உள்ளது!</string>

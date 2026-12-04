@@ -127,15 +127,28 @@ A non-draft entry needs all 21 languages.
 
 ## iOS strings with iPhone wording
 
-`ios-specific.json` lists every catalog key that matches
-`iCloud|iPhone|iPad|iOS|Siri|App Store|Recently Deleted|Live Photo|Photos app`.
+`ios-specific.json` lists the catalog keys whose English names an Apple
+product, app, setting or feature that Android does not have, or names
+differently. It holds two kinds of key:
+
+- Every key that matches `IOS_SPECIFIC_PATTERN` in `build.mjs`: iCloud, iPhone,
+  iOS, Siri, App Store, Apple, Recently Deleted, Live Photo, the Photos app
+  ("from Photos", "Open Photos"), "Full Access" and "Limited Access", Screen
+  Time, Restricted, HEIC, ProRAW, lens smudge, local AI, user albums, mail
+  accounts, and Apple UI names such as Control Center or Dynamic Island.
+- Keys that a pattern cannot catch, added by hand: App Intents and Siri
+  descriptions, Camera Formats, and iOS background-task errors.
+
 Each entry has the resource name, the iOS English, and either the proposed
-Android English or `"drop": true`.
+Android English or `"drop": true`. Drop a key when its feature does not exist
+on Android (see the "Dropped or replaced" table in the feature spec).
 
 - The build does not write these keys to `strings_ios.xml`. No screen can show
   iPhone wording through `R.string.<name>`.
 - For each entry that is not dropped, `strings/platform.json` has
   `platform_<name>`. Use that resource. It starts as a draft with English only.
+  It must take the same arguments as the iOS English, and it must be a
+  `quantity` entry exactly when the iOS key is a plural.
 - `strings/platform.json` is the source for the Android text.
   `ios-specific.json` is the review record.
 - A new catalog key that matches the pattern fails the build until you add it
@@ -154,8 +167,8 @@ remove `"draft": true`.
 - Plural categories that differ from CLDR.
 - A duplicate name across `ios-names.json` and the JSON files.
 - A `values-he` folder.
-- A catalog key with iPhone wording that is not in `ios-specific.json`, or a
-  rewrite with no `platform_<name>`.
+- A catalog key that matches `IOS_SPECIFIC_PATTERN` but is not in `ios-specific.json`, or a
+  rewrite with no `platform_<name>`, or with arguments that differ from iOS.
 - `plural-args.json` keys that differ from the plural keys with 2 or more
   counts, or an index that does not point to a count.
 - An em dash in any English value written to `values/`. The error names the

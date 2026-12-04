@@ -1,5 +1,11 @@
 [
   {
+    "name": "x_of_media_will_be_deleted_from_photos",
+    "ios": "%@ of media will be deleted from Photos.",
+    "android": "%s of media will be moved to the trash.",
+    "status": "draft"
+  },
+  {
     "name": "n_live_photo_to_convert",
     "ios": "%lld Live Photo to convert",
     "iosForms": {
@@ -36,15 +42,84 @@
     "status": "draft"
   },
   {
+    "name": "n_photo_could_not_be_scored_from_a_local_image",
+    "ios": "%lld photo could not be scored from a local image.",
+    "iosForms": {
+      "one": "%lld photo could not be scored from a local image.",
+      "other": "%lld photos could not be scored from a local image."
+    },
+    "android": {
+      "one": "%d photo could not be scored.",
+      "other": "%d photos could not be scored."
+    },
+    "status": "draft"
+  },
+  {
+    "name": "n_photo_had_no_local_analysis_image",
+    "ios": "%lld photo had no local analysis image.",
+    "iosForms": {
+      "one": "%lld photo had no local analysis image.",
+      "other": "%lld photos had no local analysis image."
+    },
+    "android": {
+      "one": "%d photo had no image to analyze.",
+      "other": "%d photos had no image to analyze."
+    },
+    "status": "draft"
+  },
+  {
+    "name": "n_photos_could_not_be_indexed_from_a_local_image",
+    "ios": "%lld photos could not be indexed from a local image.",
+    "iosForms": {
+      "one": "%lld photo could not be indexed from a local image.",
+      "other": "%lld photos could not be indexed from a local image."
+    },
+    "android": {
+      "one": "%d photo could not be indexed.",
+      "other": "%d photos could not be indexed."
+    },
+    "status": "draft"
+  },
+  {
     "name": "s_1_tidybyte_saves_x_2_when_all_copies_are_saved_ios_asks_yo",
     "ios": "1. TidyByte saves %@.\n2. When all copies are saved, iOS asks you to delete %@.\n\nIf you tap Don't Allow, you keep both versions. Deleted originals stay in Recently Deleted for 30 days.",
     "android": "1. TidyByte saves %1$s.\n2. When all copies are saved, Android asks you to move %2$s to the trash.\n\nIf you don't allow it, you keep both versions. Originals stay in the trash for 30 days.",
     "status": "draft"
   },
   {
+    "name": "a_screen_time_or_device_management_restriction_is_blocking_p",
+    "ios": "A Screen Time or device-management restriction is blocking photo access. The Photos switch in Settings cannot change it — that restriction has to be lifted first.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "a_lens_smudge_may_have_reduced_image_clarity",
+    "ios": "A lens smudge may have reduced image clarity.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "albums_need_full_access",
+    "ios": "Albums Need Full Access",
+    "android": "Albums Need Access to All Photos",
+    "status": "draft"
+  },
+  {
+    "name": "albums_group_this_media_their_names_do_not_verify_which_app",
+    "ios": "Albums group this media; their names do not verify which app saved it. Deleting removes items from Photos, not from chat storage.",
+    "android": "Albums group this media; their names do not verify which app saved it. Deleting moves these files to the trash, so the chat app can no longer show them.",
+    "status": "draft"
+  },
+  {
     "name": "automatic_follows_your_device_tidybyte_changes_immediately_s",
     "ios": "Automatic follows your device. TidyByte changes immediately; some iOS dialogs follow on the next launch.",
     "android": "Automatic follows your phone. TidyByte changes immediately; some system dialogs follow on the next launch.",
+    "status": "draft"
+  },
+  {
+    "name": "camera_formats",
+    "ios": "Camera Formats",
+    "drop": true,
     "status": "draft"
   },
   {
@@ -57,6 +132,12 @@
     "name": "converting_live_photos",
     "ios": "Converting Live Photos",
     "android": "Converting motion photos",
+    "status": "draft"
+  },
+  {
+    "name": "copies_kept_both_versions_are_in_your_library_delete_either",
+    "ios": "Copies kept. Both versions are in your library; delete either one in Photos.",
+    "android": "Copies kept. Both versions are in your library; delete either one in your gallery app.",
     "status": "draft"
   },
   {
@@ -84,6 +165,19 @@
     "status": "draft"
   },
   {
+    "name": "delete_n_items_from_photos",
+    "ios": "Delete %lld items from Photos?",
+    "iosForms": {
+      "one": "Delete %lld item from Photos?",
+      "other": "Delete %lld items from Photos?"
+    },
+    "android": {
+      "one": "Move %d item to trash?",
+      "other": "Move %d items to trash?"
+    },
+    "status": "draft"
+  },
+  {
     "name": "deleted_items_go_to_recently_deleted_in_photos_for_30_days",
     "ios": "Deleted items go to Recently Deleted in Photos for 30 days.",
     "android": "Deleted items go to the trash for 30 days.",
@@ -102,6 +196,42 @@
     "status": "draft"
   },
   {
+    "name": "for_smaller_future_captures_open_settings_camera_formats_and",
+    "ios": "For smaller future captures, open Settings → Camera → Formats and review High Efficiency, ProRAW, and ProRes where available. This does not change existing media.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "full_access",
+    "ios": "Full Access",
+    "android": "Allow all",
+    "status": "draft"
+  },
+  {
+    "name": "how_much_can_i_free_up",
+    "ios": "How Much Can I Free Up?",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "how_much_can_i_free",
+    "ios": "How Much Can I Free?",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "in_settings_tap_photos_and_choose_full_access",
+    "ios": "In Settings, tap Photos and choose Full Access.",
+    "android": "In Settings, tap Permissions > Photos and videos, then choose Allow all.",
+    "status": "draft"
+  },
+  {
+    "name": "in_settings_turn_tidybyte_s_photos_access_off_then_on_again",
+    "ios": "In Settings, turn TidyByte's Photos access off, then on again, and choose Full Access.",
+    "android": "In Settings, tap Permissions > Photos and videos. Choose Don't allow, then choose Allow all.",
+    "status": "draft"
+  },
+  {
     "name": "in_icloud",
     "ios": "In iCloud.",
     "drop": true,
@@ -117,6 +247,46 @@
     "name": "kept_iphone_s_pick",
     "ios": "Kept: iPhone's pick",
     "android": "Kept: camera's pick",
+    "status": "draft"
+  },
+  {
+    "name": "kept_your_pick_in_photos",
+    "ios": "Kept: your pick in Photos",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "lens_smudge_n",
+    "ios": "Lens Smudge (%lld)",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "lens_analysis_skipped_n_photo",
+    "ios": "Lens analysis skipped %lld photo.",
+    "iosForms": {
+      "one": "Lens analysis skipped %lld photo.",
+      "other": "Lens analysis skipped %lld photos."
+    },
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "lens_smudge_analysis_is_unavailable_on_this_device",
+    "ios": "Lens smudge analysis is unavailable on this device.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "lens_smudge_confidence",
+    "ios": "Lens smudge confidence",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "limited_access",
+    "ios": "Limited Access",
+    "android": "Allow limited access",
     "status": "draft"
   },
   {
@@ -150,6 +320,18 @@
     "status": "draft"
   },
   {
+    "name": "local_ai_could_not_interpret_this_search",
+    "ios": "Local AI could not interpret this search.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "local_ai_is_unavailable",
+    "ios": "Local AI is unavailable.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
     "name": "moved_to_recently_deleted",
     "ios": "Moved to Recently Deleted",
     "android": "Moved to trash",
@@ -159,6 +341,42 @@
     "name": "no_live_photos",
     "ios": "No Live Photos",
     "android": "No motion photos",
+    "status": "draft"
+  },
+  {
+    "name": "no_mail_account",
+    "ios": "No Mail Account",
+    "android": "No Email App",
+    "status": "draft"
+  },
+  {
+    "name": "no_accessible_user_albums",
+    "ios": "No accessible user albums.",
+    "android": "No accessible albums.",
+    "status": "draft"
+  },
+  {
+    "name": "no_email_account_is_set_up_on_this_device_please_email_us_at",
+    "ios": "No email account is set up on this device. Please email us at %@.",
+    "android": "No email app is set up on this device. Please email us at %s.",
+    "status": "draft"
+  },
+  {
+    "name": "no_mail_account_is_set_up_on_this_device_email_us_at_x",
+    "ios": "No mail account is set up on this device. Email us at %@.",
+    "android": "No email app is set up on this device. Email us at %s.",
+    "status": "draft"
+  },
+  {
+    "name": "no_photos_over_n_mb_are_left_to_compress_heic_photos_are_alr",
+    "ios": "No photos over %lld MB are left to compress. HEIC photos are already small.",
+    "android": "No photos over %d MB are left to compress. HEIF photos are already small.",
+    "status": "draft"
+  },
+  {
+    "name": "not_in_any_user_album",
+    "ios": "Not in Any User Album",
+    "android": "Not in Any Album",
     "status": "draft"
   },
   {
@@ -192,6 +410,12 @@
     "status": "draft"
   },
   {
+    "name": "open_photos",
+    "ios": "Open Photos",
+    "android": "Open Gallery App",
+    "status": "draft"
+  },
+  {
     "name": "open_photos_find_recently_deleted_under_utilities_then_unloc",
     "ios": "Open Photos, find Recently Deleted under Utilities, then unlock it and delete the items you no longer need.",
     "android": "Open the trash in your gallery app, then delete the items you no longer need.",
@@ -201,6 +425,48 @@
     "name": "open_settings_general_iphone_storage",
     "ios": "Open Settings ▸ General ▸ iPhone Storage",
     "android": "Open Settings > Storage",
+    "status": "draft"
+  },
+  {
+    "name": "open_tidybyte_and_start_reviewing_photos",
+    "ios": "Open TidyByte and start reviewing photos.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "open_tidybyte_once_so_it_can_scan_your_library",
+    "ios": "Open TidyByte once so it can scan your library.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "open_tidybyte_s_duplicate_finder",
+    "ios": "Open TidyByte's duplicate finder.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "open_tidybyte_s_savings_summary",
+    "ios": "Open TidyByte's savings summary.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "open_tidybyte_s_screenshot_cleaner",
+    "ios": "Open TidyByte's screenshot cleaner.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "open_tidybyte_s_storage_dashboard",
+    "ios": "Open TidyByte's storage dashboard.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "open_tidybyte_s_video_compression_tool",
+    "ios": "Open TidyByte's video compression tool.",
+    "drop": true,
     "status": "draft"
   },
   {
@@ -234,6 +500,12 @@
     "status": "draft"
   },
   {
+    "name": "photo_access_is_restricted",
+    "ios": "Photo Access Is Restricted",
+    "drop": true,
+    "status": "draft"
+  },
+  {
     "name": "photo_size_unknown_icloud_only_skipped",
     "ios": "Photo size unknown (iCloud-only) — skipped.",
     "drop": true,
@@ -243,6 +515,12 @@
     "name": "plays_or_pauses_live_photo_motion",
     "ios": "Plays or pauses Live Photo motion",
     "android": "Plays or pauses the motion photo",
+    "status": "draft"
+  },
+  {
+    "name": "proraw_prores_and_raw_jpeg_totals_are_unavailable_from_the_p",
+    "ios": "ProRAW, ProRes, and RAW+JPEG totals are unavailable from the Photos subtype metadata used here.",
+    "drop": true,
     "status": "draft"
   },
   {
@@ -258,9 +536,21 @@
     "status": "draft"
   },
   {
+    "name": "re_encode_to_heic_full_resolution",
+    "ios": "Re-encode to HEIC, full resolution",
+    "android": "Re-encode at full resolution",
+    "status": "draft"
+  },
+  {
     "name": "recently_deleted",
     "ios": "Recently Deleted",
     "android": "Recently deleted",
+    "status": "draft"
+  },
+  {
+    "name": "restricted",
+    "ios": "Restricted",
+    "drop": true,
     "status": "draft"
   },
   {
@@ -282,9 +572,45 @@
     "status": "draft"
   },
   {
+    "name": "tells_you_how_much_space_tidybyte_can_help_you_reclaim",
+    "ios": "Tells you how much space TidyByte can help you reclaim.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
     "name": "the_on_device_database_for_your_cleanup_history_couldn_t_be",
     "ios": "The on-device database for your cleanup history couldn't be opened. This is usually temporary — force-quit TidyByte and open it again. If it keeps happening, updating iOS usually clears it.",
     "android": "The on-device database for your cleanup history couldn't be opened. This is usually temporary. Close TidyByte and open it again. If it keeps happening, restart your phone.",
+    "status": "draft"
+  },
+  {
+    "name": "the_selected_items_will_be_deleted_from_photos",
+    "ios": "The selected items will be deleted from Photos.",
+    "android": "The selected items will be moved to the trash.",
+    "status": "draft"
+  },
+  {
+    "name": "the_selected_photos_will_be_deleted_from_photos",
+    "ios": "The selected photos will be deleted from Photos.",
+    "android": "The selected photos will be moved to the trash.",
+    "status": "draft"
+  },
+  {
+    "name": "the_selected_screenshots_will_be_deleted_from_photos",
+    "ios": "The selected screenshots will be deleted from Photos.",
+    "android": "The selected screenshots will be moved to the trash.",
+    "status": "draft"
+  },
+  {
+    "name": "these_formats_can_overlap_sizes_describe_your_library_not_sp",
+    "ios": "These formats can overlap. Sizes describe your library, not space you will free.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "this_build_has_no_google_client_id_see_ios_docs_google_photo",
+    "ios": "This build has no Google client ID. See ios/docs/google-photos-oauth-setup.md.",
+    "android": "This build has no Google client ID.",
     "status": "draft"
   },
   {
@@ -306,6 +632,30 @@
     "status": "draft"
   },
   {
+    "name": "this_item_will_be_deleted_from_photos",
+    "ios": "This item will be deleted from Photos.",
+    "android": "This item will be moved to the trash.",
+    "status": "draft"
+  },
+  {
+    "name": "this_language_is_not_supported_by_local_ai",
+    "ios": "This language is not supported by local AI.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "this_photo_will_be_deleted_from_photos",
+    "ios": "This photo will be deleted from Photos.",
+    "android": "This photo will be moved to the trash.",
+    "status": "draft"
+  },
+  {
+    "name": "this_screenshot_will_be_deleted_from_photos",
+    "ios": "This screenshot will be deleted from Photos.",
+    "android": "This screenshot will be moved to the trash.",
+    "status": "draft"
+  },
+  {
     "name": "tidybyte_can_see_your_photos_but_not_your_albums_with_limite",
     "ios": "TidyByte can see your photos, but not your albums. With limited access, iOS does not let an app read or create albums, so choose Full Access in Settings to file photos into an album.",
     "android": "TidyByte can see only the photos you selected. To file photos into an album, allow access to all photos in Settings.",
@@ -318,9 +668,27 @@
     "status": "draft"
   },
   {
+    "name": "tidybyte_has_access_to_some_of_your_photos_but_none_are_shar",
+    "ios": "TidyByte has access to some of your photos, but none are shared with it yet, so there are no albums to list. Pick the photos it can see, or switch it to Full Access in Settings.",
+    "android": "TidyByte has access to some of your photos, but none are shared with it yet, so there are no albums to list. Pick the photos it can see, or allow access to all photos in Settings.",
+    "status": "draft"
+  },
+  {
     "name": "tidybyte_has_full_photo_access_but_the_library_returned_no_p",
     "ios": "TidyByte has full photo access, but the library returned no photos. If the Photos app on this iPhone shows photos, that is a permissions problem, and the steps below reset it.",
     "android": "TidyByte has full photo access, but the library returned no photos. If your gallery app shows photos, that is a permissions problem, and the steps below reset it.",
+    "status": "draft"
+  },
+  {
+    "name": "tidybyte_has_permission_to_see_some_of_your_photos_but_none",
+    "ios": "TidyByte has permission to see some of your photos, but none are shared with it right now, so there is nothing to review. Pick the photos it can see, or switch it to Full Access in Settings.",
+    "android": "TidyByte has permission to see some of your photos, but none are shared with it right now, so there is nothing to review. Pick the photos it can see, or allow access to all photos in Settings.",
+    "status": "draft"
+  },
+  {
+    "name": "tidybyte_is_built_only_with_apple_frameworks_it_includes_no",
+    "ios": "TidyByte is built only with Apple frameworks. It includes no third-party code.",
+    "android": "TidyByte uses open-source libraries. Their licenses are listed below.",
     "status": "draft"
   },
   {
@@ -333,6 +701,12 @@
     "name": "tidybyte_reviews_your_library_on_this_device_to_find_what_s",
     "ios": "TidyByte reviews your library on this device to find what's worth cleaning up. Nothing is uploaded, and nothing changes without your say-so. iOS will ask for access next.",
     "android": "TidyByte reviews your library on this device to find what's worth cleaning up. Nothing is uploaded, and nothing changes without your say-so. Android will ask for access next.",
+    "status": "draft"
+  },
+  {
+    "name": "tidybyte_stopped_compression_because_it_left_the_foreground",
+    "ios": "TidyByte stopped compression because it left the foreground. Keep TidyByte open while it compresses, then try again.",
+    "drop": true,
     "status": "draft"
   },
   {
@@ -363,6 +737,12 @@
     "name": "you_don_t_have_any_live_photos_in_your_library",
     "ios": "You don't have any Live Photos in your library.",
     "android": "You don't have any motion photos in your library.",
+    "status": "draft"
+  },
+  {
+    "name": "your_library_looks_tidy_nothing_obvious_to_clean_up",
+    "ios": "Your library looks tidy. Nothing obvious to clean up.",
+    "drop": true,
     "status": "draft"
   },
   {
