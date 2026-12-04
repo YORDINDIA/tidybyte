@@ -238,6 +238,7 @@ Full evidence: `docs/SPIKES.md`. Wave 0 results (2026-12-04, emulators tb30, tb3
 | SP2 MANAGE_MEDIA | PASS API 36 | Trash and restore are dialog-free with `MANAGE_MEDIA`. Write (move) also needs `ACCESS_MEDIA_LOCATION`. Favorite shows no dialog, but still launch it through `ConsentLauncher` and handle `RESULT_CANCELED`. |
 | SP3 move | PASS API 30, 36 | One `createWriteRequest`, then a `RELATIVE_PATH` update. `_ID` does not change. No copy-then-trash. |
 | SP7 no network | PASS standard flavor | No `INTERNET`, no CCT backend. ML Kit works offline on AOSP. Open: telemetry through Play services (`service.zap`), see SP7b. |
+| SP7b ML Kit telemetry | PASS release harness, tb36 and tb36aosp | Release R8 rules strip ML Kit Play services telemetry; MlKitTelemetryRulesTest fails on any ML Kit version bump; rerun SP7b on the plain release build after AND-11 lands. |
 | SP8 embedder | PASS (crops PARTIAL) | `com.google.ai.edge.litert:litert:1.4.2` (2.x pulls Play services). Model `assets/models/mobilenet_v3_small.tflite`. Cosine >= 0.94 near duplicate, >= 0.90 similar (synthetic fixtures; recalibrate in AND-49). dHash fallback: Hamming <= 10. |
 | SP12 locales | PASS API 30, 36 | `ar`, `iw` RTL; `zh-Hans`, `pt-BR` resolve; system zh-CN picks `b+zh+Hans`. |
 
