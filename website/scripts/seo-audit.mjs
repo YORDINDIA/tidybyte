@@ -181,7 +181,7 @@ for (const file of htmlFiles()) {
     if (!existsSync(join(DIST, "assets/img/og", ogCard[1]))) {
       fail(`og:image card not built: ${ogCard[1]}`);
     }
-    if (!html.includes('"@id": "https://tidybyte.yord.si/#app"')) {
+    if (!html.includes('"@id": "https://tidybyte.site/#app"')) {
       fail("tool page does not reference the #app entity");
     }
   }
@@ -368,18 +368,18 @@ if (!existsSync(sitemap)) {
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   if (locs.length < 60) problems.push(`sitemap has only ${locs.length} URLs`);
   for (const loc of locs) {
-    if (!loc.startsWith("https://tidybyte.yord.si/")) {
+    if (!loc.startsWith("https://tidybyte.site/")) {
       problems.push(`sitemap URL on unexpected host: ${loc}`);
     }
   }
   const toolUrls = locs.filter((u) =>
-    /tidybyte\.yord\.si\/(storage-cleaner|photo-cleaner|video-compression|image-compression)/.test(u),
+    /tidybyte\.site\/(storage-cleaner|photo-cleaner|video-compression|image-compression)/.test(u),
   );
   if (toolUrls.length < 4) problems.push("tool landing pages missing from sitemap");
 
   // 9. Localized landing pages carry the same priority as the home page.
   for (const path of landingPaths) {
-    const url = `https://tidybyte.yord.si${path}`;
+    const url = `https://tidybyte.site${path}`;
     const entry = xml.match(
       new RegExp(`<url>\\s*<loc>${url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</loc>\\s*<changefreq>([^<]+)</changefreq>\\s*<priority>([^<]+)</priority>`),
     );
@@ -395,7 +395,7 @@ if (!existsSync(sitemap)) {
     const f = file.slice(DIST.length + 1);
     if (f === "404.html") continue;
     const route = f === "index.html" ? "" : f.replace(/\/index\.html$/, "").replace(/\.html$/, "");
-    const url = `https://tidybyte.yord.si/${route}`;
+    const url = `https://tidybyte.site/${route}`;
     if (!locSet.has(url)) problems.push(`not in sitemap: ${url}`);
   }
   // Tool landing pages carry commercial intent, so they must keep priority 0.9.
@@ -403,7 +403,7 @@ if (!existsSync(sitemap)) {
     if (!f.endsWith(".html")) continue;
     const html = readFileSync(join(DIST, f), "utf8");
     if (!/\/assets\/img\/og\//.test(html)) continue; // not a tool page
-    const url = `https://tidybyte.yord.si/${f.replace(/\.html$/, "")}`;
+    const url = `https://tidybyte.site/${f.replace(/\.html$/, "")}`;
     const entry = xml.match(
       new RegExp(`<url>\\s*<loc>${url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</loc>\\s*<changefreq>([^<]+)</changefreq>\\s*<priority>([^<]+)</priority>`),
     );
@@ -419,7 +419,7 @@ if (!existsSync(sitemap)) {
   // sitemap URL must resolve to a generated .md file.
   const missingMd = [];
   for (const loc of locs) {
-    const rel = loc.replace("https://tidybyte.yord.si/", "").replace(/\/$/, "");
+    const rel = loc.replace("https://tidybyte.site/", "").replace(/\/$/, "");
     const md = rel === "" ? "index.md" : `${rel}.md`;
     if (!existsSync(join(DIST, md))) missingMd.push(md);
   }
@@ -444,7 +444,7 @@ if (existsSync(netlifyPath)) {
 // resolve to a built Markdown alternate, and the list must not be empty.
 const llmsFile = join(DIST, "llms.txt");
 if (existsSync(llmsFile)) {
-  const links = [...readFileSync(llmsFile, "utf8").matchAll(/\((https:\/\/tidybyte\.yord\.si\/[^)\s]*)\)/g)].map((m) => m[1]);
+  const links = [...readFileSync(llmsFile, "utf8").matchAll(/\((https:\/\/tidybyte\.site\/[^)\s]*)\)/g)].map((m) => m[1]);
   if (links.length < 40) problems.push(`llms.txt lists only ${links.length} links`);
   for (const link of new Set(links)) {
     const path = new URL(link).pathname.replace(/\/$/, "");

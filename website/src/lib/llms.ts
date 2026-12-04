@@ -8,7 +8,7 @@
 import { PAGES, type PageMeta } from "../data/pages";
 import { bodyFor } from "./content";
 
-const SITE = "https://tidybyte.yord.si";
+const SITE = "https://tidybyte.site";
 
 export function contentFor(route: string): string {
   const meta = PAGES.find((p) => p.route === route);

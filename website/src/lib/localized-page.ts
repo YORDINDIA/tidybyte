@@ -21,7 +21,7 @@ import { BASE_LANGUAGE, SITE_LANGUAGES, type SiteLanguage } from "../data/langua
 import { decodeEntities } from "./llms";
 import englishHomeSource from "../components/HomeMain.astro?raw";
 
-const SITE = "https://tidybyte.yord.si";
+const SITE = "https://tidybyte.site";
 
 // Budgets scripts/seo-audit.mjs enforces: past them a search engine
 // truncates the title and drops the description.
@@ -100,7 +100,7 @@ function withHomeFaq(headTail: string, body: string): string {
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",
-      "@id": "https://tidybyte.yord.si/#faq",
+      "@id": "https://tidybyte.site/#faq",
       mainEntity: pairs.map(({ question, answer }) => ({
         "@type": "Question",
         name: question,

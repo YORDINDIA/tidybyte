@@ -42,7 +42,7 @@ User-agent: Applebot
 Allow: /
 
 # Machine-readable index for AI agents and answer engines.
-# See https://tidybyte.yord.si/llms.txt (full text: /llms-full.txt)
+# See https://tidybyte.site/llms.txt (full text: /llms-full.txt)
 
 # AI training crawlers (allow — the site owner chose maximum AI discoverability)
 User-agent: GPTBot
@@ -66,4 +66,4 @@ User-agent: Googlebot-Image
 Allow: /assets/img/screenshots/
 Allow: /assets/img/icon-1024.png
 
-Sitemap: https://tidybyte.yord.si/sitemap-index.xml
+Sitemap: https://tidybyte.site/sitemap-index.xml

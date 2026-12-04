@@ -1562,7 +1562,7 @@ for (const t of TOOLS) {
   }
 }
 
-const SITE = "https://tidybyte.yord.si";
+const SITE = "https://tidybyte.site";
 
 /** Strip the small entity set used in copy, for JSON-LD values and text lists. */
 export function plain(s: string): string {

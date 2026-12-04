@@ -2,7 +2,7 @@
 /**
  * OpenAEO-style live audit for the public answer-engine surface.
  *
- * Usage: npm run audit:aeo -- --url https://tidybyte.yord.si
+ * Usage: npm run audit:aeo -- --url https://tidybyte.site
  *
  * The audit uses raw HTTP responses. It does not require an API key or a
  * browser, so it catches the crawler-facing failures that a rendered page
@@ -13,7 +13,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { existsSync, readFileSync } from "node:fs";
 
-const DEFAULT_URL = "https://tidybyte.yord.si";
+const DEFAULT_URL = "https://tidybyte.site";
 const AI_AGENTS = [
   "OAI-SearchBot",
   "ChatGPT-User",
@@ -153,7 +153,7 @@ export async function audit(baseUrl, distDir = null) {
     assert(response.status === 200, `${path} returned HTTP ${response.status}`, problems);
     assert(response.contentType.includes("text/plain"), `${path} content type is ${response.contentType}`, problems);
   }
-  assert(/https:\/\/tidybyte\.yord\.si\//.test(responses.get("/llms.txt").text), "llms.txt has no absolute site links", problems);
+  assert(/https:\/\/tidybyte\.site\//.test(responses.get("/llms.txt").text), "llms.txt has no absolute site links", problems);
   assert(responses.get("/llms-full.txt").text.length > 5000, "llms-full.txt is unexpectedly short", problems);
 
   const sitemap = responses.get("/sitemap-index.xml");

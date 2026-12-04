@@ -18,12 +18,12 @@ test("inspectHtml reads raw answer-engine signals", () => {
   const html = `<!doctype html><html lang="en"><head>
     <title>TidyByte</title>
     <meta name="description" content="A long enough description for the audit to read from the raw document without relying on browser rendering or JavaScript at all.">
-    <meta property="og:url" content="https://tidybyte.yord.si/">
-    <link rel="canonical" href="https://tidybyte.yord.si/">
+    <meta property="og:url" content="https://tidybyte.site/">
+    <link rel="canonical" href="https://tidybyte.site/">
     <meta name="robots" content="index, follow">
     <script type="application/ld+json">{"@type":"WebSite"}</script>
     </head><body><aside data-quick-answer="true">Answer</aside></body></html>`;
-  const signals = inspectHtml(html, "https://tidybyte.yord.si");
+  const signals = inspectHtml(html, "https://tidybyte.site");
   assert.equal(signals.title, "TidyByte");
   assert.equal(signals.hasQuickAnswer, true);
   assert.equal(signals.hasNoindex, false);

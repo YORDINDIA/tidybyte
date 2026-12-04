@@ -13,7 +13,7 @@ const TOOL_ROUTES = new Set(TOOLS.map((tool) => `/${tool.slug}`));
 const LANG_ROUTES = new Set(SITE_LANGUAGES.map((language) => `/${language.slug}`));
 
 export default defineConfig({
-  site: 'https://tidybyte.yord.si',
+  site: 'https://tidybyte.site',
   output: 'static',
   compressHTML: true,
   trailingSlash: 'never',
