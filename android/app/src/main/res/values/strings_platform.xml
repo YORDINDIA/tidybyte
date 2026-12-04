@@ -21,7 +21,7 @@
     <string name="platform_every_live_photo_shows_again_including_the_ones_you_kept" tools:ignore="MissingTranslation">Every motion photo shows again, including the ones you kept.</string>
     <string name="platform_items_in_recently_deleted_still_use_space_until_photos_empti" tools:ignore="MissingTranslation">Items in the trash still use space until the trash is emptied, so \"Apps, system &amp; other\" can grow right after a cleanup.</string>
     <string name="platform_kept_iphone_s_pick" tools:ignore="MissingTranslation">Kept: camera\'s pick</string>
-    <string name="platform_live_photo" tools:ignore="MissingTranslation">Motion photo</string>
+    <string name="platform_live_photo" tools:ignore="MissingTranslation">Motion Photo</string>
     <string name="platform_live_photo_not_found" tools:ignore="MissingTranslation">Motion photo not found.</string>
     <string name="platform_live_photo_2" tools:ignore="MissingTranslation">Motion photo.</string>
     <string name="platform_live_photos" tools:ignore="MissingTranslation">Motion photos</string>

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, cpSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -137,7 +137,7 @@ test('drafts and untranslatable strings carry their attributes', () => {
   assert.match(xml, /<string name="platform_x" tools:ignore="MissingTranslation">Moved to trash<\/string>/);
 });
 
-test('--check detects drift on a temp copy', () => {
+test('real build: plural categories, and --check detects drift on a temp copy', () => {
   const root = mkdtempSync(join(tmpdir(), 'tb-strings-'));
   try {
     const repo = join(HERE, '..', '..', '..');
@@ -155,6 +155,17 @@ test('--check detects drift on a temp copy', () => {
     assert.equal(run('--check').status, 0);
 
     const res = join(cwd, 'app/src/main/res');
+    // A real catalog plural, as the build wrote it.
+    const quantities = (folder) => {
+      const xml = readFileSync(join(res, folder, 'strings_ios.xml'), 'utf8');
+      const block = xml.match(/<plurals name="n_photos_x">[\s\S]*?<\/plurals>/)[0];
+      return [...block.matchAll(/quantity="(\w+)">%1\$d[^<]* · %2\$s</g)].map((match) => match[1]);
+    };
+    assert.deepEqual(quantities('values-ru'), ['one', 'few', 'many', 'other']);
+    assert.deepEqual(quantities('values-ar'), ['zero', 'one', 'two', 'few', 'many', 'other']);
+    assert.deepEqual(quantities('values-ja'), ['other']);
+    assert.deepEqual(quantities('values-iw'), ['one', 'two', 'other']);
+
     appendFileSync(join(res, 'values-ru/strings_ios.xml'), '<!-- hand edit -->\n');
     let result = run('--check');
     assert.equal(result.status, 1);
