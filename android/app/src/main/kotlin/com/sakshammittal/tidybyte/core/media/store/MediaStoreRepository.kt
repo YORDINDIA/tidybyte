@@ -1,0 +1,148 @@
+package com.sakshammittal.tidybyte.core.media.store
+
+import android.content.Context
+import android.database.Cursor
+import android.provider.MediaStore
+import android.provider.MediaStore.MediaColumns
+import com.sakshammittal.tidybyte.core.data.db.MoveDao
+import com.sakshammittal.tidybyte.core.media.api.Album
+import com.sakshammittal.tidybyte.core.media.api.LibraryChangeSource
+import com.sakshammittal.tidybyte.core.media.api.MediaItem
+import com.sakshammittal.tidybyte.core.media.api.MediaKind
+import com.sakshammittal.tidybyte.core.media.api.MediaQueries
+import com.sakshammittal.tidybyte.core.media.api.MediaQuery
+import com.sakshammittal.tidybyte.core.media.api.MediaRepository
+import com.sakshammittal.tidybyte.core.media.api.MediaRule
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/**
+ * Reads images and videos from `MediaStore.Files`, one cursor per external volume (PRD §1.2). The SQL is only a
+ * pre-filter; [MediaQuery.matches] and the sort comparator decide the result, so SQL and Kotlin cannot disagree.
+ */
+class MediaStoreRepository(
+    private val context: Context,
+    private val moves: MoveDao,
+    changes: LibraryChangeSource,
+    private val volumes: () -> Set<String> = { MediaStore.getExternalVolumeNames(context) },
+) : MediaRepository, LibraryChangeSource by changes {
+
+    override suspend fun query(query: MediaQuery): List<MediaItem> = withContext(Dispatchers.IO) {
+        val (selection, args) = prefilter(query)
+        volumes().flatMap { read(it, selection, args) }.filter(query::matches).sortedWith(query.sort.comparator)
+    }
+
+    override suspend fun items(keys: Collection<String>): Map<String, MediaItem> = withContext(Dispatchers.IO) {
+        keyChunks(keys, volumes())
+            .flatMap { (volume, ids) -> read(volume, "$MEDIA_SELECTION AND ${idIn(ids)}", MEDIA_ARGS + ids.map(Long::toString)) }
+            .associateBy { it.key }
+    }
+
+    override suspend fun count(): Int = withContext(Dispatchers.IO) {
+        volumes().sumOf { volume ->
+            context.contentResolver.queryFiles(volume, arrayOf(MediaColumns._ID), MEDIA_SELECTION, MEDIA_ARGS)?.use { it.count } ?: 0
+        }
+    }
+
+    override suspend fun albums(): List<Album> {
+        val folders = query(MediaQueries.all).groupBy { it.relativePath }
+            .map { (path, items) -> Album(path, albumName(path), items.size, items.first().key) }
+        val known = folders.map { it.relativePath.lowercase() }.toSet()
+        val pending = moves.queued().map { it.toRelativePath }.distinctBy { it.lowercase() }
+            .filter { it.lowercase() !in known }
+            .map { Album(it, albumName(it), count = 0, coverKey = null, pendingOnly = true) }
+        return (folders + pending).sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
+    }
+
+    private fun read(volume: String, selection: String, args: List<String>): List<MediaItem> =
+        context.contentResolver.queryFiles(volume, ITEM_COLUMNS, selection, args)?.use { it.toItems(volume) }.orEmpty()
+
+    private fun Cursor.toItems(volume: String): List<MediaItem> {
+        val out = ArrayList<MediaItem>(count)
+        // Indexes follow ITEM_COLUMNS. A NULL number reads as 0, so an unknown SIZE is 0 (SAFE-19).
+        while (moveToNext()) {
+            out += MediaItem(
+                id = getLong(0),
+                volume = volume,
+                displayName = getString(1).orEmpty(),
+                relativePath = getString(2).orEmpty(),
+                bucketId = getLong(3),
+                bucketName = getString(4).orEmpty(),
+                mimeType = getString(5).orEmpty(),
+                sizeBytes = getLong(6),
+                dateTakenMs = if (isNull(7)) null else getLong(7),
+                dateModifiedMs = getLong(8) * 1000,
+                width = getInt(9),
+                height = getInt(10),
+                orientation = getInt(11),
+                durationMs = getLong(12),
+                isFavorite = getInt(13) == 1,
+                generationModified = getLong(14),
+            )
+        }
+        return out
+    }
+
+    internal companion object {
+        val ITEM_COLUMNS = arrayOf(
+            MediaColumns._ID,
+            MediaColumns.DISPLAY_NAME,
+            MediaColumns.RELATIVE_PATH,
+            MediaColumns.BUCKET_ID,
+            MediaColumns.BUCKET_DISPLAY_NAME,
+            MediaColumns.MIME_TYPE,
+            MediaColumns.SIZE,
+            MediaColumns.DATE_TAKEN,
+            MediaColumns.DATE_MODIFIED,
+            MediaColumns.WIDTH,
+            MediaColumns.HEIGHT,
+            MediaColumns.ORIENTATION,
+            MediaColumns.DURATION,
+            MediaColumns.IS_FAVORITE,
+            MediaColumns.GENERATION_MODIFIED,
+        )
+
+        private const val ESCAPE = "\\"
+
+        fun albumName(relativePath: String) = relativePath.trimEnd('/').substringAfterLast('/')
+
+        /**
+         * A SQL superset of [MediaQuery.matches]: each clause drops only rows the predicate drops too. `exclude`,
+         * `excludeFavorites` and `MediaKind.Image` stay in Kotlin, because their SQL form could drop a row with a
+         * NULL column that the predicate keeps. So does the screen-recording rule: its `uppercase()` can turn one
+         * character into two (`ﬁ` into `FI`), which no LIKE pattern follows.
+         */
+        fun prefilter(q: MediaQuery): Pair<String, List<String>> {
+            val where = mutableListOf(MEDIA_SELECTION)
+            val args = MEDIA_ARGS.toMutableList()
+            fun anyLike(vararg likes: Pair<String, String>) {
+                where += likes.joinToString(" OR ", "(", ")") { "${it.first} LIKE ? ESCAPE ?" }
+                likes.forEach { args += listOf(it.second, ESCAPE) }
+            }
+            if (q.kind == MediaKind.Video) anyLike(MediaColumns.MIME_TYPE to "video/%")
+            q.takenAtOrBeforeMs?.let {
+                // A NULL DATE_TAKEN falls back to DATE_MODIFIED in the predicate.
+                where += "(${MediaColumns.DATE_TAKEN} IS NULL OR ${MediaColumns.DATE_TAKEN} <= ?)"
+                args += it.toString()
+            }
+            q.minSizeBytes?.takeIf { it > 0 }?.let {
+                where += "${MediaColumns.SIZE} >= ?"
+                args += it.toString()
+            }
+            // An empty folder or prefix also matches a NULL RELATIVE_PATH, which LIKE never does.
+            if (q.folders.isNotEmpty() && q.folders.none { it.isEmpty() }) {
+                anyLike(*q.folders.map { MediaColumns.RELATIVE_PATH to likeLiteral(it) }.toTypedArray())
+            }
+            if (q.pathPrefixes.isNotEmpty() && q.pathPrefixes.none { it.isEmpty() }) {
+                anyLike(*q.pathPrefixes.map { MediaColumns.RELATIVE_PATH to likeLiteral(it) + "%" }.toTypedArray())
+            }
+            if (q.require == MediaRule.Screenshot) {
+                anyLike(
+                    MediaColumns.RELATIVE_PATH to "%" + likeLiteral("Screenshots/") + "%",
+                    MediaColumns.DISPLAY_NAME to likeLiteral("Screenshot_") + "%",
+                )
+            }
+            return where.joinToString(" AND ") to args
+        }
+    }
+}
