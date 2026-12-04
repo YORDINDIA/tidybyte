@@ -213,8 +213,8 @@ Each must pass before release. In short:
   of 2,000. Never call `ContentResolver.delete`, `createDeleteRequest`, `File.delete` or
   `deleteRecursively` on user media. `scripts/check-no-permanent-delete.sh` enforces this. Only the
   app's own files (pending or not-smaller compression output in `filesDir` or `cacheDir`) can go
-  in `scripts/permanent-delete-allowlist.txt`, one line each, with a reason. Name each new entry
-  in your report.
+  in `scripts/permanent-delete-allowlist.txt`, one line each, with a reason. The allowlist is a
+  frozen file: request an entry as a CR in your report, and the orchestrator adds it.
 - **Nothing before confirm (SAFE-03, SAFE-14).** No trash and no move happens before the user
   confirms. Moves wait in the queue until the session ends.
 - **Check the fingerprint again** just before each trash or move. A mismatch drops the item (SAFE-07,
