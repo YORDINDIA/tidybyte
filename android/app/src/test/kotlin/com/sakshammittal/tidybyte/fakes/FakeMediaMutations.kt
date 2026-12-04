@@ -13,6 +13,7 @@ class FakeMediaMutations : MediaMutations {
         data class Trash(val keys: Set<String>) : Call
         data class Restore(val keys: Set<String>) : Call
         data class ApplyMoves(val sessionId: String?) : Call
+        data class ReverseMoves(val keys: Set<String>) : Call
         data class Favorite(val keys: Set<String>, val favorite: Boolean) : Call
         data class Write(val keys: Set<String>) : Call
     }
@@ -30,6 +31,11 @@ class FakeMediaMutations : MediaMutations {
 
     override suspend fun applyPendingMoves(sessionId: String?): MutationResult {
         calls += Call.ApplyMoves(sessionId)
+        return moveResult
+    }
+
+    override suspend fun reverseMoves(keys: Collection<String>): MutationResult {
+        calls += Call.ReverseMoves(keys.toSet())
         return moveResult
     }
 

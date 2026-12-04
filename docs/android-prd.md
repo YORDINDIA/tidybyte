@@ -83,7 +83,7 @@ Each spike is an instrumented test in `androidTest/.../spike/`. A spike result c
 ### 1.1 Asset key and fingerprint
 
 - The asset key is the String `"<volume>:<_ID>"`, from `VOLUME_NAME` and `_ID`. It replaces the iOS `localIdentifier` in every store.
-- The URI comes from `MediaStore.Files.getContentUri(volume, id)`.
+- Reads use `MediaStore.Files.getContentUri(volume)`. The item URI for consent requests is the Images or Video collection URI with the `_ID` (`MediaStore.Images.Media.getContentUri(volume)`, `MediaStore.Video.Media.getContentUri(volume)`): `create*Request` rejects Files URIs.
 - The table `asset_fingerprint(assetKey PK, sizeBytes, dateTakenMs, displayName, mimeType)` stores a fingerprint for each key that a store holds.
 - Every trash and every move reads the row again just before it runs, and compares the fingerprint. When a key's fingerprint does not match:
   - drop its mark (or its tool selection, or its queued move);

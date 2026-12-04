@@ -1,7 +1,15 @@
 package com.sakshammittal.tidybyte.core.media.api
 
-/** Result of one mutation batch. [affected] holds only the keys a re-query confirmed; credit nothing else (SAFE-07). */
-data class MutationResult(val requested: Set<String>, val affected: Set<String>, val declined: Boolean) {
+/**
+ * Result of one mutation batch. [affected] holds only the keys a re-query confirmed; credit nothing else (SAFE-07).
+ * [error] is set when a chunk threw: the batch stopped there, and earlier chunks stay credited (SAFE-09).
+ */
+data class MutationResult(
+    val requested: Set<String>,
+    val affected: Set<String>,
+    val declined: Boolean,
+    val error: Throwable? = null,
+) {
     val failed: Set<String> get() = requested - affected
 }
 
@@ -21,6 +29,13 @@ interface MediaMutations {
      * re-query; rows end `Applied` or `Failed`. [sessionId] null = every queued row. PENDING SP3 (copy-then-trash).
      */
     suspend fun applyPendingMoves(sessionId: String? = null): MutationResult
+
+    /**
+     * Undo after apply (PRD §2.7): moves the `Applied` rows of [keys] back to their `fromRelativePath` with one new
+     * `createWriteRequest` per chunk, then re-queries. Confirmed keys lose their `pending_move` row; on a decline
+     * nothing changes and the rows stay `Applied`.
+     */
+    suspend fun reverseMoves(keys: Collection<String>): MutationResult
 
     suspend fun setFavorite(items: Collection<MediaItem>, favorite: Boolean): MutationResult
 
