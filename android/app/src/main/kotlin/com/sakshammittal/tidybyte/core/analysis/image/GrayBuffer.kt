@@ -1,6 +1,7 @@
 package com.sakshammittal.tidybyte.core.analysis.image
 
 import android.graphics.Bitmap
+import androidx.core.graphics.scale
 import kotlin.math.roundToInt
 
 /** Longest edge of the analysis image (iOS `VisionAnalysisService.blurWorkingEdge`, `VisionAnalysisService.swift:177`). */
@@ -70,15 +71,15 @@ fun areaResize(values: IntArray, width: Int, height: Int, outWidth: Int, outHeig
 /** The ARGB pixels of [bitmap] with the longest edge capped at [maxEdge]. Software bitmaps only. */
 internal fun argbPixels(bitmap: Bitmap, maxEdge: Int): Pixels {
     require(bitmap.config != Bitmap.Config.HARDWARE) { "Analysis needs a software bitmap" }
-    val scale = minOf(1.0, maxEdge.toDouble() / maxOf(bitmap.width, bitmap.height))
-    val width = maxOf(1, (bitmap.width * scale).roundToInt())
-    val height = maxOf(1, (bitmap.height * scale).roundToInt())
+    val ratio = minOf(1.0, maxEdge.toDouble() / maxOf(bitmap.width, bitmap.height))
+    val width = maxOf(1, (bitmap.width * ratio).roundToInt())
+    val height = maxOf(1, (bitmap.height * ratio).roundToInt())
     var scaled = bitmap
     // SP8: one bilinear step from a large image samples too few pixels, so halve first.
     while (scaled.width >= 2 * width && scaled.height >= 2 * height) {
-        scaled = Bitmap.createScaledBitmap(scaled, scaled.width / 2, scaled.height / 2, true)
+        scaled = scaled.scale(scaled.width / 2, scaled.height / 2)
     }
-    if (scaled.width != width || scaled.height != height) scaled = Bitmap.createScaledBitmap(scaled, width, height, true)
+    if (scaled.width != width || scaled.height != height) scaled = scaled.scale(width, height)
     val argb = IntArray(width * height)
     scaled.getPixels(argb, 0, width, 0, 0, width, height)
     return Pixels(argb, width, height)
