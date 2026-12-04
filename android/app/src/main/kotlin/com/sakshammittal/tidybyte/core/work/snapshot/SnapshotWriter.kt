@@ -3,6 +3,7 @@ package com.sakshammittal.tidybyte.core.work.snapshot
 import com.sakshammittal.tidybyte.core.data.api.CleanupLedger
 import com.sakshammittal.tidybyte.core.data.db.StorageDao
 import com.sakshammittal.tidybyte.core.data.db.StorageSnapshot
+import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
 import com.sakshammittal.tidybyte.core.data.prefs.Preferences
 import com.sakshammittal.tidybyte.core.media.api.AccessRepository
 import com.sakshammittal.tidybyte.core.media.api.MediaAccess
@@ -75,6 +76,7 @@ class SnapshotWriter(
                 lifetimeItemCount = lifetime.lifetimeItemCount,
             ),
         )
+        preferences.set(PrefKeys.lastStorageScanAt, now)
         onWidgetSnapshot()
     }
 
