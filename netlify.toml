@@ -49,6 +49,21 @@
   to = "/changelog.html"
   status = 200
 
+# The blog index must answer on /blog and /blog/. The /:slug/ 301 and the
+# /blog/:splat/ 301 below both send /blog/ back to /blog, which loops (the
+# second matches with an empty splat). force = true makes these rules run first.
+[[redirects]]
+  from = "/blog/"
+  to = "/blog/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/blog"
+  to = "/blog/index.html"
+  status = 200
+  force = true
+
 # Tool landing pages — one page per cleanup job, served from <slug>.html.
 # Trailing slashes are 301'd away first so /<slug>/ never resolves to
 # /<slug>/.html (same ordering rule as the blog routes below).
