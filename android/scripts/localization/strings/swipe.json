@@ -1,0 +1,9 @@
+{
+  "swipe_play_motion": { "draft": true, "en": "Play Motion" },
+  "swipe_quality_scan_later": { "draft": true, "en": "Available after the quality scan ships" },
+  "swipe_click_keep": { "draft": true, "en": "keep this photo" },
+  "swipe_click_delete": { "draft": true, "en": "mark this photo for deletion" },
+  "swipe_click_skip": { "draft": true, "en": "skip this photo" },
+  "swipe_click_undo": { "draft": true, "en": "undo your last swipe" },
+  "swipe_click_album": { "draft": true, "en": "add this photo to an album" }
+}
