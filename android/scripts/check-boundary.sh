@@ -5,14 +5,15 @@
 #   scripts/check-boundary.sh --apk <apk>   the same, and the APK must not request INTERNET
 #
 # Rules:
-#   1. Network APIs (java.net.URL, HttpURLConnection, OkHttp, Ktor, Socket, WebView) only in
-#      app/src/google*. Test source sets and generated values*/ resources are not scanned.
+#   1. Network APIs only in app/src/google*: java.net.URL, URL(, HttpURLConnection, OkHttp, io.ktor,
+#      any Socket( (also ServerSocket( and LocalSocket(), any WebView, .openConnection(. Test source
+#      sets and generated values*/ resources are not scanned.
 #   2. A feature.<name> package imports no other feature.<name> package. A core package imports
 #      no feature package. The unit is the first segment after "feature.", so
 #      feature.cleanup.duplicates may import feature.cleanup.common.
-#   3. gradle/libs.versions.toml lists only approved libraries and plugins. play-services-auth is
-#      google-only, junit and Robolectric are test-only, and build files declare no dependency
-#      outside the catalog.
+#   3. gradle/libs.versions.toml lists only approved libraries and plugins. play-services-auth and
+#      androidx.browser are google-only, junit and Robolectric are test-only, and build files declare
+#      no dependency outside the catalog.
 #   4. With --apk: `aapt2 dump permissions` shows no INTERNET line.
 #
 # Exit 0: clean. Exit 1: a rule is broken (each break is printed). Exit 2: usage or tool error.
@@ -39,7 +40,7 @@ fi
 # 1. Network APIs outside the google source sets.
 check_network() {
   local dir hits rc=0
-  local net='java\.net\.(URL|URLConnection|HttpURLConnection|Socket|ServerSocket|DatagramSocket)([^A-Za-z0-9_]|$)|(^|[^A-Za-z0-9_])(URL|Socket)\(|Https?URLConnection|[Oo][Kk][Hh][Tt][Tt][Pp]|io\.ktor|(^|[^A-Za-z0-9_])WebView([^A-Za-z0-9_]|$)|\.openConnection\('
+  local net='java\.net\.(URL|URLConnection|HttpURLConnection|Socket|ServerSocket|DatagramSocket)([^A-Za-z0-9_]|$)|(^|[^A-Za-z0-9_])URL\(|Https?URLConnection|Socket\(|[Oo][Kk][Hh][Tt][Tt][Pp]|io\.ktor|WebView|\.openConnection\('
   set --
   for dir in app/src/*/; do
     case "$dir" in app/src/google*|app/src/test*|app/src/androidTest*) ;; *) set -- "$@" "$dir" ;; esac
@@ -131,8 +132,9 @@ check_dependencies() {
       if (c == "") { print where "cannot parse this library line, so the check fails: " line; next }
       if (!approved(c)) print where "library " c " is not approved (see Network and dependencies in AGENTS.md)"
       acc = "libs." alias; gsub(/[-_]/, ".", acc); gsub(/\./, "[.]", acc)
-      if (c == "com.google.android.gms:play-services-auth") scope[acc "([^A-Za-z0-9_.]|$)"] = "google"
-      else if (c ~ /^(junit|org\.robolectric):/) scope[acc "([^A-Za-z0-9_.]|$)"] = "test"
+      acc = acc "([^A-Za-z0-9_.]|$)"
+      if (c == "com.google.android.gms:play-services-auth" || c == "androidx.browser:browser") { scope[acc] = "google"; coord[acc] = c }
+      else if (c ~ /^(junit|org\.robolectric):/) { scope[acc] = "test"; coord[acc] = c }
       next
     }
     /^[[:space:]]*\/\// { next }
@@ -141,9 +143,9 @@ check_dependencies() {
       for (re in scope) {
         if ($0 !~ re) continue
         if (scope[re] == "google" && $0 !~ /google[A-Za-z]*Implementation/)
-          print where "play-services-auth is for the google flavor only (googleImplementation): " trim($0)
+          print where coord[re] " is for the google flavor only (googleImplementation): " trim($0)
         if (scope[re] == "test" && $0 !~ /(^|[^A-Za-z])(test|androidTest)[A-Za-z]*Implementation/)
-          print where "junit and Robolectric are test-only (testImplementation): " trim($0)
+          print where coord[re] " is test-only (testImplementation or androidTestImplementation): " trim($0)
       }
       if ($0 ~ /(^|[^A-Za-z0-9_])[A-Za-z]*([Ii]mplementation|[Aa]pi|[Cc]ompileOnly|[Rr]untimeOnly|[Kk]sp|[Kk]apt|[Aa]nnotationProcessor|lintChecks)"?[[:space:]]*\([[:space:]]*((enforcedPlatform|platform)\([[:space:]]*)?("[^"]*:|files\(|fileTree\()/ ||
           $0 ~ /(id|kotlin)\([[:space:]]*"[^"]+"[[:space:]]*\)[[:space:]]+version/)
