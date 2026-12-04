@@ -1,0 +1,114 @@
+package com.sakshammittal.tidybyte.core.data.db
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.Transaction
+import androidx.room.Upsert
+import com.sakshammittal.tidybyte.core.media.api.DeckDecision
+import kotlinx.coroutines.flow.Flow
+
+/** Below SQLite's 999-argument limit on API 30. */
+internal const val MAX_SQL_ARGS = 900
+
+/** Swipe decks, swipe history and the move queue writes of a swipe (iOS `SwipeDeckStore`). */
+@Dao
+abstract class DeckDao {
+    /**
+     * Records one swipe decision in one transaction:
+     * - replaces this deck's row for [key] (no deck row when [deckKey] is null: an unsaved session);
+     * - any decision but `Marked` deletes [key]'s marks in every deck, so a keep always wins over an older mark;
+     * - `Album` queues a `pending_move` to [albumPath], unless the file is already there (PRD §2.6);
+     * - any other decision deletes [key]'s queued move.
+     * It writes no `swipe_record`; use [upsertRecord].
+     */
+    @Transaction
+    open suspend fun record(
+        deckKey: String?,
+        key: String,
+        decision: DeckDecision,
+        albumPath: String?,
+        fromRelativePath: String,
+        sessionId: String,
+        now: Long,
+    ) {
+        require(decision != DeckDecision.Album || albumPath != null) { "An Album decision needs albumPath" }
+        if (deckKey != null) deleteEntry(deckKey, key)
+        if (decision != DeckDecision.Marked) deleteMarks(key)
+        if (deckKey != null) insertEntry(SwipeDeckEntry(deckKey, key, decision, now))
+        if (decision == DeckDecision.Album && !albumPath.equals(fromRelativePath, ignoreCase = true)) {
+            upsertMove(PendingMove(key, deckKey, sessionId, fromRelativePath, albumPath!!, MoveState.Queued, now, null))
+        } else {
+            deleteQueuedMove(key)
+        }
+    }
+
+    /** Removes the keys from every deck and from the move queue: they left the library. */
+    @Transaction
+    open suspend fun removeEverywhere(keys: Collection<String>) {
+        keys.chunked(MAX_SQL_ARGS).forEach {
+            deleteEntriesEverywhere(it)
+            deleteMoves(it)
+        }
+    }
+
+    /** Removes this deck's decisions for the keys (undo, unmark). */
+    @Transaction
+    open suspend fun remove(keys: Collection<String>, deckKey: String) {
+        keys.chunked(MAX_SQL_ARGS).forEach { deleteEntriesInDeck(it, deckKey) }
+    }
+
+    /** "Keep All Items" removes `Marked`; "Start Over" removes `Keep`, `Skip` and `Album`. */
+    @Query("DELETE FROM swipe_deck_entry WHERE deckKey = :deckKey AND decision IN (:kinds)")
+    abstract suspend fun removeKinds(kinds: Collection<DeckDecision>, deckKey: String)
+
+    @Query("SELECT assetKey FROM swipe_deck_entry WHERE deckKey = :deckKey AND decision = 'Marked'")
+    abstract suspend fun markedKeys(deckKey: String): List<String>
+
+    /** Every mark in every deck; drives the "N marked" home cards. */
+    @Query("SELECT * FROM swipe_deck_entry WHERE decision = 'Marked'")
+    abstract fun allMarked(): Flow<List<SwipeDeckEntry>>
+
+    /** The deck's decisions, oldest first. */
+    @Query("SELECT * FROM swipe_deck_entry WHERE deckKey = :deckKey ORDER BY decidedAt")
+    abstract suspend fun decisions(deckKey: String): List<SwipeDeckEntry>
+
+    @Upsert
+    abstract suspend fun upsertRecord(record: SwipeRecord)
+
+    @Transaction
+    open suspend fun deleteRecords(keys: Collection<String>) {
+        keys.chunked(MAX_SQL_ARGS).forEach { deleteRecordChunk(it) }
+    }
+
+    /** Keys with swipe history; "Not Swiped Yet" leaves them out. */
+    @Query("SELECT assetKey FROM swipe_record")
+    abstract suspend fun swipedKeys(): List<String>
+
+    @Query("DELETE FROM swipe_deck_entry WHERE deckKey = :deckKey AND assetKey = :key")
+    protected abstract suspend fun deleteEntry(deckKey: String, key: String)
+
+    @Query("DELETE FROM swipe_deck_entry WHERE assetKey = :key AND decision = 'Marked'")
+    protected abstract suspend fun deleteMarks(key: String)
+
+    @Insert
+    protected abstract suspend fun insertEntry(entry: SwipeDeckEntry)
+
+    @Upsert
+    protected abstract suspend fun upsertMove(move: PendingMove)
+
+    @Query("DELETE FROM pending_move WHERE assetKey = :key AND state = 'Queued'")
+    protected abstract suspend fun deleteQueuedMove(key: String)
+
+    @Query("DELETE FROM swipe_deck_entry WHERE assetKey IN (:keys)")
+    protected abstract suspend fun deleteEntriesEverywhere(keys: List<String>)
+
+    @Query("DELETE FROM swipe_deck_entry WHERE deckKey = :deckKey AND assetKey IN (:keys)")
+    protected abstract suspend fun deleteEntriesInDeck(keys: List<String>, deckKey: String)
+
+    @Query("DELETE FROM pending_move WHERE assetKey IN (:keys)")
+    protected abstract suspend fun deleteMoves(keys: List<String>)
+
+    @Query("DELETE FROM swipe_record WHERE assetKey IN (:keys)")
+    protected abstract suspend fun deleteRecordChunk(keys: List<String>)
+}

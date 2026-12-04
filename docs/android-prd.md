@@ -152,29 +152,29 @@ These rules are frozen in `core.media` and unit-tested in `DetectionRulesTest`.
 
 ### 1.5 Persistence
 
-Room v1. Export the schema to `app/schemas/`. The column lists below are the minimum that the behaviour needs. The frozen Room entities from Wave 0 (AND-02) are the source of truth for names and types. The Wave 0 contracts agent updates this table to match the frozen entities.
+Room v1 (`core/data/db/TidyDatabase.kt`). The schema is exported to `app/schemas/`. This table matches the frozen Wave 0 entities (AND-02) in `core/data/db/Entities.kt`; the entities are the source of truth. Room stores every enum by its constant name (TEXT), so a constant is never renamed. Every key column holds `<volume>:<_ID>` (§1.1).
 
 | Table | Columns | iOS source |
 |---|---|---|
-| `swipe_record` | id, assetKey (index), decision {deleted, addedToAlbum, skipped, kept}, albumPath, swipedAt | `Models/SwipeRecord.swift` |
-| `swipe_deck_entry` | PK (deckKey, assetKey), decision {keep, skip, album, marked, convert, keepMotion}, updatedAt | `Models/SwipeDeckEntry.swift` |
-| `pending_move` | id, assetKey, fromRelativePath, toRelativePath, deckKey, sessionId, state {queued, applied, failed}, createdAt, appliedAt | New. Write grants end with the Activity, so the queue must live in Room. `fromRelativePath` makes undo after apply possible. |
-| `asset_fingerprint` | assetKey PK, sizeBytes, dateTakenMs, displayName, mimeType | New (§1.1). |
-| `trashed_item` | assetKey PK, uri, trashedAt, expiresAt | New. Only if SP1 shows that non-owned trashed rows are not visible (§4.2). |
-| `compression_record` | id, originalKey, mediaType {photo, video, motion}, originalSize, replacementKey, replacementSize, preset, outcome {pending, completed, skipped, failed, kept}, saveAttempted, deletesOriginal, startedAt, finishedAt | `Models/CompressionRecord.swift`, `Shared/Utilities/CompressionJournal.swift` |
-| `storage_snapshot` | day PK, usedBytes, totalBytes, photoBytes, videoBytes, screenshotBytes, motionPhotoBytes, otherBytes, reclaimableBytes | `Models/StorageSnapshot.swift` |
-| `cleanup_activity` | id, kind (13 tools, swipe, restored), itemCount, freedBytes, recordedAt. A `restored` row has a negative itemCount and negative freedBytes (§4.2). | `Models/CleanupActivityRecord.swift` |
+| `swipe_record` | assetKey PK, decision {`Deleted`, `AddedToAlbum`, `Skipped`, `Kept`}, albumPath (null unless `AddedToAlbum`), swipedAt. One row per asset: a new swipe replaces the row. A mark writes no row. | `Models/SwipeRecord.swift`; upsert in `Features/Swipe/SwipeSessionViewModel.swift:952-990` |
+| `swipe_deck_entry` | PK (deckKey, assetKey), index assetKey, index decision. decision {`Keep`, `Skip`, `Album`, `Marked`, `Convert`, `KeepMotion`}, decidedAt | `Models/SwipeDeckEntry.swift` |
+| `pending_move` | assetKey PK, deckKey (null for an unsaved session; index), sessionId, fromRelativePath, toRelativePath, state {`Queued`, `Applied`, `Failed`} (index), createdAt, appliedAt (null until applied) | New. Write grants end with the Activity, so the queue must live in Room. `fromRelativePath` makes undo after apply possible. One row per asset: a new album choice replaces the row. |
+| `asset_fingerprint` | assetKey PK, sizeBytes, dateTakenMs (nullable), displayName, mimeType | New (§1.1). |
+| `trashed_item` | Not in v1. PENDING SP1: a contract commit adds it (assetKey PK, uri, trashedAt, expiresAt) only if SP1 shows that non-owned trashed rows are not visible (§4.2). | New. |
+| `compression_record` | id PK (auto), originalKey (index), replacementKey (nullable), mediaType {`Video`, `Photo`, `MotionPhoto`, `Still`}, originalSizeBytes, compressedSizeBytes, preset, outcome {`Pending`, `Completed`, `Skipped`, `Failed`, `Kept`} (index), saveAttempted, deletesOriginal, compressedAt. Only `Completed` rows count as savings. A key dropped by a re-map stays as `dropped:<key>`. | `Models/CompressionRecord.swift`, `Shared/Utilities/CompressionJournal.swift` |
+| `storage_snapshot` | day PK (`LocalDate.toEpochDay()` of capturedAt in the device zone at capture), capturedAt, usedBytes, totalBytes, photoBytes, videoBytes, screenshotBytes, motionPhotoBytes, otherBytes, reclaimableBytes | `Models/StorageSnapshot.swift` |
+| `cleanup_activity` | id PK (auto), kind {`Swipe`, the 13 tools by name (`Duplicates` ... `PhotoCompression`, `MotionPhotos`), `Restored`}, itemCount, freedBytes, recordedAt (index). A `Restored` row has a negative itemCount and negative freedBytes (§4.2); callers pass positive amounts and the ledger negates them. | `Models/CleanupActivityRecord.swift` |
 
-**Saved scans.** JSON files at `filesDir/scans/<tool>.json`, `formatVersion` 1, with resume checkpoints (`Shared/Utilities/SavedScanStore.swift`). A format mismatch discards the file. Under partial access, nothing is restored.
+**Saved scans.** JSON files at `filesDir/scans/<tool>.json` (`core/data/scan/SavedScanStore.kt`). Each file holds `version` (1), `savedAt`, `stamp` and `payload`. Results and resume checkpoints use this format. A version or stamp mismatch, or an unreadable file, loads as no result. Under partial access, nothing is restored (`Shared/Utilities/SavedScanStore.swift`).
 
 **Preferences.** DataStore uses the iOS key names from `Shared/Utilities/AppPreferences.swift:35-65`, with the defaults from :26-31.
 
 | Key | Default or range |
 |---|---|
-| `defaultSwipeFilter` | `notSwipedYet` |
+| `defaultSwipeFilter` | `notSwipedYet` (`allMedia`, `notSwipedYet`, `notInAnyAlbum`) |
 | `similarPhotoTimeWindow` | 5 s, range 1-60 |
-| `blurSensitivity` | `medium` |
-| `smartCategorySensitivity` | `balanced` |
+| `blurSensitivity` | `Medium` (`Low`, `Medium`, `High`: the iOS raw values) |
+| `smartCategorySensitivity` | `Balanced` (`Strict`, `Balanced`, `Broad`: the iOS raw values) |
 | `largeFileThresholdMB` | 10, range 5-500, step 5 |
 | `hasSeenZoomHint` | false |
 | `defaultCompressionPreset` | `1080p` |
@@ -182,10 +182,10 @@ Room v1. Export the schema to `app/schemas/`. The column lists below are the min
 | `deletePhotoOriginalsAfterCompression` | true |
 | `photoCompressionSortOrder` | `recentlyAdded` |
 | `cleanupRemindersEnabled` | false |
-| `reminderWeekday` | ISO day 1-7, Monday = 1. Default 7 (Sunday), the same day as the iOS default. iOS stores Sunday as 1. No conversion is needed, because data does not move between the platforms. |
-| `recentAlbumIds` | empty. Holds up to 5 recent `RELATIVE_PATH` values, for example `Pictures/Trips/`. |
+| `reminderWeekday` | ISO day 1-7, Monday = 1. Default 7 (Sunday). iOS defaults to the first weekday of the device calendar (`AppPreferences.swift:149-152`); open question W0-C1. iOS stores Sunday as 1. No conversion is needed, because data does not move between the platforms. |
+| `recentAlbumIds` | empty. Holds up to 5 recent `RELATIVE_PATH` values, for example `Pictures/Trips/`, newest first, in one string joined with `\n` (a string set loses the order). |
 | `chatAlbumIDs` | the default chat folders (§3.2). Holds `RELATIVE_PATH` values, for example `Pictures/WhatsApp/`, because the media query filters on `RELATIVE_PATH`. |
-| `lastStorageScanAt` | unset |
+| `lastStorageScanAt` | unset. Epoch ms (iOS stores seconds as a Double). |
 | `successfulActionCount`, `lastReviewPromptAt`, `pendingReviewMilestone`, `hasRatedApp` | review prompt state (§6.2) |
 | `lifetimeFreedBytes`, `lifetimeItemCount` | ledger totals cache (§5) |
 | `hasCompletedOnboarding` | false |
@@ -193,7 +193,9 @@ Room v1. Export the schema to `app/schemas/`. The column lists below are the min
 | `hapticsEnabled` | true |
 | `reduceSwipeMotion` | unset. Unset follows the system animator duration scale. A set value wins. |
 | `appAppearancePreference` | system (`Shared/Localization/AppAppearance.swift:70`) |
-| `mediaSource` | this phone. `google` flavor only (`Features/GooglePhotos/GooglePhotosViewModel.swift:14`). |
+| `mediaSource` | unset = this phone; `googlePhotos` = Google Photos. `google` flavor only (`Features/GooglePhotos/GooglePhotosViewModel.swift:5-14`). |
+| `swipeUndoHintCount` | 0 (iOS `@AppStorage` in `Features/Swipe/SwipeSessionView.swift:25`) |
+| `mediaStoreVersion`, `mediaGeneration.<volume>` | Android only: the last seen `MediaStore.getVersion()` and `getGeneration(volume)` (§1.6) |
 
 The app language is not a DataStore key. AppCompat stores it (`autoStoreLocales`). iOS uses `appLanguagePreference` (`Shared/Localization/LanguagePreferenceStore.swift:16`).
 
