@@ -66,8 +66,10 @@ data class LedgerSummary(
     /** Newest first. */
     val recent: List<LedgerEvent> = emptyList(),
 ) {
+    /** One chart day: [epochDay] is a local `LocalDate.toEpochDay()`; restores on that day are summed in. */
     data class DayTotal(val epochDay: Long, val bytes: Long, val itemCount: Int)
 
+    /** The net total of one kind; a `Restored` total is negative. */
     data class KindTotal(val kind: CleanupKind, val itemCount: Int, val bytes: Long)
 
     companion object {

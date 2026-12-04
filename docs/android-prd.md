@@ -182,7 +182,7 @@ Room v1 (`core/data/db/TidyDatabase.kt`). The schema is exported to `app/schemas
 | `deletePhotoOriginalsAfterCompression` | true |
 | `photoCompressionSortOrder` | `recentlyAdded` |
 | `cleanupRemindersEnabled` | false |
-| `reminderWeekday` | ISO day 1-7, Monday = 1. Default 7 (Sunday), the same day as the iOS default. iOS stores Sunday as 1. No conversion is needed, because data does not move between the platforms. |
+| `reminderWeekday` | ISO day 1-7, Monday = 1. Default 7 (Sunday). iOS defaults to the first weekday of the device calendar (`AppPreferences.swift:149-152`); open question W0-C1. iOS stores Sunday as 1. No conversion is needed, because data does not move between the platforms. |
 | `recentAlbumIds` | empty. Holds up to 5 recent `RELATIVE_PATH` values, for example `Pictures/Trips/`, newest first, in one string joined with `\n` (a string set loses the order). |
 | `chatAlbumIDs` | the default chat folders (§3.2). Holds `RELATIVE_PATH` values, for example `Pictures/WhatsApp/`, because the media query filters on `RELATIVE_PATH`. |
 | `lastStorageScanAt` | unset. Epoch ms (iOS stores seconds as a Double). |
