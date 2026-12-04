@@ -13,7 +13,6 @@
     <string name="x_of_x_used">%1$s / %2$s వాడబడింది</string>
     <string name="x_of_n">%2$dలో %1$s</string>
     <string name="x_of_n_reviewed">%2$dలో %1$s సమీక్షించబడింది</string>
-    <string name="x_of_media_will_be_deleted_from_photos">ఫోటోల నుండి %s మీడియా తొలగించబడుతుంది.</string>
     <string name="x_total">%s మొత్తం</string>
     <string name="x_used">%s వాడబడింది</string>
     <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s — TidyByteతో, ప్రైవేట్గా పరికరంలోనే పనిచేసే ఫోటో క్లీన్అప్ యాప్. %2$s</string>
@@ -114,21 +113,9 @@
         <item quantity="one">%d ఫోటోను విశ్లేషించలేకపోయాం.</item>
         <item quantity="other">%d ఫోటోలను విశ్లేషించలేకపోయాం.</item>
     </plurals>
-    <plurals name="n_photo_could_not_be_scored_from_a_local_image">
-        <item quantity="one">%d ఫోటోను లోకల్ చిత్రం నుండి స్కోర్ చేయలేకపోయాం.</item>
-        <item quantity="other">%d ఫోటోలను లోకల్ చిత్రాల నుండి స్కోర్ చేయలేకపోయాం.</item>
-    </plurals>
-    <plurals name="n_photo_had_no_local_analysis_image">
-        <item quantity="one">%d ఫోటోకు లోకల్ విశ్లేషణ చిత్రం లేదు.</item>
-        <item quantity="other">%d ఫోటోలకు లోకల్ విశ్లేషణ చిత్రం లేదు.</item>
-    </plurals>
     <plurals name="n_photos">
         <item quantity="one">%d ఫోటో</item>
         <item quantity="other">%d ఫోటోలు</item>
-    </plurals>
-    <plurals name="n_photos_could_not_be_indexed_from_a_local_image">
-        <item quantity="one">%d ఫోటోను లోకల్ చిత్రం నుండి ఇండెక్స్ చేయలేకపోయాం.</item>
-        <item quantity="other">%d ఫోటోలను లోకల్ చిత్రాల నుండి ఇండెక్స్ చేయలేకపోయాం.</item>
     </plurals>
     <plurals name="n_photos_over_n_mb_that_can_shrink">
         <item quantity="one">%1$d ఫోటో %2$d MB కంటే పెద్దది, కుదించగలిగేది</item>
@@ -204,8 +191,6 @@
     <string name="s_1_burst_cleaned_down_to_a_single_photo">1 బరస్ట్ ఒకే ఫోటోకు క్లీన్ చేయబడింది.</string>
     <string name="s_3_years">3 సంవత్సరాలు</string>
     <string name="s_6_months">6 నెలలు</string>
-    <string name="a_screen_time_or_device_management_restriction_is_blocking_p">స్క్రీన్ టైమ్ లేదా పరికర నిర్వహణ పరిమితి ఫోటో యాక్సెస్ను నిరోధిస్తోంది. సెట్టింగ్లలోని ఫోటోలు స్విచ్ దీన్ని మార్చలేదు — ముందు ఆ పరిమితిని తీసివేయాలి.</string>
-    <string name="a_lens_smudge_may_have_reduced_image_clarity">లెన్స్ మరక చిత్ర స్పష్టతను తగ్గించి ఉండవచ్చు.</string>
     <string name="album">ఆల్బమ్</string>
     <string name="about">గురించి</string>
     <string name="access_to_your_photos">మీ ఫోటోలకు యాక్సెస్</string>
@@ -221,8 +206,6 @@
     <string name="album_name">ఆల్బమ్ పేరు</string>
     <string name="album_not_found">ఆల్బమ్ కనుగొనబడలేదు.</string>
     <string name="albums">ఆల్బమ్లు</string>
-    <string name="albums_need_full_access">ఆల్బమ్‌లకు పూర్తి యాక్సెస్ కావాలి</string>
-    <string name="albums_group_this_media_their_names_do_not_verify_which_app">ఆల్బమ్లు ఈ మీడియాను సమూహపరుస్తాయి; వాటి పేర్లు ఇది ఏ యాప్ సేవ్ చేసిందో నిర్ధారించవు. తొలగిస్తే అంశాలు ఫోటోల నుండి తొలగుతాయి, చాట్ నిల్వ నుండి కాదు.</string>
     <string name="all">అన్నీ</string>
     <string name="all_albums">అన్ని ఆల్బమ్లు</string>
     <string name="all_caught_up">అంతా పూర్తయింది!</string>
@@ -268,7 +251,6 @@
     <string name="by_source">మూలం ప్రకారం</string>
     <string name="by_year">సంవత్సరం ప్రకారం</string>
     <string name="camera">కెమెరా</string>
-    <string name="camera_formats">కెమెరా ఫార్మాట్లు</string>
     <string name="can_t_fit">సరిపోదు</string>
     <string name="can_t_reach_the_size_limit_kept_original">పరిమాణ పరిమితిని చేరుకోలేకపోయాం — అసలైనది ఉంచబడింది</string>
     <string name="cancel">రద్దు చేయి</string>
@@ -319,7 +301,6 @@
     <string name="convert_now">ఇప్పుడే మార్చు</string>
     <string name="convert_to_stills_save_space">స్థిర చిత్రాలుగా మార్చి స్థలం ఆదా చేయండి</string>
     <string name="converted_n_of_n_n_failed">%1$dలో %2$d మార్చబడ్డాయి. %3$d మార్చలేకపోయాం.</string>
-    <string name="copies_kept_both_versions_are_in_your_library_delete_either">కాపీలు ఉంచబడ్డాయి. రెండు వెర్షన్లు మీ లైబ్రరీలో ఉన్నాయి; ఫోటోలలో ఏదైనా ఒకటి తొలగించండి.</string>
     <string name="copy_saved">కాపీ సేవ్ అయింది</string>
     <string name="copy_saved_x_original_kept">కాపీ సేవ్ అయింది (%s) — అసలైనది ఉంచబడింది</string>
     <string name="could_not_clear_swipe_history_please_try_again">స్వైప్ చరిత్రను క్లియర్ చేయలేకపోయాం. మళ్లీ ప్రయత్నించండి.</string>
@@ -373,10 +354,6 @@
     <plurals name="delete_n_item">
         <item quantity="one">%d అంశాన్ని తొలగించు</item>
         <item quantity="other">%d అంశాలను తొలగించు</item>
-    </plurals>
-    <plurals name="delete_n_items_from_photos">
-        <item quantity="one">ఫోటోల నుండి %d అంశాన్ని తొలగించాలా?</item>
-        <item quantity="other">ఫోటోల నుండి %d అంశాలను తొలగించాలా?</item>
     </plurals>
     <string name="delete_1_item">1 అంశాన్ని తొలగించు</string>
     <string name="delete_item">అంశాన్ని తొలగించాలా?</string>
@@ -450,11 +427,9 @@
     <string name="find_exact_visual_duplicates">ఖచ్చితమైన &amp; కనిపించే నకిలీలను కనుగొనండి</string>
     <string name="find_exact_and_near_duplicate_photos">ఖచ్చితమైన మరియు దాదాపు నకిలీ ఫోటోలను కనుగొనండి</string>
     <string name="food">ఆహారం</string>
-    <string name="for_smaller_future_captures_open_settings_camera_formats_and">భవిష్యత్తులో చిన్న పరిమాణంలో తీయడానికి సెట్టింగ్లు → కెమెరా → ఫార్మాట్లు తెరిచి, అందుబాటులో ఉన్న చోట High Efficiency, ProRAW, ProRes చూడండి. ఇది ఇప్పటికే ఉన్న మీడియాను మార్చదు.</string>
     <string name="free_up_space">స్థలం ఖాళీ చేయండి</string>
     <string name="free_up_x">%s ఖాళీ చేయండి</string>
     <string name="freed">విడుదల చేయబడింది</string>
-    <string name="full_access">పూర్తి యాక్సెస్</string>
     <string name="go_to_cleanup_tools">క్లీన్అప్ సాధనాలకు వెళ్లండి</string>
     <string name="good">సరైనది</string>
     <string name="good_quality_moderate_savings">మంచి నాణ్యత, మితమైన పొదుపు</string>
@@ -475,13 +450,9 @@
     <string name="high_quality">అధిక నాణ్యత</string>
     <string name="highest_res">అత్యధిక రెజల్యూషన్</string>
     <string name="history">చరిత్ర</string>
-    <string name="how_much_can_i_free_up">నేను ఎంత ఖాళీ చేయగలను?</string>
-    <string name="how_much_can_i_free">నేను ఎంత విడుదల చేయగలను?</string>
     <string name="i_just_x">నేను ఇప్పుడే %s</string>
     <string name="i_m_cleaning_up_my_photo_library">నేను నా ఫోటో లైబ్రరీని శుభ్రం చేస్తున్నాను</string>
     <string name="identical_local_files_matched_byte_for_byte">బైట్-టు-బైట్ సరిపోలే ఒకేలాంటి లోకల్ ఫైల్స్.</string>
-    <string name="in_settings_tap_photos_and_choose_full_access">సెట్టింగ్స్‌లో Photosపై తట్టి పూర్తి యాక్సెస్ ఎంచుకోండి.</string>
-    <string name="in_settings_turn_tidybyte_s_photos_access_off_then_on_again">సెట్టింగ్లలో TidyByte ఫోటో యాక్సెస్ను ఆఫ్ చేసి మళ్లీ ఆన్ చేయండి, ఆపై “పూర్తి యాక్సెస్” ఎంచుకోండి.</string>
     <string name="invalid_image_data">చెల్లని చిత్ర డేటా.</string>
     <string name="keep">ఉంచు</string>
     <string name="keep_2">ఉంచు</string>
@@ -501,7 +472,6 @@
     <string name="kept_highest_resolution">ఉంచబడింది: అత్యధిక రిజల్యూషన్</string>
     <string name="kept_last_frame">ఉంచబడింది: చివరి ఫ్రేమ్</string>
     <string name="kept_your_choice">ఉంచబడింది: మీ ఎంపిక</string>
-    <string name="kept_your_pick_in_photos">ఉంచబడింది: ఫోటోలలో మీరు ఎంచుకున్నది</string>
     <string name="language">భాష</string>
     <string name="large_file_threshold">పెద్ద ఫైల్ పరిమితి</string>
     <string name="large_files">పెద్ద ఫైళ్లు</string>
@@ -513,13 +483,6 @@
     <string name="last_scan_x_x_to_review">చివరి స్కాన్, %1$s: సమీక్షించాల్సినవి %2$s.</string>
     <string name="last_scan_x">చివరి స్కాన్: %s</string>
     <string name="leaves_this_photo_unchanged_and_won_t_show_it_in_not_swiped">ఈ ఫోటోను మార్చకుండా ఉంచి, రీసెట్ చేసే వరకు «ఇంకా స్వైప్ చేయలేదు» లో చూపించదు</string>
-    <string name="lens_smudge_n">లెన్స్ మరక (%d)</string>
-    <plurals name="lens_analysis_skipped_n_photo">
-        <item quantity="one">లెన్స్ విశ్లేషణ %d ఫోటోను దాటవేసింది.</item>
-        <item quantity="other">లెన్స్ విశ్లేషణ %d ఫోటోలను దాటవేసింది.</item>
-    </plurals>
-    <string name="lens_smudge_analysis_is_unavailable_on_this_device">ఈ పరికరంలో లెన్స్ మరక విశ్లేషణ అందుబాటులో లేదు.</string>
-    <string name="lens_smudge_confidence">లెన్స్ మరక విశ్వాసం</string>
     <string name="library">లైబ్రరీ</string>
     <string name="library_breakdown">లైబ్రరీ విభజన</string>
     <string name="library_size">లైబ్రరీ పరిమాణం</string>
@@ -529,7 +492,6 @@
     <string name="library_shrank_by_x_x">లైబ్రరీ %1$s %2$s తగ్గింది</string>
     <string name="library_size_chart">లైబ్రరీ పరిమాణ చార్ట్</string>
     <string name="light">లైట్</string>
-    <string name="limited_access">పరిమిత యాక్సెస్</string>
     <string name="limited_photo_access">పరిమిత ఫోటో యాక్సెస్</string>
     <string name="loading">లోడ్ అవుతోంది</string>
     <string name="loading_albums">ఆల్బమ్లు లోడ్ అవుతున్నాయి...</string>
@@ -538,8 +500,6 @@
     <string name="loading_photos">ఫోటోలు లోడ్ అవుతున్నాయి...</string>
     <string name="loading_video">వీడియో లోడ్ అవుతోంది</string>
     <string name="local">లోకల్</string>
-    <string name="local_ai_could_not_interpret_this_search">లోకల్ AI ఈ శోధనను అర్థం చేసుకోలేకపోయింది.</string>
-    <string name="local_ai_is_unavailable">లోకల్ AI అందుబాటులో లేదు.</string>
     <string name="longest">అతి పొడవైనవి</string>
     <string name="low">తక్కువ</string>
     <string name="lower_quality_maximum_savings">తక్కువ నాణ్యత, గరిష్ఠ పొదుపు</string>
@@ -572,7 +532,6 @@
     <string name="no_large_files">పెద్ద ఫైళ్లు లేవు</string>
     <string name="no_large_photos">పెద్ద ఫోటోలు లేవు</string>
     <string name="no_large_videos">పెద్ద వీడియోలు లేవు</string>
-    <string name="no_mail_account">మెయిల్ ఖాతా లేదు</string>
     <string name="no_media">మీడియా లేదు</string>
     <string name="no_photos">ఫోటోలు లేవు</string>
     <string name="no_photos_found">ఫోటోలు కనుగొనబడలేదు</string>
@@ -581,16 +540,13 @@
     <string name="no_screenshots">స్క్రీన్షాట్లు లేవు</string>
     <string name="no_similar_photos_found">సమానమైన ఫోటోలు లేవు</string>
     <string name="no_videos">వీడియోలు లేవు</string>
-    <string name="no_accessible_user_albums">యాక్సెస్ చేయగల వినియోగదారు ఆల్బమ్లు లేవు.</string>
     <string name="no_activity">యాక్టివిటీ లేదు</string>
     <string name="no_albums_with_photos_were_found">ఫోటోలు ఉన్న ఆల్బమ్లు ఏవీ కనుగొనబడలేదు.</string>
     <string name="no_authorization_code">అధికార కోడ్ లేదు.</string>
     <string name="no_change_x">%s మార్పు లేదు</string>
     <string name="no_data_available">డేటా అందుబాటులో లేదు</string>
-    <string name="no_email_account_is_set_up_on_this_device_please_email_us_at">ఈ పరికరంలో ఇమెయిల్ ఖాతా సెట్ చేయబడలేదు. దయచేసి %sకు మాకు ఇమెయిల్ చేయండి.</string>
     <string name="no_files_larger_than_n_mb_lower_the_threshold_to_see_more">%d MB కంటే పెద్ద ఫైళ్లు లేవు. మరిన్ని చూడటానికి పరిమితిని తగ్గించండి.</string>
     <string name="no_issues_found_in_this_category">ఈ వర్గంలో ఎలాంటి సమస్యలు కనుగొనబడలేదు.</string>
-    <string name="no_mail_account_is_set_up_on_this_device_email_us_at_x">ఈ పరికరంలో మెయిల్ ఖాతా సెట్ చేయబడలేదు. %sకు మాకు ఇమెయిల్ చేయండి.</string>
     <string name="no_matching_media">సరిపోయే మీడియా లేదు</string>
     <string name="no_matching_photos">సరిపోలే ఫోటోలు లేవు</string>
     <string name="no_more_items">ఇంకా అంశాలు లేవు</string>
@@ -599,7 +555,6 @@
     <string name="no_photos_full_of_text_are_this_old">ఇంత పాత టెక్స్ట్‌తో నిండిన ఫోటోలు లేవు.</string>
     <string name="no_photos_in_this_category">ఈ వర్గంలో ఫోటోలు లేవు.</string>
     <string name="no_photos_larger_than_n_mb_lower_the_threshold_or_switch_to">%d MB కంటే పెద్ద ఫోటోలు లేవు. పరిమితిని తగ్గించండి లేదా అన్నీ/వీడియోలు ట్యాబ్కు మారండి.</string>
-    <string name="no_photos_over_n_mb_are_left_to_compress_heic_photos_are_alr">కుదించడానికి %d MB కంటే పెద్ద ఫోటోలు ఏవీ మిగలలేదు. HEIC ఫోటోలు ఇప్పటికే చిన్నవి.</string>
     <string name="no_savings">పొదుపు లేదు</string>
     <string name="no_savings_kept_original">పొదుపు లేదు — అసలైనది ఉంచబడింది</string>
     <string name="no_screen_recordings_were_found">స్క్రీన్ రికార్డింగ్లు ఏవీ కనుగొనబడలేదు.</string>
@@ -610,7 +565,6 @@
     <string name="not_now">ఇప్పుడు కాదు</string>
     <string name="not_swiped_yet">ఇంకా స్వైప్ చేయలేదు</string>
     <string name="not_enough_data_yet_tidybyte_records_the_size_once_a_day_whe">ఇంకా సరిపడా డేటా లేదు. యాప్ తెరిచినప్పుడు TidyByte రోజుకు ఒకసారి పరిమాణాన్ని నమోదు చేస్తుంది.</string>
-    <string name="not_in_any_user_album">ఏ వినియోగదారు ఆల్బమ్లో లేదు</string>
     <string name="not_loaded_yet_delete_is_off_until_it_shows">ఇంకా లోడ్ కాలేదు. అది కనిపించే వరకు తొలగింపు ఆఫ్లో ఉంటుంది.</string>
     <string name="not_marked_for_deletion">తొలగించడానికి గుర్తించబడలేదు</string>
     <string name="not_now_2">ఇప్పుడు కాదు</string>
@@ -634,18 +588,10 @@
     <string name="older_than_3_months">3 నెలల కంటే పాతవి</string>
     <string name="oldest">పాతవి</string>
     <string name="open_google_photos">Google Photos తెరువు</string>
-    <string name="open_photos">ఫోటోలు తెరువు</string>
     <string name="open_settings">సెట్టింగ్లు తెరువు</string>
-    <string name="open_tidybyte_and_start_reviewing_photos">TidyByte తెరిచి ఫోటోలను సమీక్షించడం ప్రారంభించండి.</string>
-    <string name="open_tidybyte_once_so_it_can_scan_your_library">మీ లైబ్రరీని స్కాన్ చేయడానికి TidyByteను ఒకసారి తెరవండి.</string>
     <string name="open_tidybyte_to_finish">పూర్తి చేయడానికి TidyByte తెరవండి</string>
     <string name="open_tidybyte_to_refresh">రిఫ్రెష్ చేయడానికి TidyByte తెరవండి</string>
     <string name="open_tidybyte_to_scan_your_library">మీ లైబ్రరీని స్కాన్ చేయడానికి TidyByte తెరువు</string>
-    <string name="open_tidybyte_s_duplicate_finder">TidyByte నకిలీ కనుగొనేది తెరువు.</string>
-    <string name="open_tidybyte_s_savings_summary">TidyByte పొదుపు సారాంశం తెరువు.</string>
-    <string name="open_tidybyte_s_screenshot_cleaner">TidyByte స్క్రీన్షాట్ క్లీనర్ తెరువు.</string>
-    <string name="open_tidybyte_s_storage_dashboard">TidyByte నిల్వ డాష్బోర్డ్ తెరువు.</string>
-    <string name="open_tidybyte_s_video_compression_tool">TidyByte వీడియో కుదింపు సాధనం తెరువు.</string>
     <string name="opens_the_album_picker_to_file_this_photo">ఈ ఫోటోను చేర్చడానికి ఆల్బమ్ ఎంపికను తెరుస్తుంది</string>
     <string name="opens_the_photo_full_screen">ఫోటోను పూర్తి స్క్రీన్లో తెరుస్తుంది</string>
     <string name="opens_the_side_by_side_comparison">పక్కపక్కన పోలికను తెరుస్తుంది</string>
@@ -661,7 +607,6 @@
     <string name="photo">ఫోటో</string>
     <string name="photo_access_is_off">ఫోటో యాక్సెస్ ఆఫ్లో ఉంది</string>
     <string name="photo_access_is_on">ఫోటో యాక్సెస్ ఆన్లో ఉంది</string>
-    <string name="photo_access_is_restricted">ఫోటో యాక్సెస్ పరిమితం చేయబడింది</string>
     <string name="photo_compression">ఫోటో కుదింపు</string>
     <string name="photo_library">ఫోటో లైబ్రరీ</string>
     <string name="photo_not_found">ఫోటో కనుగొనబడలేదు.</string>
@@ -691,13 +636,11 @@
     <string name="preview_screenshot_x">స్క్రీన్‌షాట్ ప్రివ్యూ, %s</string>
     <string name="preview_video_x">వీడియో ప్రివ్యూ, %s</string>
     <string name="previous">మునుపటి</string>
-    <string name="proraw_prores_and_raw_jpeg_totals_are_unavailable_from_the_p">ఇక్కడ వాడిన ఫోటో సబ్టైప్ మెటాడేటా నుండి ProRAW, ProRes మరియు RAW+JPEG మొత్తాలు అందుబాటులో లేవు.</string>
     <string name="quality_analyzed_from_a_low_resolution_copy">తక్కువ రిజల్యూషన్ కాపీ నుండి నాణ్యత విశ్లేషించబడింది</string>
     <string name="quality_for_selected_items">ఎంచుకున్న అంశాల నాణ్యత</string>
     <string name="quality_x">నాణ్యత: %s</string>
     <string name="quality_x_keep_originals">నాణ్యత: %s · అసలైనవి ఉంచు</string>
     <string name="re_encode_photos_to_save_space">స్థలం ఆదా చేయడానికి ఫోటోలను మళ్లీ ఎన్కోడ్ చేయండి</string>
-    <string name="re_encode_to_heic_full_resolution">HEICగా మళ్లీ ఎన్కోడ్ చేయండి, పూర్తి రిజల్యూషన్</string>
     <string name="reads_the_text_in_your_photos_on_this_device">ఈ పరికరంలోనే మీ ఫోటోలలోని టెక్స్ట్‌ను చదువుతుంది</string>
     <string name="recent">ఇటీవలి</string>
     <string name="recent_cleanups">ఇటీవలి క్లీన్అప్లు</string>
@@ -721,7 +664,6 @@
     <string name="resize_to_2k_maximum_savings">2Kకు పరిమాణం మార్చు, గరిష్ఠ పొదుపు</string>
     <string name="resize_to_3k_good_savings">3Kకు పరిమాణం మార్చు, మంచి పొదుపు</string>
     <string name="resolution">రిజల్యూషన్</string>
-    <string name="restricted">పరిమితం చేయబడింది</string>
     <string name="resume_session">సెషన్ కొనసాగించు</string>
     <string name="returns_to_the_swipe_home">స్వైప్ హోమ్‌కు తిరిగి వెళ్తుంది</string>
     <string name="reverts_your_last_swipe">మీ చివరి స్వైప్ను వెనక్కి తీసుకుంటుంది</string>
@@ -858,7 +800,6 @@
     <string name="swipe_sessions_cleared">స్వైప్ సెషన్‌లు క్లియర్ చేయబడ్డాయి</string>
     <string name="swipe_to_organize">నిర్వహించడానికి స్వైప్ చేయండి</string>
     <string name="tell_us_what_got_in_the_way">ఏది అడ్డుపడిందో మాకు చెప్పండి.</string>
-    <string name="tells_you_how_much_space_tidybyte_can_help_you_reclaim">TidyByte ఎంత స్థలం తిరిగి పొందడంలో సహాయపడుతుందో చెబుతుంది.</string>
     <string name="text_photos">టెక్స్ట్ ఫోటోలు</string>
     <string name="thanks_for_the_support">మద్దతుకు ధన్యవాదాలు</string>
     <string name="that_photo_can_t_be_undone_anymore">ఆ ఫోటోను ఇక వెనక్కి తీసుకోలేరు.</string>
@@ -869,26 +810,17 @@
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">సందేశం పంపలేకపోయాం. మళ్లీ ప్రయత్నించండి లేదా %sకు మాకు ఇమెయిల్ చేయండి.</string>
     <string name="the_message_couldn_t_be_sent_try_again_or_email_us_at_x">సందేశాన్ని పంపలేకపోయాం. మళ్లీ ప్రయత్నించండి, లేదా %sకు మాకు ఇమెయిల్ చేయండి.</string>
     <string name="the_selected_burst_frames_will_be_deleted_your_chosen_best_p">ఎంచుకున్న బర్స్ట్ ఫ్రేమ్‌లు తొలగించబడతాయి. మీరు ఎంచుకున్న ఉత్తమ ఫోటోలు ఉంచబడతాయి.</string>
-    <string name="the_selected_items_will_be_deleted_from_photos">ఎంచుకున్న అంశాలు ఫోటోల నుండి తొలగించబడతాయి.</string>
-    <string name="the_selected_photos_will_be_deleted_from_photos">ఎంచుకున్న ఫోటోలు ఫోటోల నుండి తొలగించబడతాయి.</string>
-    <string name="the_selected_screenshots_will_be_deleted_from_photos">ఎంచుకున్న స్క్రీన్‌షాట్‌లు ఫోటోల నుండి తొలగించబడతాయి.</string>
     <string name="the_session_includes_every_photo_and_video_taken_on_or_befor">ఈ సెషన్లో ఈ తేదీన లేదా దీనికి ముందు తీసిన ప్రతి ఫోటో, వీడియో ఉంటుంది.</string>
     <string name="there_isn_t_enough_free_space_to_compress_the_selected_photo">ఎంచుకున్న ఫోటోలను కుదించడానికి సరిపడా ఖాళీ స్థలం లేదు. కొంత స్థలం ఖాళీ చేసి మళ్లీ ప్రయత్నించండి.</string>
     <string name="there_isn_t_enough_free_space_to_compress_the_selected_video">ఎంచుకున్న వీడియోలను కుదించడానికి సరిపడా ఖాళీ స్థలం లేదు. కొంత స్థలం ఖాళీ చేసి మళ్లీ ప్రయత్నించండి.</string>
-    <string name="these_formats_can_overlap_sizes_describe_your_library_not_sp">ఈ ఫార్మాట్లు ఒకదానిపై ఒకటి ఉండవచ్చు. పరిమాణాలు మీ లైబ్రరీని సూచిస్తాయి, విడుదలయ్యే స్థలాన్ని కాదు.</string>
     <string name="these_words_do_not_form_a_supported_label_search_try_visible">ఈ పదాలు మద్దతు ఉన్న లేబుల్ శోధనగా ఏర్పడవు. కుక్క లేదా బీచ్ వంటి కనిపించే కంటెంట్ ప్రయత్నించండి. లేబుల్ శోధన తేదీలు, పేర్లు, మినహాయింపులకు మద్దతు ఇవ్వదు.</string>
-    <string name="this_build_has_no_google_client_id_see_ios_docs_google_photo">ఈ బిల్డ్‌లో Google క్లయింట్ ID లేదు. ios/docs/google-photos-oauth-setup.md చూడండి.</string>
     <string name="this_deletes_this_item_from_your_photo_library_x">ఇది ఈ అంశాన్ని మీ ఫోటో లైబ్రరీ నుండి తొలగిస్తుంది. %s</string>
     <string name="this_item_can_t_be_compressed_as_a_photo">ఈ అంశాన్ని ఫోటోగా కుదించలేము.</string>
     <string name="this_item_uses_x_review_whether_you_need_it">ఈ అంశం %s వాడుతుంది; ఇది మీకు అవసరమో లేదో సమీక్షించండి.</string>
-    <string name="this_item_will_be_deleted_from_photos">ఈ అంశం ఫోటోల నుండి తొలగించబడుతుంది.</string>
-    <string name="this_language_is_not_supported_by_local_ai">ఈ భాషకు లోకల్ AI మద్దతు లేదు.</string>
     <string name="this_photo_has_very_high_brightness">ఈ ఫోటో చాలా ఎక్కువ వెలుతురు కలిగి ఉంది.</string>
     <string name="this_photo_has_very_low_brightness">ఈ ఫోటో చాలా తక్కువ వెలుతురు కలిగి ఉంది.</string>
     <string name="this_photo_may_be_out_of_focus">ఈ ఫోటో ఫోకస్ లేకుండా ఉండవచ్చు.</string>
     <string name="this_photo_received_a_low_visual_quality_score">ఈ ఫోటోకు తక్కువ దృశ్య నాణ్యత స్కోరు లభించింది.</string>
-    <string name="this_photo_will_be_deleted_from_photos">ఈ ఫోటో ఫోటోల నుండి తొలగించబడుతుంది.</string>
-    <string name="this_screenshot_will_be_deleted_from_photos">ఈ స్క్రీన్‌షాట్ ఫోటోల నుండి తొలగించబడుతుంది.</string>
     <string name="this_will_delete_x_x">ఇది %1$sను తొలగిస్తుంది. %2$s</string>
     <plurals name="this_will_delete_n_duplicate_items_x">
         <item quantity="one">ఇది %1$d నకిలీ అంశాన్ని తొలగిస్తుంది. %2$s</item>
@@ -900,14 +832,10 @@
     <string name="tidybyte_can_only_see_the_photos_you_picked_add_more_wheneve">మీరు ఎంచుకున్న ఫోటోలను మాత్రమే TidyByte చూడగలదు. మీ లైబ్రరీలో మిగిలినవి సమీక్షించాలనుకున్నప్పుడు ఎప్పుడైనా మరిన్ని జోడించండి.</string>
     <string name="tidybyte_can_only_see_the_photos_you_selected">మీరు ఎంచుకున్న ఫోటోలను మాత్రమే TidyByte చూడగలదు.</string>
     <string name="tidybyte_can_review_your_library_on_this_device_nothing_is_u">TidyByte ఈ పరికరంలోనే మీ లైబ్రరీని సమీక్షించగలదు. ఏదీ అప్లోడ్ చేయబడదు, మీ అనుమతి లేకుండా ఏదీ మారదు.</string>
-    <string name="tidybyte_has_access_to_some_of_your_photos_but_none_are_shar">TidyByteకు మీ కొన్ని ఫోటోలను చూసే అనుమతి ఉంది, కానీ ఇప్పుడు ఏ ఫోటో షేర్ చేయలేదు, కాబట్టి చూపించడానికి ఆల్బమ్లు లేవు. అది చూడగలిగే ఫోటోలను ఎంచుకోండి, లేదా సెట్టింగ్లలో “పూర్తి యాక్సెస్”కి మార్చండి.</string>
     <string name="tidybyte_has_no_account_and_no_servers_every_scan_comparison">TidyByteకు ఖాతా లేదు, సర్వర్లు లేవు. ప్రతి స్కాన్, పోలిక మరియు విశ్లేషణ ఇక్కడే, ఈ పరికరంలోనే జరుగుతుంది.</string>
     <string name="tidybyte_has_no_account_and_no_servers_your_photos_and_activ">TidyByteకు ఖాతా లేదు, సర్వర్లు లేవు. మీ ఫోటోలు, యాక్టివిటీ మీ పరికరాన్ని ఎప్పుడూ విడిచిపెట్టవు.</string>
     <string name="tidybyte_has_no_account_and_no_servers_your_photos_and_act_2">TidyByteకు ఖాతా లేదు, సర్వర్‌లు లేవు. మీ ఫోటోలు, యాక్టివిటీ మీ పరికరాన్ని ఎప్పుడూ విడిచిపెట్టవు. మీరు Google Photosను కనెక్ట్ చేస్తే మాత్రమే TidyByte ఆన్‌లైన్‌కు వెళ్తుంది, అప్పుడూ Googleకు మాత్రమే.</string>
-    <string name="tidybyte_has_permission_to_see_some_of_your_photos_but_none">TidyByteకు మీ కొన్ని ఫోటోలను చూసే అనుమతి ఉంది, కానీ ఇప్పుడు ఏ ఫోటో షేర్ చేయలేదు, కాబట్టి సమీక్షించడానికి ఏమీ లేదు. అది చూడగలిగే ఫోటోలను ఎంచుకోండి, లేదా సెట్టింగ్లలో “పూర్తి యాక్సెస్”కి మార్చండి.</string>
-    <string name="tidybyte_is_built_only_with_apple_frameworks_it_includes_no">TidyByte కేవలం Apple ఫ్రేమ్వర్క్లతో నిర్మించబడింది. ఇందులో మూడవ పక్ష కోడ్ లేదు.</string>
     <string name="tidybyte_saves_a_new_smaller_copy_of_each_photo_and_keeps_th">TidyByte ప్రతి ఫోటో యొక్క కొత్త, చిన్న కాపీని సేవ్ చేసి అసలైనవి ఉంచుతుంది. రెండు వెర్షన్‌లు మీ లైబ్రరీలో ఉంటాయి.</string>
-    <string name="tidybyte_stopped_compression_because_it_left_the_foreground">యాప్ ఫోర్‌గ్రౌండ్ నుండి వెళ్లిపోవడంతో TidyByte కుదింపును ఆపింది. కుదించేటప్పుడు TidyByte ను తెరిచి ఉంచి, మళ్లీ ప్రయత్నించండి.</string>
     <string name="time_window_n_s">సమయ విండో: %d సెకన్లు</string>
     <string name="time_for_a_photo_cleanup">ఫోటో క్లీన్అప్కు సమయం</string>
     <string name="time_window_photos_taken_this_close_together_count_as_simila">సమయ విండో: ఇంత దగ్గరగా తీసిన ఫోటోలు సమానమైనవిగా లెక్కించబడతాయి. ఎక్కువ అస్పష్టత సున్నితత్వం ఎక్కువ ఫోటోలను గుర్తిస్తుంది. విస్తృత క్రమబద్ధీకరణ ఎక్కువ ఫోటోలను వర్గాల్లో చేరుస్తుంది, తప్పులూ పెరుగుతాయి.</string>
@@ -974,7 +902,6 @@
     <string name="your_library_changed_scan_again_before_searching">మీ లైబ్రరీ మారింది. శోధించే ముందు మళ్లీ స్కాన్ చేయండి.</string>
     <string name="your_library_is_empty">మీ లైబ్రరీ ఖాళీగా ఉంది.</string>
     <string name="your_library_looks_clean">మీ లైబ్రరీ శుభ్రంగా ఉంది!</string>
-    <string name="your_library_looks_tidy_nothing_obvious_to_clean_up">మీ లైబ్రరీ చక్కగా ఉంది. శుభ్రం చేయడానికి స్పష్టంగా ఏమీ లేదు.</string>
     <string name="your_new_copies_are_saved_nothing_was_lost_try_again_to_dele">మీ కొత్త కాపీలు సేవ్ అయ్యాయి. ఏమీ పోలేదు. అసలైనవి తొలగించి స్థలం ఖాళీ చేయడానికి మళ్లీ ప్రయత్నించండి, లేదా కొత్త కాపీలను తీసివేయండి.</string>
     <string name="your_new_copies_are_saved_nothing_was_lost_try_again_to_de_2">మీ కొత్త కాపీలు సేవ్ అయ్యాయి. ఏమీ పోలేదు. అసలైనవి తొలగించడానికి, కొత్త కాపీలను తీసివేయడానికి, లేదా రెండు వెర్షన్‌లు ఉంచడానికి మళ్లీ ప్రయత్నించండి.</string>
     <string name="your_photo_library_is_clean">మీ ఫోటో లైబ్రరీ శుభ్రంగా ఉంది!</string>

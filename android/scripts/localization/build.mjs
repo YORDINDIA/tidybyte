@@ -39,8 +39,20 @@ const PLURAL_ARGS_PATH = join(HERE, 'plural-args.json');
 const FILTERS_PATH = join(HERE, 'locale-filters.txt');
 const EN_OVERRIDES_PATH = join(HERE, 'en-overrides.json');
 
-/** Catalog keys with iPhone wording; each must be listed in ios-specific.json. */
-const IOS_SPECIFIC_PATTERN = /iCloud|iPhone|iPad|iOS|Siri|App Store|Recently Deleted|Live Photo|Photos app/;
+/**
+ * Catalog keys with iPhone wording; each must be listed in ios-specific.json.
+ * Keys whose iOS concept a pattern cannot catch are listed there by hand.
+ */
+const IOS_SPECIFIC_PATTERN = new RegExp(
+  [
+    'iCloud', 'iPhone', 'iPad', 'iOS', 'Siri', 'App Store', 'Apple', 'Recently Deleted', 'Live Photo',
+    'Photos app', 'from Photos', 'in Photos', 'Open Photos', 'Photos switch', 'Full Access', 'Limited Access',
+    'Screen Time', '\\bRestricted\\b', 'Face ID', 'Touch ID', 'AirDrop', 'Shortcuts app', 'Control Center',
+    'Lock Screen', 'Home Screen', 'Dynamic Island', 'Live Activit', 'Haptic Touch', '3D Touch', 'Shared Album',
+    'HEIC', 'ProRAW', 'ProRes', '[Ll]ens (?:[Ss]mudge|analysis)', '[Ll]ocal AI', '[Uu]ser [Aa]lbum',
+    '[Mm]ail account', 'Mail Account', 'local image', 'local analysis image',
+  ].join('|'),
+);
 
 /** The design rules ban em dashes in English UI copy. */
 const EM_DASH = '—';
@@ -257,10 +269,30 @@ for (const file of featureFiles) {
   }
 }
 
-// Every rewritten iOS key needs its Android replacement.
+// Every rewritten iOS key needs its Android replacement, with the same arguments.
+const platform = readJson(join(STRINGS_DIR, 'platform.json'), {});
 for (const entry of iosSpecific) {
-  if (!entry.drop && !jsonNames.has(`platform_${entry.name}`)) {
+  if (entry.drop) continue;
+  const where = `strings/platform.json: platform_${entry.name}`;
+  const replacement = platform[`platform_${entry.name}`];
+  const english = iosForms(catalog[entry.ios]?.localizations?.en);
+  if (!replacement) {
     fail(`ios-specific.json: ${entry.name} is not dropped but strings/platform.json has no platform_${entry.name}`);
+    continue;
+  }
+  if (!english || replacement.en === undefined) continue; // reported above
+  if (Boolean(replacement.quantity) !== english.plural) {
+    fail(`${where}: quantity must match the iOS key (${english.plural ? 'plural' : 'string'})`);
+    continue;
+  }
+  try {
+    const count = iosArgumentCount(english.plural ? english.value.other : english.value);
+    const iosEnglish = (english.plural ? Object.values(english.value) : [english.value]).map((form) => iosToAndroid(form, count));
+    for (const form of replacement.quantity ? Object.values(replacement.en) : [replacement.en]) {
+      if (!sameArguments(iosEnglish, form)) fail(`${where}: placeholders differ from the iOS English`);
+    }
+  } catch (error) {
+    fail(`${where}: ${error.message}`);
   }
 }
 

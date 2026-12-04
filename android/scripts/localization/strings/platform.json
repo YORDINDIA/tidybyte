@@ -246,5 +246,141 @@
   "platform_the_still_image_of_each_live_photo_as_a_new_photo": {
     "draft": true,
     "en": "the still image of each motion photo as a new photo"
+  },
+  "platform_x_of_media_will_be_deleted_from_photos": {
+    "draft": true,
+    "en": "%s of media will be moved to the trash."
+  },
+  "platform_n_photo_could_not_be_scored_from_a_local_image": {
+    "draft": true,
+    "quantity": true,
+    "en": {
+      "one": "%d photo could not be scored.",
+      "other": "%d photos could not be scored."
+    }
+  },
+  "platform_n_photo_had_no_local_analysis_image": {
+    "draft": true,
+    "quantity": true,
+    "en": {
+      "one": "%d photo had no image to analyze.",
+      "other": "%d photos had no image to analyze."
+    }
+  },
+  "platform_n_photos_could_not_be_indexed_from_a_local_image": {
+    "draft": true,
+    "quantity": true,
+    "en": {
+      "one": "%d photo could not be indexed.",
+      "other": "%d photos could not be indexed."
+    }
+  },
+  "platform_albums_need_full_access": {
+    "draft": true,
+    "en": "Albums Need Access to All Photos"
+  },
+  "platform_albums_group_this_media_their_names_do_not_verify_which_app": {
+    "draft": true,
+    "en": "Albums group this media; their names do not verify which app saved it. Deleting moves these files to the trash, so the chat app can no longer show them."
+  },
+  "platform_copies_kept_both_versions_are_in_your_library_delete_either": {
+    "draft": true,
+    "en": "Copies kept. Both versions are in your library; delete either one in your gallery app."
+  },
+  "platform_delete_n_items_from_photos": {
+    "draft": true,
+    "quantity": true,
+    "en": {
+      "one": "Move %d item to trash?",
+      "other": "Move %d items to trash?"
+    }
+  },
+  "platform_full_access": {
+    "draft": true,
+    "en": "Allow all"
+  },
+  "platform_in_settings_tap_photos_and_choose_full_access": {
+    "draft": true,
+    "en": "In Settings, tap Permissions > Photos and videos, then choose Allow all."
+  },
+  "platform_in_settings_turn_tidybyte_s_photos_access_off_then_on_again": {
+    "draft": true,
+    "en": "In Settings, tap Permissions > Photos and videos. Choose Don't allow, then choose Allow all."
+  },
+  "platform_limited_access": {
+    "draft": true,
+    "en": "Allow limited access"
+  },
+  "platform_no_mail_account": {
+    "draft": true,
+    "en": "No Email App"
+  },
+  "platform_no_accessible_user_albums": {
+    "draft": true,
+    "en": "No accessible albums."
+  },
+  "platform_no_email_account_is_set_up_on_this_device_please_email_us_at": {
+    "draft": true,
+    "en": "No email app is set up on this device. Please email us at %s."
+  },
+  "platform_no_mail_account_is_set_up_on_this_device_email_us_at_x": {
+    "draft": true,
+    "en": "No email app is set up on this device. Email us at %s."
+  },
+  "platform_no_photos_over_n_mb_are_left_to_compress_heic_photos_are_alr": {
+    "draft": true,
+    "en": "No photos over %d MB are left to compress. HEIF photos are already small."
+  },
+  "platform_not_in_any_user_album": {
+    "draft": true,
+    "en": "Not in Any Album"
+  },
+  "platform_open_photos": {
+    "draft": true,
+    "en": "Open Gallery App"
+  },
+  "platform_re_encode_to_heic_full_resolution": {
+    "draft": true,
+    "en": "Re-encode at full resolution"
+  },
+  "platform_the_selected_items_will_be_deleted_from_photos": {
+    "draft": true,
+    "en": "The selected items will be moved to the trash."
+  },
+  "platform_the_selected_photos_will_be_deleted_from_photos": {
+    "draft": true,
+    "en": "The selected photos will be moved to the trash."
+  },
+  "platform_the_selected_screenshots_will_be_deleted_from_photos": {
+    "draft": true,
+    "en": "The selected screenshots will be moved to the trash."
+  },
+  "platform_this_build_has_no_google_client_id_see_ios_docs_google_photo": {
+    "draft": true,
+    "en": "This build has no Google client ID."
+  },
+  "platform_this_item_will_be_deleted_from_photos": {
+    "draft": true,
+    "en": "This item will be moved to the trash."
+  },
+  "platform_this_photo_will_be_deleted_from_photos": {
+    "draft": true,
+    "en": "This photo will be moved to the trash."
+  },
+  "platform_this_screenshot_will_be_deleted_from_photos": {
+    "draft": true,
+    "en": "This screenshot will be moved to the trash."
+  },
+  "platform_tidybyte_has_access_to_some_of_your_photos_but_none_are_shar": {
+    "draft": true,
+    "en": "TidyByte has access to some of your photos, but none are shared with it yet, so there are no albums to list. Pick the photos it can see, or allow access to all photos in Settings."
+  },
+  "platform_tidybyte_has_permission_to_see_some_of_your_photos_but_none": {
+    "draft": true,
+    "en": "TidyByte has permission to see some of your photos, but none are shared with it right now, so there is nothing to review. Pick the photos it can see, or allow access to all photos in Settings."
+  },
+  "platform_tidybyte_is_built_only_with_apple_frameworks_it_includes_no": {
+    "draft": true,
+    "en": "TidyByte uses open-source libraries. Their licenses are listed below."
   }
 }

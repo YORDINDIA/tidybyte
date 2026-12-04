@@ -13,7 +13,6 @@
     <string name="x_of_x_used">%1$s מתוך %2$s בשימוש</string>
     <string name="x_of_n">%1$s מתוך %2$d</string>
     <string name="x_of_n_reviewed">נסקרו %1$s מתוך %2$d</string>
-    <string name="x_of_media_will_be_deleted_from_photos">%s של מדיה יימחקו מהתמונות.</string>
     <string name="x_total">%s בסך הכול</string>
     <string name="x_used">%s בשימוש</string>
     <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s עם TidyByte — אפליקציה פרטית לניקוי תמונות, על המכשיר. %2$s</string>
@@ -136,25 +135,10 @@
         <item quantity="two">לא ניתן היה לנתח %d תמונות.</item>
         <item quantity="other">לא ניתן היה לנתח %d תמונות.</item>
     </plurals>
-    <plurals name="n_photo_could_not_be_scored_from_a_local_image">
-        <item quantity="one">%d תמונה לא ניתן היה לדרג מתמונה מקומית.</item>
-        <item quantity="two">%d תמונות לא ניתן היה לדרג מתמונה מקומית.</item>
-        <item quantity="other">%d תמונות לא ניתן היה לדרג מתמונה מקומית.</item>
-    </plurals>
-    <plurals name="n_photo_had_no_local_analysis_image">
-        <item quantity="one">ל-%d תמונה לא הייתה תמונת ניתוח מקומית.</item>
-        <item quantity="two">ל-%d תמונות לא הייתה תמונת ניתוח מקומית.</item>
-        <item quantity="other">ל-%d תמונות לא הייתה תמונת ניתוח מקומית.</item>
-    </plurals>
     <plurals name="n_photos">
         <item quantity="one">%d תמונה</item>
         <item quantity="two">%d תמונות</item>
         <item quantity="other">%d תמונות</item>
-    </plurals>
-    <plurals name="n_photos_could_not_be_indexed_from_a_local_image">
-        <item quantity="one">%d תמונה לא ניתן היה לאנדקס מתמונה מקומית.</item>
-        <item quantity="two">%d תמונות לא ניתן היה לאנדקס מתמונה מקומית.</item>
-        <item quantity="other">%d תמונות לא ניתן היה לאנדקס מתמונה מקומית.</item>
     </plurals>
     <plurals name="n_photos_over_n_mb_that_can_shrink">
         <item quantity="one">%1$d תמונה מעל %2$d MB שניתן לקמט</item>
@@ -247,8 +231,6 @@
     <string name="s_1_burst_cleaned_down_to_a_single_photo">רצף אחד נוקה לתמונה אחת.</string>
     <string name="s_3_years">3 שנים</string>
     <string name="s_6_months">6 חודשים</string>
-    <string name="a_screen_time_or_device_management_restriction_is_blocking_p">הגבלה של זמן מסך או של ניהול מכשירים חוסמת את הגישה לתמונות. המתג \"תמונות\" בהגדרות לא יכול לשנות זאת — צריך להסיר קודם את ההגבלה.</string>
-    <string name="a_lens_smudge_may_have_reduced_image_clarity">ייתכן שלכלוך על העדשה הפחית את חדות התמונה.</string>
     <string name="album">אלבום</string>
     <string name="about">אודות</string>
     <string name="access_to_your_photos">גישה לתמונות שלך</string>
@@ -264,8 +246,6 @@
     <string name="album_name">שם האלבום</string>
     <string name="album_not_found">האלבום לא נמצא.</string>
     <string name="albums">אלבומים</string>
-    <string name="albums_need_full_access">אלבומים דורשים גישה מלאה</string>
-    <string name="albums_group_this_media_their_names_do_not_verify_which_app">אלבומים מקבצים את המדיה הזו; השמות שלהם אינם מאמתים איזו אפליקציה שמרה אותה. מחיקה מסירה פריטים מ\"תמונות\", ולא מאחסון הצ\'אט.</string>
     <string name="all">הכול</string>
     <string name="all_albums">כל האלבומים</string>
     <string name="all_caught_up">הכול מטופל!</string>
@@ -311,7 +291,6 @@
     <string name="by_source">לפי מקור</string>
     <string name="by_year">לפי שנה</string>
     <string name="camera">מצלמה</string>
-    <string name="camera_formats">פורמטים של המצלמה</string>
     <string name="can_t_fit">לא נכנס למגבלה</string>
     <string name="can_t_reach_the_size_limit_kept_original">לא ניתן להגיע למגבלת הגודל — נשמר המקורי</string>
     <string name="cancel">ביטול</string>
@@ -364,7 +343,6 @@
     <string name="convert_now">המר עכשיו</string>
     <string name="convert_to_stills_save_space">המר לתמונות סטטיות ופנה מקום</string>
     <string name="converted_n_of_n_n_failed">הומרו %1$d מתוך %2$d. %3$d לא ניתן היה להמיר.</string>
-    <string name="copies_kept_both_versions_are_in_your_library_delete_either">העותקים נשמרו. שתי הגרסאות נמצאות בספרייה שלך; מחק אחת מהן בתמונות.</string>
     <string name="copy_saved">העותק נשמר</string>
     <string name="copy_saved_x_original_kept">העותק נשמר (%s) — נשמר המקורי</string>
     <string name="could_not_clear_swipe_history_please_try_again">לא ניתן לנקות את היסטוריית ההחלקות. נסה שוב.</string>
@@ -424,11 +402,6 @@
         <item quantity="one">מחק %d פריט</item>
         <item quantity="two">מחק %d פריטים</item>
         <item quantity="other">מחק %d פריטים</item>
-    </plurals>
-    <plurals name="delete_n_items_from_photos">
-        <item quantity="one">למחוק %d פריט מתמונות?</item>
-        <item quantity="two">למחוק %d פריטים מתמונות?</item>
-        <item quantity="other">למחוק %d פריטים מתמונות?</item>
     </plurals>
     <string name="delete_1_item">מחק פריט אחד</string>
     <string name="delete_item">למחוק פריט?</string>
@@ -503,11 +476,9 @@
     <string name="find_exact_visual_duplicates">מצא כפולים זהים וחזותיים</string>
     <string name="find_exact_and_near_duplicate_photos">איתור תמונות כפולות וכמעט כפולות</string>
     <string name="food">אוכל</string>
-    <string name="for_smaller_future_captures_open_settings_camera_formats_and">כדי לצלם קבצים קטנים יותר בעתיד, פתח את \"הגדרות\" → \"מצלמה\" → \"פורמטים\" ועבור על \"יעילות גבוהה\", ProRAW ו-ProRes היכן שהם זמינים. פעולה זו אינה משנה מדיה קיימת.</string>
     <string name="free_up_space">פנה מקום</string>
     <string name="free_up_x">פנה %s</string>
     <string name="freed">פונה</string>
-    <string name="full_access">גישה מלאה</string>
     <string name="go_to_cleanup_tools">עבור לכלי ניקוי</string>
     <string name="good">טובה</string>
     <string name="good_quality_moderate_savings">איכות טובה, חיסכון מתון</string>
@@ -528,13 +499,9 @@
     <string name="high_quality">איכות גבוהה</string>
     <string name="highest_res">הרזולוציה הגבוהה ביותר</string>
     <string name="history">היסטוריה</string>
-    <string name="how_much_can_i_free_up">כמה מקום אפשר לפנות?</string>
-    <string name="how_much_can_i_free">כמה אפשר לפנות?</string>
     <string name="i_just_x">הרגע %s</string>
     <string name="i_m_cleaning_up_my_photo_library">אני מנקה את ספריית התמונות שלי</string>
     <string name="identical_local_files_matched_byte_for_byte">קבצים מקומיים זהים בייטים במדויק.</string>
-    <string name="in_settings_tap_photos_and_choose_full_access">בהגדרות, הקש על תמונות ובחר בגישה מלאה.</string>
-    <string name="in_settings_turn_tidybyte_s_photos_access_off_then_on_again">בהגדרות, כבה והדלק מחדש את הגישה של TidyByte לתמונות, ובחר ״גישה מלאה״.</string>
     <string name="invalid_image_data">נתוני תמונה לא תקינים.</string>
     <string name="keep">שמור</string>
     <string name="keep_2">שמור</string>
@@ -554,7 +521,6 @@
     <string name="kept_highest_resolution">נשמר: הרזולוציה הגבוהה ביותר</string>
     <string name="kept_last_frame">נשמר: הפריים האחרון</string>
     <string name="kept_your_choice">נשמר: הבחירה שלך</string>
-    <string name="kept_your_pick_in_photos">נשמר: הבחירה שלך ב\"תמונות\"</string>
     <string name="language">שפה</string>
     <string name="large_file_threshold">סף קבצים גדולים</string>
     <string name="large_files">קבצים גדולים</string>
@@ -566,14 +532,6 @@
     <string name="last_scan_x_x_to_review">סריקה אחרונה, %1$s: %2$s לבדיקה.</string>
     <string name="last_scan_x">סריקה אחרונה: %s</string>
     <string name="leaves_this_photo_unchanged_and_won_t_show_it_in_not_swiped">משאיר תמונה זו ללא שינוי ולא יציג אותה ב«טרם הוחלק» אלא אם תאופס</string>
-    <string name="lens_smudge_n">לכלוך על העדשה (%d)</string>
-    <plurals name="lens_analysis_skipped_n_photo">
-        <item quantity="one">ניתוח העדשה דילג על %d תמונה.</item>
-        <item quantity="two">ניתוח העדשה דילג על %d תמונות.</item>
-        <item quantity="other">ניתוח העדשה דילג על %d תמונות.</item>
-    </plurals>
-    <string name="lens_smudge_analysis_is_unavailable_on_this_device">ניתוח לכלוך על העדשה אינו זמין במכשיר זה.</string>
-    <string name="lens_smudge_confidence">וודאות לכתם על העדשה</string>
     <string name="library">ספרייה</string>
     <string name="library_breakdown">פירוט הספרייה</string>
     <string name="library_size">גודל הספרייה</string>
@@ -583,7 +541,6 @@
     <string name="library_shrank_by_x_x">הספרייה קטנה ב-%1$s %2$s</string>
     <string name="library_size_chart">תרשים גודל הספרייה</string>
     <string name="light">בהיר</string>
-    <string name="limited_access">גישה מוגבלת</string>
     <string name="limited_photo_access">גישה מוגבלת לתמונות</string>
     <string name="loading">טוען</string>
     <string name="loading_albums">טוען אלבומים...</string>
@@ -592,8 +549,6 @@
     <string name="loading_photos">טוען תמונות...</string>
     <string name="loading_video">טוען סרטון</string>
     <string name="local">מקומי</string>
-    <string name="local_ai_could_not_interpret_this_search">ה-AI המקומי לא הצליח לפרש את החיפוש הזה.</string>
-    <string name="local_ai_is_unavailable">ה-AI המקומי אינו זמין.</string>
     <string name="longest">הארוך ביותר</string>
     <string name="low">נמוך</string>
     <string name="lower_quality_maximum_savings">איכות נמוכה, חיסכון מקסימלי</string>
@@ -626,7 +581,6 @@
     <string name="no_large_files">אין קבצים גדולים</string>
     <string name="no_large_photos">אין תמונות גדולות</string>
     <string name="no_large_videos">אין סרטונים גדולים</string>
-    <string name="no_mail_account">אין חשבון דואר</string>
     <string name="no_media">אין מדיה</string>
     <string name="no_photos">אין תמונות</string>
     <string name="no_photos_found">לא נמצאו תמונות</string>
@@ -635,16 +589,13 @@
     <string name="no_screenshots">אין צילומי מסך</string>
     <string name="no_similar_photos_found">לא נמצאו תמונות דומות</string>
     <string name="no_videos">אין סרטונים</string>
-    <string name="no_accessible_user_albums">אין אלבומי משתמש נגישים.</string>
     <string name="no_activity">אין פעילות</string>
     <string name="no_albums_with_photos_were_found">לא נמצאו אלבומים עם תמונות.</string>
     <string name="no_authorization_code">אין קוד הרשאה.</string>
     <string name="no_change_x">ללא שינוי %s</string>
     <string name="no_data_available">אין נתונים זמינים</string>
-    <string name="no_email_account_is_set_up_on_this_device_please_email_us_at">לא הוגדר חשבון דואר אלקטרוני במכשיר זה. כתוב לנו לכתובת %s.</string>
     <string name="no_files_larger_than_n_mb_lower_the_threshold_to_see_more">אין קבצים גדולים מ-%d MB. הורד את הסף כדי לראות עוד.</string>
     <string name="no_issues_found_in_this_category">לא נמצאו בעיות בקטגוריה זו.</string>
-    <string name="no_mail_account_is_set_up_on_this_device_email_us_at_x">לא מוגדר חשבון דואר במכשיר הזה. כתוב לנו לכתובת %s.</string>
     <string name="no_matching_media">אין מדיה תואמת</string>
     <string name="no_matching_photos">אין תמונות תואמות</string>
     <string name="no_more_items">אין עוד פריטים</string>
@@ -653,7 +604,6 @@
     <string name="no_photos_full_of_text_are_this_old">אין תמונות מלאות טקסט ישנות כל כך.</string>
     <string name="no_photos_in_this_category">אין תמונות בקטגוריה הזו.</string>
     <string name="no_photos_larger_than_n_mb_lower_the_threshold_or_switch_to">אין תמונות גדולות מ-%d MB. הורד את הסף או עבור אל \"הכול\"/\"סרטונים\".</string>
-    <string name="no_photos_over_n_mb_are_left_to_compress_heic_photos_are_alr">לא נותרו תמונות מעל %d MB לכיווץ. תמונות HEIC כבר קטנות.</string>
     <string name="no_savings">אין חיסכון</string>
     <string name="no_savings_kept_original">אין חיסכון — נשמר המקורי</string>
     <string name="no_screen_recordings_were_found">לא נמצאו הקלטות מסך.</string>
@@ -664,7 +614,6 @@
     <string name="not_now">לא עכשיו</string>
     <string name="not_swiped_yet">טרם הוחלק</string>
     <string name="not_enough_data_yet_tidybyte_records_the_size_once_a_day_whe">אין עדיין מספיק נתונים. TidyByte רושם את הגודל פעם ביום כשאתה פותח את האפליקציה.</string>
-    <string name="not_in_any_user_album">לא באלבום משתמש כלשהו</string>
     <string name="not_loaded_yet_delete_is_off_until_it_shows">עדיין לא נטען. המחיקה מושבתת עד שהוא יופיע.</string>
     <string name="not_marked_for_deletion">לא סומנו למחיקה</string>
     <string name="not_now_2">לא עכשיו</string>
@@ -688,18 +637,10 @@
     <string name="older_than_3_months">ישנות מ-3 חודשים</string>
     <string name="oldest">הישן ביותר</string>
     <string name="open_google_photos">פתח את Google Photos</string>
-    <string name="open_photos">פתח את תמונות</string>
     <string name="open_settings">פתח את הגדרות</string>
-    <string name="open_tidybyte_and_start_reviewing_photos">פתח את TidyByte והתחל לסקור תמונות.</string>
-    <string name="open_tidybyte_once_so_it_can_scan_your_library">פתח את TidyByte פעם אחת כדי שיסרוק את הספרייה שלך.</string>
     <string name="open_tidybyte_to_finish">פתח את TidyByte כדי לסיים</string>
     <string name="open_tidybyte_to_refresh">פתח את TidyByte כדי לרענן</string>
     <string name="open_tidybyte_to_scan_your_library">פתח את TidyByte כדי לסרוק את הספרייה</string>
-    <string name="open_tidybyte_s_duplicate_finder">פתח את מאתר הכפולים של TidyByte.</string>
-    <string name="open_tidybyte_s_savings_summary">פתח את סיכום החיסכון של TidyByte.</string>
-    <string name="open_tidybyte_s_screenshot_cleaner">פתח את מנקה צילומי המסך של TidyByte.</string>
-    <string name="open_tidybyte_s_storage_dashboard">פתח את לוח האחסון של TidyByte.</string>
-    <string name="open_tidybyte_s_video_compression_tool">פתח את כלי כיווץ הסרטונים של TidyByte.</string>
     <string name="opens_the_album_picker_to_file_this_photo">פותח את בורר האלבומים כדי לשייך תמונה זו</string>
     <string name="opens_the_photo_full_screen">פותח את התמונה במסך מלא</string>
     <string name="opens_the_side_by_side_comparison">פותח השוואה זה לצד זה</string>
@@ -715,7 +656,6 @@
     <string name="photo">תמונה</string>
     <string name="photo_access_is_off">הגישה לתמונות כבויה</string>
     <string name="photo_access_is_on">הגישה לתמונות פעילה</string>
-    <string name="photo_access_is_restricted">הגישה לתמונות מוגבלת</string>
     <string name="photo_compression">כיווץ תמונות</string>
     <string name="photo_library">ספריית התמונות</string>
     <string name="photo_not_found">התמונה לא נמצאה.</string>
@@ -745,13 +685,11 @@
     <string name="preview_screenshot_x">תצוגה מקדימה של צילום מסך, %s</string>
     <string name="preview_video_x">תצוגה מקדימה של סרטון, %s</string>
     <string name="previous">הקודם</string>
-    <string name="proraw_prores_and_raw_jpeg_totals_are_unavailable_from_the_p">סכומי ProRAW, ProRes ו-RAW+JPEG אינם זמינים ממטא-נתוני תת-הסוג של תמונות המשמשים כאן.</string>
     <string name="quality_analyzed_from_a_low_resolution_copy">האיכות נותחה מעותק ברזולוציה נמוכה</string>
     <string name="quality_for_selected_items">איכות עבור פריטים נבחרים</string>
     <string name="quality_x">איכות: %s</string>
     <string name="quality_x_keep_originals">איכות: %s · שמור מקוריים</string>
     <string name="re_encode_photos_to_save_space">קודד מחדש תמונות כדי לפנות מקום</string>
-    <string name="re_encode_to_heic_full_resolution">קודד מחדש ל-HEIC, ברזולוציה מלאה</string>
     <string name="reads_the_text_in_your_photos_on_this_device">קורא את הטקסט בתמונות שלך במכשיר הזה</string>
     <string name="recent">אחרונים</string>
     <string name="recent_cleanups">ניקויים אחרונים</string>
@@ -775,7 +713,6 @@
     <string name="resize_to_2k_maximum_savings">שנה גודל ל-2K, חיסכון מקסימלי</string>
     <string name="resize_to_3k_good_savings">שנה גודל ל-3K, חיסכון טוב</string>
     <string name="resolution">רזולוציה</string>
-    <string name="restricted">מוגבל</string>
     <string name="resume_session">המשך הפעלה</string>
     <string name="returns_to_the_swipe_home">מחזיר למסך הראשי של ההחלקה</string>
     <string name="reverts_your_last_swipe">מבטל את ההחלקה האחרונה</string>
@@ -912,7 +849,6 @@
     <string name="swipe_sessions_cleared">הפעלות ההחלקה נוקו</string>
     <string name="swipe_to_organize">החלק כדי לסדר</string>
     <string name="tell_us_what_got_in_the_way">ספר לנו מה הפריע.</string>
-    <string name="tells_you_how_much_space_tidybyte_can_help_you_reclaim">מראה כמה מקום TidyByte יכול לעזור לך לפנות.</string>
     <string name="text_photos">תמונות טקסט</string>
     <string name="thanks_for_the_support">תודה על התמיכה</string>
     <string name="that_photo_can_t_be_undone_anymore">לא ניתן יותר לבטל את התמונה הזו.</string>
@@ -923,26 +859,17 @@
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">לא ניתן לשלוח את ההודעה. נסה שוב או כתוב לנו לכתובת %s.</string>
     <string name="the_message_couldn_t_be_sent_try_again_or_email_us_at_x">לא ניתן לשלוח את ההודעה. נסה שוב, או כתוב לנו לכתובת %s.</string>
     <string name="the_selected_burst_frames_will_be_deleted_your_chosen_best_p">הפריימים שנבחרו מהרצף יימחקו. התמונות הטובות שבחרת נשמרות.</string>
-    <string name="the_selected_items_will_be_deleted_from_photos">הפריטים שנבחרו יימחקו מהתמונות.</string>
-    <string name="the_selected_photos_will_be_deleted_from_photos">התמונות שנבחרו יימחקו מהתמונות.</string>
-    <string name="the_selected_screenshots_will_be_deleted_from_photos">צילומי המסך שנבחרו יימחקו מהתמונות.</string>
     <string name="the_session_includes_every_photo_and_video_taken_on_or_befor">ההפעלה כוללת כל תמונה וסרטון שצולמו בתאריך זה או לפניו.</string>
     <string name="there_isn_t_enough_free_space_to_compress_the_selected_photo">אין מספיק מקום פנוי לכיווץ התמונות שנבחרו. פנה מקום ונסה שוב.</string>
     <string name="there_isn_t_enough_free_space_to_compress_the_selected_video">אין מספיק מקום פנוי לכיווץ הסרטונים שנבחרו. פנה מקום ונסה שוב.</string>
-    <string name="these_formats_can_overlap_sizes_describe_your_library_not_sp">פורמטים אלה עשויים לחפוף. הגדלים מתארים את הספרייה שלך, לא את המקום שתפנה.</string>
     <string name="these_words_do_not_form_a_supported_label_search_try_visible">המילים האלה אינן יוצרות חיפוש תוויות נתמך. נסה תוכן גלוי כמו כלב או חוף. חיפוש תוויות אינו תומך בתאריכים, בשמות או בשלילות.</string>
-    <string name="this_build_has_no_google_client_id_see_ios_docs_google_photo">בגרסה הזו אין Google client ID. ראה ios/docs/google-photos-oauth-setup.md.</string>
     <string name="this_deletes_this_item_from_your_photo_library_x">פעולה זו מוחקת פריט זה מספריית התמונות שלך. %s</string>
     <string name="this_item_can_t_be_compressed_as_a_photo">לא ניתן לכווץ את הפריט הזה כתמונה.</string>
     <string name="this_item_uses_x_review_whether_you_need_it">הפריט הזה תופס %s; בדוק אם הוא נחוץ לך.</string>
-    <string name="this_item_will_be_deleted_from_photos">פריט זה יימחק מהתמונות.</string>
-    <string name="this_language_is_not_supported_by_local_ai">ה-AI המקומי אינו תומך בשפה הזו.</string>
     <string name="this_photo_has_very_high_brightness">הבהירות של התמונה הזו גבוהה מאוד.</string>
     <string name="this_photo_has_very_low_brightness">הבהירות של התמונה הזו נמוכה מאוד.</string>
     <string name="this_photo_may_be_out_of_focus">ייתכן שהתמונה הזו לא מפוקסת.</string>
     <string name="this_photo_received_a_low_visual_quality_score">התמונה הזו קיבלה ציון נמוך באיכות חזותית.</string>
-    <string name="this_photo_will_be_deleted_from_photos">תמונה זו תימחק מהתמונות.</string>
-    <string name="this_screenshot_will_be_deleted_from_photos">צילום מסך זה יימחק מהתמונות.</string>
     <string name="this_will_delete_x_x">פעולה זו תמחק %1$s. %2$s</string>
     <plurals name="this_will_delete_n_duplicate_items_x">
         <item quantity="one">פעולה זו תמחק %1$d פריט כפול. %2$s</item>
@@ -955,14 +882,10 @@
     <string name="tidybyte_can_only_see_the_photos_you_picked_add_more_wheneve">TidyByte רואה רק את התמונות שבחרת. הוסף עוד בכל זמן שתרצה שהוא יסרוק את שאר הספרייה שלך.</string>
     <string name="tidybyte_can_only_see_the_photos_you_selected">TidyByte רואה רק את התמונות שבחרת.</string>
     <string name="tidybyte_can_review_your_library_on_this_device_nothing_is_u">TidyByte יכול לסרוק את הספרייה שלך במכשיר הזה. שום דבר לא מועלה, ושום דבר לא משתנה בלי אישורך.</string>
-    <string name="tidybyte_has_access_to_some_of_your_photos_but_none_are_shar">ל-TidyByte יש הרשאה לראות חלק מהתמונות שלך, אבל עדיין אין תמונות משותפות, כך שאין אלבומים להציג. בחר את התמונות שהוא יכול לראות, או החלף ל״גישה מלאה״ בהגדרות.</string>
     <string name="tidybyte_has_no_account_and_no_servers_every_scan_comparison">ל-TidyByte אין חשבון ואין שרתים. כל סריקה, השוואה וניתוח מתבצעים כאן במכשיר הזה.</string>
     <string name="tidybyte_has_no_account_and_no_servers_your_photos_and_activ">ל-TidyByte אין חשבון ואין שרתים. התמונות והפעילות שלך לעולם אינן יוצאות מהמכשיר.</string>
     <string name="tidybyte_has_no_account_and_no_servers_your_photos_and_act_2">ל-TidyByte אין חשבון ואין שרתים. התמונות והפעילות שלך לעולם אינן יוצאות מהמכשיר. TidyByte מתחבר לרשת רק אם תחבר את Google Photos, וגם אז רק ל-Google.</string>
-    <string name="tidybyte_has_permission_to_see_some_of_your_photos_but_none">ל-TidyByte יש הרשאה לראות חלק מהתמונות שלך, אבל כרגע אין תמונות משותפות, כך שאין מה לבדוק. בחר את התמונות שהוא יכול לראות, או החלף ל״גישה מלאה״ בהגדרות.</string>
-    <string name="tidybyte_is_built_only_with_apple_frameworks_it_includes_no">TidyByte בנוי רק עם מסגרות Apple ואינו כולל קוד של צד שלישי.</string>
     <string name="tidybyte_saves_a_new_smaller_copy_of_each_photo_and_keeps_th">TidyByte שומר עותק חדש וקטן יותר של כל תמונה ושומר על המקוריים. תקבל את שתי הגרסאות בספרייה שלך.</string>
-    <string name="tidybyte_stopped_compression_because_it_left_the_foreground">TidyByte עצר את הדחיסה כי האפליקציה יצאה מהמסך הפעיל. השאר את TidyByte פתוח בזמן הדחיסה, ואז נסה שוב.</string>
     <string name="time_window_n_s">חלון זמן: %d שנ׳</string>
     <string name="time_for_a_photo_cleanup">הגיע הזמן לניקוי תמונות</string>
     <string name="time_window_photos_taken_this_close_together_count_as_simila">חלון זמן: תמונות שצולמו בסמיכות כזו נחשבות דומות. רגישות טשטוש גבוהה יותר מסמנת יותר תמונות. מיון רחב מכניס יותר תמונות לקטגוריות, עם יותר טעויות.</string>
@@ -1030,7 +953,6 @@
     <string name="your_library_changed_scan_again_before_searching">הספרייה שלך השתנתה. סרוק שוב לפני החיפוש.</string>
     <string name="your_library_is_empty">הספרייה שלך ריקה.</string>
     <string name="your_library_looks_clean">הספרייה שלך נראית נקייה!</string>
-    <string name="your_library_looks_tidy_nothing_obvious_to_clean_up">הספרייה שלך נראית מסודרת. אין משהו בולט לניקוי.</string>
     <string name="your_new_copies_are_saved_nothing_was_lost_try_again_to_dele">העותקים החדשים נשמרו. דבר לא אבד. נסה שוב כדי למחוק את המקוריים ולפנות מקום, או הסר את העותקים החדשים.</string>
     <string name="your_new_copies_are_saved_nothing_was_lost_try_again_to_de_2">העותקים החדשים שלך נשמרו. שום דבר לא אבד. נסה שוב כדי למחוק את המקוריים, להסיר את העותקים החדשים או לשמור את שתי הגרסאות.</string>
     <string name="your_photo_library_is_clean">ספריית התמונות שלך נקייה!</string>

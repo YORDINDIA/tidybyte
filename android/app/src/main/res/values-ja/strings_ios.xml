@@ -13,7 +13,6 @@
     <string name="x_of_x_used">%1$s / %2$s 使用中</string>
     <string name="x_of_n">%2$d中%1$s</string>
     <string name="x_of_n_reviewed">%2$d中%1$sを確認済み</string>
-    <string name="x_of_media_will_be_deleted_from_photos">%s 分のメディアを写真から削除します。</string>
     <string name="x_total">合計 %s</string>
     <string name="x_used">%s使用中</string>
     <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s — 写真を端末内だけで整理できるプライベートなアプリ、TidyByteで。 %2$s</string>
@@ -92,17 +91,8 @@
     <plurals name="n_photo_could_not_be_analyzed">
         <item quantity="other">%d枚の写真を分析できませんでした。</item>
     </plurals>
-    <plurals name="n_photo_could_not_be_scored_from_a_local_image">
-        <item quantity="other">%d枚の写真はローカル画像から評価できませんでした。</item>
-    </plurals>
-    <plurals name="n_photo_had_no_local_analysis_image">
-        <item quantity="other">%d枚の写真にローカル解析用の画像がありませんでした。</item>
-    </plurals>
     <plurals name="n_photos">
         <item quantity="other">%d枚の写真</item>
-    </plurals>
-    <plurals name="n_photos_could_not_be_indexed_from_a_local_image">
-        <item quantity="other">%d枚の写真はローカル画像からインデックスできませんでした。</item>
     </plurals>
     <plurals name="n_photos_over_n_mb_that_can_shrink">
         <item quantity="other">%1$d枚の%2$d MBを超える縮小可能な写真</item>
@@ -161,8 +151,6 @@
     <string name="s_1_burst_cleaned_down_to_a_single_photo">1件のバーストを1枚の写真に整理しました。</string>
     <string name="s_3_years">3年</string>
     <string name="s_6_months">6か月</string>
-    <string name="a_screen_time_or_device_management_restriction_is_blocking_p">スクリーンタイムまたはデバイス管理の制限が写真へのアクセスをブロックしています。「設定」の「写真」スイッチでは変更できません — 先にその制限を解除する必要があります。</string>
-    <string name="a_lens_smudge_may_have_reduced_image_clarity">レンズの汚れにより、画像の鮮明さが低下している可能性があります。</string>
     <string name="album">アルバム</string>
     <string name="about">情報</string>
     <string name="access_to_your_photos">写真へのアクセス</string>
@@ -178,8 +166,6 @@
     <string name="album_name">アルバム名</string>
     <string name="album_not_found">アルバムが見つかりません。</string>
     <string name="albums">アルバム</string>
-    <string name="albums_need_full_access">アルバムにはフルアクセスが必要です</string>
-    <string name="albums_group_this_media_their_names_do_not_verify_which_app">アルバムはこれらのメディアをまとめるだけのもので、名前から保存元のアプリは確認できません。削除すると「写真」からは削除されますが、チャットの保存領域からは削除されません。</string>
     <string name="all">すべて</string>
     <string name="all_albums">すべてのアルバム</string>
     <string name="all_caught_up">すべて完了しました！</string>
@@ -225,7 +211,6 @@
     <string name="by_source">取得元別</string>
     <string name="by_year">年別</string>
     <string name="camera">カメラ</string>
-    <string name="camera_formats">カメラのフォーマット</string>
     <string name="can_t_fit">上限に収まりません</string>
     <string name="can_t_reach_the_size_limit_kept_original">サイズの上限に達しません — 元を保持</string>
     <string name="cancel">キャンセル</string>
@@ -274,7 +259,6 @@
     <string name="convert_now">今すぐ変換</string>
     <string name="convert_to_stills_save_space">静止画に変換して容量を節約</string>
     <string name="converted_n_of_n_n_failed">%1$d個中%2$d個を変換しました。%3$d個は変換できませんでした。</string>
-    <string name="copies_kept_both_versions_are_in_your_library_delete_either">コピーは残しました。両方のバージョンがライブラリにあります。どちらか一方を「写真」で削除してください。</string>
     <string name="copy_saved">コピーを保存しました</string>
     <string name="copy_saved_x_original_kept">コピーを保存しました (%s) — 元を保持</string>
     <string name="could_not_clear_swipe_history_please_try_again">スワイプ履歴を消去できませんでした。もう一度お試しください。</string>
@@ -322,9 +306,6 @@
     </plurals>
     <plurals name="delete_n_item">
         <item quantity="other">%d個の項目を削除</item>
-    </plurals>
-    <plurals name="delete_n_items_from_photos">
-        <item quantity="other">写真から%d個の項目を削除しますか?</item>
     </plurals>
     <string name="delete_1_item">1 件を削除</string>
     <string name="delete_item">項目を削除しますか?</string>
@@ -397,11 +378,9 @@
     <string name="find_exact_visual_duplicates">完全な重複と見た目の重複を検索</string>
     <string name="find_exact_and_near_duplicate_photos">完全な重複写真と類似写真を見つけます</string>
     <string name="food">食べ物</string>
-    <string name="for_smaller_future_captures_open_settings_camera_formats_and">今後撮影するものを軽くするには、設定 → カメラ → フォーマットを開き、利用可能であれば「高効率」、ProRAW、ProResを確認してください。既存のメディアは変更されません。</string>
     <string name="free_up_space">空き容量を増やす</string>
     <string name="free_up_x">%sを空ける</string>
     <string name="freed">解放済み</string>
-    <string name="full_access">フルアクセス</string>
     <string name="go_to_cleanup_tools">クリーンアップツールへ</string>
     <string name="good">適正</string>
     <string name="good_quality_moderate_savings">良好な画質、中程度の節約</string>
@@ -422,13 +401,9 @@
     <string name="high_quality">高画質</string>
     <string name="highest_res">最高解像度</string>
     <string name="history">履歴</string>
-    <string name="how_much_can_i_free_up">どれくらい空けられますか?</string>
-    <string name="how_much_can_i_free">どれくらい空けられますか?</string>
     <string name="i_just_x">たった今%s</string>
     <string name="i_m_cleaning_up_my_photo_library">写真ライブラリを整理しています</string>
     <string name="identical_local_files_matched_byte_for_byte">バイト単位で完全に一致するローカルファイル。</string>
-    <string name="in_settings_tap_photos_and_choose_full_access">「設定」で「写真」をタップし、「フルアクセス」を選択してください。</string>
-    <string name="in_settings_turn_tidybyte_s_photos_access_off_then_on_again">「設定」でTidyByteの写真へのアクセスを一度オフにしてからオンにし直し、「フルアクセス」を選んでください。</string>
     <string name="invalid_image_data">画像データが無効です。</string>
     <string name="keep">残す</string>
     <string name="keep_2">残す</string>
@@ -448,7 +423,6 @@
     <string name="kept_highest_resolution">残す: 最高解像度</string>
     <string name="kept_last_frame">残す: 最後のコマ</string>
     <string name="kept_your_choice">残す: あなたの選択</string>
-    <string name="kept_your_pick_in_photos">残す: 「写真」での選択</string>
     <string name="language">言語</string>
     <string name="large_file_threshold">大きいファイルのしきい値</string>
     <string name="large_files">大きいファイル</string>
@@ -460,12 +434,6 @@
     <string name="last_scan_x_x_to_review">前回のスキャン（%1$s）：確認対象 %2$s。</string>
     <string name="last_scan_x">前回のスキャン：%s</string>
     <string name="leaves_this_photo_unchanged_and_won_t_show_it_in_not_swiped">この写真を変更せず、リセットするまで「未スワイプ」に表示しません</string>
-    <string name="lens_smudge_n">レンズの汚れ (%d)</string>
-    <plurals name="lens_analysis_skipped_n_photo">
-        <item quantity="other">レンズ解析は%d枚の写真をスキップしました。</item>
-    </plurals>
-    <string name="lens_smudge_analysis_is_unavailable_on_this_device">このデバイスではレンズの汚れ解析を利用できません。</string>
-    <string name="lens_smudge_confidence">レンズの汚れの信頼度</string>
     <string name="library">ライブラリ</string>
     <string name="library_breakdown">ライブラリの内訳</string>
     <string name="library_size">ライブラリのサイズ</string>
@@ -475,7 +443,6 @@
     <string name="library_shrank_by_x_x">ライブラリが %1$s %2$s 減りました</string>
     <string name="library_size_chart">ライブラリサイズのグラフ</string>
     <string name="light">ライト</string>
-    <string name="limited_access">限定的なアクセス</string>
     <string name="limited_photo_access">写真への限定的なアクセス</string>
     <string name="loading">読み込み中</string>
     <string name="loading_albums">アルバムを読み込み中...</string>
@@ -484,8 +451,6 @@
     <string name="loading_photos">写真を読み込み中...</string>
     <string name="loading_video">ビデオを読み込み中</string>
     <string name="local">ローカル</string>
-    <string name="local_ai_could_not_interpret_this_search">ローカルAIはこの検索を解釈できませんでした。</string>
-    <string name="local_ai_is_unavailable">ローカルAIは利用できません。</string>
     <string name="longest">長い順</string>
     <string name="low">低</string>
     <string name="lower_quality_maximum_savings">低い画質、最大の節約</string>
@@ -518,7 +483,6 @@
     <string name="no_large_files">大きいファイルはありません</string>
     <string name="no_large_photos">大きい写真はありません</string>
     <string name="no_large_videos">大きいビデオはありません</string>
-    <string name="no_mail_account">メールアカウントがありません</string>
     <string name="no_media">メディアはありません</string>
     <string name="no_photos">写真はありません</string>
     <string name="no_photos_found">写真が見つかりません</string>
@@ -527,16 +491,13 @@
     <string name="no_screenshots">スクリーンショットはありません</string>
     <string name="no_similar_photos_found">類似した写真は見つかりませんでした</string>
     <string name="no_videos">ビデオはありません</string>
-    <string name="no_accessible_user_albums">アクセスできるユーザアルバムがありません。</string>
     <string name="no_activity">アクティビティなし</string>
     <string name="no_albums_with_photos_were_found">写真のあるアルバムが見つかりませんでした。</string>
     <string name="no_authorization_code">認証コードがありません。</string>
     <string name="no_change_x">変化なし %s</string>
     <string name="no_data_available">データがありません</string>
-    <string name="no_email_account_is_set_up_on_this_device_please_email_us_at">このデバイスにメールアカウントが設定されていません。%s までメールでご連絡ください。</string>
     <string name="no_files_larger_than_n_mb_lower_the_threshold_to_see_more">サイズが%d MBを超えるファイルはありません。しきい値を下げると表示されます。</string>
     <string name="no_issues_found_in_this_category">このカテゴリで問題は見つかりませんでした。</string>
-    <string name="no_mail_account_is_set_up_on_this_device_email_us_at_x">このデバイスにはメールアカウントが設定されていません。%s までメールでご連絡ください。</string>
     <string name="no_matching_media">一致するメディアはありません</string>
     <string name="no_matching_photos">一致する写真はありません</string>
     <string name="no_more_items">項目はもうありません</string>
@@ -545,7 +506,6 @@
     <string name="no_photos_full_of_text_are_this_old">この期間より古いテキストの多い写真はありません。</string>
     <string name="no_photos_in_this_category">このカテゴリには写真がありません。</string>
     <string name="no_photos_larger_than_n_mb_lower_the_threshold_or_switch_to">サイズが%d MBを超える写真はありません。しきい値を下げるか、「すべて」/「ビデオ」に切り替えてください。</string>
-    <string name="no_photos_over_n_mb_are_left_to_compress_heic_photos_are_alr">圧縮できる%d MBを超える写真はもうありません。HEICの写真はすでに小さいサイズです。</string>
     <string name="no_savings">節約なし</string>
     <string name="no_savings_kept_original">節約なし — 元のまま残しました</string>
     <string name="no_screen_recordings_were_found">画面収録が見つかりませんでした。</string>
@@ -556,7 +516,6 @@
     <string name="not_now">今はしない</string>
     <string name="not_swiped_yet">未スワイプ</string>
     <string name="not_enough_data_yet_tidybyte_records_the_size_once_a_day_whe">データがまだ足りません。TidyByteはアプリを開いたときに1日1回サイズを記録します。</string>
-    <string name="not_in_any_user_album">どのユーザアルバムにも未分類</string>
     <string name="not_loaded_yet_delete_is_off_until_it_shows">まだ読み込まれていません。表示されるまで削除はできません。</string>
     <string name="not_marked_for_deletion">削除対象ではありません</string>
     <string name="not_now_2">今はしない</string>
@@ -580,18 +539,10 @@
     <string name="older_than_3_months">3か月以上前</string>
     <string name="oldest">古い順</string>
     <string name="open_google_photos">Google Photos を開く</string>
-    <string name="open_photos">「写真」を開く</string>
     <string name="open_settings">設定を開く</string>
-    <string name="open_tidybyte_and_start_reviewing_photos">TidyByteを開いて写真の確認を始めてください。</string>
-    <string name="open_tidybyte_once_so_it_can_scan_your_library">TidyByteを一度開くとライブラリをスキャンできます。</string>
     <string name="open_tidybyte_to_finish">TidyByteを開いて完了</string>
     <string name="open_tidybyte_to_refresh">TidyByteを開いて更新</string>
     <string name="open_tidybyte_to_scan_your_library">TidyByteを開いてライブラリをスキャン</string>
-    <string name="open_tidybyte_s_duplicate_finder">TidyByteの重複検索を開きます。</string>
-    <string name="open_tidybyte_s_savings_summary">TidyByteの節約サマリーを開きます。</string>
-    <string name="open_tidybyte_s_screenshot_cleaner">TidyByteのスクリーンショット整理を開きます。</string>
-    <string name="open_tidybyte_s_storage_dashboard">TidyByteのストレージダッシュボードを開きます。</string>
-    <string name="open_tidybyte_s_video_compression_tool">TidyByteのビデオ圧縮ツールを開きます。</string>
     <string name="opens_the_album_picker_to_file_this_photo">この写真を整理するアルバム選択画面を開きます</string>
     <string name="opens_the_photo_full_screen">写真を全画面で開きます</string>
     <string name="opens_the_side_by_side_comparison">並べて比較する画面を開きます</string>
@@ -607,7 +558,6 @@
     <string name="photo">写真</string>
     <string name="photo_access_is_off">写真へのアクセスはオフです</string>
     <string name="photo_access_is_on">写真へのアクセスはオンです</string>
-    <string name="photo_access_is_restricted">写真へのアクセスが制限されています</string>
     <string name="photo_compression">写真の圧縮</string>
     <string name="photo_library">写真ライブラリ</string>
     <string name="photo_not_found">写真が見つかりません。</string>
@@ -637,13 +587,11 @@
     <string name="preview_screenshot_x">スクリーンショットをプレビュー、%s</string>
     <string name="preview_video_x">ビデオをプレビュー、%s</string>
     <string name="previous">前へ</string>
-    <string name="proraw_prores_and_raw_jpeg_totals_are_unavailable_from_the_p">ここで使用している「写真」のサブタイプのメタデータからは、ProRAW、ProRes、RAW+JPEGの合計は取得できません。</string>
     <string name="quality_analyzed_from_a_low_resolution_copy">低解像度のコピーから解析した画質</string>
     <string name="quality_for_selected_items">選択した項目の画質</string>
     <string name="quality_x">画質: %s</string>
     <string name="quality_x_keep_originals">画質: %s · 元を保持</string>
     <string name="re_encode_photos_to_save_space">写真を再エンコードして容量を節約</string>
-    <string name="re_encode_to_heic_full_resolution">HEICで再エンコード、フル解像度</string>
     <string name="reads_the_text_in_your_photos_on_this_device">このデバイス上で写真の文字を読み取ります</string>
     <string name="recent">最近</string>
     <string name="recent_cleanups">最近のクリーンアップ</string>
@@ -667,7 +615,6 @@
     <string name="resize_to_2k_maximum_savings">2Kに縮小、最大の節約</string>
     <string name="resize_to_3k_good_savings">3Kに縮小、大きな節約</string>
     <string name="resolution">解像度</string>
-    <string name="restricted">制限あり</string>
     <string name="resume_session">セッションを再開</string>
     <string name="returns_to_the_swipe_home">スワイプホームに戻ります</string>
     <string name="reverts_your_last_swipe">最後のスワイプを元に戻します</string>
@@ -804,7 +751,6 @@
     <string name="swipe_sessions_cleared">スワイプセッションを消去しました</string>
     <string name="swipe_to_organize">スワイプで整理</string>
     <string name="tell_us_what_got_in_the_way">何が邪魔になったか教えてください。</string>
-    <string name="tells_you_how_much_space_tidybyte_can_help_you_reclaim">TidyByteが確保できる容量を表示します。</string>
     <string name="text_photos">テキストの写真</string>
     <string name="thanks_for_the_support">ご支援ありがとうございます</string>
     <string name="that_photo_can_t_be_undone_anymore">その写真はもう取り消せません。</string>
@@ -815,26 +761,17 @@
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">メッセージを送信できませんでした。もう一度お試しいただくか、%s までメールでご連絡ください。</string>
     <string name="the_message_couldn_t_be_sent_try_again_or_email_us_at_x">メッセージを送信できませんでした。もう一度お試しいただくか、%s までメールでご連絡ください。</string>
     <string name="the_selected_burst_frames_will_be_deleted_your_chosen_best_p">選択した連写フレームを削除します。選んだベストな写真は残ります。</string>
-    <string name="the_selected_items_will_be_deleted_from_photos">選択した項目を写真から削除します。</string>
-    <string name="the_selected_photos_will_be_deleted_from_photos">選択した写真を写真アプリから削除します。</string>
-    <string name="the_selected_screenshots_will_be_deleted_from_photos">選択したスクリーンショットを写真から削除します。</string>
     <string name="the_session_includes_every_photo_and_video_taken_on_or_befor">このセッションには、この日付以前に撮影されたすべての写真とビデオが含まれます。</string>
     <string name="there_isn_t_enough_free_space_to_compress_the_selected_photo">選択した写真を圧縮するための空き容量が足りません。容量を空けてもう一度お試しください。</string>
     <string name="there_isn_t_enough_free_space_to_compress_the_selected_video">選択したビデオを圧縮するための空き容量が足りません。容量を空けてもう一度お試しください。</string>
-    <string name="these_formats_can_overlap_sizes_describe_your_library_not_sp">これらのフォーマットは重複することがあります。サイズはライブラリの内訳であり、削減できる容量ではありません。</string>
     <string name="these_words_do_not_form_a_supported_label_search_try_visible">これらの語句は対応しているラベル検索になりません。犬やビーチなど、写真に写っている内容をお試しください。ラベル検索は日付、名前、除外には対応していません。</string>
-    <string name="this_build_has_no_google_client_id_see_ios_docs_google_photo">このビルドには Google クライアント ID がありません。ios/docs/google-photos-oauth-setup.md を参照してください。</string>
     <string name="this_deletes_this_item_from_your_photo_library_x">この項目を写真ライブラリから削除します。%s</string>
     <string name="this_item_can_t_be_compressed_as_a_photo">この項目は写真として圧縮できません。</string>
     <string name="this_item_uses_x_review_whether_you_need_it">この項目は%sを使用しています；必要かどうかを確認してください。</string>
-    <string name="this_item_will_be_deleted_from_photos">この項目を写真から削除します。</string>
-    <string name="this_language_is_not_supported_by_local_ai">この言語はローカルAIではサポートされていません。</string>
     <string name="this_photo_has_very_high_brightness">この写真は明るさが非常に高いです。</string>
     <string name="this_photo_has_very_low_brightness">この写真は明るさが非常に低いです。</string>
     <string name="this_photo_may_be_out_of_focus">この写真はピントが合っていない可能性があります。</string>
     <string name="this_photo_received_a_low_visual_quality_score">この写真の画質評価が低くなっています。</string>
-    <string name="this_photo_will_be_deleted_from_photos">この写真を写真アプリから削除します。</string>
-    <string name="this_screenshot_will_be_deleted_from_photos">このスクリーンショットを写真から削除します。</string>
     <string name="this_will_delete_x_x">%1$sを削除します。%2$s</string>
     <plurals name="this_will_delete_n_duplicate_items_x">
         <item quantity="other">%1$d個の重複項目を削除します。%2$s</item>
@@ -845,14 +782,10 @@
     <string name="tidybyte_can_only_see_the_photos_you_picked_add_more_wheneve">TidyByteは選択した写真だけを見ることができます。ライブラリの残りを確認したいときは、いつでも写真を追加してください。</string>
     <string name="tidybyte_can_only_see_the_photos_you_selected">TidyByteは選択した写真だけを参照できます。</string>
     <string name="tidybyte_can_review_your_library_on_this_device_nothing_is_u">TidyByteはこのデバイス上でライブラリを確認できます。何もアップロードされず、あなたの同意なしに何かが変更されることもありません。</string>
-    <string name="tidybyte_has_access_to_some_of_your_photos_but_none_are_shar">TidyByteには一部の写真を見る権限がありますが、現在共有されている写真がないため、表示するアルバムがありません。表示できる写真を選ぶか、「設定」で「フルアクセス」に切り替えてください。</string>
     <string name="tidybyte_has_no_account_and_no_servers_every_scan_comparison">TidyByteにはアカウントもサーバーもありません。スキャン、比較、解析はすべてこのデバイス上で実行されます。</string>
     <string name="tidybyte_has_no_account_and_no_servers_your_photos_and_activ">TidyByteにはアカウントもサーバーもありません。写真とアクティビティがデバイスから出ることはありません。</string>
     <string name="tidybyte_has_no_account_and_no_servers_your_photos_and_act_2">TidyByte にはアカウントもサーバーもありません。写真とアクティビティがデバイスの外に出ることはありません。TidyByte がオンラインになるのは Google Photos を接続したときだけで、その場合も Google にのみ接続します。</string>
-    <string name="tidybyte_has_permission_to_see_some_of_your_photos_but_none">TidyByteには一部の写真を見る権限がありますが、現在共有されている写真がないため、確認するものがありません。表示できる写真を選ぶか、「設定」で「フルアクセス」に切り替えてください。</string>
-    <string name="tidybyte_is_built_only_with_apple_frameworks_it_includes_no">TidyByteはAppleのフレームワークのみで作られています。サードパーティのコードは含まれていません。</string>
     <string name="tidybyte_saves_a_new_smaller_copy_of_each_photo_and_keeps_th">TidyByte は各写真の小さな新しいコピーを保存し、元の写真は残します。ライブラリには両方のバージョンが入ります。</string>
-    <string name="tidybyte_stopped_compression_because_it_left_the_foreground">アプリがフォアグラウンドから離れたため、TidyByte は圧縮を停止しました。圧縮中は TidyByte を開いたままにして、もう一度お試しください。</string>
     <string name="time_window_n_s">時間範囲: %d秒</string>
     <string name="time_for_a_photo_cleanup">写真を整理する時間です</string>
     <string name="time_window_photos_taken_this_close_together_count_as_simila">時間範囲: この間隔で撮影された写真は類似として扱われます。ぼやけの感度を上げると、より多くの写真が対象になります。大まかな並べ替えではより多くの写真がカテゴリに入りますが、誤りも増えます。</string>
@@ -918,7 +851,6 @@
     <string name="your_library_changed_scan_again_before_searching">ライブラリが変更されました。検索する前に再スキャンしてください。</string>
     <string name="your_library_is_empty">ライブラリは空です。</string>
     <string name="your_library_looks_clean">ライブラリはきれいです！</string>
-    <string name="your_library_looks_tidy_nothing_obvious_to_clean_up">ライブラリはきれいです。明らかに整理が必要なものはありません。</string>
     <string name="your_new_copies_are_saved_nothing_was_lost_try_again_to_dele">新しいコピーを保存しました。失われたものはありません。もう一度お試しいただくと元のファイルを削除して容量を空けられます。新しいコピーを削除することもできます。</string>
     <string name="your_new_copies_are_saved_nothing_was_lost_try_again_to_de_2">新しいコピーは保存済みです。失われたものはありません。元の項目を削除するか、新しいコピーを削除するか、両方のバージョンを残すためにもう一度お試しください。</string>
     <string name="your_photo_library_is_clean">写真ライブラリはきれいです！</string>

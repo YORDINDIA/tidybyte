@@ -13,7 +13,6 @@
     <string name="x_of_x_used">%1$s von %2$s belegt</string>
     <string name="x_of_n">%1$s von %2$d</string>
     <string name="x_of_n_reviewed">%1$s von %2$d geprüft</string>
-    <string name="x_of_media_will_be_deleted_from_photos">%s Medien werden aus Fotos gelöscht.</string>
     <string name="x_total">%s gesamt</string>
     <string name="x_used">%s belegt</string>
     <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s — mit TidyByte, einer privaten App zum Aufräumen deiner Fotos, die auf dem Gerät arbeitet. %2$s</string>
@@ -114,21 +113,9 @@
         <item quantity="one">%d Foto konnte nicht analysiert werden.</item>
         <item quantity="other">%d Fotos konnten nicht analysiert werden.</item>
     </plurals>
-    <plurals name="n_photo_could_not_be_scored_from_a_local_image">
-        <item quantity="one">%d Foto konnte nicht anhand eines lokalen Bilds bewertet werden.</item>
-        <item quantity="other">%d Fotos konnten nicht anhand eines lokalen Bilds bewertet werden.</item>
-    </plurals>
-    <plurals name="n_photo_had_no_local_analysis_image">
-        <item quantity="one">%d Foto hatte kein lokales Analysebild.</item>
-        <item quantity="other">%d Fotos hatten kein lokales Analysebild.</item>
-    </plurals>
     <plurals name="n_photos">
         <item quantity="one">%d Foto</item>
         <item quantity="other">%d Fotos</item>
-    </plurals>
-    <plurals name="n_photos_could_not_be_indexed_from_a_local_image">
-        <item quantity="one">%d Foto konnte nicht anhand eines lokalen Bilds indexiert werden.</item>
-        <item quantity="other">%d Fotos konnten nicht anhand eines lokalen Bilds indexiert werden.</item>
     </plurals>
     <plurals name="n_photos_over_n_mb_that_can_shrink">
         <item quantity="one">%1$d Foto über %2$d MB, das verkleinert werden kann</item>
@@ -204,8 +191,6 @@
     <string name="s_1_burst_cleaned_down_to_a_single_photo">1 Serie auf ein einzelnes Foto reduziert.</string>
     <string name="s_3_years">3 Jahre</string>
     <string name="s_6_months">6 Monate</string>
-    <string name="a_screen_time_or_device_management_restriction_is_blocking_p">Eine Einschränkung durch Bildschirmzeit oder Geräteverwaltung blockiert den Fotozugriff. Der Schalter „Fotos“ in den Einstellungen kann das nicht ändern — zuerst muss diese Einschränkung aufgehoben werden.</string>
-    <string name="a_lens_smudge_may_have_reduced_image_clarity">Eine verschmutzte Linse kann die Bildschärfe beeinträchtigt haben.</string>
     <string name="album">ALBUM</string>
     <string name="about">Über</string>
     <string name="access_to_your_photos">Zugriff auf deine Fotos</string>
@@ -221,8 +206,6 @@
     <string name="album_name">Albumname</string>
     <string name="album_not_found">Album nicht gefunden.</string>
     <string name="albums">Alben</string>
-    <string name="albums_need_full_access">Alben brauchen vollen Zugriff</string>
-    <string name="albums_group_this_media_their_names_do_not_verify_which_app">Alben gruppieren diese Medien; ihre Namen bestätigen nicht, welche App sie gesichert hat. Beim Löschen werden Objekte aus Fotos entfernt, nicht aus dem Chat-Speicher.</string>
     <string name="all">Alle</string>
     <string name="all_albums">Alle Alben</string>
     <string name="all_caught_up">Alles erledigt!</string>
@@ -268,7 +251,6 @@
     <string name="by_source">Nach Quelle</string>
     <string name="by_year">Nach Jahr</string>
     <string name="camera">Kamera</string>
-    <string name="camera_formats">Kameraformate</string>
     <string name="can_t_fit">Passt nicht</string>
     <string name="can_t_reach_the_size_limit_kept_original">Größenlimit nicht erreichbar — Original behalten</string>
     <string name="cancel">Abbrechen</string>
@@ -319,7 +301,6 @@
     <string name="convert_now">Jetzt konvertieren</string>
     <string name="convert_to_stills_save_space">In Standbilder konvertieren und Platz sparen</string>
     <string name="converted_n_of_n_n_failed">%1$d von %2$d konvertiert. %3$d konnten nicht konvertiert werden.</string>
-    <string name="copies_kept_both_versions_are_in_your_library_delete_either">Kopien behalten. Beide Versionen sind in deiner Mediathek; lösche eine davon in Fotos.</string>
     <string name="copy_saved">Kopie gesichert</string>
     <string name="copy_saved_x_original_kept">Kopie gesichert (%s) — Original behalten</string>
     <string name="could_not_clear_swipe_history_please_try_again">Der Wischverlauf konnte nicht gelöscht werden. Bitte versuche es erneut.</string>
@@ -373,10 +354,6 @@
     <plurals name="delete_n_item">
         <item quantity="one">%d Objekt löschen</item>
         <item quantity="other">%d Objekte löschen</item>
-    </plurals>
-    <plurals name="delete_n_items_from_photos">
-        <item quantity="one">%d Objekt aus Fotos löschen?</item>
-        <item quantity="other">%d Objekte aus Fotos löschen?</item>
     </plurals>
     <string name="delete_1_item">1 Objekt löschen</string>
     <string name="delete_item">Objekt löschen?</string>
@@ -450,11 +427,9 @@
     <string name="find_exact_visual_duplicates">Exakte und visuelle Duplikate finden</string>
     <string name="find_exact_and_near_duplicate_photos">Finde exakte und fast identische Fotos</string>
     <string name="food">Essen</string>
-    <string name="for_smaller_future_captures_open_settings_camera_formats_and">Damit künftige Aufnahmen kleiner ausfallen, öffne Einstellungen → Kamera → Formate und prüfe Hohe Effizienz, ProRAW und ProRes, sofern verfügbar. Vorhandene Medien werden dadurch nicht geändert.</string>
     <string name="free_up_space">Speicherplatz freigeben</string>
     <string name="free_up_x">%s freigeben</string>
     <string name="freed">Freigegeben</string>
-    <string name="full_access">Vollzugriff</string>
     <string name="go_to_cleanup_tools">Zu den Bereinigungstools</string>
     <string name="good">Gut</string>
     <string name="good_quality_moderate_savings">Gute Qualität, moderate Einsparung</string>
@@ -475,13 +450,9 @@
     <string name="high_quality">Hohe Qualität</string>
     <string name="highest_res">Höchste Auflösung</string>
     <string name="history">Verlauf</string>
-    <string name="how_much_can_i_free_up">Wie viel kann ich freigeben?</string>
-    <string name="how_much_can_i_free">Wie viel kann ich freigeben?</string>
     <string name="i_just_x">Ich habe gerade %s</string>
     <string name="i_m_cleaning_up_my_photo_library">Ich räume meine Fotomediathek auf</string>
     <string name="identical_local_files_matched_byte_for_byte">Identische lokale Dateien, Byte für Byte abgeglichen.</string>
-    <string name="in_settings_tap_photos_and_choose_full_access">Tippe in den Einstellungen auf „Fotos“ und wähle „Vollzugriff“.</string>
-    <string name="in_settings_turn_tidybyte_s_photos_access_off_then_on_again">Schalte in den Einstellungen den Fotozugriff für TidyByte aus und wieder ein und wähle „Voller Zugriff“.</string>
     <string name="invalid_image_data">Ungültige Bilddaten.</string>
     <string name="keep">BEHALTEN</string>
     <string name="keep_2">Behalten</string>
@@ -501,7 +472,6 @@
     <string name="kept_highest_resolution">Behalten: höchste Auflösung</string>
     <string name="kept_last_frame">Behalten: letztes Bild</string>
     <string name="kept_your_choice">Behalten: deine Wahl</string>
-    <string name="kept_your_pick_in_photos">Behalten: deine Wahl in Fotos</string>
     <string name="language">Sprache</string>
     <string name="large_file_threshold">Schwellenwert für große Dateien</string>
     <string name="large_files">Große Dateien</string>
@@ -513,13 +483,6 @@
     <string name="last_scan_x_x_to_review">Letzter Scan, %1$s: %2$s zu prüfen.</string>
     <string name="last_scan_x">Letzter Scan: %s</string>
     <string name="leaves_this_photo_unchanged_and_won_t_show_it_in_not_swiped">Lässt dieses Foto unverändert und blendet es in „Noch nicht gewischt“ aus, bis zurückgesetzt wird</string>
-    <string name="lens_smudge_n">Verschmutzte Linse (%d)</string>
-    <plurals name="lens_analysis_skipped_n_photo">
-        <item quantity="one">Die Linsenanalyse hat %d Foto übersprungen.</item>
-        <item quantity="other">Die Linsenanalyse hat %d Fotos übersprungen.</item>
-    </plurals>
-    <string name="lens_smudge_analysis_is_unavailable_on_this_device">Die Analyse verschmutzter Linsen ist auf diesem Gerät nicht verfügbar.</string>
-    <string name="lens_smudge_confidence">Sicherheit: verschmutzte Linse</string>
     <string name="library">Mediathek</string>
     <string name="library_breakdown">Mediathek-Aufschlüsselung</string>
     <string name="library_size">Mediathek-Größe</string>
@@ -529,7 +492,6 @@
     <string name="library_shrank_by_x_x">Mediathek um %1$s %2$s geschrumpft</string>
     <string name="library_size_chart">Diagramm zur Mediathek-Größe</string>
     <string name="light">Hell</string>
-    <string name="limited_access">Begrenzter Zugriff</string>
     <string name="limited_photo_access">Begrenzter Fotozugriff</string>
     <string name="loading">Wird geladen</string>
     <string name="loading_albums">Alben werden geladen...</string>
@@ -538,8 +500,6 @@
     <string name="loading_photos">Fotos werden geladen...</string>
     <string name="loading_video">Video wird geladen</string>
     <string name="local">Lokal</string>
-    <string name="local_ai_could_not_interpret_this_search">Die lokale KI konnte diese Suche nicht interpretieren.</string>
-    <string name="local_ai_is_unavailable">Lokale KI ist nicht verfügbar.</string>
     <string name="longest">Längste</string>
     <string name="low">Niedrig</string>
     <string name="lower_quality_maximum_savings">Geringere Qualität, maximale Einsparung</string>
@@ -572,7 +532,6 @@
     <string name="no_large_files">Keine großen Dateien</string>
     <string name="no_large_photos">Keine großen Fotos</string>
     <string name="no_large_videos">Keine großen Videos</string>
-    <string name="no_mail_account">Kein Mail-Account</string>
     <string name="no_media">Keine Medien</string>
     <string name="no_photos">Keine Fotos</string>
     <string name="no_photos_found">Keine Fotos gefunden</string>
@@ -581,16 +540,13 @@
     <string name="no_screenshots">Keine Screenshots</string>
     <string name="no_similar_photos_found">Keine ähnlichen Fotos gefunden</string>
     <string name="no_videos">Keine Videos</string>
-    <string name="no_accessible_user_albums">Keine zugänglichen Benutzeralben.</string>
     <string name="no_activity">Keine Aktivität</string>
     <string name="no_albums_with_photos_were_found">Es wurden keine Alben mit Fotos gefunden.</string>
     <string name="no_authorization_code">Kein Autorisierungscode.</string>
     <string name="no_change_x">Keine Änderung %s</string>
     <string name="no_data_available">Keine Daten verfügbar</string>
-    <string name="no_email_account_is_set_up_on_this_device_please_email_us_at">Auf diesem Gerät ist kein E-Mail-Account eingerichtet. Schreibe uns an %s.</string>
     <string name="no_files_larger_than_n_mb_lower_the_threshold_to_see_more">Keine Dateien über %d MB. Verringere den Schwellenwert, um mehr zu sehen.</string>
     <string name="no_issues_found_in_this_category">In dieser Kategorie wurden keine Probleme gefunden.</string>
-    <string name="no_mail_account_is_set_up_on_this_device_email_us_at_x">Auf diesem Gerät ist kein Mail-Konto eingerichtet. Schreibe uns an %s.</string>
     <string name="no_matching_media">Keine passenden Medien</string>
     <string name="no_matching_photos">Keine passenden Fotos</string>
     <string name="no_more_items">Keine weiteren Objekte</string>
@@ -599,7 +555,6 @@
     <string name="no_photos_full_of_text_are_this_old">Keine Fotos voller Text sind so alt.</string>
     <string name="no_photos_in_this_category">In dieser Kategorie sind keine Fotos.</string>
     <string name="no_photos_larger_than_n_mb_lower_the_threshold_or_switch_to">Keine Fotos über %d MB. Verringere den Schwellenwert oder wechsle zu Alle/Videos.</string>
-    <string name="no_photos_over_n_mb_are_left_to_compress_heic_photos_are_alr">Es sind keine Fotos über %d MB zum Komprimieren übrig. HEIC-Fotos sind bereits klein.</string>
     <string name="no_savings">Keine Einsparung</string>
     <string name="no_savings_kept_original">Keine Einsparung — Original behalten</string>
     <string name="no_screen_recordings_were_found">Es wurden keine Bildschirmaufnahmen gefunden.</string>
@@ -610,7 +565,6 @@
     <string name="not_now">Nicht jetzt</string>
     <string name="not_swiped_yet">Noch nicht gewischt</string>
     <string name="not_enough_data_yet_tidybyte_records_the_size_once_a_day_whe">Noch nicht genug Daten. TidyByte erfasst die Größe einmal täglich, wenn du die App öffnest.</string>
-    <string name="not_in_any_user_album">In keinem Benutzeralbum</string>
     <string name="not_loaded_yet_delete_is_off_until_it_shows">Noch nicht geladen. Löschen ist deaktiviert, bis es angezeigt wird.</string>
     <string name="not_marked_for_deletion">Nicht zum Löschen markiert</string>
     <string name="not_now_2">Nicht jetzt</string>
@@ -634,18 +588,10 @@
     <string name="older_than_3_months">Älter als 3 Monate</string>
     <string name="oldest">Älteste</string>
     <string name="open_google_photos">Google Photos öffnen</string>
-    <string name="open_photos">Fotos öffnen</string>
     <string name="open_settings">Einstellungen öffnen</string>
-    <string name="open_tidybyte_and_start_reviewing_photos">Öffne TidyByte und beginne, deine Fotos zu prüfen.</string>
-    <string name="open_tidybyte_once_so_it_can_scan_your_library">Öffne TidyByte einmal, damit deine Mediathek gescannt werden kann.</string>
     <string name="open_tidybyte_to_finish">Öffne TidyByte, um den Vorgang abzuschließen</string>
     <string name="open_tidybyte_to_refresh">TidyByte öffnen zum Aktualisieren</string>
     <string name="open_tidybyte_to_scan_your_library">Öffne TidyByte, um deine Mediathek zu scannen</string>
-    <string name="open_tidybyte_s_duplicate_finder">Öffne die Duplikatsuche von TidyByte.</string>
-    <string name="open_tidybyte_s_savings_summary">Öffne die Einsparungsübersicht von TidyByte.</string>
-    <string name="open_tidybyte_s_screenshot_cleaner">Öffne die Screenshot-Bereinigung von TidyByte.</string>
-    <string name="open_tidybyte_s_storage_dashboard">Öffne das Speicher-Dashboard von TidyByte.</string>
-    <string name="open_tidybyte_s_video_compression_tool">Öffne das Video-Komprimierungstool von TidyByte.</string>
     <string name="opens_the_album_picker_to_file_this_photo">Öffnet die Albumauswahl, um dieses Foto einzuordnen</string>
     <string name="opens_the_photo_full_screen">Öffnet das Foto im Vollbild</string>
     <string name="opens_the_side_by_side_comparison">Öffnet den direkten Vergleich</string>
@@ -661,7 +607,6 @@
     <string name="photo">Foto</string>
     <string name="photo_access_is_off">Fotozugriff ist deaktiviert</string>
     <string name="photo_access_is_on">Fotozugriff ist aktiviert</string>
-    <string name="photo_access_is_restricted">Fotozugriff ist eingeschränkt</string>
     <string name="photo_compression">Fotokomprimierung</string>
     <string name="photo_library">Fotomediathek</string>
     <string name="photo_not_found">Foto nicht gefunden.</string>
@@ -691,13 +636,11 @@
     <string name="preview_screenshot_x">Screenshot-Vorschau, %s</string>
     <string name="preview_video_x">Vorschau des Videos, %s</string>
     <string name="previous">Zurück</string>
-    <string name="proraw_prores_and_raw_jpeg_totals_are_unavailable_from_the_p">Gesamtwerte für ProRAW, ProRes und RAW+JPEG sind aus den hier verwendeten Subtyp-Metadaten von Fotos nicht verfügbar.</string>
     <string name="quality_analyzed_from_a_low_resolution_copy">Qualität anhand einer Kopie mit niedriger Auflösung analysiert</string>
     <string name="quality_for_selected_items">Qualität für ausgewählte Objekte</string>
     <string name="quality_x">Qualität: %s</string>
     <string name="quality_x_keep_originals">Qualität: %s · Originale behalten</string>
     <string name="re_encode_photos_to_save_space">Kodiere Fotos neu, um Speicherplatz zu sparen</string>
-    <string name="re_encode_to_heic_full_resolution">In HEIC neu kodieren, volle Auflösung</string>
     <string name="reads_the_text_in_your_photos_on_this_device">Liest den Text in deinen Fotos auf diesem Gerät</string>
     <string name="recent">Zuletzt</string>
     <string name="recent_cleanups">Letzte Bereinigungen</string>
@@ -721,7 +664,6 @@
     <string name="resize_to_2k_maximum_savings">Auf 2K skalieren, maximale Einsparung</string>
     <string name="resize_to_3k_good_savings">Auf 3K skalieren, gute Einsparung</string>
     <string name="resolution">Auflösung</string>
-    <string name="restricted">Eingeschränkt</string>
     <string name="resume_session">Sitzung fortsetzen</string>
     <string name="returns_to_the_swipe_home">Kehrt zur Wisch-Startseite zurück</string>
     <string name="reverts_your_last_swipe">Macht dein letztes Wischen rückgängig</string>
@@ -858,7 +800,6 @@
     <string name="swipe_sessions_cleared">Wischsitzungen gelöscht</string>
     <string name="swipe_to_organize">Wischen zum Organisieren</string>
     <string name="tell_us_what_got_in_the_way">Sag uns, was dich gestört hat.</string>
-    <string name="tells_you_how_much_space_tidybyte_can_help_you_reclaim">Zeigt dir, wie viel Speicher TidyByte dir zurückgewinnen kann.</string>
     <string name="text_photos">Textfotos</string>
     <string name="thanks_for_the_support">Danke für deine Unterstützung</string>
     <string name="that_photo_can_t_be_undone_anymore">Dieses Foto kann nicht mehr rückgängig gemacht werden.</string>
@@ -869,26 +810,17 @@
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">Die Nachricht konnte nicht gesendet werden. Bitte versuche es erneut oder schreibe uns an %s.</string>
     <string name="the_message_couldn_t_be_sent_try_again_or_email_us_at_x">Die Nachricht konnte nicht gesendet werden. Versuche es erneut oder schreibe uns an %s.</string>
     <string name="the_selected_burst_frames_will_be_deleted_your_chosen_best_p">Die ausgewählten Serienbilder werden gelöscht. Deine gewählten besten Fotos bleiben erhalten.</string>
-    <string name="the_selected_items_will_be_deleted_from_photos">Die ausgewählten Objekte werden aus Fotos gelöscht.</string>
-    <string name="the_selected_photos_will_be_deleted_from_photos">Die ausgewählten Fotos werden aus Fotos gelöscht.</string>
-    <string name="the_selected_screenshots_will_be_deleted_from_photos">Die ausgewählten Screenshots werden aus Fotos gelöscht.</string>
     <string name="the_session_includes_every_photo_and_video_taken_on_or_befor">Die Sitzung umfasst alle Fotos und Videos, die an oder vor diesem Datum aufgenommen wurden.</string>
     <string name="there_isn_t_enough_free_space_to_compress_the_selected_photo">Es ist nicht genug freier Speicher vorhanden, um die ausgewählten Fotos zu komprimieren. Gib etwas Speicher frei und versuche es erneut.</string>
     <string name="there_isn_t_enough_free_space_to_compress_the_selected_video">Es ist nicht genug freier Speicher vorhanden, um die ausgewählten Videos zu komprimieren. Gib etwas Speicher frei und versuche es erneut.</string>
-    <string name="these_formats_can_overlap_sizes_describe_your_library_not_sp">Diese Formate können sich überschneiden. Die Größen beschreiben deine Mediathek, nicht den Speicher, den du freigibst.</string>
     <string name="these_words_do_not_form_a_supported_label_search_try_visible">Diese Wörter ergeben keine unterstützte Labelsuche. Versuche sichtbare Inhalte wie Hund oder Strand. Die Labelsuche unterstützt keine Datumsangaben, Namen oder Ausschlüsse.</string>
-    <string name="this_build_has_no_google_client_id_see_ios_docs_google_photo">Dieser Build hat keine Google-Client-ID. Siehe ios/docs/google-photos-oauth-setup.md.</string>
     <string name="this_deletes_this_item_from_your_photo_library_x">Dies löscht dieses Objekt aus deiner Mediathek. %s</string>
     <string name="this_item_can_t_be_compressed_as_a_photo">Dieses Objekt kann nicht als Foto komprimiert werden.</string>
     <string name="this_item_uses_x_review_whether_you_need_it">Dieses Objekt belegt %s; prüfe, ob du es brauchst.</string>
-    <string name="this_item_will_be_deleted_from_photos">Dieses Objekt wird aus Fotos gelöscht.</string>
-    <string name="this_language_is_not_supported_by_local_ai">Diese Sprache wird von der lokalen KI nicht unterstützt.</string>
     <string name="this_photo_has_very_high_brightness">Dieses Foto ist sehr hell.</string>
     <string name="this_photo_has_very_low_brightness">Dieses Foto ist sehr dunkel.</string>
     <string name="this_photo_may_be_out_of_focus">Dieses Foto ist möglicherweise unscharf.</string>
     <string name="this_photo_received_a_low_visual_quality_score">Die Bildqualität dieses Fotos wurde niedrig bewertet.</string>
-    <string name="this_photo_will_be_deleted_from_photos">Dieses Foto wird aus Fotos gelöscht.</string>
-    <string name="this_screenshot_will_be_deleted_from_photos">Dieser Screenshot wird aus Fotos gelöscht.</string>
     <string name="this_will_delete_x_x">Dies löscht %1$s. %2$s</string>
     <plurals name="this_will_delete_n_duplicate_items_x">
         <item quantity="one">Dies löscht %1$d Duplikat. %2$s</item>
@@ -900,14 +832,10 @@
     <string name="tidybyte_can_only_see_the_photos_you_picked_add_more_wheneve">TidyByte sieht nur die Fotos, die du ausgewählt hast. Füge jederzeit weitere hinzu, wenn der Rest deiner Mediathek geprüft werden soll.</string>
     <string name="tidybyte_can_only_see_the_photos_you_selected">TidyByte sieht nur die Fotos, die du ausgewählt hast.</string>
     <string name="tidybyte_can_review_your_library_on_this_device_nothing_is_u">TidyByte kann deine Mediathek auf diesem Gerät prüfen. Nichts wird hochgeladen, und nichts ändert sich ohne deine Zustimmung.</string>
-    <string name="tidybyte_has_access_to_some_of_your_photos_but_none_are_shar">TidyByte darf einige deiner Fotos sehen, aber gerade ist keines davon freigegeben, also gibt es keine Alben zum Anzeigen. Wähle die Fotos aus, die es sehen darf, oder stelle es in den Einstellungen auf „Voller Zugriff“.</string>
     <string name="tidybyte_has_no_account_and_no_servers_every_scan_comparison">TidyByte hat kein Konto und keine Server. Jeder Scan, jeder Vergleich und jede Analyse läuft direkt auf diesem Gerät.</string>
     <string name="tidybyte_has_no_account_and_no_servers_your_photos_and_activ">TidyByte hat kein Konto und keine Server. Deine Fotos und deine Aktivität verlassen dein Gerät nie.</string>
     <string name="tidybyte_has_no_account_and_no_servers_your_photos_and_act_2">TidyByte hat kein Konto und keine Server. Deine Fotos und Aktivitäten verlassen nie dein Gerät. TidyByte geht nur online, wenn du Google Photos verbindest, und dann nur zu Google.</string>
-    <string name="tidybyte_has_permission_to_see_some_of_your_photos_but_none">TidyByte darf einige deiner Fotos sehen, aber gerade ist keines davon freigegeben, also gibt es nichts zu prüfen. Wähle die Fotos aus, die es sehen darf, oder stelle es in den Einstellungen auf „Voller Zugriff“.</string>
-    <string name="tidybyte_is_built_only_with_apple_frameworks_it_includes_no">TidyByte wird ausschließlich mit Apple-Frameworks erstellt. Es enthält keinen Code von Drittanbietern.</string>
     <string name="tidybyte_saves_a_new_smaller_copy_of_each_photo_and_keeps_th">TidyByte sichert eine neue, kleinere Kopie jedes Fotos und behält die Originale. Du bekommst beide Versionen in deiner Mediathek.</string>
-    <string name="tidybyte_stopped_compression_because_it_left_the_foreground">TidyByte hat die Komprimierung beendet, weil die App in den Hintergrund gewechselt ist. Lass TidyByte geöffnet, während komprimiert wird, und versuche es dann erneut.</string>
     <string name="time_window_n_s">Zeitfenster: %d s</string>
     <string name="time_for_a_photo_cleanup">Zeit für eine Fotobereinigung</string>
     <string name="time_window_photos_taken_this_close_together_count_as_simila">Zeitfenster: Fotos, die so kurz nacheinander aufgenommen wurden, gelten als ähnlich. Eine höhere Unschärfeempfindlichkeit markiert mehr Fotos. Eine breite Sortierung ordnet mehr Fotos Kategorien zu, mit mehr Fehlern.</string>
@@ -974,7 +902,6 @@
     <string name="your_library_changed_scan_again_before_searching">Deine Mediathek hat sich geändert. Scanne erneut, bevor du suchst.</string>
     <string name="your_library_is_empty">Deine Mediathek ist leer.</string>
     <string name="your_library_looks_clean">Deine Mediathek sieht sauber aus!</string>
-    <string name="your_library_looks_tidy_nothing_obvious_to_clean_up">Deine Mediathek sieht aufgeräumt aus. Nichts Offensichtliches zu bereinigen.</string>
     <string name="your_new_copies_are_saved_nothing_was_lost_try_again_to_dele">Deine neuen Kopien sind gesichert. Es ging nichts verloren. Versuche erneut, die Originale zu löschen und Speicher freizugeben, oder entferne die neuen Kopien.</string>
     <string name="your_new_copies_are_saved_nothing_was_lost_try_again_to_de_2">Deine neuen Kopien sind gesichert. Nichts ist verloren gegangen. Versuche erneut, die Originale zu löschen, die neuen Kopien zu entfernen oder beide Versionen zu behalten.</string>
     <string name="your_photo_library_is_clean">Deine Fotomediathek ist sauber!</string>

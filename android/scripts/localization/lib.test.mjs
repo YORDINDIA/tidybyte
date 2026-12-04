@@ -217,3 +217,22 @@ test('en-overrides.json replaces English only; em dashes in English fail', withC
   assert.match(result.stderr, /en-overrides.json: "Not a catalog key" is not in the catalog/);
   assert.match(result.stderr, /strings\/swipe.json: swipe_hint: em dash in English/);
 }));
+
+test('iOS-only wording must be listed, and rewrites keep the iOS arguments', withCopy(({ run, dir }) => {
+  const specificPath = join(dir, 'ios-specific.json');
+  const platformPath = join(dir, 'strings/platform.json');
+  const specific = JSON.parse(readFileSync(specificPath, 'utf8'));
+  writeFileSync(specificPath, JSON.stringify(specific.filter((entry) => entry.ios !== 'Full Access')));
+  const platform = JSON.parse(readFileSync(platformPath, 'utf8'));
+  delete platform.platform_full_access;
+  const photosOver = Object.keys(platform).find((name) => name.startsWith('platform_no_photos_over_n_mb'));
+  platform[photosOver].en = 'No large photos are left to compress.';
+  platform.platform_delete_n_items_from_photos = { draft: true, en: 'Move %d items to trash?' };
+  writeFileSync(platformPath, JSON.stringify(platform));
+
+  const result = run('--check');
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /"Full Access" has iOS wording; add it to ios-specific.json/);
+  assert.match(result.stderr, new RegExp(`${photosOver}: placeholders differ from the iOS English`));
+  assert.match(result.stderr, /platform_delete_n_items_from_photos: quantity must match the iOS key \(plural\)/);
+}));
