@@ -1,11 +1,14 @@
 package com.sakshammittal.tidybyte.core.data.journal
 
+import com.sakshammittal.tidybyte.core.data.db.AssetFingerprint
 import com.sakshammittal.tidybyte.core.data.db.CompressionDao
 import com.sakshammittal.tidybyte.core.data.db.CompressionMediaType
 import com.sakshammittal.tidybyte.core.data.db.CompressionOutcome
 import com.sakshammittal.tidybyte.core.data.db.CompressionRecord
+import com.sakshammittal.tidybyte.core.data.db.FingerprintDao
 import com.sakshammittal.tidybyte.core.media.api.AccessRepository
 import com.sakshammittal.tidybyte.core.media.api.MediaAccess
+import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 
 /**
@@ -17,41 +20,52 @@ import com.sakshammittal.tidybyte.core.media.api.MediaRepository
  *
  * [reconcile] settles the rows that a crash left `Pending`. Unlike iOS it never trashes or deletes anything:
  * a trash needs the user's consent, so when both versions exist, both stay (`Kept`).
+ *
+ * Both keys of a row get an `asset_fingerprint` row, so the re-map after a MediaStore rebuild re-keys them, or
+ * turns them into `dropped:<key>` (PRD §1.1).
  */
 class CompressionJournal(
     private val dao: CompressionDao,
+    private val fingerprints: FingerprintDao,
     private val media: MediaRepository,
     private val access: AccessRepository,
     private val nowMs: () -> Long = System::currentTimeMillis,
 ) {
     /** Returns the row id for the later steps. */
     suspend fun beginPending(
-        originalKey: String,
+        original: MediaItem,
         mediaType: CompressionMediaType,
-        originalSizeBytes: Long,
         preset: String,
         deletesOriginal: Boolean,
-    ): Long = dao.insert(
-        CompressionRecord(
-            originalKey = originalKey,
-            replacementKey = null,
-            mediaType = mediaType,
-            originalSizeBytes = originalSizeBytes,
-            compressedSizeBytes = 0,
-            preset = preset,
-            outcome = CompressionOutcome.Pending,
-            saveAttempted = false,
-            deletesOriginal = deletesOriginal,
-            compressedAt = nowMs(),
-        ),
-    )
+    ): Long {
+        fingerprints.upsert(listOf(AssetFingerprint.of(original)))
+        return dao.insert(
+            CompressionRecord(
+                originalKey = original.key,
+                replacementKey = null,
+                mediaType = mediaType,
+                originalSizeBytes = original.sizeBytes,
+                compressedSizeBytes = 0,
+                preset = preset,
+                outcome = CompressionOutcome.Pending,
+                saveAttempted = false,
+                deletesOriginal = deletesOriginal,
+                compressedAt = nowMs(),
+            ),
+        )
+    }
 
     /** From here on a copy may exist that the journal cannot name yet. */
     suspend fun markSaveAttempted(id: Long) = edit(id) { it.copy(saveAttempted = true) }
 
-    /** The saved copy and its real size: what [reconcile] trusts when the bookkeeping after it is lost. */
-    suspend fun recordReplacement(id: Long, replacementKey: String, compressedSizeBytes: Long) =
-        edit(id) { it.copy(replacementKey = replacementKey, compressedSizeBytes = compressedSizeBytes) }
+    /**
+     * The saved copy, as re-read from MediaStore, and its real size: what [reconcile] trusts when the bookkeeping
+     * after it is lost.
+     */
+    suspend fun recordReplacement(id: Long, replacement: MediaItem, compressedSizeBytes: Long) {
+        fingerprints.upsert(listOf(AssetFingerprint.of(replacement)))
+        edit(id) { it.copy(replacementKey = replacement.key, compressedSizeBytes = compressedSizeBytes) }
+    }
 
     suspend fun finalize(id: Long, outcome: CompressionOutcome) {
         require(outcome != CompressionOutcome.Pending) { "finalize needs a final outcome" }
@@ -66,7 +80,9 @@ class CompressionJournal(
         if (access.state.value.media != MediaAccess.Full) return
         val pending = dao.pending()
         if (pending.isEmpty()) return
-        val present = media.items(pending.flatMap { listOfNotNull(it.originalKey, it.replacementKey) }).keys
+        // A `dropped:` key lost its file in a MediaStore rebuild: absent, and no valid key to ask about.
+        val keys = pending.flatMap { listOfNotNull(it.originalKey, it.replacementKey) }.filterNot { it.startsWith("dropped:") }
+        val present = media.items(keys).keys
         for (row in pending) {
             val outcome = resolve(originalPresent = row.originalKey in present, replacementPresent = row.replacementKey in present)
             dao.update(row.copy(outcome = outcome))
