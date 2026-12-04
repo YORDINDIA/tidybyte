@@ -1,0 +1,250 @@
+{
+  "platform_n_live_photo_to_convert": {
+    "draft": true,
+    "quantity": true,
+    "en": {
+      "one": "%d motion photo to convert",
+      "other": "%d motion photos to convert"
+    }
+  },
+  "platform_n_live_photos": {
+    "draft": true,
+    "quantity": true,
+    "en": {
+      "one": "%d motion photo",
+      "other": "%d motion photos"
+    }
+  },
+  "platform_s_1_tidybyte_saves_x_2_when_all_copies_are_saved_ios_asks_yo": {
+    "draft": true,
+    "en": "1. TidyByte saves %1$s.\n2. When all copies are saved, Android asks you to move %2$s to the trash.\n\nIf you don't allow it, you keep both versions. Originals stay in the trash for 30 days."
+  },
+  "platform_automatic_follows_your_device_tidybyte_changes_immediately_s": {
+    "draft": true,
+    "en": "Automatic follows your phone. TidyByte changes immediately; some system dialogs follow on the next launch."
+  },
+  "platform_convert_all_live_photos": {
+    "draft": true,
+    "en": "Convert All Motion Photos"
+  },
+  "platform_converting_live_photos": {
+    "draft": true,
+    "en": "Converting motion photos"
+  },
+  "platform_could_not_find_still_image_in_live_photo": {
+    "draft": true,
+    "en": "Could not find the still image in this motion photo."
+  },
+  "platform_couldn_t_download_this_photo_from_icloud": {
+    "draft": true,
+    "en": "Couldn't load this photo."
+  },
+  "platform_couldn_t_download_this_video_from_icloud": {
+    "draft": true,
+    "en": "Couldn't load this video."
+  },
+  "platform_couldn_t_load_the_video_it_may_still_be_in_icloud_please_try": {
+    "draft": true,
+    "en": "Couldn't load the video. Please try again."
+  },
+  "platform_deleted_items_go_to_recently_deleted_in_photos_for_30_days": {
+    "draft": true,
+    "en": "Deleted items go to the trash for 30 days."
+  },
+  "platform_deleted_items_go_to_recently_deleted_in_photos_where_you_can": {
+    "draft": true,
+    "en": "Deleted items go to the trash, where you can restore them for 30 days."
+  },
+  "platform_every_live_photo_shows_again_including_the_ones_you_kept": {
+    "draft": true,
+    "en": "Every motion photo shows again, including the ones you kept."
+  },
+  "platform_items_in_recently_deleted_still_use_space_until_photos_empti": {
+    "draft": true,
+    "en": "Items in the trash still use space until the trash is emptied, so \"Apps, system & other\" can grow right after a cleanup."
+  },
+  "platform_kept_iphone_s_pick": {
+    "draft": true,
+    "en": "Kept: camera's pick"
+  },
+  "platform_live_photo": {
+    "draft": true,
+    "en": "Motion photo"
+  },
+  "platform_live_photo_not_found": {
+    "draft": true,
+    "en": "Motion photo not found."
+  },
+  "platform_live_photo_2": {
+    "draft": true,
+    "en": "Motion photo."
+  },
+  "platform_live_photos": {
+    "draft": true,
+    "en": "Motion photos"
+  },
+  "platform_live_photos_and_large_videos_count_at_about_half_their_size": {
+    "draft": true,
+    "en": "Motion photos and large videos count at about half their size. A scan for duplicates, similar and blurry photos usually finds more."
+  },
+  "platform_moved_to_recently_deleted": {
+    "draft": true,
+    "en": "Moved to trash"
+  },
+  "platform_no_live_photos": {
+    "draft": true,
+    "en": "No motion photos"
+  },
+  "platform_nothing_measurable_yet_items_stored_only_in_icloud_don_t_rep": {
+    "draft": true,
+    "en": "Nothing measurable yet."
+  },
+  "platform_nothing_to_free_on_iphone": {
+    "draft": true,
+    "en": "Nothing to free on this phone"
+  },
+  "platform_on_this_device_from_x_screenshots_live_photos_large_videos_p": {
+    "draft": true,
+    "en": "On this device, from %s: screenshots, motion photos, large videos, photos saved from apps and large files."
+  },
+  "platform_on_this_iphone_live_photos_and_large_videos_count_at_about_h": {
+    "draft": true,
+    "en": "On this phone. Motion photos and large videos count at about half their size."
+  },
+  "platform_only_the_first_25_are_listed_space_freed_by_cleaning_items_s": {
+    "draft": true,
+    "en": "Only the first 25 are listed."
+  },
+  "platform_open_photos_find_recently_deleted_under_utilities_then_unloc": {
+    "draft": true,
+    "en": "Open the trash in your gallery app, then delete the items you no longer need."
+  },
+  "platform_open_settings_general_iphone_storage": {
+    "draft": true,
+    "en": "Open Settings > Storage"
+  },
+  "platform_open_ios_settings": {
+    "draft": true,
+    "en": "Open Settings"
+  },
+  "platform_open_the_photos_app_and_check_that_your_photos_are_still_the": {
+    "draft": true,
+    "en": "Open your gallery app and check that your photos are still there."
+  },
+  "platform_opens_ios_settings_where_you_can_turn_photo_access_back_on": {
+    "draft": true,
+    "en": "Opens Settings, where you can turn photo access back on"
+  },
+  "platform_opens_the_ios_permission_prompt": {
+    "draft": true,
+    "en": "Opens the Android permission prompt"
+  },
+  "platform_opens_the_ios_permission_prompt_for_your_photo_library": {
+    "draft": true,
+    "en": "Opens the Android permission prompt for your photos and videos"
+  },
+  "platform_plays_or_pauses_live_photo_motion": {
+    "draft": true,
+    "en": "Plays or pauses the motion photo"
+  },
+  "platform_rate_tidybyte_on_the_app_store": {
+    "draft": true,
+    "en": "Rate TidyByte on Google Play"
+  },
+  "platform_rate_on_the_app_store": {
+    "draft": true,
+    "en": "Rate on Google Play"
+  },
+  "platform_recently_deleted": {
+    "draft": true,
+    "en": "Recently deleted"
+  },
+  "platform_space_comes_back_after_photos_empties_recently_deleted_up_to": {
+    "draft": true,
+    "en": "Space comes back after the trash is emptied (up to 30 days)."
+  },
+  "platform_step_2_of_2_confirm_in_the_ios_alert_to_delete_the_originals": {
+    "draft": true,
+    "en": "Step 2 of 2 · Confirm to move the originals to trash"
+  },
+  "platform_the_on_device_database_for_your_cleanup_history_couldn_t_be": {
+    "draft": true,
+    "en": "The on-device database for your cleanup history couldn't be opened. This is usually temporary. Close TidyByte and open it again. If it keeps happening, restart your phone."
+  },
+  "platform_this_cleanup_moved_x_to_recently_deleted_open_photos_to_empt": {
+    "draft": true,
+    "en": "This cleanup moved %s to the trash. Open your gallery app to empty it."
+  },
+  "platform_this_clears_your_swipe_history_and_every_saved_swipe_session": {
+    "draft": true,
+    "en": "This clears your swipe history and every saved swipe session, including the motion photo review. Photos marked for deletion are unmarked; no photo is deleted. All photos appear as \"Not Swiped Yet\" again. This cannot be undone."
+  },
+  "platform_this_is_library_size_not_free_space_on_the_iphone": {
+    "draft": true,
+    "en": "This is library size, not free space on this phone."
+  },
+  "platform_tidybyte_can_see_your_photos_but_not_your_albums_with_limite": {
+    "draft": true,
+    "en": "TidyByte can see only the photos you selected. To file photos into an album, allow access to all photos in Settings."
+  },
+  "platform_tidybyte_can_t_list_single_apps_ios_keeps_that_private_manag": {
+    "draft": true,
+    "en": "TidyByte doesn't list single apps. Manage them in Settings."
+  },
+  "platform_tidybyte_has_full_photo_access_but_the_library_returned_no_p": {
+    "draft": true,
+    "en": "TidyByte has full photo access, but the library returned no photos. If your gallery app shows photos, that is a permissions problem, and the steps below reset it."
+  },
+  "platform_tidybyte_reads_your_library_to_find_duplicates_blurry_shots": {
+    "draft": true,
+    "en": "TidyByte reads your library to find duplicates, blurry shots, and oversized files. It only ever changes what you approve. Android will ask for permission next."
+  },
+  "platform_tidybyte_reviews_your_library_on_this_device_to_find_what_s": {
+    "draft": true,
+    "en": "TidyByte reviews your library on this device to find what's worth cleaning up. Nothing is uploaded, and nothing changes without your say-so. Android will ask for access next."
+  },
+  "platform_timed_out_loading_the_photo_it_may_still_be_in_icloud_please": {
+    "draft": true,
+    "en": "Timed out loading the photo. Please try again."
+  },
+  "platform_up_to_x_to_free_on_iphone": {
+    "draft": true,
+    "en": "Up to %s to free on this phone"
+  },
+  "platform_you_don_t_have_any_live_photos_in_your_library": {
+    "draft": true,
+    "en": "You don't have any motion photos in your library."
+  },
+  "platform_converted_n_live_photo": {
+    "draft": true,
+    "quantity": true,
+    "en": {
+      "one": "converted %d motion photo",
+      "other": "converted %d motion photos"
+    }
+  },
+  "platform_ios_asks_for_photo_access_only_once_and_this_is_that_ask_tid": {
+    "draft": true,
+    "en": "Android will now ask for photo access. TidyByte then reviews your library on this device. Nothing is uploaded, and nothing changes without your review."
+  },
+  "platform_ios_is_blocking_tidybyte_from_your_library_and_it_will_not_a": {
+    "draft": true,
+    "en": "Android is blocking TidyByte from your library, and it will not ask again. Settings is the only way back: turn photo access on there and everything here starts working again."
+  },
+  "platform_ios_will_ask_you_to_confirm_deleted_items_go_to_recently_del": {
+    "draft": true,
+    "en": "Android will ask you to confirm. Deleted items go to the trash, where you can restore them for 30 days."
+  },
+  "platform_iphone": {
+    "draft": true,
+    "en": "This phone"
+  },
+  "platform_the_live_photos": {
+    "draft": true,
+    "en": "the motion photos"
+  },
+  "platform_the_still_image_of_each_live_photo_as_a_new_photo": {
+    "draft": true,
+    "en": "the still image of each motion photo as a new photo"
+  }
+}
