@@ -15,5 +15,9 @@ interface AssetKeyGuard {
     suspend fun onVersionChanged(): RemapResult
 }
 
-/** Counts of one re-map: keys moved to a new `_ID`, and keys dropped because no item matched. */
-data class RemapResult(val remapped: Int, val dropped: Int)
+/**
+ * Counts of one re-map: keys moved to a new `_ID`, and keys dropped because no item matched. [skipped] is true
+ * when no re-map ran (no full access, or an empty library). The change source must not save the new
+ * `mediaStoreVersion` when [skipped] is true, so that the next check runs the re-map again.
+ */
+data class RemapResult(val remapped: Int, val dropped: Int, val skipped: Boolean = false)

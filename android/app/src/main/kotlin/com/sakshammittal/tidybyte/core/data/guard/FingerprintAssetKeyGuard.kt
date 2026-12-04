@@ -27,9 +27,9 @@ class FingerprintAssetKeyGuard(
      * an unseen key is not a deleted key, so nothing changes (SAFE-17).
      */
     override suspend fun onVersionChanged(): RemapResult {
-        if (access.state.value.media != MediaAccess.Full) return RemapResult(0, 0)
+        if (access.state.value.media != MediaAccess.Full) return RemapResult(0, 0, skipped = true)
         val current = media.query(MediaQueries.all)
-        if (current.isEmpty()) return RemapResult(0, 0)
+        if (current.isEmpty()) return RemapResult(0, 0, skipped = true)
         val byKey = current.associateBy { it.key }
         val byPrint = current.groupBy { print(AssetFingerprint.of(it)) }
 
