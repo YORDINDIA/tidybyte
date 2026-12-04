@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The generated iOS strings land before the screens that use them, and keep iOS punctuation. -->
+<lint>
+    <issue id="UnusedResources">
+        <ignore path="src/main/res/values*/strings_ios.xml" />
+        <ignore path="src/main/res/values*/strings_platform.xml" />
+    </issue>
+    <issue id="TypographyEllipsis">
+        <ignore path="src/main/res/values*/strings_ios.xml" />
+    </issue>
+    <issue id="TypographyFractions">
+        <ignore path="src/main/res/values*/strings_ios.xml" />
+    </issue>
+    <issue id="PluralsCandidate">
+        <ignore path="src/main/res/values*/strings_ios.xml" />
+    </issue>
+</lint>
