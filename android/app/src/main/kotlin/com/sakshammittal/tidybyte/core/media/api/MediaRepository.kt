@@ -20,11 +20,22 @@ data class Album(
     val pendingOnly: Boolean = false,
 )
 
-/** Reads MediaStore images and videos (not pending, not trashed). Under partial access a missing key is not a deleted key. */
-interface MediaRepository {
+/**
+ * The library change feed (iOS `LibraryChangeMonitor`): a `ContentObserver` debounced to 500 ms, plus a
+ * version and generation check on resume. On a version change it runs `AssetKeyGuard.onVersionChanged()`
+ * before it emits, so no listener acts on a stale key.
+ */
+interface LibraryChangeSource {
     /** Bumps on every [LibraryChange]; the iOS `LibraryChangeMonitor.generation`. */
     val epoch: StateFlow<Int>
     val changes: SharedFlow<LibraryChange>
+
+    /** On resume: compares the saved version and generations, and emits what changed while unobserved. */
+    suspend fun sync()
+}
+
+/** Reads MediaStore images and videos (not pending, not trashed). Under partial access a missing key is not a deleted key. */
+interface MediaRepository : LibraryChangeSource {
 
     /** One cursor on the IO dispatcher. Returns exactly the items [MediaQuery.matches] accepts, in its sort. */
     suspend fun query(query: MediaQuery): List<MediaItem>
@@ -37,7 +48,4 @@ interface MediaRepository {
 
     /** Folders with media, plus queued-move targets with `pendingOnly = true`. */
     suspend fun albums(): List<Album>
-
-    /** On resume: compares the saved version and generations, and emits what changed while unobserved. */
-    suspend fun sync()
 }
