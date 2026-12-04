@@ -78,11 +78,11 @@ class DefaultScanRepository(
         synchronized(lock) {
             val previous = runs[tool]
             previous?.job?.cancel()
-            run.job = appScope.launch(start = CoroutineStart.LAZY) {
+            // Atomic: a run cancelled before it starts still reaches execute, which drops or keeps its checkpoint.
+            // Every read of run.job is under the lock, so none comes before this assignment.
+            run.job = appScope.launch(start = CoroutineStart.ATOMIC) {
                 try {
-                    // The old run writes its checkpoint as it unwinds; wait, so this run resumes from it.
-                    previous?.job?.join()
-                    execute(tool, stamp, run, full, result, checkpoint, block)
+                    execute(tool, stamp, run, previous?.job, full, result, checkpoint, block)
                 } finally {
                     synchronized(lock) {
                         if (runs[tool] === run) {
@@ -95,7 +95,6 @@ class DefaultScanRepository(
             runs[tool] = run
             progressFlow.update { it + (tool to 0f) }
         }
-        run.job.start()
     }
 
     override fun cancel(tool: CleanupTool, dropCheckpoint: Boolean) {
@@ -139,6 +138,7 @@ class DefaultScanRepository(
         tool: CleanupTool,
         stamp: String,
         run: Run,
+        previous: Job?,
         full: Boolean,
         resultSerializer: KSerializer<R>,
         checkpointSerializer: KSerializer<C>,
@@ -151,6 +151,10 @@ class DefaultScanRepository(
             unsaved = null
         }
         try {
+            // The old run writes its checkpoint as it unwinds. Wait for it even when this run is cancelled, so
+            // runs of one tool finish in start order and a later run resumes from, or drops, the newest file.
+            withContext(NonCancellable) { previous?.join() }
+            currentCoroutineContext().ensureActive()
             val resume = if (full) store.load(checkpointName, stamp, checkpointSerializer)?.value else null
             val scan = object : ScanRun<C> {
                 override val resumeFrom: C? = resume

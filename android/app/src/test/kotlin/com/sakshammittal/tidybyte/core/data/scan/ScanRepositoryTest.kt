@@ -68,8 +68,9 @@ class ScanRepositoryTest {
 
     /** Starts a scan that returns its `resumeFrom`, and waits for it: what a restart would resume from. */
     private suspend fun DefaultScanRepository.resumeValue(tool: CleanupTool, stamp: String): Int {
-        start(tool, stamp, int, int) { resumeFrom ?: -1 }
-        return awaitResult(tool, stamp).value
+        val resumed = CompletableDeferred<Int>()
+        start(tool, stamp, int, int) { (resumeFrom ?: -1).also { resumed.complete(it) } }
+        return resumed.await()
     }
 
     @Test
@@ -157,6 +158,14 @@ class ScanRepositoryTest {
         scans.start(Blurry, "s1", int, int, script.block)
         now = 10_000
         script.step { checkpoint(7) }
+        scans.cancel(Blurry, dropCheckpoint = true)
+        assertEquals(-1, scans.resumeValue(Blurry, "s1"))
+
+        // A restart that is still waiting for the old run to unwind drops the checkpoint that run writes.
+        val unwinding = Script()
+        scans.start(Blurry, "s1", int, int, unwinding.block)
+        unwinding.step { checkpoint(8) }
+        scans.start(Blurry, "s1", int, int) { resumeFrom ?: -1 }
         scans.cancel(Blurry, dropCheckpoint = true)
         assertEquals(-1, scans.resumeValue(Blurry, "s1"))
 
