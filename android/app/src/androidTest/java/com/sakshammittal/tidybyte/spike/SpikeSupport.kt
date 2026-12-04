@@ -21,6 +21,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
+import org.junit.Assume.assumeTrue
 import com.sakshammittal.tidybyte.app.MainActivity
 import java.io.File
 import java.util.concurrent.CountDownLatch
@@ -105,6 +106,13 @@ fun query(
         }
     }
     return out
+}
+
+/** One seed.py file; skips the test (instead of failing) on a device that was not seeded. */
+fun fixture(collection: Uri, path: String, name: String): Row {
+    val row = query(collection, "relative_path=? AND _display_name=?", arrayOf(path, name)).singleOrNull()
+    assumeTrue("seed.py fixture missing: $path$name", row != null)
+    return row!!
 }
 
 fun idsIn(rows: Collection<Row>) = "_id IN (" + rows.joinToString(",") { it.id.toString() } + ")"

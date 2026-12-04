@@ -23,8 +23,8 @@ class Sp3MoveTest {
         Spike.grantMediaRead()
         log("SP3 canManageMedia=${Spike.canManageMedia()}")
         assertFalse("SP3 needs MANAGE_MEDIA off", Spike.canManageMedia())
-        val img = query(Spike.images, "relative_path=? AND _display_name=?", arrayOf("Pictures/TBSeed/Distinct/", "distinct_city_0.jpg")).single()
-        val vid = query(Spike.videos, "relative_path=? AND _display_name=?", arrayOf("Movies/TBSeed/Videos/", "clip_720p_5s.mp4")).single()
+        val img = fixture(Spike.images, "Pictures/TBSeed/Distinct/", "distinct_city_0.jpg")
+        val vid = fixture(Spike.videos, "Movies/TBSeed/Videos/", "clip_720p_5s.mp4")
         log("SP3 start img id=${img.id} owner=${img.owner} data=${img.data}; vid id=${vid.id} owner=${vid.owner} data=${vid.data}")
 
         val failures = mutableListOf<String>()

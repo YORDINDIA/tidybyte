@@ -13,6 +13,7 @@ import com.sakshammittal.tidybyte.spike.Spike.log
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.FixMethodOrder
 import org.junit.Test
@@ -42,7 +43,7 @@ class Sp1TrashTest {
         val trashedAtStart = query(images, sel, bulk, MediaStore.MATCH_ONLY)
         log("SP1a visible=${visible.size} trashedAtStart=${trashedAtStart.size} owner=${visible.firstOrNull()?.owner}")
         assertEquals("restore leftovers with method c first", 0, trashedAtStart.size)
-        assertTrue("seed at least 2,001 bulk JPEGs", visible.size >= 2001)
+        assumeTrue("seed at least 2,001 bulk JPEGs", visible.size >= 2001)
 
         val over = runCatching { MediaStore.createTrashRequest(cr, visible.take(2001).map { it.uri }, true) }
         log("SP1a 2001-item createTrashRequest -> ${over.exceptionOrNull()?.let { "${it.javaClass.name}: ${it.message}" } ?: "no exception"}")
@@ -100,6 +101,7 @@ class Sp1TrashTest {
             "SP1b fresh process MATCH_ONLY=${only.size} MATCH_INCLUDE=${include.size} (trashed ${include.count { it.trashed == 1 }}) " +
                 "MATCH_EXCLUDE=${excluded.size} owner=${only.firstOrNull()?.owner} sampleData=${only.firstOrNull()?.data}",
         )
+        assumeTrue("run a_limitCancelTrashRestoreKept first", only.isNotEmpty())
         assertEquals(1990, only.size)
     }
 

@@ -7,6 +7,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.spike.Spike.ctx
 import com.sakshammittal.tidybyte.spike.Spike.log
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.tensorflow.lite.Interpreter
@@ -108,6 +109,7 @@ class Sp8EmbedderTest {
         val nearAll = named.filter { it.cls == "near" }
         val nearNoCrop = nearAll.filter { "_crop.jpg" !in it.names }
         val bursts = named.filter { it.cls == "burst" }
+        log("SP8 nearNoCrop min=${"%.4f".format(nearNoCrop.minOf { it.cos })} (${nearNoCrop.minBy { it.cos }})")
         for (t in listOf(0.80, 0.85, 0.88, 0.90, 0.92, 0.94, 0.96)) {
             log(
                 "SP8 threshold cos>=$t nearNoCrop=${nearNoCrop.count { it.cos >= t }}/${nearNoCrop.size} " +
@@ -145,7 +147,7 @@ class Sp8EmbedderTest {
     private fun isBase(i: Img) = !i.name.startsWith("near_") || i.name.endsWith("_orig.jpg")
 
     private fun load(path: String, key: (String) -> Pair<String, String>): List<Img> =
-        query(Spike.images, "relative_path=?", arrayOf(path)).map { r ->
+        query(Spike.images, "relative_path=?", arrayOf(path)).also { assumeTrue("seed.py set missing: $path", it.isNotEmpty()) }.map { r ->
             val bmp = ImageDecoder.decodeBitmap(ImageDecoder.createSource(Spike.cr, r.uri)) { d, info, _ ->
                 d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
                 val scale = 512.0 / maxOf(info.size.width, info.size.height)

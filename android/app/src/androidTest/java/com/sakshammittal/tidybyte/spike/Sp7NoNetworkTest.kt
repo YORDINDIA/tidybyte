@@ -63,7 +63,7 @@ class Sp7NoNetworkTest {
     }
 
     private fun bitmap(path: String, name: String): Bitmap {
-        val row = query(Spike.images, "relative_path=? AND _display_name=?", arrayOf(path, name)).single()
+        val row = fixture(Spike.images, path, name)
         return ImageDecoder.decodeBitmap(ImageDecoder.createSource(Spike.cr, row.uri)) { d, _, _ ->
             d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
         }

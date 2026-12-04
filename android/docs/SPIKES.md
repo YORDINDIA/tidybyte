@@ -7,9 +7,9 @@ Agent W0-Q ran these spikes on 2026-12-04, on branch `android/w0-qa`. Each spike
 | Spike | AVD (API) | Result | Decision for the contracts |
 |---|---|---|---|
 | SP1 trash | tb36 (36), tb30 (30) | PASS | `trashed_item` table: **not needed**. Chunks of 2,000 on every API level. |
-| SP2 MANAGE_MEDIA | tb36 (36) | PASS | Trash, restore and favorite need only `MANAGE_MEDIA`. Write (move) also needs `ACCESS_MEDIA_LOCATION`. |
+| SP2 MANAGE_MEDIA | tb36 (36), favorite control on tb30 (30) | PASS | Dialog-free trash and restore need `MANAGE_MEDIA`. Dialog-free write (move) also needs `ACCESS_MEDIA_LOCATION`. Favorite requests show no dialog even without `MANAGE_MEDIA`. |
 | SP3 move | tb36 (36), tb30 (30) | PASS | Move contract: `RELATIVE_PATH` update after `createWriteRequest`. No copy-then-trash. |
-| SP7 no network | tb36aosp (36, no Google APIs) | PASS | Keep the CCT removal. Open question on Play services telemetry (see SP7). |
+| SP7 no network | tb36aosp (36, no Google APIs) | PASS | Keep the CCT removal. Open question on Play services telemetry (unverified, see SP7). |
 | SP8 LiteRT embedder | tb36 (36) | PASS, crops PARTIAL | `com.google.ai.edge.litert:litert:1.4.2`. Near-duplicate threshold cosine >= 0.94. Similar threshold cosine >= 0.90. |
 | SP12 locales | tb36 (36), tb30 (30) | PASS | `values-iw`, `values-b+zh+Hans`, `values-pt-rBR` and AppCompat per-app locales work on API 30 and 36. |
 
@@ -25,7 +25,7 @@ Agent W0-Q ran these spikes on 2026-12-04, on branch `android/w0-qa`. Each spike
 
    The `default_boot` snapshot of these AVDs does not load ("Device 'encrypt' does not have the requested snapshot"), so every start is a cold boot. Seeded files stay on the device across restarts.
 2. Seed the fixtures: `python3 scripts/fixtures/seed.py`.
-3. Build and install both APKs once. Do not use `connectedStandardDebugAndroidTest` for SP1 and SP2: it uninstalls the app after the run, which removes the grants that the next run needs.
+3. Build and install both APKs once. Do not use `connectedStandardDebugAndroidTest` for SP1 and SP2: it uninstalls the app and the test APK after the run (observed on tb36), which removes the grants and appops that the next run needs. It works for a single self-contained test, for example `-Pandroid.testInstrumentationRunnerArguments.class=com.sakshammittal.tidybyte.spike.Sp12LocalesTest#perAppLocales` passed (1 test, 0 failures).
 
    ```
    ./gradlew :app:assembleStandardDebug :app:assembleStandardDebugAndroidTest
@@ -44,7 +44,7 @@ Agent W0-Q ran these spikes on 2026-12-04, on branch `android/w0-qa`. Each spike
 
 5. Pull the dialog captures: `adb pull /sdcard/Android/data/com.sakshammittal.tidybyte/files/spike`.
 
-Every test writes each observation to logcat tag `SPIKE` before it asserts. Logs and screenshots of this run are in `/private/tmp/claude-501/s/364389975306/scratchpad/w0q/` (`*.log`, `pulled/api36/*.png`, `pulled/api30/*.png`).
+Every test writes each observation to logcat tag `SPIKE` before it asserts. Tests skip (JUnit assumption) instead of failing when the device is not prepared: no `seed.py` fixtures, API below 31 for `Sp2ManageMediaTest#requestsSkipDialog`, a system locale other than zh for `Sp12LocalesTest#systemZhCnPicksHans`, or `Sp1TrashTest#b` without `#a` first. Logs and screenshots of this run are in `/private/tmp/claude-501/s/364389975306/scratchpad/w0q/` (`*.log`, `pulled/api36/*.png`, `pulled/api30/*.png`).
 
 ## Fixtures
 
@@ -56,7 +56,7 @@ Every test writes each observation to logcat tag `SPIKE` before it asserts. Logs
 - **Chat folder.** `Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Images/` is writable by adb and indexed.
 - **Motion Photo.** `DCIM/TBSeed/MotionPhotos/PXL_..MP.jpg`: an XMP APP1 segment (`GCamera:MotionPhoto=1`, `MotionPhotoVersion=1`, `Container:Directory` with a Primary item and a `video/mp4` MotionPhoto item with `Item:Length`), then the MP4. The bytes at file size minus `Length` start with an `ftyp` box, and that tail plays as a 3 s clip.
 - **Faces.** `scripts/fixtures/assets/face_0{1,2}.jpg` are AI-generated people (agnes-image-2.5-flash), not real persons. Procedural drawings do not trigger ML Kit face detection.
-- **Data loss on kill.** `adb emu kill` right after a seed left 0-byte files on the next boot. `seed.py` now runs `sync` before it returns.
+- **Data loss on kill.** `adb emu kill` right after a seed left 0-byte files on the next boot (60 of 60 near-duplicate files). `seed.py` now runs `sync` before it returns. After a seed with `sync`, a kill and a cold boot, tb36 had 4,666 TBSeed files and 0 empty files.
 
 ## SP1: trash requests
 
@@ -82,7 +82,7 @@ Dialog titles: "Allow TidyByte to move 2000 photos to trash?" and "Allow TidyByt
 
 **Decisions:**
 
-- `trashed_item` table: **not needed**. With full read access, a `MATCH_ONLY` query in a new process returns trashed items that the app does not own, on API 30 and 36. The Recently deleted screen (AND-50) reads MediaStore directly. Partial access (API 34 `READ_MEDIA_VISUAL_USER_SELECTED`) was not tested.
+- `trashed_item` table: **not needed**. With full read access, a `MATCH_ONLY` query in a new process returns trashed items that the app does not own, on API 30 and 36. The Recently deleted screen (AND-50) reads MediaStore directly. Scope of this result: items that this app trashed through consent, queried in the same boot. Not tested: items trashed by another app, a query after a reboot, and partial access (API 34 `READ_MEDIA_VISUAL_USER_SELECTED`).
 - Chunk size: 2,000 on every API level. API 30 accepts more, but one chunk size keeps one code path.
 - Dialogs: 1 per request (per chunk) on API 30 and 36.
 - Back does not cancel the dialog. Treat every result other than `RESULT_OK` as "nothing changed", then query again.
@@ -90,30 +90,32 @@ Dialog titles: "Allow TidyByte to move 2000 photos to trash?" and "Allow TidyByt
 ## SP2: MANAGE_MEDIA
 
 - **Date:** 2026-12-04
-- **AVD:** tb36 (API 36)
-- **Command:** `Sp2ManageMediaTest`, run twice. Before run 1: `pm revoke ... ACCESS_MEDIA_LOCATION`. Before run 2: `pm grant ... ACCESS_MEDIA_LOCATION`. The test sets `appops set com.sakshammittal.tidybyte MANAGE_MEDIA allow` and resets it to `default` at the end.
+- **AVD:** tb36 (API 36); favorite control also on tb30 (API 30)
+- **Command:** `Sp2ManageMediaTest#requestsSkipDialog`, run twice. Before run 1: `pm revoke ... ACCESS_MEDIA_LOCATION`, `-e sp2Start 4000`. Before run 2: `pm grant ... ACCESS_MEDIA_LOCATION`, `-e sp2Start 4100`. The test sets `appops set com.sakshammittal.tidybyte MANAGE_MEDIA allow` and resets it to `default` at the end. Then `Sp2ManageMediaTest#favoriteWithoutManageMedia` with the appop at default, `-e sp2Start 4200`.
 - **Result:** PASS
 
 Granted: `READ_MEDIA_IMAGES` and `READ_MEDIA_VIDEO` only (`READ_EXTERNAL_STORAGE` is false; it has `maxSdkVersion=32`). `MediaStore.canManageMedia()` returned true.
 
-| Request (5 bulk items) | Without `ACCESS_MEDIA_LOCATION` | With `ACCESS_MEDIA_LOCATION` |
-|---|---|---|
-| `createTrashRequest(true)` | `RESULT_OK`, 0 dialogs, 5 trashed | `RESULT_OK`, 0 dialogs |
-| `createTrashRequest(false)` | `RESULT_OK`, 0 dialogs, 5 restored | `RESULT_OK`, 0 dialogs |
-| `createWriteRequest` | **1 dialog** ("Allow TidyByte to modify 5 photos?"), `RESULT_OK` after Allow | `RESULT_OK`, 0 dialogs |
-| `createFavoriteRequest(true/false)` | `RESULT_OK`, 0 dialogs | `RESULT_OK`, 0 dialogs |
-| `update(IS_FAVORITE)` after the write grant | 10 rows updated | 10 rows updated |
+Each request type used its own 5 bulk items that had no earlier grant, and the write request ran first.
 
-Screenshot: `pulled/api36/sp2-amlfalse-write.png`. After the reset, `canManageMedia()` was false.
+| Request (5 fresh bulk items each) | MANAGE_MEDIA, no `ACCESS_MEDIA_LOCATION` | MANAGE_MEDIA + `ACCESS_MEDIA_LOCATION` | No MANAGE_MEDIA (control) |
+|---|---|---|---|
+| `createWriteRequest` | **1 dialog** ("Allow TidyByte to modify 5 photos?"), `RESULT_OK` after Allow | `RESULT_OK`, 0 dialogs | 1 dialog (SP3) |
+| `update(IS_FAVORITE)` after the write grant | 10 rows updated | 10 rows updated | |
+| `createTrashRequest(true)` | `RESULT_OK`, 0 dialogs, 5 trashed | `RESULT_OK`, 0 dialogs, 5 trashed | 1 dialog (SP1) |
+| `createTrashRequest(false)` | `RESULT_OK`, 0 dialogs, 5 restored | `RESULT_OK`, 0 dialogs, 5 restored | 1 dialog (SP1) |
+| `createFavoriteRequest(true/false)` | `RESULT_OK`, 0 dialogs | `RESULT_OK`, 0 dialogs | `RESULT_OK`, 0 dialogs, 5 set then 0, on API 36 **and** API 30 |
 
-A request counts as dialog-free when `RESULT_OK` arrived and the test found no MediaProvider button to click.
+Screenshot: `pulled/api36/sp2-amlfalse-write.png`. After each reset, `canManageMedia()` was false.
+
+A request counts as dialog-free when `RESULT_OK` arrived and the test found no MediaProvider button to click. The first run of this spike (same results) reused URIs across request types; the table above is from the rerun on fresh URIs.
 
 **Decisions:**
 
 - `MANAGE_MEDIA` works with `READ_MEDIA_*`; `READ_EXTERNAL_STORAGE` is not needed.
-- Dialog-free trash, restore and favorite need `MANAGE_MEDIA` only.
+- Dialog-free trash and restore need `MANAGE_MEDIA` only.
 - A dialog-free move (`createWriteRequest`) also needs `ACCESS_MEDIA_LOCATION`. Ask for it together with the read permissions, as the plan says.
-- `createFavoriteRequest` skips the dialog with `MANAGE_MEDIA`. The research note "favorites are not on the list" is wrong on API 36.
+- `createFavoriteRequest` showed no dialog on API 30 and 36 even without `MANAGE_MEDIA`, while the app held read access. The cause is not isolated (the test always grants read access). `setFavorite` can use `createFavoriteRequest` with no consent UI.
 
 ## SP3: move with RELATIVE_PATH
 
@@ -162,7 +164,7 @@ ML Kit on tb36aosp (`pm list packages` shows no `com.google.android.gms` and no 
 | Image labeling | `Distinct/distinct_landscape_0.jpg`, `Faces/face_01.jpg` | 11 labels, for example Smile 0.94, Skin 0.89, Paper 0.75 |
 | Face detection (accurate, classification on) | `Faces/face_01.jpg`, `face_02.jpg` | 3 faces with eye-open and smile probabilities |
 
-`TrafficStats` for the app UID: tx 0 before and 0 after, rx 0 before and 0 after (delta 0). The values are 0, not -1, so the counters are supported.
+`TrafficStats` for the app UID: tx 0 before and 0 after, rx 0 before and 0 after (delta 0). The values are 0, not -1, so the counters are supported. This delta is weak evidence: the `standard` build has no `INTERNET` permission, so its sockets cannot connect. The real evidence is the manifest check and the "cct is not registered" lines.
 
 Key logcat lines (tb36aosp):
 
@@ -179,7 +181,7 @@ On tb36 (with Play services) the results and the 14 "cct is not registered" line
 **Decisions:**
 
 - Keep the CCT backend removal in the main manifest. It works, and ML Kit runs without Play services.
-- Open question: `zap` is the Play services client-telemetry service. On a phone with Play services, ML Kit appears to hand telemetry to Play services over IPC. This is not network traffic from the app UID, so the manifest removal and the `INTERNET` check do not cover it. I did not measure what Play services sends.
+- Open question (unverified): the class name `com.google.android.gms.common.internal.service.zap` suggests a Play services client-telemetry service. If so, on a phone with Play services ML Kit hands telemetry to Play services over IPC. That is not network traffic from the app UID, so the manifest removal and the `INTERNET` check do not cover it. I did not confirm what the service is or what Play services sends.
 
 ## SP8: LiteRT embedder
 
@@ -211,7 +213,7 @@ R8 removed the LiteRT Java classes, because only test code calls them in this bu
 
 **16 KB pages.** `zipalign -c -P 16 -v 4`: "Verification successful", every `.so` OK. ELF check: every `lib/arm64-v8a/*.so`, including `libtensorflowlite_jni.so`, has PT_LOAD `p_align` = 0x4000.
 
-**Speed** (4 runs, 120 images each, after 3 warm-up runs):
+**Speed** (5 runs, 120 images each, after 3 warm-up runs):
 
 - Inference: mean 1.15 to 1.46 ms, p95 1.20 to 2.05 ms.
 - Preprocessing (scale plus float conversion): mean 2.7 to 3.9 ms, p95 2.8 to 5.4 ms.
@@ -243,7 +245,7 @@ The lowest near pairs all involve a crop (`near_11_bright~near_11_crop` 0.8924).
 
 **Proposed thresholds:**
 
-- Near duplicates: cosine >= **0.94**. Margin: 0.031 above the highest negative (0.9085) and 0.035 below the lowest non-crop near pair (0.9745). It finds every resize, re-encode and brightness pair, 94 of 120 pairs when crops are included, and no false positives.
+- Near duplicates: cosine >= **0.94**. Margin: 0.031 above the highest negative (0.9085) and 0.034 below the lowest of the 72 non-crop near pairs (0.9742, `near_00_bright~near_00_reencode`). It finds every resize, re-encode and brightness pair, 94 of 120 pairs when crops are included, and no false positives.
 - Similar: cosine >= **0.90**. It finds 35/35 burst pairs and 119/120 near pairs. The 1 false positive is two generated still lifes of the same kind, which a user would likely call similar.
 - These come from synthetic fixtures. AND-49 must recheck them on real photos.
 

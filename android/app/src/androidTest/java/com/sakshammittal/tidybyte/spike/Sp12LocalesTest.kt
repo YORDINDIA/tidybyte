@@ -14,6 +14,7 @@ import com.sakshammittal.tidybyte.spike.Spike.log
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -88,10 +89,10 @@ class Sp12LocalesTest {
     fun systemZhCnPicksHans() {
         val sys = Resources.getSystem().configuration.locales.toLanguageTags()
         val app = appLocales()
+        assumeTrue("set the system locale to zh-CN on the host first", sys.startsWith("zh"))
         ActivityScenario.launch(MainActivity::class.java).use { sc ->
             val s = sc.seen()
             log("SP12 system=$sys appLocales='$app' -> $s")
-            assertTrue("set the system locale to zh-CN on the host", sys.startsWith("zh"))
             assertEquals("取消", s.text)
         }
     }
