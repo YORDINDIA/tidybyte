@@ -1,0 +1,14 @@
+{
+  "cleanup_moved_n_items_to_trash": {
+    "draft": true,
+    "quantity": true,
+    "en": { "one": "Moved %d item to trash", "other": "Moved %d items to trash" }
+  },
+  "cleanup_restore": { "draft": true, "en": "Restore" },
+  "cleanup_nothing_found": { "draft": true, "en": "Nothing found" },
+  "cleanup_n_skipped": {
+    "draft": true,
+    "quantity": true,
+    "en": { "one": "%d item skipped", "other": "%d items skipped" }
+  }
+}

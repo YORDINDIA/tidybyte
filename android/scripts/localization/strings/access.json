@@ -1,0 +1,21 @@
+{
+  "access_select_photos": { "draft": true, "en": "Select Photos" },
+  "access_manage_media_title": { "draft": true, "en": "Delete without the extra dialog?" },
+  "access_manage_media_body": {
+    "draft": true,
+    "en": "Android asks you to confirm each batch that TidyByte moves to the trash or to a folder. With the Media management permission, that dialog no longer shows. You still confirm every delete in TidyByte, and deleted items stay in the trash for 30 days."
+  },
+  "access_manage_media_allow": { "draft": true, "en": "Allow in Settings" },
+  "access_n_moves_waiting": {
+    "draft": true,
+    "quantity": true,
+    "en": { "one": "%d move waiting", "other": "%d moves waiting" }
+  },
+  "access_moves_waiting_body": { "draft": true, "en": "These files go to their new folders when you allow it." },
+  "access_move_now": { "draft": true, "en": "Move Now" },
+  "access_couldn_t_move_n_items": {
+    "draft": true,
+    "quantity": true,
+    "en": { "one": "Couldn't move %d item.", "other": "Couldn't move %d items." }
+  }
+}
