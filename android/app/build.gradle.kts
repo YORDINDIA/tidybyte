@@ -166,6 +166,7 @@ dependencies {
     implementation(libs.mlkit.image.labeling)
     implementation(libs.mlkit.face.detection)
     implementation(libs.play.review)
+    implementation(libs.litert)
 
     "googleImplementation"(libs.play.services.auth)
     "googleImplementation"(libs.androidx.browser)
@@ -184,6 +185,7 @@ dependencies {
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.espresso.core)
+    androidTestImplementation(libs.androidx.test.uiautomator)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
 }
