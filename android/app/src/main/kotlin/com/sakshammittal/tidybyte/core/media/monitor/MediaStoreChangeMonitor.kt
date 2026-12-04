@@ -1,0 +1,208 @@
+package com.sakshammittal.tidybyte.core.media.monitor
+
+import android.content.ContentResolver
+import android.content.Context
+import android.database.ContentObserver
+import android.net.Uri
+import android.provider.MediaStore
+import android.util.Log
+import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
+import com.sakshammittal.tidybyte.core.data.prefs.Preferences
+import com.sakshammittal.tidybyte.core.media.api.AccessRepository
+import com.sakshammittal.tidybyte.core.media.api.AssetKeyGuard
+import com.sakshammittal.tidybyte.core.media.api.LibraryChange
+import com.sakshammittal.tidybyte.core.media.api.LibraryChangeSource
+import com.sakshammittal.tidybyte.core.media.api.MediaAccess
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+/**
+ * The library change feed (iOS `LibraryChangeMonitor.swift`). A `ContentObserver` on the image and video URIs,
+ * debounced to 500 ms, and [sync] on resume both run one refresh:
+ *
+ * 1. `MediaStore.getVersion()` differs from the saved one: run the key guard, then emit `versionChanged`, then save
+ *    the version, unless the guard skipped the re-map ([com.sakshammittal.tidybyte.core.media.api.RemapResult.skipped]).
+ * 2. Else `GENERATION_MODIFIED` above the saved generation gives the changed keys, and the key set against the last
+ *    known set gives the removed keys (PRD §1.6, SP5).
+ *
+ * The observer's URIs and flags only trigger a refresh. They do not give keys: an observer on the `external` URIs
+ * gets `external` URIs, which do not name the key's volume, and a trash arrives as `NOTIFY_UPDATE` although the item
+ * leaves every query. The queries answer both.
+ */
+class MediaStoreChangeMonitor internal constructor(
+    resolver: ContentResolver,
+    private val index: MediaIndex,
+    private val preferences: Preferences,
+    private val keyGuard: () -> AssetKeyGuard,
+    private val access: AccessRepository,
+    scope: CoroutineScope,
+    private val io: CoroutineDispatcher,
+) : LibraryChangeSource {
+
+    /** [keyGuard] is a provider: the guard reads media, and media takes this monitor. */
+    constructor(
+        context: Context,
+        preferences: Preferences,
+        keyGuard: () -> AssetKeyGuard,
+        access: AccessRepository,
+        scope: CoroutineScope,
+    ) : this(context.contentResolver, MediaStoreIndex(context), preferences, keyGuard, access, scope, Dispatchers.IO)
+
+    private val epochState = MutableStateFlow(0)
+    override val epoch: StateFlow<Int> = epochState.asStateFlow()
+
+    private val changeFlow = MutableSharedFlow<LibraryChange>(extraBufferCapacity = 16)
+    override val changes: SharedFlow<LibraryChange> = changeFlow.asSharedFlow()
+
+    // A conflated channel keeps a notification that arrives before the collector starts.
+    private val notified = Channel<Unit>(Channel.CONFLATED)
+    private val lock = Mutex()
+
+    /** Keys seen by the last refresh in this process. Null until the first one: a cold start reports no removals. */
+    private var known: Set<String>? = null
+
+    /** The last version emitted as `versionChanged`, saved or not. */
+    private var announcedVersion: String? = null
+
+    internal val observer = object : ContentObserver(null) {
+        // minSdk 30: the framework calls this overload first, once per batch.
+        override fun onChange(selfChange: Boolean, uris: Collection<Uri>, flags: Int) {
+            notified.trySend(Unit)
+        }
+    }
+
+    init {
+        @OptIn(FlowPreview::class)
+        scope.launch { notified.receiveAsFlow().debounce(DEBOUNCE_MS).collect { refresh() } }
+        for (uri in listOf(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, MediaStore.Video.Media.EXTERNAL_CONTENT_URI)) {
+            resolver.registerContentObserver(uri, true, observer)
+        }
+    }
+
+    override suspend fun sync() = refresh()
+
+    private suspend fun refresh() {
+        lock.withLock {
+            try {
+                withContext(io) { refreshLocked() }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                // The version and generations save last, so the next notification or resume tries again.
+                Log.w(TAG, "Library refresh failed", e)
+            }
+        }
+    }
+
+    private suspend fun refreshLocked() {
+        val version = index.version()
+        // Read before the queries: a row that changes during them is above the saved value and shows up again next time.
+        val generations = index.generations()
+        if (version != preferences.get(PrefKeys.mediaStoreVersion)) {
+            // Stored keys may point at other items now; re-map them before any listener acts on one.
+            val remap = keyGuard().onVersionChanged()
+            // A skipped re-map keeps the old version saved, so every refresh retries it. Announce the version once
+            // per process; after that, report changes from the generations saved under the new version.
+            if (!remap.skipped || version != announcedVersion) {
+                announcedVersion = version
+                known = index.keys()
+                publish(removed = emptySet(), changed = emptySet(), versionChanged = true)
+                if (!remap.skipped) preferences.set(PrefKeys.mediaStoreVersion, version)
+                saveGenerations(generations)
+                return
+            }
+        }
+        val changed = HashSet<String>()
+        for ((volume, generation) in generations) {
+            // A volume with no saved generation is new: everything on it counts as changed.
+            val saved = preferences.get(PrefKeys.mediaGeneration(volume)) ?: 0L
+            if (generation != saved) changed += index.changedSince(volume, saved)
+        }
+        val current = index.keys()
+        val previous = known
+        if (previous != null) changed += current - previous
+        changed.retainAll(current)
+        // SAFE-17: under partial access a missing key is not a removed key (PRD §1.4).
+        val fullAccess = access.state.value.media == MediaAccess.Full
+        val removed = if (previous != null && fullAccess) previous - current else emptySet()
+        saveGenerations(generations)
+        known = current
+        if (removed.isNotEmpty() || changed.isNotEmpty()) publish(removed, changed, versionChanged = false)
+    }
+
+    private suspend fun publish(removed: Set<String>, changed: Set<String>, versionChanged: Boolean) {
+        val epoch = epochState.value + 1
+        epochState.value = epoch
+        changeFlow.emit(LibraryChange(epoch, removed, changed, versionChanged))
+    }
+
+    private suspend fun saveGenerations(generations: Map<String, Long>) {
+        for ((volume, generation) in generations) preferences.set(PrefKeys.mediaGeneration(volume), generation)
+    }
+
+    private companion object {
+        const val TAG = "LibraryChangeMonitor"
+
+        /** iOS `scheduleGenerationBump` (`LibraryChangeMonitor.swift:63`). */
+        const val DEBOUNCE_MS = 500L
+    }
+}
+
+/** The MediaStore reads behind [MediaStoreChangeMonitor]. A seam: Robolectric has no MediaProvider. */
+internal interface MediaIndex {
+    fun version(): String
+
+    /** `MediaStore.getGeneration` of every external volume. */
+    fun generations(): Map<String, Long>
+
+    /** Keys of the visible images and videos on [volume] with `GENERATION_MODIFIED` above [after]. */
+    fun changedSince(volume: String, after: Long): Set<String>
+
+    /** Keys of every visible image and video (not pending, not trashed). */
+    fun keys(): Set<String>
+}
+
+/** [MediaIndex] on `MediaStore.Files`. No JVM test: SP5 runs it on a device. */
+internal class MediaStoreIndex(private val context: Context) : MediaIndex {
+    override fun version(): String = MediaStore.getVersion(context)
+
+    override fun generations(): Map<String, Long> =
+        MediaStore.getExternalVolumeNames(context).associateWith { MediaStore.getGeneration(context, it) }
+
+    override fun changedSince(volume: String, after: Long) = keys(
+        MediaStore.Files.getContentUri(volume),
+        "$MEDIA AND ${MediaStore.MediaColumns.GENERATION_MODIFIED} > ?",
+        arrayOf(after.toString()),
+    )
+
+    override fun keys() = keys(MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL), MEDIA, null)
+
+    private fun keys(uri: Uri, selection: String, args: Array<String>?): Set<String> {
+        val projection = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.VOLUME_NAME)
+        val keys = HashSet<String>()
+        context.contentResolver.query(uri, projection, selection, args, null)?.use { cursor ->
+            while (cursor.moveToNext()) keys += "${cursor.getString(1)}:${cursor.getLong(0)}"
+        }
+        return keys
+    }
+
+    private companion object {
+        val MEDIA = "${MediaStore.Files.FileColumns.MEDIA_TYPE} IN " +
+            "(${MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE}, ${MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO})"
+    }
+}
