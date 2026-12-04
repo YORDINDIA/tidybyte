@@ -940,7 +940,7 @@ const CORE_PAGES: PageMeta[] = [
   {
     route: "/blog/tidybyte-vs-gemini-photos",
     blog: {"heading": "TidyByte vs CleanMy Phone (formerly Gemini Photos): Free vs Paid Compared", "imageAlt": "Clay illustration: two clay smartphones facing off on a background split into a pink half and a teal half", "categories": ["comparisons"], "readingMinutes": 11, "schemaHeadline": "TidyByte vs CleanMy Phone (formerly Gemini Photos): Free vs Paid Compared"},
-    title: "TidyByte vs CleanMy Phone (formerly Gemini Photos): Free vs Paid Compared",
+    title: "TidyByte vs CleanMy Phone (formerly Gemini Photos): Free vs Paid",
     description: "TidyByte vs CleanMy Phone, formerly Gemini Photos: compare features, pricing, and privacy. TidyByte is free and processes photos on your device.",
     robots: "index, follow",
     ogType: "article",
