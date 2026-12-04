@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -137,46 +137,83 @@ test('drafts and untranslatable strings carry their attributes', () => {
   assert.match(xml, /<string name="platform_x" tools:ignore="MissingTranslation">Moved to trash<\/string>/);
 });
 
-test('real build: plural categories, and --check detects drift on a temp copy', () => {
-  const root = mkdtempSync(join(tmpdir(), 'tb-strings-'));
-  try {
-    const repo = join(HERE, '..', '..', '..');
-    cpSync(HERE, join(root, 'android/scripts/localization'), { recursive: true });
-    mkdirSync(join(root, 'ios/scripts/localization'), { recursive: true });
-    for (const file of ['plural-categories.mjs', 'format-placeholders.mjs']) {
-      cpSync(join(repo, 'ios/scripts/localization', file), join(root, 'ios/scripts/localization', file));
+/** Runs `fn` on a temp copy of the pipeline, its iOS inputs and the catalog. */
+function withCopy(fn) {
+  return () => {
+    const root = mkdtempSync(join(tmpdir(), 'tb-strings-'));
+    try {
+      const repo = join(HERE, '..', '..', '..');
+      const dir = join(root, 'android/scripts/localization');
+      cpSync(HERE, dir, { recursive: true });
+      mkdirSync(join(root, 'ios/scripts/localization'), { recursive: true });
+      for (const file of ['plural-categories.mjs', 'format-placeholders.mjs']) {
+        cpSync(join(repo, 'ios/scripts/localization', file), join(root, 'ios/scripts/localization', file));
+      }
+      const catalog = join(root, 'ios/Tidybyte/Resources/Localizable.xcstrings');
+      cpSync(join(repo, 'ios/Tidybyte/Resources/Localizable.xcstrings'), catalog);
+      const cwd = join(root, 'android');
+      const run = (...args) => spawnSync(process.execPath, ['scripts/localization/build.mjs', ...args], { cwd, encoding: 'utf8' });
+      fn({ run, dir, catalog, res: join(cwd, 'app/src/main/res') });
+    } finally {
+      rmSync(root, { recursive: true, force: true });
     }
-    cpSync(join(repo, 'ios/Tidybyte/Resources/Localizable.xcstrings'), join(root, 'ios/Tidybyte/Resources/Localizable.xcstrings'));
+  };
+}
 
-    const cwd = join(root, 'android');
-    const run = (...args) => spawnSync(process.execPath, ['scripts/localization/build.mjs', ...args], { cwd, encoding: 'utf8' });
+test('real build: plural categories, and --check detects drift on a temp copy', withCopy(({ run, res }) => {
+  assert.equal(run().status, 0);
+  assert.equal(run('--check').status, 0);
 
-    assert.equal(run().status, 0);
-    assert.equal(run('--check').status, 0);
+  // A real catalog plural, as the build wrote it.
+  const quantities = (folder) => {
+    const xml = readFileSync(join(res, folder, 'strings_ios.xml'), 'utf8');
+    const block = xml.match(/<plurals name="n_photos_x">[\s\S]*?<\/plurals>/)[0];
+    return [...block.matchAll(/quantity="(\w+)">%1\$d[^<]* · %2\$s</g)].map((match) => match[1]);
+  };
+  assert.deepEqual(quantities('values-ru'), ['one', 'few', 'many', 'other']);
+  assert.deepEqual(quantities('values-ar'), ['zero', 'one', 'two', 'few', 'many', 'other']);
+  assert.deepEqual(quantities('values-ja'), ['other']);
+  assert.deepEqual(quantities('values-iw'), ['one', 'two', 'other']);
 
-    const res = join(cwd, 'app/src/main/res');
-    // A real catalog plural, as the build wrote it.
-    const quantities = (folder) => {
-      const xml = readFileSync(join(res, folder, 'strings_ios.xml'), 'utf8');
-      const block = xml.match(/<plurals name="n_photos_x">[\s\S]*?<\/plurals>/)[0];
-      return [...block.matchAll(/quantity="(\w+)">%1\$d[^<]* · %2\$s</g)].map((match) => match[1]);
-    };
-    assert.deepEqual(quantities('values-ru'), ['one', 'few', 'many', 'other']);
-    assert.deepEqual(quantities('values-ar'), ['zero', 'one', 'two', 'few', 'many', 'other']);
-    assert.deepEqual(quantities('values-ja'), ['other']);
-    assert.deepEqual(quantities('values-iw'), ['one', 'two', 'other']);
+  appendFileSync(join(res, 'values-ru/strings_ios.xml'), '<!-- hand edit -->\n');
+  let result = run('--check');
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /DRIFT: app\/src\/main\/res\/values-ru\/strings_ios.xml/);
 
-    appendFileSync(join(res, 'values-ru/strings_ios.xml'), '<!-- hand edit -->\n');
-    let result = run('--check');
-    assert.equal(result.status, 1);
-    assert.match(result.stderr, /DRIFT: app\/src\/main\/res\/values-ru\/strings_ios.xml/);
+  assert.equal(run().status, 0);
+  mkdirSync(join(res, 'values-he'));
+  result = run('--check');
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /values-he/);
+}));
 
-    assert.equal(run().status, 0);
-    mkdirSync(join(res, 'values-he'));
-    result = run('--check');
-    assert.equal(result.status, 1);
-    assert.match(result.stderr, /values-he/);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
+test('en-overrides.json replaces English only; em dashes in English fail', withCopy(({ run, dir, catalog, res }) => {
+  assert.equal(run().status, 0);
+  const key = 'No savings — kept original';
+  const english = readFileSync(join(res, 'values/strings_ios.xml'), 'utf8');
+  assert.match(english, /<string name="no_savings_kept_original">No savings: kept original<\/string>/);
+  assert.equal(english.includes('\u2014'), false);
+  const german = JSON.parse(readFileSync(catalog, 'utf8')).strings[key].localizations.de.stringUnit.value;
+  assert.ok(
+    readFileSync(join(res, 'values-de/strings_ios.xml'), 'utf8').includes(
+      `<string name="no_savings_kept_original">${escapeAndroid(german)}</string>`,
+    ),
+  );
+
+  const overridesPath = join(dir, 'en-overrides.json');
+  const overrides = JSON.parse(readFileSync(overridesPath, 'utf8'));
+  delete overrides[key];
+  overrides['Copy saved (%@) — original kept'] = 'Copy saved. Original kept.';
+  overrides['In iCloud.'] = 'Local.';
+  overrides['Not a catalog key'] = 'x';
+  writeFileSync(overridesPath, JSON.stringify(overrides));
+  writeFileSync(join(dir, 'strings/swipe.json'), JSON.stringify({ swipe_hint: { draft: true, en: 'Left — delete' } }));
+
+  const result = run('--check');
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /no_savings_kept_original .*em dash in English/);
+  assert.match(result.stderr, /"Copy saved \(%@\) — original kept" \[en\] placeholders differ/);
+  assert.match(result.stderr, /en-overrides.json: "In iCloud\." is in ios-specific.json/);
+  assert.match(result.stderr, /en-overrides.json: "Not a catalog key" is not in the catalog/);
+  assert.match(result.stderr, /strings\/swipe.json: swipe_hint: em dash in English/);
+}));

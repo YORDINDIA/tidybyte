@@ -37,9 +37,13 @@ const NAMES_PATH = join(HERE, 'ios-names.json');
 const IOS_SPECIFIC_PATH = join(HERE, 'ios-specific.json');
 const PLURAL_ARGS_PATH = join(HERE, 'plural-args.json');
 const FILTERS_PATH = join(HERE, 'locale-filters.txt');
+const EN_OVERRIDES_PATH = join(HERE, 'en-overrides.json');
 
 /** Catalog keys with iPhone wording; each must be listed in ios-specific.json. */
 const IOS_SPECIFIC_PATTERN = /iCloud|iPhone|iPad|iOS|Siri|App Store|Recently Deleted|Live Photo|Photos app/;
+
+/** The design rules ban em dashes in English UI copy. */
+const EM_DASH = '—';
 
 const check = process.argv.includes('--check');
 const errors = [];
@@ -100,6 +104,15 @@ for (const [key, index] of Object.entries(pluralArgs)) {
   else if (tokens[index - 1] !== 'lld') fail(`plural-args.json: argument ${index} of ${JSON.stringify(key)} is not a count`);
 }
 
+// en-overrides.json: Android English for a catalog key; translations stay.
+const enOverrides = readJson(EN_OVERRIDES_PATH, {});
+for (const key of Object.keys(enOverrides)) {
+  const where = `en-overrides.json: ${JSON.stringify(key)}`;
+  if (!catalog[key]) fail(`${where} is not in the catalog`);
+  else if (excluded.has(key)) fail(`${where} is in ios-specific.json; use strings/platform.json`);
+  else if (iosForms(catalog[key].localizations?.en)?.plural) fail(`${where} is a plural; overrides take plain strings only`);
+}
+
 /** files: relative path -> content */
 const files = new Map();
 const byLocale = new Map(LOCALES.map((locale) => [locale.ios, []]));
@@ -142,12 +155,18 @@ for (const key of catalogKeys) {
             convertTranslation(english.value[category] ?? english.value.other, forms.value[category]),
           ]),
         );
+      } else if (language === 'en' && key in enOverrides) {
+        value = enOverrides[key];
+        androidArgumentCount(value);
       } else {
         value = convertTranslation(english.value, forms.value);
       }
       for (const form of typeof value === 'string' ? [value] : Object.values(value)) {
         if (!sameArguments(englishAndroid, form)) {
           fail(`${JSON.stringify(key)} [${language}] placeholders differ from English: ${JSON.stringify(form)}`);
+        }
+        if (language === 'en' && form.includes(EM_DASH)) {
+          fail(`${names[key]} (${JSON.stringify(key)}): em dash in English; add it to en-overrides.json`);
         }
       }
       byLocale.get(language).push({ name: names[key], value });
@@ -223,6 +242,7 @@ for (const file of featureFiles) {
         for (const form of entry.quantity ? Object.values(value) : [value]) {
           androidArgumentCount(form);
           if (!sameArguments(englishForms, form)) fail(`${where} [${language}]: placeholders differ from en`);
+          if (language === 'en' && form.includes(EM_DASH)) fail(`${where}: em dash in English`);
         }
         perLocale.get(language).push({ name, value, translatable, draft: entry.draft === true });
       }
