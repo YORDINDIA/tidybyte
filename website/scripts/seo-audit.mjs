@@ -452,7 +452,7 @@ if (existsSync(llmsFile)) {
   }
 }
 
-const blogIndex = join(DIST, "blog", "index.html");
+const blogIndex = join(DIST, "blog.html");
 if (existsSync(blogIndex)) {
   const html = readFileSync(blogIndex, "utf8");
   const cards = [...html.matchAll(/<article data-cats="([^"]+)" data-date="[^"]+">\s*<a href="\/blog\/([^"]+)"/g)];
