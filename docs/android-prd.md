@@ -49,7 +49,7 @@ These values close the open decisions D1 to D6 of the port research.
 
 | ID | Decision | Chosen value |
 |---|---|---|
-| D1 | Visual similarity | LiteRT runtime with the MobileNet-V3-small image embedder. Compare L2-normalized embeddings by cosine similarity. An 8x8 aHash prefilter runs first (Hamming distance 12 or less). A dHash confirms burst fallback groups. SP8 sets the duplicate and similar thresholds (AND-49). If SP8 fails, use dHash only. |
+| D1 | Visual similarity | LiteRT runtime with the MobileNet-V3-small image embedder. Compare L2-normalized embeddings by cosine similarity. An 8x8 aHash prefilter runs first (Hamming distance 12 or less). A dHash confirms burst fallback groups. SP8 result: `litert` 1.4.2, cosine 0.94 or more for duplicates and 0.90 or more for similar, on synthetic fixtures. AND-49 recalibrates on real libraries. The dHash-only fallback uses Hamming distance 10 or less. |
 | D2 | Google OAuth | play-services-auth `AuthorizationClient`. `google` flavor only. |
 | D3 | Review prompt | Play In-App Review. The fallback is a `market://details?id=com.sakshammittal.tidybyte` link, with an https Play Store link when no store app opens it. |
 | D4 | OCR scripts | Latin only, bundled model. |
@@ -160,7 +160,7 @@ Room v1 (`core/data/db/TidyDatabase.kt`). The schema is exported to `app/schemas
 | `swipe_deck_entry` | PK (deckKey, assetKey), index assetKey, index decision. decision {`Keep`, `Skip`, `Album`, `Marked`, `Convert`, `KeepMotion`}, decidedAt | `Models/SwipeDeckEntry.swift` |
 | `pending_move` | assetKey PK, deckKey (null for an unsaved session; index), sessionId, fromRelativePath, toRelativePath, state {`Queued`, `Applied`, `Failed`} (index), createdAt, appliedAt (null until applied) | New. Write grants end with the Activity, so the queue must live in Room. `fromRelativePath` makes undo after apply possible. One row per asset: a new album choice replaces the row. |
 | `asset_fingerprint` | assetKey PK, sizeBytes, dateTakenMs (nullable), displayName, mimeType | New (§1.1). |
-| `trashed_item` | Not in v1. PENDING SP1: a contract commit adds it (assetKey PK, uri, trashedAt, expiresAt) only if SP1 shows that non-owned trashed rows are not visible (§4.2). | New. |
+| `trashed_item` | Not needed. SP1 showed that a `MATCH_ONLY` query lists the items the app trashed, in a fresh process (§4.2). | None. |
 | `compression_record` | id PK (auto), originalKey (index), replacementKey (nullable), mediaType {`Video`, `Photo`, `MotionPhoto`, `Still`}, originalSizeBytes, compressedSizeBytes, preset, outcome {`Pending`, `Completed`, `Skipped`, `Failed`, `Kept`} (index), saveAttempted, deletesOriginal, compressedAt. Only `Completed` rows count as savings. A key dropped by a re-map stays as `dropped:<key>`. | `Models/CompressionRecord.swift`, `Shared/Utilities/CompressionJournal.swift` |
 | `storage_snapshot` | day PK (`LocalDate.toEpochDay()` of capturedAt in the device zone at capture), capturedAt, usedBytes, totalBytes, photoBytes, videoBytes, screenshotBytes, motionPhotoBytes, otherBytes, reclaimableBytes | `Models/StorageSnapshot.swift` |
 | `cleanup_activity` | id PK (auto), kind {`Swipe`, the 13 tools by name (`Duplicates` ... `PhotoCompression`, `MotionPhotos`), `Restored`}, itemCount, freedBytes, recordedAt (index). A `Restored` row has a negative itemCount and negative freedBytes (§4.2); callers pass positive amounts and the ledger negates them. | `Models/CleanupActivityRecord.swift` |
