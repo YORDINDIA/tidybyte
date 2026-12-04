@@ -23,6 +23,9 @@ class FakeMediaStore : ContentProvider() {
     data class Query(val volume: String, val selection: String?, val args: List<String>, val matchTrashed: Int)
 
     val queries = mutableListOf<Query>()
+
+    /** True: every query answers null, as a provider that failed does. */
+    var nullCursor = false
     private val db: SQLiteDatabase = SQLiteDatabase.create(null).apply {
         execSQL(
             "CREATE TABLE files (${MediaColumns._ID} INTEGER, ${MediaColumns.VOLUME_NAME} TEXT, " +
@@ -86,7 +89,8 @@ class FakeMediaStore : ContentProvider() {
         arrayOf(key.substringBefore(':'), key.substringAfter(':')),
     ).use { if (it.moveToFirst()) it.getInt(0) else null }
 
-    override fun query(uri: Uri, projection: Array<String>?, queryArgs: Bundle?, cancellationSignal: CancellationSignal?): Cursor {
+    override fun query(uri: Uri, projection: Array<String>?, queryArgs: Bundle?, cancellationSignal: CancellationSignal?): Cursor? {
+        if (nullCursor) return null
         val volume = uri.pathSegments[0]
         val selection = queryArgs?.getString(ContentResolver.QUERY_ARG_SQL_SELECTION)
         val args = queryArgs?.getStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS).orEmpty().toList()

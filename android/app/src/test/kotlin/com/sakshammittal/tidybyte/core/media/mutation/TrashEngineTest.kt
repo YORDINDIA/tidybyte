@@ -29,6 +29,7 @@ class TrashEngineTest {
     private val access = FakeAccessRepository()
     private val system = FakeSystem()
     private lateinit var engine: MediaStoreMutations
+    private var volumes = setOf("external_primary")
 
     /** One consent request the engine built. */
     data class Request(val kind: String, val value: Boolean, val keys: List<String>)
@@ -70,7 +71,7 @@ class TrashEngineTest {
     @Before
     fun setUp() {
         store = FakeMediaStore.install()
-        engine = MediaStoreMutations(context, access, system::launch, { setOf("external_primary") }, system)
+        engine = MediaStoreMutations(context, access, system::launch, { volumes }, system)
     }
 
     private fun library(count: Int, trashed: Boolean = false): List<MediaItem> =
@@ -149,6 +150,26 @@ class TrashEngineTest {
         assertEquals(1, system.requests.size)
         assertFalse(result.declined)
         assertEquals(items.take(2000).map { it.key }.toSet(), result.affected)
+    }
+
+    /** SAFE-07: a re-query that fails after RESULT_OK confirms nothing, even under full access. */
+    @Test
+    fun safe07_failedRequeryCreditsNothing() = runTest {
+        val items = library(4)
+        system.apply = { r ->
+            store.set(r.keys, MediaColumns.IS_TRASHED, 1)
+            store.nullCursor = true
+        }
+        val noCursor = engine.trash(items.take(2))
+        assertEquals(emptySet<String>(), noCursor.affected)
+        assertFalse(noCursor.declined)
+
+        store.nullCursor = false
+        system.apply = { r ->
+            store.set(r.keys, MediaColumns.IS_TRASHED, 1)
+            volumes = emptySet()
+        }
+        assertEquals(emptySet<String>(), engine.trash(items.drop(2)).affected)
     }
 
     @Test

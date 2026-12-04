@@ -97,6 +97,8 @@ class MediaStoreMutations internal constructor(
                 val sent = chunk.filter { item -> before[item.key]?.let(send) == true }
                 if (sent.isEmpty()) continue
                 if (!launch(request(sent.map { it.uri }))) return MutationResult(byKey.keys, affected, declined = true)
+                // A re-query that cannot see a sent key's volume confirms nothing, so it must not read as "absent".
+                check(volumes().containsAll(sent.map { it.volume })) { "A volume was detached during the request" }
                 val after = rows(sent.map { it.key })
                 sent.forEach { if (credit(after[it.key])) affected += it.key }
             } catch (e: CancellationException) {
@@ -111,7 +113,10 @@ class MediaStoreMutations internal constructor(
         return MutationResult(byKey.keys, affected, declined = false)
     }
 
-    /** The rows of [keys] with `MATCH_INCLUDE`, so a trashed row reads as trashed, not as gone. Absent keys are missing. */
+    /**
+     * The rows of [keys] with `MATCH_INCLUDE`, so a trashed row reads as trashed, not as gone. Absent keys are
+     * missing. Throws when MediaStore gives no cursor: a failed read must never look like "everything is gone".
+     */
     private suspend fun rows(keys: List<String>): Map<String, Row> = withContext(Dispatchers.IO) {
         keyChunks(keys, volumes()).flatMap { (volume, ids) ->
             context.contentResolver.queryFiles(
@@ -120,9 +125,9 @@ class MediaStoreMutations internal constructor(
                 "$MEDIA_SELECTION AND ${idIn(ids)}",
                 MEDIA_ARGS + ids.map(Long::toString),
                 MediaStore.MATCH_INCLUDE,
-            )?.use { c ->
+            ).let { checkNotNull(it) { "MediaStore returned no cursor" } }.use { c ->
                 buildList { while (c.moveToNext()) add("$volume:${c.getLong(0)}" to Row(c.getInt(1) == 1, c.getInt(2) == 1)) }
-            }.orEmpty()
+            }
         }.toMap()
     }
 
