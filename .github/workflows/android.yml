@@ -1,0 +1,100 @@
+name: Android app
+
+# The Android app lives in android/ and builds only when its files change. It is
+# not a required check, so skipping it never blocks an iOS or website pull
+# request. The strings pipeline reads the iOS catalog and two iOS scripts, so a
+# change to those runs it too. It never signs and uses no secrets.
+on:
+  push:
+    branches: [main]
+    paths:
+      - android/**
+      - ios/scripts/localization/**
+      - ios/Tidybyte/Resources/Localizable.xcstrings
+      - .github/workflows/android.yml
+  pull_request:
+    paths:
+      - android/**
+      - ios/scripts/localization/**
+      - ios/Tidybyte/Resources/Localizable.xcstrings
+      - .github/workflows/android.yml
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  qa:
+    name: Gate, release build, no INTERNET
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        # Explicit bash runs with -eo pipefail, so `scripts/gate.sh | tee` fails the job when the gate fails.
+        shell: bash
+        working-directory: android
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # The same Node major as local development: the plural rules come from
+      # Node's ICU/CLDR data, so another major can change the generated plurals.
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
+      # The runner image sets ANDROID_HOME. compileSdk 37.1 is newer than the
+      # platforms on the image, so install it. AGP installs build-tools itself.
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools platforms;android-37.1
+
+      # basic: the MIT-licensed cache provider (the default provider is a
+      # commercial library).
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+
+      - name: Gate
+        run: scripts/gate.sh 2>&1 | tee gate.log
+
+      # There is no keystore.properties in CI, so the release APK is unsigned.
+      - name: Release build (unsigned)
+        run: ./gradlew assembleStandardRelease
+
+      - name: No INTERNET in the release APK (SAFE-12)
+        run: |
+          shopt -s nullglob
+          apks=(app/build/outputs/apk/standard/release/*.apk)
+          if [ "${#apks[@]}" -ne 1 ]; then
+            echo "Expected one standard release APK, found ${#apks[@]}: ${apks[*]}"
+            exit 1
+          fi
+          scripts/check-boundary.sh --apk "${apks[0]}"
+
+      - name: Upload gate log and reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-reports
+          # upload-artifact resolves paths from the workspace root, not the
+          # working directory.
+          path: |
+            android/gate.log
+            android/app/build/reports/
+          if-no-files-found: ignore
+          retention-days: 14

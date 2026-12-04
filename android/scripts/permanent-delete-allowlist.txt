@@ -1,0 +1,10 @@
+# Allowlist for scripts/check-no-permanent-delete.sh (SAFE-04).
+#
+# Format, one entry per line:
+#   <path from android/>:<text that the flagged statement contains>  # <reason>
+# Example:
+#   app/src/main/kotlin/com/sakshammittal/tidybyte/core/work/compression/CompressionRunner.kt:output.delete()  # own not-smaller output in cacheDir
+#
+# Only the app's own files may be here: pending or not-smaller compression output in filesDir or
+# cacheDir. Never user media. The reason is required. Name each new entry in your report; the
+# orchestrator reviews it.
