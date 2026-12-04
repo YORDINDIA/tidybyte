@@ -41,9 +41,9 @@ import kotlinx.coroutines.withContext
  * 2. Else `GENERATION_MODIFIED` above the saved generation gives the changed keys, and the key set against the last
  *    known set gives the removed keys (PRD §1.6, SP5).
  *
- * The observer's URIs and flags only trigger a refresh. They do not give keys: an observer on the `external` URIs
- * gets `external` URIs, which do not name the key's volume, and a trash arrives as `NOTIFY_UPDATE` although the item
- * leaves every query. The queries answer both.
+ * The observer's URIs and flags only trigger a refresh. They are not used as keys: an observer on the `external`
+ * URIs can see only `external` URIs, which do not name the key's volume, and a trash is an `IS_TRASHED` update, not a
+ * delete, although the item leaves every query. The queries answer both. SP5 checks this on a device.
  */
 class MediaStoreChangeMonitor internal constructor(
     resolver: ContentResolver,
@@ -75,6 +75,8 @@ class MediaStoreChangeMonitor internal constructor(
     private val lock = Mutex()
 
     /** Keys seen by the last refresh in this process. Null until the first one: a cold start reports no removals. */
+    // shortcut: the known set lives in memory, so a delete while the process was dead is not in removedKeys (stores
+    // still verify keys before use); persist it if SP5 or a consumer needs those removals.
     private var known: Set<String>? = null
 
     /** The last version emitted as `versionChanged`, saved or not. */
