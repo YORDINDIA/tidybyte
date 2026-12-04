@@ -18,8 +18,9 @@ sealed interface DeepLink {
 
     companion object {
         /**
-         * Parses `tidybyte://storage|activity|swipe|cleanup` and `tidybyte://cleanup/<CleanupTool.key>`.
-         * Pass `intent.dataString`. A trailing slash is allowed; anything else unknown or malformed returns null.
+         * Parses `tidybyte://storage|activity|swipe|cleanup` and `tidybyte://cleanup/<CleanupTool.key>`, as iOS
+         * `DeepLink.swift:15-30`: the path is ignored except the first segment after `cleanup`, and an unknown
+         * tool opens the Cleanup home. Pass `intent.dataString`. Another scheme, an unknown host or a malformed URI returns null.
          */
         fun parse(uri: String?): DeepLink? {
             val parsed = try {
@@ -28,16 +29,12 @@ sealed interface DeepLink {
                 return null
             }
             if (parsed.scheme != "tidybyte") return null
-            val segments = parsed.path.orEmpty().split('/').filter { it.isNotEmpty() }
             return when (parsed.host) {
-                "storage" -> Storage.takeIf { segments.isEmpty() }
-                "activity" -> Activity.takeIf { segments.isEmpty() }
-                "swipe" -> Swipe.takeIf { segments.isEmpty() }
-                "cleanup" -> when (segments.size) {
-                    0 -> CleanupHome
-                    1 -> CleanupTool.fromKey(segments[0])?.let(::Tool)
-                    else -> null
-                }
+                "storage" -> Storage
+                "activity" -> Activity
+                "swipe" -> Swipe
+                "cleanup" -> parsed.path.orEmpty().split('/').firstOrNull { it.isNotEmpty() }
+                    ?.let(CleanupTool::fromKey)?.let(::Tool) ?: CleanupHome
                 else -> null
             }
         }

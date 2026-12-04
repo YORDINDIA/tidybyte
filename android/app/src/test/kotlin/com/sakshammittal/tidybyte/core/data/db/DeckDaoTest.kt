@@ -35,8 +35,17 @@ class DeckDaoTest {
     @After
     fun tearDown() = db.close()
 
-    private suspend fun record(deckKey: String?, key: String, decision: DeckDecision, albumPath: String? = null, now: Long = 1) =
-        deck.record(deckKey, key, decision, albumPath, fromRelativePath = "DCIM/Camera/", sessionId = "s1", now = now)
+    private suspend fun record(
+        deckKey: String?,
+        key: String,
+        decision: DeckDecision,
+        albumPath: String? = null,
+        now: Long = 1,
+        sizeBytes: Long = 1_000,
+    ) = deck.record(
+        deckKey, AssetFingerprint(key, sizeBytes, null, "$key.jpg", "image/jpeg"), decision, albumPath,
+        fromRelativePath = "DCIM/Camera/", sessionId = "s1", now = now,
+    )
 
     private suspend fun decisionsOf(deckKey: String) = deck.decisions(deckKey).associate { it.assetKey to it.decision }
 
@@ -90,12 +99,29 @@ class DeckDaoTest {
     }
 
     @Test
-    fun anUnsavedSessionWritesNoDeckRowButStillQueuesAndClears() = runTest {
+    fun anUnsavedSessionWritesNoDeckRowAndClearsNoMark() = runTest {
         record("allMedia", "k1", Marked)
         record(null, "k1", Album, albumPath = "Pictures/Trips/")
-        assertEquals(emptyList<SwipeDeckEntry>(), deck.decisions("allMedia"))
+        record(null, "k2", Keep)
+        assertEquals(mapOf("k1" to Marked), decisionsOf("allMedia"))
         assertEquals(null, moves.get("k1")?.deckKey)
         assertEquals(MoveState.Queued, moves.get("k1")?.state)
+    }
+
+    @Test
+    fun everyDeckAndMoveKeyHasAFingerprint() = runTest {
+        record("allMedia", "k1", Marked)
+        record("screenshots", "k2", Keep)
+        record(null, "k3", Album, albumPath = "Pictures/Trips/")
+        record("allMedia", "k4", Album, albumPath = "Pictures/Trips/")
+        record("allMedia", "k1", Marked, sizeBytes = 2_000)
+
+        val keys = (deck.decisions("allMedia") + deck.decisions("screenshots")).map { it.assetKey } +
+            moves.queued().map { it.assetKey }
+        val prints = db.fingerprints().get(keys).associateBy { it.assetKey }
+        assertEquals(setOf("k1", "k2", "k3", "k4"), keys.toSet())
+        assertEquals(keys.toSet(), prints.keys)
+        assertEquals(2_000L, prints.getValue("k1").sizeBytes)
     }
 
     @Test

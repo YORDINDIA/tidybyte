@@ -16,16 +16,19 @@ internal const val MAX_SQL_ARGS = 900
 abstract class DeckDao {
     /**
      * Records one swipe decision in one transaction:
-     * - replaces this deck's row for [key] (no deck row when [deckKey] is null: an unsaved session);
-     * - any decision but `Marked` deletes [key]'s marks in every deck, so a keep always wins over an older mark;
+     * - upserts [fingerprint], so every key in a deck or in the move queue has a fingerprint row (`AssetKeyGuard`);
+     * - with a [deckKey], replaces this deck's row and, for any decision but `Marked`, deletes the key's marks in
+     *   every deck, so a keep always wins over an older mark (iOS `SwipeDeckEntry.swift:62-71`);
+     * - with no [deckKey] (an unsaved session) writes no deck row and clears no mark, as iOS records nothing then
+     *   (`SwipeSessionViewModel.swift:406-412`);
      * - `Album` queues a `pending_move` to [albumPath], unless the file is already there (PRD §2.6);
-     * - any other decision deletes [key]'s queued move.
+     * - any other decision deletes the key's queued move.
      * It writes no `swipe_record`; use [upsertRecord].
      */
     @Transaction
     open suspend fun record(
         deckKey: String?,
-        key: String,
+        fingerprint: AssetFingerprint,
         decision: DeckDecision,
         albumPath: String?,
         fromRelativePath: String,
@@ -33,9 +36,13 @@ abstract class DeckDao {
         now: Long,
     ) {
         require(decision != DeckDecision.Album || albumPath != null) { "An Album decision needs albumPath" }
-        if (deckKey != null) deleteEntry(deckKey, key)
-        if (decision != DeckDecision.Marked) deleteMarks(key)
-        if (deckKey != null) insertEntry(SwipeDeckEntry(deckKey, key, decision, now))
+        val key = fingerprint.assetKey
+        upsertFingerprint(fingerprint)
+        if (deckKey != null) {
+            deleteEntry(deckKey, key)
+            if (decision != DeckDecision.Marked) deleteMarks(key)
+            insertEntry(SwipeDeckEntry(deckKey, key, decision, now))
+        }
         if (decision == DeckDecision.Album && !albumPath.equals(fromRelativePath, ignoreCase = true)) {
             upsertMove(PendingMove(key, deckKey, sessionId, fromRelativePath, albumPath!!, MoveState.Queued, now, null))
         } else {
@@ -96,6 +103,9 @@ abstract class DeckDao {
 
     @Upsert
     protected abstract suspend fun upsertMove(move: PendingMove)
+
+    @Upsert
+    protected abstract suspend fun upsertFingerprint(fingerprint: AssetFingerprint)
 
     @Query("DELETE FROM pending_move WHERE assetKey = :key AND state = 'Queued'")
     protected abstract suspend fun deleteQueuedMove(key: String)

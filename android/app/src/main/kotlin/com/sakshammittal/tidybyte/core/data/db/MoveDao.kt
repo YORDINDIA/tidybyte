@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.Flow
 /** The folder-move queue. A swipe queues through `DeckDao.record`; [upsert] is for reverse moves. */
 @Dao
 interface MoveDao {
+    /** Reverse moves only: the key already has an `asset_fingerprint` row from its `DeckDao.record`. */
     @Upsert
     suspend fun upsert(move: PendingMove)
 
