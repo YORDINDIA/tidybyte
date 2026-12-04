@@ -32,7 +32,7 @@ function toolPages() {
   const pages = [];
   for (const f of readdirSync(DIST)) {
     if (!f.endsWith(".html")) continue;
-    if (["index.html", "404.html"].includes(f)) continue;
+    if (f === "404.html") continue;
     const html = readFileSync(join(DIST, f), "utf8");
     const og = html.match(/<meta property="og:image" content="[^"]*\/assets\/img\/og\/([^"]+)"/);
     if (!og) continue;
@@ -89,7 +89,7 @@ const card = (p) => `<!doctype html>
 </style></head>
 <body>
   <div class="frame"></div>
-  <span class="badge">${p.badge}</span>
+  ${p.badge ? `<span class="badge">${p.badge}</span>` : ""}
   <h1>${p.h1}</h1>
   <div class="foot">
     <div class="facts">Free forever &middot; iPhone cleanup on-device &middot; No ads or subscription</div>

@@ -1,6 +1,6 @@
 # Deploy Checklist
 
-Pre-launch checklist for the TidyByte marketing site. Run through end-to-end the first time you point a real domain at the site. The site is configured for `tidybyte.yord.si`.
+Pre-launch checklist for the TidyByte marketing site. Run through end-to-end the first time you point a real domain at the site. The site is configured for `tidybyte.site`.
 
 The site lives in `website/` of the monorepo. Run the commands below from `website/` unless a step names `ios/`.
 
@@ -27,7 +27,7 @@ The site is an Astro static build with Tailwind + vanilla JS (no framework runti
 
 ## 1. Domain placeholder — done
 
-`TODO_REPLACE_DOMAIN` has been replaced with `tidybyte.yord.si` across all HTML, the generated sitemap, and `robots.txt`. The contact email is hardcoded to `contact@sakshammittal.com`.
+`TODO_REPLACE_DOMAIN` has been replaced with `tidybyte.site` across all HTML, the generated sitemap, and `robots.txt`. The contact email is hardcoded to `contact@sakshammittal.com`.
 
 Verify nothing was missed:
 
@@ -78,32 +78,32 @@ Open http://localhost:4321 and click through every page, every link, and the App
 
 In the confirmed Cloudflare Pages project:
 
-- Add `tidybyte.yord.si` under **Custom domains** after confirming the `yord.si` zone and checking for conflicting DNS records.
+- Add `tidybyte.site` under **Custom domains** after confirming the `yord.si` zone and checking for conflicting DNS records.
 - Follow Cloudflare's DNS and certificate instructions. Do not overwrite an existing record without investigating its owner and purpose.
 
 ## 8. Sanity-check after deploy
 
 Tick each:
 
-- [ ] `https://tidybyte.yord.si/` loads
-- [ ] `https://tidybyte.yord.si/support` loads
-- [ ] `https://tidybyte.yord.si/privacy` loads
-- [ ] `https://tidybyte.yord.si/terms` loads
-- [ ] `https://tidybyte.yord.si/changelog` loads
-- [ ] `https://tidybyte.yord.si/storage-cleaner` loads, and `/storage-cleaner/` (trailing slash) 301s to it
-- [ ] `https://tidybyte.yord.si/storage-cleaner.md` returns `text/markdown`
-- [ ] `https://tidybyte.yord.si/activity-monitor-alternative` loads, and `/activity-monitor-alternative/` (trailing slash) 301s to it
-- [ ] `https://tidybyte.yord.si/activity-monitor-alternative.md` returns `text/markdown`
+- [ ] `https://tidybyte.site/` loads
+- [ ] `https://tidybyte.site/support` loads
+- [ ] `https://tidybyte.site/privacy` loads
+- [ ] `https://tidybyte.site/terms` loads
+- [ ] `https://tidybyte.site/changelog` loads
+- [ ] `https://tidybyte.site/storage-cleaner` loads, and `/storage-cleaner/` (trailing slash) 301s to it
+- [ ] `https://tidybyte.site/storage-cleaner.md` returns `text/markdown`
+- [ ] `https://tidybyte.site/activity-monitor-alternative` loads, and `/activity-monitor-alternative/` (trailing slash) 301s to it
+- [ ] `https://tidybyte.site/activity-monitor-alternative.md` returns `text/markdown`
 - [ ] View source on `/activity-monitor-alternative`: the title is ≤ 65 characters, the description is 110–165 characters and unique site-wide (`npm run check` enforces both), and the FAQ JSON-LD mirrors the visible FAQ; the page appears in the sitemap and in `llms.txt`
-- [ ] `https://tidybyte.yord.si/de` loads in German — check the hero heading, not just the URL
-- [ ] `https://tidybyte.yord.si/ar` loads and the whole layout is mirrored right-to-left
+- [ ] `https://tidybyte.site/de` loads in German — check the hero heading, not just the URL
+- [ ] `https://tidybyte.site/ar` loads and the whole layout is mirrored right-to-left
 - [ ] `/de/` and `/ar/` (trailing slash) 301 to the slashless form
 - [ ] View source on `/de`: `<html lang="de">`, a translated `<title>`, and the FAQ JSON-LD questions in German — the structured data must match the visible FAQ
 - [ ] The language switcher in the header lists 21 languages and navigates without a reload loop
 - [ ] A localized page's `hreflang` block lists all 21 alternates including `x-default`
-- [ ] `https://tidybyte.yord.si/sitemap-index.xml` loads
-- [ ] `https://tidybyte.yord.si/llms.txt` loads
-- [ ] `https://tidybyte.yord.si/robots.txt` loads
+- [ ] `https://tidybyte.site/sitemap-index.xml` loads
+- [ ] `https://tidybyte.site/llms.txt` loads
+- [ ] `https://tidybyte.site/robots.txt` loads
 - [ ] A URL that does not exist (e.g. `/no-such-page`) returns a real 404 status, not 200
 - [ ] Support email link opens the user's configured mail client with the TidyByte support address
 - [ ] Lighthouse (Chrome DevTools → Lighthouse) on `/`: Performance ≥ 95, Accessibility ≥ 95, SEO ≥ 95, Best Practices ≥ 95
@@ -113,7 +113,7 @@ Tick each:
 
 ## 9. (One-time) submit sitemap to search engines
 
-- Google Search Console → Sitemaps → submit `https://tidybyte.yord.si/sitemap-index.xml`
+- Google Search Console → Sitemaps → submit `https://tidybyte.site/sitemap-index.xml`
 - Bing Webmaster Tools → Sitemaps → submit the same
 
 ## 10. Localized App Store listings

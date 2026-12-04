@@ -11,7 +11,7 @@ Everything runs on your device. This repository holds every part of it.
 |---|---|---|---|
 | [`ios/`](ios/) | TidyByte for iPhone and iPad. Swipe through the photo library to keep or delete, and clean duplicates, screenshots, and large videos. | Swift, SwiftUI, iOS 17+ | [App Store](https://apps.apple.com/app/id6775769763) |
 | [`macos/`](macos/) | Tidybyte for Mac. Caches, developer files, large and old files, duplicates, and apps with their leftovers. Files go to the Trash, and History can restore them. | Swift 6, SwiftPM, macOS 26+ | [Download the DMG](https://github.com/YORDINDIA/tidybyte/releases/download/mac-v1.0.0/Tidybyte-1.0.0.dmg) |
-| [`website/`](website/) | The marketing site, in 21 languages. | Astro, Tailwind | [tidybyte.yord.si](https://tidybyte.yord.si) |
+| [`website/`](website/) | The marketing site, in 21 languages. | Astro, Tailwind | [tidybyte.site](https://tidybyte.site) |
 
 Each folder builds on its own. Run its commands from inside it:
 

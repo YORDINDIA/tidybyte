@@ -23,6 +23,9 @@ import { fileURLToPath } from "node:url";
 import { findHtmlFiles } from "./lib/html-files.mjs";
 import { missingPageRewrites } from "./lib/netlify-routes.mjs";
 import { plainText } from "../src/lib/plain-text.js";
+import { TOOLS } from "../src/data/tools.ts";
+
+const TOOL_SLUGS = new Set(TOOLS.map((tool) => tool.slug));
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = join(ROOT, "dist");
@@ -181,7 +184,7 @@ for (const file of htmlFiles()) {
     if (!existsSync(join(DIST, "assets/img/og", ogCard[1]))) {
       fail(`og:image card not built: ${ogCard[1]}`);
     }
-    if (!html.includes('"@id": "https://tidybyte.site/#app"')) {
+    if (TOOL_SLUGS.has(rel.replace(/\.html$/, "")) && !html.includes('"@id": "https://tidybyte.site/#app"')) {
       fail("tool page does not reference the #app entity");
     }
   }
@@ -381,7 +384,7 @@ if (!existsSync(sitemap)) {
   for (const path of landingPaths) {
     const url = `https://tidybyte.site${path}`;
     const entry = xml.match(
-      new RegExp(`<url>\\s*<loc>${url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</loc>\\s*<changefreq>([^<]+)</changefreq>\\s*<priority>([^<]+)</priority>`),
+      new RegExp(`<url>\\s*<loc>${url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</loc>(?:\\s*<lastmod>[^<]*</lastmod>)?\\s*<changefreq>([^<]+)</changefreq>\\s*<priority>([^<]+)</priority>`),
     );
     if (!entry) {
       problems.push(`landing page missing or malformed in sitemap: ${url}`);
@@ -399,13 +402,11 @@ if (!existsSync(sitemap)) {
     if (!locSet.has(url)) problems.push(`not in sitemap: ${url}`);
   }
   // Tool landing pages carry commercial intent, so they must keep priority 0.9.
-  for (const f of readdirSync(DIST)) {
-    if (!f.endsWith(".html")) continue;
-    const html = readFileSync(join(DIST, f), "utf8");
-    if (!/\/assets\/img\/og\//.test(html)) continue; // not a tool page
-    const url = `https://tidybyte.site/${f.replace(/\.html$/, "")}`;
+  // The TOOLS list defines the tool pages. An og:image path does not.
+  for (const tool of TOOLS) {
+    const url = `https://tidybyte.site/${tool.slug}`;
     const entry = xml.match(
-      new RegExp(`<url>\\s*<loc>${url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</loc>\\s*<changefreq>([^<]+)</changefreq>\\s*<priority>([^<]+)</priority>`),
+      new RegExp(`<url>\\s*<loc>${url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</loc>(?:\\s*<lastmod>[^<]*</lastmod>)?\\s*<changefreq>([^<]+)</changefreq>\\s*<priority>([^<]+)</priority>`),
     );
     if (!entry) {
       problems.push(`tool page missing or malformed in sitemap: ${url}`);
@@ -432,9 +433,7 @@ if (!existsSync(sitemap)) {
 // translated landing page. Cloudflare serves the generated pages separately.
 const netlifyPath = join(ROOT, "..", "netlify.toml");
 if (existsSync(netlifyPath)) {
-  const toolPaths = readdirSync(DIST).filter((file) => file.endsWith(".html"))
-    .filter((file) => /\/assets\/img\/og\//.test(readFileSync(join(DIST, file), "utf8")))
-    .map((file) => `/${file.slice(0, -5)}`);
+  const toolPaths = TOOLS.map((tool) => `/${tool.slug}`);
   const expected = [...landingPaths].filter((path) => path !== "/").concat(toolPaths);
   const missing = missingPageRewrites(readFileSync(netlifyPath, "utf8"), expected);
   if (missing.length) problems.push(`Netlify page rewrites missing: ${missing.join(", ")}`);

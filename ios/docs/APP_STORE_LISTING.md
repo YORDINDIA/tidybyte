@@ -215,7 +215,7 @@ tokenizes a script, so these machine-drafted fields still need native ASO review
 
 The Terms of Service page incorporates Apple's standard EULA by reference for App Store downloads. Leave App Store Connect's custom EULA fields empty (select "Apple's standard EULA"); the link satisfies the "public terms of service" field.
 
-The production site is live at `https://tidybyte.yord.si`. Support and privacy
+The production site is live at `https://tidybyte.site`. Support and privacy
 routes were checked after deployment; verify the terms route before submitting
 a new app version. Search Console and Bing sitemap submission were not checked.
 
@@ -398,7 +398,7 @@ Length: 268 chars. Source: `scripts/localization/translations/_notes-1.1.0.mjs`.
 | 1.0.1 | — | Native iPad support, album picker fix, settings layout. |
 | 1.0 | 1 | Initial release. |
 
-The same table appears on the site at `https://tidybyte.yord.si/changelog`, which is the canonical version history. `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `project.yml` are the source of truth for the app binary.
+The same table appears on the site at `https://tidybyte.site/changelog`, which is the canonical version history. `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `project.yml` are the source of truth for the app binary.
 
 ---
 
@@ -408,22 +408,22 @@ The marketing site now has one landing page per cleanup tool, each targeting its
 
 | Tool | URL |
 |---|---|
-| All cleanup tools (hub) | https://tidybyte.yord.si/photo-cleaner |
-| Storage cleaner | https://tidybyte.yord.si/storage-cleaner |
-| Duplicate photos | https://tidybyte.yord.si/duplicate-photo-cleaner |
-| Similar photos | https://tidybyte.yord.si/similar-photo-cleaner |
-| Screenshots | https://tidybyte.yord.si/screenshot-cleaner |
-| Screen recordings | https://tidybyte.yord.si/screen-recording-cleaner |
-| Chat media | https://tidybyte.yord.si/chat-media-cleaner |
-| Blurry photos | https://tidybyte.yord.si/blurry-photo-cleaner |
-| Large files | https://tidybyte.yord.si/large-file-cleaner |
-| Burst photos | https://tidybyte.yord.si/burst-photo-cleaner |
-| Live Photo converter | https://tidybyte.yord.si/live-photo-converter |
-| Video compression | https://tidybyte.yord.si/video-compression |
-| Image compression | https://tidybyte.yord.si/image-compression |
-| Photo organizer | https://tidybyte.yord.si/photo-organizer |
-| AI photo search | https://tidybyte.yord.si/on-device-ai-photo-search |
-| Free, no subscription | https://tidybyte.yord.si/free-photo-cleaner-no-subscription |
+| All cleanup tools (hub) | https://tidybyte.site/photo-cleaner |
+| Storage cleaner | https://tidybyte.site/storage-cleaner |
+| Duplicate photos | https://tidybyte.site/duplicate-photo-cleaner |
+| Similar photos | https://tidybyte.site/similar-photo-cleaner |
+| Screenshots | https://tidybyte.site/screenshot-cleaner |
+| Screen recordings | https://tidybyte.site/screen-recording-cleaner |
+| Chat media | https://tidybyte.site/chat-media-cleaner |
+| Blurry photos | https://tidybyte.site/blurry-photo-cleaner |
+| Large files | https://tidybyte.site/large-file-cleaner |
+| Burst photos | https://tidybyte.site/burst-photo-cleaner |
+| Live Photo converter | https://tidybyte.site/live-photo-converter |
+| Video compression | https://tidybyte.site/video-compression |
+| Image compression | https://tidybyte.site/image-compression |
+| Photo organizer | https://tidybyte.site/photo-organizer |
+| AI photo search | https://tidybyte.site/on-device-ai-photo-search |
+| Free, no subscription | https://tidybyte.site/free-photo-cleaner-no-subscription |
 
 ---
 

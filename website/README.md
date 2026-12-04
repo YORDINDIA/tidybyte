@@ -181,7 +181,7 @@ The `dist/` folder is the deployable artifact (never committed).
 
 ## Before going live
 
-All placeholders are resolved. The site is configured for the domain `tidybyte.yord.si` and the contact email `contact@sakshammittal.com`. Deploy checklist: [`../DEPLOY_CHECKLIST.md`](DEPLOY_CHECKLIST.md).
+All placeholders are resolved. The site is configured for the domain `tidybyte.site` and the contact email `contact@sakshammittal.com`. Deploy checklist: [`../DEPLOY_CHECKLIST.md`](DEPLOY_CHECKLIST.md).
 
 ## License
 

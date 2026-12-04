@@ -62,5 +62,29 @@
   "video-compression": {
     "source": "a74ac010ceac16ade3be926ee0627520a1fc760424e3f0c9e87db80bc61eb546",
     "image": "ef5e4d5c024b23ffbe2c1c3baea874b4506dac413da01afc4f2349c492cf8929"
+  },
+  "home": {
+    "source": "bd296b3aac68eb4161cce191c5bd4dfadb68dfe7a4cea194a36ca0286254fb43",
+    "image": "550f0df9e6429fb25fff1b2186c17a39fc7b25e9173b19a5ce2e11ee2ef608c9"
+  },
+  "privacy": {
+    "source": "d52f33cc43d9451c696c1f3b1a156d786f5a609021f9d7e6cfb864b4bac90046",
+    "image": "c35022215e6d362d1ccc6004a4c7407a016c3a5c8354f3b6c9c538c8e4feb397"
+  },
+  "terms": {
+    "source": "75ce0553f0b3f5a9810be43db47f93d8c4efb45accfcc01973348ad845d56e03",
+    "image": "63f90526c366437334c80d3ec0b223c339bf50ce065966609c66c721a5cca8aa"
+  },
+  "support": {
+    "source": "396e6978f876131bd82c4a6d032f83314a8c37e1239d9acb0f87a885c1f9d9f7",
+    "image": "d00b2d8d6abb05b7eb847290bbbcacf123742d7ca194275a3b1ef93c7308224e"
+  },
+  "mac": {
+    "source": "d6246dcfe7183664a705a1989bbcc85f039a56d86191eaa6eda01b880fdd6b19",
+    "image": "62dcbf1dcaf89d8cec09c7185e0ae6ec4f11699d2889ce427b31f4d9a4b59289"
+  },
+  "changelog": {
+    "source": "bfcec8ba5c7ebf99bd92875138ce2fccd4582e10e1d1b4487a1f7eb29f314bfb",
+    "image": "021f75d53764b50f1b0d934f1d941f13fd7bb8bd34b0892e8adf4fc474e4e8d3"
   }
 }

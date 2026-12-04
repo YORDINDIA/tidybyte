@@ -13,7 +13,7 @@ raw HTTP audit against the deployed site:
 
 ```bash
 npm run check
-npm run audit:aeo -- --url https://tidybyte.yord.si
+npm run audit:aeo -- --url https://tidybyte.site
 ```
 
 The audit checks the crawler-facing HTML, explicit AI crawler rules,

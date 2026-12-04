@@ -32,6 +32,13 @@ export function bodyFor(contentFile: string): string {
     if (!meta.datePublished) throw new Error(`missing publication date for ${meta.route}`);
     const date = meta.datePublished.slice(0, 10);
     const category = meta.blog.categories[0];
+    // Visible author byline in the hero, after the date. Inserted once
+    // (first match is the hero) so every post gets it from this one place.
+    // The name matches the Article JSON-LD author in blog-article.mjs.
+    body = body.replace(
+      '<time datetime="{{BLOG_DATE}}">{{BLOG_DATE_LABEL}}</time>',
+      () => '<time datetime="{{BLOG_DATE}}">{{BLOG_DATE_LABEL}}</time>\n    <span aria-hidden="true">&middot;</span>\n    <span>By TidyByte</span>',
+    );
     // Function replacers keep "$&", "$'" and "$$" in metadata literal.
     body = body.replaceAll("{{BLOG_HEADING}}", () => escapeHtml(meta.blog.heading))
       .replaceAll("{{BLOG_IMAGE_ALT}}", () => escapeHtml(meta.blog.imageAlt))
