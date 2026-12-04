@@ -17,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -94,6 +95,12 @@ class ThumbnailLoaderTest {
     }
 
     @Test
+    fun anyFailureIsNullAndNeverHangs() = runBlocking {
+        val loader = loader { _, _, _ -> throw IllegalStateException("provider died") }
+        assertNull(withTimeout(5_000) { loader.load(mediaItem(1), 128) })
+    }
+
+    @Test
     fun cancellationReleasesTheSignal() = runBlocking {
         val entered = CountDownLatch(1)
         val released = CountDownLatch(1)
@@ -106,7 +113,8 @@ class ThumbnailLoaderTest {
             // Blocks like MediaProvider until the signal fires.
             cancelled.await(5, TimeUnit.SECONDS)
             released.countDown()
-            throw IOException("cancelled")
+            s.throwIfCanceled()
+            error("not cancelled")
         }
         val job = launch(Dispatchers.Default) { loader.load(mediaItem(1), 128) }
         assertTrue(entered.await(5, TimeUnit.SECONDS))

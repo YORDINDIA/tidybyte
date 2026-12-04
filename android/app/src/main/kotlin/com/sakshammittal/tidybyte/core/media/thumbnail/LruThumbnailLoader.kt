@@ -15,7 +15,6 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
-import java.io.IOException
 import kotlin.coroutines.resume
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineDispatcher
@@ -24,7 +23,7 @@ import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 
-/** The system thumbnail call (`ContentResolver.loadThumbnail`). Throws `IOException` on a failure or a cancel. */
+/** The system thumbnail call (`ContentResolver.loadThumbnail`). Throws on a failure or a cancel. */
 internal fun interface ThumbnailSource {
     fun load(uri: Uri, size: Size, signal: CancellationSignal): Bitmap
 }
@@ -58,11 +57,11 @@ class LruThumbnailLoader internal constructor(
             val signal = CancellationSignal()
             continuation.invokeOnCancellation { signal.cancel() }
             io.asExecutor().execute {
+                // Any failure is null, and the continuation always resumes: an exception here would kill the IO
+                // thread and leave the caller suspended. A cancel throws IOException or OperationCanceledException.
                 val result = try {
                     source.load(item.uri, Size(bucket, bucket), signal)
-                } catch (_: IOException) {
-                    null
-                } catch (_: SecurityException) {
+                } catch (_: Exception) {
                     null
                 }
                 // Ignored when the coroutine was cancelled.
@@ -89,9 +88,8 @@ class LruThumbnailLoader internal constructor(
             }
             // A 16-bit HDR source decodes as RGBA_F16; analysis reads ARGB_8888.
             if (bitmap.config == Bitmap.Config.ARGB_8888) bitmap else bitmap.copy(Bitmap.Config.ARGB_8888, false)
-        } catch (_: IOException) {
-            null
-        } catch (_: SecurityException) {
+        } catch (_: Exception) {
+            // No suspension point in this block, so no CancellationException to rethrow.
             null
         }
     }
