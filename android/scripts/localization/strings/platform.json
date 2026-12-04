@@ -29,7 +29,7 @@
   },
   "platform_converting_live_photos": {
     "draft": true,
-    "en": "Converting motion photos"
+    "en": "Converting Motion Photos"
   },
   "platform_could_not_find_still_image_in_live_photo": {
     "draft": true,
@@ -81,7 +81,7 @@
   },
   "platform_live_photos": {
     "draft": true,
-    "en": "Motion photos"
+    "en": "Motion Photos"
   },
   "platform_live_photos_and_large_videos_count_at_about_half_their_size": {
     "draft": true,
@@ -93,7 +93,7 @@
   },
   "platform_no_live_photos": {
     "draft": true,
-    "en": "No motion photos"
+    "en": "No Motion Photos"
   },
   "platform_nothing_measurable_yet_items_stored_only_in_icloud_don_t_rep": {
     "draft": true,
@@ -157,7 +157,7 @@
   },
   "platform_recently_deleted": {
     "draft": true,
-    "en": "Recently deleted"
+    "en": "Recently Deleted"
   },
   "platform_space_comes_back_after_photos_empties_recently_deleted_up_to": {
     "draft": true,

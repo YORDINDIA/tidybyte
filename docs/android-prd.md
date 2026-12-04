@@ -599,10 +599,13 @@ Line references in this section are to `Features/Swipe/SwipeSessionViewModel.swi
 - **Copy only.** `deletePhotoOriginalsAfterCompression = false` sets the outcome to kept. The screen has its own "Delete Originals" toggle. Its default comes from Settings.
 - **Metadata carried to the copy.** `DATE_TAKEN`, the same `RELATIVE_PATH`, `IS_FAVORITE`, EXIF and XMP dates, GPS and orientation. The iOS hidden flag is dropped.
 - **Background.** A WorkManager foreground worker encodes and saves. Service type `mediaProcessing` on all API levels. The type is new in API 35, but the docs allow it on earlier levels. SP10 checks it on API 34. If it fails there, use `dataSync` on API 34 and below. Start the worker only while the app is visible. The originals commit waits for the app to be in the foreground.
-- **Reconcile.** On app launch and when a tool opens, with full access only (`Shared/Utilities/CompressionJournal.swift:354-356`).
-  - Use the table at `Shared/Utilities/CompressionJournal.swift:289-308`.
+- **Reconcile.** On app launch and when a tool opens, with full access only (`Shared/Utilities/CompressionJournal.swift:354-356`). Not while a compression batch is active (AND-33).
+  - Each pending row resolves by what is in the library. The journal never trashes or deletes.
+    - Original and copy both present: kept. The original stays until the user confirms.
+    - Only the copy present: completed.
+    - Copy absent: failed.
   - "Original exists" means the row is present and `IS_TRASHED=0`.
-  - A failed orphan removal stays pending.
+  - The compression tools list kept originals whose record has `deletesOriginal = true` and offer to move them to the trash through the normal consent flow (AND-33, AND-35, AND-36).
 - **Free-space guard.** If free space is less than 2 x the selected size, refuse to start (`Features/Cleanup/PhotoCompression/PhotoCompressionViewModel.swift:480-483`, `Features/Cleanup/VideoCompression/VideoCompressionViewModel.swift:315-320`).
 - Exclude the app's own copies (`savedCopyIds`) from candidates.
 
@@ -927,9 +930,12 @@ Each test must pass before release. Layer key: U = JVM unit, R = Robolectric, I 
     - Test: `CompressionRunnerTest.keepsOriginalWhenNotSmaller`.
 11. **SAFE-11 Crash-safe journal recovery.** U, I.
     - Kill the process after each step: beginPending, saveAttempted, insert, recordReplacement, trash.
-    - On the next launch, each row resolves to the `Shared/Utilities/CompressionJournal.swift:289-308` outcome: completed, failed, deleteOriginalThenComplete, deleteOrphanThenFail, failedWithPossibleOrphan or dropRow.
-    - Partial access: no reconcile. A failed orphan removal stays pending.
-    - Tests: `CompressionJournalTest.resolutionTable`, `.partialAccessSkipsReconcile`, `.failedOrphanStaysPending`, `CompressionCrashRecoveryTest`.
+    - On the next launch, each pending row resolves to one outcome. The journal never trashes or deletes.
+      - Original and copy both present: kept. The original stays until the user confirms.
+      - Only the copy present: completed.
+      - Copy absent: failed.
+    - Partial access: no reconcile.
+    - Tests: `CompressionJournalTest.resolutionTable`, `.crashAfterEachStepNeverLosesTheOriginal`, `.partialAccessSkipsReconcile`, `CompressionCrashRecoveryTest`.
 12. **SAFE-12 No network unless Google Photos is signed in.** Build check, I.
     - The `standard` merged manifest has no `INTERNET` permission. `aapt2 dump permissions` on the `standard` APK shows no `INTERNET` line.
     - Both flavors have the ML Kit `datatransport` CCT backend removed.

@@ -96,6 +96,24 @@ class FakesTest {
     }
 
     @Test
+    fun scanRepositoryExpiresScanCountsAndReportsErrors() = runTest {
+        val scans = FakeScanRepository(backgroundScope)
+        scans.start(CleanupTool.Blurry, "s1", Int.serializer(), Int.serializer()) {
+            recordCount(3)
+            0
+        }
+        scans.result(CleanupTool.Blurry, "s1", Int.serializer()).filterNotNull().first()
+        scans.recordCount(CleanupTool.Screenshots, 9)
+        scans.libraryChanged()
+        assertEquals(mapOf(CleanupTool.Screenshots to 9), scans.counts.value)
+
+        scans.start(CleanupTool.Similar, "s1", Int.serializer(), Int.serializer()) { error("decoder crashed") }
+        assertEquals("decoder crashed", scans.errors.first { it.isNotEmpty() }[CleanupTool.Similar]?.message)
+        scans.start(CleanupTool.Similar, "s1", Int.serializer(), Int.serializer()) { 0 }
+        assertEquals(emptyMap<CleanupTool, Throwable>(), scans.errors.value)
+    }
+
+    @Test
     fun cleanupLedgerNegatesRestores() = runTest {
         val ledger = FakeCleanupLedger()
         ledger.record(CleanupKind.Restored, 2, 10, atMs = 0)

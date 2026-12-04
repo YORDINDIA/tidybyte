@@ -131,7 +131,7 @@
   {
     "name": "converting_live_photos",
     "ios": "Converting Live Photos",
-    "android": "Converting motion photos",
+    "android": "Converting Motion Photos",
     "status": "draft"
   },
   {
@@ -310,7 +310,7 @@
   {
     "name": "live_photos",
     "ios": "Live Photos",
-    "android": "Motion photos",
+    "android": "Motion Photos",
     "status": "draft"
   },
   {
@@ -340,7 +340,7 @@
   {
     "name": "no_live_photos",
     "ios": "No Live Photos",
-    "android": "No motion photos",
+    "android": "No Motion Photos",
     "status": "draft"
   },
   {
@@ -544,7 +544,7 @@
   {
     "name": "recently_deleted",
     "ios": "Recently Deleted",
-    "android": "Recently deleted",
+    "android": "Recently Deleted",
     "status": "draft"
   },
   {

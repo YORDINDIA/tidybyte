@@ -192,6 +192,7 @@ On tb36 (with Play services) the results and the 14 "cct is not registered" line
 - **AVD:** tb36 (API 36, Play services 25.26.35) and tb36aosp (API 36, no Play services)
 - **Build:** `standardRelease` (R8, signed with the upload key) with the test-only harness below, then `am instrument -e class com.sakshammittal.tidybyte.spike.Sp7NoNetworkTest`
 - **Result:** PASS in the harness. ML Kit sends usage telemetry to Play services. The R8 rules stop it in the R8 release build of the harness, and text, labels and faces still work. The device runs used the APK built from the same rule text before its comments were edited; the committed file gave the same `dexdump` result.
+- **Guard:** Release R8 rules strip ML Kit Play services telemetry; MlKitTelemetryRulesTest fails on any ML Kit version bump; rerun SP7b on the plain release build after AND-11 lands. The unit test also fails when a rule names a class or method that no longer exists.
 - **Required recheck:** the harness adds keep rules and `-dontobfuscate`, and a plain `assembleStandardRelease` has no ML Kit code yet. When main source first calls ML Kit, repeat the device runs (telemetry bind on tb36, `zap` lines on tb36aosp) on the plain release build.
 
 ### What ML Kit sends

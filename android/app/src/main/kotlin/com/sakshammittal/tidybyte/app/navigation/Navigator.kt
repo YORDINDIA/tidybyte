@@ -4,9 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 
 /**
- * Changes [state] for tab taps, pushes, back and deep links (iOS `AppNavigation`). Deep links go through
- * [gate]: while a swipe session holds unconfirmed marks, a link is parked and the session shows its exit
- * dialog (PRD §2.5, §7).
+ * Changes [state] for tab taps, pushes, back and deep links (iOS `AppNavigation`). Deep links except
+ * Activity go through [gate]: while a swipe session holds unconfirmed marks, a link is parked and the
+ * session shows its exit dialog (PRD §2.5, §7).
  */
 class Navigator(val state: NavigationState, private val gate: SessionGate) {
     /** A tab tap. It is an explicit destination, so it drops a parked link. */
@@ -35,7 +35,9 @@ class Navigator(val state: NavigationState, private val gate: SessionGate) {
      * also reset that stack (iOS `requestSwipeDismissal`); the gate has already confirmed nothing is pending.
      */
     fun handle(link: DeepLink) {
-        if (gate.parkIfNeeded(link)) {
+        // Activity is not gated (iOS AppNavigation.showActivity): it replaces only the Storage stack, which
+        // never hosts a swipe session, so no unconfirmed mark is lost.
+        if (link != DeepLink.Activity && gate.parkIfNeeded(link)) {
             // The exit dialog belongs to the session's screen: show the tab that hosts it.
             Tab.entries.firstOrNull { tab -> state.stacks.getValue(tab).any { it is Route.SwipeSession } }
                 ?.let { state.selected = it }
