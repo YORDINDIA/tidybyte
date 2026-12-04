@@ -70,7 +70,7 @@ data class LibraryStats(
                         screenshot += size
                         screenshotCount++
                     }
-                    OriginRules.isMotionPhoto(item) -> motion += size
+                    MediaQueries.isMotionPhoto(item) -> motion += size
                     item.mimeType.startsWith("image/") -> photo += size
                     else -> other += size
                 }
@@ -78,7 +78,7 @@ data class LibraryStats(
                     largeCount++
                     largeBytes += size
                 }
-                if (OriginRules.isSavedFromApp(item)) saved += size
+                if (MediaQueries.isSavedFromApp(item)) saved += size
             }
             return LibraryStats(
                 device = device,

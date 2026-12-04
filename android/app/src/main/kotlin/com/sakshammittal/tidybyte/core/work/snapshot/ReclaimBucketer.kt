@@ -35,9 +35,9 @@ object ReclaimBucketer {
 
     private fun kindOf(item: MediaItem, largeFileThresholdBytes: Long): ReclaimKind? = when {
         MediaQueries.isScreenshot(item) -> ReclaimKind.Screenshots
-        OriginRules.isMotionPhoto(item) -> ReclaimKind.MotionPhotos
+        MediaQueries.isMotionPhoto(item) -> ReclaimKind.MotionPhotos
         item.isVideo && item.sizeBytes > LARGE_VIDEO_BYTES -> ReclaimKind.LargeVideos
-        OriginRules.isSavedFromApp(item) -> ReclaimKind.SavedFromApps
+        MediaQueries.isSavedFromApp(item) -> ReclaimKind.SavedFromApps
         item.sizeBytes >= largeFileThresholdBytes -> ReclaimKind.LargeFiles
         else -> null
     }
