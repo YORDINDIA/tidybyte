@@ -1,9 +1,6 @@
 package com.sakshammittal.tidybyte.core.work.snapshot
 
 import android.util.Log
-import androidx.lifecycle.DefaultLifecycleObserver
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequest
@@ -19,7 +16,7 @@ import kotlinx.coroutines.launch
 
 /**
  * When snapshots are written (PRD §7): 1500 ms after the last library change, once a day in [SnapshotWorker], and
- * when the app comes to the foreground on a day with no snapshot yet.
+ * on an Activity resume ([runDailyIfNeeded]) on a day with no snapshot yet.
  */
 class SnapshotScheduler(
     private val scope: CoroutineScope,
@@ -27,24 +24,16 @@ class SnapshotScheduler(
     private val writer: SnapshotWriter,
     private val workManager: WorkManager,
 ) {
-    /** Call once, on the main thread, from `TidyApplication.onCreate` with the process lifecycle. */
+    /** Call once per process. */
     @OptIn(FlowPreview::class)
-    fun start(processLifecycle: Lifecycle) {
-        SnapshotWorker.writer = writer
+    fun start() {
         workManager.enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.KEEP, dailyRequest())
         scope.launch {
             library.changes.debounce(DEBOUNCE_MS).collect { logFailure { writer.write() } }
         }
-        processLifecycle.addObserver(
-            object : DefaultLifecycleObserver {
-                override fun onStart(owner: LifecycleOwner) {
-                    scope.launch { runDailyIfNeeded() }
-                }
-            },
-        )
     }
 
-    /** The foreground check: writes only when today has no snapshot yet. */
+    /** The foreground check, on every Activity resume: writes only when today has no snapshot yet. */
     suspend fun runDailyIfNeeded() = logFailure { if (!writer.hasToday()) writer.write() }
 
     // appScope has no exception handler: one failed write must not crash the app or stop the change collector.

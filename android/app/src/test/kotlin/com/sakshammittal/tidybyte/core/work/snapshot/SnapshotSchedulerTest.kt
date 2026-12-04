@@ -1,9 +1,6 @@
 package com.sakshammittal.tidybyte.core.work.snapshot
 
 import android.content.Context
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.LifecycleRegistry
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.work.Configuration
@@ -31,22 +28,15 @@ import org.junit.runner.RunWith
 class SnapshotSchedulerTest {
     @get:Rule val tmp = TemporaryFolder()
     private val f by lazy { SnapshotFixture(tmp.root) }
-    private val owner = object : LifecycleOwner {
-        val registry = LifecycleRegistry(this)
-        override val lifecycle: Lifecycle get() = registry
-    }
 
     @After
-    fun tearDown() {
-        SnapshotWorker.writer = null
-        f.close()
-    }
+    fun tearDown() = f.close()
 
     private fun TestScope.started(): SnapshotScheduler {
         val context = ApplicationProvider.getApplicationContext<Context>()
         WorkManagerTestInitHelper.initializeTestWorkManager(context, Configuration.Builder().setExecutor(SynchronousExecutor()).build())
         return SnapshotScheduler(backgroundScope, f.media, f.writer, WorkManager.getInstance(context)).also {
-            it.start(owner.lifecycle)
+            it.start()
             runCurrent()
         }
     }
@@ -79,7 +69,7 @@ class SnapshotSchedulerTest {
     @Test
     fun theForegroundCheckWritesOncePerDay() = runTest {
         val scheduler = started()
-        owner.registry.currentState = Lifecycle.State.STARTED
+        scheduler.runDailyIfNeeded()
         f.writes.receive()
         assertTrue(f.writer.hasToday())
 

@@ -7,6 +7,7 @@ import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
+import androidx.work.WorkManager
 import com.sakshammittal.tidybyte.app.navigation.IdHandoff
 import com.sakshammittal.tidybyte.app.navigation.SessionGate
 import com.sakshammittal.tidybyte.core.analysis.DefaultAnalysisEngine
@@ -33,6 +34,10 @@ import com.sakshammittal.tidybyte.core.media.monitor.MediaStoreChangeMonitor
 import com.sakshammittal.tidybyte.core.media.mutation.MediaStoreMutations
 import com.sakshammittal.tidybyte.core.media.store.MediaStoreRepository
 import com.sakshammittal.tidybyte.core.media.thumbnail.LruThumbnailLoader
+import com.sakshammittal.tidybyte.core.work.snapshot.SnapshotScheduler
+import com.sakshammittal.tidybyte.core.work.snapshot.SnapshotWriter
+import com.sakshammittal.tidybyte.core.work.snapshot.StatsManagerStorage
+import com.sakshammittal.tidybyte.core.work.snapshot.WidgetSnapshotStore
 import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.cancellation.CancellationException
@@ -79,16 +84,29 @@ class AppContainer(private val app: Application) {
     val scans: ScanRepository by lazy<ScanRepository> { DefaultScanRepository(appScope, savedScans, media, access) }
     val ledger: CleanupLedger by lazy<CleanupLedger> { RoomCleanupLedger(db.ledger(), db.compression(), preferences) }
     val journal: CompressionJournal by lazy { CompressionJournal(db.compression(), db.fingerprints(), media, access) }
+    val widgetSnapshots: WidgetSnapshotStore by lazy { WidgetSnapshotStore(SavedScanStore(File(app.filesDir, "widget"))) }
+
+    // shortcut: onWidgetSnapshot does nothing until the Glance widget exists, wire its updateAll in Wave 6 (AND-44).
+    val snapshotWriter: SnapshotWriter by lazy {
+        SnapshotWriter(
+            media, access, preferences, db.storage(), ledger, StatsManagerStorage(app), widgetSnapshots,
+            onWidgetSnapshot = {},
+        )
+    }
+    val snapshots: SnapshotScheduler by lazy { SnapshotScheduler(appScope, media, snapshotWriter, WorkManager.getInstance(app)) }
 
     private val journalSettled = AtomicBoolean(false)
+    private val snapshotsStarted = AtomicBoolean(false)
 
     /**
      * Every resume: read the permissions again, then sync the library (the key guard re-maps first on a new
      * MediaStore version). The first resume with full access in a process also settles the compression journal.
      * No compression batch can run before that resume, so the journal sees only rows from a crashed run.
+     * The first resume also starts the snapshot schedule; every resume writes the day's snapshot if it is missing.
      */
     fun onResume() {
         access.refresh()
+        if (snapshotsStarted.compareAndSet(false, true)) snapshots.start()
         appScope.launch {
             media.sync()
             if (access.state.value.media == MediaAccess.Full && journalSettled.compareAndSet(false, true)) {
@@ -99,6 +117,7 @@ class AppContainer(private val app: Application) {
                     Log.w("AppContainer", "Journal reconcile failed; it runs again in the next process", e)
                 }
             }
+            snapshots.runDailyIfNeeded()
         }
     }
 
