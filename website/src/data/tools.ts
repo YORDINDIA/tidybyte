@@ -81,8 +81,8 @@ export const TOOLS: Tool[] = [
     ],
     screenshot: {
       name: "02-cleanup-tools",
-      alt: "TidyByte cleanup tools screen showing twelve tools for duplicates, similar photos, screenshots, screen recordings, chat media, blurry photos, large files, bursts, Live Photos, compression and AI search.",
-      caption: "Twelve cleanup tools, one library map.",
+      alt: "TidyByte Cleanup screen with cards for Duplicates, Similar Photos, Screenshots, Blurry Photos, Large Files, Burst Photos, Live Photos, and Video Compression. More tools sit below.",
+      caption: "Thirteen cleanup tools, one library map.",
     },
     compare: {
       caption:
