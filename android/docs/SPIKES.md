@@ -10,7 +10,7 @@ Agent W0-Q ran these spikes on 2026-12-04, on branch `android/w0-qa`. Each spike
 | SP2 MANAGE_MEDIA | tb36 (36), favorite control on tb30 (30) | PASS | Dialog-free trash and restore need `MANAGE_MEDIA`. Dialog-free write (move) also needs `ACCESS_MEDIA_LOCATION`. Favorite requests show no dialog even without `MANAGE_MEDIA`. |
 | SP3 move | tb36 (36), tb30 (30) | PASS | Move contract: `RELATIVE_PATH` update after `createWriteRequest`. No copy-then-trash. |
 | SP7 no network | tb36aosp (36, no Google APIs) | PASS | Keep the CCT removal. Play services telemetry: see SP7b. |
-| SP7b ML Kit telemetry via Play services | tb36 (36), tb36aosp (36) | PASS | ML Kit reports each detection to Play services over IPC. The R8 rules in `app/proguard-rules.pro` stop it in release builds; text, labels and faces still work. |
+| SP7b ML Kit telemetry via Play services | tb36 (36), tb36aosp (36) | PASS in the release test harness | ML Kit reports each detection to Play services over IPC. The R8 rules in `app/proguard-rules.pro` stop it; text, labels and faces still work. Recheck on the plain release build when main source first calls ML Kit. |
 | SP8 LiteRT embedder | tb36 (36) | PASS, crops PARTIAL | `com.google.ai.edge.litert:litert:1.4.2`. Near-duplicate threshold cosine >= 0.94. Similar threshold cosine >= 0.90. |
 | SP12 locales | tb36 (36), tb30 (30) | PASS | `values-iw`, `values-b+zh+Hans`, `values-pt-rBR` and AppCompat per-app locales work on API 30 and 36. |
 
@@ -191,7 +191,8 @@ On tb36 (with Play services) the results and the 14 "cct is not registered" line
 - **Date:** 2026-12-04
 - **AVD:** tb36 (API 36, Play services 25.26.35) and tb36aosp (API 36, no Play services)
 - **Build:** `standardRelease` (R8, signed with the upload key) with the test-only harness below, then `am instrument -e class com.sakshammittal.tidybyte.spike.Sp7NoNetworkTest`
-- **Result:** PASS. ML Kit sends usage telemetry to Play services. The R8 rules stop it in the release build, and text, labels and faces still work.
+- **Result:** PASS in the harness. ML Kit sends usage telemetry to Play services. The R8 rules stop it in the R8 release build of the harness, and text, labels and faces still work. The device runs used the APK built from the same rule text before its comments were edited; the committed file gave the same `dexdump` result.
+- **Required recheck:** the harness adds keep rules and `-dontobfuscate`, and a plain `assembleStandardRelease` has no ML Kit code yet. When main source first calls ML Kit, repeat the device runs (telemetry bind on tb36, `zap` lines on tb36aosp) on the plain release build.
 
 ### What ML Kit sends
 
@@ -222,19 +223,25 @@ The probe in `Sp7NoNetworkTest` reads `dumpsys activity services com.google.andr
 | release, `zzc` rules only | yes (2 runs) | onRebind at "Start loading thick OCR module" | 3 | 8 blocks / 11 / 3 |
 | release, final rules | no (2 runs) | 0 | 0 | 8 blocks / 11 / 3 |
 
+- A host-side poll of `dumpsys activity services` (all services, every 200 ms during the test) found no binding from the app on the final-rules build. On the no-rule build it found only the telemetry service. (An earlier poll also paired the app with `advancedprotection.service.SYNC_SERVICE`; that was a parse error that matched a client line to the wrong `intent=` line, and it did not occur with the corrected parser.) On the final-rules build the in-test probe saw 4 other processes bound to the telemetry service (Photos, Messages and others), so its empty result for this app is not an unreadable dump.
 - The `zzc`-only build still bound when the text recognizer loaded, before the first detection. So creating the client is enough to bind. The `getClient` rule removes the creation.
 - `TrafficStats` for the app UID stayed 0 in every run, as in SP7.
 - Static check with `dexdump -d` on the release APK:
   - No rule: `zao.log` and `MethodInvocation.<init>` in `TextRecognizerTaskWithResource.zzf`, the label `zze.zzf`, the face `zzbq.zzc` and one more class that R8 merged. `new zao` in the constructors of the text, label and both face classes.
   - Final rules: no ML Kit class creates `zao` or calls `log`. The only callers left are in `GoogleApiManager.handleMessage` and `zacd`. That is Play services' own telemetry for `GoogleApi` calls. The bundled detectors made no such call in these runs; I did not examine this path further.
 
-Not observed: the binder payload, and what Play services does with the record (whether, when and with which identifiers it uploads). The scope is the Standard flavor and these three detectors.
+Not observed:
+
+- The binder payload, and what Play services does with the record (whether, when and with which identifiers it uploads).
+- Any log line about it. `setprop log.tag.<tag> VERBOSE` for `GoogleApiManager`, `TelemetryLogging`, `ClientTelemetry`, `GmsClient`, `GmsClientSupervisor` and `BaseGmsClient` produced no telemetry lines on tb36. The only device-side traces are the bind in `dumpsys`, the Play services `BoundBrokerSvc` lines and the `zap` warning without Play services.
+
+The scope is the Standard flavor and these three detectors.
 
 ### Google's disclosure
 
-[ML Kit Android data disclosure](https://developers.google.com/ml-kit/android-data-disclosure) (last modified 2025-05-14) lists, for all features: "Device information (such as manufacturer, model, OS version and build) and available ML hardware accelerators", "Package name and app versions", "Performance metrics (such as latency)", "API configuration (such as image format and resolution)", "Event type (such as feature initializations, model downloads, detection, resource releases)" and error codes. Bundled features use "Per-installation identifiers that are not intended to uniquely identify a user or physical device." The purpose is "Used for diagnostics and usage analytics." It says "ML Kit encrypts the data in transit using HTTPS" and "ML Kit does not transfer this data to third-parties."
+[ML Kit Android data disclosure](https://developers.google.com/ml-kit/android-data-disclosure) (page footer: "Last updated 2026-07-15 UTC"; quotes checked against the HTML with `curl`) lists, for all features: "Device information (such as manufacturer, model, OS version and build) and available ML hardware accelerators", "Package name and app versions", "Performance metrics (such as latency)", "API configuration (such as image format and resolution)", "Event type (such as feature initializations, model downloads, detection, resource releases)" and error codes. Bundled features use "Per-installation identifiers that are not intended to uniquely identify a user or physical device." The purpose is "Used for diagnostics and usage analytics." It says "ML Kit encrypts the data in transit using HTTPS" and "ML Kit does not transfer this data to third-parties."
 
-The page does not say whether the data goes through Play services or directly, so its list is not mapped to the ClientTelemetry record above. It describes no way to turn collection off.
+The page does not say whether the data goes through Play services or directly, so its list is not mapped to the ClientTelemetry record above. It describes no way to turn collection off: the HTML contains none of "opt out", "opt-out", "disable", "turn off" or "Play services".
 
 ### Mitigation
 
@@ -284,7 +291,7 @@ allprojects {
 
 ### Play Data safety
 
-Without the rules, the bundled ML Kit detectors hand a usage record (feature id, result code, start and end time) to Play services on every detection, and Google's page lists ML Kit diagnostics and usage analytics. That collection would have to be declared, and it would contradict "no data collected". With the rules, the release Standard build makes neither ML Kit telemetry call that SP7 and SP7b found: the CCT backend is removed, the ClientTelemetry calls are gone, and the app has no `INTERNET` permission. On that evidence the Standard flavor can keep "no data collected" for ML Kit, on two conditions. The rules must be rechecked at every ML Kit update. The Google flavor, which has `INTERNET`, and anything Play services collects under its own terms are outside this result.
+Without the rules, the bundled ML Kit detectors hand a usage record (feature id, result code, start and end time) to Play services on every detection, and Google's page lists ML Kit diagnostics and usage analytics. That collection would have to be declared, and it would contradict "no data collected". With the rules, both ML Kit telemetry channels that SP7 and SP7b found are gone in the harness release build: the CCT backend is removed, the ClientTelemetry client is never created, and the app has no `INTERNET` permission. That supports "no data collected" for ML Kit in the Standard flavor only after the plain release build passes the recheck above, and only while the rules are rechecked at every ML Kit update. The Google flavor, which has `INTERNET`, and anything Play services collects under its own terms are outside this result.
 
 ## SP8: LiteRT embedder
 
