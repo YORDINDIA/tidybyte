@@ -11,7 +11,7 @@
     <string name="platform_s_1_tidybyte_saves_x_2_when_all_copies_are_saved_ios_asks_yo" tools:ignore="MissingTranslation">1. TidyByte saves %1$s.\n2. When all copies are saved, Android asks you to move %2$s to the trash.\n\nIf you don\'t allow it, you keep both versions. Originals stay in the trash for 30 days.</string>
     <string name="platform_automatic_follows_your_device_tidybyte_changes_immediately_s" tools:ignore="MissingTranslation">Automatic follows your phone. TidyByte changes immediately; some system dialogs follow on the next launch.</string>
     <string name="platform_convert_all_live_photos" tools:ignore="MissingTranslation">Convert All Motion Photos</string>
-    <string name="platform_converting_live_photos" tools:ignore="MissingTranslation">Converting motion photos</string>
+    <string name="platform_converting_live_photos" tools:ignore="MissingTranslation">Converting Motion Photos</string>
     <string name="platform_could_not_find_still_image_in_live_photo" tools:ignore="MissingTranslation">Could not find the still image in this motion photo.</string>
     <string name="platform_couldn_t_download_this_photo_from_icloud" tools:ignore="MissingTranslation">Couldn\'t load this photo.</string>
     <string name="platform_couldn_t_download_this_video_from_icloud" tools:ignore="MissingTranslation">Couldn\'t load this video.</string>
@@ -24,10 +24,10 @@
     <string name="platform_live_photo" tools:ignore="MissingTranslation">Motion Photo</string>
     <string name="platform_live_photo_not_found" tools:ignore="MissingTranslation">Motion photo not found.</string>
     <string name="platform_live_photo_2" tools:ignore="MissingTranslation">Motion photo.</string>
-    <string name="platform_live_photos" tools:ignore="MissingTranslation">Motion photos</string>
+    <string name="platform_live_photos" tools:ignore="MissingTranslation">Motion Photos</string>
     <string name="platform_live_photos_and_large_videos_count_at_about_half_their_size" tools:ignore="MissingTranslation">Motion photos and large videos count at about half their size. A scan for duplicates, similar and blurry photos usually finds more.</string>
     <string name="platform_moved_to_recently_deleted" tools:ignore="MissingTranslation">Moved to trash</string>
-    <string name="platform_no_live_photos" tools:ignore="MissingTranslation">No motion photos</string>
+    <string name="platform_no_live_photos" tools:ignore="MissingTranslation">No Motion Photos</string>
     <string name="platform_nothing_measurable_yet_items_stored_only_in_icloud_don_t_rep" tools:ignore="MissingTranslation">Nothing measurable yet.</string>
     <string name="platform_nothing_to_free_on_iphone" tools:ignore="MissingTranslation">Nothing to free on this phone</string>
     <string name="platform_on_this_device_from_x_screenshots_live_photos_large_videos_p" tools:ignore="MissingTranslation">On this device, from %s: screenshots, motion photos, large videos, photos saved from apps and large files.</string>
@@ -43,7 +43,7 @@
     <string name="platform_plays_or_pauses_live_photo_motion" tools:ignore="MissingTranslation">Plays or pauses the motion photo</string>
     <string name="platform_rate_tidybyte_on_the_app_store" tools:ignore="MissingTranslation">Rate TidyByte on Google Play</string>
     <string name="platform_rate_on_the_app_store" tools:ignore="MissingTranslation">Rate on Google Play</string>
-    <string name="platform_recently_deleted" tools:ignore="MissingTranslation">Recently deleted</string>
+    <string name="platform_recently_deleted" tools:ignore="MissingTranslation">Recently Deleted</string>
     <string name="platform_space_comes_back_after_photos_empties_recently_deleted_up_to" tools:ignore="MissingTranslation">Space comes back after the trash is emptied (up to 30 days).</string>
     <string name="platform_step_2_of_2_confirm_in_the_ios_alert_to_delete_the_originals" tools:ignore="MissingTranslation">Step 2 of 2 · Confirm to move the originals to trash</string>
     <string name="platform_the_on_device_database_for_your_cleanup_history_couldn_t_be" tools:ignore="MissingTranslation">The on-device database for your cleanup history couldn\'t be opened. This is usually temporary. Close TidyByte and open it again. If it keeps happening, restart your phone.</string>

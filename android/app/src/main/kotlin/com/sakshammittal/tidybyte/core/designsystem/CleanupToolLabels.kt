@@ -43,7 +43,7 @@ val CleanupTool.titleRes: Int
 val CleanupTool.iconRes: Int
     get() = when (this) {
         Duplicates -> R.drawable.ic_content_copy
-        Similar -> R.drawable.ic_filter_none
+        Similar -> R.drawable.ic_compare
         Screenshots -> R.drawable.ic_screenshot
         TextPhotos -> R.drawable.ic_document_scanner
         ScreenRecordings -> R.drawable.ic_radio_button_checked

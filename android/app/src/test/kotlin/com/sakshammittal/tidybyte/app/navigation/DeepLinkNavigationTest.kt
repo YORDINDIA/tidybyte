@@ -156,18 +156,37 @@ class DeepLinkNavigationTest {
         gate.active = session
         setShell()
 
-        open("tidybyte://activity")
+        open("tidybyte://storage")
         composeRule.runOnIdle {
             navigator.replayParked()
             assertEquals(Tab.Swipe, navigator.state.selected)
-            assertEquals(DeepLink.Activity, gate.parked.value)
+            assertEquals(DeepLink.Storage, gate.parked.value)
         }
 
         session.needsDeletionDecision = false
         composeRule.runOnIdle { navigator.replayParked() }
         composeRule.runOnIdle {
             assertEquals(Tab.Storage, navigator.state.selected)
+            assertNull(gate.parked.value)
+        }
+    }
+
+    @Test
+    fun activityLinkIsNotGated() {
+        // iOS AppNavigation.showActivity: the Storage stack never hosts a session, so nothing can be lost.
+        val session = FakeSession(needsDeletionDecision = true)
+        gate.active = session
+        setShell()
+        composeRule.runOnIdle { navigator.push(Route.SwipeSession(SwipeFilter.AllMedia, null)) }
+
+        open("tidybyte://activity")
+
+        composeRule.runOnIdle {
+            assertEquals(0, session.reviews)
+            assertNull(gate.parked.value)
+            assertEquals(Tab.Storage, navigator.state.selected)
             assertEquals(listOf(Route.Storage, Route.Activity), stack(Tab.Storage))
+            assertEquals(listOf(Route.Swipe, Route.SwipeSession(SwipeFilter.AllMedia, null)), stack(Tab.Swipe))
         }
     }
 
