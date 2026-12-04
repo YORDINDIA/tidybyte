@@ -1,0 +1,132 @@
+package com.sakshammittal.tidybyte.core.data.journal
+
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.sakshammittal.tidybyte.core.data.db.CompressionMediaType
+import com.sakshammittal.tidybyte.core.data.db.CompressionOutcome
+import com.sakshammittal.tidybyte.core.data.db.CompressionOutcome.Completed
+import com.sakshammittal.tidybyte.core.data.db.CompressionOutcome.Failed
+import com.sakshammittal.tidybyte.core.data.db.CompressionOutcome.Kept
+import com.sakshammittal.tidybyte.core.data.db.CompressionOutcome.Pending
+import com.sakshammittal.tidybyte.core.data.db.CompressionRecord
+import com.sakshammittal.tidybyte.core.data.db.TidyDatabase
+import com.sakshammittal.tidybyte.core.media.api.MediaAccess
+import com.sakshammittal.tidybyte.fakes.FakeAccessRepository
+import com.sakshammittal.tidybyte.fakes.FakeMediaRepository
+import com.sakshammittal.tidybyte.fakes.mediaItem
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class CompressionJournalTest {
+    private lateinit var db: TidyDatabase
+    private val original = mediaItem(1, sizeBytes = 10_000)
+    private val copy = mediaItem(2, sizeBytes = 4_000)
+    private val media = FakeMediaRepository(listOf(original))
+    private val access = FakeAccessRepository()
+    private lateinit var journal: CompressionJournal
+
+    @Before
+    fun setUp() {
+        db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), TidyDatabase::class.java).build()
+        journal = CompressionJournal(db.compression(), media, access) { 42 }
+    }
+
+    @After
+    fun tearDown() = db.close()
+
+    private suspend fun row(id: Long): CompressionRecord = db.compression().get(id)!!
+
+    private suspend fun begin() = journal.beginPending(original.key, CompressionMediaType.Photo, original.sizeBytes, "high", deletesOriginal = true)
+
+    /** Runs the swap up to [step] (1 to 5), then "crashes": the next launch only reconciles. */
+    private suspend fun crashAfter(step: Int): Long {
+        val id = begin()
+        if (step >= 2) journal.markSaveAttempted(id)
+        if (step >= 3) {
+            media.library += copy
+            journal.recordReplacement(id, copy.key, copy.sizeBytes)
+        }
+        // Step 4, trash requested: the dialog was up, nothing changed. Step 5, trash confirmed: the original is trashed.
+        if (step >= 5) media.library -= original
+        journal.reconcile()
+        return id
+    }
+
+    @Test
+    fun theNormalPathKeepsEverySize() = runTest {
+        val id = begin()
+        assertEquals(
+            CompressionRecord(id, original.key, null, CompressionMediaType.Photo, 10_000, 0, "high", Pending, false, true, 42),
+            row(id),
+        )
+        journal.markSaveAttempted(id)
+        journal.recordReplacement(id, copy.key, copy.sizeBytes)
+        journal.finalize(id, Completed)
+        assertEquals(
+            CompressionRecord(id, original.key, copy.key, CompressionMediaType.Photo, 10_000, 4_000, "high", Completed, true, true, 42),
+            row(id),
+        )
+        assertEquals(6_000L, row(id).savedBytes)
+    }
+
+    @Test
+    fun resolutionTable() {
+        assertEquals(Completed, CompressionJournal.resolve(originalPresent = false, replacementPresent = true))
+        assertEquals(Kept, CompressionJournal.resolve(originalPresent = true, replacementPresent = true))
+        assertEquals(Failed, CompressionJournal.resolve(originalPresent = true, replacementPresent = false))
+        assertEquals(Failed, CompressionJournal.resolve(originalPresent = false, replacementPresent = false))
+    }
+
+    /** SAFE-11: a crash after each step settles to the right outcome, and the original is never touched. */
+    @Test
+    fun crashAfterEachStepNeverLosesTheOriginal() = runTest {
+        val expected = mapOf(1 to Failed, 2 to Failed, 3 to Kept, 4 to Kept, 5 to Completed)
+        for ((step, outcome) in expected) {
+            media.library = listOf(original)
+            val id = crashAfter(step)
+            assertEquals("crash after step $step", outcome, row(id).outcome)
+            if (step < 5) assertEquals("crash after step $step", true, original in media.library)
+        }
+        // Only the finished swap counts as savings, with the size journaled when the copy was saved.
+        assertEquals(listOf(6_000L), db.compression().completed().first().map { it.savedBytes })
+    }
+
+    /** SAFE-11: the copy the journal names is gone (the user deleted it), so the original is the only version. */
+    @Test
+    fun aJournaledCopyThatIsGoneFails() = runTest {
+        val id = begin()
+        journal.markSaveAttempted(id)
+        journal.recordReplacement(id, copy.key, copy.sizeBytes)
+        journal.reconcile()
+        assertEquals(Failed, row(id).outcome)
+        assertEquals(listOf(original), media.library)
+    }
+
+    @Test
+    fun reconcileLeavesSettledRowsAlone() = runTest {
+        val id = begin()
+        journal.finalize(id, CompressionOutcome.Skipped)
+        media.library = listOf(mediaItem(9))
+        journal.reconcile()
+        assertEquals(CompressionOutcome.Skipped, row(id).outcome)
+    }
+
+    /** SAFE-11 and SAFE-17: under partial or no access a missing item may be hidden, so nothing is settled. */
+    @Test
+    fun partialAccessSkipsReconcile() = runTest {
+        val id = begin()
+        media.library = emptyList()
+        for (state in listOf(MediaAccess.Partial, MediaAccess.None)) {
+            access.current.value = access.current.value.copy(media = state)
+            journal.reconcile()
+            assertEquals(Pending, row(id).outcome)
+        }
+    }
+}
