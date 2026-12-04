@@ -76,6 +76,7 @@ class CompressionJournalTest {
         assertEquals(6_000L, row(id).savedBytes)
     }
 
+    /** SAFE-11: the Android table. No row ever resolves to a trash or a delete. */
     @Test
     fun resolutionTable() {
         assertEquals(Completed, CompressionJournal.resolve(originalPresent = false, replacementPresent = true))

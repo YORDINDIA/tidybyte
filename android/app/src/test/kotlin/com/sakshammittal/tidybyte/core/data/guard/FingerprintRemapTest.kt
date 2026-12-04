@@ -51,6 +51,7 @@ class FingerprintRemapTest {
 
     private suspend fun markedKeys() = db.deck().markedKeys("allMedia").toSet()
 
+    /** SAFE-07, SAFE-14: a key whose size, date taken, name or type changed does not verify, so it is not sent. */
     @Test
     fun verifyMatchesOnlyAnIdenticalStoredRow() = runTest {
         val photo = mediaItem(1, dateTakenMs = null)
