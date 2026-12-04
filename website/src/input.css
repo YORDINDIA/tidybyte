@@ -1358,10 +1358,34 @@
   position: relative;
   border-radius: 2.85rem;
   padding: 8px;
-  background: linear-gradient(145deg, #47474d 0%, #1c1c1f 42%, #343439 100%);
+  background: linear-gradient(145deg, #6e6e76 0%, #2a2a2f 22%, #1a1a1d 50%, #3a3a40 80%, #626269 100%);
   box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.22),
+    inset 0 0 0 3px #0b0b0d,
     0 0 0 2.5px rgb(var(--c-ink)),
     5px 7px 0 rgb(var(--c-shadow));
+}
+
+/* Side buttons: volume on the start edge, power on the end edge */
+.sim-iphone::before,
+.sim-iphone::after {
+  content: "";
+  position: absolute;
+  top: 22%;
+  width: 3px;
+  height: 12%;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #7a7a82, #2a2a2f);
+}
+
+.sim-iphone::before {
+  inset-inline-end: -3px;
+}
+
+.sim-iphone::after {
+  inset-inline-start: -3px;
+  top: 18%;
+  height: 8%;
 }
 
 .sim-iphone--hero {
@@ -1595,6 +1619,19 @@
 /* --- Mac demo: synced pill tabs + clickable sidebar + toolbar title ---- */
 .mac-home-window {
   background: linear-gradient(180deg, #1e1e21 0%, #17171a 100%);
+  box-shadow:
+    0 0 0 2.5px rgb(var(--c-ink)),
+    5px 7px 0 rgb(var(--c-shadow)),
+    0 28px 48px -18px rgb(0 0 0 / 0.6);
+}
+
+/* Desktop wallpaper behind the Mac window */
+.mac-wallpaper {
+  border-radius: 20px;
+  padding: clamp(12px, 3vw, 26px);
+  background-image: url("/assets/img/swipe/mac-wallpaper-lake.webp");
+  background-size: cover;
+  background-position: center;
   box-shadow: 0 0 0 2.5px rgb(var(--c-ink)), 5px 7px 0 rgb(var(--c-shadow));
 }
 

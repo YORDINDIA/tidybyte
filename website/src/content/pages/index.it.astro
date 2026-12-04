@@ -76,7 +76,7 @@ const { quickAnswer = "", iosVersion } = Astro.props;
       <div class="line" aria-hidden="true"></div>
       <div class="relative mx-auto max-w-[740px] pb-6 pt-2">
         <!-- Mac window: top-start -->
-        <div aria-hidden="true" class="me-auto ms-0 w-[86%] sm:w-[82%]">
+        <div aria-hidden="true" class="mac-wallpaper me-auto ms-0 w-[86%] sm:w-[82%]">
           <div class="mac-home-window flex overflow-hidden rounded-2xl">
             <div class="flex w-[34%] shrink-0 flex-col border-e border-white/[0.08] bg-[#151517]/95">
               <div class="flex h-8 items-center justify-between px-3">
@@ -151,20 +151,7 @@ const { quickAnswer = "", iosVersion } = Astro.props;
                 <span class="flex h-4 w-4 items-center justify-center rounded-full bg-[#242426] text-white/60 ring-1 ring-white/10"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></span>
               </div>
               <div class="mx-2.5 mt-2 aspect-[3/3.9] overflow-hidden rounded-xl shadow-[0_8px_20px_rgba(0,0,0,0.45)]">
-                <svg viewBox="0 0 240 310" class="block h-full w-full" preserveAspectRatio="xMidYMid slice">
-                  <defs>
-                    <linearGradient id="hero-wf-sky" x1="0" y1="0" x2=".15" y2="1"><stop offset="0%" stop-color="#ded8eb"/><stop offset="50%" stop-color="#b4a7cb"/><stop offset="100%" stop-color="#766a90"/></linearGradient>
-                    <linearGradient id="hero-wf-rock" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#605466"/><stop offset="100%" stop-color="#352d3c"/></linearGradient>
-                    <linearGradient id="hero-wf-moss" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6c8248"/><stop offset="100%" stop-color="#3b5026"/></linearGradient>
-                    <linearGradient id="hero-wf-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="48%" stop-color="#ece8f8"/><stop offset="100%" stop-color="#c3b8dd" stop-opacity=".22"/></linearGradient>
-                  </defs>
-                  <rect width="240" height="310" fill="url(#hero-wf-sky)"/>
-                  <path d="M0 68 C45 58 95 62 135 58 L240 50 L240 240 L0 240 Z" fill="url(#hero-wf-rock)"/>
-                  <path d="M132 62 C168 56 205 52 240 48 L240 230 L152 230 C142 165 138 110 132 62 Z" fill="url(#hero-wf-moss)"/>
-                  <path d="M124 62 C132 60 144 62 150 66 C160 118 168 176 176 238 L108 238 C114 172 118 114 124 62 Z" fill="url(#hero-wf-water)"/>
-                  <path d="M0 226 C55 212 105 218 156 232 C192 216 218 192 240 184 L240 310 L0 310 Z" fill="#2b3d25"/>
-                  <path d="M0 255 C72 240 150 258 240 242 L240 310 L0 310 Z" fill="#1d2b18"/>
-                </svg>
+                <img src="/assets/img/swipe/deck-2-coast-sunset.webp" alt="" width="720" height="930" class="block h-full w-full object-cover" loading="lazy" decoding="async">
               </div>
               <div dir="ltr" class="flex items-center justify-center gap-3 py-2.5">
                 <span class="flex h-6 w-6 items-center justify-center rounded-full bg-[#ff453a] shadow-[0_0_12px_rgba(255,69,58,0.45)]"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
@@ -429,20 +416,7 @@ const { quickAnswer = "", iosVersion } = Astro.props;
                     <div class="ios-deck mx-3 mt-2.5 flex-1" data-ios-deck>
                       <!-- Card 0: Misty Waterfall -->
                       <div role="img" aria-label="Foto" aria-labelledby="ios-deck-photo-label ios-card-0-date ios-card-0-size" class="ios-deck-card cursor-grab active:cursor-grabbing" data-deck-card data-pos="0">
-                        <svg viewBox="0 0 300 400" class="block h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                          <defs>
-                            <linearGradient id="c0-sky" x1="0" y1="0" x2=".15" y2="1"><stop offset="0%" stop-color="#ded8eb"/><stop offset="50%" stop-color="#b4a7cb"/><stop offset="100%" stop-color="#766a90"/></linearGradient>
-                            <linearGradient id="c0-rock" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#605466"/><stop offset="100%" stop-color="#352d3c"/></linearGradient>
-                            <linearGradient id="c0-moss" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6c8248"/><stop offset="100%" stop-color="#3b5026"/></linearGradient>
-                            <linearGradient id="c0-fall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="48%" stop-color="#ece8f8"/><stop offset="100%" stop-color="#c3b8dd" stop-opacity=".22"/></linearGradient>
-                          </defs>
-                          <rect width="300" height="400" fill="url(#c0-sky)"/>
-                          <path d="M0 88 C56 75 118 80 168 74 L300 64 L300 310 L0 310 Z" fill="url(#c0-rock)"/>
-                          <path d="M166 80 C210 72 256 66 300 62 L300 296 L190 296 C178 214 172 142 166 80 Z" fill="url(#c0-moss)"/>
-                          <path d="M155 80 C166 76 180 80 188 84 C200 152 210 226 220 306 L134 306 C142 222 148 148 155 80 Z" fill="url(#c0-fall)"/>
-                          <path d="M0 290 C68 272 130 280 195 298 C240 278 272 248 300 238 L300 400 L0 400 Z" fill="#2b3d25"/>
-                          <path d="M0 328 C90 308 188 332 300 310 L300 400 L0 400 Z" fill="#1d2b18"/>
-                        </svg>
+                        <img src="/assets/img/swipe/deck-1-waterfall.webp" alt="" width="720" height="960" class="block h-full w-full object-cover" loading="lazy" decoding="async">
                         <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/70 to-transparent"></div>
                         <span aria-hidden="true" class="ios-swipe-stamp ios-swipe-stamp--keep pointer-events-none absolute start-3 top-3 -rotate-6 rounded-lg border-2 border-[#4ade80] bg-black/75 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#4ade80] shadow-lg backdrop-blur-md">Tieni</span>
                         <span aria-hidden="true" class="ios-swipe-stamp ios-swipe-stamp--delete pointer-events-none absolute end-3 top-3 rotate-6 rounded-lg border-2 border-[#ff6961] bg-black/75 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#ff6961] shadow-lg backdrop-blur-md">Elimina</span>
@@ -454,16 +428,7 @@ const { quickAnswer = "", iosVersion } = Astro.props;
 
                       <!-- Card 1: Golden Coastal Sunset -->
                       <div role="img" aria-label="Foto" aria-labelledby="ios-deck-photo-label ios-card-1-date ios-card-1-size" aria-hidden="true" class="ios-deck-card cursor-grab active:cursor-grabbing" data-deck-card data-pos="1">
-                        <svg viewBox="0 0 300 400" class="block h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                          <defs>
-                            <linearGradient id="c1-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3c5482"/><stop offset="52%" stop-color="#dc8878"/><stop offset="100%" stop-color="#ffcf90"/></linearGradient>
-                            <linearGradient id="c1-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e39d7e"/><stop offset="45%" stop-color="#4e6e8f"/><stop offset="100%" stop-color="#1e3148"/></linearGradient>
-                          </defs>
-                          <rect width="300" height="400" fill="url(#c1-sky)"/>
-                          <circle cx="195" cy="186" r="34" fill="#fff4c9" opacity=".95"/>
-                          <rect y="218" width="300" height="182" fill="url(#c1-sea)"/>
-                          <path d="M0 326 Q110 296 230 342 L300 320 L300 400 L0 400 Z" fill="#18212e"/>
-                        </svg>
+                        <img src="/assets/img/swipe/deck-2-coast-sunset.webp" alt="" width="720" height="960" class="block h-full w-full object-cover" loading="lazy" decoding="async">
                         <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/70 to-transparent"></div>
                         <span aria-hidden="true" class="ios-swipe-stamp ios-swipe-stamp--keep pointer-events-none absolute start-3 top-3 -rotate-6 rounded-lg border-2 border-[#4ade80] bg-black/75 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#4ade80] shadow-lg backdrop-blur-md">Tieni</span>
                         <span aria-hidden="true" class="ios-swipe-stamp ios-swipe-stamp--delete pointer-events-none absolute end-3 top-3 rotate-6 rounded-lg border-2 border-[#ff6961] bg-black/75 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#ff6961] shadow-lg backdrop-blur-md">Elimina</span>
@@ -475,16 +440,7 @@ const { quickAnswer = "", iosVersion } = Astro.props;
 
                       <!-- Card 2: Alpine Sunrise Peaks -->
                       <div role="img" aria-label="Foto" aria-labelledby="ios-deck-photo-label ios-card-2-date ios-card-2-size" aria-hidden="true" class="ios-deck-card cursor-grab active:cursor-grabbing" data-deck-card data-pos="2">
-                        <svg viewBox="0 0 300 400" class="block h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                          <defs>
-                            <linearGradient id="c2-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#608fbf"/><stop offset="58%" stop-color="#a8cde0"/><stop offset="100%" stop-color="#f3dfc1"/></linearGradient>
-                          </defs>
-                          <rect width="300" height="400" fill="url(#c2-sky)"/>
-                          <circle cx="88" cy="115" r="24" fill="#fff7da"/>
-                          <path d="M0 245 L72 155 L146 230 L216 140 L300 225 L300 400 L0 400 Z" fill="#6b8399"/>
-                          <path d="M0 278 L98 208 L188 272 L262 214 L300 250 L300 400 L0 400 Z" fill="#3a5d54"/>
-                          <path d="M0 326 Q110 296 300 322 L300 400 L0 400 Z" fill="#1e3830"/>
-                        </svg>
+                        <img src="/assets/img/swipe/deck-3-alpine-sunrise.webp" alt="" width="720" height="960" class="block h-full w-full object-cover" loading="lazy" decoding="async">
                         <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/70 to-transparent"></div>
                         <span aria-hidden="true" class="ios-swipe-stamp ios-swipe-stamp--keep pointer-events-none absolute start-3 top-3 -rotate-6 rounded-lg border-2 border-[#4ade80] bg-black/75 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#4ade80] shadow-lg backdrop-blur-md">Tieni</span>
                         <span aria-hidden="true" class="ios-swipe-stamp ios-swipe-stamp--delete pointer-events-none absolute end-3 top-3 rotate-6 rounded-lg border-2 border-[#ff6961] bg-black/75 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#ff6961] shadow-lg backdrop-blur-md">Elimina</span>
@@ -496,20 +452,7 @@ const { quickAnswer = "", iosVersion } = Astro.props;
 
                       <!-- Card 3: Evening City Neon -->
                       <div role="img" aria-label="Foto" aria-labelledby="ios-deck-photo-label ios-card-3-date ios-card-3-size" aria-hidden="true" class="ios-deck-card cursor-grab active:cursor-grabbing" data-deck-card data-pos="hidden">
-                        <svg viewBox="0 0 300 400" class="block h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                          <defs>
-                            <linearGradient id="c3-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#12142b"/><stop offset="65%" stop-color="#2c244b"/><stop offset="100%" stop-color="#58305a"/></linearGradient>
-                          </defs>
-                          <rect width="300" height="400" fill="url(#c3-sky)"/>
-                          <rect x="26" y="128" width="54" height="190" rx="4" fill="#1c1c34"/>
-                          <rect x="92" y="92" width="66" height="226" rx="4" fill="#23213e"/>
-                          <rect x="172" y="144" width="52" height="174" rx="4" fill="#1a1a30"/>
-                          <rect x="234" y="110" width="46" height="208" rx="4" fill="#252242"/>
-                          <rect x="104" y="164" width="42" height="16" rx="3" fill="#ff5a14" opacity=".85"/>
-                          <rect x="38" y="210" width="30" height="14" rx="3" fill="#64d2ff" opacity=".8"/>
-                          <rect x="184" y="202" width="28" height="16" rx="3" fill="#ffd60a" opacity=".8"/>
-                          <rect y="302" width="300" height="98" fill="#0d0e1a"/>
-                        </svg>
+                        <img src="/assets/img/swipe/deck-4-cafe-window.webp" alt="" width="720" height="960" class="block h-full w-full object-cover" loading="lazy" decoding="async">
                         <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/70 to-transparent"></div>
                         <span aria-hidden="true" class="ios-swipe-stamp ios-swipe-stamp--keep pointer-events-none absolute start-3 top-3 -rotate-6 rounded-lg border-2 border-[#4ade80] bg-black/75 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#4ade80] shadow-lg backdrop-blur-md">Tieni</span>
                         <span aria-hidden="true" class="ios-swipe-stamp ios-swipe-stamp--delete pointer-events-none absolute end-3 top-3 rotate-6 rounded-lg border-2 border-[#ff6961] bg-black/75 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#ff6961] shadow-lg backdrop-blur-md">Elimina</span>
@@ -729,7 +672,7 @@ const { quickAnswer = "", iosVersion } = Astro.props;
       <p class="lede mt-4">Gratis, open source e local-first come l'app iPhone. Cambia schermata per vedere cosa fa &mdash; non viene mai eliminato nulla senza la tua revisione.</p>
     </div>
 
-    <fieldset class="mac-home-demo mx-auto mt-10 w-full max-w-[1040px] min-w-0 border-0 p-0" data-reveal>
+    <fieldset class="mac-home-demo mac-wallpaper mx-auto mt-10 w-full max-w-[1040px] min-w-0 border-0 p-0" data-reveal>
       <legend class="sr-only">TidyByte per Mac — schermate</legend>
       <input type="radio" name="tidy-mac-home" id="tidy-mac-home-overview" class="sr-only" checked>
       <input type="radio" name="tidy-mac-home" id="tidy-mac-home-developer" class="sr-only">
