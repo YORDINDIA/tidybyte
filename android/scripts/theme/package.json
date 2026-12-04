@@ -1,0 +1,12 @@
+{
+  "name": "tidybyte-theme",
+  "private": true,
+  "type": "module",
+  "description": "Generates the fallback Material color scheme in Color.kt. Dev only.",
+  "scripts": {
+    "generate": "node scheme.mjs"
+  },
+  "devDependencies": {
+    "@material/material-color-utilities": "0.4.0"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "designsystem_back": { "draft": true, "en": "Back" },
+  "designsystem_delete_n_size": {
+    "draft": true,
+    "quantity": true,
+    "en": { "one": "Delete %1$d · %2$s", "other": "Delete %1$d · %2$s" }
+  }
+}

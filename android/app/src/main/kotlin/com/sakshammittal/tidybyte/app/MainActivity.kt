@@ -1,32 +1,58 @@
 package com.sakshammittal.tidybyte.app
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.MaterialExpressiveTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import com.sakshammittal.tidybyte.app.navigation.DeepLink
+import com.sakshammittal.tidybyte.app.navigation.SessionGate
+import com.sakshammittal.tidybyte.app.navigation.rememberNavigator
+import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 
 // AppCompatActivity, not ComponentActivity: per-app language on API 30-32 needs it.
 class MainActivity : AppCompatActivity() {
+    // Conflated: a link that arrives before the first composition waits for it; a newer link replaces an unread one.
+    private val links = Channel<DeepLink>(Channel.CONFLATED)
+    private val linkFlow = links.receiveAsFlow()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        setContent { TidyApp() }
+        val container = (application as TidyApplication).container
+        container.consent.attach(this)
+        // On a restore the saved back stacks already show where the launch link led.
+        if (savedInstanceState == null) offer(intent)
+        setContent {
+            CompositionLocalProvider(LocalAppContainer provides container) {
+                TidyApp(container.gate, linkFlow)
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        offer(intent)
+    }
+
+    private fun offer(intent: Intent?) {
+        DeepLink.parse(intent?.dataString)?.let(links::trySend)
     }
 }
 
+/** The theme and the tab shell. Each link from [links] goes through the navigator, so the session gate applies. */
 @Composable
-fun TidyApp() {
-    MaterialExpressiveTheme {
-        Surface(Modifier.fillMaxSize()) {
-            // Edge-to-edge: keep the text clear of the status bar and cutout.
-            Text("TidyByte", Modifier.safeDrawingPadding())
-        }
+fun TidyApp(gate: SessionGate = SessionGate(), links: Flow<DeepLink> = emptyFlow()) {
+    TidyTheme {
+        val navigator = rememberNavigator(gate)
+        LaunchedEffect(navigator, links) { links.collect(navigator::handle) }
+        RootScaffold(navigator)
     }
 }

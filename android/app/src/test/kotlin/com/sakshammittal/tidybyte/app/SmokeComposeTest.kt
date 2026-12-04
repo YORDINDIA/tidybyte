@@ -14,8 +14,8 @@ class SmokeComposeTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun showsAppName() {
+    fun showsTheShell() {
         composeRule.setContent { TidyApp() }
-        composeRule.onNodeWithText("TidyByte").assertIsDisplayed()
+        composeRule.onNodeWithText("Storage").assertIsDisplayed()
     }
 }
