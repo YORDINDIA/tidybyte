@@ -71,9 +71,9 @@ Each spike is an instrumented test in `androidTest/.../spike/`. A spike result c
 | SP7 | No network. | The merged `standard` manifest has no `INTERNET` and no `CctBackendFactory`. ML Kit works on an AOSP image without Play services. `TrafficStats` shows 0 bytes. | Ship `standard` only. Drop an ML Kit feature that does not work without Play services. | Wave 0 |
 | SP8 | LiteRT embedder. Choose the LiteRT artifact that has no transitive dependency on `datatransport`. | APK size acceptable, 16 KB page alignment, under 10 ms per image, and a clean split of near-duplicates from distinct photos on the fixtures. The result sets the thresholds. | Use dHash only (D1). | Wave 0 |
 | SP9 | HEIC output. Write a 4000x3000 image at quality 80 with EXIF. | It decodes. The EXIF date and GPS read back. It takes under 5 s. | JPEG (D6). | QA, Wave 4 |
-| SP10 | Media3 Transformer. Compress a 1080p 30 s clip to 720p in a worker with the media-processing service type, on API 34 and 36. | Progress updates. The output plays. `dumpsys` shows the service type (`dataSync` on API 34, `mediaProcessing` on API 36). | Drive Transformer from a thread with a Looper. | QA, Wave 4 |
+| SP10 | Media3 Transformer. Compress a 1080p 30 s clip to 720p in a worker with the media-processing service type, on API 34 and 36. | Progress updates. The output plays. `dumpsys` shows the `mediaProcessing` service type on both levels. | Drive Transformer from a thread with a Looper. If `mediaProcessing` fails on API 34, use `dataSync` on API 34 and below. | QA, Wave 4 |
 | SP11 | Motion Photo. Detect and parse Pixel and Samsung samples with Media3 `MotionPhotoMetadata`. | Both parse. ExoPlayer shows a video track. The stripped file is the original size minus the video length, and has no video track. | JPEG marker walk: the still ends at the first EOI after the primary SOS. For a Samsung `SEFH`/`SEFT` trailer, cut before the trailer. | QA, Wave 5 |
-| SP12 | Languages on API 30 and 36, from an AppCompat Compose activity. Switch to `iw`, `zh-Hans` and `pt-BR`. | Strings and RTL layout are correct. A zh-CN system locale picks `b+zh+Hans`. | Offer the in-app language picker on API 33+ only. Use the system setting on API 30-32. | Wave 0 |
+| SP12 | Languages on API 30 and 36, from an AppCompat Compose activity. Switch to `ar`, `iw`, `zh-Hans` and `pt-BR`. | Strings are correct. `ar` and `iw` use the RTL layout. A zh-CN system locale picks `b+zh+Hans`. | Offer the in-app language picker on API 33+ only. Use the system setting on API 30-32. | Wave 0 |
 | SP13 | XMP write. `ExifInterface` writes `TAG_XMP` into a JPEG and keeps the other EXIF tags. | Both hold. | Rewrite the XMP segment by hand. | QA, Wave 5 |
 
 ---
@@ -143,7 +143,7 @@ These rules are frozen in `core.media` and unit-tested in `DetectionRulesTest`.
 
 **Other permissions.**
 - `POST_NOTIFICATIONS` is requested only when the user turns on reminders.
-- `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_MEDIA_PROCESSING`, for compression (§3.3).
+- `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_MEDIA_PROCESSING`, for compression (§3.3). Add `FOREGROUND_SERVICE_DATA_SYNC` only if SP10 needs the `dataSync` fallback.
 
 ### 1.5 Persistence
 
@@ -168,14 +168,14 @@ Room v1. Export the schema to `app/schemas/`. The column lists below are the min
 |---|---|
 | `defaultSwipeFilter` | `notSwipedYet` |
 | `similarPhotoTimeWindow` | 5 s, range 1-60 |
-| `blurSensitivity` | medium |
-| `smartCategorySensitivity` | balanced |
+| `blurSensitivity` | `medium` |
+| `smartCategorySensitivity` | `balanced` |
 | `largeFileThresholdMB` | 10, range 5-500, step 5 |
 | `hasSeenZoomHint` | false |
 | `defaultCompressionPreset` | `1080p` |
 | `defaultPhotoCompressionPreset` | `high` |
 | `deletePhotoOriginalsAfterCompression` | true |
-| `photoCompressionSortOrder` | recently added |
+| `photoCompressionSortOrder` | `recentlyAdded` |
 | `cleanupRemindersEnabled` | false |
 | `reminderWeekday` | 1 (Sunday) |
 | `recentAlbumIds` | empty. Holds up to 5 recent folder names. |
@@ -591,7 +591,7 @@ Line references in this section are to `Features/Swipe/SwipeSessionViewModel.swi
   - Copy note: "Step 2 of 2 · Confirm to move the originals to trash".
 - **Copy only.** `deletePhotoOriginalsAfterCompression = false` sets the outcome to kept. The screen has its own "Delete Originals" toggle. Its default comes from Settings.
 - **Metadata carried to the copy.** `DATE_TAKEN`, the same `RELATIVE_PATH`, `IS_FAVORITE`, EXIF and XMP dates, GPS and orientation. The iOS hidden flag is dropped.
-- **Background.** A WorkManager foreground worker encodes and saves. Service type `dataSync` on API 30-34 and `mediaProcessing` on API 35+ (SP10). The originals commit waits for the app to be in the foreground.
+- **Background.** A WorkManager foreground worker encodes and saves. Service type `mediaProcessing` on all API levels. The type is new in API 35, but the docs allow it on earlier levels. SP10 checks it on API 34. If it fails there, use `dataSync` on API 34 and below. Start the worker only while the app is visible. The originals commit waits for the app to be in the foreground.
 - **Reconcile.** On app launch and when a tool opens, with full access only (`Shared/Utilities/CompressionJournal.swift:354-356`).
   - Use the table at `Shared/Utilities/CompressionJournal.swift:289-308`.
   - "Original exists" means the row is present and `IS_TRASHED=0`.
@@ -816,7 +816,7 @@ Sources: `Features/GooglePhotos/GooglePhotosHomeView.swift`, `Features/GooglePho
 - **Navigation.** `NavigationSuiteScaffold` with 4 tabs: Swipe, Cleanup, Storage, Settings. A bottom bar on phones, a navigation rail on tablets and foldables. Each tab has its own back stack.
 - **Back.** The exit gate intercepts predictive back.
 - **Network.** None unless Google Photos is signing in or signed in.
-- **App start.** Open the Room database. If it cannot open, fall back to an in-memory database and show the database error state (`App/TidybyteApp.swift`).
+- **App start.** Open the Room database. If it cannot open, fall back to an in-memory database. If that also fails, show the database error state (`App/TidybyteApp.swift`).
 - **Lifecycle.**
   - Activity recreation and process death keep marks and queued moves.
   - When the app goes to the background (`ProcessLifecycleOwner` ON_STOP), flush the saved scans on an app-scoped coroutine (`App/RootView.swift:132-134`).
