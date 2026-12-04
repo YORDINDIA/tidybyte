@@ -16,7 +16,7 @@
     <string name="x_of_media_will_be_deleted_from_photos">%s of media will be deleted from Photos.</string>
     <string name="x_total">%s total</string>
     <string name="x_used">%s used</string>
-    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s with TidyByte — a private, on-device photo cleanup app. %2$s</string>
+    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s with TidyByte, a private, on-device photo cleanup app. %2$s</string>
     <plurals name="x_n_items_cleaned">
         <item quantity="one">%1$s · %2$d item cleaned</item>
         <item quantity="other">%1$s · %2$d items cleaned</item>
@@ -204,7 +204,7 @@
     <string name="s_1_burst_cleaned_down_to_a_single_photo">1 burst cleaned down to a single photo.</string>
     <string name="s_3_years">3 Years</string>
     <string name="s_6_months">6 Months</string>
-    <string name="a_screen_time_or_device_management_restriction_is_blocking_p">A Screen Time or device-management restriction is blocking photo access. The Photos switch in Settings cannot change it — that restriction has to be lifted first.</string>
+    <string name="a_screen_time_or_device_management_restriction_is_blocking_p">A Screen Time or device-management restriction is blocking photo access. The Photos switch in Settings cannot change it. That restriction has to be lifted first.</string>
     <string name="a_lens_smudge_may_have_reduced_image_clarity">A lens smudge may have reduced image clarity.</string>
     <string name="album">ALBUM</string>
     <string name="about">About</string>
@@ -270,7 +270,7 @@
     <string name="camera">Camera</string>
     <string name="camera_formats">Camera Formats</string>
     <string name="can_t_fit">Can\'t fit</string>
-    <string name="can_t_reach_the_size_limit_kept_original">Can\'t reach the size limit — kept original</string>
+    <string name="can_t_reach_the_size_limit_kept_original">Can\'t reach the size limit: kept original</string>
     <string name="cancel">Cancel</string>
     <string name="cancel_compression">Cancel compression</string>
     <string name="cancel_new_album">Cancel new album</string>
@@ -321,7 +321,7 @@
     <string name="converted_n_of_n_n_failed">Converted %1$d of %2$d. %3$d failed.</string>
     <string name="copies_kept_both_versions_are_in_your_library_delete_either">Copies kept. Both versions are in your library; delete either one in Photos.</string>
     <string name="copy_saved">Copy saved</string>
-    <string name="copy_saved_x_original_kept">Copy saved (%s) — original kept</string>
+    <string name="copy_saved_x_original_kept">Copy saved (%s). Original kept.</string>
     <string name="could_not_clear_swipe_history_please_try_again">Could not clear swipe history. Please try again.</string>
     <string name="could_not_open_the_sign_in_page">Could not open the sign-in page.</string>
     <string name="couldn_t_send_feedback">Couldn\'t Send Feedback</string>
@@ -402,7 +402,7 @@
     <string name="deselect_photo">Deselect photo</string>
     <string name="deselect_video">Deselect video</string>
     <string name="detect_low_quality_photos">Detect Low-Quality Photos</string>
-    <string name="detected_by_file_name_heuristics_may_include_some_camera_pho">Detected by file name heuristics — may include some camera photos</string>
+    <string name="detected_by_file_name_heuristics_may_include_some_camera_pho">Detected by file name heuristics. May include some camera photos.</string>
     <string name="device_storage">Device Storage</string>
     <string name="discard">Discard</string>
     <string name="dismiss">Dismiss</string>
@@ -601,7 +601,7 @@
     <string name="no_photos_larger_than_n_mb_lower_the_threshold_or_switch_to">No photos larger than %d MB. Lower the threshold or switch to All/Videos.</string>
     <string name="no_photos_over_n_mb_are_left_to_compress_heic_photos_are_alr">No photos over %d MB are left to compress. HEIC photos are already small.</string>
     <string name="no_savings">No savings</string>
-    <string name="no_savings_kept_original">No savings — kept original</string>
+    <string name="no_savings_kept_original">No savings: kept original</string>
     <string name="no_screen_recordings_were_found">No screen recordings were found.</string>
     <string name="no_videos_larger_than_n_mb_lower_the_threshold_or_switch_to">No videos larger than %d MB. Lower the threshold or switch to All/Photos.</string>
     <string name="none">None</string>
@@ -650,7 +650,7 @@
     <string name="opens_the_photo_full_screen">Opens the photo full screen</string>
     <string name="opens_the_side_by_side_comparison">Opens the side-by-side comparison</string>
     <string name="organize_by_content">Organize by Content</string>
-    <string name="original_kept_both_versions_in_your_library">Original kept — both versions in your library</string>
+    <string name="original_kept_both_versions_in_your_library">Original kept: both versions are in your library</string>
     <string name="originals_kept">Originals Kept</string>
     <string name="other">Other</string>
     <string name="out_of_focus_poorly_lit">Out-of-focus &amp; poorly lit</string>
@@ -735,7 +735,7 @@
     <string name="review_low_scoring_photos_lowest_first">Review low-scoring photos, lowest first</string>
     <string name="review_media_in_chat_albums">Review media in chat albums</string>
     <string name="review_now">Review now</string>
-    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.</string>
+    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album. You can undo any mistake.</string>
     <string name="review_photos_and_videos_taken_on_or_before_a_date">Review photos and videos taken on or before a date</string>
     <string name="review_photos_from_a_specific_album">Review photos from a specific album</string>
     <string name="review_progress">Review progress</string>
@@ -841,7 +841,7 @@
     <string name="start_this_deck_over">Start this deck over?</string>
     <string name="start_with_x">Start with %s</string>
     <string name="step_1_of_2_saving_copy_n_of_n">Step 1 of 2 · Saving copy %1$d of %2$d</string>
-    <string name="still_adding_please_wait_a_moment_and_try_again">Still adding — please wait a moment and try again.</string>
+    <string name="still_adding_please_wait_a_moment_and_try_again">Still adding. Please wait a moment and try again.</string>
     <string name="still_image">Still image</string>
     <string name="stop">Stop</string>
     <string name="storage">Storage</string>

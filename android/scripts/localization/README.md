@@ -26,6 +26,7 @@ commit the result. Do not edit the generated files. Each one starts with
 | `ios-names.json` | English iOS key to resource name. Committed. |
 | `ios-specific.json` | iOS keys with iPhone wording. They are not written to `strings_ios.xml`. |
 | `plural-args.json` | For each plural key with 2 or more counts: the argument (1-based) that is the quantity. |
+| `en-overrides.json` | iOS English key to Android English value. Changes `values/` only; translations stay. |
 | `strings/<feature>.json` | Android-only strings, one file per owner. |
 
 ## Outputs
@@ -77,6 +78,26 @@ of the locale. Arguments stay in English order. Call it with
 `plural-args.json`, `quantity` is the argument at the given index. Example:
 `"%lld total · %lld removable · %@": 2` means
 `pluralStringResource(R.plurals.n_total_n_removable_x, removable, total, removable, size)`.
+
+## English overrides
+
+The design rules ban em dashes (U+2014) in English UI copy. The iOS catalog
+uses them, and many translations use a dash as normal punctuation. To fix the
+English without losing the translations, add the key to `en-overrides.json`:
+
+```json
+{
+  "No savings — kept original": "No savings: kept original",
+  "Copy saved (%@) — original kept": "Copy saved (%s). Original kept."
+}
+```
+
+- The key is the iOS English key. The value is in Android format.
+- The build writes the value to `values/strings_ios.xml` only. The resource
+  name and all 20 translations do not change.
+- The override must take the same arguments as the iOS English.
+- Plain strings only. A key in `ios-specific.json` cannot have an override:
+  edit its `platform_<name>` entry in `strings/platform.json` instead.
 
 ## Android-only strings
 
@@ -137,3 +158,7 @@ remove `"draft": true`.
   rewrite with no `platform_<name>`.
 - `plural-args.json` keys that differ from the plural keys with 2 or more
   counts, or an index that does not point to a count.
+- An em dash in any English value written to `values/`. The error names the
+  key. Fix it in `en-overrides.json` or in the JSON file.
+- An `en-overrides.json` key that is not in the catalog, is a plural, is in
+  `ios-specific.json`, or has placeholders that differ from the iOS English.

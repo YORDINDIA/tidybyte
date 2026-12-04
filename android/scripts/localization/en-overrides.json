@@ -1,0 +1,11 @@
+{
+  "%@ with TidyByte — a private, on-device photo cleanup app. %@": "%1$s with TidyByte, a private, on-device photo cleanup app. %2$s",
+  "A Screen Time or device-management restriction is blocking photo access. The Photos switch in Settings cannot change it — that restriction has to be lifted first.": "A Screen Time or device-management restriction is blocking photo access. The Photos switch in Settings cannot change it. That restriction has to be lifted first.",
+  "Can't reach the size limit — kept original": "Can't reach the size limit: kept original",
+  "Copy saved (%@) — original kept": "Copy saved (%s). Original kept.",
+  "Detected by file name heuristics — may include some camera photos": "Detected by file name heuristics. May include some camera photos.",
+  "No savings — kept original": "No savings: kept original",
+  "Original kept — both versions in your library": "Original kept: both versions are in your library",
+  "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album. You can undo any mistake.",
+  "Still adding — please wait a moment and try again.": "Still adding. Please wait a moment and try again."
+}
