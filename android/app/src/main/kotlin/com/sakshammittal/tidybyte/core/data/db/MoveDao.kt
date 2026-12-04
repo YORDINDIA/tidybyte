@@ -28,6 +28,10 @@ interface MoveDao {
     @Query("SELECT COUNT(*) FROM pending_move WHERE state = 'Queued'")
     fun queuedCount(): Flow<Int>
 
+    /** The "Couldn't move N items." line. */
+    @Query("SELECT COUNT(*) FROM pending_move WHERE state = 'Failed'")
+    fun failedCount(): Flow<Int>
+
     /** Start Over is off while the deck has queued moves. */
     @Query("SELECT COUNT(*) FROM pending_move WHERE state = 'Queued' AND deckKey = :deckKey")
     suspend fun queuedCountInDeck(deckKey: String): Int
@@ -45,6 +49,14 @@ interface MoveDao {
     /** Undo before apply. An applied or failed row stays. */
     @Query("DELETE FROM pending_move WHERE assetKey = :key AND state = 'Queued'")
     suspend fun deleteQueued(key: String)
+
+    /** A confirmed reverse move: the file is back where it was. */
+    @Query("DELETE FROM pending_move WHERE assetKey = :key AND state = 'Applied'")
+    suspend fun deleteApplied(key: String)
+
+    /** The banner's Discard, for the keys it read; at most `MAX_SQL_ARGS` keys. */
+    @Query("DELETE FROM pending_move WHERE state = 'Queued' AND assetKey IN (:keys)")
+    suspend fun deleteQueued(keys: List<String>)
 
     /** The banner's Discard. */
     @Query("DELETE FROM pending_move WHERE state = 'Queued'")
