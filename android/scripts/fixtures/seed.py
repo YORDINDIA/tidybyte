@@ -591,6 +591,7 @@ def main():
         adb(a.serial, "shell", f"printf '%s\\n' '{listing}' >> {MANIFEST}")
 
     print("Scan:", scan(a.serial) or "(no output)")
+    adb(a.serial, "shell", "sync")  # `emu kill` right after a seed otherwise leaves 0-byte files on the next boot
     fav = mark_favorites(a.serial) if "favorites" in sets else None
 
     pushed = defaultdict(lambda: [0, 0])

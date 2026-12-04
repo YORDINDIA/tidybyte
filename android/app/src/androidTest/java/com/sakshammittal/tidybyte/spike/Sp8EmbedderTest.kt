@@ -52,7 +52,7 @@ class Sp8EmbedderTest {
         fun embed(b: Bitmap): FloatArray {
             val t0 = SystemClock.elapsedRealtimeNanos()
             // Metadata: NormalizationOptions mean 0, std 255 -> [0, 1]. Whole frame resized, no crop.
-            val s = Bitmap.createScaledBitmap(b, side, side, true)
+            val s = downscale(b, side, side)
             val px = IntArray(side * side).also { s.getPixels(it, 0, side, 0, 0, side, side) }
             input.rewind()
             for (p in px) {
@@ -169,12 +169,19 @@ class Sp8EmbedderTest {
 
     /** 9x8 grayscale, one bit per horizontal neighbour comparison. */
     private fun dHash(b: Bitmap): Long {
-        val s = Bitmap.createScaledBitmap(b, 9, 8, true)
+        val s = downscale(b, 9, 8)
         var h = 0L
         for (y in 0 until 8) for (x in 0 until 8) {
             if (luma(s.getPixel(x, y)) > luma(s.getPixel(x + 1, y))) h = h or (1L shl (y * 8 + x))
         }
         return h
+    }
+
+    /** Halve with bilinear filtering until close, then scale: one bilinear step from 512 px samples too few pixels. */
+    private fun downscale(src: Bitmap, w: Int, h: Int): Bitmap {
+        var b = src
+        while (b.width >= 2 * w && b.height >= 2 * h) b = Bitmap.createScaledBitmap(b, b.width / 2, b.height / 2, true)
+        return Bitmap.createScaledBitmap(b, w, h, true)
     }
 
     private fun luma(p: Int) = 0.299 * ((p shr 16) and 0xFF) + 0.587 * ((p shr 8) and 0xFF) + 0.114 * (p and 0xFF)
