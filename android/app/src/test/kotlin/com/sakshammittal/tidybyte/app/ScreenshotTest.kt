@@ -118,6 +118,14 @@ class ScreenshotTest {
     }
 
     @Test
+    @Config(qualifiers = "w840dp-h600dp-xhdpi")
+    fun shellOnAWideWindowUsesARail() {
+        setShell()
+        composeRule.runOnIdle { navigator.handle(DeepLink.CleanupHome) }
+        save("wide_cleanup_light")
+    }
+
+    @Test
     @Config(qualifiers = "ar-w412dp-h915dp-xhdpi")
     fun shellRightToLeft() {
         setShell()

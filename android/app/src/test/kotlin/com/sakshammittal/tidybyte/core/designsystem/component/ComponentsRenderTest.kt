@@ -15,10 +15,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
@@ -40,12 +42,17 @@ import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.fakes.FakeThumbnailLoader
 import com.sakshammittal.tidybyte.fakes.mediaItem
+import androidx.compose.ui.graphics.ImageBitmap
+import com.sakshammittal.tidybyte.core.media.api.MediaItem
+import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
+import kotlinx.coroutines.awaitCancellation
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(AndroidJUnit4::class)
 class ComponentsRenderTest {
@@ -148,6 +155,25 @@ class ComponentsRenderTest {
         cells[0].performClick()
         cells[0].assertIsOff()
         assertTrue(loader.loaded.isNotEmpty())
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun thumbnailDropsThePreviousItemsBitmapWhileTheNextLoads() {
+        val red = android.graphics.Color.RED
+        // Item 1 loads at once; any other item never finishes loading.
+        val slowLoader = object : ThumbnailLoader by FakeThumbnailLoader() {
+            override suspend fun load(item: MediaItem, sizePx: Int): ImageBitmap? =
+                if (item.id == 1L) Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888).apply { eraseColor(red) }.asImageBitmap() else awaitCancellation()
+        }
+        var item by mutableStateOf(items[0])
+        composeRule.setContent { TidyTheme { MediaThumbnail(item, slowLoader, Modifier.size(48.dp).testTag(TAG)) } }
+        fun centerPixel() = composeRule.onNodeWithTag(TAG).captureToImage().asAndroidBitmap().let { it.getPixel(it.width / 2, it.height / 2) }
+
+        assertEquals(red, centerPixel())
+        composeRule.runOnIdle { item = items[1] }
+        composeRule.waitForIdle()
+        assertTrue("item 2 is loading but item 1 still shows", centerPixel() != red)
     }
 
     private companion object {

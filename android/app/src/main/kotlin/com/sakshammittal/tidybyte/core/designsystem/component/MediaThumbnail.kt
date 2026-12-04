@@ -6,9 +6,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -30,8 +31,10 @@ fun MediaThumbnail(
     contentScale: ContentScale = ContentScale.Crop,
 ) {
     var sizePx by remember { mutableIntStateOf(0) }
-    val image by produceState<ImageBitmap?>(null, item.key, item.generationModified, sizePx, loader) {
-        if (sizePx > 0) value = loader.load(item, sizePx)
+    // Keyed on the item, so a new item never shows the last item's bitmap while it loads or after a failed load.
+    var image by remember(item.key, item.generationModified) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(item.key, item.generationModified, sizePx, loader) {
+        if (sizePx > 0) image = loader.load(item, sizePx)
     }
     Box(
         modifier

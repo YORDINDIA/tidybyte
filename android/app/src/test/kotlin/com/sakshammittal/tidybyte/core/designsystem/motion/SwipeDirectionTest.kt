@@ -53,8 +53,11 @@ class SwipeDirectionTest {
         // A squat card caps the vertical threshold at 0.4 x 500 = 200.
         assertEquals(Album, resolve(150f, -250f, h = 500f))
         assertNull(resolve(300f, -250f, h = 500f))
-        // Horizontal wins first on a diagonal past both thresholds.
+        // Horizontal wins first on a diagonal past both thresholds (iOS SwipeCardDeck), in both directions.
         assertEquals(Keep, resolve(450f, -900f))
+        assertEquals(Delete, resolve(-450f, -900f))
+        assertEquals(Keep, resolve(-450f, -900f, rtl = true))
+        assertEquals(Delete, resolve(450f, -900f, rtl = true))
     }
 
     @Test
