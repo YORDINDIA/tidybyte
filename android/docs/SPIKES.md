@@ -44,7 +44,9 @@ Agent W0-Q ran these spikes on 2026-12-04, on branch `android/w0-qa`. Each spike
 
 5. Pull the dialog captures: `adb pull /sdcard/Android/data/com.sakshammittal.tidybyte/files/spike`.
 
-Every test writes each observation to logcat tag `SPIKE` before it asserts. Tests skip (JUnit assumption) instead of failing when the device is not prepared: no `seed.py` fixtures, API below 31 for `Sp2ManageMediaTest#requestsSkipDialog`, a system locale other than zh for `Sp12LocalesTest#systemZhCnPicksHans`, or `Sp1TrashTest#b` without `#a` first. Logs and screenshots of this run are in `/private/tmp/claude-501/s/364389975306/scratchpad/w0q/` (`*.log`, `pulled/api36/*.png`, `pulled/api30/*.png`).
+Every test writes each observation to logcat tag `SPIKE` before it asserts. Tests skip (JUnit assumption) instead of failing when the device is not prepared: no `seed.py` fixtures, API below 31 for `Sp2ManageMediaTest#requestsSkipDialog`, a system locale other than zh for `Sp12LocalesTest#systemZhCnPicksHans`, or `Sp1TrashTest#b` without `#a` first. `am instrument` prints `OK (1 test)` for a skipped test too; a skip shows `AssumptionViolatedException` and `INSTRUMENTATION_STATUS_CODE: -4`, so read the SPIKE lines, not only `OK`.
+
+After the `fixture()` and skip refactor, SP1 (a, b, c), SP3, SP7, and SP12 `perAppLocales` ran again on tb30 (API 30) with the same results as below; `systemZhCnPicksHans` (locale en-US) and `Sp2ManageMediaTest#requestsSkipDialog` (API 30) skipped as designed. SP2 and SP8 ran on tb36 after the refactor. Logs and screenshots of this run are in `/private/tmp/claude-501/s/364389975306/scratchpad/w0q/` (`*.log`, `pulled/api36/*.png`, `pulled/api30/*.png`).
 
 ## Fixtures
 
@@ -115,7 +117,7 @@ A request counts as dialog-free when `RESULT_OK` arrived and the test found no M
 - `MANAGE_MEDIA` works with `READ_MEDIA_*`; `READ_EXTERNAL_STORAGE` is not needed.
 - Dialog-free trash and restore need `MANAGE_MEDIA` only.
 - A dialog-free move (`createWriteRequest`) also needs `ACCESS_MEDIA_LOCATION`. Ask for it together with the read permissions, as the plan says.
-- `createFavoriteRequest` showed no dialog on API 30 and 36 even without `MANAGE_MEDIA`, while the app held read access. The cause is not isolated (the test always grants read access). `setFavorite` can use `createFavoriteRequest` with no consent UI.
+- `createFavoriteRequest` showed no dialog on API 30 and 36 even without `MANAGE_MEDIA` (tested with full read access only). The AOSP source agrees: `PermissionActivity.shouldShowActionDialog` returns false for `favorite` and `unfavorite` before any permission check ("Favorite-related requests are automatically granted for now"), and the same method requires read access, then `MANAGE_MEDIA`, then `ACCESS_MEDIA_LOCATION` for `write`, which matches the table. Google can add a prompt later, so `setFavorite` must still launch the PendingIntent through the ActivityResult launcher and handle `RESULT_CANCELED`.
 
 ## SP3: move with RELATIVE_PATH
 
