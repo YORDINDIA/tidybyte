@@ -85,7 +85,12 @@ Each spike is an instrumented test in `androidTest/.../spike/`. A spike result c
 - The asset key is the String `"<volume>:<_ID>"`, from `VOLUME_NAME` and `_ID`. It replaces the iOS `localIdentifier` in every store.
 - The URI comes from `MediaStore.Files.getContentUri(volume, id)`.
 - The table `asset_fingerprint(assetKey PK, sizeBytes, dateTakenMs, displayName, mimeType)` stores a fingerprint for each key that a store holds.
-- Every trash and every move reads the row again just before it runs, and compares the fingerprint. A key whose fingerprint does not match is not sent and is not credited (SAFE-07, SAFE-14).
+- Every trash and every move reads the row again just before it runs, and compares the fingerprint. When a key's fingerprint does not match:
+  - drop its mark (or its tool selection, or its queued move);
+  - do not send it;
+  - do not credit it;
+  - show one notice for the batch: "N items changed since you marked them and were not deleted." (draft copy). For moves, the notice says "moved" in place of "deleted".
+  - SAFE-07 and SAFE-14 test this.
 - At process start, compare `MediaStore.getVersion(volume)` with the saved value. When it changed, re-map all stored keys by fingerprint and drop the rows that do not match. "Not Swiped Yet" history therefore survives a MediaStore rebuild. SP4 decides whether this re-map is needed.
 - The Room database is excluded from Auto Backup and device transfer. Old keys must never be restored onto a different library.
 
@@ -101,7 +106,7 @@ Each spike is an instrumented test in `androidTest/.../spike/`. A spike result c
 
 **Unknown size.** `SIZE` is null.
 - Largest First sorts these items last (`Features/Swipe/SwipeSessionViewModel.swift:536-538`).
-- A storage total that includes an item of unknown size is 0 (`Services/PhotoLibraryService.swift:1256-1259`). The UI shows a placeholder, not "0 bytes" (§4.1, SAFE-19).
+- A storage total that includes an item of unknown size is 0 (`Services/PhotoLibraryService.swift:1256-1259`). The UI shows the text "Size unknown", not "0 bytes" (§4.1, SAFE-19).
 
 ### 1.3 Detection rules
 
@@ -147,7 +152,7 @@ These rules are frozen in `core.media` and unit-tested in `DetectionRulesTest`.
 
 ### 1.5 Persistence
 
-Room v1. Export the schema to `app/schemas/`. The column lists below are the minimum that the behaviour needs. The frozen Room entities from Wave 0 (AND-02) are the source of truth for names and types.
+Room v1. Export the schema to `app/schemas/`. The column lists below are the minimum that the behaviour needs. The frozen Room entities from Wave 0 (AND-02) are the source of truth for names and types. The Wave 0 contracts agent updates this table to match the frozen entities.
 
 | Table | Columns | iOS source |
 |---|---|---|
@@ -158,7 +163,7 @@ Room v1. Export the schema to `app/schemas/`. The column lists below are the min
 | `trashed_item` | assetKey PK, uri, trashedAt, expiresAt | New. Only if SP1 shows that non-owned trashed rows are not visible (§4.2). |
 | `compression_record` | id, originalKey, mediaType {photo, video, motion}, originalSize, replacementKey, replacementSize, preset, outcome {pending, completed, skipped, failed, kept}, saveAttempted, deletesOriginal, startedAt, finishedAt | `Models/CompressionRecord.swift`, `Shared/Utilities/CompressionJournal.swift` |
 | `storage_snapshot` | day PK, usedBytes, totalBytes, photoBytes, videoBytes, screenshotBytes, motionPhotoBytes, otherBytes, reclaimableBytes | `Models/StorageSnapshot.swift` |
-| `cleanup_activity` | id, kind (13 tools plus swipe), itemCount, freedBytes, recordedAt | `Models/CleanupActivityRecord.swift` |
+| `cleanup_activity` | id, kind (13 tools, swipe, restored), itemCount, freedBytes, recordedAt. A `restored` row has a negative itemCount and negative freedBytes (§4.2). | `Models/CleanupActivityRecord.swift` |
 
 **Saved scans.** JSON files at `filesDir/scans/<tool>.json`, `formatVersion` 1, with resume checkpoints (`Shared/Utilities/SavedScanStore.swift`). A format mismatch discards the file. Under partial access, nothing is restored.
 
@@ -177,9 +182,9 @@ Room v1. Export the schema to `app/schemas/`. The column lists below are the min
 | `deletePhotoOriginalsAfterCompression` | true |
 | `photoCompressionSortOrder` | `recentlyAdded` |
 | `cleanupRemindersEnabled` | false |
-| `reminderWeekday` | 1 (Sunday) |
-| `recentAlbumIds` | empty. Holds up to 5 recent folder names. |
-| `chatAlbumIDs` | the default chat buckets (§3.2). Holds `BUCKET_ID` values. |
+| `reminderWeekday` | ISO day 1-7, Monday = 1. Default 7 (Sunday), the same day as the iOS default. iOS stores Sunday as 1. No conversion is needed, because data does not move between the platforms. |
+| `recentAlbumIds` | empty. Holds up to 5 recent `RELATIVE_PATH` values, for example `Pictures/Trips/`. |
+| `chatAlbumIDs` | the default chat folders (§3.2). Holds `RELATIVE_PATH` values, for example `Pictures/WhatsApp/`, because the media query filters on `RELATIVE_PATH`. |
 | `lastStorageScanAt` | unset |
 | `successfulActionCount`, `lastReviewPromptAt`, `pendingReviewMilestone`, `hasRatedApp` | review prompt state (§6.2) |
 | `lifetimeFreedBytes`, `lifetimeItemCount` | ledger totals cache (§5) |
@@ -312,7 +317,7 @@ Line references in this section are to `Features/Swipe/SwipeSessionViewModel.swi
 4. **Commit** (`commitDeletions`, `Features/Swipe/SwipeSessionViewModel.swift:714-798`):
    1. Read the still-marked keys from the store again.
    2. Snapshot which keys are present.
-   3. Check each key's fingerprint (§1.1). Do not send a key whose fingerprint does not match.
+   3. Check each key's fingerprint (§1.1). For a key that does not match: drop its mark from the deck, do not send it, and do not credit it. Show one notice for the batch: "N items changed since you marked them and were not deleted." (draft copy).
    4. Chunk the keys into groups of 2000 or fewer.
    5. Send `createTrashRequest(true)` for each chunk. Without `MANAGE_MEDIA`, each chunk shows its own dialog.
    6. After each `RESULT_OK`, query again with `QUERY_ARG_MATCH_TRASHED = MATCH_INCLUDE`.
@@ -327,7 +332,7 @@ Line references in this section are to `Features/Swipe/SwipeSessionViewModel.swi
    - Coroutine cancellation: silent.
 6. **Keep All Items** (`discardPendingDeletions`, `Features/Swipe/SwipeSessionViewModel.swift:812-822`): clear the marks.
 7. **Keep for Later** (`keepMarksForLater`, `Features/Swipe/SwipeSessionViewModel.swift:107`): the marks persist, and the home card shows "N marked".
-8. **After a credited batch.** A snackbar "Moved N items to trash" with **Restore**. Restore runs `createTrashRequest(false)` on that batch only (SAFE-20). Older batches are restored from the Recently deleted screen (§4.2).
+8. **After a credited batch.** A snackbar "Moved N items to trash" with **Restore**. Restore runs `createTrashRequest(false)` on that batch only (SAFE-20). It writes a `restored` ledger row for the items that the re-query confirms as restored (§4.2). Older batches are restored from the Recently deleted screen (§4.2).
 
 ### 2.6 Album: queued folder move
 
@@ -348,7 +353,7 @@ Line references in this section are to `Features/Swipe/SwipeSessionViewModel.swi
 
 **Apply at session end** (the completion screen, or any exit dialog option except Cancel):
 1. Trash first (§2.5).
-2. Check the fingerprint of each queued key (§1.1). A row that does not match is set to failed and is not sent.
+2. Check the fingerprint of each queued key (§1.1). For a row that does not match: drop the queued move (delete the `pending_move` row), do not send it, and do not count it as moved. Show one notice for the batch: "N items changed since you filed them and were not moved." (draft copy).
 3. Send one `createWriteRequest` for the queued URIs, in chunks of 2000 or fewer. With `MANAGE_MEDIA` and `ACCESS_MEDIA_LOCATION`, no dialog shows.
 4. Update `RELATIVE_PATH` for each row. Set the state to applied (with `appliedAt`) or failed.
 
@@ -658,7 +663,7 @@ Sources: `Features/Storage/StorageDashboardView.swift`, `Features/Storage/Storag
 - **Where Your Storage Goes.** By Year (Unknown last) or By Source (Camera, Saved from Apps, Screenshots, Unknown). Rows open `storage.<id>` decks.
 - **Trend.** A 30-day library size chart. One snapshot per day. Snapshots are pruned after 60 days.
 - **Pull to refresh.**
-- **Unknown size.** If any size in a total is unknown, the total shows a placeholder, not a number (SAFE-19).
+- **Unknown size.** If any size in a total is unknown, the total shows the text "Size unknown", not a number (SAFE-19).
 
 ### 4.2 Recently deleted
 
@@ -669,8 +674,8 @@ There is no system trash screen and no public intent that opens one. The app has
 - **List.** A grid of thumbnails. Each item shows its size and the days left until `DATE_EXPIRES`. A header shows the count and total size.
 - **Restore.** The user selects items, or selects all, then taps Restore. Send `createTrashRequest(uris, false)` in chunks of 2000. After each `RESULT_OK`, query again. Restored items leave the list. Cancel keeps the list as it was.
 - **Note.** "Items stay in the trash for up to 30 days. Then Android deletes them for good." SP1 confirms the period.
-- **No permanent delete.** The screen has no "Delete now" or "Empty trash" action (SAFE-04).
-- **Ledger.** The ledger is append-only (§5). A restore does not remove ledger rows.
+- **No permanent delete.** The screen has no "Delete now" and no "Empty trash" action. SAFE-04 bans permanent delete. Items leave the trash only when Android deletes them at expiry, or when the user restores them.
+- **Ledger.** Every in-app restore (this screen and the snackbar Restore in §2.5) writes one `cleanup_activity` row with kind `restored`. Its itemCount and freedBytes are negative, and cover only the items that the re-query confirms as restored. The ledger stays append-only. The lifetime totals and the widget figure therefore go down by the restored amount.
 - **Partial access.** The list shows only the items the app can see.
 - **Fallback.** If SP1 shows that the app cannot see trashed rows it does not own, keep the `trashed_item` table (§1.5). Write a row for each credited key. List only those rows. Prune rows that are past `expiresAt` or are no longer trashed.
 
@@ -680,15 +685,15 @@ There is no system trash screen and no public intent that opens one. The app has
 
 Sources: `Features/Activity/ActivityView.swift`, `Features/Activity/ActivityViewModel.swift`, `Shared/Utilities/CleanupActivitySummary.swift`.
 
-- **Ledger.** Append-only (`Shared/Utilities/CleanupLedger.swift:48`, :79). Kinds: the 13 tools plus swipe. Lifetime totals are cached in DataStore (`lifetimeFreedBytes`, `lifetimeItemCount`) for the widget.
+- **Ledger.** Append-only (`Shared/Utilities/CleanupLedger.swift:48`, :79). Kinds: the 13 tools, swipe, and `restored`. A `restored` row has a negative itemCount and negative freedBytes (§4.2). Lifetime totals are cached in DataStore (`lifetimeFreedBytes`, `lifetimeItemCount`) for the widget.
 - A compression row counts only when it is completed (COMP-01). If a read fails, keep the cached totals.
 - **Screen.**
   - Hero: freed bytes.
   - "items, all time".
   - Active days and "this month".
   - 30-day chart.
-  - "Where It Came From", by tool.
-  - "Recent Cleanups": the latest 25.
+  - "Where It Came From", by tool. Restores show as one "Restored" row with a negative value.
+  - "Recent Cleanups": the latest 25. A restore shows as "Restored".
 - **Note.** "Space comes back when items leave the trash, after up to 30 days."
 
 ---
@@ -901,7 +906,7 @@ Each test must pass before release. Layer key: U = JVM unit, R = Robolectric, I 
    - 5 keys are requested: 1 vanished before the request, and 1 is still present and not trashed after `RESULT_OK`.
    - Then the ledger itemCount = 3, and freedBytes = the sum of the 3 sizes captured before the request.
    - Under partial access, absence alone is never credited.
-   - A key whose fingerprint no longer matches (§1.1) is not sent and not credited.
+   - A key whose fingerprint no longer matches (§1.1) loses its mark, is not sent and is not credited. One notice shows the count.
    - Tests: `TrashCommitTest.creditsOnlyConfirmedRemovals`, `.partialAccessAbsenceNotCredited`, `.fingerprintMismatchNotSent`.
 8. **SAFE-08 User cancel.** U.
    - `RESULT_CANCELED` on the first chunk: the ledger does not change, the marks and the tool selection stay, and "Nothing was deleted." shows.
@@ -938,8 +943,8 @@ Each test must pass before release. Layer key: U = JVM unit, R = Robolectric, I 
     - A declined consent keeps the queue.
     - Undo before apply removes the queued move and sends no write request.
     - Undo after apply sends a reverse move to `fromRelativePath`.
-    - A queued move whose fingerprint no longer matches is set to failed and is not sent.
-    - Tests: `MoveQueueTest.*`, `MoveApplyTest`.
+    - A queued move whose fingerprint no longer matches is dropped from the queue, is not sent and is not counted as moved. One notice shows the count.
+    - Tests: `MoveQueueTest.*`, `MoveApplyTest`, `MoveApplyTest.fingerprintMismatchDropped`.
 15. **SAFE-15 Exit gate.** R.
     - Back, predictive back or a tab change with pending marks opens the dialog. Cancel keeps the session.
     - A deep link that arrives during a session with pending marks is parked until the gate resolves.
@@ -959,9 +964,10 @@ Each test must pass before release. Layer key: U = JVM unit, R = Robolectric, I 
 19. **SAFE-19 Unknown size.** U.
     - Photo compression skips the item.
     - Largest First sorts it last.
-    - A storage total that includes it shows the unknown-size placeholder, not a number.
+    - A storage total that includes it shows the text "Size unknown", not a number.
     - Test: `UnknownSizeTest`.
 20. **SAFE-20 Restore matches the batch.** I.
     - The snackbar Restore un-trashes exactly the last credited batch.
     - The Recently deleted screen restores exactly the selected items.
-    - Tests: `TrashRestoreTest`, `RecentlyDeletedTest`.
+    - Each restore writes one `restored` ledger row with a negative itemCount and negative freedBytes for the items the re-query confirms as restored. An item that the re-query does not confirm is not in the row. The lifetime totals go down by the same amount.
+    - Tests: `TrashRestoreTest`, `RecentlyDeletedTest`, `CleanupLedgerTest.restoreWritesNegativeRow`.
