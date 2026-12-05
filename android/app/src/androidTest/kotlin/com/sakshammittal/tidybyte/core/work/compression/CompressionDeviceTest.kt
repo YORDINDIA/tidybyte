@@ -25,7 +25,6 @@ import com.sakshammittal.tidybyte.spike.Answer
 import com.sakshammittal.tidybyte.spike.Consent
 import com.sakshammittal.tidybyte.spike.Spike
 import java.io.File
-import java.io.OutputStream
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -60,13 +59,13 @@ class CompressionDeviceTest {
     private class HalfSizeJpeg(private val before: (Int) -> Unit = {}) : Encoder {
         private var n = 0
         override val mediaType = CompressionMediaType.Photo
-        override val preset = "device-test"
+        override fun preset(item: MediaItem) = "device-test"
 
-        override suspend fun encode(original: MediaItem, out: OutputStream): EncodeResult {
+        override suspend fun encode(original: MediaItem, out: File): EncodeResult {
             before(++n)
             val options = BitmapFactory.Options().apply { inSampleSize = 2 }
             val bitmap = checkNotNull(Spike.cr.openInputStream(original.uri)).use { BitmapFactory.decodeStream(it, null, options) }
-            checkNotNull(bitmap).compress(Bitmap.CompressFormat.JPEG, 50, out)
+            out.outputStream().use { checkNotNull(bitmap).compress(Bitmap.CompressFormat.JPEG, 50, it) }
             return EncodeResult("image/jpeg")
         }
     }

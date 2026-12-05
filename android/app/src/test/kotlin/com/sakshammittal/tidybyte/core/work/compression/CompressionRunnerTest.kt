@@ -244,6 +244,87 @@ class CompressionRunnerTest {
         assertEquals(0, f.trashed(items[0].key))
     }
 
+    /** W5-A: each row keeps its own preset (iOS `PhotoItem.selectedPreset`); null from the encoder saves nothing. */
+    @Test
+    fun eachRowJournalsItsPresetAndNothingToSaveEndsSkipped() = runBlocking {
+        val items = f.seed(f.photo(1, 900_000), f.photo(2, 800_000))
+        val runner = f.runner()
+        runner.start(items, FakeEncoder(skip = setOf(items[1].key)), replaceOriginals = true)
+        f.settle(runner)
+
+        assertEquals(listOf("preset-1", "preset-2"), f.rows().map { it.preset })
+        assertEquals(listOf(Completed, Skipped), f.rows().map { it.outcome })
+        val skipped = f.rows()[1]
+        assertTrue(!skipped.saveAttempted && skipped.replacementKey == null)
+        assertEquals(listOf(Call.Trash(setOf(items[0].key))), f.mutations.calls)
+    }
+
+    /** COMP-08: a stop cancels the encode that runs, and a stop that comes as an encode ends saves nothing either. */
+    @Test
+    fun stopBeforeTheSwapSavesNothing() = runBlocking {
+        val items = f.seed(f.photo(1, 900_000), f.photo(2, 800_000), f.photo(3, 700_000))
+        val runner = f.runner()
+        val started = CompletableDeferred<Unit>()
+        val encoder = FakeEncoder(onEncode = {
+            when (it.id) {
+                // Item 1 ends normally, but the stop comes first: no copy.
+                1L -> runner.stop()
+                else -> Unit
+            }
+        })
+        runner.start(items, encoder, replaceOriginals = true)
+        f.settle(runner)
+        assertEquals(listOf(Skipped), f.rows().map { it.outcome })
+        assertEquals("Item 2 never starts", listOf(items[0].key), encoder.order)
+
+        // An encode that never ends by itself: the stop cancels it.
+        val second = f.runner()
+        val hang = FakeEncoder(onEncode = { started.complete(Unit); kotlinx.coroutines.awaitCancellation() })
+        second.start(listOf(items[1]), hang, replaceOriginals = true)
+        withTimeout(5_000) { started.await() }
+        assertEquals(items[1].key, second.progress.value.current)
+        second.stop()
+        f.settle(second)
+        assertEquals(listOf(Skipped, Skipped), f.rows().map { it.outcome })
+        assertTrue(f.rows().none { it.saveAttempted || it.replacementKey != null })
+        assertEquals("No copy was inserted", items.map { it.key }.toSet(), f.store.files.keys)
+        assertEquals(emptyList<Call>(), f.mutations.calls)
+        assertEquals(null, second.progress.value.current)
+    }
+
+    /** COMP-16: an original with a Completed or Kept row is done while its copy is in the library. */
+    @Test
+    fun alreadyCompressedNeedsALiveCopy() = runBlocking {
+        val items = f.seed(f.photo(1), f.photo(2), f.photo(3, sizeBytes = 500))
+        val runner = f.runner()
+        runner.start(items.take(1), FakeEncoder(), replaceOriginals = true)
+        f.settle(runner)
+        runner.start(items.drop(1), FakeEncoder(), replaceOriginals = false)
+        f.settle(runner)
+        assertEquals(listOf(Completed, Kept, Skipped), f.rows().map { it.outcome })
+        assertEquals(setOf(items[0].key, items[1].key), runner.alreadyCompressed())
+
+        // The user deletes the copy of item 2: it is a candidate again.
+        f.store.set(listOf(copyOf(items[1].key)), MediaColumns.IS_TRASHED, 1)
+        assertEquals(setOf(items[0].key), runner.alreadyCompressed())
+    }
+
+    @Test
+    fun keepBothClosesTheKeptOriginalsUntilTheProcessEnds() = runBlocking {
+        val items = f.seed(f.photo(1))
+        val runner = f.runner()
+        f.mutations.declined = true
+        runner.start(items, FakeEncoder(), replaceOriginals = true)
+        f.settle(runner)
+        val kept = runner.keptOriginals()
+        assertEquals(1, kept.size)
+
+        runner.keepBoth(kept)
+        assertEquals(emptyList<Any>(), runner.keptOriginals())
+        assertEquals(Phase.Idle, runner.progress.value.phase)
+        assertEquals("A new process lists them again", 1, f.runner().keptOriginals().size)
+    }
+
     @Test
     fun theProgressCountsEachStep() {
         val progress = CompressionProgress(Phase.Copying, total = 3, replaceOriginals = true, outcomes = mapOf("a" to Pending, "b" to Skipped))
