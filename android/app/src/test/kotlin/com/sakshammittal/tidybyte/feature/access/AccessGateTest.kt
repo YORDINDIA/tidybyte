@@ -50,4 +50,13 @@ class AccessGateTest {
         assertEquals(PermissionAsk.Denied, PermissionAsk.of(hasAsked = true, rationale = true))
         assertEquals(PermissionAsk.DeniedForever, PermissionAsk.of(hasAsked = true, rationale = false))
     }
+
+    @Test
+    fun selectPhotosOnlyForPartialAccessThatShowsNothing() {
+        val gate = AccessGate({ 0 })
+        assertTrue(gate.showsSelectPhotos(MediaAccess.Partial, 0))
+        assertFalse(gate.showsSelectPhotos(MediaAccess.Partial, null))
+        assertFalse(gate.showsSelectPhotos(MediaAccess.Partial, 3))
+        assertFalse(gate.showsSelectPhotos(MediaAccess.Full, 0))
+    }
 }

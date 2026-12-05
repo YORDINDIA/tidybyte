@@ -5,10 +5,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -32,6 +35,9 @@ class AccessGate(private val visibleCount: suspend () -> Int, offered: Boolean =
 
     fun showsPermissionPage(media: MediaAccess) = media == MediaAccess.None
 
+    /** Partial access that shows nothing (iOS `limitedNoSelection`, PRD §2.12). [visible] null = not counted yet. */
+    fun showsSelectPhotos(media: MediaAccess, visible: Int?) = media == MediaAccess.Partial && visible == 0
+
     /**
      * Offers the system picker once per launch, when partial access shows nothing (SWIPE-09): never before onboarding
      * is done, and never while a request is open. A partial library with photos hands the offer back, as iOS does.
@@ -53,6 +59,16 @@ class AccessGateState internal constructor(
     private val state: State<AccessState>,
 ) {
     val access: AccessState get() = state.value
+
+    /** Items visible under partial access; null under other access or before the first count. */
+    internal var visible by mutableStateOf<Int?>(null)
+
+    internal var recounts by mutableIntStateOf(0)
+
+    /** Counts the visible items again (Try Again on the Select Photos page). */
+    fun retry() {
+        recounts++
+    }
 }
 
 /**
@@ -71,29 +87,46 @@ fun rememberAccessGate(
         AccessGate(media::count)
     }
     val state = access.state.collectAsStateWithLifecycle()
+    val gateState = remember(request, gate, state) { AccessGateState(request, gate, state) }
     val scope = rememberCoroutineScope()
+    var resumes by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         access.refresh()
+        resumes++
         scope.launch { request.refreshAsk() }
     }
     val current by state
+    val epoch by media.epoch.collectAsStateWithLifecycle()
     LaunchedEffect(current.media, onboarded, request.requesting) {
         if (gate.shouldOfferPicker(current.media, onboarded, request.requesting)) request.request()
     }
-    return remember(request, gate, state) { AccessGateState(request, gate, state) }
+    // A picker result keeps the state Partial, so the end of each request (requesting = false) also recounts.
+    LaunchedEffect(current.media, epoch, request.requesting, resumes, gateState.recounts) {
+        if (current.media != MediaAccess.Partial) {
+            gateState.visible = null
+        } else if (!request.requesting) {
+            gateState.visible = media.count()
+        }
+    }
+    return gateState
 }
 
-/** Shows [content], or the permission page while the app has no library access. */
+/** Shows [content], the permission page while the app has no library access, or Select Photos while partial access shows nothing. */
 @Composable
 fun AccessGated(gate: AccessGateState, content: @Composable () -> Unit) {
-    if (gate.gate.showsPermissionPage(gate.access.media)) {
-        PermissionPage(
+    val media = gate.access.media
+    when {
+        gate.gate.showsPermissionPage(media) -> PermissionPage(
             ask = gate.request.ask,
             requesting = gate.request.requesting,
             onAllow = gate.request::request,
             onOpenSettings = gate.request::openSettings,
         )
-    } else {
-        content()
+        gate.gate.showsSelectPhotos(media, gate.visible) -> SelectPhotosPage(
+            onSelect = gate.request::request,
+            onOpenSettings = gate.request::openSettings,
+            onRetry = gate::retry,
+        )
+        else -> content()
     }
 }

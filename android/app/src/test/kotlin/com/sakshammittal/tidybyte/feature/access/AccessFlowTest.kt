@@ -172,11 +172,41 @@ class AccessFlowTest {
         val tester = StateRestorationTester(composeRule)
         show(tester = tester)
         composeRule.waitUntil { registry.permissionLaunches == 1 }
-        composeRule.onNodeWithText("library").assertIsDisplayed()
         composeRule.runOnIdle { registry.answerLast(mapOf(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED to true)) }
         tester.emulateSavedInstanceStateRestore()
         composeRule.waitForIdle()
         assertEquals(1, registry.permissionLaunches)
+        // The user picked nothing: the Select Photos page, not the empty content (SWIPE-09).
+        text(R.string.no_photos_shared_yet).assertIsDisplayed()
+        composeRule.onNodeWithText("library").assertDoesNotExist()
+    }
+
+    /** SWIPE-09: Select Photos opens the picker again; once the user picks some, the content shows. */
+    @Test
+    fun selectPhotosPageOpensThePickerAndShowsTheSelection() {
+        setAccess(MediaAccess.Partial)
+        show(onboarded = false)
+        text(R.string.no_photos_shared_yet).assertIsDisplayed()
+        text(R.string.access_select_photos).performScrollTo().performClick()
+        composeRule.runOnIdle {
+            assertEquals(1, registry.permissionLaunches)
+            media.library = listOf(mediaItem(1))
+            registry.answerLast(mapOf(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED to true))
+        }
+        composeRule.onNodeWithText("library").assertIsDisplayed()
+    }
+
+    @Test
+    fun selectPhotosPageRetryAndSettingsWork() {
+        setAccess(MediaAccess.Partial)
+        show(onboarded = false)
+        text(R.string.open_settings).performScrollTo().performClick()
+        composeRule.runOnIdle {
+            assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, (registry.launched.single() as Intent).action)
+            media.library = listOf(mediaItem(1))
+        }
+        text(R.string.try_again).performScrollTo().performClick()
+        composeRule.onNodeWithText("library").assertIsDisplayed()
     }
 
     @Test
