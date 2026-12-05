@@ -93,7 +93,8 @@ fun ItemHeader(
 /**
  * The results of a grid tool: [ItemHeader] with [summary], then selectable tiles with each item's size under them
  * (iOS `SelectableMediaGridCell`). A tap marks an item; a long press offers Delete for that item alone, which [onDelete]
- * sends to the confirm dialog. Select All acts on [items], the visible rows.
+ * sends to the confirm dialog. Select All acts on [items], the visible rows. [top] scrolls above the header; [detail]
+ * goes under each tile's size.
  */
 @Composable
 fun ItemGrid(
@@ -106,6 +107,8 @@ fun ItemGrid(
     onDeselectAll: () -> Unit,
     onDelete: (MediaItem) -> Unit,
     modifier: Modifier = Modifier,
+    top: (@Composable () -> Unit)? = null,
+    detail: (@Composable (MediaItem) -> Unit)? = null,
 ) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(110.dp),
@@ -114,6 +117,7 @@ fun ItemGrid(
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
+        if (top != null) item(key = "top", span = { GridItemSpan(maxLineSpan) }, contentType = "top") { top() }
         // The header scrolls with the tiles, so large text leaves room for them.
         item(key = "header", span = { GridItemSpan(maxLineSpan) }, contentType = "header") {
             ItemHeader(
@@ -125,14 +129,21 @@ fun ItemGrid(
             )
         }
         items(items, key = { it.key }, contentType = { "item" }) { item ->
-            ItemTile(item, loader, item.key in selection, { onToggle(item) }, { onDelete(item) })
+            ItemTile(item, loader, item.key in selection, { onToggle(item) }, { onDelete(item) }, detail)
         }
     }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun ItemTile(item: MediaItem, loader: ThumbnailLoader, selected: Boolean, onToggle: () -> Unit, onDelete: () -> Unit) {
+private fun ItemTile(
+    item: MediaItem,
+    loader: ThumbnailLoader,
+    selected: Boolean,
+    onToggle: () -> Unit,
+    onDelete: () -> Unit,
+    detail: (@Composable (MediaItem) -> Unit)?,
+) {
     var menu by remember { mutableStateOf(false) }
     val deleteLabel = stringResource(R.string.delete_2)
     val name = stringResource(if (item.isVideo) R.string.video else R.string.photo)
@@ -185,6 +196,7 @@ private fun ItemTile(item: MediaItem, loader: ThumbnailLoader, selected: Boolean
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = Spacing.xs),
         )
+        detail?.invoke(item)
     }
 }
 

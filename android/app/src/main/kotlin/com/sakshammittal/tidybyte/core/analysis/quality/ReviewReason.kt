@@ -35,11 +35,15 @@ enum class ReviewReason(@StringRes val text: Int) {
         if (this == Large) context.getString(text, Formatters.fileSize(context, item.sizeBytes)) else context.getString(text)
 }
 
-/** Checks 1 to 4 of PRD §2.10. [minEyeOpenProbability] runs only when checks 1 to 3 do not match. */
+/**
+ * Checks 1 to 4 of PRD §2.10, with exposure before blur: a very dark or bright photo has a low Laplacian variance
+ * too, and "low brightness" is the true reason (QA Wave 2 item 7). [minEyeOpenProbability] runs only when checks
+ * 1 to 3 do not match.
+ */
 inline fun imageReason(quality: ImageQuality, minEyeOpenProbability: () -> Float?): ReviewReason? = when {
-    quality.isBlurry -> ReviewReason.Blurry
     quality.isTooDark -> ReviewReason.Dark
     quality.isOverexposed -> ReviewReason.Bright
+    quality.isBlurry -> ReviewReason.Blurry
     qualityScore(quality.laplacianVariance, quality.exposure, minEyeOpenProbability()) < LOW_QUALITY_SCORE -> ReviewReason.LowQuality
     else -> null
 }

@@ -82,10 +82,12 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 /** The slider of iOS `LargeFilesView` and of Settings (PRD §3.1): 5 to 500 MB in steps of 5. */
 private const val MIN_MB = 5f
 private const val MAX_MB = 500f
+private const val STEP_MB = 5f
 
 /**
  * The large file list (PRD §3.1, iOS `LargeFilesViewModel`). It holds the whole library, so a new threshold needs no
@@ -231,10 +233,10 @@ private fun LargeFileResults(
                 Text(minSize, style = MaterialTheme.typography.labelLarge)
                 Slider(
                     value = megabytes,
-                    onValueChange = { megabytes = it },
+                    // 5 MB steps (PRD §3.1) without `steps`: 98 tick marks would turn the track into a row of dots.
+                    onValueChange = { megabytes = (it / STEP_MB).roundToInt() * STEP_MB },
                     onValueChangeFinished = { onThreshold(megabytes) },
                     valueRange = MIN_MB..MAX_MB,
-                    steps = ((MAX_MB - MIN_MB) / 5).toInt() - 1,
                     modifier = Modifier.semantics { stateDescription = minSize },
                 )
                 ItemHeader(

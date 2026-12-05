@@ -12,4 +12,19 @@
     </plurals>
     <string name="cleanup_size_and_date" translatable="false">%1$s · %2$s</string>
     <string name="cleanup_deselect" tools:ignore="MissingTranslation">Deselect</string>
+    <string name="cleanup_blurry_sensitivity_changed" tools:ignore="MissingTranslation">Scanned at %1$s sensitivity. The setting is now %2$s.</string>
+    <plurals name="cleanup_n_originals_kept" tools:ignore="MissingTranslation">
+        <item quantity="one">%d original kept</item>
+        <item quantity="other">%d originals kept</item>
+    </plurals>
+    <string name="cleanup_size_unknown_skipped" tools:ignore="MissingTranslation">Size unknown, skipped</string>
+    <string name="cleanup_compression_busy" tools:ignore="MissingTranslation">A compression is already running. Try again when it is done.</string>
+    <string name="cleanup_compression_not_visible" tools:ignore="MissingTranslation">Keep TidyByte on screen, then try again.</string>
+    <string name="cleanup_video_copies_keep_originals" tools:ignore="MissingTranslation">TidyByte saves a new, smaller copy of each video and keeps the originals. You get both versions in your library.</string>
+    <string name="cleanup_compression_in_progress" tools:ignore="MissingTranslation">In progress</string>
+    <string name="cleanup_preset_1080p" translatable="false">1080p HD</string>
+    <string name="cleanup_preset_720p" translatable="false">720p</string>
+    <string name="cleanup_preset_480p" translatable="false">480p</string>
+    <string name="cleanup_dimensions" translatable="false">%1$d × %2$d</string>
+    <string name="cleanup_chat_media_notice" tools:ignore="MissingTranslation">These files belong to the chat app. Deleting moves them to the trash, and the chat shows them as missing. Your messages are not deleted.</string>
 </resources>

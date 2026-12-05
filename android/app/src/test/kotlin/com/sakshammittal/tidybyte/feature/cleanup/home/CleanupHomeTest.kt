@@ -170,6 +170,16 @@ class CleanupHomeTest {
         composeRule.runOnIdle { assertEquals(CleanupTool.entries.map { Route.Tool(it) }, opened) }
     }
 
+    /** PRD §1.3: under partial access the banner shows above the tools, and Add More Photos asks for more. */
+    @Test
+    fun partialAccessShowsTheBannerAndAddMorePhotosAsksForMore() {
+        var asked = 0
+        show(partialAccess = true, onSelectMore = { asked++ })
+        composeRule.onNodeWithText(context.getString(R.string.limited_photo_access)).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.add_more_photos)).performScrollTo().performClick()
+        composeRule.runOnIdle { assertEquals(1, asked) }
+    }
+
     @Test
     fun rendersLight() {
         assertRendered(Appearance.Light)
@@ -208,12 +218,12 @@ class CleanupHomeTest {
 
     private fun card(tool: CleanupTool): SemanticsNodeInteraction = composeRule.onNode(cardMatcher(tool))
 
-    private fun show(appearance: Appearance = Appearance.System): LayoutDirection {
+    private fun show(appearance: Appearance = Appearance.System, partialAccess: Boolean = false, onSelectMore: () -> Unit = {}): LayoutDirection {
         lateinit var direction: LayoutDirection
         composeRule.setContent {
             TidyTheme(appearance) {
                 direction = LocalLayoutDirection.current
-                CleanupHomeScreen(media, scans, settings, onOpen = { opened += it })
+                CleanupHomeScreen(media, scans, settings, onOpen = { opened += it }, partialAccess = partialAccess, onSelectMore = onSelectMore)
             }
         }
         // The badges appear once the first library query ends; Similar is never scanned here.

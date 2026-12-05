@@ -143,6 +143,49 @@ class BurstGroupingToolTest {
         assertEquals(listOf(keys(listOf(pixel[0], pixel[1]))), vm.groups.map { it.keys })
     }
 
+    /**
+     * LF-12 (iOS `LargeFilesBurstsRegressionTests.swift:89-124`): a new keeper leaves the marks, the old keeper is not
+     * marked again, a frame the user unmarked stays unmarked, and a frame the user left marked stays marked.
+     */
+    @Test
+    fun lf12_aNewKeeperKeepsTheUsersOtherChoices() {
+        val vm = viewModel()
+        assertEquals(pixel[1].key, vm.group(pixel[0]).keeperKey)
+        vm.toggle(vm.group(pixel[0]), pixel[2])
+        vm.setKeeper(vm.group(pixel[0]), pixel[0])
+        assertEquals(pixel[0].key, vm.group(pixel[0]).keeperKey)
+        assertTrue(keys(pixel).none { it in vm.groupState.selection })
+
+        assertEquals(rapid[2].key, vm.group(rapid[0]).keeperKey)
+        vm.setKeeper(vm.group(rapid[0]), rapid[1])
+        assertEquals(setOf(rapid[0].key), keys(rapid).filter { it in vm.groupState.selection }.toSet())
+    }
+
+    /** LF-13 (iOS `LargeFilesBurstsRegressionTests.swift:249-252`): an empty library and one-frame bursts make no group. */
+    @Test
+    fun lf13_emptyAndOneFrameBurstBinsAreSkipped() {
+        assertEquals(emptyList<Any>(), runBlocking { scanner.scan(FakeScanRun(), emptyList()) }.groups)
+        assertEquals(emptyList<Any>(), runBlocking { scanner.scan(FakeScanRun(), listOf(pixel[0], samsung[0], rapid[0], single)) }.groups)
+    }
+
+    /** The collapse notice count clears at the Restore tap (before the frames are back) and at the start of a scan. */
+    @Test
+    fun restoreAndANewScanClearTheCollapseNotice() {
+        val vm = viewModel()
+        // Pixel, rapid and Samsung are each down to one photo.
+        vm.autoCleanAll()
+        vm.delete.confirm()
+        assertEquals(3, vm.collapsed)
+        vm.delete.restore(vm.delete.outcome!!.notice!!)
+        assertEquals(0, vm.collapsed)
+
+        vm.autoCleanAll()
+        vm.delete.confirm()
+        assertEquals(3, vm.collapsed)
+        vm.scan()
+        assertEquals(0, vm.collapsed)
+    }
+
     /** SAFE-06 and SAFE-13: the keeper is never sent; touched groups and marks survive recreation and a rescan. */
     @Test
     fun safe06_safe13_keeperNeverSentAndChoicesSurviveRecreationAndRescan() {

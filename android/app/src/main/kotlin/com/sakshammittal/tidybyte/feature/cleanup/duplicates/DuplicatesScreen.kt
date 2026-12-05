@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -131,7 +133,10 @@ private fun ScanTypePicker(selected: DuplicateScanType, onSelect: (DuplicateScan
                     selected = type == selected,
                     onClick = { onSelect(type) },
                     shape = SegmentedButtonDefaults.itemShape(index, types.size),
-                ) { Text(stringResource(type.label)) }
+                ) {
+                    // One line: at a large font scale the label shrinks rather than break mid-word.
+                    Text(stringResource(type.label), maxLines = 1, autoSize = TextAutoSize.StepBased(maxFontSize = LocalTextStyle.current.fontSize))
+                }
             }
         }
         Text(

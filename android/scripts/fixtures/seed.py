@@ -363,8 +363,9 @@ def gen_quality(o, base):
                base + dt.timedelta(days=i, hours=12))
         o.jpeg("quality", f"Pictures/TBSeed/Dark/dark_{i}.jpg", ImageEnhance.Brightness(src).enhance(0.12),
                base + dt.timedelta(days=i, hours=13))
+        # 90 % white keeps the mean luma at 0.9 or more for every scene (the 0.88 limit); a brightness gain did not.
         o.jpeg("quality", f"Pictures/TBSeed/Overexposed/overexposed_{i}.jpg",
-               ImageEnhance.Brightness(src).enhance(2.6), base + dt.timedelta(days=i, hours=14))
+               Image.blend(src.convert("RGB"), Image.new("RGB", src.size, "white"), 0.9), base + dt.timedelta(days=i, hours=14))
 
 
 def gen_text(o, base):
