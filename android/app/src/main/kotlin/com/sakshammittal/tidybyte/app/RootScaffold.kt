@@ -18,6 +18,8 @@ import com.sakshammittal.tidybyte.app.navigation.Navigator
 import com.sakshammittal.tidybyte.app.navigation.Route
 import com.sakshammittal.tidybyte.app.navigation.Tab
 import com.sakshammittal.tidybyte.app.navigation.toEntries
+import com.sakshammittal.tidybyte.feature.access.AccessGateState
+import com.sakshammittal.tidybyte.feature.access.AccessGated
 import com.sakshammittal.tidybyte.feature.activity.ActivityPlaceholder
 import com.sakshammittal.tidybyte.feature.cleanup.CleanupHomePlaceholder
 import com.sakshammittal.tidybyte.feature.cleanup.CompressionHistoryPlaceholder
@@ -48,9 +50,12 @@ private val Tab.label: Int
         Tab.Settings -> R.string.settings
     }
 
-/** The four tabs: a bar on phones, a rail on wide windows. Each tab shows its own back stack. */
+/**
+ * The four tabs: a bar on phones, a rail on wide windows. Each tab shows its own back stack. [access] null = no
+ * access gate (previews and the shell tests); the app passes its one root gate.
+ */
 @Composable
-fun RootScaffold(navigator: Navigator, modifier: Modifier = Modifier) {
+fun RootScaffold(navigator: Navigator, modifier: Modifier = Modifier, access: AccessGateState? = null) {
     val state = navigator.state
     NavigationSuiteScaffold(
         navigationItems = {
@@ -66,7 +71,7 @@ fun RootScaffold(navigator: Navigator, modifier: Modifier = Modifier) {
         modifier = modifier,
     ) {
         NavDisplay(
-            entries = state.toEntries { key -> NavEntry(key) { Destination(key as Route, navigator) } },
+            entries = state.toEntries { key -> NavEntry(key) { Destination(key as Route, navigator, access) } },
             onBack = navigator::pop,
         )
     }
@@ -74,20 +79,24 @@ fun RootScaffold(navigator: Navigator, modifier: Modifier = Modifier) {
 
 /** One screen per route. Each feature story replaces its placeholder here. */
 @Composable
-private fun Destination(route: Route, navigator: Navigator) {
+private fun Destination(route: Route, navigator: Navigator, access: AccessGateState?) {
     val back = navigator::pop
     when (route) {
-        Route.Swipe -> SwipeHomePlaceholder()
-        is Route.SwipeSession -> SwipeSessionPlaceholder(back)
-        Route.Cleanup -> CleanupHomePlaceholder(onOpen = { navigator.push(Route.Tool(it)) })
-        is Route.Tool -> ToolPlaceholder(route.tool, back, onOpenHistory = { navigator.push(Route.CompressionHistory) })
+        Route.Swipe -> Gated(access, emptyLibraryPages = true) { SwipeHomePlaceholder() }
+        is Route.SwipeSession -> Gated(access, emptyLibraryPages = true) { SwipeSessionPlaceholder(back) }
+        Route.Cleanup -> Gated(access) { CleanupHomePlaceholder(onOpen = { navigator.push(Route.Tool(it)) }) }
+        is Route.Tool -> Gated(access) {
+            ToolPlaceholder(route.tool, back, onOpenHistory = { navigator.push(Route.CompressionHistory) })
+        }
         Route.CompressionHistory -> CompressionHistoryPlaceholder(back)
-        Route.Storage -> StoragePlaceholder(
-            onOpenActivity = { navigator.push(Route.Activity) },
-            onOpenRecentlyDeleted = { navigator.push(Route.RecentlyDeleted) },
-        )
+        Route.Storage -> Gated(access) {
+            StoragePlaceholder(
+                onOpenActivity = { navigator.push(Route.Activity) },
+                onOpenRecentlyDeleted = { navigator.push(Route.RecentlyDeleted) },
+            )
+        }
         Route.Activity -> ActivityPlaceholder(back)
-        Route.RecentlyDeleted -> RecentlyDeletedPlaceholder(back)
+        Route.RecentlyDeleted -> Gated(access) { RecentlyDeletedPlaceholder(back) }
         Route.Settings -> SettingsPlaceholder(
             onOpenSwipeGuide = { navigator.push(Route.Onboarding) },
             onOpenRecentlyDeleted = { navigator.push(Route.RecentlyDeleted) },
@@ -96,4 +105,10 @@ private fun Destination(route: Route, navigator: Navigator) {
         Route.Onboarding -> OnboardingPlaceholder(back)
         Route.GooglePhotos -> GooglePhotosPlaceholder(back)
     }
+}
+
+/** The screens that read the library wait behind the access gate (PRD §1.4). */
+@Composable
+private fun Gated(access: AccessGateState?, emptyLibraryPages: Boolean = false, content: @Composable () -> Unit) {
+    if (access == null) content() else AccessGated(access, emptyLibraryPages, content)
 }
