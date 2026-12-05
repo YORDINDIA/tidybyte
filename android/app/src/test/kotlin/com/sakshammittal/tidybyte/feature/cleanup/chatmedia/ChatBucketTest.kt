@@ -102,6 +102,10 @@ class ChatBucketTest {
         assertNull(bucket("Pictures/WhatsAppBackup/", setOf("Pictures/WhatsApp/")))
         assertNull(bucket("DCIM/Pictures/WhatsApp/", setOf("Pictures/WhatsApp/")))
         assertNull(bucket("Pictures/WhatsApp/", setOf("", "/")))
+        // A one-folder RELATIVE_PATH is a path too, not a bucket name: `Download/` is not `Pictures/Download/`.
+        assertNull(chatBucket("Pictures/Download/", "Download", setOf("Download/")))
+        assertEquals("Download/", chatBucket("Download/", "Download", setOf("Download/")))
+        assertEquals("Download/", chatBucket("Download/Sub/", "Sub", setOf("Download/")))
     }
 
     @Test

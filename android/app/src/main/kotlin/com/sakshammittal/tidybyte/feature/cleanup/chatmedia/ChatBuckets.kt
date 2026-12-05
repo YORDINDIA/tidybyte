@@ -16,8 +16,8 @@ val DEFAULT_CHAT_BUCKETS = listOf(
 
 /**
  * The entry of [entries] that holds a file in [relativePath] (bucket [bucketName]), or null; the first match wins. An
- * entry with a `/` inside is a `RELATIVE_PATH` (a `chatAlbumIDs` value): the folder and its subfolders. Any other entry
- * is a bucket name: `BUCKET_DISPLAY_NAME`, or a whole folder name anywhere in the path, so
+ * entry with a `/` is a `RELATIVE_PATH` (a `chatAlbumIDs` value, such as `Download/`): the folder and its subfolders.
+ * Any other entry is a bucket name: `BUCKET_DISPLAY_NAME`, or a whole folder name anywhere in the path, so
  * `.../WhatsApp Images/Sent/` is in "WhatsApp Images", "LINE" is not in `Pictures/Online/`, and "WhatsApp Video" is
  * not in "WhatsApp Business Video". Case is ignored.
  */
@@ -25,7 +25,7 @@ fun chatBucket(relativePath: String, bucketName: String, entries: Collection<Str
     val name = entry.trim('/')
     when {
         name.isEmpty() -> false
-        '/' in name -> relativePath.startsWith("$name/", ignoreCase = true)
+        '/' in entry -> relativePath.startsWith("$name/", ignoreCase = true)
         else -> bucketName.equals(name, ignoreCase = true) || "/$relativePath".contains("/$name/", ignoreCase = true)
     }
 }
