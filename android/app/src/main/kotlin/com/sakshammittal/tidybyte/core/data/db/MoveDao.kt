@@ -36,6 +36,10 @@ interface MoveDao {
     @Query("SELECT COUNT(*) FROM pending_move WHERE state = 'Queued' AND deckKey = :deckKey")
     suspend fun queuedCountInDeck(deckKey: String): Int
 
+    /** [queuedCountInDeck] as it changes: the swipe session's Start Over button. */
+    @Query("SELECT COUNT(*) FROM pending_move WHERE state = 'Queued' AND deckKey = :deckKey")
+    fun observeQueuedCountInDeck(deckKey: String): Flow<Int>
+
     @Query("UPDATE pending_move SET state = 'Applied', appliedAt = :at WHERE assetKey = :key")
     suspend fun markApplied(key: String, at: Long)
 
@@ -49,6 +53,10 @@ interface MoveDao {
     /** Undo before apply. An applied or failed row stays. */
     @Query("DELETE FROM pending_move WHERE assetKey = :key AND state = 'Queued'")
     suspend fun deleteQueued(key: String)
+
+    /** Undo of a move that failed: the file never left. */
+    @Query("DELETE FROM pending_move WHERE assetKey = :key AND state = 'Failed'")
+    suspend fun deleteFailed(key: String)
 
     /** A confirmed reverse move: the file is back where it was. */
     @Query("DELETE FROM pending_move WHERE assetKey = :key AND state = 'Applied'")
