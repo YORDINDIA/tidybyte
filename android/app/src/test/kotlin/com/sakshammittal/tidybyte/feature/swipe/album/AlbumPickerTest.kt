@@ -20,64 +20,33 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.R
-import com.sakshammittal.tidybyte.core.data.db.MoveState
 import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.media.api.Album
-import com.sakshammittal.tidybyte.core.media.api.DeckDecision
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
-import com.sakshammittal.tidybyte.core.media.api.SwipeDecision
-import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
-import com.sakshammittal.tidybyte.core.media.api.deckKey
-import com.sakshammittal.tidybyte.fakes.FakeMediaMutations.Call
 import com.sakshammittal.tidybyte.fakes.mediaItem
-import com.sakshammittal.tidybyte.feature.swipe.deck.DeckAction
-import com.sakshammittal.tidybyte.feature.swipe.session.SessionHarness
-import com.sakshammittal.tidybyte.feature.swipe.session.swipe
-import com.sakshammittal.tidybyte.feature.swipe.session.top
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
-/** AND-17: the swipe album picker (PRD §2.6), its rules, its screen and its ViewModel side (SAFE-14, SWIPE-06). */
-@OptIn(ExperimentalCoroutinesApi::class)
+/** AND-17: the swipe album picker (PRD §2.6), its rules and its screen. [AlbumPickerSessionTest] covers the ViewModel side. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [30], qualifiers = "w412dp-h915dp-xhdpi")
 class AlbumPickerTest {
     @get:Rule val composeRule = createAndroidComposeRule<ComponentActivity>()
-    @get:Rule val temp = TemporaryFolder()
 
     private val outDir: File? = System.getenv("TIDY_SCREENSHOTS")?.let(::File)?.also { it.mkdirs() }
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val camera = mediaItem(1)
     private val folders = listOf("Pictures/Family/", "Pictures/Receipts/", "Pictures/Trips/")
-    private lateinit var h: SessionHarness
-
-    @Before fun setUp() = Dispatchers.setMain(StandardTestDispatcher())
-
-    @After fun tearDown() {
-        if (::h.isInitialized) h.close()
-        Dispatchers.resetMain()
-    }
 
     private fun text(id: Int, vararg args: Any) = context.getString(id, *args)
 
@@ -223,66 +192,5 @@ class AlbumPickerTest {
         show(keeps = keeps)
         composeRule.onNodeWithText(text(R.string.keep_without_album)).performClick()
         composeRule.runOnIdle { assertEquals(1, keeps.size) }
-    }
-
-    // The ViewModel side
-
-    private fun TestScope.session() = SessionHarness(backgroundScope, (1L..7L).map { mediaItem(it, dateTakenMs = (10 - it) * 1000) }, temp.newFolder())
-        .also { h = it }
-
-    @Test
-    fun recentsAreNewestFirstWithoutDuplicatesAndCappedAtFive() = runTest {
-        val vm = session().started()
-        listOf("Pictures/A/", "Pictures/B/", "Pictures/C/", "Pictures/D/", "Pictures/E/", "Pictures/F/", "Pictures/b/").forEach { path ->
-            vm.decide(vm.top, DeckAction.Album)
-            vm.pickAlbum(path)!!.join()
-            // The next pick reads the saved list.
-            vm.settings.first { it?.recentAlbumIds?.firstOrNull() == path }
-        }
-        val recents = h.preferences.settings.first().recentAlbumIds
-        assertEquals(listOf("Pictures/b/", "Pictures/F/", "Pictures/E/", "Pictures/D/", "Pictures/C/"), recents)
-    }
-
-    @Test
-    fun keepWithoutAlbumCountsAsAKeep() = runTest {
-        val vm = session().started()
-        val item = vm.top
-        vm.decide(item, DeckAction.Album)
-        vm.keepWithoutAlbum()!!.join()
-        assertNull(vm.albumFor)
-        assertEquals(1, vm.stats.kept)
-        assertEquals(0, vm.stats.filed)
-        assertEquals(SwipeDecision.Kept, h.record(item.key)!!.decision)
-        assertEquals(DeckDecision.Keep, h.deck.decisions(SwipeFilter.AllMedia.deckKey!!).single().decision)
-        assertNull(h.moves.get(item.key))
-    }
-
-    @Test
-    fun safe14_aPickOnlyQueuesAMoveAndWritesNothingBeforeTheEnd() = runTest {
-        val vm = session().started()
-        val item = vm.top
-        vm.decide(item, DeckAction.Album)
-        vm.pickAlbum("Pictures/Trips/")!!.join()
-        assertEquals(MoveState.Queued, h.moves.get(item.key)!!.state)
-        assertEquals("Pictures/Trips/", h.moves.get(item.key)!!.toRelativePath)
-        assertEquals(1, vm.stats.filed)
-        assertTrue(h.mutations.calls.isEmpty())
-        // Any exit applies the session's moves, once.
-        vm.requestExit()
-        vm.idle()
-        testScheduler.advanceUntilIdle()
-        assertEquals(1, h.mutations.calls.filterIsInstance<Call.ApplyMoves>().size)
-        assertTrue(h.mutations.calls.none { it is Call.Trash })
-    }
-
-    @Test
-    fun swipe06_undoWaitsWhileThePickerIsOpen() = runTest {
-        val vm = session().started()
-        vm.swipe(DeckAction.Keep)
-        vm.decide(vm.top, DeckAction.Album)
-        assertFalse(vm.canUndo)
-        assertNull(vm.undo())
-        vm.dismissAlbum()
-        assertTrue(vm.canUndo)
     }
 }

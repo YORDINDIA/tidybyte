@@ -52,6 +52,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -290,15 +291,18 @@ class CompletionScreenTest {
         assertEquals(0, exits)
     }
 
+    /** Read off the main thread, and bounded, so a stuck read fails the test instead of hanging it. */
+    private fun actions() = runBlocking(Dispatchers.IO) { withTimeout(5_000) { h!!.preferences.settings.first().successfulActionCount } }
+
     @Test
     fun aFinishedSessionRecordsOneSuccessfulAction() {
         val vm = open(items = library.take(1))
         vm.act { decide(top, DeckAction.Keep) }
         shown(text(R.string.session_complete))
-        composeRule.awaitMain { runBlocking { h!!.preferences.settings.first().successfulActionCount } == 1 }
+        composeRule.awaitMain { actions() == 1 }
         composeRule.runOnIdle { vm.completionShown() }
         vm.act {}
-        assertEquals(1, runBlocking { h!!.preferences.settings.first().successfulActionCount })
+        assertEquals(1, actions())
     }
 
     @Test

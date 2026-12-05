@@ -96,6 +96,9 @@ class GesturePreviewTest {
             outDir?.let { dir -> File(dir, "gesture_motion_${name}_$gesture.png").outputStream().use { held.compress(Bitmap.CompressFormat.PNG, 100, it) } }
             time
         }
+        // With the clock running again the test policy stops the loop, so teardown finds the screen idle.
+        composeRule.mainClock.autoAdvance = true
+        composeRule.waitForIdle()
     }
 
     @Test fun withMotionOnTheCardMovesAndTheLabelsStay() = loops("ltr", rtl = false)

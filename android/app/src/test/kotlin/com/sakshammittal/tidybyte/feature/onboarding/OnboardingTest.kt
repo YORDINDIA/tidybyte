@@ -35,6 +35,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -96,7 +97,8 @@ class OnboardingTest {
 
     private fun page(n: Int) = composeRule.onNodeWithContentDescription(context.getString(R.string.page_n_of_n, n, 3))
 
-    private fun onboarded() = runBlocking { preferences.get(PrefKeys.hasCompletedOnboarding) } == true
+    /** Read off the main thread, and bounded, so a stuck read fails the test instead of hanging it. */
+    private fun onboarded() = runBlocking(Dispatchers.IO) { withTimeout(5_000) { preferences.get(PrefKeys.hasCompletedOnboarding) } } == true
 
     private fun toLastPage() {
         text(R.string.s_continue).performClick()
