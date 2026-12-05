@@ -518,10 +518,10 @@ The emulators were left in this state: night mode off, app locales empty (tb36),
 - **Build:** `feat/android` at 4257929 merged into `android/w0-qa`. `standardDebug` and its test APK, built once.
 - **AVDs:** tb36 (API 36, port 5580) first, then tb30 (API 30) and tb34 (API 34). One emulator at a time.
 - **Evidence:** `/private/tmp/claude-501/s/364389975306/scratchpad/w1qa/` (below: `w1qa/`). Each test run has `<name>.am.txt`, `<name>.logcat.txt` and `<name>.spike.txt`.
-- **Probes:** `app/src/androidTest/java/com/sakshammittal/tidybyte/spike/W1QaTest.kt` (`names`, `sp4SeedDeck`, `sp5Changes`, `sp6Perf`). They log to tag `SPIKE` and do not assert.
+- **Probes:** `app/src/androidTest/java/com/sakshammittal/tidybyte/spike/W1QaTest.kt` (`names`, `sp4SeedDeck`, `sp5Changes`, `sp6Perf`, `requestSelectedPhotos`). They log to tag `SPIKE` and do not assert.
 - **Library:** the 4,689 `seed.py` files (`Pictures/TBSeed/` 4,646, `DCIM/TBSeed/` 28 and the other seed folders), 5 favorites.
 
-### 1. Wiring smoke (tb36)
+### 1. Wiring smoke
 
 The app has no in-app permission request yet: the only activity-result launcher is `ConsentLauncher` (write requests). Read access was set in Settings > Apps > TidyByte > Permissions > Photos and videos, a system UI, with the app in the background. Each return to the app ran `onResume`.
 
@@ -537,7 +537,13 @@ The app has no in-app permission request yet: the only activity-result launcher 
 - On API 36 the Photos and videos options are "Always allow all", "Allow limited access", "Don’t allow". On API 34 the middle option is "Ask every time" (Wave 0 closing check).
 - DataStore was decoded with `w1qa/prefs.py`: `adb exec-out run-as com.sakshammittal.tidybyte cat files/datastore/settings.preferences_pb | python3 prefs.py`.
 
-**Result:** PASS
+tb30, the same steps. On API 30 the permission is Files and media, with "Allow access to media only" and "Deny" (`w1qa/api30-files-and-media.png`).
+
+- After "Allow access to media only" and a resume: `mediaStoreVersion = 1114:5a84a35e-82c6-4a23-a0f7-ffc5e62655b7` (API 30 form: database version and a UUID), `mediaGeneration.external_primary = 17765`. The snapshot was written: `usedBytes 8567746560`, `totalBytes 16000000000`.
+- Every resume: `LaunchState: HOT`, pid 4550.
+- `w1qa/logcat-tb30-item1.txt` (6,623 lines): 0 FATAL, 0 "Library refresh failed", 0 snapshot failures. `dumpsys dropbox` at the end of the tb30 run has no crash or ANR entry for the app.
+
+**Result:** PASS on tb36 and tb30.
 
 ### 2. MediaStoreRepositoryDeviceTest (tb36)
 
@@ -557,8 +563,11 @@ The app has no in-app permission request yet: the only activity-result launcher 
 |---|---|---|---|---|
 | tb36 | default (not allowed) | 50 affected, 1 dialog, Allow by `android:id/button1`, 2,653 ms | 50 affected, 1 dialog, Allow by text, 2,146 ms | `w1qa/item3-tb36-dialog.*` |
 | tb36 | `appops set ... MANAGE_MEDIA allow` | 50 affected, 0 dialogs, 1,538 ms | 50 affected, 0 dialogs, 1,942 ms | `w1qa/item3-tb36-manage.*` |
+| tb30 | default (not allowed) | 50 affected, 1 dialog (`com.google.android.providers.media.module`, "Allow", `android:id/button1`), 2,588 ms | 50 affected, 1 dialog, 2,186 ms | `w1qa/item3-tb30-dialog.*` |
 
-After both runs, `is_trashed=1` returns 0 rows. tb30 results are below.
+After every run, `is_trashed=1` returns 0 rows.
+
+**Result:** PASS
 
 ### 4. Embedder calibration (tb36)
 
@@ -597,20 +606,46 @@ The recording lasted 73 s, not 3 s: uiautomator cannot dump the screen while the
 
 **Result:** screenshot PASS; screen recording **FAIL**. `MediaQueries.isScreenRecording` matches `RPREPLAY_FINAL*.MP4` and `screen[ _-]?record` only. The Pixel (AOSP SystemUI) recorder writes `screen-<yyyyMMdd>-<HHmmss>.mp4` in `Movies/`, so the Screen Recordings tool does not find it. The seeded recordings pass only because `seed.py` uses `Screen recordings/` folder names. Fix: also match `^screen-\d{8}-\d{6}\.mp4$` (ignore case), and add a file with that name to the `recordings` set in `seed.py`. The QA screenshot and recording were deleted after the check.
 
-### 9. Snapshots (tb36)
+### 9. Snapshots
 
 - After step 1: `files/widget/snapshot.json` has `capturedAt 1796439602865` (the resume after "Always allow all"), `usedBytes 10036125696`, `totalBytes 16000000000`. Settings > Storage shows "10 GB used" and "16 GB total".
 - `screencap -p /sdcard/Pictures/Screenshots/Screenshot_qa.png` at `1796439689200`, then a scan. 2 s later: `capturedAt 1796439691942` (2.7 s after the file), `screenshotCount` 8 to 9, `screenshotBytes` 1224333 to 1295028.
 - `dumpsys jobscheduler` (`w1qa/jobs-tb36.txt`): one job for the package, `SystemJobService`, `batteryNotLow=true`, `charging=false`, no connectivity constraint, earliest run +23 h 56 min. WorkManager's `WorkSpec`: `SnapshotWorker`, `interval_duration 86400000`, `required_network_type 0` (not required), unique name `storage-snapshot`.
 
-**Result:** PASS on tb36. tb34 is below.
+tb34 (API 34), partial access. `seed.py --sets distinct,screenshots,favorites` (45 files), then both APKs installed (first build for this AVD).
 
-### 10. Closing-check fixes (tb36)
+| Step | Result |
+|---|---|
+| Launch, then Settings "Always allow all", resume | `storage_snapshot` row: `capturedAt 1796442026273`, `usedBytes 9170378752`, `totalBytes 16000000000`, `photoBytes 10480555`, `screenshotBytes 1224333` |
+| Settings "Don’t allow" | App process killed. |
+| `W1QaTest#requestSelectedPhotos` | System dialog button: "Select photos and videos". The picker showed 14 photos; the test picked 3 (`w1qa/tb34-picker.png`). The picker's confirm button is "Allow (3)"; the test's full-match pattern missed it, so it was tapped from the host. Then `READ_MEDIA_VISUAL_USER_SELECTED` granted, `READ_MEDIA_IMAGES` and `READ_MEDIA_VIDEO` denied (all three `USER_FIXED`). `AndroidAccessRepository`: `media=Partial`. |
+| Cold launch under partial access | 2,074 ms, Swipe tab (`w1qa/tb34-partial-home.png`). Snapshot row unchanged. `mediaGeneration` saved 254 to 300, `mediaStoreVersion` unchanged. |
+| `input keyevent 120` (`Screenshot_20261205-091313.png`, owner `com.android.systemui`), wait 10 s | Snapshot row unchanged: `capturedAt 1796442026273`. |
+
+- `w1qa/item9-partial-resume-tb34.logcat.txt`: 0 FATAL, 0 ANR, 0 error lines from the app.
+- On this AVD, MediaStore `_ID`s are above 1,000,000,000 (`1000000070`). Keys are strings, so this has no effect.
+- Afterwards the QA screenshot was deleted and both APKs were uninstalled. The 45 seed files stay on tb34.
+
+**Result:** PASS on tb36 and tb34. Under partial access the writer skips, and the old snapshot stays.
+
+### 10. Closing-check fixes
 
 - App drawer (`w1qa/api36-drawer.png`, zoom `w1qa/api36-icon-zoom.png`): the three stacked cards sit inside the circle mask; nothing is clipped, and the stack is centered.
 - Themed icons on (Wallpaper & style > Home screen > Themed icons): the home-screen icon is the tinted monochrome layer (`w1qa/api36-home-themed.png`, zoom `w1qa/api36-icon-themed-home-zoom.png`). Nothing is clipped; the glyph's bounding box is 4.5 px left of the circle center because the back cards stick out to the right. The launcher themes only home-screen icons; the drawer icon stays in color. Themed icons were turned off again.
 
-tb30 results are below.
+tb30 (API 30, 3-button navigation), the bottom bar in light and dark (`w1qa/api30-bottom-light-dark.png`, crops `w1qa/api30-light-bottom-crop.png` and `w1qa/api30-dark-bottom-crop.png`):
+
+| Theme | Navigation bar (app) | Band under the buttons | Button icons |
+|---|---|---|---|
+| Light | (235, 237, 248) | (253, 253, 254) | #666, 5.6:1 on the band |
+| Dark | (28, 32, 39) | (17, 19, 23) | white, 18.6:1 on the band |
+
+- There are still two colour bands. The band under the buttons is the system contrast scrim, not the app's colour.
+- Cause: `enableEdgeToEdge(navigationBarStyle = SystemBarStyle.auto(TRANSPARENT, TRANSPARENT))` sets `window.isNavigationBarContrastEnforced = (navigationBarStyle.nightMode == MODE_NIGHT_AUTO)`, which is true for `SystemBarStyle.auto` (androidx activity `EdgeToEdgeApi29`). With contrast enforced, the system draws its own scrim behind 3-button navigation, whatever colour the app passes.
+- Fix: in `MainActivity.onCreate`, after `enableEdgeToEdge(...)`, add `if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false`. The app's bottom bar then shows under the buttons. The same icon colours on the app bar colour give 4.92:1 (light, #666 on (235, 237, 248)) and 16.34:1 (dark), both above 4.5:1 (computed from the measured colours; the icon colour without the scrim was not measured).
+- tb36 uses gesture navigation and has no band.
+
+**Result:** tb36 icon PASS; tb30 navigation bar **FAIL**.
 
 ### 6. SP5 change detection (tb36)
 
@@ -636,7 +671,7 @@ tb30 results are below.
 
 **Result:** PASS. The 500 ms debounce merges callbacks that arrive less than 500 ms apart: a burst of 10 inserts made 1 change.
 
-### 5. SP4 ID stability (tb36)
+### 5. SP4 ID stability
 
 `W1QaTest#sp4SeedDeck` wrote 20 `Pictures/TBSeed/Distinct/` items into the app's own `tidybyte.db`: 20 `asset_fingerprint` rows and 20 `swipe_deck_entry` rows (deck `sp4`, Keep). The `_ID`s were read with `content query` before and after each step (`w1qa/sp4-ids-*.txt`).
 
@@ -651,7 +686,19 @@ tb30 results are below.
 - After the resume, the app saved the new version, so the re-map ran and was not skipped. All 20 fingerprint rows and all 20 deck rows stayed, with the same keys (`w1qa/sp4-deck-after.txt` equals the original IDs). `onVersionChanged` has no log line; the evidence is the saved version and the rows.
 - For about 20 s after the clear, an images query filtered by `relative_path` returned no rows while an unfiltered images query returned 4,680 rows. The app was not running then. The guard skips only on an empty library; a re-map during a partly rebuilt index would drop keys whose items are missing. Not reproduced with the app running.
 
-tb30 results are below.
+tb30 (API 30), the same seed step (`w1qa/item5-sp4-seed-tb30.*`), then `pm clear` of the provider that owns the `media` authority (`com.google.android.providers.media.module`, from `dumpsys package providers`).
+
+| Step | `_ID`s of the 32 Distinct items | App |
+|---|---|---|
+| Before | 4593, 4596, 4592, ... (`w1qa/tb30-distinct-ids-before.txt`) | `mediaStoreVersion 1114:5a84a35e-...`, generation 17867, 20 fingerprint rows and 20 deck rows with these keys (`w1qa/tb30-sp4-fp-before.txt`) |
+| `pm clear`, `scan_volume` (5 s) | **all 32 changed**, each by -53 (4540, 4543, 4539, ...; `w1qa/tb30-distinct-ids-after.txt`). File table 4,736 rows before and after. Favorites 5 to 0. | |
+| App cold start (971 ms), wait 15 s | | `mediaStoreVersion 1114:1a63c6e6-...`, generation 177. 20 fingerprint rows and 20 deck rows. |
+
+- All 20 fingerprint keys and all 20 deck keys moved to the new `_ID` of the same file (checked by name against `content query`); 0 dropped (`w1qa/tb30-sp4-fp-after.txt`). This is the first device run of the move path: on API 30 a provider rebuild changes every `_ID`, and the re-map follows.
+- The provider clear removed the 5 favorites. This is system behaviour, not the app. They were marked again with `content update`.
+- No crash or ANR in `w1qa/tb30-final.logcat.txt` or `dumpsys dropbox`.
+
+**Result:** PASS on tb36 (IDs kept) and tb30 (IDs moved, re-map moved all 20 keys).
 
 ### 7. SP6 performance at 25,000 (tb36)
 
@@ -678,3 +725,35 @@ Thumbnails at 256 px, 100 items per pass, run 2 (0 nulls in every pass):
 - Afterwards the bulk set was returned to 4,500 files (`rm` of `bulk_04500` to `bulk_24999`, then `seed.py --sets bulk --count 4500`). 4,680 image rows.
 
 **Result:** PASS
+
+### Summary
+
+| Item | AVD | Result |
+|---|---|---|
+| 1. Wiring smoke | tb36, tb30 | PASS |
+| 2. MediaStoreRepositoryDeviceTest | tb36 | PASS |
+| 3. Trash round trip | tb36 (dialog, MANAGE_MEDIA), tb30 (dialog) | PASS |
+| 4. Embedder calibration | tb36 | PASS at 0.94; 0.90 and dHash 10 each gain 1 false positive |
+| 5. SP4 ID stability | tb36, tb30 | PASS |
+| 6. SP5 change detection | tb36 | PASS |
+| 7. SP6 at 25,000 | tb36 | PASS (first deck card not measured) |
+| 8. Screen recording and screenshot names | tb36 | screenshot PASS, recording **FAIL** |
+| 9. Snapshots | tb36, tb34 | PASS |
+| 10. Closing-check fixes | tb36, tb30 | icon PASS, tb30 navigation bar **FAIL** |
+
+### Findings
+
+1. `MediaQueries.isScreenRecording` misses the Pixel recorder name `screen-<yyyyMMdd>-<HHmmss>.mp4` in `Movies/` (item 8). Fix: also match `^screen-\d{8}-\d{6}\.mp4$`, ignore case; add such a file to the `seed.py` `recordings` set.
+2. tb30 still shows two colour bands under 3-button navigation (item 10). Fix: `if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false` after `enableEdgeToEdge(...)` in `MainActivity`.
+3. The app has no in-app permission request. Items 1 and 9 used Settings and a test-side `requestPermissions`. The partial grant through the API 34 dialog sets `USER_FIXED` on `READ_MEDIA_IMAGES` and `READ_MEDIA_VIDEO`.
+4. MediaProvider reuses the highest deleted `_ID` (item 6). A key can point to another file within the same MediaStore version; only the fingerprint check prevents a wrong trash or move.
+5. A provider rebuild keeps `_ID`s on API 36 and changes all of them on API 30 (item 5). The re-map handles both. For about 20 s after the API 36 clear, a `relative_path` query returned no rows; a re-map in that window would drop keys. Not reproduced with the app running.
+6. The thumbnail LRU (24 MB) cannot hold 100 bulk thumbnails at about 307 KB each, so a sequential pass misses every time (item 7). No effect on a grid of fewer than about 78 such cells.
+
+### End state
+
+- tb36: `accelerometer_rotation 1`, MANAGE_MEDIA back to default, themed icons off, SP5 files removed, 5 favorites, bulk set at 4,500.
+- tb30: night mode off, 5 favorites marked again after the provider clear, `sp4` deck rows left in the app database.
+- tb34: 45 seed files, both APKs uninstalled. `accelerometer_rotation` was set to 0 during the run and to 1 after; the value before the run was not read.
+- All emulators stopped.
+- The test APK was built 4 times on tb36 (first build, the SP5 shell fix, the SP5 activity fix, the thumbnail and partial-access probes), not once. tb30 and tb34 used the last build.
