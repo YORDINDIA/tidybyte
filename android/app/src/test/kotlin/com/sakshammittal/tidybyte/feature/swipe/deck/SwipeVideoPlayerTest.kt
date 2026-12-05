@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
@@ -13,6 +14,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.fakes.mediaItem
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -64,5 +66,15 @@ class SwipeVideoPlayerTest {
         composeRule.runOnIdle { visible = false }
         composeRule.waitForIdle()
         assertEquals(1, players.single().releases)
+    }
+
+    @Test
+    fun aTapOnThePlayGlyphStartsOnePlayer() {
+        show()
+        // A real pointer, through the deck's drag and double-tap handlers: the glyph sits at the card center.
+        composeRule.topCard().performTouchInput { click(center) }
+        composeRule.waitForIdle()
+        assertEquals(1, players.size)
+        assertTrue(harness.decisions.isEmpty())
     }
 }

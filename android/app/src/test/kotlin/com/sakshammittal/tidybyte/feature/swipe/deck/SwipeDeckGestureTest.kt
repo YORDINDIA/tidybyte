@@ -1,21 +1,29 @@
 package com.sakshammittal.tidybyte.feature.swipe.deck
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.swipe
+import androidx.compose.ui.test.swipeWithVelocity
 import androidx.compose.ui.test.withKeyDown
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.fakes.mediaItem
 import org.junit.Assert.assertEquals
@@ -149,5 +157,42 @@ class SwipeDeckGestureTest {
         composeRule.setContent { TidyTheme { harness.Deck(reviewReason = "Blurry") } }
         val label = composeRule.topCard().fetchSemanticsNode().config[SemanticsProperties.ContentDescription].single()
         assertTrue(label, label.startsWith("Blurry"))
+    }
+
+    @Test
+    fun aQuickShortSwipeFlicks() {
+        show()
+        // 0.3 card widths is under the 0.4 commit distance; the release speed (1500 dp/s) carries it past FLICK_DP.
+        composeRule.topCard().performTouchInput {
+            swipeWithVelocity(center, center + Offset(width * 0.3f, 0f), endVelocity = 3_000f, durationMillis = 100)
+        }
+        composeRule.waitForIdle()
+        assertEquals(listOf(1L to DeckAction.Keep), harness.decisions)
+    }
+
+    private val tip = ApplicationProvider.getApplicationContext<android.content.Context>()
+        .getString(R.string.pinch_or_double_tap_a_photo_to_inspect_it)
+
+    @Test
+    fun theZoomTipShowsOnceAndOutlivesTheFlag() {
+        var flag by mutableStateOf(true)
+        var calls = 0
+        composeRule.setContent { TidyTheme { harness.Deck(showZoomHint = flag, onZoomHintShown = { calls++; flag = false }) } }
+        composeRule.waitForIdle()
+        // The caller cleared the flag at once; the tip stays.
+        composeRule.onNodeWithText(tip).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Keep").performClick()
+        composeRule.waitForIdle()
+        assertEquals(1, calls)
+    }
+
+    @Test
+    fun noZoomTipOnAVideo() {
+        val videos = DeckHarness(listOf(mediaItem(1, mimeType = "video/mp4")))
+        var calls = 0
+        composeRule.setContent { TidyTheme { videos.Deck(showZoomHint = true, onZoomHintShown = { calls++ }) } }
+        composeRule.waitForIdle()
+        assertEquals(0, calls)
+        composeRule.onNodeWithText(tip).assertDoesNotExist()
     }
 }
