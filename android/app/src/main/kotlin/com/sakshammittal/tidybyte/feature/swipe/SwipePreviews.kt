@@ -19,6 +19,7 @@ import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
 import com.sakshammittal.tidybyte.core.media.api.deckKey
 import com.sakshammittal.tidybyte.feature.swipe.deck.DeckCard
 import com.sakshammittal.tidybyte.feature.swipe.deck.SwipeCardDeck
+import com.sakshammittal.tidybyte.feature.swipe.deck.SwipeGesturePreview
 import com.sakshammittal.tidybyte.feature.swipe.home.SwipeHomeContent
 import com.sakshammittal.tidybyte.feature.swipe.home.SwipeHomeCounts
 import com.sakshammittal.tidybyte.feature.swipe.album.AlbumPickerContent
@@ -213,4 +214,10 @@ private fun SwipeSessionCaughtUpPreview() {
 @Composable
 private fun SwipeExitDialogPreview() {
     TidyTheme { ExitDialog(4, saved = true, onDelete = {}, onKeepForLater = {}, onKeepAll = {}, onCancel = {}) }
+}
+
+@SwipePreviews
+@Composable
+private fun SwipeGesturePreviewPreview() {
+    TidyTheme { Surface { SwipeGesturePreview(reduced = true) } }
 }

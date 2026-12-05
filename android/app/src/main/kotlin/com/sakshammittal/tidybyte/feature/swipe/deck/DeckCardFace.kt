@@ -294,7 +294,7 @@ private fun BottomLine(item: MediaItem) {
  * follows an up-drag. Each reads [drag] in the draw phase, so a drag frame does not recompose the card.
  */
 @Composable
-private fun Stamps(drag: () -> Offset) {
+internal fun Stamps(drag: () -> Offset) {
     val colors = LocalTidyColors.current
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val fullPx = with(LocalDensity.current) { SwipeMotion.STAMP_FULL_DP.dp.toPx() }
