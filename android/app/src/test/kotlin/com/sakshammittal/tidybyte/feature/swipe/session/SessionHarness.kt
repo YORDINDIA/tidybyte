@@ -4,8 +4,10 @@ import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import com.sakshammittal.tidybyte.core.data.db.SwipeRecord
 import com.sakshammittal.tidybyte.core.data.db.TidyDatabase
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
+import com.sakshammittal.tidybyte.core.media.api.SwipeDecision
 import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
 import com.sakshammittal.tidybyte.core.media.api.deckKey
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
@@ -49,6 +51,12 @@ class SessionHarness(private val scope: TestScope, library: List<MediaItem>, dir
     /** A loaded session. */
     suspend fun started(filter: SwipeFilter = SwipeFilter.AllMedia, deckKey: String? = filter.deckKey, handle: SavedStateHandle = SavedStateHandle()) =
         session(filter, deckKey, handle).also { it.idle() }
+
+    /** The key's `swipe_record` row; DeckDao reads only the keys. */
+    fun record(key: String): SwipeRecord? =
+        db.openHelper.readableDatabase.query("SELECT decision, albumPath, swipedAt FROM swipe_record WHERE assetKey = ?", arrayOf(key)).use {
+            if (!it.moveToFirst()) null else SwipeRecord(key, SwipeDecision.valueOf(it.getString(0)), it.getString(1), it.getLong(2))
+        }
 
     fun close() = db.close()
 }
