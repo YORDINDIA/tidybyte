@@ -239,6 +239,18 @@ class LargeFilesTest {
         composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(mid.displayName))
     }
 
+    /** PRD §3.1: the slider moves in 5 MB steps, so a drag to 13 MB writes 15. */
+    @Test
+    fun sliderSnapsToFiveMegabyteSteps() {
+        show()
+        composeRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress))
+            .performSemanticsAction(SemanticsActions.SetProgress) { it(13f) }
+        until { runBlocking { preferences.settings.first() }.largeFileThresholdMB == 15.0 }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(context.getString(R.string.min_size_x, Formatters.fileSize(context, 15_000_000)))
+            .assertIsDisplayed()
+    }
+
     @Test
     fun shareIntentSendsTheContentUrisWithReadGrant() {
         val chooser = shareIntent(listOf(bigVideo, longVideo))
