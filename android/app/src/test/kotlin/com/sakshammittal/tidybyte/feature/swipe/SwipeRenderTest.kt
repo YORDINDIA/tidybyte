@@ -23,14 +23,12 @@ import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.data.prefs.AppSettings
 import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
-import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
 import com.sakshammittal.tidybyte.feature.swipe.deck.DeckCard
 import com.sakshammittal.tidybyte.feature.swipe.deck.DeckHarness
 import com.sakshammittal.tidybyte.feature.swipe.deck.topCard
 import com.sakshammittal.tidybyte.feature.swipe.home.AlbumPickerSheet
 import com.sakshammittal.tidybyte.feature.swipe.home.DateCutoffSheet
 import com.sakshammittal.tidybyte.feature.swipe.home.SwipeHomeScreen
-import com.sakshammittal.tidybyte.feature.swipe.session.DeckPreviewScreen
 import com.sakshammittal.tidybyte.fakes.FakeMediaRepository
 import com.sakshammittal.tidybyte.fakes.mediaItem
 import androidx.room.Room
@@ -168,18 +166,4 @@ class SwipeRenderTest {
     @Test @Config(qualifiers = "+ar") fun sheetsArabic() = renderSheets("ar", Appearance.System)
 
     @Test @Config(fontScale = 2f) fun sheetsLargeFont() = renderSheets("font200", Appearance.Light)
-
-    @Test
-    fun previewStates() {
-        val db = Room.inMemoryDatabaseBuilder(context, TidyDatabase::class.java).build()
-        var filter by mutableStateOf<SwipeFilter>(SwipeFilter.WorstShots)
-        composeRule.setContent {
-            TidyTheme { DeckPreviewScreen(filter, FakeMediaRepository(emptyList()), db.deck(), flowOf(AppSettings()), FakeThumbnailLoader(), onExit = {}) }
-        }
-        save("preview_worst_shots")
-        composeRule.runOnIdle { filter = SwipeFilter.Screenshots }
-        composeRule.waitUntil(5_000) { composeRule.onAllNodes(hasText(context.getString(R.string.all_caught_up))).fetchSemanticsNodes().isNotEmpty() }
-        save("preview_empty")
-        db.close()
-    }
 }

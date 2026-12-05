@@ -1,0 +1,470 @@
+package com.sakshammittal.tidybyte.feature.swipe.session
+
+import android.content.res.Resources
+import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.sakshammittal.tidybyte.R
+import com.sakshammittal.tidybyte.core.data.db.DeckDao
+import com.sakshammittal.tidybyte.core.data.db.MoveDao
+import com.sakshammittal.tidybyte.core.data.prefs.Preferences
+import com.sakshammittal.tidybyte.core.designsystem.component.EmptyState
+import com.sakshammittal.tidybyte.core.designsystem.component.TidySnackbarHost
+import com.sakshammittal.tidybyte.core.designsystem.theme.LocalTidyColors
+import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
+import com.sakshammittal.tidybyte.core.media.api.AccessRepository
+import com.sakshammittal.tidybyte.core.media.api.MediaItem
+import com.sakshammittal.tidybyte.core.media.api.MediaMutations
+import com.sakshammittal.tidybyte.core.media.api.MediaRepository
+import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
+import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
+import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
+import com.sakshammittal.tidybyte.core.media.delete.DeleteOutcome
+import com.sakshammittal.tidybyte.feature.swipe.deck.SwipeCardDeck
+import com.sakshammittal.tidybyte.feature.swipe.deck.reduceSwipeMotion
+import com.sakshammittal.tidybyte.feature.swipe.home.AlbumPickerSheet
+import kotlinx.coroutines.CoroutineScope
+
+/** The swipe session (AND-16, AND-19). The ViewModel lives in this route's `NavEntry` store. */
+@Composable
+fun SwipeSessionScreen(
+    filter: SwipeFilter,
+    deckKey: String?,
+    media: MediaRepository,
+    deck: DeckDao,
+    moves: MoveDao,
+    mutations: MediaMutations,
+    cleanupDelete: CleanupDeleteFlow,
+    access: AccessRepository,
+    preferences: Preferences,
+    appScope: CoroutineScope,
+    loader: ThumbnailLoader,
+    onExit: () -> Unit,
+    modifier: Modifier = Modifier,
+    customKeys: (String) -> List<String>? = { null },
+    reviewReason: suspend (MediaItem) -> String? = { null },
+) {
+    val vm = viewModel {
+        SwipeSessionViewModel(
+            createSavedStateHandle(), filter, deckKey, media, deck, moves, mutations, cleanupDelete, access, preferences, appScope,
+            customKeys = customKeys, reviewReason = reviewReason,
+        )
+    }
+    SwipeSession(vm, media, loader, onExit, modifier)
+}
+
+/** Which panel shows when no card is left. */
+internal enum class SessionEnd { Marks, AllReviewed, CaughtUp, Empty }
+
+internal val SwipeSessionViewModel.end: SessionEnd
+    get() = when {
+        pending.isNotEmpty() -> SessionEnd.Marks
+        filter == SwipeFilter.NotSwipedYet -> SessionEnd.AllReviewed
+        canStartOver -> SessionEnd.CaughtUp
+        else -> SessionEnd.Empty
+    }
+
+@Composable
+internal fun SwipeSession(vm: SwipeSessionViewModel, media: MediaRepository, loader: ThumbnailLoader, onExit: () -> Unit, modifier: Modifier = Modifier) {
+    val settings = vm.settings.collectAsStateWithLifecycle().value
+    val startOverBlocked by vm.startOverBlocked.collectAsStateWithLifecycle()
+    val snackbar = remember { SnackbarHostState() }
+    val context = LocalContext.current
+    var confirmStartOver by rememberSaveable { mutableStateOf(false) }
+    val cards = vm.upcoming
+
+    // shortcut: plain back, AND-18 adds predictive back, the tab-change gate and deep-link parking in Wave 4
+    BackHandler { vm.requestExit() }
+    LaunchedEffect(vm.exited) { if (vm.exited) onExit() }
+    NoticeEffect(vm, snackbar)
+
+    SessionScaffold(
+        position = vm.passed + 1,
+        total = if (cards.isNullOrEmpty()) 0 else vm.passed + cards.size,
+        marked = vm.pending.size,
+        onReview = vm::openReview,
+        onExit = vm::requestExit,
+        error = vm.deletionError,
+        onRetry = { vm.commit() },
+        onDismissError = vm::dismissError,
+        snackbar = snackbar,
+        modifier = modifier,
+    ) {
+        when {
+            vm.filter == SwipeFilter.WorstShots -> Text(
+                stringResource(R.string.swipe_quality_scan_later),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.align(Alignment.Center).padding(Spacing.xxl),
+            )
+            cards == null || settings == null || vm.committing || vm.reversing ->
+                CircularProgressIndicator(Modifier.align(Alignment.Center))
+            cards.isEmpty() -> SessionEndPanel(
+                end = vm.end,
+                marked = vm.pending.size,
+                saved = vm.deckKey != null,
+                canUndo = vm.canUndo,
+                startOverBlocked = startOverBlocked,
+                onDelete = { vm.commit() },
+                onKeepForLater = vm::keepForLater,
+                onKeepAll = vm::keepAll,
+                onStartOver = { confirmStartOver = true },
+                onTryAgain = { vm.load() },
+                onLeave = vm::requestExit,
+                onUndo = { vm.undo() },
+            )
+            else -> SwipeCardDeck(
+                cards = cards.take(3),
+                canUndo = vm.canUndo,
+                onDecide = { item, action -> vm.decide(item, action) },
+                onUndo = { vm.undo() },
+                loader = loader,
+                snackbar = snackbar,
+                reduceMotion = reduceSwipeMotion(settings.reduceSwipeMotion, context),
+                hapticsEnabled = settings.hapticsEnabled,
+                showZoomHint = !settings.hasSeenZoomHint,
+                onZoomHintShown = vm::zoomHintShown,
+                modifier = Modifier.fillMaxSize(),
+                reviewReason = vm.reason,
+                prefetch = cards.drop(3).take(10).map { it.item },
+            )
+        }
+    }
+
+    if (vm.exitDialog) {
+        ExitDialog(
+            count = vm.pending.size,
+            saved = vm.deckKey != null,
+            onDelete = { vm.commit() },
+            onKeepForLater = vm::keepForLater,
+            onKeepAll = vm::keepAll,
+            onCancel = vm::cancelExit,
+        )
+    }
+    if (confirmStartOver) {
+        StartOverDialog(
+            onConfirm = {
+                confirmStartOver = false
+                vm.startOver()
+            },
+            onCancel = { confirmStartOver = false },
+        )
+    }
+    vm.albumFor?.let {
+        AlbumPickerSheet(media, loader, onDismiss = vm::dismissAlbum, onPick = { path -> vm.pickAlbum(path) })
+    }
+}
+
+/** The session frame: "N of M", the trash count, Exit, the "Deletion Error" banner and the snackbars. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun SessionScaffold(
+    position: Int,
+    total: Int,
+    marked: Int,
+    onReview: () -> Unit,
+    onExit: () -> Unit,
+    error: String?,
+    onRetry: () -> Unit,
+    onDismissError: () -> Unit,
+    snackbar: SnackbarHostState,
+    modifier: Modifier = Modifier,
+    body: @Composable BoxScope.() -> Unit,
+) {
+    Scaffold(
+        modifier,
+        topBar = {
+            TopAppBar(
+                title = { Text(if (total > 0) stringResource(R.string.n_of_n, minOf(position, total), total) else stringResource(R.string.swipe)) },
+                actions = {
+                    if (marked > 0) TrashCount(marked, onReview)
+                    TextButton(onClick = onExit) { Text(stringResource(R.string.exit)) }
+                },
+            )
+        },
+    ) { padding ->
+        Column(Modifier.padding(padding).fillMaxSize()) {
+            if (error != null) DeletionErrorBanner(marked, error, onRetry, onDismissError)
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                body()
+                // Top: at the bottom the toast would cover the action row.
+                TidySnackbarHost(snackbar, Modifier.align(Alignment.TopCenter))
+            }
+        }
+    }
+}
+
+@Composable
+private fun TrashCount(marked: Int, onClick: () -> Unit) {
+    val label = pluralStringResource(R.plurals.n_item_marked_for_deletion, marked, marked)
+    TextButton(
+        onClick = onClick,
+        colors = ButtonDefaults.textButtonColors(contentColor = LocalTidyColors.current.deleteText),
+        modifier = Modifier.clearAndSetSemantics {
+            contentDescription = label
+            role = Role.Button
+        },
+    ) {
+        Icon(painterResource(R.drawable.ic_delete), contentDescription = null)
+        Spacer(Modifier.width(Spacing.xs))
+        Text(stringResource(R.string.n, marked))
+    }
+}
+
+@Composable
+private fun DeletionErrorBanner(count: Int, reason: String, onRetry: () -> Unit, onDismiss: () -> Unit) {
+    Surface(
+        color = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+    ) {
+        Column(Modifier.padding(start = Spacing.lg, end = Spacing.sm, top = Spacing.md, bottom = Spacing.xs)) {
+            Text(stringResource(R.string.deletion_error), style = MaterialTheme.typography.titleMedium)
+            Text(
+                pluralStringResource(R.plurals.failed_to_delete_n_photo_x, count, count, reason),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(end = Spacing.sm),
+            )
+            Row(Modifier.align(Alignment.End)) {
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
+                TextButton(onClick = onRetry) { Text(stringResource(R.string.try_again)) }
+            }
+        }
+    }
+}
+
+/** The end of the cards: the marks still to decide, or a finished deck. */
+@Composable
+internal fun SessionEndPanel(
+    end: SessionEnd,
+    marked: Int,
+    saved: Boolean,
+    canUndo: Boolean,
+    startOverBlocked: Boolean,
+    onDelete: () -> Unit,
+    onKeepForLater: () -> Unit,
+    onKeepAll: () -> Unit,
+    onStartOver: () -> Unit,
+    onTryAgain: () -> Unit,
+    onLeave: () -> Unit,
+    onUndo: () -> Unit,
+) {
+    val undo: @Composable ColumnScope.() -> Unit = {
+        if (canUndo) TextButton(onClick = onUndo) { Text(stringResource(R.string.undo)) }
+    }
+    when (end) {
+        // shortcut: replaced by the AND-18 completion screen in Wave 4
+        SessionEnd.Marks -> EndPanel(
+            R.drawable.ic_delete,
+            stringResource(R.string.review_changes),
+            pluralStringResource(R.plurals.n_item_marked_for_deletion, marked, marked),
+        ) {
+            val tidy = LocalTidyColors.current
+            Button(onClick = onDelete, colors = ButtonDefaults.buttonColors(containerColor = tidy.deleteFill, contentColor = tidy.onFill)) {
+                Text(pluralStringResource(R.plurals.delete_n_item, marked, marked))
+            }
+            if (saved) TextButton(onClick = onKeepForLater) { Text(stringResource(R.string.keep_for_later)) }
+            TextButton(onClick = onKeepAll) { Text(stringResource(R.string.keep_all_items)) }
+            undo()
+        }
+        SessionEnd.AllReviewed -> EndPanel(
+            R.drawable.ic_check_circle,
+            stringResource(R.string.all_photos_reviewed),
+            stringResource(R.string.you_ve_already_swiped_through_all_your_photos_try_all_media),
+        ) {
+            Button(onClick = onLeave) { Text(stringResource(R.string.try_another_filter)) }
+            undo()
+        }
+        SessionEnd.CaughtUp -> EndPanel(
+            R.drawable.ic_check_circle,
+            stringResource(R.string.all_caught_up),
+            stringResource(R.string.every_photo_in_this_deck_has_a_decision_start_over_to_review),
+        ) {
+            Button(onClick = onStartOver, enabled = !startOverBlocked) { Text(stringResource(R.string.start_over)) }
+            if (startOverBlocked) {
+                Text(
+                    stringResource(R.string.swipe_start_over_after_moves),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            undo()
+        }
+        SessionEnd.Empty -> EndPanel(
+            R.drawable.ic_check_circle,
+            stringResource(R.string.all_caught_up),
+            stringResource(R.string.no_more_photos_to_review_with_this_filter),
+        ) {
+            Button(onClick = onTryAgain) { Text(stringResource(R.string.try_again)) }
+            undo()
+        }
+    }
+}
+
+/** Centered when it fits, scrolls at large text sizes. */
+@Composable
+private fun EndPanel(@DrawableRes icon: Int, title: String, body: String, actions: @Composable ColumnScope.() -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val height = maxHeight
+        Box(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = height), contentAlignment = Alignment.Center) {
+            EmptyState(icon, title, body, action = {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.sm), content = actions)
+            })
+        }
+    }
+}
+
+/** The exit gate (PRD §2.5 step 3, `SessionCompletionView.swift:165-198`). */
+@Composable
+internal fun ExitDialog(count: Int, saved: Boolean, onDelete: () -> Unit, onKeepForLater: () -> Unit, onKeepAll: () -> Unit, onCancel: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = { Text(pluralStringResource(R.plurals.n_item_marked_for_deletion, count, count)) },
+        text = { Text(stringResource(R.string.platform_deleted_items_go_to_recently_deleted_in_photos_where_you_can)) },
+        confirmButton = {
+            Column(horizontalAlignment = Alignment.End) {
+                TextButton(onClick = onDelete, colors = ButtonDefaults.textButtonColors(contentColor = LocalTidyColors.current.deleteText)) {
+                    Text(pluralStringResource(R.plurals.delete_n_item, count, count))
+                }
+                if (saved) TextButton(onClick = onKeepForLater) { Text(stringResource(R.string.keep_for_later)) }
+                TextButton(onClick = onKeepAll) { Text(stringResource(R.string.keep_all_items)) }
+                TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) }
+            }
+        },
+    )
+}
+
+@Composable
+private fun StartOverDialog(onConfirm: () -> Unit, onCancel: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = { Text(stringResource(R.string.start_this_deck_over)) },
+        text = { Text(stringResource(R.string.photos_you_kept_skipped_or_added_to_albums_here_show_again_p)) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.start_over)) } },
+        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/**
+ * Shows the ViewModel's notice. It is consumed only after its snackbar ends, so a rotation shows it again and a
+ * Restore stays on offer.
+ */
+@Composable
+private fun NoticeEffect(vm: SwipeSessionViewModel, snackbar: SnackbarHostState) {
+    val resources = LocalResources.current
+    val notice = vm.notice
+    LaunchedEffect(notice) {
+        if (notice == null) return@LaunchedEffect
+        snackbar.currentSnackbarData?.dismiss()
+        when (notice) {
+            is SessionNotice.Marked -> {
+                val text = resources.getString(
+                    if (notice.long) R.string.marked_for_deletion_nothing_is_deleted_until_you_confirm_at else R.string.marked_for_deletion,
+                )
+                val answer = snackbar.showSnackbar(text, resources.getString(R.string.undo), duration = SnackbarDuration.Short)
+                vm.consume(notice)
+                if (answer == SnackbarResult.ActionPerformed) vm.undoMark(notice.key)
+            }
+            is SessionNotice.Deleted -> {
+                val batch = notice.outcome.notice
+                val text = deletedText(resources, notice)
+                if (text == null) {
+                    vm.consume(notice)
+                    return@LaunchedEffect
+                }
+                val answer = snackbar.showSnackbar(text, batch?.let { resources.getString(R.string.swipe_restore) }, duration = SnackbarDuration.Long)
+                vm.consume(notice)
+                if (batch != null) {
+                    if (answer == SnackbarResult.ActionPerformed) vm.restore(batch) else vm.dismissDeletion(batch)
+                }
+            }
+            else -> {
+                snackbar.showSnackbar(simpleText(resources, notice))
+                vm.consume(notice)
+            }
+        }
+    }
+}
+
+private fun simpleText(res: Resources, notice: SessionNotice): String = when (notice) {
+    SessionNotice.CantUndo -> res.getString(R.string.that_photo_can_t_be_undone_anymore)
+    SessionNotice.OutOfOrder -> res.getString(R.string.undo_your_newer_actions_first_to_reach_that_photo)
+    SessionNotice.MoveBackCancelled -> res.getString(R.string.swipe_move_back_cancelled)
+    is SessionNotice.UndoFailed -> res.getString(R.string.failed_to_undo_album_change_x, notice.reason)
+    is SessionNotice.Marked, is SessionNotice.Deleted -> error("shown by NoticeEffect")
+}
+
+/** PRD §2.5 step 5: the problem first, else "Moved N items to trash"; then the changed-file notes. Null = nothing. */
+internal fun deletedText(res: Resources, notice: SessionNotice.Deleted): String? {
+    val outcome = notice.outcome
+    val credited = outcome.credited.size
+    val problem = when (outcome.message) {
+        DeleteOutcome.Message.NothingDeleted -> res.getString(R.string.nothing_was_deleted)
+        // An error shows in the "Deletion Error" banner instead.
+        DeleteOutcome.Message.SomeFailed -> if (outcome.error != null) null else res.getString(
+            R.string.deleted_n_of_n_items_n_couldn_t_be_deleted_try_again,
+            credited,
+            credited + outcome.failed.size,
+            outcome.failed.size,
+        )
+        DeleteOutcome.Message.Dropped, null -> null
+    }
+    val moved = outcome.notice?.let { res.getQuantityString(R.plurals.swipe_moved_n_items_to_trash, it.itemCount, it.itemCount) }
+    val changed = notice.changed.takeIf { it > 0 }?.let { res.getQuantityString(R.plurals.swipe_n_changed_not_deleted, it, it) }
+    val notMoved = notice.movesChanged.takeIf { it > 0 }?.let { res.getQuantityString(R.plurals.swipe_n_changed_not_moved, it, it) }
+    return listOfNotNull(problem ?: moved, changed, notMoved).joinToString(" ").ifEmpty { null }
+}

@@ -7,4 +7,19 @@
     <string name="swipe_click_skip" tools:ignore="MissingTranslation">skip this photo</string>
     <string name="swipe_click_undo" tools:ignore="MissingTranslation">undo your last swipe</string>
     <string name="swipe_click_album" tools:ignore="MissingTranslation">add this photo to an album</string>
+    <plurals name="swipe_moved_n_items_to_trash" tools:ignore="MissingTranslation">
+        <item quantity="one">Moved %d item to trash</item>
+        <item quantity="other">Moved %d items to trash</item>
+    </plurals>
+    <string name="swipe_restore" tools:ignore="MissingTranslation">Restore</string>
+    <plurals name="swipe_n_changed_not_deleted" tools:ignore="MissingTranslation">
+        <item quantity="one">%d item changed since you marked it and was not deleted.</item>
+        <item quantity="other">%d items changed since you marked them and were not deleted.</item>
+    </plurals>
+    <plurals name="swipe_n_changed_not_moved" tools:ignore="MissingTranslation">
+        <item quantity="one">%d item changed since you filed it and was not moved.</item>
+        <item quantity="other">%d items changed since you filed them and were not moved.</item>
+    </plurals>
+    <string name="swipe_move_back_cancelled" tools:ignore="MissingTranslation">The move back was cancelled.</string>
+    <string name="swipe_start_over_after_moves" tools:ignore="MissingTranslation">Start Over turns on after the waiting moves finish.</string>
 </resources>

@@ -12,7 +12,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.graphics.createBitmap
-import com.sakshammittal.tidybyte.core.data.prefs.AppSettings
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
@@ -22,7 +21,10 @@ import com.sakshammittal.tidybyte.feature.swipe.deck.DeckCard
 import com.sakshammittal.tidybyte.feature.swipe.deck.SwipeCardDeck
 import com.sakshammittal.tidybyte.feature.swipe.home.SwipeHomeContent
 import com.sakshammittal.tidybyte.feature.swipe.home.SwipeHomeCounts
-import com.sakshammittal.tidybyte.feature.swipe.session.DeckPreviewContent
+import com.sakshammittal.tidybyte.feature.swipe.session.ExitDialog
+import com.sakshammittal.tidybyte.feature.swipe.session.SessionEnd
+import com.sakshammittal.tidybyte.feature.swipe.session.SessionEndPanel
+import com.sakshammittal.tidybyte.feature.swipe.session.SessionScaffold
 
 // Studio previews in light, dark and Arabic. SwipeRenderTest renders the same screens in Robolectric.
 
@@ -110,8 +112,49 @@ private fun SwipeCardDeckPreview() {
 
 @SwipePreviews
 @Composable
-private fun DeckPreviewSessionPreview() {
+private fun SwipeSessionPreview() {
     TidyTheme {
-        DeckPreviewContent(SwipeFilter.AllMedia, sampleItems, AppSettings(), sampleLoader, onExit = {})
+        val snackbar = remember { SnackbarHostState() }
+        SessionScaffold(12, 240, marked = 3, onReview = {}, onExit = {}, error = null, onRetry = {}, onDismissError = {}, snackbar = snackbar) {
+            SwipeCardDeck(
+                cards = sampleItems.map { DeckCard(it) },
+                canUndo = true,
+                onDecide = { _, _ -> },
+                onUndo = {},
+                loader = sampleLoader,
+                snackbar = snackbar,
+                reduceMotion = false,
+                hapticsEnabled = false,
+                showZoomHint = false,
+                onZoomHintShown = {},
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
     }
+}
+
+@SwipePreviews
+@Composable
+private fun SwipeSessionEndPreview() {
+    TidyTheme {
+        SessionScaffold(0, 0, marked = 3, onReview = {}, onExit = {}, error = "Disk full", onRetry = {}, onDismissError = {}, snackbar = remember { SnackbarHostState() }) {
+            SessionEndPanel(SessionEnd.Marks, 3, saved = true, canUndo = true, startOverBlocked = false, {}, {}, {}, {}, {}, {}, {})
+        }
+    }
+}
+
+@SwipePreviews
+@Composable
+private fun SwipeSessionCaughtUpPreview() {
+    TidyTheme {
+        SessionScaffold(0, 0, marked = 0, onReview = {}, onExit = {}, error = null, onRetry = {}, onDismissError = {}, snackbar = remember { SnackbarHostState() }) {
+            SessionEndPanel(SessionEnd.CaughtUp, 0, saved = true, canUndo = true, startOverBlocked = true, {}, {}, {}, {}, {}, {}, {})
+        }
+    }
+}
+
+@SwipePreviews
+@Composable
+private fun SwipeExitDialogPreview() {
+    TidyTheme { ExitDialog(4, saved = true, onDelete = {}, onKeepForLater = {}, onKeepAll = {}, onCancel = {}) }
 }

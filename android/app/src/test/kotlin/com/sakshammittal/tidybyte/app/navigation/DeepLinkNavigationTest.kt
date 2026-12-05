@@ -224,6 +224,5 @@ class DeepLinkNavigationTest {
         }
         composeRule.waitForIdle()
         assertShows(text(R.string.screenshots))
-        composeRule.onNodeWithText(text(R.string.shell_coming_later)).assertIsDisplayed()
     }
 }

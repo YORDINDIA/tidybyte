@@ -92,6 +92,14 @@ abstract class DeckDao {
     @Query("SELECT assetKey FROM swipe_record")
     abstract suspend fun swipedKeys(): List<String>
 
+    /** The fingerprints [record] stored: a swipe commit sends a mark only while the file still matches (PRD §2.5). */
+    @Transaction
+    open suspend fun fingerprints(keys: Collection<String>): List<AssetFingerprint> =
+        keys.chunked(MAX_SQL_ARGS).flatMap { fingerprintChunk(it) }
+
+    @Query("SELECT * FROM asset_fingerprint WHERE assetKey IN (:keys)")
+    protected abstract suspend fun fingerprintChunk(keys: List<String>): List<AssetFingerprint>
+
     @Query("DELETE FROM swipe_deck_entry WHERE deckKey = :deckKey AND assetKey = :key")
     protected abstract suspend fun deleteEntry(deckKey: String, key: String)
 
