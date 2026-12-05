@@ -77,11 +77,15 @@ object MediaQueries {
         (item.relativePath.contains("Screenshots/", ignoreCase = true) ||
             item.displayName.startsWith("Screenshot_", ignoreCase = true))
 
-    /** A video named like iOS `RPREPLAY_FINAL*.MP4`, or whose path or name matches `screen[ _-]?record`. */
+    /**
+     * A video named like iOS `RPREPLAY_FINAL*.MP4`, or the Pixel recorder's `screen-YYYYMMDD-HHMMSS.mp4` (Wave 1 QA, tb36),
+     * or whose path or name matches `screen[ _-]?record`.
+     */
     fun isScreenRecording(item: MediaItem): Boolean {
         if (!item.isVideo) return false
         val name = item.displayName.uppercase()
         return (name.startsWith("RPREPLAY_FINAL") && name.endsWith(".MP4")) ||
+            pixelRecording.matches(item.displayName) ||
             screenRecord.containsMatchIn(item.relativePath) ||
             screenRecord.containsMatchIn(item.displayName)
     }
@@ -134,4 +138,5 @@ object MediaQueries {
     )
 
     private val screenRecord = Regex("screen[ _-]?record", RegexOption.IGNORE_CASE)
+    private val pixelRecording = Regex("screen-\\d{8}-\\d{6}\\.mp4", RegexOption.IGNORE_CASE)
 }

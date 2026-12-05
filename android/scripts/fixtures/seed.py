@@ -395,6 +395,11 @@ def gen_recordings(o, base):
     rel = f"DCIM/Screen recordings/Screen_Recording_{when.strftime('%Y%m%d-%H%M%S')}_Chrome.mp4"
     video(o.path(rel), "720x1600", 5, when)
     o.add("recordings", rel, when)
+    # The Pixel recorder on API 36 (Wave 1 QA item 8).
+    when = base + dt.timedelta(days=4, hours=18)
+    rel = f"Movies/screen-{when.strftime('%Y%m%d-%H%M%S')}.mp4"
+    video(o.path(rel), "720x1600", 5, when)
+    o.add("recordings", rel, when)
 
 
 def gen_chat(o, base):

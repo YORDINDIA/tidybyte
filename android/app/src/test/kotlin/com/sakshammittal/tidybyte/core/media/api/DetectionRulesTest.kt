@@ -24,6 +24,8 @@ class DetectionRulesTest {
         assertTrue(MediaQueries.isScreenRecording(video(1, "RPReplay_Final1700000000.MP4")))
         assertTrue(MediaQueries.isScreenRecording(video(2, "Screen_Recording_20240305.mp4")))
         assertTrue(MediaQueries.isScreenRecording(video(3, "clip.mp4", "Movies/Screenrecorder/")))
+        assertTrue(MediaQueries.isScreenRecording(video(4, "screen-20261205-083714.mp4", "Movies/")))
+        assertFalse(MediaQueries.isScreenRecording(video(5, "screen-2026.mp4", "Movies/")))
         assertTrue(MediaQueries.isScreenRecording(video(4, "screen-record-1.mp4")))
         assertFalse(MediaQueries.isScreenRecording(video(5, "VID_20240305.mp4")))
         assertFalse(MediaQueries.isScreenRecording(mediaItem(6, displayName = "Screen_Recording.jpg")))

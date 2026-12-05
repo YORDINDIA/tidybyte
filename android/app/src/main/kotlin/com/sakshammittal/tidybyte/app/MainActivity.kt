@@ -31,6 +31,8 @@ class MainActivity : AppCompatActivity() {
         // A transparent navigation bar scrim: with 3-button navigation the app's bottom bar shows under the buttons
         // instead of a second, lighter band (W0 closing check on API 30).
         enableEdgeToEdge(navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT))
+        // auto() keeps contrast enforcement on, so 3-button navigation draws a second band (Wave 1 QA, tb30).
+        window.isNavigationBarContrastEnforced = false
         super.onCreate(savedInstanceState)
         val container = (application as TidyApplication).container
         container.consent.attach(this)
