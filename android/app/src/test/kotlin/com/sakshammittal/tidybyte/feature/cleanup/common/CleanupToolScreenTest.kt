@@ -3,6 +3,7 @@ package com.sakshammittal.tidybyte.feature.cleanup.common
 import android.content.Context
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -62,6 +63,15 @@ class CleanupToolScreenTest {
     private val ledger = FakeCleanupLedger()
     private val flow = CleanupDeleteFlow(media, FakeAccessRepository(), mutations, ledger)
     private var reviews = 0
+    private var selection by mutableStateOf(Selection())
+    private var gone by mutableStateOf(emptySet<String>())
+
+    /** What the tool's ViewModel would own, with the app scope for the work. */
+    private val delete = CleanupDeleteState(flow, TOOL, scope, onDeleted = { outcome ->
+        val removed = outcome.credited.map { it.key } + outcome.dropped
+        gone = gone + removed
+        selection = selection.without(removed)
+    })
 
     /** The sample scan; the default finds all three items at once. */
     private var scan: suspend ScanRun<Unit>.() -> List<Long> = { items.map { it.id } }
@@ -74,22 +84,19 @@ class CleanupToolScreenTest {
         val results = remember { scans.result(TOOL, STAMP, ListSerializer(Long.serializer())) }
         val saved by results.collectAsStateWithLifecycle(null)
         val phase = rememberToolPhase(scans, TOOL, remember { results.map { it?.value?.size } })
-        var selection by remember { mutableStateOf(Selection()) }
-        var gone by remember { mutableStateOf(emptySet<String>()) }
         val found = saved?.value.orEmpty().map { mediaItem(it) }.filter { it.key !in gone }
-        val delete = rememberCleanupDelete(flow, TOOL, onDeleted = { outcome ->
-            val removed = outcome.credited.map { it.key } + outcome.dropped
-            gone = gone + removed
-            selection = selection.without(removed)
-        })
+        val selected = found.filter { it.key in selection }
+        val snackbar = remember { SnackbarHostState() }
+        CleanupDeleteEffects(delete, snackbar)
         CleanupToolScreen(
             title = "Sample",
             icon = R.drawable.ic_screenshot,
             explainer = "Finds sample items.",
             emptyBody = "No sample items.",
             phase = phase,
-            selected = found.filter { it.key in selection },
-            delete = delete,
+            selected = selected,
+            onDelete = { delete.request(selected) },
+            snackbar = snackbar,
             onScan = { scans.start(TOOL, STAMP, ListSerializer(Long.serializer()), Unit.serializer(), scan) },
             onCancel = { scans.cancel(TOOL) },
             onBack = {},

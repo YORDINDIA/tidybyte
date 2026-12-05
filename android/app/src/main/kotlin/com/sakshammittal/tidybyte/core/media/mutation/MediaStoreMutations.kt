@@ -65,18 +65,7 @@ class MediaStoreMutations internal constructor(
     private val queue: MoveQueue? = null,
 ) : MediaMutations {
 
-    /** [launch] is `ConsentLauncher::launch`: true only on `RESULT_OK`. */
-    // shortcut: this constructor has no move queue, so the move methods throw; AppContainer moves to the
-    // 6-argument constructor (W2-A wiring), then delete this one.
-    constructor(context: Context, access: AccessRepository, launch: suspend (IntentSender) -> Boolean) : this(
-        context,
-        access,
-        launch,
-        { MediaStore.getExternalVolumeNames(context) },
-        SystemRequests(context.contentResolver),
-    )
-
-    /** With the folder-move queue (PRD §2.6). [launch] is `ConsentLauncher::launch`. */
+    /** With the folder-move queue (PRD §2.6). [launch] is `ConsentLauncher::launch`: true only on `RESULT_OK`. */
     constructor(
         context: Context,
         access: AccessRepository,
@@ -111,12 +100,10 @@ class MediaStoreMutations internal constructor(
 
     /**
      * Applies the queued moves of [sessionId], or all of them (PRD §2.6). A key whose fingerprint no longer matches,
-     * or that is gone under full access, loses its row: not sent, and not in `requested`. A key this app cannot see
-     * now stays queued and is not in `requested` either. A file already in its target folder is applied with no
-     * request. A decline keeps the rest queued.
+     * or that is gone under full access, loses its row: not sent, not in `requested`, and in `dropped`. A key this
+     * app cannot see now stays queued and is not in `requested` either. A file already in its target folder is applied
+     * with no request. A decline keeps the rest queued.
      */
-    // shortcut: the dropped keys are not reported (MutationResult has no field for them, CR in the W2-A report);
-    // MovesState counts them. Report them here once the field exists.
     override suspend fun applyPendingMoves(sessionId: String?): MutationResult = moveLock.withLock {
         val q = checkNotNull(queue) { "Build MediaStoreMutations with the move queue (AND-05)" }
         val rows = if (sessionId == null) q.dao.queued() else q.dao.queuedInSession(sessionId)
@@ -193,6 +180,7 @@ class MediaStoreMutations internal constructor(
         val byKey = rows.associateBy { it.assetKey }
         var requested = emptySet<String>()
         val affected = mutableSetOf<String>()
+        val dropped = mutableSetOf<String>()
         try {
             val present = q.media.items(byKey.keys)
             val verified = q.keyGuard.verify(present.values)
@@ -203,7 +191,10 @@ class MediaStoreMutations internal constructor(
                     .filter { key ->
                         if (key in present) key !in verified else full && key.substringBeforeLast(':') in attached
                     }
-                    .forEach { drop(it) }
+                    .forEach {
+                        drop(it)
+                        dropped += it
+                    }
             }
             requested = byKey.keys.filterTo(LinkedHashSet()) { it in verified }
             fun there(item: MediaItem?, key: String) = item?.relativePath.equals(target(byKey.getValue(key)), ignoreCase = true)
@@ -211,7 +202,7 @@ class MediaStoreMutations internal constructor(
             already.forEach { done(it); affected += it }
             for (chunk in toMove.chunked(CHUNK)) {
                 if (!launch(requests.write(chunk.map { present.getValue(it).uri }))) {
-                    return MutationResult(requested, affected, declined = true)
+                    return MutationResult(requested, affected, declined = true, dropped = dropped)
                 }
                 withContext(Dispatchers.IO) {
                     chunk.forEach { key ->
@@ -233,12 +224,12 @@ class MediaStoreMutations internal constructor(
                     }
                 }
             }
-            return MutationResult(requested, affected, declined = false)
+            return MutationResult(requested, affected, declined = false, dropped = dropped)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "Move batch failed; ${affected.size} of ${byKey.size} moved", e)
-            return MutationResult(requested, affected, declined = false, error = e)
+            return MutationResult(requested, affected, declined = false, error = e, dropped = dropped)
         }
     }
 

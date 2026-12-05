@@ -5,6 +5,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.app.MainActivity
 import com.sakshammittal.tidybyte.core.data.db.TidyDatabase
+import com.sakshammittal.tidybyte.core.data.guard.FingerprintAssetKeyGuard
 import com.sakshammittal.tidybyte.core.media.access.AndroidAccessRepository
 import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.media.api.MediaQueries
@@ -32,15 +33,22 @@ class TrashRoundTripDeviceTest {
         val db = Room.inMemoryDatabaseBuilder(Spike.ctx, TidyDatabase::class.java).build()
         val access = AndroidAccessRepository(Spike.ctx)
         assumeTrue("needs full read access", access.state.value.media == MediaAccess.Full)
-        val items = MediaStoreRepository(Spike.ctx, db.moves(), NoLibraryChanges)
-            .query(MediaQueries.album("Pictures/TBSeed/Bulk/")).takeLast(50)
+        val media = MediaStoreRepository(Spike.ctx, db.moves(), NoLibraryChanges)
+        val items = media.query(MediaQueries.album("Pictures/TBSeed/Bulk/")).takeLast(50)
         assumeTrue("seed.py bulk set missing", items.size == 50)
 
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             val consent = Consent(scenario)
             var step = 0
             // Consent.run blocks on UiAutomator; runBlocking keeps it on the instrumentation thread, not main.
-            val engine = MediaStoreMutations(Spike.ctx, access) { consent.run(it, "w1a-roundtrip-${step++}", Answer.Allow).ok }
+            val engine = MediaStoreMutations(
+                Spike.ctx,
+                access,
+                { consent.run(it, "w1a-roundtrip-${step++}", Answer.Allow).ok },
+                db.moves(),
+                FingerprintAssetKeyGuard(db.fingerprints(), media, access),
+                media,
+            )
             val trashed = engine.trash(items)
             try {
                 Spike.log("W1A trash affected=${trashed.affected.size} declined=${trashed.declined}")

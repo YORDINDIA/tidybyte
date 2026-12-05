@@ -22,11 +22,11 @@ import androidx.core.app.ActivityOptionsCompat
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.R
+import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
 import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.media.api.AccessState
 import com.sakshammittal.tidybyte.core.media.api.MediaAccess
-import com.sakshammittal.tidybyte.core.platform.HasAskedMediaKey
 import com.sakshammittal.tidybyte.fakes.FakeAccessRepository
 import com.sakshammittal.tidybyte.fakes.FakeMediaRepository
 import com.sakshammittal.tidybyte.fakes.mediaItem
@@ -155,7 +155,7 @@ class AccessFlowTest {
         registry.answer = access.mediaPermissions.associateWith { false }
         show()
         text(R.string.allow_access).performClick()
-        composeRule.waitUntil { runBlocking { preferences.get(HasAskedMediaKey) } == true }
+        composeRule.waitUntil { runBlocking { preferences.get(PrefKeys.hasRequestedMediaAccess) } == true }
         composeRule.waitForIdle()
         text(R.string.allow_access).assertIsDisplayed()
         text(R.string.tidybyte_needs_your_photos).assertIsDisplayed()
@@ -169,7 +169,7 @@ class AccessFlowTest {
         text(R.string.allow_access).performClick()
         composeRule.waitForIdle()
         text(R.string.allow_access).assertIsDisplayed()
-        assertEquals(null, runBlocking { preferences.get(HasAskedMediaKey) })
+        assertEquals(null, runBlocking { preferences.get(PrefKeys.hasRequestedMediaAccess) })
     }
 
     /** SWIPE-09, SAFE-17: partial access with nothing selected opens the picker once per launch, also across rotation. */

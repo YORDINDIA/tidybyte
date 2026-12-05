@@ -50,6 +50,7 @@ class MoveApplyTest {
         assertEquals(listOf(listOf(items[0].key, items[2].key)), h.requests)
         assertNull(h.row(items[1]))
         assertFalse(items[1].key in result.requested)
+        assertEquals(setOf(items[1].key), result.dropped)
         assertEquals("DCIM/Camera/", h.pathOf(items[1]))
     }
 
@@ -140,7 +141,8 @@ class MoveApplyTest {
         h.file(listOf(phone, card))
         h.media.library = emptyList()
         h.volumes = setOf("external_primary")
-        h.engine.applyPendingMoves()
+        val result = h.engine.applyPendingMoves()
+        assertEquals(setOf(phone.key), result.dropped)
         assertNull(h.row(phone))
         assertEquals(MoveState.Queued, h.stateOf(card))
         assertTrue(h.requests.isEmpty())

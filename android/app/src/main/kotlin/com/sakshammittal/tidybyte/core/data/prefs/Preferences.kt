@@ -71,6 +71,9 @@ object PrefKeys {
 
     /** Android only: the last seen `MediaStore.getGeneration(volume)`. */
     fun mediaGeneration(volume: String) = longPreferencesKey("mediaGeneration.$volume")
+
+    /** Android only: a media permission request got an answer once, so no rationale now means "denied forever". */
+    val hasRequestedMediaAccess = booleanPreferencesKey("hasRequestedMediaAccess")
 }
 
 /** Typed settings. A missing or invalid value reads as the iOS default (`AppPreferences.swift:26-31`, :68-165). */

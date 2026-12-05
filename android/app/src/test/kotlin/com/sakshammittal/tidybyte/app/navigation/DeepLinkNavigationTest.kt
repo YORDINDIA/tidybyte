@@ -13,6 +13,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.app.MainActivity
 import com.sakshammittal.tidybyte.app.RootScaffold
+import com.sakshammittal.tidybyte.app.TidyApplication
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.designsystem.titleRes
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
@@ -22,6 +23,7 @@ import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 
 @RunWith(AndroidJUnit4::class)
 class DeepLinkNavigationTest {
@@ -209,6 +211,10 @@ class DeepLinkNavigationTest {
 
     @Test
     fun mainActivityRoutesANewIntent() {
+        // The app's root access gate (AND-06) shows the tool only with library access.
+        val container = (composeRule.activity.application as TidyApplication).container
+        shadowOf(composeRule.activity.application).grantPermissions(*container.access.mediaPermissions.toTypedArray())
+        composeRule.runOnUiThread { container.access.refresh() }
         composeRule.waitForIdle()
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("tidybyte://cleanup/screenshots"))
         composeRule.runOnUiThread {

@@ -1,5 +1,7 @@
 package com.sakshammittal.tidybyte.feature.cleanup.common
 
+import androidx.compose.runtime.remember
+import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,6 +21,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -47,8 +50,9 @@ import java.text.NumberFormat
  * The shared screen of every Cleanup tool (iOS `CleanupToolScaffold`, PRD §3.0) on [ToolScaffold]: the explainer and
  * Start Scan, the scan percent and Cancel, Nothing found, the error and Try Again, and the results with the delete bar.
  *
- * [selected] is what the delete bar counts and [delete] confirms. Under [partialAccess] the banner shows and [skipped]
- * says how many items the results do not cover. [onReviewInSwipe] null hides Review with Swipe: each tool builds its
+ * [selected] is what the delete bar counts; [onDelete] is `delete.request(selected)` on the tool's
+ * [CleanupDeleteState], and the tool runs [CleanupDeleteEffects] with the same [snackbar]. Under [partialAccess] the
+ * banner shows and [skipped] says how many items the results do not cover. [onReviewInSwipe] null hides Review with Swipe: each tool builds its
  * own deck key (PRD §2.1), and some have none.
  */
 @Composable
@@ -59,7 +63,8 @@ fun CleanupToolScreen(
     emptyBody: String,
     phase: ToolPhase,
     selected: List<MediaItem>,
-    delete: CleanupDeleteState,
+    onDelete: () -> Unit,
+    snackbar: SnackbarHostState,
     onScan: () -> Unit,
     onCancel: () -> Unit,
     onBack: () -> Unit,
@@ -88,10 +93,10 @@ fun CleanupToolScreen(
             if (phase == ToolPhase.Results) {
                 // An unknown size (0) makes the total unknown: the bar then shows the count only (SAFE-19).
                 val bytes = if (selected.any { it.sizeBytes <= 0 }) null else selected.sumOf { it.sizeBytes }
-                DeleteActionBar(selected.size, bytes, onDelete = { delete.request(selected) })
+                DeleteActionBar(selected.size, bytes, onDelete = onDelete)
             }
         },
-        snackbarHost = { TidySnackbarHost(delete.snackbar) },
+        snackbarHost = { TidySnackbarHost(snackbar) },
         idle = {
             if (phase == ToolPhase.Idle) {
                 WithBanner(partialAccess, onSelectMore) {
@@ -153,7 +158,6 @@ fun CleanupToolScreen(
             }
         },
     )
-    CleanupDeleteDialog(delete)
 }
 
 /** The partial-access banner over a state's content (PRD §1.4: first on each tool). */
@@ -208,3 +212,43 @@ private fun Scanning(progress: Float, onCancel: () -> Unit) {
         }
     }
 }
+
+@Composable
+private fun ToolScreenPreview(phase: ToolPhase, partialAccess: Boolean = false) = TidyTheme {
+    CleanupToolScreen(
+        title = "Screenshots",
+        icon = R.drawable.ic_screenshot,
+        explainer = "Find screenshots you no longer need.",
+        emptyBody = "No screenshots in your library.",
+        phase = phase,
+        selected = emptyList<MediaItem>(),
+        onDelete = {},
+        snackbar = remember { androidx.compose.material3.SnackbarHostState() },
+        onScan = {},
+        onCancel = {},
+        onBack = {},
+        partialAccess = partialAccess,
+        skipped = if (partialAccess) 12 else 0,
+        onReviewInSwipe = {},
+    ) { Text("Results", Modifier.padding(Spacing.lg)) }
+}
+
+@ThemePreviews
+@Composable
+private fun ToolIdlePreview() = ToolScreenPreview(ToolPhase.Idle)
+
+@ThemePreviews
+@Composable
+private fun ToolScanningPreview() = ToolScreenPreview(ToolPhase.Scanning(0.37f))
+
+@ThemePreviews
+@Composable
+private fun ToolEmptyPreview() = ToolScreenPreview(ToolPhase.Empty)
+
+@ThemePreviews
+@Composable
+private fun ToolFailedPreview() = ToolScreenPreview(ToolPhase.Failed(IllegalStateException("The library could not be read.")))
+
+@ThemePreviews
+@Composable
+private fun ToolResultsPreview() = ToolScreenPreview(ToolPhase.Results, partialAccess = true)

@@ -31,6 +31,7 @@ import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
 import com.sakshammittal.tidybyte.core.media.consent.ConsentLauncher
 import com.sakshammittal.tidybyte.core.media.monitor.MediaStoreChangeMonitor
+import com.sakshammittal.tidybyte.core.media.move.MovesState
 import com.sakshammittal.tidybyte.core.media.mutation.MediaStoreMutations
 import com.sakshammittal.tidybyte.core.media.store.MediaStoreRepository
 import com.sakshammittal.tidybyte.core.media.thumbnail.LruThumbnailLoader
@@ -38,6 +39,7 @@ import com.sakshammittal.tidybyte.core.work.snapshot.SnapshotScheduler
 import com.sakshammittal.tidybyte.core.work.snapshot.SnapshotWriter
 import com.sakshammittal.tidybyte.core.work.snapshot.StatsManagerStorage
 import com.sakshammittal.tidybyte.core.work.snapshot.WidgetSnapshotStore
+import com.sakshammittal.tidybyte.feature.cleanup.common.CleanupDeleteFlow
 import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.cancellation.CancellationException
@@ -78,7 +80,11 @@ class AppContainer(private val app: Application) {
     }
     val media: MediaRepository by lazy<MediaRepository> { MediaStoreRepository(app, db.moves(), changes) }
     val thumbnails: ThumbnailLoader by lazy<ThumbnailLoader> { LruThumbnailLoader(app) }
-    val mutations: MediaMutations by lazy<MediaMutations> { MediaStoreMutations(app, access, consent::launch) }
+    val mutations: MediaMutations by lazy<MediaMutations> {
+        MediaStoreMutations(app, access, consent::launch, db.moves(), keyGuard, media)
+    }
+    val moves by lazy { MovesState(db.moves(), db.deck(), mutations) }
+    val cleanupDelete by lazy { CleanupDeleteFlow(media, access, mutations, ledger) }
     val keyGuard: AssetKeyGuard by lazy<AssetKeyGuard> { FingerprintAssetKeyGuard(db.fingerprints(), media, access) }
     val analysis: AnalysisEngine by lazy<AnalysisEngine> { DefaultAnalysisEngine(app) }
     val scans: ScanRepository by lazy<ScanRepository> { DefaultScanRepository(appScope, savedScans, media, access) }

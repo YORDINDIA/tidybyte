@@ -3,12 +3,14 @@ package com.sakshammittal.tidybyte.core.media.api
 /**
  * Result of one mutation batch. [affected] holds only the keys a re-query confirmed; credit nothing else (SAFE-07).
  * [error] is set when a chunk threw: the batch stopped there, and earlier chunks stay credited (SAFE-09).
+ * [dropped]: keys that lost their queued row and were never sent, because they changed or are gone (move apply only).
  */
 data class MutationResult(
     val requested: Set<String>,
     val affected: Set<String>,
     val declined: Boolean,
     val error: Throwable? = null,
+    val dropped: Set<String> = emptySet(),
 ) {
     val failed: Set<String> get() = requested - affected
 }

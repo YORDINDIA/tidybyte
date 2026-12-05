@@ -18,7 +18,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.ActivityCompat
-import androidx.datastore.preferences.core.booleanPreferencesKey
+import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
 import com.sakshammittal.tidybyte.core.data.prefs.Preferences
 import com.sakshammittal.tidybyte.core.media.api.AccessRepository
 import kotlinx.coroutines.launch
@@ -40,9 +40,6 @@ enum class PermissionAsk {
         }
     }
 }
-
-// shortcut: a local key until PrefKeys has it (CR in the W2-A report); move it to PrefKeys then.
-internal val HasAskedMediaKey = booleanPreferencesKey("hasRequestedMediaAccess")
 
 /**
  * The media permission flows (PRD §1.4): the system dialog, the app's Settings page and, on API 31+, the "Media
@@ -96,7 +93,7 @@ fun rememberMediaAccessRequest(access: AccessRepository, preferences: Preference
         val rationale = activity != null && access.mediaPermissions
             .filter { it != Manifest.permission.ACCESS_MEDIA_LOCATION }
             .any { ActivityCompat.shouldShowRequestPermissionRationale(activity, it) }
-        PermissionAsk.of(preferences.get(HasAskedMediaKey) == true, rationale)
+        PermissionAsk.of(preferences.get(PrefKeys.hasRequestedMediaAccess) == true, rationale)
     }
     val permissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         request.requesting = false
@@ -104,7 +101,7 @@ fun rememberMediaAccessRequest(access: AccessRepository, preferences: Preference
         // An empty map is an interrupted request (rotation, process death): no answer, so "asked" stays as it was.
         if (result.isNotEmpty()) {
             scope.launch {
-                preferences.set(HasAskedMediaKey, true)
+                preferences.set(PrefKeys.hasRequestedMediaAccess, true)
                 request.refreshAsk()
             }
         }

@@ -1,5 +1,8 @@
 package com.sakshammittal.tidybyte.feature.access
 
+import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
+import androidx.compose.ui.tooling.preview.Preview
+import android.content.res.Configuration
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -223,3 +226,26 @@ private fun Capability(@DrawableRes icon: Int, text: Int) {
         Text(stringResource(text), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
     }
 }
+
+/** Light, dark and Arabic (RTL). */
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL)
+@Preview(name = "Arabic", locale = "ar")
+private annotation class ThemePreviews
+
+@ThemePreviews
+@Composable
+private fun PermissionPagePreview() = TidyTheme { Surface { PermissionPage(PermissionAsk.NotAsked, requesting = false, onAllow = {}, onOpenSettings = {}) } }
+
+@ThemePreviews
+@Composable
+private fun PermissionPageDeniedForeverPreview() =
+    TidyTheme { Surface { PermissionPage(PermissionAsk.DeniedForever, requesting = false, onAllow = {}, onOpenSettings = {}) } }
+
+@ThemePreviews
+@Composable
+private fun SelectPhotosPagePreview() = TidyTheme { Surface { SelectPhotosPage(onSelect = {}, onOpenSettings = {}, onRetry = {}) } }
+
+@ThemePreviews
+@Composable
+private fun NoPhotosFoundPagePreview() = TidyTheme { Surface { NoPhotosFoundPage(onOpenSettings = {}, onRetry = {}) } }

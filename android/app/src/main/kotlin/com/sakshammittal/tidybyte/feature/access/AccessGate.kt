@@ -116,11 +116,11 @@ fun rememberAccessGate(
 
 /**
  * Shows [content], or the page for the access problem: no access, partial access that shows nothing, or full access
- * that returns nothing. [emptyLibraryPages] false skips the last two, for screens that work with an empty library
- * (Recently deleted).
+ * that returns nothing. The last two are Swipe states (PRD §2.12, iOS parity): only Swipe passes [emptyLibraryPages];
+ * the other tabs show their own empty states.
  */
 @Composable
-fun AccessGated(gate: AccessGateState, emptyLibraryPages: Boolean = true, content: @Composable () -> Unit) {
+fun AccessGated(gate: AccessGateState, emptyLibraryPages: Boolean = false, content: @Composable () -> Unit) {
     val media = gate.access.media
     val visible = gate.visible.takeIf { emptyLibraryPages }
     when {

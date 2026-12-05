@@ -32,15 +32,15 @@ class MovesStateTest {
         assertEquals(1, h.state.failedCount.first())
     }
 
-    /** SAFE-14: the dropped rows are counted for the "changed since you filed them" notice. */
+    /** SAFE-14: the dropped keys reach the banner for the "changed since you filed them" notice. */
     @Test
     fun applyAllCountsTheDroppedRows() = runTest {
         val items = h.library(3)
         h.file(items)
         h.media.library = h.media.library.map { if (it.key == items[2].key) it.copy(displayName = "edited.jpg") else it }
-        val outcome = h.state.applyAll()
-        assertEquals(1, outcome.dropped)
-        assertEquals(2, outcome.result.affected.size)
+        val result = h.state.applyAll()
+        assertEquals(setOf(items[2].key), result.dropped)
+        assertEquals(2, result.affected.size)
     }
 
     @Test
@@ -51,8 +51,8 @@ class MovesStateTest {
         h.state.applyAll()
         assertEquals(MoveState.Failed, h.stateOf(item))
         h.relocateFails = emptySet()
-        val outcome = h.state.retryFailed()
-        assertEquals(setOf(item.key), outcome.result.affected)
+        val result = h.state.retryFailed()
+        assertEquals(setOf(item.key), result.affected)
         assertEquals(MoveState.Applied, h.stateOf(item))
         assertEquals(0, h.state.failedCount.first())
     }

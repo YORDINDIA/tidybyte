@@ -1,5 +1,10 @@
 package com.sakshammittal.tidybyte.feature.cleanup.common
 
+import com.sakshammittal.tidybyte.core.media.api.BlurSensitivity
+import com.sakshammittal.tidybyte.core.analysis.image.Exposure
+import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
+import androidx.compose.ui.graphics.ImageBitmap
+import android.graphics.Bitmap
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -219,5 +224,36 @@ private fun Meter(label: String, value: Float, locale: java.util.Locale) {
     Column(Modifier.semantics(mergeDescendants = true) { stateDescription = percent }, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         Detail(label, percent)
         LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+/** No thumbnails in a preview: the page shows its empty frame. */
+private object PreviewThumbnails : ThumbnailLoader {
+    override suspend fun load(item: MediaItem, sizePx: Int): ImageBitmap? = null
+    override suspend fun decodeForAnalysis(item: MediaItem, maxEdgePx: Int): Bitmap? = null
+    override fun evict(keys: Collection<String>) = Unit
+    override fun clear() = Unit
+}
+
+private fun previewItem(id: Long, size: Long) = MediaItem(
+    id = id, volume = "external_primary", displayName = "IMG_$id.jpg", relativePath = "DCIM/Camera/", bucketId = 1,
+    bucketName = "Camera", mimeType = "image/jpeg", sizeBytes = size, dateTakenMs = 1_700_000_000_000 + id * 1_000,
+    dateModifiedMs = 1_700_000_000_000, width = 4000, height = 3000, orientation = 0, durationMs = 0,
+    isFavorite = false, generationModified = 1,
+)
+
+@ThemePreviews
+@Composable
+private fun GroupComparisonPagerPreview() = TidyTheme {
+    val group = MediaGroup("g", listOf(previewItem(1, 3_400_000), previewItem(2, 3_100_000)), keeperKey = "external_primary:2")
+    Surface {
+        GroupComparisonPager(
+            group,
+            Selection.suggested(listOf(group)),
+            onSelectionChange = {},
+            onSetKeeper = {},
+            thumbnails = PreviewThumbnails,
+            quality = { ImageQuality(210f, Exposure(0.46f, 0f, 0f), BlurSensitivity.Medium) },
+        )
     }
 }

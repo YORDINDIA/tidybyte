@@ -14,6 +14,8 @@ import com.sakshammittal.tidybyte.app.navigation.DeepLink
 import com.sakshammittal.tidybyte.app.navigation.SessionGate
 import com.sakshammittal.tidybyte.app.navigation.rememberNavigator
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
+import com.sakshammittal.tidybyte.feature.access.AccessGateState
+import com.sakshammittal.tidybyte.feature.access.rememberAccessGate
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -36,7 +38,9 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) offer(intent)
         setContent {
             CompositionLocalProvider(LocalAppContainer provides container) {
-                TidyApp(container.gate, linkFlow)
+                // shortcut: onboarded = true until AND-43 builds onboarding; then pass settings.hasCompletedOnboarding.
+                val access = rememberAccessGate(container.access, container.media, container.preferences, onboarded = true)
+                TidyApp(container.gate, linkFlow, access)
             }
         }
     }
@@ -63,10 +67,10 @@ class MainActivity : AppCompatActivity() {
 
 /** The theme and the tab shell. Each link from [links] goes through the navigator, so the session gate applies. */
 @Composable
-fun TidyApp(gate: SessionGate = SessionGate(), links: Flow<DeepLink> = emptyFlow()) {
+fun TidyApp(gate: SessionGate = SessionGate(), links: Flow<DeepLink> = emptyFlow(), access: AccessGateState? = null) {
     TidyTheme {
         val navigator = rememberNavigator(gate)
         LaunchedEffect(navigator, links) { links.collect(navigator::handle) }
-        RootScaffold(navigator)
+        RootScaffold(navigator, access = access)
     }
 }

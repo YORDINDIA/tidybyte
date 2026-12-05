@@ -1,5 +1,8 @@
 package com.sakshammittal.tidybyte.core.designsystem.component
 
+import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
+import androidx.compose.ui.tooling.preview.Preview
+import android.content.res.Configuration
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -127,4 +130,23 @@ private fun Actions(content: @Composable () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.End),
         verticalArrangement = Arrangement.Center,
     ) { content() }
+}
+
+/** Light, dark and Arabic (RTL). */
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL)
+@Preview(name = "Arabic", locale = "ar")
+private annotation class ThemePreviews
+
+@ThemePreviews
+@Composable
+private fun AccessBannersPreview() = TidyTheme {
+    Surface {
+        Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            LimitedAccessBanner(onSelectMore = {}, firstTime = true)
+            LimitedAccessBanner(onSelectMore = {})
+            MovesWaitingBanner(queued = 3, failed = 0, onMoveNow = {}, onDiscard = {}, onRetry = {})
+            MovesWaitingBanner(queued = 2, failed = 1, onMoveNow = {}, onDiscard = {}, onRetry = {})
+        }
+    }
 }
