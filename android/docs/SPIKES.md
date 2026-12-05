@@ -611,3 +611,27 @@ The recording lasted 73 s, not 3 s: uiautomator cannot dump the screen while the
 - Themed icons on (Wallpaper & style > Home screen > Themed icons): the home-screen icon is the tinted monochrome layer (`w1qa/api36-home-themed.png`, zoom `w1qa/api36-icon-themed-home-zoom.png`). Nothing is clipped; the glyph's bounding box is 4.5 px left of the circle center because the back cards stick out to the right. The launcher themes only home-screen icons; the drawer icon stays in color. Themed icons were turned off again.
 
 tb30 results are below.
+
+### 6. SP5 change detection (tb36)
+
+`W1QaTest#sp5Changes` with `MANAGE_MEDIA` allowed (`w1qa/item6-sp5.*`; shell steps in `w1qa/sp5.sh`, run as the shell user like adb). The test collects `container.changes` from the app's own container and registers its own `ContentObserver` on the image and video URIs with the same `onChange(selfChange, uris, flags)` overload. This replaces the temporary `Log.d` in the monitor, so no main source was changed. `MainActivity` was in the foreground (the engine needs it to launch the request). Flags: 1 = sync to network, 4 = insert, 8 = update, 16 = delete.
+
+| Step | Raw `onChange` | `LibraryChange` |
+|---|---|---|
+| 3 copies + `scan_volume` | 3 x flags 5 (one URI each), 2 x flags 1 on `content://media/external`, 1 x flags 9 with the 3 URIs; 6 callbacks in 494 ms | epoch 1: changed = the 3 keys, removed = [], 536 ms after the last callback |
+| trash 2 with the engine (0 dialogs) | 1 x flags 9 with the 2 URIs | epoch 2: removed = the 2 keys |
+| `content update ... is_favorite:i:1` | 1 x flags 9 | epoch 3: changed = [that key] |
+| `rm` + `scan_volume` | 1 x flags 17 for the URI, 2 x flags 1 | epoch 4: removed = [that key] |
+| 10 x (copy + `scan_file`), about 0.9 s apart | per file: flags 5, then flags 9 | 10 changes (epochs 5 to 14), 1 key each: the gaps are longer than 500 ms |
+| 10 copies + 1 `scan_volume` | 10 x flags 5 within 66 ms, 2 x flags 1, 1 x flags 9 with 10 URIs; 13 callbacks in 547 ms, largest gap 296 ms | **1 change** (epoch 15) with the 10 keys |
+| restore the 2 | 1 x flags 9 with the 2 URIs | changed = the 2 keys |
+| cleanup (`rm -r` + scan) | flags 17 per file | removed = all 12 remaining keys |
+
+- `versionChanged` was false in every change.
+- A trash arrives as an update (flags 9), not a delete, and the monitor reports it as removed. This matches the design note in `MediaStoreChangeMonitor`.
+- The trash and the restore were reported about 80 ms after their callback, not after 500 ms. The engine's request activity pauses and resumes `MainActivity`, and `onResume` runs `media.sync()` at once. The debounced refresh that followed found nothing new and emitted nothing.
+- A file copied by the shell without a scan stays `is_pending=1` with `_size NULL` (checked 5 s later). The monitor does not report it until a scan clears the flag. `seed.py` scans after each push, so this affects only ad-hoc pushes.
+- **`_ID` reuse:** after the cleanup deleted the highest rows, the next run's copies got the same `_ID`s (4824 to 4836), and a probe file got 4838 twice. MediaProvider reuses the highest deleted rowid. A deleted key can come back as another file within the same MediaStore version. The fingerprint check before every trash or move (PRD §1.1) covers this; a key-only lookup does not.
+- After the run: no `Pictures/TBSeed/SP5/` rows, 0 trashed rows, 5 favorites.
+
+**Result:** PASS. The 500 ms debounce merges callbacks that arrive less than 500 ms apart: a burst of 10 inserts made 1 change.

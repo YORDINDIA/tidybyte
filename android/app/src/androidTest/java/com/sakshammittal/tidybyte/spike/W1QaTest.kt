@@ -5,7 +5,9 @@ import android.net.Uri
 import android.os.SystemClock
 import android.provider.MediaStore
 import androidx.room.Room
+import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.sakshammittal.tidybyte.app.MainActivity
 import com.sakshammittal.tidybyte.app.TidyApplication
 import com.sakshammittal.tidybyte.core.data.db.AssetFingerprint
 import com.sakshammittal.tidybyte.core.data.db.TidyDatabase
@@ -96,35 +98,39 @@ class W1QaTest {
                 )
             }
         }
-        val dir = "/sdcard/Pictures/TBSeed/SP5"
-        val src = "/sdcard/Pictures/TBSeed/Distinct"
-        val scan = "content call --uri content://media --method scan_volume --arg external_primary"
-        suspend fun step(name: String, cmd: String) {
-            Spike.log("W1QA sp5 step $name t=${t()}")
-            Spike.shell(cmd)
+        // executeShellCommand does not run a shell: the steps live in w1qa/sp5.sh, pushed to /data/local/tmp first.
+        suspend fun step(vararg args: Any) {
+            Spike.log("W1QA sp5 step ${args.joinToString(" ")} t=${t()}")
+            Spike.shell("sh /data/local/tmp/sp5.sh ${args.joinToString(" ")}")
             delay(3_000)
         }
-        step("push3", "mkdir -p $dir; for i in 1 2 3; do cp $src/distinct_city_\$i.jpg $dir/sp5_new_\$i.jpg; done; $scan")
+        step("push3")
         val access = AndroidAccessRepository(Spike.ctx)
         val db = Room.inMemoryDatabaseBuilder(Spike.ctx, TidyDatabase::class.java).build()
         val repo = repo(db)
         val pushed = repo.query(MediaQueries.album("Pictures/TBSeed/SP5/")).sortedBy { it.displayName }
         Spike.log("W1QA sp5 pushed keys=${pushed.map { it.key }} manageMedia=${Spike.canManageMedia()} full=${access.state.value.media == MediaAccess.Full}")
-        val engine = MediaStoreMutations(Spike.ctx, access) { false } // MANAGE_MEDIA must be allowed: no dialog here
-        Spike.log("W1QA sp5 step trash2 t=${t()}")
-        val trashed = engine.trash(pushed.take(2))
-        Spike.log("W1QA sp5 trash affected=${trashed.affected} declined=${trashed.declined}")
-        delay(3_000)
-        val fav = pushed[2]
-        step("favorite", "content update --uri content://media/external/images/media/${fav.id} --bind is_favorite:i:1")
-        step("rm", "rm $dir/sp5_new_3.jpg; $scan")
-        step("burst10", "for i in 0 1 2 3 4 5 6 7 8 9; do cp $src/distinct_city_1.jpg $dir/sp5_burst_\$i.jpg; done")
-        delay(2_000)
-        Spike.log("W1QA sp5 raw onChange count=${raw.size}")
-        // Clean up: restore the 2 trashed items, then remove the SP5 folder.
-        val restored = engine.restore(pushed.take(2))
-        Spike.log("W1QA sp5 restore affected=${restored.affected} declined=${restored.declined}")
-        Spike.shell("rm -r $dir; $scan")
+        // The engine launches the request even with MANAGE_MEDIA (it returns at once), so it needs an activity.
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            val consent = Consent(scenario)
+            var n = 0
+            val engine = MediaStoreMutations(Spike.ctx, access) { consent.run(it, "w1qa-sp5-${n++}", Answer.Allow).ok }
+            delay(2_000)
+            Spike.log("W1QA sp5 step trash2 t=${t()}")
+            val trashed = engine.trash(pushed.take(2))
+            Spike.log("W1QA sp5 trash affected=${trashed.affected} declined=${trashed.declined} t=${t()}")
+            delay(3_000)
+            step("favorite", pushed[2].id)
+            step("rm")
+            step("burst10")
+            step("burstfast")
+            delay(2_000)
+            Spike.log("W1QA sp5 raw onChange count=${raw.size}")
+            // Clean up: restore the 2 trashed items, then remove the SP5 folder.
+            val restored = engine.restore(pushed.take(2))
+            Spike.log("W1QA sp5 restore affected=${restored.affected} declined=${restored.declined}")
+        }
+        Spike.shell("sh /data/local/tmp/sp5.sh clean")
         delay(2_000)
         job.cancel()
         Spike.cr.unregisterContentObserver(observer)
