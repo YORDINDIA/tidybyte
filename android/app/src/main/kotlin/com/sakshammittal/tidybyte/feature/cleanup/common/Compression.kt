@@ -2,7 +2,9 @@ package com.sakshammittal.tidybyte.feature.cleanup.common
 
 import android.media.MediaCodecList
 import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -15,9 +17,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -25,9 +32,16 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -339,6 +353,83 @@ fun CompressionBar(
                 Button(onClick = onCompress, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.compress)) }
             }
         }
+    }
+}
+
+/** Compression History (iOS: the clock button of the Shrink tools). */
+@Composable
+fun CompressionHistoryButton(onOpenHistory: () -> Unit) = IconButton(onClick = onOpenHistory) {
+    Icon(painterResource(R.drawable.ic_history), contentDescription = stringResource(R.string.compression_history))
+}
+
+/**
+ * [label] opens [groups] of choices (iOS preset `Menu`); a group's title, when it has one, heads it. [current] has the
+ * check. Plain text, not a button: a wrapped label at large font stays whole and lines up with the row's text.
+ */
+@Composable
+fun <T> PresetMenu(
+    label: String,
+    groups: List<Pair<String?, List<T>>>,
+    current: T?,
+    name: @Composable (T) -> String,
+    onPick: (T) -> Unit,
+    modifier: Modifier = Modifier,
+    description: @Composable (T) -> String? = { null },
+) {
+    var open by remember { mutableStateOf(false) }
+    Box(modifier) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier
+                .clickable(role = Role.Button) { open = true }
+                .heightIn(min = 48.dp)
+                .wrapContentHeight(),
+        )
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            groups.forEach { (title, choices) ->
+                if (title != null) {
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm),
+                    )
+                }
+                choices.forEach { choice ->
+                    DropdownMenuItem(
+                        text = {
+                            Column {
+                                Text(name(choice))
+                                description(choice)?.let {
+                                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                        },
+                        onClick = {
+                            open = false
+                            onPick(choice)
+                        },
+                        trailingIcon = if (choice == current) {
+                            { Icon(painterResource(R.drawable.ic_check), contentDescription = null) }
+                        } else {
+                            null
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Keeps the display on while it is in the composition (iOS `isIdleTimerDisabled` during a batch). */
+@Composable
+fun KeepScreenOn() {
+    val view = LocalView.current
+    DisposableEffect(view) {
+        view.keepScreenOn = true
+        onDispose { view.keepScreenOn = false }
     }
 }
 

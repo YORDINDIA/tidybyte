@@ -1,6 +1,5 @@
 package com.sakshammittal.tidybyte.feature.cleanup.photocompression
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,10 +7,8 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
@@ -19,10 +16,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -38,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -63,6 +55,7 @@ import com.sakshammittal.tidybyte.core.platform.Formatters
 import com.sakshammittal.tidybyte.core.work.compression.CompressionRunner
 import com.sakshammittal.tidybyte.feature.cleanup.common.CleanupToolScreen
 import com.sakshammittal.tidybyte.feature.cleanup.common.CompressionBar
+import com.sakshammittal.tidybyte.feature.cleanup.common.CompressionHistoryButton
 import com.sakshammittal.tidybyte.feature.cleanup.common.CompressionMessageDialog
 import com.sakshammittal.tidybyte.feature.cleanup.common.CompressionRow
 import com.sakshammittal.tidybyte.feature.cleanup.common.CompressionRowLabel
@@ -72,6 +65,7 @@ import com.sakshammittal.tidybyte.feature.cleanup.common.ItemToolScreen
 import com.sakshammittal.tidybyte.feature.cleanup.common.KeepReason
 import com.sakshammittal.tidybyte.feature.cleanup.common.NoThumbnails
 import com.sakshammittal.tidybyte.feature.cleanup.common.OriginalsKeptDialog
+import com.sakshammittal.tidybyte.feature.cleanup.common.PresetMenu
 import com.sakshammittal.tidybyte.feature.cleanup.common.Selection
 import com.sakshammittal.tidybyte.feature.cleanup.common.SortMenu
 import com.sakshammittal.tidybyte.feature.cleanup.common.ThemePreviews
@@ -135,7 +129,7 @@ internal fun PhotoCompressionScreen(
         onSelectMore = onSelectMore,
         actions = {
             SortMenu(sort, PhotoSort.entries, { it.label }, vm::setPhotoSort)
-            HistoryButton(onOpenHistory)
+            CompressionHistoryButton(onOpenHistory)
         },
         bottomBar = { selected ->
             CompressionBar(selected, progress, onCompress = { confirm = true }, onCancel = vm::stop) {
@@ -173,12 +167,6 @@ internal fun PhotoCompressionScreen(
     message?.let { CompressionMessageDialog(it, R.string.there_isn_t_enough_free_space_to_compress_the_selected_photo, vm.session::dismissMessage) }
 }
 
-/** Compression History (iOS: the clock button of the three Shrink tools). */
-@Composable
-internal fun HistoryButton(onOpenHistory: () -> Unit) = IconButton(onClick = onOpenHistory) {
-    Icon(painterResource(R.drawable.ic_history), contentDescription = stringResource(R.string.compression_history))
-}
-
 @Composable
 private fun ConfirmDialog(count: Int, deleteOriginals: Boolean, onConfirm: () -> Unit, onDismiss: () -> Unit) = AlertDialog(
     onDismissRequest = onDismiss,
@@ -204,72 +192,19 @@ private fun QualityMenu(selected: List<MediaItem>, presets: PhotoPresets, delete
     val description = stringResource(R.string.quality_for_selected_items)
     PresetMenu(
         stringResource(if (deleteOriginals) R.string.quality_x else R.string.quality_x_keep_originals, label),
+        photoPresetGroups(),
         chosen,
+        { it.label() },
         onPick,
-        descriptions = true,
         modifier = Modifier.semantics { contentDescription = description },
+        description = { if (it.targetBytes == null) stringResource(it.descriptionRes()) else null },
     )
 }
 
-/**
- * [label] opens the presets, then the "Max File Size" choices (iOS preset `Menu`). [current] has the check. Plain
- * text, not a button: a wrapped label at large font stays whole and lines up with the row's text.
- */
+/** The presets, then the "Max File Size" choices (iOS preset `Menu`). */
 @Composable
-private fun PresetMenu(
-    label: String,
-    current: PhotoPreset?,
-    onPick: (PhotoPreset) -> Unit,
-    descriptions: Boolean = false,
-    modifier: Modifier = Modifier,
-) {
-    var open by remember { mutableStateOf(false) }
-    Box(modifier) {
-        Text(
-            label,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier
-                .clickable(role = Role.Button) { open = true }
-                .heightIn(min = 48.dp)
-                .wrapContentHeight(),
-        )
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            @Composable
-            fun Choice(preset: PhotoPreset) = DropdownMenuItem(
-                text = {
-                    Column {
-                        Text(preset.label())
-                        if (descriptions && preset.targetBytes == null) {
-                            Text(
-                                stringResource(preset.descriptionRes()),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                },
-                onClick = {
-                    open = false
-                    onPick(preset)
-                },
-                trailingIcon = if (preset == current) {
-                    { Icon(painterResource(R.drawable.ic_check), contentDescription = null) }
-                } else {
-                    null
-                },
-            )
-            PhotoPreset.qualities.forEach { Choice(it) }
-            Text(
-                stringResource(R.string.max_file_size),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm),
-            )
-            PhotoPreset.maxSizesMb.forEach { Choice(PhotoPreset.maxSize(it)) }
-        }
-    }
-}
+private fun photoPresetGroups() =
+    listOf(null to PhotoPreset.qualities, stringResource(R.string.max_file_size) to PhotoPreset.maxSizesMb.map(PhotoPreset::maxSize))
 
 /**
  * The list (iOS `contentView`): the count, Show All, and with marks the Delete Originals switch and Check Result Sizes;
@@ -377,7 +312,7 @@ private fun PhotoRow(
         MediaThumbnail(item, thumbnails, Modifier.size(60.dp).clip(RoundedCornerShape(8.dp)))
         Column(Modifier.weight(1f)) {
             Text(Formatters.mediumDate(item.dateMs, locale), style = MaterialTheme.typography.bodyMedium)
-            PresetMenu(preset.label(), preset, onPreset)
+            PresetMenu(preset.label(), photoPresetGroups(), preset, { it.label() }, onPreset)
             if (item.width > 0 && item.height > 0) {
                 Text(stringResource(R.string.cleanup_dimensions, item.width, item.height), style = MaterialTheme.typography.bodySmall, color = muted)
             }
@@ -429,7 +364,7 @@ private fun PreviewScaffold(selected: List<MediaItem>, content: @Composable () -
     onBack = {},
     actions = {
         SortMenu(PhotoSort.RecentlyAdded, PhotoSort.entries, { it.label }, {})
-        HistoryButton {}
+        CompressionHistoryButton {}
     },
     bottomBar = {
         CompressionBar(selected, null, {}, {}) { QualityMenu(selected, PhotoPresets(), deleteOriginals = true) {} }
