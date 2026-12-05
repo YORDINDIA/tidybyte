@@ -1,7 +1,7 @@
-# The 430 labels that the ML Kit image labeling base model returns, one per line, in model index order.
-# Source: https://developers.google.com/ml-kit/vision/image-labeling/label-map
-# Checked against the model in com.google.mlkit:image-labeling:17.0.9 (assets/mlkit_label_default_model):
-# its label file has 447 entries; the 17 with no score calibration are never returned and are not listed here.
+# The 430 labels of the ML Kit image labeling base model, one per line, in model index order.
+# Source: https://developers.google.com/ml-kit/vision/image-labeling/label-map (all 430 index and text pairs compared, 2026-12-05).
+# The same list is in com.google.mlkit:image-labeling:17.0.9 (assets/mlkit_label_default_model): its label file has 447
+# entries, and the docs page omits exactly the 17 that have no score calibration line.
 Team
 Bonfire
 Comics
