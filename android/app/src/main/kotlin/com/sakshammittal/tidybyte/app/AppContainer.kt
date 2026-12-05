@@ -39,7 +39,7 @@ import com.sakshammittal.tidybyte.core.work.snapshot.SnapshotScheduler
 import com.sakshammittal.tidybyte.core.work.snapshot.SnapshotWriter
 import com.sakshammittal.tidybyte.core.work.snapshot.StatsManagerStorage
 import com.sakshammittal.tidybyte.core.work.snapshot.WidgetSnapshotStore
-import com.sakshammittal.tidybyte.feature.cleanup.common.CleanupDeleteFlow
+import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
 import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.cancellation.CancellationException

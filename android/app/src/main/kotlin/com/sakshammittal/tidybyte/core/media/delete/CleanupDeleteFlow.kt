@@ -1,4 +1,4 @@
-package com.sakshammittal.tidybyte.feature.cleanup.common
+package com.sakshammittal.tidybyte.core.media.delete
 
 import com.sakshammittal.tidybyte.core.data.api.CleanupKind
 import com.sakshammittal.tidybyte.core.data.api.CleanupLedger

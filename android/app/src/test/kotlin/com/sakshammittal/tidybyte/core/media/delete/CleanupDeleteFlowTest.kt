@@ -1,4 +1,4 @@
-package com.sakshammittal.tidybyte.feature.cleanup.common
+package com.sakshammittal.tidybyte.core.media.delete
 
 import com.sakshammittal.tidybyte.core.data.api.CleanupKind
 import com.sakshammittal.tidybyte.core.media.api.AccessState
@@ -74,7 +74,7 @@ class CleanupDeleteFlowTest {
         assertTrue(ledger.events.value.isEmpty())
         assertNull(outcome.notice)
         assertEquals(DeleteOutcome.Message.NothingDeleted, outcome.message)
-        assertEquals(keys(items), Selection(keys(items)).without(outcome.credited.map { it.key }).keys)
+        assertEquals(keys(items), keys(items) - outcome.credited.map { it.key }.toSet())
     }
 
     /** SAFE-09: a decline on a later chunk credits the earlier part; only the survivors stay for a retry. */
@@ -91,7 +91,7 @@ class CleanupDeleteFlowTest {
         assertEquals(keys(items.drop(2)), outcome.failed)
         assertEquals(DeleteOutcome.Message.SomeFailed, outcome.message)
         assertEquals(2, ledger.events.value.single().itemCount)
-        assertEquals(keys(items.drop(2)), Selection(keys(items)).without(outcome.credited.map { it.key }).keys)
+        assertEquals(keys(items.drop(2)), keys(items) - outcome.credited.map { it.key }.toSet())
     }
 
     /** SAFE-09: an exception credits nothing from its chunk and reports the error. */
