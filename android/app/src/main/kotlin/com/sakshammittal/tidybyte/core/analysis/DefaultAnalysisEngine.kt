@@ -13,10 +13,9 @@ import com.sakshammittal.tidybyte.core.analysis.hash.sha256
 import com.sakshammittal.tidybyte.core.analysis.ml.MlKitFaces
 import com.sakshammittal.tidybyte.core.analysis.ml.MlKitLabels
 import com.sakshammittal.tidybyte.core.analysis.ml.MlKitText
-import com.sakshammittal.tidybyte.core.analysis.motion.FileChannelSource
 import com.sakshammittal.tidybyte.core.analysis.motion.MotionPhotoParser
+import com.sakshammittal.tidybyte.core.analysis.motion.withMotionBytes
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
-import java.io.FileInputStream
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -58,13 +57,9 @@ class DefaultAnalysisEngine(
     // shortcut: HEIC Motion Photos read as not a motion photo, JPEG only; add the HEIC box walk when QA finds one.
     override suspend fun motionPhoto(item: MediaItem): MotionPhotoInfo? {
         if (item.mimeType.lowercase() != "image/jpeg") return null
-        val original = context.checkSelfPermission(Manifest.permission.ACCESS_MEDIA_LOCATION) == PackageManager.PERMISSION_GRANTED
-        val uri = if (original) MediaStore.setRequireOriginal(item.uri) else item.uri
         return withContext(Dispatchers.IO) {
             try {
-                context.contentResolver.openFileDescriptor(uri, "r")?.use { pfd ->
-                    MotionPhotoParser.parse(FileChannelSource(FileInputStream(pfd.fileDescriptor).channel))
-                }
+                context.withMotionBytes(item) { MotionPhotoParser.parse(it) }
             } catch (_: IOException) {
                 null
             } catch (_: SecurityException) {
