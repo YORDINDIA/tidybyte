@@ -28,26 +28,24 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 /**
- * The ViewModel of a tool that lists single items from a library query (Screenshots, Screen Recordings, Large Files).
- * It runs [query] again on each library change and on [reload], keeps the marks and the sort in [handle] (SAFE-13),
- * and owns the tool's [delete], whose work runs in `appScope`. Marks of items that left the library are dropped; marks
+ * The ViewModel of a Cleanup tool that lists single items: the query tools (Screenshots, Screen Recordings, Large Files)
+ * and the scan tools (Blurry). It keeps the marks and the sort in [handle] (SAFE-13) and owns the tool's [delete], whose
+ * work runs in `appScope`. A subclass feeds the list with [publish]. Marks of items that left the list are dropped; marks
  * hidden by a filter stay, and only [visible] marks reach Delete and Share.
  */
-abstract class ItemToolViewModel(
+abstract class ItemListViewModel(
     private val handle: SavedStateHandle,
-    media: MediaRepository,
     flow: CleanupDeleteFlow,
     tool: CleanupTool,
     appScope: CoroutineScope,
     defaultSort: ItemSort,
-    private val query: suspend MediaRepository.() -> List<MediaItem>,
 ) : ViewModel() {
     private val found = MutableStateFlow<List<MediaItem>?>(null)
 
-    /** The query result; null until the first query ends. */
+    /** Every item of the result, in no order; null while there is none. */
     val items: StateFlow<List<MediaItem>?> = found.asStateFlow()
 
-    private val failure = MutableStateFlow<Throwable?>(null)
+    protected val failure = MutableStateFlow<Throwable?>(null)
     val error: StateFlow<Throwable?> = failure.asStateFlow()
 
     private val marks = MutableStateFlow(readMarks())
@@ -55,39 +53,20 @@ abstract class ItemToolViewModel(
 
     val sort: StateFlow<ItemSort> = handle.getStateFlow(SORT, defaultSort)
 
-    /** The rows on screen, in order; null until the first query ends. */
+    /** The rows on screen, in order; null while there is no result. */
     abstract val visible: StateFlow<List<MediaItem>?>
 
-    val delete = CleanupDeleteState(flow, tool, appScope, onDeleted = { outcome ->
-        // onDeleted runs in appScope; the list and the saved marks change on the main thread.
-        viewModelScope.launch { remove(outcome.credited.mapTo(HashSet()) { it.key } + outcome.dropped) }
-    })
+    val delete = CleanupDeleteState(
+        flow,
+        tool,
+        appScope,
+        // Both callbacks run in appScope; the list and the saved marks change on the main thread.
+        onDeleted = { outcome -> viewModelScope.launch { removed(outcome.credited.mapTo(HashSet()) { it.key } + outcome.dropped) } },
+        onRestored = { result -> viewModelScope.launch { restored(result.affected) } },
+    )
 
-    private val reloads = MutableStateFlow(0)
-
-    init {
-        viewModelScope.launch {
-            combine(media.epoch, reloads) { epoch, reload -> epoch to reload }.collectLatest {
-                try {
-                    val result = media.query()
-                    found.value = result
-                    failure.value = null
-                    val keys = result.mapTo(HashSet()) { it.key }
-                    setMarks(Selection(marks.value.keys.filterTo(HashSet()) { it in keys }))
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    Log.e(TAG, "Query of ${tool.key} failed", e)
-                    failure.value = e
-                }
-            }
-        }
-    }
-
-    /** Try Again and Scan Again: the query runs again. */
-    fun reload() {
-        reloads.value++
-    }
+    /** Start Scan, Scan Again and Try Again. */
+    abstract fun reload()
 
     fun setSort(sort: ItemSort) {
         handle[SORT] = sort
@@ -102,10 +81,22 @@ abstract class ItemToolViewModel(
     /** [items] sorted by [sort]; for [visible]. */
     protected fun sorted(items: List<MediaItem>?, sort: ItemSort): List<MediaItem>? = items?.let { sort.sort(it) }
 
-    private fun remove(keys: Set<String>) {
+    /** Shows [result] (null = no result) and clears the error. Marks of items not in [result] go. */
+    protected fun publish(result: List<MediaItem>?) {
+        found.value = result
+        failure.value = null
+        val keys = result.orEmpty().mapTo(HashSet()) { it.key }
+        setMarks(Selection(marks.value.keys.filterTo(HashSet()) { it in keys }))
+    }
+
+    /** A delete removed [keys]: they leave the list and the marks. */
+    protected open fun removed(keys: Set<String>) {
         found.value = found.value?.filterNot { it.key in keys }
         setMarks(marks.value.without(keys))
     }
+
+    /** The snackbar's Restore put [keys] back. A query tool reads them again on the library change that follows. */
+    protected open fun restored(keys: Set<String>) = Unit
 
     // One LongArray of IDs per volume: 8 bytes a mark, so Select All on 25,000 items stays far under the Binder limit.
     private fun setMarks(selection: Selection) {
@@ -120,20 +111,60 @@ abstract class ItemToolViewModel(
     }
 
     private companion object {
-        const val TAG = "ItemTool"
         const val SORT = "sort"
         const val MARKS = "marks"
     }
 }
 
 /**
- * The screen of an [ItemToolViewModel] tool on [CleanupToolScreen]: the phase from the query, the delete bar on the
- * visible marks, and the confirm dialog and snackbar. [actions] and [results] get the visible marked rows; [results]
- * gets the visible rows too.
+ * An [ItemListViewModel] on a library query (Screenshots, Screen Recordings, Large Files). It runs [query] again on each
+ * library change and on [reload].
+ */
+abstract class ItemToolViewModel(
+    handle: SavedStateHandle,
+    media: MediaRepository,
+    flow: CleanupDeleteFlow,
+    tool: CleanupTool,
+    appScope: CoroutineScope,
+    defaultSort: ItemSort,
+    private val query: suspend MediaRepository.() -> List<MediaItem>,
+) : ItemListViewModel(handle, flow, tool, appScope, defaultSort) {
+    private val reloads = MutableStateFlow(0)
+
+    init {
+        viewModelScope.launch {
+            combine(media.epoch, reloads) { epoch, reload -> epoch to reload }.collectLatest {
+                try {
+                    publish(media.query())
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.e(TAG, "Query of ${tool.key} failed", e)
+                    failure.value = e
+                }
+            }
+        }
+    }
+
+    /** The query runs again. */
+    override fun reload() {
+        reloads.value++
+    }
+
+    private companion object {
+        const val TAG = "ItemTool"
+    }
+}
+
+/**
+ * The screen of an [ItemListViewModel] tool on [CleanupToolScreen]: the phase, the delete bar on the visible marks, and
+ * the confirm dialog and snackbar. [phase] null is the phase of a query tool; a scan tool passes its scan phase, with
+ * [onCancel], [skipped] and [idleOptions]. [actions] and [results] get the visible marked rows; [results] gets the
+ * visible rows too.
  */
 @Composable
 fun ItemToolScreen(
-    model: ItemToolViewModel,
+    model: ItemListViewModel,
     tool: CleanupTool,
     explainer: String,
     emptyBody: String,
@@ -141,6 +172,10 @@ fun ItemToolScreen(
     partialAccess: Boolean,
     onSelectMore: () -> Unit,
     onReviewInSwipe: (() -> Unit)? = null,
+    phase: ToolPhase? = null,
+    onCancel: () -> Unit = {},
+    skipped: Int = 0,
+    idleOptions: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.(selected: List<MediaItem>) -> Unit = {},
     results: @Composable (visible: List<MediaItem>, selected: List<MediaItem>) -> Unit,
 ) {
@@ -157,17 +192,19 @@ fun ItemToolScreen(
         icon = tool.iconRes,
         explainer = explainer,
         emptyBody = emptyBody,
-        // A query, not a scan: no Scanning phase, and Scan Again queries again.
-        phase = ToolPhase.of(progress = null, error = error, counted = visible != null, resultCount = items?.size),
+        // A query has no Scanning phase, and Scan Again queries again.
+        phase = phase ?: ToolPhase.of(progress = null, error = error, counted = visible != null, resultCount = items?.size),
         selected = selected,
         onDelete = { model.delete.request(selected) },
         snackbar = snackbar,
         onScan = model::reload,
-        onCancel = {},
+        onCancel = onCancel,
         onBack = onBack,
         partialAccess = partialAccess,
         onSelectMore = onSelectMore,
         onReviewInSwipe = onReviewInSwipe,
+        skipped = skipped,
+        idleOptions = idleOptions,
         actions = { actions(selected) },
     ) { results(shown, selected) }
 }
