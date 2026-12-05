@@ -145,10 +145,10 @@ private fun WindowSlider(seconds: Double, onChange: (Double) -> Unit) {
         Text(label, style = MaterialTheme.typography.labelLarge)
         Slider(
             value = value,
-            onValueChange = { value = it },
-            onValueChangeFinished = { onChange(value.roundToInt().toDouble()) },
+            // Whole seconds without `steps`: 58 tick marks would turn the track into a row of dots.
+            onValueChange = { value = it.roundToInt().toFloat() },
+            onValueChangeFinished = { onChange(value.toDouble()) },
             valueRange = SimilarViewModel.MIN_WINDOW.toFloat()..SimilarViewModel.MAX_WINDOW.toFloat(),
-            steps = (SimilarViewModel.MAX_WINDOW - SimilarViewModel.MIN_WINDOW).toInt() - 1,
             modifier = Modifier.semantics { stateDescription = label },
         )
     }
