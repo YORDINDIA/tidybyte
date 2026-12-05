@@ -869,3 +869,38 @@ This pass ran before the Wave 3 merge, on `DeckPreviewScreen`. It is kept for th
 - `animator_duration_scale 0`: no tilt, quarter travel, decisions commit.
 - TalkBack: focus and descriptions work ("Photo, May 11, 2024, 292 kB"). Injected gestures reach the app as drags, so the actions menu was not driven.
 - Arabic: the button row is mirrored (Delete on the right). A right drag shows the حذف stamp, a left drag the احتفاظ stamp. Keys 22 and 21 are mirrored. Recordings `w2qa/i3-ltr.mp4` (106 s), `w2qa/i3-ar.mp4` (35.6 s), screenshot `w2qa/i3-ar.png`.
+
+### 3. Deck on the real session (d2bbb34, tb36)
+
+`feat/android` at d2bbb34 merged (dea3438). The `deck/` files (`SwipeCardDeck`, `DeckCardFace`, `DeckGeometry`) did not change in Wave 3, so the gesture numbers above still apply. This pass checks what the session adds.
+
+Trash check: `adb shell "find /storage/emulated/0/ -name '.trashed-*' | wc -l"`. MediaProvider renames a trashed file to `.trashed-<expiry>-<name>`. (`find /sdcard` does not follow the link and always returns 0; the first counts were redone with the real path.)
+
+| Step | Trashed files |
+|---|---|
+| Not Swiped Yet, 3 marks (left drag 450 px, Delete button, key 21). The bar shows "3 items marked for deletion". | 0 |
+| Exit dialog: "3 items marked for deletion / Deleted items go to the trash, where you can restore them for 30 days." with Delete 3 items, Keep for Later, Keep All Items, Cancel. Keep for Later. | 0 |
+| Home, `am kill` (pid gone), relaunch. Home card: "3 items marked for deletion". | 0 |
+| `force-stop`, relaunch | 0 |
+| Delete 3 items: 1 system dialog "Allow TidyByte to move 3 videos to trash?". Deny. Snackbar "Nothing was deleted.", 3 marks kept. | 0 |
+| Delete 3 items again, the same 1 dialog, Allow. Snackbar "Moved 3 items to trash" with Restore. | 3 |
+| Restore: 1 dialog "Allow TidyByte to move 3 videos out of trash?", Allow. `_id` 70, 71, 74 have `is_trashed=0`. | 0 |
+
+Other checks:
+
+- Up drag 450 px opens "Select Album". Close sheet: no decision. Key 19 opens it too. Picking an album queues one `pending_move` row (`Queued`, `Movies/TBSeed/Videos/` → `Pictures/TBSeed/Distinct/`). Ctrl+Z removes the row with no dialog.
+- Keys 22 (keep), 21 (mark), 20 (skip) and Ctrl+Z (undo the skip) work.
+- **The ALBUM stamp is still not visible** during an up drag: the card is cut flat at the top of the deck area, and the stamp sits at the card's `TopCenter` (`DeckCardFace.kt:330-333`), so it moves out of view as it fades in. Evidence `w2qa/r3-hold-up-450-top.png`.
+- The top card's caption shows the review reason: "This item uses 96.58 MB; review whether you need it."
+- Delete gate (`broken_0.jpg` in `Pictures/TBSeed/W2Broken/`): the Delete button, key 21 and a left drag do not mark it. Key 22 then gives "All Caught Up! / Every photo in this deck has a decision. Start over to review them again." with Start Over and Undo. Start Over asks "Start this deck over?" and returns "1 of 1".
+- Worst Shots now shows only "Available after the quality scan ships". The "1 of 4680" title from the preview pass is gone.
+- Arabic: right drag shows the حذف stamp and marks; left drag shows the احتفاظ stamp; key 22 marks; Ctrl+Z works. Exit dialog buttons are Arabic, but its body is English: the 82 `platform_*` strings in `values/strings_platform.xml` are English-only (`tools:ignore="MissingTranslation"`). The mark count reads "2 عنصران محددان للحذف": the dual form already means "two", so the "2" is redundant. "Keep All Items" (الاحتفاظ بكل العناصر) leaves with 0 marks and 0 trashed files.
+- Cold `TotalTime` on this host was 10.0 s to 16.8 s (host load 38, other agents' Gradle runs).
+- 0 FATAL. The only app `E` lines are `hiddenapi` notices from the UI Automator dumps.
+- Not redone on this build (the deck code is the same): zoom, video playback, `animator_duration_scale 0`, TalkBack.
+
+Recordings: `w2qa/r3-ltr-part1.mp4` (171 s), `w2qa/r3-ltr-part2.mp4` (74 s), `w2qa/r3-trash.mp4` (165 s, the trash check), `w2qa/r3-ar.mp4` (160 s). Screenshots: `w2qa/r3-*.png`, `w2qa/r3b-*.png`.
+
+The first two recordings were written to `/sdcard/` and MediaStore indexed them; one showed as a deck card. Both were pulled and deleted. Later recordings went to `/data/local/tmp/`.
+
+**Result:** PASS for the trash check (nothing reaches the trash before "Delete N items" and its system dialog). Open: the ALBUM stamp is not visible.
