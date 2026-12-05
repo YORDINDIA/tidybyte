@@ -936,3 +936,34 @@ Cause (read from source, not measured per step): `SwipeSessionViewModel.loadNow(
 Fix to check: build the first cards before the full pass, or group bursts lazily for the visible cards only. Re-run this item after the change.
 
 **Result:** FAIL. Target < 2 s; 1 of 3 runs passed (run 2, 1,929 ms).
+
+### 6. ML Kit under R8 (d2bbb34, release harness)
+
+Build: `standardRelease` harness (`release-test.init.gradle`: `-dontobfuscate`, keep file) and the plain `standardRelease` (R8, obfuscated). Both are signed with `~/.android/debug.keystore`. The harness APKs are in `w2qa/apk/d2/`.
+
+| Check | AVD | Result |
+|---|---|---|
+| `Sp7NoNetworkTest` (harness) | tb36 | OK (1). Text 8 blocks, 1,061 chars. Labels n = 11. Faces n = 3. SP7b probe: telemetry clients n = 0. `BoundBrokerSvc` telemetry lines in logcat: 0. |
+| `Sp7NoNetworkTest` (harness) | tb36aosp (port 5586) | OK (1). Text 8 blocks, 1,059 chars. Labels n = 11. Faces n = 3. `zap is not available`: **0**. `cct is not registered`: 14. FATAL: 0. |
+| `MlKitDeviceTest` (harness) | tb36 | **0 of 4**. Every test fails in `<clinit>` with `NoSuchFieldError: No field $stable of type I in class DefaultAnalysisEngine`. The test APK refers to a Compose stability field that R8 removed from the app. Harness problem, not an app result. The debug run on tb36 passed 4 of 4. |
+| `MlKitTelemetryRulesTest` (unit) | host | 2 of 2 pass. |
+| Static telemetry check (plain release, `mapping.txt`) | host | **OPEN.** See below. |
+
+Static check on the plain release (d2bbb34, not run on a device):
+
+- The rules in `app/proguard-rules.pro` name `mlkit_vision_text_common.zzue`, `mlkit_vision_label_bundled.zztf`, `mlkit_vision_face_bundled.zzsg` and `mlkit_vision_face.zzoe`. R8 removes the unused label and face classes, so those rules do nothing in this build. The rules are inert, not wrong.
+- The live class is `mlkit_vision_label_bundled.zzrd` (`se8`). In the mapping, `zzrd.b` contains `TelemetryLogging.getClient` (inlined) and `zao.<init>`, the telemetry client. `zzrd.a` calls `zzrd.b`, and `zzrd.a` is called from `GoogleApiManager.handleMessage`. No rule covers `zzrd`.
+- The `TelemetryLogging.getClient` rule works only as a call-site rule. R8 inlines `getClient` into `zzrd.b`, so the call site is gone and the rule does not match. This is the likely cause. Not confirmed.
+- The harness on tb36 did not bind the telemetry service, so the runtime effect is unconfirmed.
+- `MlKitTelemetryRulesTest` checks only that each named class and method exists. It cannot see a live path that no rule covers, so it passed.
+
+Suggested fix to test (not applied):
+
+1. Add `-assumenosideeffects class com.google.android.gms.common.internal.service.zao { <init>(...); }`, or add `-dontinline class com.google.android.gms.common.internal.TelemetryLogging { getClient(...); }` so the existing rule matches again.
+2. Rebuild the plain release. Check the mapping: `zzrd.b` must not contain `zao.<init>`.
+3. Run `MlKitTelemetryRulesTest` with a check that the telemetry constructor is not reachable from the `zzrd` class.
+4. Run the plain release on tb36 with a real text or label path, and check for `BoundBrokerSvc` telemetry lines.
+
+Restore, per the brief: tb36 `show_touches 0`, `animator_duration_scale` deleted (it was null), the harness pair uninstalled from tb36 and tb36aosp, app locale reset.
+
+**Result:** PARTIAL. The harness passes text, labels and faces under R8 on both AVDs. `zap` lines are 0 on tb36aosp. `MlKitDeviceTest` could not run as a harness. The plain release check is OPEN: a live telemetry path in `zzrd` is not covered by any rule.
