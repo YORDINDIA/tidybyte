@@ -5,5 +5,11 @@
   "swipe_click_delete": { "draft": true, "en": "mark this photo for deletion" },
   "swipe_click_skip": { "draft": true, "en": "skip this photo" },
   "swipe_click_undo": { "draft": true, "en": "undo your last swipe" },
-  "swipe_click_album": { "draft": true, "en": "add this photo to an album" }
+  "swipe_click_album": { "draft": true, "en": "add this photo to an album" },
+  "swipe_moved_n_items_to_trash": { "draft": true, "quantity": true, "en": { "one": "Moved %d item to trash", "other": "Moved %d items to trash" } },
+  "swipe_restore": { "draft": true, "en": "Restore" },
+  "swipe_n_changed_not_deleted": { "draft": true, "quantity": true, "en": { "one": "%d item changed since you marked it and was not deleted.", "other": "%d items changed since you marked them and were not deleted." } },
+  "swipe_n_changed_not_moved": { "draft": true, "quantity": true, "en": { "one": "%d item changed since you filed it and was not moved.", "other": "%d items changed since you filed them and were not moved." } },
+  "swipe_move_back_cancelled": { "draft": true, "en": "The move back was cancelled." },
+  "swipe_start_over_after_moves": { "draft": true, "en": "Start Over turns on after the waiting moves finish." }
 }

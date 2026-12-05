@@ -20,6 +20,7 @@ import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.media.api.deckKey
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.navigation3.runtime.NavEntry
@@ -42,7 +43,7 @@ import com.sakshammittal.tidybyte.feature.settings.SettingsPlaceholder
 import com.sakshammittal.tidybyte.feature.storage.RecentlyDeletedPlaceholder
 import com.sakshammittal.tidybyte.feature.storage.StoragePlaceholder
 import com.sakshammittal.tidybyte.feature.swipe.home.SwipeHomeScreen
-import com.sakshammittal.tidybyte.feature.swipe.session.DeckPreviewScreen
+import com.sakshammittal.tidybyte.feature.swipe.session.SwipeSessionScreen
 
 @get:DrawableRes
 private val Tab.icon: Int
@@ -107,7 +108,12 @@ private fun Destination(route: Route, navigator: Navigator, access: AccessGateSt
         }
         is Route.SwipeSession -> Gated(access, emptyLibraryPages = true) {
             val c = LocalAppContainer.current
-            DeckPreviewScreen(route.filter, c.media, c.db.deck(), c.preferences.settings, c.thumbnails, onExit = back)
+            val app = LocalContext.current.applicationContext
+            SwipeSessionScreen(
+                route.filter, route.deckKey, c.media, c.db.deck(), c.db.moves(), c.mutations, c.cleanupDelete, c.access,
+                c.preferences, c.appScope, c.thumbnails, onExit = back, customKeys = c.handoff::take,
+                reviewReason = { c.reviewReasons.reason(it)?.text(app, it) },
+            )
         }
         Route.Cleanup -> Gated(access) { CleanupHomePlaceholder(onOpen = { navigator.push(Route.Tool(it)) }) }
         is Route.Tool -> Gated(access) {
