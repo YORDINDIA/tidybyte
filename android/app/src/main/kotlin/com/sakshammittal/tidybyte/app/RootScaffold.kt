@@ -54,7 +54,6 @@ import com.sakshammittal.tidybyte.feature.cleanup.ToolPlaceholder
 import com.sakshammittal.tidybyte.feature.googlephotos.GooglePhotosPlaceholder
 import com.sakshammittal.tidybyte.feature.onboarding.OnboardingPlaceholder
 import com.sakshammittal.tidybyte.feature.settings.SettingsPlaceholder
-import com.sakshammittal.tidybyte.feature.storage.MediaStoreTrash
 import com.sakshammittal.tidybyte.feature.storage.RecentlyDeletedScreen
 import com.sakshammittal.tidybyte.feature.storage.StorageDashboard
 import com.sakshammittal.tidybyte.core.work.snapshot.StatsManagerStorage
@@ -152,7 +151,7 @@ private fun Destination(route: Route, navigator: Navigator, access: AccessGateSt
             val app = LocalContext.current.applicationContext
             StorageDashboard(
                 media = c.media, access = c.access, preferences = c.preferences, storage = c.db.storage(),
-                device = remember(app) { StatsManagerStorage(app) }, ledger = c.ledger, trash = remember(app) { MediaStoreTrash(app) },
+                device = remember(app) { StatsManagerStorage(app) }, ledger = c.ledger,
                 writeSnapshot = { c.snapshotWriter.write() }, appScope = c.appScope,
                 onOpenTool = { navigator.push(Route.Tool(it)) },
                 onOpenActivity = { navigator.push(Route.Activity) },
@@ -163,9 +162,8 @@ private fun Destination(route: Route, navigator: Navigator, access: AccessGateSt
         Route.Activity -> ActivityScreen(ledger = LocalAppContainer.current.ledger, onBack = back)
         Route.RecentlyDeleted -> Gated(access) {
             val c = LocalAppContainer.current
-            val app = LocalContext.current.applicationContext
             RecentlyDeletedScreen(
-                trash = remember(app) { MediaStoreTrash(app) }, flow = c.cleanupDelete, thumbnails = c.thumbnails,
+                media = c.media, flow = c.cleanupDelete, thumbnails = c.thumbnails,
                 appScope = c.appScope, onBack = back,
             )
         }

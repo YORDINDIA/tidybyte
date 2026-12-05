@@ -86,7 +86,6 @@ fun StorageDashboard(
     storage: StorageDao,
     device: DeviceStorageSource,
     ledger: CleanupLedger,
-    trash: TrashedItems,
     writeSnapshot: suspend () -> Unit,
     appScope: CoroutineScope,
     onOpenTool: (CleanupTool) -> Unit,
@@ -95,7 +94,7 @@ fun StorageDashboard(
     onSelectMore: () -> Unit,
 ) {
     val viewModel = viewModel {
-        StorageDashboardViewModel(createSavedStateHandle(), media, access, preferences, storage, device, ledger, trash, writeSnapshot, appScope)
+        StorageDashboardViewModel(createSavedStateHandle(), media, access, preferences, storage, device, ledger, writeSnapshot, appScope)
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current

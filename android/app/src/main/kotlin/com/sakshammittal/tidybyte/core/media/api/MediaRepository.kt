@@ -48,4 +48,7 @@ interface MediaRepository : LibraryChangeSource {
 
     /** Folders with media, plus queued-move targets with `pendingOnly = true`. */
     suspend fun albums(): List<Album>
+
+    /** Trashed images and videos that this app can see, soonest expiry first (`MATCH_ONLY`). */
+    suspend fun trashed(): List<TrashedItem>
 }

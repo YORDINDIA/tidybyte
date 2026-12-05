@@ -7,6 +7,8 @@ import androidx.lifecycle.viewModelScope
 import com.sakshammittal.tidybyte.core.data.api.CleanupKind
 import com.sakshammittal.tidybyte.core.data.api.DeletionNotice
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
+import com.sakshammittal.tidybyte.core.media.api.MediaRepository
+import com.sakshammittal.tidybyte.core.media.api.TrashedItem
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -39,7 +41,7 @@ data class RecentlyDeletedState(
  */
 class RecentlyDeletedViewModel(
     private val handle: SavedStateHandle,
-    private val trash: TrashedItems,
+    private val media: MediaRepository,
     private val flow: CleanupDeleteFlow,
     private val appScope: CoroutineScope,
     private val nowSec: () -> Long = { System.currentTimeMillis() / 1000 },
@@ -106,7 +108,7 @@ class RecentlyDeletedViewModel(
 
     private suspend fun reload() {
         try {
-            items.value = trash.list()
+            items.value = media.trashed()
             loaded.value = true
         } catch (e: CancellationException) {
             throw e

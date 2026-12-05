@@ -26,7 +26,7 @@ import org.junit.runner.RunWith
 class TrashRestoreTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val container get() = (context.applicationContext as TidyApplication).container
-    private val trash = MediaStoreTrash(context)
+    private val media get() = container.media
 
     @Before
     fun fullAccess() {
@@ -40,7 +40,7 @@ class TrashRestoreTest {
         val keys = photos.map { it.key }.toSet()
 
         container.cleanupDelete.delete(CleanupKind.Screenshots, photos)
-        val trashed = trash.list().filter { it.item.key in keys }
+        val trashed = media.trashed().filter { it.item.key in keys }
         assertEquals(keys, trashed.map { it.item.key }.toSet())
         val nowSec = System.currentTimeMillis() / 1000
         trashed.forEach { row ->
@@ -49,7 +49,7 @@ class TrashRestoreTest {
         }
 
         container.cleanupDelete.restore(DeletionNotice(CleanupKind.Screenshots, photos.take(2)))
-        val remaining = trash.list().map { it.item.key }.filter { it in keys }
+        val remaining = media.trashed().map { it.item.key }.filter { it in keys }
         assertEquals(listOf(photos[2].key), remaining)
     }
 }

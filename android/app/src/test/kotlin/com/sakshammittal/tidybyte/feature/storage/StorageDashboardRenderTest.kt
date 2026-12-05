@@ -19,6 +19,7 @@ import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
+import com.sakshammittal.tidybyte.core.media.api.TrashedItem
 import com.sakshammittal.tidybyte.core.work.snapshot.LibraryStats
 import com.sakshammittal.tidybyte.fakes.mediaItem
 import java.time.LocalDate

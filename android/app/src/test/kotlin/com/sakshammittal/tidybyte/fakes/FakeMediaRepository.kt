@@ -6,6 +6,7 @@ import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaQuery
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.api.MediaSort
+import com.sakshammittal.tidybyte.core.media.api.TrashedItem
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -23,7 +24,12 @@ class FakeMediaRepository(var library: List<MediaItem> = emptyList()) : MediaRep
     override val epoch: StateFlow<Int> = epochFlow.asStateFlow()
     override val changes: SharedFlow<LibraryChange> = changeFlow.asSharedFlow()
 
+    /** The trash rows a test sets. */
+    var trashed: List<TrashedItem> = emptyList()
+
     override suspend fun query(query: MediaQuery) = library.filter(query::matches).sortedWith(query.sort.comparator)
+
+    override suspend fun trashed(): List<TrashedItem> = trashed
 
     override suspend fun items(keys: Collection<String>): Map<String, MediaItem> {
         val wanted = keys.toSet()
