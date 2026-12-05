@@ -51,6 +51,8 @@ class BlurryViewModel(
     private var gone = emptySet<String>()
 
     /** Trashed or dropped by this tool's delete, until a Restore. */
+    // shortcut: kept in memory as in GroupToolState, so under partial access a new screen (or process death) shows the
+    // trashed photos again until a rescan; save the deleted keys with the result if QA hits it.
     private var deleted = emptySet<String>()
 
     val tab: StateFlow<BlurryTab> = handle.getStateFlow(TAB, BlurryTab.Blurry)
