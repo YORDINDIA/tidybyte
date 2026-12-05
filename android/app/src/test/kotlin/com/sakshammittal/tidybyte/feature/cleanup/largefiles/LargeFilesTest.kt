@@ -239,6 +239,19 @@ class LargeFilesTest {
         composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(mid.displayName))
     }
 
+    /** Select All marks every listed file and the delete bar counts them; Deselect All clears the marks. */
+    @Test
+    fun selectAllAndDeselectAll() {
+        show()
+        fun deleteBar(count: Int, bytes: Long) =
+            context.resources.getQuantityString(R.plurals.designsystem_delete_n_size, count, count, Formatters.fileSize(context, bytes))
+        composeRule.onNodeWithText(context.getString(R.string.select_all)).performClick()
+        composeRule.onNodeWithText(deleteBar(4, 387_000_000)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.deselect_all)).performClick()
+        composeRule.onNodeWithText(context.getString(R.string.select_all)).assertIsDisplayed()
+        composeRule.onNodeWithText(deleteBar(0, 0)).assertIsDisplayed()
+    }
+
     /** PRD §3.1: the slider moves in 5 MB steps, so a drag to 13 MB writes 15. */
     @Test
     fun sliderSnapsToFiveMegabyteSteps() {
