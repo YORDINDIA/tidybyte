@@ -36,14 +36,14 @@ class FileChannelSource(private val channel: FileChannel) : ByteSource {
  * by the `ftyp` check. Upgrade when QA finds a file these miss.
  */
 object MotionPhotoParser {
-    private val XMP_PREFIX = "http://ns.adobe.com/xap/1.0/\u0000".toByteArray(Charsets.US_ASCII)
+    internal val XMP_PREFIX = "http://ns.adobe.com/xap/1.0/\u0000".toByteArray(Charsets.US_ASCII)
     private val FTYP = "ftyp".toByteArray(Charsets.US_ASCII)
     private const val APP1 = 0xE1
     private const val SOS = 0xDA
 
     /** Null when [source] is not a Motion Photo JPEG, or when no video start matches the file. */
     fun parse(source: ByteSource): MotionPhotoInfo? {
-        val xmp = readXmp(source) ?: return null
+        val xmp = xmpSegment(source)?.xmp ?: return null
         val items = containerItems(xmp)
         val flagged = value(xmp, "MotionPhoto") == "1" || value(xmp, "MicroVideo") == "1" ||
             items.any { value(it, "Semantic") == "MotionPhoto" }
@@ -79,8 +79,11 @@ object MotionPhotoParser {
         return source.read(span.start + 4, FTYP.size).contentEquals(FTYP)
     }
 
-    /** The XMP packet from the first APP1 segment that carries the XMP prefix. Null when there is none before SOS. */
-    private fun readXmp(source: ByteSource): String? {
+    /** The XMP APP1 segment: its file offset, its total length with the marker, and its XMP text. */
+    internal class XmpSegment(val offset: Long, val length: Int, val xmp: String)
+
+    /** The first APP1 segment with the XMP prefix, read from the header before SOS. Null when there is none. */
+    internal fun xmpSegment(source: ByteSource): XmpSegment? {
         if (source.length < 4 || !source.read(0, 2).contentEquals(byteArrayOf(0xFF.toByte(), 0xD8.toByte()))) return null
         var pos = 2L
         while (pos + 4 <= source.length) {
@@ -92,7 +95,8 @@ object MotionPhotoParser {
             if (marker == APP1 && length - 2 >= XMP_PREFIX.size) {
                 val body = source.read(pos + 4, length - 2)
                 if (body.size >= XMP_PREFIX.size && body.sliceArray(0 until XMP_PREFIX.size).contentEquals(XMP_PREFIX)) {
-                    return String(body, XMP_PREFIX.size, body.size - XMP_PREFIX.size, Charsets.UTF_8)
+                    val xmp = String(body, XMP_PREFIX.size, body.size - XMP_PREFIX.size, Charsets.UTF_8)
+                    return XmpSegment(pos, 2 + length, xmp)
                 }
             }
             pos += 2 + length
@@ -101,14 +105,14 @@ object MotionPhotoParser {
     }
 
     /** Each `Container:Item` element, self-closing or with children. */
-    private fun containerItems(xmp: String): List<String> =
+    internal fun containerItems(xmp: String): List<String> =
         Regex("""<Container:Item\b[^>]*/>|<Container:Item\b[^>]*>.*?</Container:Item>""", RegexOption.DOT_MATCHES_ALL)
             .findAll(xmp).map { it.value }.toList()
 
     private fun size(text: String, local: String): Long? = value(text, local)?.toLongOrNull()?.takeIf { it >= 0 }
 
     /** The value of an XMP property by local name, in attribute form or element form. Any prefix matches. */
-    private fun value(text: String, local: String): String? {
+    internal fun value(text: String, local: String): String? {
         val name = "\\w+:$local"
         return Regex("""(?<![\w:.])$name\s*=\s*"([^"]*)"""").find(text)?.groupValues?.get(1)
             ?: Regex("""<$name\s*>\s*([^<]*?)\s*</""").find(text)?.groupValues?.get(1)

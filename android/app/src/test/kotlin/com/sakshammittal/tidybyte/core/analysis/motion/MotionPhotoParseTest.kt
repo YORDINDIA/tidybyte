@@ -1,6 +1,13 @@
 package com.sakshammittal.tidybyte.core.analysis.motion
 
-import java.io.ByteArrayOutputStream
+import com.sakshammittal.tidybyte.core.analysis.motion.MotionPhotoFixtures.directory
+import com.sakshammittal.tidybyte.core.analysis.motion.MotionPhotoFixtures.item
+import com.sakshammittal.tidybyte.core.analysis.motion.MotionPhotoFixtures.jpeg
+import com.sakshammittal.tidybyte.core.analysis.motion.MotionPhotoFixtures.parse
+import com.sakshammittal.tidybyte.core.analysis.motion.MotionPhotoFixtures.primaryWithLength
+import com.sakshammittal.tidybyte.core.analysis.motion.MotionPhotoFixtures.seedXmp
+import com.sakshammittal.tidybyte.core.analysis.motion.MotionPhotoFixtures.video
+import com.sakshammittal.tidybyte.core.analysis.motion.MotionPhotoFixtures.xmp
 import java.io.File
 import java.io.RandomAccessFile
 import org.junit.Assert.assertEquals
@@ -163,66 +170,5 @@ class MotionPhotoParseTest {
             assertEquals(40L, info.videoLength)
             assertEquals(40L, info.videoOffsetFromEnd)
         }
-    }
-
-    private fun parse(bytes: ByteArray) = MotionPhotoParser.parse(ArraySource(bytes))
-
-    /** A JPEG with an optional EXIF APP1, an optional XMP APP1, a SOS header, a short scan and EOI. */
-    private fun jpeg(xmp: String?, exif: Boolean = false): ByteArray {
-        val out = ByteArrayOutputStream()
-        fun app1(payload: ByteArray) {
-            out.write(byteArrayOf(0xFF.toByte(), 0xE1.toByte(), ((payload.size + 2) shr 8).toByte(), (payload.size + 2).toByte()))
-            out.write(payload)
-        }
-        out.write(byteArrayOf(0xFF.toByte(), 0xD8.toByte()))
-        if (exif) app1("Exif\u0000\u0000".toByteArray(Charsets.US_ASCII) + ByteArray(8))
-        if (xmp != null) app1(XMP_PREFIX + xmp.toByteArray(Charsets.UTF_8))
-        out.write(byteArrayOf(0xFF.toByte(), 0xDA.toByte(), 0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3F, 0x00))
-        out.write(ByteArray(24) { 3 })
-        out.write(byteArrayOf(0xFF.toByte(), 0xD9.toByte()))
-        return out.toByteArray()
-    }
-
-    /** An MP4-like buffer: a box size, then `ftyp` at offset 4. */
-    private fun video(size: Int): ByteArray {
-        val header = byteArrayOf(0, 0, 0, 0x18) + "ftypisom".toByteArray(Charsets.US_ASCII)
-        return header + ByteArray(size - header.size) { (it + 1).toByte() }
-    }
-
-    /** Builds a primary JPEG whose own size is written into its XMP Primary Length. Converges in a few passes. */
-    private fun primaryWithLength(build: (Long) -> ByteArray): ByteArray {
-        var length = 0L
-        repeat(4) { length = build(length).size.toLong() }
-        val result = build(length)
-        check(result.size.toLong() == length) { "primary length did not converge" }
-        return result
-    }
-
-    private fun xmp(attrs: String = "", elements: String = ""): String =
-        """<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="TidyByte test"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:GCamera="http://ns.google.com/photos/1.0/camera/" xmlns:Container="http://ns.google.com/photos/1.0/container/" xmlns:Item="http://ns.google.com/photos/1.0/container/item/" $attrs>$elements</rdf:Description></rdf:RDF></x:xmpmeta>"""
-
-    private fun directory(vararg items: String): String =
-        "<Container:Directory><rdf:Seq>" + items.joinToString("") { "<rdf:li rdf:parseType=\"Resource\">$it</rdf:li>" } + "</rdf:Seq></Container:Directory>"
-
-    private fun item(semantic: String, mime: String, length: Long, padding: Long = 0): String =
-        """<Container:Item Item:Mime="$mime" Item:Semantic="$semantic" Item:Length="$length" Item:Padding="$padding"/>"""
-
-    /** The Google-form XMP that scripts/fixtures/seed.py writes (`motion_xmp`), with primary Length 0. */
-    private fun seedXmp(videoLength: Long): String = xmp(
-        attrs = """GCamera:MotionPhoto="1" GCamera:MotionPhotoVersion="1" GCamera:MotionPhotoPresentationTimestampUs="0"""",
-        elements = directory(item("Primary", "image/jpeg", 0), item("MotionPhoto", "video/mp4", videoLength)),
-    )
-
-    private class ArraySource(private val bytes: ByteArray) : ByteSource {
-        override val length: Long = bytes.size.toLong()
-
-        override fun read(offset: Long, count: Int): ByteArray {
-            val from = offset.toInt().coerceIn(0, bytes.size)
-            return bytes.copyOfRange(from, (from + count).coerceAtMost(bytes.size))
-        }
-    }
-
-    private companion object {
-        val XMP_PREFIX = "http://ns.adobe.com/xap/1.0/\u0000".toByteArray(Charsets.US_ASCII)
     }
 }
