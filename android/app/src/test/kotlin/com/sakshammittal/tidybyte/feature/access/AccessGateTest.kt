@@ -58,5 +58,8 @@ class AccessGateTest {
         assertFalse(gate.showsSelectPhotos(MediaAccess.Partial, null))
         assertFalse(gate.showsSelectPhotos(MediaAccess.Partial, 3))
         assertFalse(gate.showsSelectPhotos(MediaAccess.Full, 0))
+        assertTrue(gate.showsNoPhotosFound(MediaAccess.Full, 0))
+        assertFalse(gate.showsNoPhotosFound(MediaAccess.Full, null))
+        assertFalse(gate.showsNoPhotosFound(MediaAccess.Partial, 0))
     }
 }

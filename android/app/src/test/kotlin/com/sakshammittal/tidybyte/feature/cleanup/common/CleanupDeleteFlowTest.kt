@@ -142,4 +142,15 @@ class CleanupDeleteFlowTest {
         assertEquals(listOf(3, -3), ledger.events.value.map { it.itemCount })
         assertEquals(CleanupKind.Restored, ledger.events.value.last().kind)
     }
+
+    /** SAFE-20: a snackbar that goes away without Restore stops offering its batch; a newer batch stays offered. */
+    @Test
+    fun safe20_dismissForgetsOnlyThatBatch() = runTest {
+        val first = checkNotNull(flow.delete(kind, items.take(1)).notice)
+        val second = checkNotNull(flow.delete(kind, items.drop(1).take(1)).notice)
+        flow.dismiss(first)
+        assertEquals(second, ledger.lastDeletion.value)
+        flow.dismiss(second)
+        assertNull(ledger.lastDeletion.value)
+    }
 }

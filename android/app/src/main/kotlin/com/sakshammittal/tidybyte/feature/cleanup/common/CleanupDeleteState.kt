@@ -96,7 +96,7 @@ class CleanupDeleteState internal constructor(
             actionLabel = res.getString(R.string.cleanup_restore),
             duration = SnackbarDuration.Long,
         )
-        if (answer == SnackbarResult.ActionPerformed) onRestored(flow.restore(notice))
+        if (answer == SnackbarResult.ActionPerformed) onRestored(flow.restore(notice)) else flow.dismiss(notice)
     }
 }
 

@@ -47,7 +47,8 @@ private class Counted(val count: Int?)
 
 /**
  * The [tool]'s phase from [ScanRepository.progress] and [ScanRepository.errors], and [resultCount]: the number of items
- * or groups in the saved result, null while there is none (for example `scans.result(...).map { it?.value?.size }`).
+ * or groups in the saved result, null while there is none. Remember the flow, or each recomposition restarts it:
+ * `remember { scans.result(tool, stamp, serializer).map { it?.value?.size } }`.
  */
 @Composable
 fun rememberToolPhase(scans: ScanRepository, tool: CleanupTool, resultCount: Flow<Int?>): ToolPhase {

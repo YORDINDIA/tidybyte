@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.platform.PermissionAsk
+import java.text.NumberFormat
 
 /**
  * The full-screen permission page (iOS `PhotoPermissionView`, PRD §2.12) in place of a tab's content while the app has
@@ -89,6 +90,38 @@ fun SelectPhotosPage(onSelect: () -> Unit, onOpenSettings: () -> Unit, onRetry: 
             TextButton(onClick = onOpenSettings) { Text(stringResource(R.string.open_settings)) }
             TextButton(onClick = onRetry) { Text(stringResource(R.string.try_again)) }
         }
+    }
+}
+
+/**
+ * Full access, but the library returns nothing (iOS `accessReturnedNothing`, PRD §2.12). If the gallery app shows
+ * photos, the grant is broken; the steps reset it.
+ */
+@Composable
+fun NoPhotosFoundPage(onOpenSettings: () -> Unit, onRetry: () -> Unit, modifier: Modifier = Modifier) {
+    CenteredPage(R.drawable.ic_photo_library, modifier) {
+        Title(stringResource(R.string.no_photos_found))
+        Body(stringResource(R.string.platform_tidybyte_has_full_photo_access_but_the_library_returned_no_p))
+        Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                listOf(
+                    R.string.platform_open_the_photos_app_and_check_that_your_photos_are_still_the,
+                    R.string.platform_in_settings_turn_tidybyte_s_photos_access_off_then_on_again,
+                    R.string.come_back_here_and_tap_try_again,
+                ).forEachIndexed { index, step ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                        Text(
+                            NumberFormat.getIntegerInstance().format(index + 1),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Text(stringResource(step), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+        Button(onClick = onOpenSettings, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.open_settings)) }
+        TextButton(onClick = onRetry) { Text(stringResource(R.string.try_again)) }
     }
 }
 

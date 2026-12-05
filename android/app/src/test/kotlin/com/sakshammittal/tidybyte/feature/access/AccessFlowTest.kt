@@ -22,6 +22,7 @@ import androidx.core.app.ActivityOptionsCompat
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.R
+import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.media.api.AccessState
 import com.sakshammittal.tidybyte.core.media.api.MediaAccess
@@ -56,7 +57,7 @@ class AccessFlowTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val preferences by lazy { testPreferences(folder.root, scope) }
-    private val media = FakeMediaRepository()
+    private val media = FakeMediaRepository(listOf(mediaItem(1)))
     private val access = FakeAccessRepository(AccessState(MediaAccess.None, canManageMedia = false, canNotify = false))
     private val registry = TestRegistry()
 
@@ -80,15 +81,21 @@ class AccessFlowTest {
         val permissionLaunches get() = launched.filterIsInstance<Array<*>>().size
     }
 
-    private fun show(onboarded: Boolean = true, rtl: Boolean = false, tester: StateRestorationTester? = null) {
+    private fun show(
+        onboarded: Boolean = true,
+        rtl: Boolean = false,
+        tester: StateRestorationTester? = null,
+        appearance: Appearance = Appearance.System,
+        emptyLibraryPages: Boolean = true,
+    ) {
         val content: @androidx.compose.runtime.Composable () -> Unit = {
             CompositionLocalProvider(LocalActivityResultRegistryOwner provides object : ActivityResultRegistryOwner {
                 override val activityResultRegistry = registry
             }) {
-                TidyTheme {
+                TidyTheme(appearance) {
                     val gate = rememberAccessGate(access, media, preferences, onboarded)
                     if (rtl) assertEquals(LayoutDirection.Rtl, LocalLayoutDirection.current)
-                    AccessGated(gate) { Text("library") }
+                    AccessGated(gate, emptyLibraryPages) { Text("library") }
                 }
             }
         }
@@ -169,6 +176,7 @@ class AccessFlowTest {
     @Test
     fun safe17_partialWithNothingSelectedOpensPickerOncePerLaunch() {
         setAccess(MediaAccess.Partial)
+        media.library = emptyList()
         val tester = StateRestorationTester(composeRule)
         show(tester = tester)
         composeRule.waitUntil { registry.permissionLaunches == 1 }
@@ -185,6 +193,7 @@ class AccessFlowTest {
     @Test
     fun selectPhotosPageOpensThePickerAndShowsTheSelection() {
         setAccess(MediaAccess.Partial)
+        media.library = emptyList()
         show(onboarded = false)
         text(R.string.no_photos_shared_yet).assertIsDisplayed()
         text(R.string.access_select_photos).performScrollTo().performClick()
@@ -199,6 +208,7 @@ class AccessFlowTest {
     @Test
     fun selectPhotosPageRetryAndSettingsWork() {
         setAccess(MediaAccess.Partial)
+        media.library = emptyList()
         show(onboarded = false)
         text(R.string.open_settings).performScrollTo().performClick()
         composeRule.runOnIdle {
@@ -221,6 +231,7 @@ class AccessFlowTest {
     @Test
     fun pickerWaitsForOnboarding() {
         setAccess(MediaAccess.Partial)
+        media.library = emptyList()
         show(onboarded = false)
         composeRule.waitForIdle()
         assertEquals(0, registry.permissionLaunches)
@@ -239,6 +250,39 @@ class AccessFlowTest {
     fun permissionPageRendersRightToLeft() {
         show(rtl = true)
         composeRule.onNode(androidx.compose.ui.test.hasClickAction()).assertIsDisplayed()
+    }
+
+    /** PRD §2.12 `accessReturnedNothing`: full access and an empty library show the reset steps, and Try Again recounts. */
+    @Test
+    fun fullAccessWithNothingShowsNoPhotosFound() {
+        setAccess(MediaAccess.Full)
+        media.library = emptyList()
+        show(appearance = Appearance.Dark)
+        text(R.string.no_photos_found).assertIsDisplayed()
+        text(R.string.come_back_here_and_tap_try_again).assertIsDisplayed()
+        text(R.string.open_settings).performScrollTo().performClick()
+        composeRule.runOnIdle {
+            assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, (registry.launched.single() as Intent).action)
+            media.library = listOf(mediaItem(1))
+        }
+        text(R.string.try_again).performScrollTo().performClick()
+        composeRule.onNodeWithText("library").assertIsDisplayed()
+    }
+
+    /** Recently deleted works with an empty library, so it skips the empty-library pages. */
+    @Test
+    fun emptyLibraryPagesCanBeSkipped() {
+        setAccess(MediaAccess.Full)
+        media.library = emptyList()
+        show(emptyLibraryPages = false)
+        composeRule.onNodeWithText("library").assertIsDisplayed()
+    }
+
+    @Test
+    fun permissionPageRendersInDark() {
+        show(appearance = Appearance.Dark)
+        text(R.string.tidybyte_needs_your_photos).assertIsDisplayed()
+        text(R.string.allow_access).performScrollTo().assertIsDisplayed()
     }
 
     private fun hasText(id: Int) = androidx.compose.ui.test.hasText(context.getString(id))

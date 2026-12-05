@@ -77,6 +77,9 @@ class CleanupDeleteFlow(
         return DeleteOutcome(credited, dropped, result.failed + unseen, result.declined, result.error, notice)
     }
 
+    /** The snackbar went away without Restore: [notice] is no longer offered anywhere (SAFE-20). */
+    fun dismiss(notice: DeletionNotice) = ledger.dismissDeletion(notice)
+
     /**
      * The snackbar's Restore: un-trashes exactly the batch of [notice] (SAFE-20) and records the restored part as a
      * negative ledger row.

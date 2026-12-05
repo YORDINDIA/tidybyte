@@ -38,6 +38,9 @@ class AccessGate(private val visibleCount: suspend () -> Int, offered: Boolean =
     /** Partial access that shows nothing (iOS `limitedNoSelection`, PRD §2.12). [visible] null = not counted yet. */
     fun showsSelectPhotos(media: MediaAccess, visible: Int?) = media == MediaAccess.Partial && visible == 0
 
+    /** Full access and an empty library (iOS `accessReturnedNothing`, PRD §2.12). */
+    fun showsNoPhotosFound(media: MediaAccess, visible: Int?) = media == MediaAccess.Full && visible == 0
+
     /**
      * Offers the system picker once per launch, when partial access shows nothing (SWIPE-09): never before onboarding
      * is done, and never while a request is open. A partial library with photos hands the offer back, as iOS does.
@@ -60,12 +63,12 @@ class AccessGateState internal constructor(
 ) {
     val access: AccessState get() = state.value
 
-    /** Items visible under partial access; null under other access or before the first count. */
+    /** Items the app can see; null without access or before the first count. */
     internal var visible by mutableStateOf<Int?>(null)
 
     internal var recounts by mutableIntStateOf(0)
 
-    /** Counts the visible items again (Try Again on the Select Photos page). */
+    /** Counts the visible items again (Try Again on the empty-library pages). */
     fun retry() {
         recounts++
     }
@@ -102,7 +105,7 @@ fun rememberAccessGate(
     }
     // A picker result keeps the state Partial, so the end of each request (requesting = false) also recounts.
     LaunchedEffect(current.media, epoch, request.requesting, resumes, gateState.recounts) {
-        if (current.media != MediaAccess.Partial) {
+        if (current.media == MediaAccess.None) {
             gateState.visible = null
         } else if (!request.requesting) {
             gateState.visible = media.count()
@@ -111,10 +114,15 @@ fun rememberAccessGate(
     return gateState
 }
 
-/** Shows [content], the permission page while the app has no library access, or Select Photos while partial access shows nothing. */
+/**
+ * Shows [content], or the page for the access problem: no access, partial access that shows nothing, or full access
+ * that returns nothing. [emptyLibraryPages] false skips the last two, for screens that work with an empty library
+ * (Recently deleted).
+ */
 @Composable
-fun AccessGated(gate: AccessGateState, content: @Composable () -> Unit) {
+fun AccessGated(gate: AccessGateState, emptyLibraryPages: Boolean = true, content: @Composable () -> Unit) {
     val media = gate.access.media
+    val visible = gate.visible.takeIf { emptyLibraryPages }
     when {
         gate.gate.showsPermissionPage(media) -> PermissionPage(
             ask = gate.request.ask,
@@ -122,11 +130,12 @@ fun AccessGated(gate: AccessGateState, content: @Composable () -> Unit) {
             onAllow = gate.request::request,
             onOpenSettings = gate.request::openSettings,
         )
-        gate.gate.showsSelectPhotos(media, gate.visible) -> SelectPhotosPage(
+        gate.gate.showsSelectPhotos(media, visible) -> SelectPhotosPage(
             onSelect = gate.request::request,
             onOpenSettings = gate.request::openSettings,
             onRetry = gate::retry,
         )
+        gate.gate.showsNoPhotosFound(media, visible) -> NoPhotosFoundPage(onOpenSettings = gate.request::openSettings, onRetry = gate::retry)
         else -> content()
     }
 }
