@@ -1,5 +1,6 @@
 package com.sakshammittal.tidybyte.spike
 
+import android.Manifest
 import android.database.ContentObserver
 import android.net.Uri
 import android.os.SystemClock
@@ -7,6 +8,8 @@ import android.provider.MediaStore
 import androidx.room.Room
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Until
 import com.sakshammittal.tidybyte.app.MainActivity
 import com.sakshammittal.tidybyte.app.TidyApplication
 import com.sakshammittal.tidybyte.core.data.db.AssetFingerprint
@@ -21,7 +24,9 @@ import com.sakshammittal.tidybyte.core.media.api.MediaQueries
 import com.sakshammittal.tidybyte.core.media.mutation.MediaStoreMutations
 import com.sakshammittal.tidybyte.core.media.store.MediaStoreRepository
 import com.sakshammittal.tidybyte.core.media.thumbnail.LruThumbnailLoader
+import java.io.File
 import java.util.Collections
+import java.util.regex.Pattern
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -181,24 +186,67 @@ class W1QaTest {
         disk.close()
         Spike.ctx.deleteDatabase("sp6.db")
 
-        // Thumbnails: 100 bulk items the app never showed. First-ever, then a new loader (empty LRU, provider cache
-        // warm), then the same loader again (LRU hit).
-        val grid = all.filter { it.relativePath == "Pictures/TBSeed/Bulk/" }.sortedBy { it.displayName }.takeLast(100)
-        suspend fun pass(label: String, loader: LruThumbnailLoader) {
+        // Thumbnails at 256 px: first-ever, then the same loader again (LRU hit), then a new loader (empty LRU,
+        // provider cache warm). Bulk files are 320 x 240; the large set is the biggest non-bulk seeded photos.
+        suspend fun pass(label: String, grid: List<com.sakshammittal.tidybyte.core.media.api.MediaItem>, loader: LruThumbnailLoader) {
+            var nulls = 0
+            var edge = 0
             val ms = grid.map {
                 val s = System.nanoTime()
-                loader.load(it, 256)
-                (System.nanoTime() - s) / 1e6
+                val bmp = loader.load(it, 256)
+                val d = (System.nanoTime() - s) / 1e6
+                if (bmp == null) nulls++ else edge = maxOf(edge, bmp.width, bmp.height)
+                d
             }.sorted()
             Spike.log(
-                "W1QA sp6 thumbs $label n=${ms.size} p50=${"%.1f".format(ms[ms.size / 2])} p95=${"%.1f".format(ms[(ms.size * 95) / 100 - 1])} " +
-                    "max=${"%.1f".format(ms.last())} load=${uptime()}",
+                "W1QA sp6 thumbs $label n=${ms.size} nulls=$nulls maxEdge=$edge p50=${"%.1f".format(ms[ms.size / 2])} " +
+                    "p95=${"%.1f".format(ms[(ms.size * 95) / 100 - 1])} max=${"%.1f".format(ms.last())} load=${uptime()}",
             )
         }
-        val first = LruThumbnailLoader(Spike.ctx)
-        pass("firstEver", first)
-        pass("lruHit", first)
-        pass("newLoader", LruThumbnailLoader(Spike.ctx))
+        val bulk = all.filter { it.relativePath == "Pictures/TBSeed/Bulk/" }.sortedBy { it.displayName }.takeLast(100)
+        val large = all.filter { !it.isVideo && it.relativePath.startsWith("Pictures/TBSeed/") && it.relativePath != "Pictures/TBSeed/Bulk/" }
+            .sortedByDescending { it.sizeBytes }.take(100)
+        Spike.log("W1QA sp6 large set n=${large.size} bytes min=${large.minOf { it.sizeBytes }} max=${large.maxOf { it.sizeBytes }}")
+        for ((name, grid) in listOf("bulk" to bulk, "large" to large)) {
+            val first = LruThumbnailLoader(Spike.ctx)
+            pass("$name firstEver", grid, first)
+            pass("$name lruHit", grid, first)
+            pass("$name newLoader", grid, LruThumbnailLoader(Spike.ctx))
+        }
         mem.close()
+    }
+
+    /** Item 9 on API 34: ask through the system dialog, choose "Select photos and videos", pick 3 photos. */
+    @Test
+    fun requestSelectedPhotos() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity {
+                it.requestPermissions(
+                    arrayOf(
+                        Manifest.permission.READ_MEDIA_IMAGES,
+                        Manifest.permission.READ_MEDIA_VIDEO,
+                        Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED,
+                    ),
+                    7,
+                )
+            }
+            val d = Spike.device
+            val select = d.wait(Until.findObject(By.textContains("Select photos")), 10_000)
+            Spike.log("W1QA partial dialog button=${select?.text}")
+            select?.click() ?: return
+            Thread.sleep(4_000)
+            val photos = d.findObjects(By.descStartsWith("Photo"))
+            Spike.log("W1QA partial picker photos=${photos.size} first=${photos.firstOrNull()?.contentDescription}")
+            photos.take(3).forEach {
+                it.click()
+                Thread.sleep(400)
+            }
+            d.takeScreenshot(File(Spike.outDir, "w1qa-picker.png"))
+            val confirm = d.findObject(By.text(Pattern.compile("Allow|Done|Add", Pattern.CASE_INSENSITIVE)))
+            Spike.log("W1QA partial confirm=${confirm?.text}")
+            confirm?.click()
+            Thread.sleep(3_000)
+            Spike.log("W1QA partial access=${AndroidAccessRepository(Spike.ctx).state.value}")
+        }
     }
 }

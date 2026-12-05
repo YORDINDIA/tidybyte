@@ -635,3 +635,46 @@ tb30 results are below.
 - After the run: no `Pictures/TBSeed/SP5/` rows, 0 trashed rows, 5 favorites.
 
 **Result:** PASS. The 500 ms debounce merges callbacks that arrive less than 500 ms apart: a burst of 10 inserts made 1 change.
+
+### 5. SP4 ID stability (tb36)
+
+`W1QaTest#sp4SeedDeck` wrote 20 `Pictures/TBSeed/Distinct/` items into the app's own `tidybyte.db`: 20 `asset_fingerprint` rows and 20 `swipe_deck_entry` rows (deck `sp4`, Keep). The `_ID`s were read with `content query` before and after each step (`w1qa/sp4-ids-*.txt`).
+
+| Step | `_ID`s of the 20 items | App |
+|---|---|---|
+| Before | 147, 150, 146, 143, 154, ... (`w1qa/sp4-ids-0.txt`) | `mediaStoreVersion 51b3330b43d722c8`, generation 119974 |
+| `scan_volume` | unchanged | |
+| `adb reboot` | unchanged | |
+| `pm clear com.google.android.providers.media.module` (accepted), then `scan_volume` | **unchanged** (file table 4,690 rows, 5 favorites kept) | after resume: `mediaStoreVersion dbce3151e7732349`, generation 9568 |
+
+- The version changed and the generation dropped from 119974 to 9568, but every `_ID` came back the same: on API 36 the rebuilt MediaProvider restores `_ID`s (and favorites) from its own backup.
+- After the resume, the app saved the new version, so the re-map ran and was not skipped. All 20 fingerprint rows and all 20 deck rows stayed, with the same keys (`w1qa/sp4-deck-after.txt` equals the original IDs). `onVersionChanged` has no log line; the evidence is the saved version and the rows.
+- For about 20 s after the clear, an images query filtered by `relative_path` returned no rows while an unfiltered images query returned 4,680 rows. The app was not running then. The guard skips only on an empty library; a re-map during a partly rebuilt index would drop keys whose items are missing. Not reproduced with the app running.
+
+tb30 results are below.
+
+### 7. SP6 performance at 25,000 (tb36)
+
+`seed.py --sets bulk --count 25000` (25,000 rows, 104.5 MB), then `W1QaTest#sp6Perf`, twice (`w1qa/item7-sp6.*`, `w1qa/item7-sp6-run2.*`). Two build agents ran Gradle on the host (host load 5 to 20); the emulator's load average is in each line. Repository on an in-memory database, re-map on an on-disk Room database (`sp6.db`), 3 runs each.
+
+| Measure | Runs (ms) | PRD target |
+|---|---|---|
+| `query(MediaQueries.all)`, 25,189 items | 163, 75, 72; 208, 108, 78 | < 1,500: **PASS** |
+| `items()` of 2,000 random keys | 20, 18, 14; 20, 16, 15 | none |
+| `onVersionChanged()`, 25,189 rows, all kept (includes its own full query) | 184, 144, 144; 289, 165, 204 | none |
+| `onVersionChanged()`, 25,189 rows, all moved to new keys | 3,442, 3,252, 3,244; 3,371, 3,221, 3,763 | none |
+
+Thumbnails at 256 px, 100 items per pass, run 2 (0 nulls in every pass):
+
+| Set | First ever p50 / p95 / max | Same loader again p95 | New loader p95 |
+|---|---|---|---|
+| bulk (320 x 240 JPEGs) | 1.4 / 2.5 / 5.4 | 2.6 | 2.7 |
+| largest 100 non-bulk seed photos (110 to 433 KB) | 8.0 / 11.8 / 20.7 | 0.0 (LRU hit) | 2.4 |
+
+- Warm p95 < 30 ms: **PASS**. Cold p95 < 150 ms: **PASS** on these files. The seed photos are small; a 12 MP camera photo was not measured.
+- The second pass over the bulk set did not hit the LRU (2.6 ms, the same as the first). The provider returns the 320 x 240 bulk thumbnails at full size for a 256 px request, so each bitmap is about 307 KB. 100 of them (about 31 MB) do not fit the LRU (memory class 192 MB / 8 = 24 MB), so a sequential pass evicts each entry before it is used again. This is inferred from the sizes; a grid that shows fewer than about 78 such cells at a time is not affected.
+- A full re-map after a MediaStore rebuild that moves every key takes about 3.3 s at 25,000 rows, on a background thread.
+- The deck's first card in under 2 s was not measured: the Swipe screen is still a placeholder.
+- Afterwards the bulk set was returned to 4,500 files (`rm` of `bulk_04500` to `bulk_24999`, then `seed.py --sets bulk --count 4500`). 4,680 image rows.
+
+**Result:** PASS
