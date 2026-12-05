@@ -8,11 +8,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -24,6 +27,8 @@ import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
 import com.sakshammittal.tidybyte.feature.swipe.deck.DeckCard
 import com.sakshammittal.tidybyte.feature.swipe.deck.DeckHarness
 import com.sakshammittal.tidybyte.feature.swipe.deck.topCard
+import com.sakshammittal.tidybyte.feature.swipe.home.AlbumPickerSheet
+import com.sakshammittal.tidybyte.feature.swipe.home.DateCutoffSheet
 import com.sakshammittal.tidybyte.feature.swipe.home.SwipeHomeScreen
 import com.sakshammittal.tidybyte.feature.swipe.session.DeckPreviewScreen
 import com.sakshammittal.tidybyte.fakes.FakeMediaRepository
@@ -32,6 +37,7 @@ import androidx.room.Room
 import com.sakshammittal.tidybyte.core.data.db.TidyDatabase
 import com.sakshammittal.tidybyte.fakes.FakeThumbnailLoader
 import java.io.File
+import java.time.LocalDate
 import kotlin.math.abs
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertTrue
@@ -40,6 +46,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
 
 /**
  * Every swipe screen state in light, dark, Arabic and 200 % font, with layout checks: the card and the button
@@ -67,6 +74,15 @@ class SwipeRenderTest {
         val dir = outDir ?: return
         composeRule.waitForIdle()
         val bitmap = node.captureToImage().asAndroidBitmap()
+        File(dir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    /** A sheet lives in its own dialog window, which `captureToImage` does not reach: draw its decor view. */
+    private fun saveSheet(name: String) {
+        val dir = outDir ?: return
+        composeRule.waitForIdle()
+        val view = ShadowDialog.getLatestDialog().window!!.decorView
+        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also { view.draw(android.graphics.Canvas(it)) }
         File(dir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
@@ -101,7 +117,7 @@ class SwipeRenderTest {
 
     @Test fun deckDark() = renderDeck("dark", Appearance.Dark)
 
-    @Test @Config(qualifiers = "ar") fun deckArabic() = renderDeck("ar", Appearance.System)
+    @Test @Config(qualifiers = "+ar") fun deckArabic() = renderDeck("ar", Appearance.System)
 
     @Test @Config(fontScale = 2f) fun deckLargeFont() = renderDeck("font200", Appearance.Light)
 
@@ -119,9 +135,37 @@ class SwipeRenderTest {
 
     @Test fun homeDark() = renderHome("dark", Appearance.Dark)
 
-    @Test @Config(qualifiers = "ar") fun homeArabic() = renderHome("ar", Appearance.System)
+    @Test @Config(qualifiers = "+ar") fun homeArabic() = renderHome("ar", Appearance.System)
 
     @Test @Config(fontScale = 2f) fun homeLargeFont() = renderHome("font200", Appearance.Light)
+
+    private fun renderSheets(name: String, appearance: Appearance) {
+        val media = FakeMediaRepository(
+            listOf(mediaItem(1), mediaItem(5, relativePath = "Pictures/Trips/"), mediaItem(6, relativePath = "Pictures/Screenshots/")),
+        )
+        var albums by mutableStateOf(false)
+        composeRule.setContent {
+            TidyTheme(appearance) {
+                if (albums) AlbumPickerSheet(media, FakeThumbnailLoader(), onDismiss = {}, onPick = {})
+                else DateCutoffSheet(LocalDate.of(2026, 12, 5), onDismiss = {}, onStart = {})
+            }
+        }
+        composeRule.waitForIdle()
+        saveSheet("sheet_date_$name")
+        // At 200 % font the calendar pushes Start below the fold; the sheet scrolls to it.
+        composeRule.onNodeWithText(context.getString(R.string.start)).performScrollTo().assertIsDisplayed()
+        composeRule.runOnIdle { albums = true }
+        composeRule.waitUntil(5_000) { composeRule.onAllNodes(hasText("Trips")).fetchSemanticsNodes().isNotEmpty() }
+        saveSheet("sheet_album_$name")
+    }
+
+    @Test fun sheetsLight() = renderSheets("light", Appearance.Light)
+
+    @Test fun sheetsDark() = renderSheets("dark", Appearance.Dark)
+
+    @Test @Config(qualifiers = "+ar") fun sheetsArabic() = renderSheets("ar", Appearance.System)
+
+    @Test @Config(fontScale = 2f) fun sheetsLargeFont() = renderSheets("font200", Appearance.Light)
 
     @Test
     fun previewStates() {

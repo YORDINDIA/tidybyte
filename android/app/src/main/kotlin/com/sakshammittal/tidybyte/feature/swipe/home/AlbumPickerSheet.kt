@@ -58,7 +58,7 @@ internal fun AlbumPickerSheet(media: MediaRepository, loader: ThumbnailLoader, o
     }
     var query by rememberSaveable { mutableStateOf("") }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        Column(Modifier.padding(horizontal = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+        Column(Modifier.padding(start = Spacing.lg, end = Spacing.lg, bottom = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
             Text(stringResource(R.string.select_album), style = MaterialTheme.typography.titleLarge)
             OutlinedTextField(
                 value = query,
