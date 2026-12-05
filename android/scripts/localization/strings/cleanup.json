@@ -18,5 +18,17 @@
     "draft": true,
     "quantity": true,
     "en": { "one": "%d original kept", "other": "%d originals kept" }
-  }
+  },
+  "cleanup_size_unknown_skipped": { "draft": true, "en": "Size unknown, skipped" },
+  "cleanup_compression_busy": { "draft": true, "en": "A compression is already running. Try again when it is done." },
+  "cleanup_compression_not_visible": { "draft": true, "en": "Keep TidyByte on screen, then try again." },
+  "cleanup_video_copies_keep_originals": {
+    "draft": true,
+    "en": "TidyByte saves a new, smaller copy of each video and keeps the originals. You get both versions in your library."
+  },
+  "cleanup_compression_in_progress": { "draft": true, "en": "In progress" },
+  "cleanup_preset_1080p": { "translatable": false, "en": "1080p HD" },
+  "cleanup_preset_720p": { "translatable": false, "en": "720p" },
+  "cleanup_preset_480p": { "translatable": false, "en": "480p" },
+  "cleanup_dimensions": { "translatable": false, "en": "%1$d × %2$d" }
 }
