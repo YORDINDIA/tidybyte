@@ -1,0 +1,197 @@
+package com.sakshammittal.tidybyte.spike
+
+import android.database.ContentObserver
+import android.net.Uri
+import android.os.SystemClock
+import android.provider.MediaStore
+import androidx.room.Room
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.sakshammittal.tidybyte.app.TidyApplication
+import com.sakshammittal.tidybyte.core.data.db.AssetFingerprint
+import com.sakshammittal.tidybyte.core.data.db.TidyDatabase
+import com.sakshammittal.tidybyte.core.data.guard.FingerprintAssetKeyGuard
+import com.sakshammittal.tidybyte.core.media.NoLibraryChanges
+import com.sakshammittal.tidybyte.core.media.access.AndroidAccessRepository
+import com.sakshammittal.tidybyte.core.media.api.DeckDecision
+import com.sakshammittal.tidybyte.core.media.api.LibraryChange
+import com.sakshammittal.tidybyte.core.media.api.MediaAccess
+import com.sakshammittal.tidybyte.core.media.api.MediaQueries
+import com.sakshammittal.tidybyte.core.media.mutation.MediaStoreMutations
+import com.sakshammittal.tidybyte.core.media.store.MediaStoreRepository
+import com.sakshammittal.tidybyte.core.media.thumbnail.LruThumbnailLoader
+import java.util.Collections
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import org.junit.Assume.assumeTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * Wave 1 QA probes (docs/SPIKES.md "Wave 1 QA"): screen recording names, SP4 deck seeding, SP5 change feed,
+ * SP6 timings. Each logs to tag SPIKE; none asserts, the report reads the numbers.
+ */
+@RunWith(AndroidJUnit4::class)
+class W1QaTest {
+    private val container get() = (Spike.ctx.applicationContext as TidyApplication).container
+
+    private fun repo(db: TidyDatabase) = MediaStoreRepository(Spike.ctx, db.moves(), NoLibraryChanges)
+
+    /** Item 8: the real predicates on the rows the system recorder and screenshot wrote. */
+    @Test
+    fun names() = runBlocking {
+        Spike.grantMediaRead()
+        val db = Room.inMemoryDatabaseBuilder(Spike.ctx, TidyDatabase::class.java).build()
+        repo(db).query(MediaQueries.all)
+            .filter { it.displayName.startsWith("screen-") || it.displayName.startsWith("Screenshot_2") }
+            .forEach {
+                Spike.log(
+                    "W1QA name ${it.displayName} path=${it.relativePath} mime=${it.mimeType} " +
+                        "isScreenRecording=${MediaQueries.isScreenRecording(it)} isScreenshot=${MediaQueries.isScreenshot(it)}",
+                )
+            }
+        db.close()
+    }
+
+    /** SP4 setup: 20 seeded Distinct photos get a fingerprint and a Keep row in deck "sp4" in the app's own db. */
+    @Test
+    fun sp4SeedDeck() = runBlocking {
+        Spike.grantMediaRead()
+        val items = container.media.query(MediaQueries.album("Pictures/TBSeed/Distinct/")).sortedBy { it.displayName }.take(20)
+        assumeTrue("Distinct set missing", items.size == 20)
+        val deck = container.db.deck()
+        items.forEach {
+            deck.record("sp4", AssetFingerprint.of(it), DeckDecision.Keep, null, it.relativePath, "sp4", System.currentTimeMillis())
+        }
+        items.forEach { Spike.log("W1QA sp4 seeded ${it.key} ${it.displayName}") }
+    }
+
+    /**
+     * SP5: the app container's change feed, plus a test observer on the same URIs with the same overload (it replaces
+     * the temporary Log.d in the monitor). The actions run as the shell user, like adb.
+     */
+    @Test
+    fun sp5Changes() = runBlocking {
+        Spike.grantMediaRead()
+        val t0 = SystemClock.elapsedRealtime()
+        fun t() = SystemClock.elapsedRealtime() - t0
+        val raw = Collections.synchronizedList(ArrayList<Long>())
+        val observer = object : ContentObserver(null) {
+            override fun onChange(selfChange: Boolean, uris: Collection<Uri>, flags: Int) {
+                raw += t()
+                Spike.log("W1QA sp5 onChange t=${t()} flags=$flags uris=${uris.joinToString(limit = 6)} n=${uris.size}")
+            }
+        }
+        listOf(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, MediaStore.Video.Media.EXTERNAL_CONTENT_URI)
+            .forEach { Spike.cr.registerContentObserver(it, true, observer) }
+        val source = container.changes
+        source.sync() // sets the known key set, so later refreshes can report removals
+        val job = launch(Dispatchers.Default, start = CoroutineStart.UNDISPATCHED) {
+            source.changes.collect { c: LibraryChange ->
+                Spike.log(
+                    "W1QA sp5 change t=${t()} epoch=${c.epoch} versionChanged=${c.versionChanged} " +
+                        "removed=${c.removedKeys.sorted()} changed=${c.changedKeys.sorted().take(12)} nChanged=${c.changedKeys.size}",
+                )
+            }
+        }
+        val dir = "/sdcard/Pictures/TBSeed/SP5"
+        val src = "/sdcard/Pictures/TBSeed/Distinct"
+        val scan = "content call --uri content://media --method scan_volume --arg external_primary"
+        suspend fun step(name: String, cmd: String) {
+            Spike.log("W1QA sp5 step $name t=${t()}")
+            Spike.shell(cmd)
+            delay(3_000)
+        }
+        step("push3", "mkdir -p $dir; for i in 1 2 3; do cp $src/distinct_city_\$i.jpg $dir/sp5_new_\$i.jpg; done; $scan")
+        val access = AndroidAccessRepository(Spike.ctx)
+        val db = Room.inMemoryDatabaseBuilder(Spike.ctx, TidyDatabase::class.java).build()
+        val repo = repo(db)
+        val pushed = repo.query(MediaQueries.album("Pictures/TBSeed/SP5/")).sortedBy { it.displayName }
+        Spike.log("W1QA sp5 pushed keys=${pushed.map { it.key }} manageMedia=${Spike.canManageMedia()} full=${access.state.value.media == MediaAccess.Full}")
+        val engine = MediaStoreMutations(Spike.ctx, access) { false } // MANAGE_MEDIA must be allowed: no dialog here
+        Spike.log("W1QA sp5 step trash2 t=${t()}")
+        val trashed = engine.trash(pushed.take(2))
+        Spike.log("W1QA sp5 trash affected=${trashed.affected} declined=${trashed.declined}")
+        delay(3_000)
+        val fav = pushed[2]
+        step("favorite", "content update --uri content://media/external/images/media/${fav.id} --bind is_favorite:i:1")
+        step("rm", "rm $dir/sp5_new_3.jpg; $scan")
+        step("burst10", "for i in 0 1 2 3 4 5 6 7 8 9; do cp $src/distinct_city_1.jpg $dir/sp5_burst_\$i.jpg; done")
+        delay(2_000)
+        Spike.log("W1QA sp5 raw onChange count=${raw.size}")
+        // Clean up: restore the 2 trashed items, then remove the SP5 folder.
+        val restored = engine.restore(pushed.take(2))
+        Spike.log("W1QA sp5 restore affected=${restored.affected} declined=${restored.declined}")
+        Spike.shell("rm -r $dir; $scan")
+        delay(2_000)
+        job.cancel()
+        Spike.cr.unregisterContentObserver(observer)
+        db.close()
+        Spike.log("W1QA sp5 done t=${t()}")
+    }
+
+    /** SP6 on the 25,000 library: query, items, re-map (all kept, all moved), thumbnails at 256 px. */
+    @Test
+    fun sp6Perf() = runBlocking {
+        Spike.grantMediaRead()
+        val access = AndroidAccessRepository(Spike.ctx)
+        val mem = Room.inMemoryDatabaseBuilder(Spike.ctx, TidyDatabase::class.java).build()
+        val repo = repo(mem)
+        fun uptime() = Spike.shell("cat /proc/loadavg").trim()
+        repo.count()
+        lateinit var all: List<com.sakshammittal.tidybyte.core.media.api.MediaItem>
+        repeat(3) { run ->
+            val s = SystemClock.elapsedRealtime()
+            all = repo.query(MediaQueries.all)
+            Spike.log("W1QA sp6 query run=$run items=${all.size} ms=${SystemClock.elapsedRealtime() - s} load=${uptime()}")
+        }
+        val keys = all.shuffled(java.util.Random(6)).take(2_000).map { it.key }
+        repeat(3) { run ->
+            val s = SystemClock.elapsedRealtime()
+            val got = repo.items(keys)
+            Spike.log("W1QA sp6 items run=$run asked=${keys.size} got=${got.size} ms=${SystemClock.elapsedRealtime() - s} load=${uptime()}")
+        }
+        Spike.ctx.deleteDatabase("sp6.db")
+        val disk = Room.databaseBuilder(Spike.ctx, TidyDatabase::class.java, "sp6.db").build()
+        val guard = FingerprintAssetKeyGuard(disk.fingerprints(), repo, access)
+        val prints = all.map { AssetFingerprint.of(it) }
+        disk.fingerprints().upsert(prints)
+        repeat(3) { run ->
+            val s = SystemClock.elapsedRealtime()
+            val r = guard.onVersionChanged()
+            Spike.log("W1QA sp6 remap kept run=$run rows=${prints.size} remapped=${r.remapped} dropped=${r.dropped} ms=${SystemClock.elapsedRealtime() - s} load=${uptime()}")
+        }
+        repeat(3) { run ->
+            disk.clearAllTables()
+            // Same fingerprints under keys no item has: each row moves to the one item with its fingerprint.
+            disk.fingerprints().upsert(prints.map { it.copy(assetKey = "${it.assetKey}9$run") })
+            val s = SystemClock.elapsedRealtime()
+            val r = guard.onVersionChanged()
+            Spike.log("W1QA sp6 remap moved run=$run rows=${prints.size} remapped=${r.remapped} dropped=${r.dropped} ms=${SystemClock.elapsedRealtime() - s} load=${uptime()}")
+        }
+        disk.close()
+        Spike.ctx.deleteDatabase("sp6.db")
+
+        // Thumbnails: 100 bulk items the app never showed. First-ever, then a new loader (empty LRU, provider cache
+        // warm), then the same loader again (LRU hit).
+        val grid = all.filter { it.relativePath == "Pictures/TBSeed/Bulk/" }.sortedBy { it.displayName }.takeLast(100)
+        suspend fun pass(label: String, loader: LruThumbnailLoader) {
+            val ms = grid.map {
+                val s = System.nanoTime()
+                loader.load(it, 256)
+                (System.nanoTime() - s) / 1e6
+            }.sorted()
+            Spike.log(
+                "W1QA sp6 thumbs $label n=${ms.size} p50=${"%.1f".format(ms[ms.size / 2])} p95=${"%.1f".format(ms[(ms.size * 95) / 100 - 1])} " +
+                    "max=${"%.1f".format(ms.last())} load=${uptime()}",
+            )
+        }
+        val first = LruThumbnailLoader(Spike.ctx)
+        pass("firstEver", first)
+        pass("lruHit", first)
+        pass("newLoader", LruThumbnailLoader(Spike.ctx))
+        mem.close()
+    }
+}

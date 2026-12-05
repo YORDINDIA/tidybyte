@@ -511,3 +511,103 @@ Logs: `w0close/logcat-tb36.txt` (92,982 lines), `w0close/logcat-tb30.txt` (65,98
 7. **Dynamic color:** on API 31 and higher the theme follows the wallpaper, so the teal tertiary and the rest of the Tidy palette show only on API 30. Confirm that this is the intended design.
 
 The emulators were left in this state: night mode off, app locales empty (tb36), system locale en-US (tb30), all stopped. tb36 was left with `accelerometer_rotation` 0; its value before the check was not recorded.
+
+## Wave 1 QA
+
+- **Date:** 2026-12-05
+- **Build:** `feat/android` at 4257929 merged into `android/w0-qa`. `standardDebug` and its test APK, built once.
+- **AVDs:** tb36 (API 36, port 5580) first, then tb30 (API 30) and tb34 (API 34). One emulator at a time.
+- **Evidence:** `/private/tmp/claude-501/s/364389975306/scratchpad/w1qa/` (below: `w1qa/`). Each test run has `<name>.am.txt`, `<name>.logcat.txt` and `<name>.spike.txt`.
+- **Probes:** `app/src/androidTest/java/com/sakshammittal/tidybyte/spike/W1QaTest.kt` (`names`, `sp4SeedDeck`, `sp5Changes`, `sp6Perf`). They log to tag `SPIKE` and do not assert.
+- **Library:** the 4,689 `seed.py` files (`Pictures/TBSeed/` 4,646, `DCIM/TBSeed/` 28 and the other seed folders), 5 favorites.
+
+### 1. Wiring smoke (tb36)
+
+The app has no in-app permission request yet: the only activity-result launcher is `ConsentLauncher` (write requests). Read access was set in Settings > Apps > TidyByte > Permissions > Photos and videos, a system UI, with the app in the background. Each return to the app ran `onResume`.
+
+| Step | Result |
+|---|---|
+| `pm clear`, launch | Swipe tab, `TotalTime` 4,774 ms. DataStore: `mediaGeneration.external_primary` only. No `mediaStoreVersion`: the key guard skips without full access, as designed. |
+| "Don’t allow", resume | `LaunchState: HOT`, same pid. No version saved. |
+| "Always allow all", resume | Same pid. DataStore: `mediaStoreVersion = 51b3330b43d722c8`, `mediaGeneration.external_primary = 118662`, `lastStorageScanAt`, `lifetimeFreedBytes = 0`, `lifetimeItemCount = 0`. |
+| 3 x Home, then `am start` | `LaunchState: HOT` each time, same pid. |
+
+- `w1qa/logcat-tb36-item1.txt` (24,786 lines): 0 FATAL, 0 `StackOverflowError`, 0 "Library refresh failed". The only `IllegalStateException` lines are from the phone process (`SST`, "Service not connected"). Our process logged only HWUI EGL notices, an `ashmem` pinning notice and `JobInfo: Requested important-while-foreground flag ... is ignored`.
+- `SnapshotWorker` ran once at the first enqueue, before access, and wrote nothing (`Worker result SUCCESS`).
+- On API 36 the Photos and videos options are "Always allow all", "Allow limited access", "Don’t allow". On API 34 the middle option is "Ask every time" (Wave 0 closing check).
+- DataStore was decoded with `w1qa/prefs.py`: `adb exec-out run-as com.sakshammittal.tidybyte cat files/datastore/settings.preferences_pb | python3 prefs.py`.
+
+**Result:** PASS
+
+### 2. MediaStoreRepositoryDeviceTest (tb36)
+
+`adb shell am instrument -w -r -e class com.sakshammittal.tidybyte.core.media.MediaStoreRepositoryDeviceTest ...`: OK (3 tests), `w1qa/item2-repo.*`.
+
+- `seededSetsHaveTheSeedCounts`: screenshots 8, recordings 3, chat 12, large 3.
+- `fullQueryIsUnder1500ms`: 4,689 items in 10 ms (warm, after the other two tests in the same process).
+- `pushedDownClausesMatchThePredicate`: all 7 queries equal the in-memory predicate (video 9, date cutoff 2,345, large 10, folder in another case 4,500, chat prefixes 12, screenshot 8, text-photo candidates 2,345). MediaProvider accepted `LIKE ? ESCAPE ?` (folder prefixes, screenshot names) and `(DATE_TAKEN IS NULL OR DATE_TAKEN <= ?)`; both return the predicate's rows.
+
+**Result:** PASS
+
+### 3. Trash round trip
+
+`TrashRoundTripDeviceTest#trash50ThenRestore50` on the last 50 `Pictures/TBSeed/Bulk/` items.
+
+| AVD | MANAGE_MEDIA | Trash | Restore | Evidence |
+|---|---|---|---|---|
+| tb36 | default (not allowed) | 50 affected, 1 dialog, Allow by `android:id/button1`, 2,653 ms | 50 affected, 1 dialog, Allow by text, 2,146 ms | `w1qa/item3-tb36-dialog.*` |
+| tb36 | `appops set ... MANAGE_MEDIA allow` | 50 affected, 0 dialogs, 1,538 ms | 50 affected, 0 dialogs, 1,942 ms | `w1qa/item3-tb36-manage.*` |
+
+After both runs, `is_trashed=1` returns 0 rows. tb30 results are below.
+
+### 4. Embedder calibration (tb36)
+
+`EmbedderCalibrationTest#separation`, 120 images, `w1qa/item4-calibration.*`. SP8 used bilinear halving; this build uses area-average resizing.
+
+| Class | Pairs | Cosine min / median / max | dHash min / median / max |
+|---|---|---|---|
+| near | 120 | 0.8952 / 0.9861 / 0.9994 | 0 / 2 / 21 |
+| burst | 35 | 0.9342 / 0.9674 / 0.9951 | 0 / 5 / 10 |
+| hard negative | 220 | 0.1605 / 0.7564 / 0.9149 | 10 / 27 / 48 |
+| distinct | 726 | -0.0510 / 0.1044 / 0.3919 | 11 / 29 / 43 |
+| exact | 9 | 1.0 / 1.0 / 1.0 | 0 / 0 / 0 |
+
+| Threshold | This build | SP8 |
+|---|---|---|
+| cosine >= 0.94 | near without crop 72/72, near 104/120, false positives 0/946 | 72/72, 94/120, 0/946 |
+| cosine >= 0.90 | burst 35/35, near 119/120, false positives 2/946 | 35/35, 119/120, 1/946 |
+| dHash <= 10 | burst 35/35, near without crop 72/72, false positives 1/946 | 35/35, 67/72, 0/946 |
+
+- The highest negative cosine is 0.9149 (`distinct_stilllife_0~distinct_stilllife_2`; SP8 0.9085). The 0.94 near-duplicate threshold still separates, with a margin of 0.025.
+- At 0.90 a second false positive appears: `near_01_orig~distinct_stilllife_3` (0.9009).
+- dHash is much tighter on near pairs (median 2 bits; SP8 about 8) and now finds all 72 non-crop near pairs. One hard negative sits at exactly 10 bits, so dHash <= 10 has 1 false positive. The burst maximum is also 10 bits, so 9 would lose at least 1 burst pair.
+
+**Result:** PASS for 0.94. The 0.90 Similar threshold and dHash 10 each gain 1 false positive.
+
+### 8. Screen recording and screenshot names (tb36)
+
+Screen record tile > "Record this screen" > "Record screen", stopped from the tile; then `input keyevent 120`. `W1QaTest#names` ran the real predicates on the rows (`w1qa/item8-names.*`).
+
+| Source | `DISPLAY_NAME` | `RELATIVE_PATH` | `OWNER_PACKAGE_NAME` | Predicate |
+|---|---|---|---|---|
+| SystemUI screen recorder | `screen-20261205-083714.mp4` (video/mp4) | `Movies/` | `com.android.systemui` | `isScreenRecording` = **false** |
+| SystemUI screenshot | `Screenshot_20261205-083731.png` (image/png) | `Pictures/Screenshots/` | `com.android.systemui` | `isScreenshot` = true |
+
+The recording lasted 73 s, not 3 s: uiautomator cannot dump the screen while the recorder runs, so the stop came late. The name does not depend on the length.
+
+**Result:** screenshot PASS; screen recording **FAIL**. `MediaQueries.isScreenRecording` matches `RPREPLAY_FINAL*.MP4` and `screen[ _-]?record` only. The Pixel (AOSP SystemUI) recorder writes `screen-<yyyyMMdd>-<HHmmss>.mp4` in `Movies/`, so the Screen Recordings tool does not find it. The seeded recordings pass only because `seed.py` uses `Screen recordings/` folder names. Fix: also match `^screen-\d{8}-\d{6}\.mp4$` (ignore case), and add a file with that name to the `recordings` set in `seed.py`. The QA screenshot and recording were deleted after the check.
+
+### 9. Snapshots (tb36)
+
+- After step 1: `files/widget/snapshot.json` has `capturedAt 1796439602865` (the resume after "Always allow all"), `usedBytes 10036125696`, `totalBytes 16000000000`. Settings > Storage shows "10 GB used" and "16 GB total".
+- `screencap -p /sdcard/Pictures/Screenshots/Screenshot_qa.png` at `1796439689200`, then a scan. 2 s later: `capturedAt 1796439691942` (2.7 s after the file), `screenshotCount` 8 to 9, `screenshotBytes` 1224333 to 1295028.
+- `dumpsys jobscheduler` (`w1qa/jobs-tb36.txt`): one job for the package, `SystemJobService`, `batteryNotLow=true`, `charging=false`, no connectivity constraint, earliest run +23 h 56 min. WorkManager's `WorkSpec`: `SnapshotWorker`, `interval_duration 86400000`, `required_network_type 0` (not required), unique name `storage-snapshot`.
+
+**Result:** PASS on tb36. tb34 is below.
+
+### 10. Closing-check fixes (tb36)
+
+- App drawer (`w1qa/api36-drawer.png`, zoom `w1qa/api36-icon-zoom.png`): the three stacked cards sit inside the circle mask; nothing is clipped, and the stack is centered.
+- Themed icons on (Wallpaper & style > Home screen > Themed icons): the home-screen icon is the tinted monochrome layer (`w1qa/api36-home-themed.png`, zoom `w1qa/api36-icon-themed-home-zoom.png`). Nothing is clipped; the glyph's bounding box is 4.5 px left of the circle center because the back cards stick out to the right. The launcher themes only home-screen icons; the drawer icon stays in color. Themed icons were turned off again.
+
+tb30 results are below.
