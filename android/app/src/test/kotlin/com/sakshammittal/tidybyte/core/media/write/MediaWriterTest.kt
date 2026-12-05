@@ -89,7 +89,7 @@ class MediaWriterTest {
     @Test
     fun aFailedWriteDeletesOnlyTheRowThatTheSameCallInserted() = runTest {
         for (point in listOf("open", "update")) {
-            store.failAt = point
+            store.onWrite = { check(it != point) { "$point failed" } }
             val rowsBefore = keys()
             try {
                 writer.save(original, jpeg(200, "copy"), "image/jpeg")
@@ -104,7 +104,7 @@ class MediaWriterTest {
         assertFalse(original.key in store.deleted)
         assertEquals(0, store.flag(original.key, MediaColumns.IS_TRASHED))
 
-        store.failAt = "insert"
+        store.onWrite = { check(it != "insert") { "insert failed" } }
         runCatching { writer.save(original, jpeg(200, "copy"), "image/jpeg") }
         assertEquals("No insert, nothing to delete", 2, store.deleted.size)
 

@@ -12,5 +12,10 @@
     "en": { "one": "%d item skipped", "other": "%d items skipped" }
   },
   "cleanup_size_and_date": { "translatable": false, "en": "%1$s · %2$s" },
-  "cleanup_deselect": { "draft": true, "en": "Deselect" }
+  "cleanup_deselect": { "draft": true, "en": "Deselect" },
+  "cleanup_n_originals_kept": {
+    "draft": true,
+    "quantity": true,
+    "en": { "one": "%d original kept", "other": "%d originals kept" }
+  }
 }

@@ -42,8 +42,11 @@ class FakeMediaStore : ContentProvider() {
     /** The bytes of each row, by key. Inserted rows get an empty file. A key with no file cannot be opened. */
     val files = mutableMapOf<String, File>()
 
-    /** Throws at this point of a write: "insert", "open" (for "w") or "update". */
-    var failAt: String? = null
+    /**
+     * Runs at each point of a write: "insert" (before the row exists), "inserted" (after), "open" (a write open) and
+     * "update". Throw from it to fail the write there, or throw an `Error` to stand for a process death.
+     */
+    var onWrite: (String) -> Unit = {}
     private var nextId = 1_000L
     private val db: SQLiteDatabase = SQLiteDatabase.create(null).apply {
         execSQL(
@@ -138,7 +141,7 @@ class FakeMediaStore : ContentProvider() {
     override fun getType(uri: Uri): String? = null
     override fun insert(uri: Uri, values: ContentValues?): Uri? {
         check(writable) { "The app never inserts media rows here" }
-        check(failAt != "insert") { "insert failed" }
+        onWrite("insert")
         val volume = uri.pathSegments[0]
         val id = nextId++
         val path = values?.getAsString(MediaColumns.RELATIVE_PATH).orEmpty()
@@ -160,13 +163,14 @@ class FakeMediaStore : ContentProvider() {
             },
         )
         files["$volume:$id"] = File.createTempFile("fake-media", null).apply { deleteOnExit() }
+        onWrite("inserted")
         return ContentUris.withAppendedId(uri, id)
     }
 
     /** Sets [values] on the row of [uri]; `SIZE` follows the row's file, as the scan on publish does. */
     override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<String>?): Int {
         check(writable) { "Updates need a consent request first" }
-        check(failAt != "update") { "update failed" }
+        onWrite("update")
         val key = key(uri)
         val row = ContentValues(values).apply { files[key]?.let { put(MediaColumns.SIZE, it.length()) } }
         return db.update("files", row, "${MediaColumns.VOLUME_NAME} = ? AND ${MediaColumns._ID} = ?", key.split(':').toTypedArray())
@@ -180,7 +184,7 @@ class FakeMediaStore : ContentProvider() {
     }
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
-        if (mode != "r") check(failAt != "open") { "open failed" }
+        if (mode != "r") onWrite("open")
         val file = files[key(uri)] ?: throw FileNotFoundException("No bytes for $uri")
         return ParcelFileDescriptor.open(file, ParcelFileDescriptor.parseMode(mode))
     }

@@ -12,4 +12,8 @@
     </plurals>
     <string name="cleanup_size_and_date" translatable="false">%1$s · %2$s</string>
     <string name="cleanup_deselect" tools:ignore="MissingTranslation">Deselect</string>
+    <plurals name="cleanup_n_originals_kept" tools:ignore="MissingTranslation">
+        <item quantity="one">%d original kept</item>
+        <item quantity="other">%d originals kept</item>
+    </plurals>
 </resources>
