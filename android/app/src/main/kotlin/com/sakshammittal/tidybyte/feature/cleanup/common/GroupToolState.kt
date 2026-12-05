@@ -13,9 +13,9 @@ import com.sakshammittal.tidybyte.core.media.api.MutationResult
 import com.sakshammittal.tidybyte.core.media.delete.DeleteOutcome
 
 /**
- * What a group tool (duplicates, bursts, similar) keeps over its saved groups (iOS `normalizeGroups`,
- * `pruneDeleted`): the marks and keeper picks in [handle], so a rotation or a process death keeps them (SAFE-13), and the
- * keys that left the library since the scan. The tool's ViewModel owns it; call it on the main thread.
+ * What a group tool (duplicates, bursts, similar) or a saved item list (text photos) keeps over its saved result (iOS
+ * `normalizeGroups`, `pruneDeleted`): the marks and keeper picks in [handle], so a rotation or a process death keeps them
+ * (SAFE-13), and the keys that left the library since the scan. The tool's ViewModel owns it; call it on the main thread.
  */
 @Stable
 class GroupToolState(private val handle: SavedStateHandle) {
@@ -31,6 +31,9 @@ class GroupToolState(private val handle: SavedStateHandle) {
 
     /** Trashed or dropped by this tool's delete, until a Restore. */
     private var deleted by mutableStateOf(emptySet<String>())
+
+    /** Keys gone from the library or deleted by this tool: for a tool that lists single items (Text Photos). */
+    val removed: Set<String> get() = gone + deleted
 
     /** [groups] with the user's keepers and without the removed keys. */
     fun live(groups: List<MediaGroup>, burstPick: (MediaItem) -> Int = { 0 }) = groups.live(picks, gone + deleted, burstPick)

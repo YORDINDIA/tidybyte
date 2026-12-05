@@ -1,6 +1,7 @@
 package com.sakshammittal.tidybyte.app
 
 import android.app.Application
+import android.os.storage.StorageManager
 import android.util.Log
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
@@ -36,6 +37,10 @@ import com.sakshammittal.tidybyte.core.media.move.MovesState
 import com.sakshammittal.tidybyte.core.media.mutation.MediaStoreMutations
 import com.sakshammittal.tidybyte.core.media.store.MediaStoreRepository
 import com.sakshammittal.tidybyte.core.media.thumbnail.LruThumbnailLoader
+import com.sakshammittal.tidybyte.core.media.write.MediaWriter
+import com.sakshammittal.tidybyte.core.work.compression.CompressionRunner
+import com.sakshammittal.tidybyte.core.work.compression.CompressionWorker
+import com.sakshammittal.tidybyte.core.work.reminder.ReminderScheduler
 import com.sakshammittal.tidybyte.core.work.snapshot.SnapshotScheduler
 import com.sakshammittal.tidybyte.core.work.snapshot.SnapshotWriter
 import com.sakshammittal.tidybyte.core.work.snapshot.StatsManagerStorage
@@ -47,6 +52,7 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
 /**
@@ -103,6 +109,17 @@ class AppContainer(private val app: Application) {
     }
     val snapshots: SnapshotScheduler by lazy { SnapshotScheduler(appScope, media, snapshotWriter, WorkManager.getInstance(app)) }
 
+    /** True while an Activity is started. A compression batch starts and commits only while it is true. */
+    val visible = MutableStateFlow(false)
+    val compression: CompressionRunner by lazy {
+        CompressionRunner(
+            app.cacheDir, journal, db.compression(), MediaWriter(app), media, keyGuard, mutations, access, visible,
+            { runCatching { app.getSystemService(StorageManager::class.java).getAllocatableBytes(StorageManager.UUID_DEFAULT) }.getOrDefault(0L) },
+            appScope,
+        ) { CompressionWorker.enqueue(WorkManager.getInstance(app)) }
+    }
+    val reminders: ReminderScheduler by lazy { ReminderScheduler(WorkManager.getInstance(app)) }
+
     private val journalSettled = AtomicBoolean(false)
     private val snapshotsStarted = AtomicBoolean(false)
 
@@ -113,13 +130,14 @@ class AppContainer(private val app: Application) {
      * The first resume also starts the snapshot schedule; every resume writes the day's snapshot if it is missing.
      */
     fun onResume() {
+        visible.value = true
         access.refresh()
         if (snapshotsStarted.compareAndSet(false, true)) snapshots.start()
         appScope.launch {
             media.sync()
             if (access.state.value.media == MediaAccess.Full && journalSettled.compareAndSet(false, true)) {
                 try {
-                    journal.reconcile()
+                    compression.reconcile()
                 } catch (e: Exception) {
                     if (e is CancellationException) throw e
                     Log.w("AppContainer", "Journal reconcile failed; it runs again in the next process", e)
@@ -131,6 +149,7 @@ class AppContainer(private val app: Application) {
 
     /** The app went to the background: save every running scan's newest checkpoint. */
     fun onStop() {
+        visible.value = false
         appScope.launch { scans.flush() }
     }
 }
