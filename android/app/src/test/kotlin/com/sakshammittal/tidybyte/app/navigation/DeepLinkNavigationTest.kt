@@ -3,11 +3,16 @@ package com.sakshammittal.tidybyte.app.navigation
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.setContent
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.sakshammittal.tidybyte.R
@@ -18,6 +23,7 @@ import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.designsystem.titleRes
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
 import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
+import com.sakshammittal.tidybyte.feature.storage.DASHBOARD_LIST_TAG
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -76,7 +82,7 @@ class DeepLinkNavigationTest {
             assertEquals(listOf<Route>(Route.Swipe), stack(Tab.Swipe))
             assertEquals(listOf<Route>(Route.Storage), stack(Tab.Storage))
         }
-        composeRule.onNodeWithText(text(R.string.activity_savings)).assertIsDisplayed()
+        storageSavingsRow().assertIsDisplayed()
 
         open("tidybyte://activity")
         composeRule.runOnIdle {
@@ -224,5 +230,12 @@ class DeepLinkNavigationTest {
         }
         composeRule.waitForIdle()
         assertShows(text(R.string.screenshots))
+    }
+
+    /** The Storage dashboard's "Your savings" row, scrolled into view: the list is lazy and loads after the tab opens. */
+    private fun storageSavingsRow(): SemanticsNodeInteraction {
+        composeRule.waitUntil(5_000) { composeRule.onAllNodes(hasTestTag(DASHBOARD_LIST_TAG)).fetchSemanticsNodes().isNotEmpty() }
+        composeRule.onNodeWithTag(DASHBOARD_LIST_TAG).performScrollToNode(hasText(text(R.string.storage_your_savings)))
+        return composeRule.onNodeWithText(text(R.string.storage_your_savings))
     }
 }

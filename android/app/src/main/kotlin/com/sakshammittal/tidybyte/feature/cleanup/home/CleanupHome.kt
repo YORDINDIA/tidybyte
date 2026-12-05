@@ -102,9 +102,15 @@ data class CleanupHome(val counts: Map<CleanupTool, Int>, val reclaimBytes: Long
     companion object {
         /**
          * The counts that one pass over [items] gives (iOS `CleanupLibraryRollup`), each with the rule of its tool's
-         * list, and the "You Could Free" total from [ReclaimBucketer], as on the Storage tab and the widget.
+         * list, and the "You Could Free" total from [ReclaimBucketer], as on the Storage tab and the widget. [chatEntries]
+         * are the chat buckets or folders (`chatAlbumIDs`, or the PRD defaults).
          */
-        fun of(items: List<MediaItem>, largeFileBytes: Long, scanned: Map<CleanupTool, Int>): CleanupHome {
+        fun of(
+            items: List<MediaItem>,
+            largeFileBytes: Long,
+            scanned: Map<CleanupTool, Int>,
+            chatEntries: Collection<String> = MediaQueries.DEFAULT_CHAT_BUCKETS,
+        ): CleanupHome {
             val large = MediaQueries.largeFiles(largeFileBytes)
             val derived = mapOf(
                 CleanupTool.Screenshots to items.count(MediaQueries.screenshots::matches),
@@ -114,6 +120,7 @@ data class CleanupHome(val counts: Map<CleanupTool, Int>, val reclaimBytes: Long
                 // tools; then count with their rule or let them record the count.
                 CleanupTool.MotionPhotos to items.count(MediaQueries::isMotionPhoto),
                 CleanupTool.VideoCompression to items.count { it.isVideo && it.sizeBytes > ReclaimBucketer.LARGE_VIDEO_BYTES },
+                CleanupTool.ChatMedia to items.count { MediaQueries.chatBucket(it, chatEntries) != null },
             )
             val buckets = ReclaimBucketer.buckets(items, largeFileBytes)
             // A count from the live library wins over a scan's, which is older (iOS `ScanResults.counts`).
@@ -123,15 +130,16 @@ data class CleanupHome(val counts: Map<CleanupTool, Int>, val reclaimBytes: Long
 }
 
 /**
- * The Cleanup home (AND-22). One library query per library change or threshold change feeds the query tools' badges
- * and the hero. Scan tools show [ScanRepository.counts], which expire on a library change (Not scanned).
+ * The Cleanup home (AND-22). One library query per library change, threshold change or chat-album change feeds the
+ * query tools' badges and the hero. Scan tools show [ScanRepository.counts], which expire on a library change (Not
+ * scanned). The Chat Media badge is counted here, not recorded by the tool (a count that outlives a folder change).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class CleanupHomeViewModel(media: MediaRepository, scans: ScanRepository, settings: Flow<AppSettings>) : ViewModel() {
-    private val library = combine(media.epoch, settings.map { it.largeFileThresholdBytes }.distinctUntilChanged()) { _, bytes -> bytes }
-        .mapLatest { bytes ->
+    private val library = combine(media.epoch, settings.map { it.largeFileThresholdBytes to it.chatAlbumIDs }.distinctUntilChanged()) { _, setting -> setting }
+        .mapLatest { (bytes, chat) ->
             try {
-                media.query(MediaQueries.all) to bytes
+                Triple(media.query(MediaQueries.all), bytes, chat)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -143,7 +151,9 @@ class CleanupHomeViewModel(media: MediaRepository, scans: ScanRepository, settin
         .filterNotNull()
 
     /** Null until the first query ends. */
-    val home: StateFlow<CleanupHome?> = combine(library, scans.counts) { (items, bytes), scanned -> CleanupHome.of(items, bytes, scanned) }
+    val home: StateFlow<CleanupHome?> = combine(library, scans.counts) { (items, bytes, chat), scanned ->
+        CleanupHome.of(items, bytes, scanned, chat ?: MediaQueries.DEFAULT_CHAT_BUCKETS)
+    }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private companion object {

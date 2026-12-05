@@ -319,9 +319,14 @@ class GroupToolsRenderTest {
         }
         composeRule.runOnIdle { vm.open(burst()) }
         composeRule.onNodeWithText(context.getString(R.string.n_of_n, 1, 3)).assertIsDisplayed()
+        // The delete runs in the app scope, outside the compose clock: wait for its result, not for idle.
         deleteMarked(pixel[0])
+        waitFor(context.getString(R.string.n_of_n, 1, 2))
         composeRule.onNodeWithText(context.getString(R.string.n_of_n, 1, 2)).assertIsDisplayed()
         deleteMarked(pixel[2])
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithText(context.getString(R.string.n_of_n, 1, 2)).fetchSemanticsNodes().isEmpty()
+        }
         composeRule.onAllNodesWithText(context.getString(R.string.n_of_n, 1, 2)).assertCountEquals(0)
         composeRule.onAllNodesWithText(context.getString(R.string.n_of_n, 1, 1)).assertCountEquals(0)
         composeRule.onNodeWithText(string(R.string.compare)).assertIsDisplayed()

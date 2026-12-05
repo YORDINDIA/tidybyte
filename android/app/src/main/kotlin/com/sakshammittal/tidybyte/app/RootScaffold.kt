@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
 import com.sakshammittal.tidybyte.core.designsystem.component.LimitedAccessBanner
@@ -33,7 +34,7 @@ import com.sakshammittal.tidybyte.app.navigation.Tab
 import com.sakshammittal.tidybyte.app.navigation.toEntries
 import com.sakshammittal.tidybyte.feature.access.AccessGateState
 import com.sakshammittal.tidybyte.feature.access.AccessGated
-import com.sakshammittal.tidybyte.feature.activity.ActivityPlaceholder
+import com.sakshammittal.tidybyte.feature.activity.ActivityScreen
 import com.sakshammittal.tidybyte.feature.cleanup.blurry.BlurryScreen
 import com.sakshammittal.tidybyte.feature.cleanup.bursts.BurstsScreen
 import com.sakshammittal.tidybyte.feature.cleanup.chatmedia.ChatMediaScreen
@@ -53,8 +54,10 @@ import com.sakshammittal.tidybyte.feature.cleanup.ToolPlaceholder
 import com.sakshammittal.tidybyte.feature.googlephotos.GooglePhotosPlaceholder
 import com.sakshammittal.tidybyte.feature.onboarding.OnboardingPlaceholder
 import com.sakshammittal.tidybyte.feature.settings.SettingsPlaceholder
-import com.sakshammittal.tidybyte.feature.storage.RecentlyDeletedPlaceholder
-import com.sakshammittal.tidybyte.feature.storage.StoragePlaceholder
+import com.sakshammittal.tidybyte.feature.storage.MediaStoreTrash
+import com.sakshammittal.tidybyte.feature.storage.RecentlyDeletedScreen
+import com.sakshammittal.tidybyte.feature.storage.StorageDashboard
+import com.sakshammittal.tidybyte.core.work.snapshot.StatsManagerStorage
 import com.sakshammittal.tidybyte.feature.swipe.home.SwipeHomeScreen
 import com.sakshammittal.tidybyte.feature.swipe.session.SwipeSessionScreen
 
@@ -145,13 +148,27 @@ private fun Destination(route: Route, navigator: Navigator, access: AccessGateSt
             CompressionHistoryScreen(c.db.compression().history(), back)
         }
         Route.Storage -> Gated(access) {
-            StoragePlaceholder(
+            val c = LocalAppContainer.current
+            val app = LocalContext.current.applicationContext
+            StorageDashboard(
+                media = c.media, access = c.access, preferences = c.preferences, storage = c.db.storage(),
+                device = remember(app) { StatsManagerStorage(app) }, ledger = c.ledger, trash = remember(app) { MediaStoreTrash(app) },
+                writeSnapshot = { c.snapshotWriter.write() }, appScope = c.appScope,
+                onOpenTool = { navigator.push(Route.Tool(it)) },
                 onOpenActivity = { navigator.push(Route.Activity) },
                 onOpenRecentlyDeleted = { navigator.push(Route.RecentlyDeleted) },
+                onSelectMore = { access?.request?.request() },
             )
         }
-        Route.Activity -> ActivityPlaceholder(back)
-        Route.RecentlyDeleted -> Gated(access) { RecentlyDeletedPlaceholder(back) }
+        Route.Activity -> ActivityScreen(ledger = LocalAppContainer.current.ledger, onBack = back)
+        Route.RecentlyDeleted -> Gated(access) {
+            val c = LocalAppContainer.current
+            val app = LocalContext.current.applicationContext
+            RecentlyDeletedScreen(
+                trash = remember(app) { MediaStoreTrash(app) }, flow = c.cleanupDelete, thumbnails = c.thumbnails,
+                appScope = c.appScope, onBack = back,
+            )
+        }
         Route.Settings -> SettingsPlaceholder(
             onOpenSwipeGuide = { navigator.push(Route.Onboarding) },
             onOpenRecentlyDeleted = { navigator.push(Route.RecentlyDeleted) },
