@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasText
@@ -38,6 +39,7 @@ import com.sakshammittal.tidybyte.fakes.mediaItem
 import com.sakshammittal.tidybyte.feature.cleanup.bursts.BurstScanner
 import com.sakshammittal.tidybyte.feature.cleanup.bursts.BurstsScreen
 import com.sakshammittal.tidybyte.feature.cleanup.bursts.BurstsViewModel
+import com.sakshammittal.tidybyte.feature.cleanup.common.Selection
 import com.sakshammittal.tidybyte.feature.cleanup.duplicates.DuplicateScanner
 import com.sakshammittal.tidybyte.feature.cleanup.duplicates.DuplicatesScreen
 import com.sakshammittal.tidybyte.feature.cleanup.duplicates.DuplicatesViewModel
@@ -295,6 +297,35 @@ class GroupToolsRenderTest {
     @Test @Config(qualifiers = "+ar") fun burstsArabic() = renderBursts("ar", Appearance.System)
 
     @Test @Config(fontScale = 2f) fun burstsLargeFont() = renderBursts("font200", Appearance.Light)
+
+    /**
+     * LF-04 (iOS `BurstCleanerView.swift:160-190`): a delete with the pager open shows the pager again on the frames
+     * that are left; when the burst is down to one photo the pager closes. Never a dead pager.
+     */
+    @Test
+    fun burstPagerFollowsADeleteInsideIt() {
+        media.library = pixel + rapid + single
+        val vm = showBursts(Appearance.Light)
+        text(R.string.start_scan).performClick()
+        waitFor(string(R.string.auto_clean))
+        fun burst() = vm.groups.first { pixel[1].key in it.keys }
+        fun deleteMarked(marked: MediaItem) {
+            composeRule.runOnIdle {
+                vm.select(burst(), Selection(setOf(marked.key)))
+                vm.deleteSelected()
+            }
+            composeRule.onNodeWithText(context.resources.getQuantityString(R.plurals.delete_n_item, 1, 1)).performClick()
+            composeRule.waitForIdle()
+        }
+        composeRule.runOnIdle { vm.open(burst()) }
+        composeRule.onNodeWithText(context.getString(R.string.n_of_n, 1, 3)).assertIsDisplayed()
+        deleteMarked(pixel[0])
+        composeRule.onNodeWithText(context.getString(R.string.n_of_n, 1, 2)).assertIsDisplayed()
+        deleteMarked(pixel[2])
+        composeRule.onAllNodesWithText(context.getString(R.string.n_of_n, 1, 2)).assertCountEquals(0)
+        composeRule.onAllNodesWithText(context.getString(R.string.n_of_n, 1, 1)).assertCountEquals(0)
+        composeRule.onNodeWithText(string(R.string.compare)).assertIsDisplayed()
+    }
 
     /** Auto-Clean asks, trashes every frame but the keepers, and then says the bursts are down to single photos. */
     @Test
