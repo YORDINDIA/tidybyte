@@ -149,7 +149,7 @@ class SwipeSessionDeviceTest {
             val second = session(scenario, "relaunch")
             assertEquals(seeds.map { it.key }.toSet(), second.pending.toSet())
             assertEquals(0, second.upcoming?.size)
-            assertEquals(SessionEnd.Marks, second.end)
+            assertTrue(second.showCompletion)
             withContext(Dispatchers.Main) { second.viewModelScope.cancel() }
         }
     }

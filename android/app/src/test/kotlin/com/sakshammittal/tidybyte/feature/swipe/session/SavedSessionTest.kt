@@ -1,5 +1,6 @@
 package com.sakshammittal.tidybyte.feature.swipe.session
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.core.data.db.AssetFingerprint
 import com.sakshammittal.tidybyte.core.data.db.SwipeRecord
@@ -107,7 +108,7 @@ class SavedSessionTest {
         vm.swipe(DeckAction.Delete)
         vm.swipe(DeckAction.Skip)
         assertTrue(vm.canStartOver)
-        assertEquals(SessionEnd.Marks, vm.end)
+        assertTrue(vm.showCompletion)
         vm.startOver()!!.join()
         assertEquals(listOf(keys[0], keys[2]), vm.cardKeys)
         assertEquals(listOf(keys[1]), vm.pending)
@@ -161,5 +162,32 @@ class SavedSessionTest {
         assertEquals(listOf(keys[2], keys[0]), vm.cardKeys)
         assertEquals(1, reads)
         assertFalse(vm.canStartOver)
+    }
+
+    /** W3-A question 3: the handoff list lives in memory, so after process death the Custom deck has no cards. */
+    @Test
+    fun aCustomDeckAfterProcessDeathShowsTheLostPanel() = runTest {
+        val handle = SavedStateHandle()
+        val first = harness().session(SwipeFilter.Custom("handoff"), deckKey = null, handle = handle, customKeys = { listOf(keys[2], keys[0]) })
+        first.idle()
+        first.swipe(DeckAction.Keep)
+        val second = h.session(SwipeFilter.Custom("handoff"), deckKey = null, handle = handle.restored(), customKeys = { null })
+        second.idle()
+        assertTrue(second.handoffLost)
+        assertEquals(emptyList<String>(), second.cardKeys)
+        assertFalse(second.showCompletion)
+        assertEquals(SessionEnd.Lost, second.end)
+    }
+
+    @Test
+    fun aLostCustomDeckWithMarksShowsTheReviewFirst() = runTest {
+        val handle = SavedStateHandle()
+        val first = harness().session(SwipeFilter.Custom("handoff"), deckKey = null, handle = handle, customKeys = { listOf(keys[2], keys[0]) })
+        first.idle()
+        first.swipe(DeckAction.Delete)
+        val second = h.session(SwipeFilter.Custom("handoff"), deckKey = null, handle = handle.restored(), customKeys = { null })
+        second.idle()
+        assertEquals(listOf(keys[2]), second.pending)
+        assertTrue(second.showCompletion)
     }
 }

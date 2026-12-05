@@ -22,4 +22,15 @@
     </plurals>
     <string name="swipe_move_back_cancelled" tools:ignore="MissingTranslation">The move back was cancelled.</string>
     <string name="swipe_start_over_after_moves" tools:ignore="MissingTranslation">Start Over turns on after the waiting moves finish.</string>
+    <plurals name="swipe_n_items_to_move" tools:ignore="MissingTranslation">
+        <item quantity="one">%d item to move</item>
+        <item quantity="other">%d items to move</item>
+    </plurals>
+    <string name="swipe_moves_into" tools:ignore="MissingTranslation">Into %s</string>
+    <string name="swipe_deck_gone_title" tools:ignore="MissingTranslation">Deck No Longer Available</string>
+    <string name="swipe_deck_gone_body" tools:ignore="MissingTranslation">The list for this deck closed with the app. Open it again from the tool that made it.</string>
+    <string name="swipe_go_back" tools:ignore="MissingTranslation">Go Back</string>
+    <string name="swipe_album_partial" tools:ignore="MissingTranslation">TidyByte sees only the photos you selected, so some folders may be missing here.</string>
+    <string name="swipe_album_name_rule" tools:ignore="MissingTranslation">Use a name with no / that does not start with a period.</string>
+    <string name="swipe_album_chat_warning" tools:ignore="MissingTranslation">This file belongs to %s. After the move, the chat may show it as missing.</string>
 </resources>

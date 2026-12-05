@@ -19,11 +19,13 @@ import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.app.MainActivity
 import com.sakshammittal.tidybyte.app.RootScaffold
 import com.sakshammittal.tidybyte.app.TidyApplication
+import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.designsystem.titleRes
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
 import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
 import com.sakshammittal.tidybyte.feature.storage.DASHBOARD_LIST_TAG
+import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -133,7 +135,8 @@ class DeepLinkNavigationTest {
         setShell()
         composeRule.runOnIdle {
             navigator.push(Route.SwipeSession(SwipeFilter.AllMedia, null))
-            navigator.select(Tab.Storage)
+            // A tab tap is gated now (AND-18): set the tab directly to model a session left on another tab.
+            navigator.state.selected = Tab.Storage
         }
 
         open("tidybyte://cleanup/duplicates")
@@ -218,9 +221,34 @@ class DeepLinkNavigationTest {
     }
 
     @Test
+    fun aTabTapWithUnconfirmedMarksOpensTheExitDialogAndStays() {
+        val session = FakeSession(needsDeletionDecision = true)
+        gate.active = session
+        setShell()
+        composeRule.runOnIdle {
+            navigator.push(Route.SwipeSession(SwipeFilter.AllMedia, null))
+            navigator.select(Tab.Storage)
+            assertEquals(1, session.reviews)
+            assertEquals(Tab.Swipe, navigator.state.selected)
+        }
+        session.needsDeletionDecision = false
+        composeRule.runOnIdle {
+            navigator.select(Tab.Storage)
+            assertEquals(1, session.reviews)
+            assertEquals(Tab.Storage, navigator.state.selected)
+        }
+    }
+
+    @Test
     fun mainActivityRoutesANewIntent() {
         // The app's root access gate (AND-06) shows the tool only with library access.
         val container = (composeRule.activity.application as TidyApplication).container
+        // First run shows onboarding (AND-43). Finish it the way the app does: write the flag off the main thread (the
+        // activity reads the same store on it), then wait for the onboarding page to go.
+        val onboarding = { composeRule.onAllNodesWithText(text(R.string.skip)).fetchSemanticsNodes().isNotEmpty() }
+        composeRule.waitUntil(5_000) { onboarding() }
+        container.appScope.launch { container.preferences.set(PrefKeys.hasCompletedOnboarding, true) }
+        composeRule.waitUntil(5_000) { !onboarding() }
         shadowOf(composeRule.activity.application).grantPermissions(*container.access.mediaPermissions.toTypedArray())
         composeRule.runOnUiThread { container.access.refresh() }
         composeRule.waitForIdle()
