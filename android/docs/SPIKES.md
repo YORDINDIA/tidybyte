@@ -614,7 +614,7 @@ tb30 results are below.
 
 ### 6. SP5 change detection (tb36)
 
-`W1QaTest#sp5Changes` with `MANAGE_MEDIA` allowed (`w1qa/item6-sp5.*`; shell steps in `w1qa/sp5.sh`, run as the shell user like adb). The test collects `container.changes` from the app's own container and registers its own `ContentObserver` on the image and video URIs with the same `onChange(selfChange, uris, flags)` overload. This replaces the temporary `Log.d` in the monitor, so no main source was changed. `MainActivity` was in the foreground (the engine needs it to launch the request). Flags: 1 = sync to network, 4 = insert, 8 = update, 16 = delete.
+`W1QaTest#sp5Changes` with `MANAGE_MEDIA` allowed (`w1qa/item6-sp5.*`; shell steps in `scripts/fixtures/spike/sp5.sh`, pushed to `/data/local/tmp/`, run as the shell user like adb). The test collects `container.changes` from the app's own container and registers its own `ContentObserver` on the image and video URIs with the same `onChange(selfChange, uris, flags)` overload. This replaces the temporary `Log.d` in the monitor, so no main source was changed. `MainActivity` was in the foreground (the engine needs it to launch the request). Flags: 1 = sync to network, 4 = insert, 8 = update, 16 = delete.
 
 | Step | Raw `onChange` | `LibraryChange` |
 |---|---|---|

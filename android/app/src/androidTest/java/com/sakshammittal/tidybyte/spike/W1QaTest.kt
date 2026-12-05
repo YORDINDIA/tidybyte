@@ -98,7 +98,8 @@ class W1QaTest {
                 )
             }
         }
-        // executeShellCommand does not run a shell: the steps live in w1qa/sp5.sh, pushed to /data/local/tmp first.
+        // executeShellCommand does not run a shell: the steps live in scripts/fixtures/spike/sp5.sh;
+        // push it first: adb push scripts/fixtures/spike/sp5.sh /data/local/tmp/sp5.sh
         suspend fun step(vararg args: Any) {
             Spike.log("W1QA sp5 step ${args.joinToString(" ")} t=${t()}")
             Spike.shell("sh /data/local/tmp/sp5.sh ${args.joinToString(" ")}")
