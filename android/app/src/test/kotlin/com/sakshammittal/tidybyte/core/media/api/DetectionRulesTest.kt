@@ -68,4 +68,32 @@ class DetectionRulesTest {
         assertEquals(99_000, noDate.dateMs)
         assertEquals("external_primary:4", noDate.key)
     }
+
+    @Test
+    fun originFollowsTheIosRuleWithTheAndroidPaths() {
+        fun saved(name: String, path: String = "Pictures/", mime: String = "image/jpeg") =
+            MediaQueries.isSavedFromApp(mediaItem(1, displayName = name, relativePath = path, mimeType = mime))
+
+        assertFalse(saved("IMG_1.jpg"))
+        assertFalse(saved("photo.jpg", path = "DCIM/Camera/"))
+        assertFalse(saved("RAW_1.dng"))
+        assertFalse(saved("Screenshot_1.png"))
+        assertTrue("an image with no camera sign", saved("photo.jpg"))
+        assertTrue(saved("IMG-20240101-WA0001.mp4", mime = "video/mp4"))
+        assertTrue(saved("clip.mp4", path = "Android/media/org.telegram.messenger/Telegram/", mime = "video/mp4"))
+        assertFalse("a bare -WA is not WhatsApp", saved("Trip-WALL.mp4", mime = "video/mp4"))
+        assertFalse("a video with no marker is unknown", saved("clip.mp4", mime = "video/mp4"))
+    }
+
+    @Test
+    fun motionPhotosAreJpegOrHeicByName() {
+        fun motion(name: String, mime: String = "image/jpeg") =
+            MediaQueries.isMotionPhoto(mediaItem(1, displayName = name, mimeType = mime))
+
+        assertTrue(motion("PXL_20240101_120000000.MP.jpg"))
+        assertTrue(motion("MVIMG_20190101_120000.jpg"))
+        assertTrue(motion("PXL_1.MP.heic", mime = "image/heic"))
+        assertFalse(motion("PXL_1.MP.png", mime = "image/png"))
+        assertFalse(motion("PXL_1.jpg"))
+    }
 }
