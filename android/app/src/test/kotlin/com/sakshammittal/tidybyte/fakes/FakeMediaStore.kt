@@ -6,18 +6,24 @@ import android.content.ContentValues
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
+import android.content.ContentUris
 import android.os.Bundle
 import android.os.CancellationSignal
+import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
 import android.provider.MediaStore.Files.FileColumns
 import android.provider.MediaStore.MediaColumns
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
+import java.io.File
+import java.io.FileNotFoundException
 import org.robolectric.Robolectric
 
 /**
  * The `media` provider on the JVM: a real in-memory SQLite `files` table, so production selections run as SQL.
  * Honours the volume in the URI, `QUERY_ARG_MATCH_TRASHED` and `QUERY_ARG_MATCH_PENDING`, and records each query.
- * Any write through the resolver fails the test (SAFE-04: the app never deletes or updates rows itself).
+ * Any write through the resolver fails the test (SAFE-04: the app never deletes or updates rows itself), unless
+ * [writable] is true: then it inserts, updates and deletes rows as MediaStore does for the app's own items, logs
+ * each delete in [deleted], and serves bytes through `openFile` from [files].
  */
 class FakeMediaStore : ContentProvider() {
     data class Query(val volume: String, val selection: String?, val args: List<String>, val matchTrashed: Int)
@@ -26,6 +32,22 @@ class FakeMediaStore : ContentProvider() {
 
     /** True: every query answers null, as a provider that failed does. */
     var nullCursor = false
+
+    /** True: insert, update and delete work, as for the app's own rows (AND-33 MediaWriter tests only). */
+    var writable = false
+
+    /** The keys of every deleted row, in order. */
+    val deleted = mutableListOf<String>()
+
+    /** The bytes of each row, by key. Inserted rows get an empty file. A key with no file cannot be opened. */
+    val files = mutableMapOf<String, File>()
+
+    /**
+     * Runs at each point of a write: "insert" (before the row exists), "inserted" (after), "open" (a write open) and
+     * "update". Throw from it to fail the write there, or throw an `Error` to stand for a process death.
+     */
+    var onWrite: (String) -> Unit = {}
+    private var nextId = 1_000L
     private val db: SQLiteDatabase = SQLiteDatabase.create(null).apply {
         execSQL(
             "CREATE TABLE files (${MediaColumns._ID} INTEGER, ${MediaColumns.VOLUME_NAME} TEXT, " +
@@ -117,11 +139,57 @@ class FakeMediaStore : ContentProvider() {
 
     override fun onCreate() = true
     override fun getType(uri: Uri): String? = null
-    override fun insert(uri: Uri, values: ContentValues?): Uri? = error("The app never inserts media rows here")
-    override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<String>?): Int =
-        error("Updates need a consent request first")
-    override fun delete(uri: Uri, selection: String?, selectionArgs: Array<String>?): Int =
-        error("SAFE-04: the app never deletes media rows")
+    override fun insert(uri: Uri, values: ContentValues?): Uri? {
+        check(writable) { "The app never inserts media rows here" }
+        onWrite("insert")
+        val volume = uri.pathSegments[0]
+        val id = nextId++
+        val path = values?.getAsString(MediaColumns.RELATIVE_PATH).orEmpty()
+        insert(
+            ContentValues(values).apply {
+                put(MediaColumns._ID, id)
+                put(MediaColumns.VOLUME_NAME, volume)
+                put(FileColumns.MEDIA_TYPE, if ("video" in uri.pathSegments) FileColumns.MEDIA_TYPE_VIDEO else FileColumns.MEDIA_TYPE_IMAGE)
+                put(MediaColumns.BUCKET_ID, path.hashCode())
+                put(MediaColumns.BUCKET_DISPLAY_NAME, path.trimEnd('/').substringAfterLast('/'))
+                put(MediaColumns.SIZE, 0)
+                put(MediaColumns.DATE_MODIFIED, 1)
+                put(MediaColumns.WIDTH, 0)
+                put(MediaColumns.HEIGHT, 0)
+                put(MediaColumns.ORIENTATION, 0)
+                put(MediaColumns.DURATION, 0)
+                put(MediaColumns.GENERATION_MODIFIED, 1)
+                if (!containsKey(MediaColumns.IS_FAVORITE)) put(MediaColumns.IS_FAVORITE, 0)
+            },
+        )
+        files["$volume:$id"] = File.createTempFile("fake-media", null).apply { deleteOnExit() }
+        onWrite("inserted")
+        return ContentUris.withAppendedId(uri, id)
+    }
+
+    /** Sets [values] on the row of [uri]; `SIZE` follows the row's file, as the scan on publish does. */
+    override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<String>?): Int {
+        check(writable) { "Updates need a consent request first" }
+        onWrite("update")
+        val key = key(uri)
+        val row = ContentValues(values).apply { files[key]?.let { put(MediaColumns.SIZE, it.length()) } }
+        return db.update("files", row, "${MediaColumns.VOLUME_NAME} = ? AND ${MediaColumns._ID} = ?", key.split(':').toTypedArray())
+    }
+
+    override fun delete(uri: Uri, selection: String?, selectionArgs: Array<String>?): Int {
+        check(writable) { "SAFE-04: the app never deletes media rows" }
+        val key = key(uri)
+        deleted += key
+        return db.delete("files", "${MediaColumns.VOLUME_NAME} = ? AND ${MediaColumns._ID} = ?", key.split(':').toTypedArray())
+    }
+
+    override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
+        if (mode != "r") onWrite("open")
+        val file = files[key(uri)] ?: throw FileNotFoundException("No bytes for $uri")
+        return ParcelFileDescriptor.open(file, ParcelFileDescriptor.parseMode(mode))
+    }
+
+    private fun key(uri: Uri) = "${uri.pathSegments[0]}:${ContentUris.parseId(uri)}"
 
     companion object {
         /** Registers a fresh fake as the `media` authority. Call from a Robolectric test. */
