@@ -1,0 +1,212 @@
+package com.sakshammittal.tidybyte.feature.onboarding
+
+import android.content.Context
+import android.graphics.Bitmap
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.activity.result.contract.ActivityResultContract
+import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.core.app.ActivityOptionsCompat
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.sakshammittal.tidybyte.R
+import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
+import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
+import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
+import com.sakshammittal.tidybyte.core.media.api.AccessState
+import com.sakshammittal.tidybyte.core.media.api.MediaAccess
+import com.sakshammittal.tidybyte.core.platform.rememberMediaAccessRequest
+import com.sakshammittal.tidybyte.fakes.FakeAccessRepository
+import com.sakshammittal.tidybyte.fakes.testPreferences
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+/**
+ * AND-43: the first run and the Swipe Guide (PRD §6.4). The pages, Skip, the one access request on page 3, the
+ * `hasCompletedOnboarding` flag, and no second request when access is already granted. The gesture demo is a stub
+ * here (it lives in feature.swipe); `GesturePreviewTest` covers it.
+ */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [30], qualifiers = "w412dp-h915dp-xhdpi")
+class OnboardingTest {
+    @get:Rule val composeRule = createComposeRule()
+    @get:Rule val folder = TemporaryFolder()
+
+    private val outDir: File? = System.getenv("TIDY_SCREENSHOTS")?.let(::File)?.also { it.mkdirs() }
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val preferences by lazy { testPreferences(folder.root, scope) }
+    private val access = FakeAccessRepository(AccessState(MediaAccess.None, canManageMedia = false, canNotify = false))
+    private val registry = Registry()
+    private var done = 0
+
+    @After fun tearDown() = scope.cancel()
+
+    /** Records every launch and answers it at once when [answer] is set. */
+    private class Registry : ActivityResultRegistry() {
+        val launched = mutableListOf<Any?>()
+        var answer: Any? = null
+
+        override fun <I, O> onLaunch(requestCode: Int, contract: ActivityResultContract<I, O>, input: I, options: ActivityOptionsCompat?) {
+            launched += input
+            answer?.let { dispatchResult(requestCode, it) }
+        }
+    }
+
+    private fun show(withRequest: Boolean = true, appearance: Appearance = Appearance.System) {
+        composeRule.setContent {
+            CompositionLocalProvider(LocalActivityResultRegistryOwner provides object : ActivityResultRegistryOwner {
+                override val activityResultRegistry: ActivityResultRegistry = registry
+            }) {
+                TidyTheme(appearance) {
+                    val request = if (withRequest) rememberMediaAccessRequest(access, preferences) else null
+                    OnboardingScreen(access, request, preferences, scope, onDone = { done++ }, gesturePreview = { Text(DEMO) })
+                }
+            }
+        }
+    }
+
+    private fun text(id: Int) = composeRule.onNodeWithText(context.getString(id))
+
+    private fun page(n: Int) = composeRule.onNodeWithContentDescription(context.getString(R.string.page_n_of_n, n, 3))
+
+    private fun onboarded() = runBlocking { preferences.get(PrefKeys.hasCompletedOnboarding) } == true
+
+    private fun toLastPage() {
+        text(R.string.s_continue).performClick()
+        text(R.string.s_continue).performClick()
+        page(3).assertExists()
+    }
+
+    private fun save(name: String) {
+        val dir = outDir ?: return
+        composeRule.waitForIdle()
+        val bitmap = composeRule.onRoot().captureToImage().asAndroidBitmap()
+        File(dir, "onboarding_$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test
+    fun continueStepsThroughTheThreePages() {
+        show()
+        composeRule.onNodeWithText(DEMO).assertIsDisplayed()
+        text(R.string.swipe_through_your_library).assertIsDisplayed()
+        page(1).assertExists()
+        text(R.string.s_continue).performClick()
+        text(R.string.nothing_leaves_your_device).assertIsDisplayed()
+        page(2).assertExists()
+        text(R.string.s_continue).performClick()
+        text(R.string.access_to_your_photos).assertIsDisplayed()
+        text(R.string.allow_access).assertIsDisplayed()
+        assertTrue(registry.launched.isEmpty())
+        assertEquals(0, done)
+    }
+
+    @Test
+    fun skipSetsTheFlagAndAsksNothing() {
+        show()
+        text(R.string.skip).performClick()
+        composeRule.waitUntil { done == 1 && onboarded() }
+        assertTrue(registry.launched.isEmpty())
+    }
+
+    private fun allowAccessFinishesOn(granted: Boolean) {
+        registry.answer = access.mediaPermissions.associateWith { granted }
+        show()
+        toLastPage()
+        text(R.string.allow_access).performClick()
+        composeRule.waitUntil { done == 1 && onboarded() }
+        assertEquals(listOf(access.mediaPermissions), registry.launched.map { (it as Array<*>).toList() })
+    }
+
+    @Test fun allowAccessRequestsOnceThenFinishesWhenGranted() = allowAccessFinishesOn(granted = true)
+
+    /** A refusal still finishes: the access gate shows its own page after onboarding (PRD §1.4). */
+    @Test fun allowAccessRequestsOnceThenFinishesWhenDenied() = allowAccessFinishesOn(granted = false)
+
+    @Test
+    fun theButtonWaitsWhileTheSystemDialogIsOpen() {
+        show()
+        toLastPage()
+        text(R.string.allow_access).performClick()
+        composeRule.runOnIdle {
+            assertEquals(1, registry.launched.size)
+            assertEquals(0, done)
+        }
+        // A second tap does nothing while the dialog is open.
+        text(R.string.allow_access).performClick()
+        composeRule.runOnIdle { assertEquals(1, registry.launched.size) }
+    }
+
+    /** The Swipe Guide from Settings: access is already granted, so the last page asks nothing. */
+    @Test
+    fun withAccessGrantedTheLastButtonIsDoneAndAsksNothing() {
+        access.current.value = AccessState(MediaAccess.Full, canManageMedia = false, canNotify = false)
+        show()
+        toLastPage()
+        composeRule.onAllNodes(hasText(context.getString(R.string.allow_access))).assertCountEquals(0)
+        text(R.string.done).performClick()
+        composeRule.waitUntil { done == 1 && onboarded() }
+        assertTrue(registry.launched.isEmpty())
+    }
+
+    @Test
+    fun withoutARequestTheLastButtonIsDone() {
+        show(withRequest = false)
+        toLastPage()
+        text(R.string.done).performClick()
+        composeRule.waitUntil { done == 1 }
+        assertTrue(registry.launched.isEmpty())
+    }
+
+    private fun renders(name: String, appearance: Appearance) {
+        show(appearance = appearance)
+        text(R.string.skip).assertIsDisplayed()
+        text(R.string.swipe_through_your_library).assertIsDisplayed()
+        save("${name}_1")
+        text(R.string.s_continue).performClick()
+        text(R.string.nothing_leaves_your_device).assertIsDisplayed()
+        save("${name}_2")
+        text(R.string.s_continue).performClick()
+        text(R.string.access_to_your_photos).assertIsDisplayed()
+        text(R.string.allow_access).assertIsDisplayed()
+        save("${name}_3")
+    }
+
+    @Test fun rendersLight() = renders("light", Appearance.Light)
+
+    @Test fun rendersDark() = renders("dark", Appearance.Dark)
+
+    @Test @Config(qualifiers = "+ar") fun rendersArabic() = renders("ar", Appearance.System)
+
+    @Test @Config(fontScale = 2f) fun rendersLargeFont() = renders("font200", Appearance.Light)
+
+    private companion object {
+        const val DEMO = "gesture demo"
+    }
+}

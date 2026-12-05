@@ -1,6 +1,8 @@
 package com.sakshammittal.tidybyte.feature.swipe.session
 
 import android.content.Context
+import android.os.Looper
+import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -18,6 +20,7 @@ import com.sakshammittal.tidybyte.fakes.FakeMediaRepository
 import com.sakshammittal.tidybyte.fakes.testPreferences
 import com.sakshammittal.tidybyte.feature.swipe.deck.DeckAction
 import kotlinx.coroutines.CoroutineScope
+import org.robolectric.Shadows.shadowOf
 import java.io.File
 
 /**
@@ -72,3 +75,18 @@ suspend fun SwipeSessionViewModel.swipe(action: DeckAction) {
 
 /** The same saved state after a process death: a new handle with the old values. */
 fun SavedStateHandle.restored() = SavedStateHandle(keys().associateWith { get<Any>(it) })
+
+/**
+ * Waits for [condition] while it runs the main looper: Room answers from its own threads through `Dispatchers.Main`,
+ * which `waitUntil` does not drain under Robolectric.
+ */
+fun ComposeTestRule.awaitMain(condition: () -> Boolean) {
+    val end = System.currentTimeMillis() + 5_000
+    while (!condition()) {
+        check(System.currentTimeMillis() < end) { "Condition still false after 5 s" }
+        shadowOf(Looper.getMainLooper()).idle()
+        waitForIdle()
+        Thread.sleep(5)
+    }
+    waitForIdle()
+}
