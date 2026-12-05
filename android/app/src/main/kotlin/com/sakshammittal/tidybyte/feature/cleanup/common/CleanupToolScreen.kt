@@ -53,7 +53,7 @@ import java.text.NumberFormat
  * [selected] is what the delete bar counts; [onDelete] is `delete.request(selected)` on the tool's
  * [CleanupDeleteState], and the tool runs [CleanupDeleteEffects] with the same [snackbar]. Under [partialAccess] the
  * banner shows and [skipped] says how many items the results do not cover. [onReviewInSwipe] null hides Review with Swipe: each tool builds its
- * own deck key (PRD §2.1), and some have none.
+ * own deck key (PRD §2.1), and some have none. [idleOptions] (for example a scan type) shows above Start Scan.
  */
 @Composable
 fun CleanupToolScreen(
@@ -73,6 +73,7 @@ fun CleanupToolScreen(
     onSelectMore: () -> Unit = {},
     skipped: Int = 0,
     onReviewInSwipe: (() -> Unit)? = null,
+    idleOptions: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
     results: @Composable () -> Unit,
 ) {
@@ -102,7 +103,10 @@ fun CleanupToolScreen(
                 WithBanner(partialAccess, onSelectMore) {
                     Centered(Modifier.weight(1f)) {
                         EmptyState(icon, title, explainer) {
-                            Button(onClick = onScan, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.start_scan)) }
+                            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
+                                idleOptions?.invoke()
+                                Button(onClick = onScan, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.start_scan)) }
+                            }
                         }
                     }
                 }

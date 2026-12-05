@@ -11,4 +11,5 @@
         <item quantity="other">%d items skipped</item>
     </plurals>
     <string name="cleanup_size_and_date" translatable="false">%1$s · %2$s</string>
+    <string name="cleanup_deselect" tools:ignore="MissingTranslation">Deselect</string>
 </resources>

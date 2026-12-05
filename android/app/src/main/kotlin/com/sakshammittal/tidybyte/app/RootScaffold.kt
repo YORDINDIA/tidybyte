@@ -34,6 +34,8 @@ import com.sakshammittal.tidybyte.app.navigation.toEntries
 import com.sakshammittal.tidybyte.feature.access.AccessGateState
 import com.sakshammittal.tidybyte.feature.access.AccessGated
 import com.sakshammittal.tidybyte.feature.activity.ActivityPlaceholder
+import com.sakshammittal.tidybyte.feature.cleanup.bursts.BurstsScreen
+import com.sakshammittal.tidybyte.feature.cleanup.duplicates.DuplicatesScreen
 import com.sakshammittal.tidybyte.feature.cleanup.home.CleanupHomeScreen
 import com.sakshammittal.tidybyte.feature.cleanup.largefiles.LargeFilesScreen
 import com.sakshammittal.tidybyte.feature.cleanup.screenrecordings.ScreenRecordingsScreen
@@ -201,6 +203,12 @@ private fun ToolDestination(tool: CleanupTool, navigator: Navigator, access: Acc
         CleanupTool.LargeFiles -> LargeFilesScreen(
             c.media, c.cleanupDelete, c.thumbnails, c.preferences, c.appScope, back,
             partialAccess = access.isPartial, onSelectMore = selectMore,
+        )
+        CleanupTool.Duplicates -> DuplicatesScreen(
+            c.scans, c.media, c.access, c.analysis, c.thumbnails, c.cleanupDelete, c.appScope, back, onSelectMore = selectMore,
+        )
+        CleanupTool.Bursts -> BurstsScreen(
+            c.scans, c.media, c.access, c.thumbnails, c.cleanupDelete, c.appScope, back, onSelectMore = selectMore,
         )
         else -> ToolPlaceholder(tool, back, onOpenHistory = { navigator.push(Route.CompressionHistory) })
     }
