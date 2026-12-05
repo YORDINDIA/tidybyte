@@ -47,7 +47,9 @@ class DeepLinkNavigationTest {
     private fun setShell() {
         composeRule.runOnUiThread {
             composeRule.activity.setContent {
-                TidyTheme { RootScaffold(rememberNavigator(gate).also { navigator = it }) }
+                androidx.compose.runtime.CompositionLocalProvider(com.sakshammittal.tidybyte.app.LocalAppContainer provides (composeRule.activity.application as com.sakshammittal.tidybyte.app.TidyApplication).container) {
+                    TidyTheme { RootScaffold(rememberNavigator(gate).also { navigator = it }) }
+                }
             }
         }
         composeRule.waitForIdle()

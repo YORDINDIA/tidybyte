@@ -15,10 +15,9 @@ class Haptics(private val view: View, private val enabled: () -> Boolean) {
 
     fun commit() = perform(HapticFeedbackConstants.CONFIRM)
 
-    fun skip() = perform(HapticFeedbackConstants.VIRTUAL_KEY)
-
     fun blocked() = perform(HapticFeedbackConstants.REJECT)
 
+    /** Skip and Undo (PRD §2.3). */
     fun tick() = perform(HapticFeedbackConstants.CLOCK_TICK)
 
     private fun perform(type: Int) {

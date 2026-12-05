@@ -29,6 +29,10 @@ object SwipeMotion {
     const val STAMP_FULL_DP = 150f
     const val STAMP_ANGLE_DEGREES = 15f
 
+    /** Stamp inset from the card top, and its border width (`CardView.swift:781-787`). The side inset is `Spacing.xxl`. */
+    val STAMP_TOP_PADDING = 40.dp
+    val STAMP_STROKE = 3.dp
+
     /** The card tints toward the stamp color up to this alpha. */
     const val STAMP_TINT_MAX = 0.15f
 

@@ -6,7 +6,19 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
+import com.sakshammittal.tidybyte.core.designsystem.component.LimitedAccessBanner
+import com.sakshammittal.tidybyte.core.designsystem.component.MovesWaitingBanner
+import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
+import com.sakshammittal.tidybyte.core.media.api.MediaAccess
+import com.sakshammittal.tidybyte.core.media.api.deckKey
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -29,8 +41,8 @@ import com.sakshammittal.tidybyte.feature.onboarding.OnboardingPlaceholder
 import com.sakshammittal.tidybyte.feature.settings.SettingsPlaceholder
 import com.sakshammittal.tidybyte.feature.storage.RecentlyDeletedPlaceholder
 import com.sakshammittal.tidybyte.feature.storage.StoragePlaceholder
-import com.sakshammittal.tidybyte.feature.swipe.SwipeHomePlaceholder
-import com.sakshammittal.tidybyte.feature.swipe.SwipeSessionPlaceholder
+import com.sakshammittal.tidybyte.feature.swipe.home.SwipeHomeScreen
+import com.sakshammittal.tidybyte.feature.swipe.session.DeckPreviewScreen
 
 @get:DrawableRes
 private val Tab.icon: Int
@@ -82,8 +94,21 @@ fun RootScaffold(navigator: Navigator, modifier: Modifier = Modifier, access: Ac
 private fun Destination(route: Route, navigator: Navigator, access: AccessGateState?) {
     val back = navigator::pop
     when (route) {
-        Route.Swipe -> Gated(access, emptyLibraryPages = true) { SwipeHomePlaceholder() }
-        is Route.SwipeSession -> Gated(access, emptyLibraryPages = true) { SwipeSessionPlaceholder(back) }
+        Route.Swipe -> Gated(access, emptyLibraryPages = true) {
+            val c = LocalAppContainer.current
+            SwipeHomeScreen(
+                c.media,
+                c.db.deck(),
+                c.preferences.settings,
+                c.thumbnails,
+                onStart = { navigator.push(Route.SwipeSession(it, it.deckKey)) },
+                banners = { SwipeHomeBanners(c, access) },
+            )
+        }
+        is Route.SwipeSession -> Gated(access, emptyLibraryPages = true) {
+            val c = LocalAppContainer.current
+            DeckPreviewScreen(route.filter, c.media, c.db.deck(), c.preferences.settings, c.thumbnails, onExit = back)
+        }
         Route.Cleanup -> Gated(access) { CleanupHomePlaceholder(onOpen = { navigator.push(Route.Tool(it)) }) }
         is Route.Tool -> Gated(access) {
             ToolPlaceholder(route.tool, back, onOpenHistory = { navigator.push(Route.CompressionHistory) })
@@ -111,4 +136,30 @@ private fun Destination(route: Route, navigator: Navigator, access: AccessGateSt
 @Composable
 private fun Gated(access: AccessGateState?, emptyLibraryPages: Boolean = false, content: @Composable () -> Unit) {
     if (access == null) content() else AccessGated(access, emptyLibraryPages, content)
+}
+
+/** Swipe home banners: partial access (PRD §1.4), then the waiting album moves (PRD §2.6). Work runs in appScope. */
+@Composable
+private fun ColumnScope.SwipeHomeBanners(c: AppContainer, access: AccessGateState?) {
+    val gutter = Modifier.padding(start = Spacing.lg, top = Spacing.sm, end = Spacing.lg)
+    if (access != null && access.access.media == MediaAccess.Partial) {
+        val seen = c.preferences.settings.collectAsStateWithLifecycle(null).value?.hasSeenLimitedLibraryNotice
+        if (seen != null) {
+            LimitedAccessBanner(onSelectMore = access.request::request, modifier = gutter, firstTime = !seen)
+            // iOS marks the longer text read when the banner leaves the screen, so the user can read it first.
+            DisposableEffect(Unit) {
+                onDispose { if (!seen) c.appScope.launch { c.preferences.set(PrefKeys.hasSeenLimitedLibraryNotice, true) } }
+            }
+        }
+    }
+    val queued by c.moves.queuedCount.collectAsStateWithLifecycle(0)
+    val failed by c.moves.failedCount.collectAsStateWithLifecycle(0)
+    MovesWaitingBanner(
+        queued = queued,
+        failed = failed,
+        onMoveNow = { c.appScope.launch { c.moves.applyAll() } },
+        onDiscard = { c.appScope.launch { c.moves.discardAll() } },
+        onRetry = { c.appScope.launch { c.moves.retryFailed() } },
+        modifier = gutter,
+    )
 }

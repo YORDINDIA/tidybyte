@@ -15,7 +15,7 @@ class SmokeComposeTest {
 
     @Test
     fun showsTheShell() {
-        composeRule.setContent { TidyApp() }
+        composeRule.setContent { androidx.compose.runtime.CompositionLocalProvider(com.sakshammittal.tidybyte.app.LocalAppContainer provides androidx.test.core.app.ApplicationProvider.getApplicationContext<com.sakshammittal.tidybyte.app.TidyApplication>().container) { TidyApp() } }
         composeRule.onNodeWithText("Storage").assertIsDisplayed()
     }
 }

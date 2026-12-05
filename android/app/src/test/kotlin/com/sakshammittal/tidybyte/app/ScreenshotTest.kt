@@ -84,7 +84,9 @@ class ScreenshotTest {
 
     private fun setShell() {
         composeRule.setContent {
-            TidyTheme(appearance) { RootScaffold(rememberNavigator(SessionGate()).also { navigator = it }) }
+            androidx.compose.runtime.CompositionLocalProvider(com.sakshammittal.tidybyte.app.LocalAppContainer provides androidx.test.core.app.ApplicationProvider.getApplicationContext<com.sakshammittal.tidybyte.app.TidyApplication>().container) {
+                TidyTheme(appearance) { RootScaffold(rememberNavigator(SessionGate()).also { navigator = it }) }
+            }
         }
     }
 
