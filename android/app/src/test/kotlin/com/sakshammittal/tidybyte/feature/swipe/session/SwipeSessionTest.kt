@@ -500,6 +500,17 @@ class SwipeSessionTest {
         assertFalse(vm.exited)
     }
 
+    // Zoom tip
+
+    @Test
+    fun theZoomTipIsSavedAsSeenOnce() = runTest {
+        val vm = harness().started()
+        assertEquals(false, vm.settings.first { it != null }!!.hasSeenZoomHint)
+        vm.zoomHintShown()
+        vm.settings.first { it?.hasSeenZoomHint == true }
+        assertEquals(true, h.started().settings.first { it != null }!!.hasSeenZoomHint)
+    }
+
     // Review reason (PRD §2.10)
 
     @Test

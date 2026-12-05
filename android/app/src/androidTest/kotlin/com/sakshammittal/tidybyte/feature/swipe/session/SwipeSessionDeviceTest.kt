@@ -1,5 +1,6 @@
 package com.sakshammittal.tidybyte.feature.swipe.session
 
+import android.provider.MediaStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
@@ -25,6 +26,7 @@ import com.sakshammittal.tidybyte.feature.swipe.deck.DeckAction
 import com.sakshammittal.tidybyte.spike.Answer
 import com.sakshammittal.tidybyte.spike.Consent
 import com.sakshammittal.tidybyte.spike.Spike
+import com.sakshammittal.tidybyte.spike.query
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -34,6 +36,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
@@ -43,7 +46,8 @@ import java.io.File
 /**
  * The swipe session on a device (AND-16, AND-19): five seeded photos marked, one confirm, the system trash dialog
  * (Allow pressed with UiAutomator, or none with MANAGE_MEDIA), five in the trash and one ledger row of kind Swipe.
- * A second session keeps its marks for later; a relaunch (a new session on the same database file) has them back.
+ * A second session keeps its marks for later; a new session on a reopened database file has them back. The real
+ * `am kill` step is in the manual QA script: killing the app process also kills this test.
  * Needs `seed.py` (the `Pictures/TBSeed/Bulk/` set) and full media access. The trashed photos are restored at the end.
  */
 @RunWith(AndroidJUnit4::class)
@@ -64,7 +68,7 @@ class SwipeSessionDeviceTest {
         assumeTrue("needs full read access", access.state.value.media == MediaAccess.Full)
         Spike.ctx.deleteDatabase(dbName)
         db = open()
-        seeds = MediaStoreRepository(Spike.ctx, db.moves(), NoLibraryChanges).query(MediaQueries.album("Pictures/TBSeed/Bulk/")).take(5)
+        seeds = media().query(MediaQueries.album("Pictures/TBSeed/Bulk/")).take(5)
         assumeTrue("seed.py bulk set missing", seeds.size == 5)
     }
 
@@ -77,16 +81,23 @@ class SwipeSessionDeviceTest {
 
     private fun open() = Room.databaseBuilder(Spike.ctx, TidyDatabase::class.java, dbName).build()
 
-    /** A session over the seeds, as a tool deck with its own key, so its marks are saved. */
-    private suspend fun session(scenario: ActivityScenario<MainActivity>, tag: String): SwipeSessionViewModel = withContext(Dispatchers.Main) {
-        val media = MediaStoreRepository(Spike.ctx, db.moves(), NoLibraryChanges)
+    private fun media() = MediaStoreRepository(Spike.ctx, db.moves(), NoLibraryChanges)
+
+    /** The real engine. Consent.run blocks on UiAutomator: the session calls it on Main, so move it to IO. */
+    private fun engine(scenario: ActivityScenario<MainActivity>, tag: String): MediaStoreMutations {
         val consent = Consent(scenario)
         var step = 0
-        // Consent.run blocks on UiAutomator: the engine calls it from the app scope, off the main thread.
-        val engine = MediaStoreMutations(
+        val media = media()
+        return MediaStoreMutations(
             Spike.ctx, access, { withContext(Dispatchers.IO) { consent.run(it, "w3a-$tag-${step++}", Answer.Allow).ok } }, db.moves(),
             FingerprintAssetKeyGuard(db.fingerprints(), media, access), media,
         )
+    }
+
+    /** A session over the seeds, as a tool deck with its own key, so its marks are saved. */
+    private suspend fun session(scenario: ActivityScenario<MainActivity>, tag: String): SwipeSessionViewModel = withContext(Dispatchers.Main) {
+        val media = media()
+        val engine = engine(scenario, tag)
         val ledger = RoomCleanupLedger(db.ledger(), db.compression(), preferences)
         SwipeSessionViewModel(
             SavedStateHandle(), SwipeFilter.Custom("seeds"), "w3aDevice", media, db.deck(), db.moves(), engine,
@@ -103,22 +114,21 @@ class SwipeSessionDeviceTest {
     fun fiveMarksOneConfirmFiveInTheTrashAndOneSwipeLedgerRow() = runBlocking {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             val vm = session(scenario, "commit")
-            vm.markAll()
-            assertEquals(5, vm.pending.size)
-            withContext(Dispatchers.Main) { vm.commit()!! }.join()
-            val trashed = vm.notice.let { it as SessionNotice.Deleted }.outcome.credited
             try {
-                assertEquals(seeds.map { it.key }.toSet(), trashed.map { it.key }.toSet())
+                vm.markAll()
+                assertEquals(5, vm.pending.size)
+                withContext(Dispatchers.Main) { vm.commit()!! }.join()
+                assertTrue(vm.notice is SessionNotice.Deleted)
                 assertEquals(emptyList<String>(), vm.pending)
-                val rows = db.ledger().all().first()
-                assertEquals(listOf(CleanupKind.Swipe to 5), rows.map { it.kind to it.itemCount })
+                val rows = query(
+                    MediaStore.Files.getContentUri(seeds[0].volume), "_id IN (${seeds.joinToString(",") { it.id.toString() }})",
+                    matchTrashed = MediaStore.MATCH_INCLUDE,
+                )
+                assertEquals(seeds.map { it.id to 1 }.toSet(), rows.map { it.id to it.trashed }.toSet())
+                assertEquals(listOf(CleanupKind.Swipe to 5), db.ledger().all().first().map { it.kind to it.itemCount })
             } finally {
-                MediaStoreMutations(
-                    Spike.ctx, access, { withContext(Dispatchers.IO) { Consent(scenario).run(it, "w3a-restore", Answer.Allow).ok } }, db.moves(),
-                    FingerprintAssetKeyGuard(db.fingerprints(), MediaStoreRepository(Spike.ctx, db.moves(), NoLibraryChanges), access),
-                    MediaStoreRepository(Spike.ctx, db.moves(), NoLibraryChanges),
-                ).restore(trashed)
                 withContext(Dispatchers.Main) { vm.viewModelScope.cancel() }
+                engine(scenario, "restore").restore(seeds)
             }
         }
     }
