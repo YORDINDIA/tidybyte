@@ -67,6 +67,38 @@ object MediaQueries {
 
     fun album(relativePath: String) = MediaQuery(folders = setOf(relativePath))
 
+    /** The chat buckets of PRD §3.2, used while `chatAlbumIDs` is unset. */
+    val DEFAULT_CHAT_BUCKETS = listOf(
+        "WhatsApp Images", "WhatsApp Video", "WhatsApp Animated Gifs",
+        "WhatsApp Business Images", "WhatsApp Business Video",
+        "Telegram Images", "Telegram Video",
+        "Signal", "Messenger", "LINE", "WeiXin", "WeChat",
+        "Viber Images", "Viber Videos",
+        // Last, so `firstOrNull` picks a specific bucket first: `.../WhatsApp/Media/WhatsApp Images/` is "WhatsApp Images".
+        "WhatsApp", "Telegram",
+    )
+
+    /**
+     * The entry of [entries] that holds a file in [relativePath] (bucket [bucketName]), or null; the first match wins. An
+     * entry with a `/` is a `RELATIVE_PATH` (a `chatAlbumIDs` value, such as `Download/`): the folder and its subfolders.
+     * Any other entry is a bucket name: `BUCKET_DISPLAY_NAME`, or a whole folder name anywhere in the path, so
+     * `.../WhatsApp Images/Sent/` is in "WhatsApp Images", "LINE" is not in `Pictures/Online/`, and "WhatsApp Video" is
+     * not in "WhatsApp Business Video". Case is ignored.
+     */
+    fun chatBucket(relativePath: String, bucketName: String, entries: Collection<String>): String? = entries.firstOrNull { entry ->
+        val name = entry.trim('/')
+        when {
+            name.isEmpty() -> false
+            '/' in entry -> relativePath.startsWith("$name/", ignoreCase = true)
+            else -> bucketName.equals(name, ignoreCase = true) || "/$relativePath".contains("/$name/", ignoreCase = true)
+        }
+    }
+
+    fun chatBucket(item: MediaItem, entries: Collection<String>): String? = chatBucket(item.relativePath, item.bucketName, entries)
+
+    /** The name a bucket entry shows: the entry, or the last folder of a path. */
+    fun chatBucketName(entry: String): String = entry.trimEnd('/').substringAfterLast('/')
+
     fun matches(rule: MediaRule, item: MediaItem): Boolean = when (rule) {
         MediaRule.Screenshot -> isScreenshot(item)
         MediaRule.ScreenRecording -> isScreenRecording(item)
@@ -101,8 +133,8 @@ object MediaQueries {
 
     /**
      * iOS `detectOrigin` (`Services/PhotoLibraryService.swift:1329-1355`): a screenshot or a camera file is not
-     * saved from an app; a marker or `Android/media/` makes it saved; any other image is saved, anything else is
-     * unknown.
+     * saved from an app; a marker, a default chat bucket (PRD §3.2) or `Android/media/` makes it saved; any other
+     * image is saved, anything else is unknown.
      */
     fun isSavedFromApp(item: MediaItem): Boolean {
         if (isScreenshot(item)) return false
@@ -110,9 +142,8 @@ object MediaQueries {
         val camera = CAMERA_PREFIXES.any { name.startsWith(it) } || name.endsWith(".DNG") ||
             item.relativePath.startsWith("DCIM/Camera/", ignoreCase = true)
         if (camera) return false
-        // shortcut: no chat-bucket rule (PRD §3.2) yet, so a chat video with no marker is unknown, add it with AND-32.
         return item.mimeType.startsWith("image/") || hasAppMarker(name) ||
-            item.relativePath.startsWith("Android/media/", ignoreCase = true)
+            item.relativePath.startsWith("Android/media/", ignoreCase = true) || chatBucket(item, DEFAULT_CHAT_BUCKETS) != null
     }
 
     /** iOS `SavedFromAppMarkers.matches` (`Services/SavedFromAppMarkers.swift`). [name] is upper case. */

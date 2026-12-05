@@ -46,7 +46,7 @@ import com.sakshammittal.tidybyte.feature.cleanup.common.ThemePreviews
 import com.sakshammittal.tidybyte.feature.cleanup.common.ToolPhase
 import com.sakshammittal.tidybyte.feature.cleanup.common.rememberToolPhase
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.collectLatest
 
 /** Burst Photos (AND-27). The dependencies come from `AppContainer`; [appScope] runs the scan and the deletes. */
 @Composable
@@ -117,17 +117,17 @@ internal fun BurstsScreen(
 }
 
 /**
- * "N bursts cleaned down to single photos" (iOS `collapseNotice`, a toast). It waits for the delete snackbar: a new
- * delete outcome replaces any snackbar, and a burst list that collapses completely shows Nothing found, not the list.
+ * "N bursts cleaned down to single photos" (iOS `collapseNotice`, a toast), shown while [BurstsViewModel.collapsed] is
+ * set. It waits for the delete snackbar: a new delete outcome replaces any snackbar, and a burst list that collapses
+ * completely shows Nothing found, not the list. Restore and a new scan clear the count, which takes the notice away.
  */
 @Composable
 private fun CollapseNotice(vm: BurstsViewModel, snackbar: SnackbarHostState) {
     val resources = LocalResources.current
     LaunchedEffect(vm) {
         snapshotFlow { if (vm.delete.outcome == null) vm.collapsed else 0 }
-            .filter { it > 0 }
-            .collect { count ->
-                vm.dismissNotice()
+            .collectLatest { count ->
+                if (count == 0) return@collectLatest
                 snackbar.showSnackbar(
                     if (count == 1) {
                         resources.getString(R.string.s_1_burst_cleaned_down_to_a_single_photo)
@@ -135,6 +135,7 @@ private fun CollapseNotice(vm: BurstsViewModel, snackbar: SnackbarHostState) {
                         resources.getString(R.string.n_bursts_cleaned_down_to_single_photos, count)
                     },
                 )
+                vm.dismissNotice()
             }
     }
 }

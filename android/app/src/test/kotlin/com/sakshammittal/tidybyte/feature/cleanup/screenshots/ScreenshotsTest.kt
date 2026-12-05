@@ -21,6 +21,9 @@ import com.sakshammittal.tidybyte.core.data.api.CleanupKind
 import com.sakshammittal.tidybyte.core.data.api.LedgerEvent
 import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
+import com.sakshammittal.tidybyte.core.media.api.MediaItem
+import com.sakshammittal.tidybyte.core.media.api.MediaQuery
+import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
 import com.sakshammittal.tidybyte.core.platform.Formatters
 import com.sakshammittal.tidybyte.fakes.FakeMediaMutations
@@ -31,6 +34,7 @@ import com.sakshammittal.tidybyte.feature.cleanup.common.ToolFixture
 import com.sakshammittal.tidybyte.feature.cleanup.common.afterProcessDeath
 import com.sakshammittal.tidybyte.feature.cleanup.common.confirmDelete
 import com.sakshammittal.tidybyte.feature.cleanup.common.idleMain
+import java.io.IOException
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -166,6 +170,35 @@ class ScreenshotsTest {
         composeRule.onNodeWithText(context.getString(R.string.you_don_t_have_any_screenshots_in_your_library)).assertIsDisplayed()
     }
 
+    /** A failed query shows the error and its message; Try Again runs the query again and shows the results. */
+    @Test
+    fun aFailedQueryShowsTheErrorAndTryAgainReloads() {
+        var fail = true
+        val media = object : MediaRepository by fixture.media {
+            override suspend fun query(query: MediaQuery): List<MediaItem> {
+                if (fail) throw IOException("Disk read failed")
+                return fixture.media.query(query)
+            }
+        }
+        show(media = media)
+        composeRule.onNodeWithText(context.getString(R.string.something_went_wrong)).assertIsDisplayed()
+        composeRule.onNodeWithText("Disk read failed").assertIsDisplayed()
+        fail = false
+        composeRule.onNodeWithText(context.getString(R.string.try_again)).performClick()
+        waitFor(context.resources.getQuantityString(R.plurals.n_screenshots_x, 3, 3, Formatters.fileSize(context, 6_000_000)))
+    }
+
+    /** PRD §1.3: under partial access the banner shows over the results, and Add More Photos asks for more. */
+    @Test
+    fun partialAccessShowsTheBannerAndAddMorePhotosAsksForMore() {
+        var asked = 0
+        show(partialAccess = true, onSelectMore = { asked++ })
+        composeRule.onNodeWithText(context.getString(R.string.limited_photo_access)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.select_all)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.add_more_photos)).performClick()
+        composeRule.runOnIdle { assertEquals(1, asked) }
+    }
+
     private fun assertResults(appearance: Appearance): LayoutDirection {
         val direction = show(appearance)
         val size = Formatters.fileSize(context, 6_000_000)
@@ -176,18 +209,25 @@ class ScreenshotsTest {
         return direction
     }
 
-    private fun show(appearance: Appearance = Appearance.System): LayoutDirection {
+    private fun show(
+        appearance: Appearance = Appearance.System,
+        media: MediaRepository = fixture.media,
+        partialAccess: Boolean = false,
+        onSelectMore: () -> Unit = {},
+    ): LayoutDirection {
         lateinit var direction: LayoutDirection
         composeRule.setContent {
             TidyTheme(appearance) {
                 direction = LocalLayoutDirection.current
                 ScreenshotsScreen(
-                    fixture.media,
+                    media,
                     fixture.flow,
                     FakeThumbnailLoader(),
                     fixture.appScope,
                     onBack = {},
                     onReviewInSwipe = { reviews += it },
+                    partialAccess = partialAccess,
+                    onSelectMore = onSelectMore,
                 )
             }
         }

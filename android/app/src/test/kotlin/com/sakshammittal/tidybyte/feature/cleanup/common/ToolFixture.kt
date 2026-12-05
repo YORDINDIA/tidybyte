@@ -39,7 +39,7 @@ fun idleMain() = shadowOf(Looper.getMainLooper()).idle()
 fun afterProcessDeath(handle: SavedStateHandle) = SavedStateHandle(handle.keys().associateWith { handle.get<Any>(it) })
 
 /** A confirmed delete of [items] through the tool's [ItemToolViewModel.delete]: the bar, then the dialog's Delete. */
-fun ItemToolViewModel.confirmDelete(items: List<MediaItem>) {
+fun ItemListViewModel.confirmDelete(items: List<MediaItem>) {
     delete.request(items)
     delete.confirm()
     idleMain()

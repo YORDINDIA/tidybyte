@@ -120,6 +120,8 @@ class BurstsViewModel(
                 groupState.restored(result)
             }
         },
+        // Cleared at the tap, not when the restore ends: the notice must not show while the frames come back.
+        onRestore = ::dismissNotice,
     )
 
     init {
@@ -177,6 +179,7 @@ class BurstsViewModel(
 
     fun scan() {
         open(null)
+        collapsed = 0
         val media = media
         val scanner = scanner
         scans.start(TOOL, STAMP, BurstResult.serializer(), Unit.serializer()) {

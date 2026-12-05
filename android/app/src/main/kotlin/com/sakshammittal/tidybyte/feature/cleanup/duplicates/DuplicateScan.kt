@@ -15,8 +15,8 @@ import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
 import com.sakshammittal.tidybyte.feature.cleanup.common.KeeperLadder
 import com.sakshammittal.tidybyte.feature.cleanup.common.MediaGroup
 import com.sakshammittal.tidybyte.feature.cleanup.common.SavedGroup
+import com.sakshammittal.tidybyte.feature.cleanup.common.libraryDigest
 import com.sakshammittal.tidybyte.feature.cleanup.common.live
-import java.security.MessageDigest
 import kotlinx.serialization.Serializable
 
 /** iOS `DuplicateScanType`. */
@@ -67,16 +67,6 @@ private const val EMBEDDING_CACHE = 256
 
 /** SP8: the embedder confirms a visual duplicate at this cosine or above. */
 internal fun isNearDuplicate(cosine: Float) = cosine >= NEAR_DUPLICATE_COSINE
-
-/** A digest of the keys and their `GENERATION_MODIFIED`, so an edit in place also changes it. */
-internal fun libraryDigest(items: List<MediaItem>): String {
-    val digest = MessageDigest.getInstance("SHA-256")
-    items.map { "${it.key}@${it.generationModified}" }.sorted().forEach {
-        digest.update(it.toByteArray())
-        digest.update(0)
-    }
-    return digest.digest().joinToString("") { "%02x".format(it) }
-}
 
 /**
  * The exact-match candidates in hash order (iOS `exactHashCandidates`, PRD §3.1): items that share width, height, MIME

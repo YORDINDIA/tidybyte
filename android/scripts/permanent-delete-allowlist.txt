@@ -10,3 +10,7 @@
 # orchestrator reviews it.
 app/src/main/kotlin/com/sakshammittal/tidybyte/core/data/scan/SavedScanStore.kt:file(name).delete()  # own saved-scan JSON in filesDir/scans
 app/src/main/kotlin/com/sakshammittal/tidybyte/core/data/scan/SavedScanStore.kt:dir.deleteRecursively()  # own saved-scan folder filesDir/scans (Clear Saved Scans)
+app/src/main/kotlin/com/sakshammittal/tidybyte/core/media/write/MediaWriter.kt:resolver.delete(row, null, null)  # own pending copy that the same save() call inserted; MediaWriterTest proves no other row
+app/src/main/kotlin/com/sakshammittal/tidybyte/core/work/compression/CompressionRunner.kt:output.delete()  # own encoder temp file in cacheDir (File.createTempFile(..., cacheDir)), also a not-smaller output
+app/src/main/kotlin/com/sakshammittal/tidybyte/feature/cleanup/photocompression/PhotoCodec.kt:file.delete()  # own temp files in cacheDir (File.createTempFile(..., context.cacheDir)): the HEIF bytes of one size-search step and the 1 px EXIF carrier
+app/src/main/kotlin/com/sakshammittal/tidybyte/feature/cleanup/photocompression/PhotoCompressionViewModel.kt:out.delete()  # own Check Result Sizes temp file (File.createTempFile(..., cacheDir)); the size check saves nothing

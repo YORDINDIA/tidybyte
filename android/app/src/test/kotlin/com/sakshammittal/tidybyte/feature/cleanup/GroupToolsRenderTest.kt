@@ -3,7 +3,9 @@ package com.sakshammittal.tidybyte.feature.cleanup
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasText
@@ -15,6 +17,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -35,6 +39,7 @@ import com.sakshammittal.tidybyte.fakes.mediaItem
 import com.sakshammittal.tidybyte.feature.cleanup.bursts.BurstScanner
 import com.sakshammittal.tidybyte.feature.cleanup.bursts.BurstsScreen
 import com.sakshammittal.tidybyte.feature.cleanup.bursts.BurstsViewModel
+import com.sakshammittal.tidybyte.feature.cleanup.common.Selection
 import com.sakshammittal.tidybyte.feature.cleanup.duplicates.DuplicateScanner
 import com.sakshammittal.tidybyte.feature.cleanup.duplicates.DuplicatesScreen
 import com.sakshammittal.tidybyte.feature.cleanup.duplicates.DuplicatesViewModel
@@ -110,6 +115,13 @@ class GroupToolsRenderTest {
         assertTrue("$name ${string(label)} gutters ${node.left} / ${root.right - node.right}", abs(node.left - (root.right - node.right)) <= 2f)
     }
 
+    /** The label's own text node lays out on one line: a segment label never breaks mid-word. */
+    private fun assertOneLine(name: String, label: Int) {
+        val layouts = mutableListOf<TextLayoutResult>()
+        composeRule.onNodeWithText(string(label), useUnmergedTree = true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        assertEquals("$name ${string(label)} lines", 1, layouts.single().lineCount)
+    }
+
     private fun assertInside(name: String, vararg labels: String) {
         val root = composeRule.onRoot().fetchSemanticsNode().boundsInRoot
         labels.forEach { label ->
@@ -163,8 +175,11 @@ class GroupToolsRenderTest {
 
     private fun renderDuplicates(name: String, appearance: Appearance) {
         showDuplicates(appearance)
-        // The three scan types, each with its description.
-        text(R.string.exact).assertIsDisplayed()
+        // The three scan types, each on one line with the check icon of the selected one, and its description.
+        listOf(R.string.exact, R.string.visual, R.string.all).forEach {
+            text(it).performClick()
+            assertOneLine(name, it)
+        }
         text(R.string.all).performClick()
         text(R.string.runs_both_exact_and_visual_matching).assertIsDisplayed()
         scanThroughStates(
@@ -221,6 +236,18 @@ class GroupToolsRenderTest {
 
     @Test @Config(fontScale = 2f) fun duplicatesLargeFont() = renderDuplicates("font200", Appearance.Light)
 
+    /** A long locale at font scale 2: "Визуальные" shrinks to fit its segment instead of breaking mid-word. */
+    @Test
+    @Config(qualifiers = "+ru", fontScale = 2f)
+    fun duplicatesScanTypesStayOnOneLineInALongLocale() {
+        showDuplicates(Appearance.Light)
+        listOf(R.string.exact, R.string.visual, R.string.all).forEach {
+            text(it).performClick()
+            assertOneLine("ru_font200", it)
+        }
+        save("duplicates_ru_font200_idle")
+    }
+
     // Bursts: a Pixel burst with a cover, and a rapid run that the dHash confirms.
 
     private fun frame(id: Long, name: String, path: String, atMs: Long) = mediaItem(id, displayName = name, relativePath = path, dateTakenMs = atMs)
@@ -271,6 +298,54 @@ class GroupToolsRenderTest {
 
     @Test @Config(fontScale = 2f) fun burstsLargeFont() = renderBursts("font200", Appearance.Light)
 
+    /**
+     * LF-04 (iOS `BurstCleanerView.swift:160-190`): a delete with the pager open shows the pager again on the frames
+     * that are left; when the burst is down to one photo the pager closes. Never a dead pager.
+     */
+    @Test
+    fun burstPagerFollowsADeleteInsideIt() {
+        media.library = pixel + rapid + single
+        val vm = showBursts(Appearance.Light)
+        text(R.string.start_scan).performClick()
+        waitFor(string(R.string.auto_clean))
+        fun burst() = vm.groups.first { pixel[1].key in it.keys }
+        fun deleteMarked(marked: MediaItem) {
+            composeRule.runOnIdle {
+                vm.select(burst(), Selection(setOf(marked.key)))
+                vm.deleteSelected()
+            }
+            composeRule.onNodeWithText(context.resources.getQuantityString(R.plurals.delete_n_item, 1, 1)).performClick()
+            composeRule.waitForIdle()
+        }
+        composeRule.runOnIdle { vm.open(burst()) }
+        composeRule.onNodeWithText(context.getString(R.string.n_of_n, 1, 3)).assertIsDisplayed()
+        deleteMarked(pixel[0])
+        composeRule.onNodeWithText(context.getString(R.string.n_of_n, 1, 2)).assertIsDisplayed()
+        deleteMarked(pixel[2])
+        composeRule.onAllNodesWithText(context.getString(R.string.n_of_n, 1, 2)).assertCountEquals(0)
+        composeRule.onAllNodesWithText(context.getString(R.string.n_of_n, 1, 1)).assertCountEquals(0)
+        composeRule.onNodeWithText(string(R.string.compare)).assertIsDisplayed()
+    }
+
+    /** Restore on the delete snackbar brings the frames back, and the collapse notice never shows. */
+    @Test
+    fun restoreAfterAutoCleanShowsNoCollapseNotice() {
+        media.library = pixel + rapid + single
+        val vm = showBursts(Appearance.Light)
+        text(R.string.start_scan).performClick()
+        waitFor(string(R.string.auto_clean))
+        text(R.string.auto_clean).performClick()
+        composeRule.onNodeWithText(context.resources.getQuantityString(R.plurals.delete_n_item, 4, 4)).performClick()
+        waitFor(context.resources.getQuantityString(R.plurals.cleanup_moved_n_items_to_trash, 4, 4))
+        text(R.string.cleanup_restore).performClick()
+        val notice = context.getString(R.string.n_bursts_cleaned_down_to_single_photos, 2)
+        composeRule.onAllNodesWithText(notice).assertCountEquals(0)
+        waitFor(context.resources.getQuantityString(R.plurals.n_burst_group, 2, 2))
+        composeRule.mainClock.advanceTimeBy(11_000)
+        composeRule.onAllNodesWithText(notice).assertCountEquals(0)
+        composeRule.runOnIdle { assertEquals(0, vm.collapsed) }
+    }
+
     /** Auto-Clean asks, trashes every frame but the keepers, and then says the bursts are down to single photos. */
     @Test
     fun autoCleanTrashesTheSuggestionAndShowsTheCollapseNotice() {
@@ -290,6 +365,9 @@ class GroupToolsRenderTest {
         composeRule.mainClock.advanceTimeBy(11_000)
         composeRule.onNodeWithText(context.getString(R.string.n_bursts_cleaned_down_to_single_photos, 2)).assertIsDisplayed()
         save("bursts_collapse_notice")
+        // The notice is Short (4 s); when it ends, the count is cleared.
+        composeRule.mainClock.advanceTimeBy(5_000)
+        composeRule.onAllNodesWithText(context.getString(R.string.n_bursts_cleaned_down_to_single_photos, 2)).assertCountEquals(0)
         composeRule.runOnIdle { assertEquals(0, vm.collapsed) }
     }
 }
