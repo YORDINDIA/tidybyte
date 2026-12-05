@@ -6,13 +6,18 @@ import com.sakshammittal.tidybyte.core.analysis.DefaultAnalysisEngine
 import com.sakshammittal.tidybyte.core.data.api.ScanRun
 import com.sakshammittal.tidybyte.core.data.db.TidyDatabase
 import com.sakshammittal.tidybyte.core.media.NoLibraryChanges
+import com.sakshammittal.tidybyte.core.analysis.ml.PhotoCategory
 import com.sakshammittal.tidybyte.core.media.api.BlurSensitivity
+import com.sakshammittal.tidybyte.core.media.api.CategorySensitivity
 import com.sakshammittal.tidybyte.core.media.api.MediaQueries
 import com.sakshammittal.tidybyte.core.media.store.MediaStoreRepository
 import com.sakshammittal.tidybyte.core.media.thumbnail.LruThumbnailLoader
 import com.sakshammittal.tidybyte.feature.cleanup.blurry.BlurryScanner
 import com.sakshammittal.tidybyte.feature.cleanup.blurry.BlurryTab
+import com.sakshammittal.tidybyte.feature.cleanup.chatmedia.DEFAULT_CHAT_BUCKETS
+import com.sakshammittal.tidybyte.feature.cleanup.chatmedia.chatBucket
 import com.sakshammittal.tidybyte.feature.cleanup.similar.SimilarScanner
+import com.sakshammittal.tidybyte.feature.cleanup.smartcategories.SmartCategoriesScanner
 import com.sakshammittal.tidybyte.spike.Spike
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -23,10 +28,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * AND-24 and AND-25 on a device with the `seed.py` sets: the real MediaStore repository, `DefaultAnalysisEngine` and
- * thumbnail loader. Similar groups the near-duplicate variants (1 minute apart) at a 60 s window and none at the
- * default 5 s. Blurry puts each `TBSeed/Blurry`, `Dark` and `Overexposed` photo in its tab at Medium. Skips on a device
- * without the fixtures. Logcat tag SPIKE prints each group and each measure.
+ * AND-24, AND-25, AND-31 and AND-32 on a device with the `seed.py` sets: the real MediaStore repository,
+ * `DefaultAnalysisEngine` and thumbnail loader. Similar groups the near-duplicate variants (1 minute apart) at a 60 s
+ * window and none at the default 5 s. Blurry puts each `TBSeed/Blurry`, `Dark` and `Overexposed` photo in its tab at
+ * Medium. Smart Categories puts the `text` set in Documents and the `faces` set in Selfies. Chat Media groups the `chat`
+ * set by bucket. Skips on a device without the fixtures. Logcat tag SPIKE prints each group and each measure.
  */
 @RunWith(AndroidJUnit4::class)
 class ScanToolsDeviceTest {
@@ -103,5 +109,56 @@ class ScanToolsDeviceTest {
         assertEquals(18, photos.size)
         assertEquals(0, result.screenshots)
         assertEquals(0, result.unreadable)
+    }
+
+    @Test
+    fun smartCategoriesPutTheTextSetInDocumentsAndTheFacesInSelfies() = runBlocking {
+        Spike.grantMediaRead()
+        val folders = mapOf(
+            "Pictures/TBSeed/Text/" to PhotoCategory.Documents,
+            "Pictures/TBSeed/Faces/" to PhotoCategory.Selfies,
+        )
+        val photos = media.query(MediaQueries.photos.copy(pathPrefixes = folders.keys))
+        assumeTrue("seed.py text and faces sets missing", photos.map { it.relativePath }.toSet().size == 2)
+        val engine = DefaultAnalysisEngine(Spike.ctx)
+        val result = try {
+            SmartCategoriesScanner.of(engine, thumbnails).scan(FirstRun(), CategorySensitivity.Balanced, photos)
+        } finally {
+            engine.close()
+        }
+        result.photos.forEach { Spike.log("W5D smart ${it.item.displayName} categories=${it.categories} labels=${it.labels}") }
+
+        val found = result.photos.associateBy { it.item.id }
+        for (photo in photos) {
+            val category = folders.getValue(photo.relativePath)
+            val categories = found[photo.id]?.categories.orEmpty()
+            assertTrue("${photo.displayName} is in $categories, not $category", category in categories)
+        }
+        assertEquals(9, photos.size)
+        assertEquals(0, result.skipped)
+    }
+
+    @Test
+    fun chatMediaGroupsTheChatSetByBucket() = runBlocking {
+        Spike.grantMediaRead()
+        val whatsappImages = "Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Images/"
+        val folders = listOf("Pictures/WhatsApp/", whatsappImages, "Pictures/Telegram/")
+        val photos = media.query(MediaQueries.photos.copy(pathPrefixes = folders.toSet()))
+        assumeTrue("seed.py chat set missing", photos.map { it.relativePath }.toSet().size == 3)
+        photos.forEach { Spike.log("W5D chat ${it.relativePath}${it.displayName} bucket=${it.bucketName} default=${chatBucket(it, DEFAULT_CHAT_BUCKETS)}") }
+
+        // The PRD defaults: only WhatsApp Images is a default bucket (by BUCKET_DISPLAY_NAME and by folder name).
+        val byDefault = photos.groupBy { chatBucket(it, DEFAULT_CHAT_BUCKETS) }
+        assertEquals(setOf("WhatsApp Images", null), byDefault.keys)
+        assertTrue(byDefault.getValue("WhatsApp Images").all { it.relativePath == whatsappImages })
+        assertTrue(byDefault.getValue("WhatsApp Images").size >= 4)
+
+        // The three folders as `chatAlbumIDs`: one group per folder, each with its own files only.
+        val byFolder = photos.groupBy { chatBucket(it, folders) }
+        assertEquals(folders.toSet(), byFolder.keys)
+        byFolder.forEach { (folder, items) ->
+            assertTrue("$folder holds ${items.size}", items.size >= 4)
+            assertTrue(items.all { it.relativePath == folder })
+        }
     }
 }
