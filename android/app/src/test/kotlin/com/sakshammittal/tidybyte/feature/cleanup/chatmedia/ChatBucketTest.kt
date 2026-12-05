@@ -7,6 +7,9 @@ import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
 import com.sakshammittal.tidybyte.core.data.prefs.Preferences
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
+import com.sakshammittal.tidybyte.core.media.api.MediaQueries.DEFAULT_CHAT_BUCKETS
+import com.sakshammittal.tidybyte.core.media.api.MediaQueries.chatBucket
+import com.sakshammittal.tidybyte.core.media.api.MediaQueries.chatBucketName
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
 import com.sakshammittal.tidybyte.fakes.FakeAccessRepository
 import com.sakshammittal.tidybyte.fakes.FakeCleanupLedger
@@ -66,13 +69,24 @@ class ChatBucketTest {
     /** Each PRD bucket matches by its folder, at the top of the storage or deep in an app's media folder. */
     @Test
     fun eachDefaultBucket() {
-        assertEquals(14, DEFAULT_CHAT_BUCKETS.size)
+        assertEquals(16, DEFAULT_CHAT_BUCKETS.size)
         DEFAULT_CHAT_BUCKETS.forEach { entry ->
             assertEquals(entry, bucket("Pictures/$entry/"))
             assertEquals(entry, bucket("Android/media/com.example/App/Media/$entry/"))
             // BUCKET_DISPLAY_NAME alone, for a row with no RELATIVE_PATH.
             assertEquals(entry, chatBucket("", entry, DEFAULT_CHAT_BUCKETS))
         }
+    }
+
+    /** WhatsApp and Telegram come last: their own folders match, and a specific bucket still wins inside them. */
+    @Test
+    fun appFoldersMatchAfterTheSpecificBuckets() {
+        assertEquals("WhatsApp", chatBucket("Pictures/WhatsApp/", "WhatsApp", DEFAULT_CHAT_BUCKETS))
+        assertEquals("Telegram", chatBucket("Pictures/Telegram/", "Telegram", DEFAULT_CHAT_BUCKETS))
+        val images = "Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Images/"
+        assertEquals("WhatsApp Images", chatBucket(images, "WhatsApp Images", DEFAULT_CHAT_BUCKETS))
+        assertEquals("WhatsApp Images", chatBucket("${images}Sent/", "Sent", DEFAULT_CHAT_BUCKETS))
+        assertEquals("Telegram Video", chatBucket("Telegram/Telegram Video/", "Telegram Video", DEFAULT_CHAT_BUCKETS))
     }
 
     @Test
@@ -124,13 +138,13 @@ class ChatBucketTest {
 
     private val whatsapp = "Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Images/"
 
-    /** 1-2 WhatsApp Images (2 in Sent/), 3 a WhatsApp video, 4 Telegram Images, 5 in Pictures/Telegram/, 6 a camera photo. */
+    /** 1-2 WhatsApp Images (2 in Sent/), 3 a WhatsApp video, 4 Telegram Images, 5 in Pictures/Discord/, 6 a camera photo. */
     private val library = listOf(
         mediaItem(1, relativePath = whatsapp, sizeBytes = 3_000_000),
         mediaItem(2, relativePath = "${whatsapp}Sent/", sizeBytes = 1_000_000),
         mediaItem(3, displayName = "VID-1.mp4", relativePath = "Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Video/", mimeType = "video/mp4", sizeBytes = 9_000_000),
         mediaItem(4, relativePath = "Telegram/Telegram Images/", sizeBytes = 2_000_000),
-        mediaItem(5, relativePath = "Pictures/Telegram/", sizeBytes = 500_000),
+        mediaItem(5, relativePath = "Pictures/Discord/", sizeBytes = 500_000),
         mediaItem(6),
     )
     private val media = FakeMediaRepository(library)
@@ -178,9 +192,9 @@ class ChatBucketTest {
     @Test
     fun theUserListReplacesTheDefaults() {
         val vm = viewModel()
-        runBlocking { preferences.set(PrefKeys.chatAlbumIDs, setOf("Pictures/Telegram/", whatsapp)) }
+        runBlocking { preferences.set(PrefKeys.chatAlbumIDs, setOf("Pictures/Discord/", whatsapp)) }
         until { vm.shown() == listOf(1L, 2L, 5L) }
-        assertEquals(listOf("Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Images/" to 2, "Pictures/Telegram/" to 1), vm.buckets.value)
+        assertEquals(listOf("Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Images/" to 2, "Pictures/Discord/" to 1), vm.buckets.value)
         runBlocking { preferences.set(PrefKeys.chatAlbumIDs, emptySet()) }
         until { vm.shown().isEmpty() }
         assertEquals(emptyList<Pair<String, Int>>(), vm.buckets.value)
@@ -198,7 +212,7 @@ class ChatBucketTest {
         assertEquals(library.map { it.relativePath }.toSet(), vm.albums.value.map { it.relativePath }.toSet())
         assertEquals(setOf(whatsapp, "${whatsapp}Sent/", "Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Video/", "Telegram/Telegram Images/"), vm.albumsDraft.value!!.toSet())
         vm.toggleAlbum("Telegram/Telegram Images/")
-        vm.toggleAlbum("Pictures/Telegram/")
+        vm.toggleAlbum("Pictures/Discord/")
         vm.cancelAlbums()
         assertNull(vm.albumsDraft.value)
         assertEquals(null, runBlocking { preferences.get(PrefKeys.chatAlbumIDs) })
@@ -206,13 +220,13 @@ class ChatBucketTest {
         vm.openAlbums()
         until { vm.albumsDraft.value != null }
         vm.toggleAlbum("Telegram/Telegram Images/")
-        vm.toggleAlbum("Pictures/Telegram/")
+        vm.toggleAlbum("Pictures/Discord/")
         vm.setBucket("WhatsApp Video")
         vm.saveAlbums()
         until { vm.shown() == listOf(3L, 1L, 2L, 5L) }
         assertNull(vm.bucket.value)
         assertEquals(
-            setOf(whatsapp, "${whatsapp}Sent/", "Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Video/", "Pictures/Telegram/"),
+            setOf(whatsapp, "${whatsapp}Sent/", "Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Video/", "Pictures/Discord/"),
             runBlocking { preferences.get(PrefKeys.chatAlbumIDs) },
         )
     }
@@ -240,14 +254,14 @@ class ChatBucketTest {
         first.toggle(mediaItem(2))
         first.openAlbums()
         until { first.albumsDraft.value != null }
-        first.toggleAlbum("Pictures/Telegram/")
+        first.toggleAlbum("Pictures/Discord/")
         val second = viewModel(afterProcessDeath(handle))
         assertEquals("WhatsApp Images", second.bucket.value)
         assertEquals(MediaFilter.Photos, second.filter.value)
         assertEquals(ItemSort.Newest, second.sort.value)
         assertEquals(setOf(mediaItem(2).key), second.selection.value.keys)
         assertEquals(listOf(2L, 1L), second.shown())
-        assertEquals(true, "Pictures/Telegram/" in second.albumsDraft.value!!)
+        assertEquals(true, "Pictures/Discord/" in second.albumsDraft.value!!)
         until { second.albums.value.isNotEmpty() }
     }
 }

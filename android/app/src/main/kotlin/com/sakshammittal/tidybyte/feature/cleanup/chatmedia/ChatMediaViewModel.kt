@@ -9,6 +9,9 @@ import com.sakshammittal.tidybyte.core.media.api.Album
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaQueries
+import com.sakshammittal.tidybyte.core.media.api.MediaQueries.DEFAULT_CHAT_BUCKETS
+import com.sakshammittal.tidybyte.core.media.api.MediaQueries.chatBucket
+import com.sakshammittal.tidybyte.core.media.api.MediaQueries.chatBucketName
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
 import com.sakshammittal.tidybyte.feature.cleanup.common.ItemSort

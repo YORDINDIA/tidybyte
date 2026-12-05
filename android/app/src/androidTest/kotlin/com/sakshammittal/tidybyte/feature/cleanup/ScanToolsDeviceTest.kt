@@ -10,12 +10,12 @@ import com.sakshammittal.tidybyte.core.analysis.ml.PhotoCategory
 import com.sakshammittal.tidybyte.core.media.api.BlurSensitivity
 import com.sakshammittal.tidybyte.core.media.api.CategorySensitivity
 import com.sakshammittal.tidybyte.core.media.api.MediaQueries
+import com.sakshammittal.tidybyte.core.media.api.MediaQueries.DEFAULT_CHAT_BUCKETS
+import com.sakshammittal.tidybyte.core.media.api.MediaQueries.chatBucket
 import com.sakshammittal.tidybyte.core.media.store.MediaStoreRepository
 import com.sakshammittal.tidybyte.core.media.thumbnail.LruThumbnailLoader
 import com.sakshammittal.tidybyte.feature.cleanup.blurry.BlurryScanner
 import com.sakshammittal.tidybyte.feature.cleanup.blurry.BlurryTab
-import com.sakshammittal.tidybyte.feature.cleanup.chatmedia.DEFAULT_CHAT_BUCKETS
-import com.sakshammittal.tidybyte.feature.cleanup.chatmedia.chatBucket
 import com.sakshammittal.tidybyte.feature.cleanup.similar.SimilarScanner
 import com.sakshammittal.tidybyte.feature.cleanup.smartcategories.SmartCategoriesScanner
 import com.sakshammittal.tidybyte.spike.Spike
@@ -148,11 +148,14 @@ class ScanToolsDeviceTest {
         assumeTrue("seed.py chat set missing", photos.map { it.relativePath }.toSet().size == 3)
         photos.forEach { Spike.log("W5D chat ${it.relativePath}${it.displayName} bucket=${it.bucketName} default=${chatBucket(it, DEFAULT_CHAT_BUCKETS)}") }
 
-        // The PRD defaults: the WhatsApp Images folder is the "WhatsApp Images" bucket (by BUCKET_DISPLAY_NAME and by
-        // folder name), and no other folder joins it.
+        // The defaults: each seed folder is its own bucket (by BUCKET_DISPLAY_NAME and by folder name), and the
+        // WhatsApp Images folder stays "WhatsApp Images", not "WhatsApp".
         val byDefault = photos.groupBy { chatBucket(it, DEFAULT_CHAT_BUCKETS) }
-        assertTrue(byDefault.getValue("WhatsApp Images").all { it.relativePath == whatsappImages })
-        assertTrue(byDefault.getValue("WhatsApp Images").size >= 4)
+        assertEquals(
+            mapOf("WhatsApp" to setOf("Pictures/WhatsApp/"), "WhatsApp Images" to setOf(whatsappImages), "Telegram" to setOf("Pictures/Telegram/")),
+            byDefault.mapValues { (_, items) -> items.map { it.relativePath }.toSet() },
+        )
+        byDefault.forEach { (bucket, items) -> assertTrue("$bucket holds ${items.size}", items.size >= 4) }
 
         // The three folders as `chatAlbumIDs`: one group per folder, each with its own files only.
         val byFolder = photos.groupBy { chatBucket(it, folders) }
