@@ -29,6 +29,12 @@ object MotionPhotoStrip {
         copy(source, segment.offset + segment.length, videoStart, out)
     }
 
+    /** Copies only the embedded video, for playback. [info] must come from [MotionPhotoParser.parse] on the same [source]. */
+    fun writeVideo(source: ByteSource, info: MotionPhotoInfo, out: OutputStream) {
+        val start = source.length - info.videoOffsetFromEnd
+        copy(source, start, start + info.videoLength, out)
+    }
+
     /**
      * SP13 variant, not the default (AGENTS.md: a platform behaviour waits for its spike). Writes the bytes before the video
      * to [file], then `ExifInterface.TAG_XMP` replaces the XMP. ExifInterface 1.4.x writes into the existing XMP segment.

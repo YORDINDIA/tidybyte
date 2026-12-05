@@ -1,0 +1,174 @@
+package com.sakshammittal.tidybyte.feature.cleanup.motionphotos
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.sakshammittal.tidybyte.core.analysis.api.MotionPhotoInfo
+import com.sakshammittal.tidybyte.core.data.db.CompressionMediaType
+import com.sakshammittal.tidybyte.core.media.api.MediaItem
+import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
+import com.sakshammittal.tidybyte.core.work.compression.CompressionFixture
+import com.sakshammittal.tidybyte.core.work.compression.CompressionRunner
+import com.sakshammittal.tidybyte.core.work.compression.EncodeResult
+import com.sakshammittal.tidybyte.core.work.compression.Encoder
+import com.sakshammittal.tidybyte.core.work.compression.jpegBytes
+import com.sakshammittal.tidybyte.feature.cleanup.common.CompressionRow
+import com.sakshammittal.tidybyte.feature.cleanup.common.KeepReason
+import com.sakshammittal.tidybyte.feature.cleanup.common.idleMain
+import com.sakshammittal.tidybyte.fakes.FakeAnalysisEngine
+import com.sakshammittal.tidybyte.fakes.FakeCleanupLedger
+import com.sakshammittal.tidybyte.fakes.mediaItem
+import java.io.File
+import java.io.IOException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class MotionPhotoConvertTest {
+    @get:Rule
+    val tmp = TemporaryFolder()
+
+    private val f = CompressionFixture()
+    private val appScope = CoroutineScope(Dispatchers.Unconfined + Job())
+    private val analysis = FakeAnalysisEngine()
+    private val encoder = FakeMotionEncoder()
+
+    @After
+    fun tearDown() {
+        f.close()
+        appScope.cancel()
+    }
+
+    /** Writes a small still, or throws when [fail] is set. Records each key it is asked to convert. */
+    private class FakeMotionEncoder : Encoder {
+        override val mediaType = CompressionMediaType.MotionPhoto
+        val calls = mutableListOf<String>()
+        var fail = false
+
+        override fun preset(item: MediaItem) = "still"
+
+        override suspend fun encode(original: MediaItem, out: File): EncodeResult? {
+            calls += original.key
+            if (fail) throw IOException("cannot read the original")
+            out.writeBytes(jpegBytes(40))
+            return EncodeResult("image/jpeg")
+        }
+    }
+
+    private fun model(runner: CompressionRunner) = MotionPhotoViewModel(
+        SavedStateHandle(), f.repo, CleanupDeleteFlow(f.repo, f.access, f.mutations, FakeCleanupLedger()), appScope, runner, encoder, analysis,
+        { item, info -> File(tmp.root, "preview.mp4").apply { writeBytes(ByteArray(info.videoLength.toInt()) { item.id.toByte() }) } },
+    )
+
+    /** The DataStore, the journal and the parser answer on other threads; the ViewModel takes them on the main looper. */
+    private fun until(check: () -> Boolean) {
+        val end = System.currentTimeMillis() + 5_000
+        while (!check()) {
+            check(System.currentTimeMillis() < end) { "Timed out" }
+            idleMain()
+            Thread.sleep(5)
+        }
+    }
+
+    private fun motion(id: Long, name: String, sizeBytes: Long = 4_000_000) =
+        mediaItem(id, name, mimeType = "image/jpeg", sizeBytes = sizeBytes, dateTakenMs = 1_600_000_000_000 + id)
+
+    private fun info(videoLength: Long) = MotionPhotoInfo(videoOffsetFromEnd = videoLength, videoLength = videoLength, presentationTimestampUs = null)
+
+    @Test
+    fun onlyNameCandidatesThatTheParserConfirmsAreListed() {
+        val (confirmed, unconfirmed, plain) = runBlocking {
+            f.seed(motion(1, "PXL_1.MP.jpg"), motion(2, "MVIMG_2.jpg"), motion(3, "IMG_3.jpg"))
+        }
+        analysis.motionPhotos[confirmed.key] = info(3_200_000)
+        val vm = model(f.runner())
+        until { vm.visible.value?.map { it.key } == listOf(confirmed.key) }
+        assertEquals(listOf(confirmed.key), vm.visible.value!!.map { it.key })
+        assertFalse(unconfirmed.key in vm.infos.value)
+        assertFalse(plain.key in vm.infos.value)
+    }
+
+    @Test
+    fun theEstimateIsTheVideoLength() {
+        val (confirmed) = runBlocking { f.seed(motion(1, "PXL_1.MP.jpg")) }
+        analysis.motionPhotos[confirmed.key] = info(3_200_000)
+        val vm = model(f.runner())
+        until { vm.infos.value.containsKey(confirmed.key) }
+        assertEquals(3_200_000L, vm.infos.value.getValue(confirmed.key).videoLength)
+    }
+
+    @Test
+    fun convertRunsOnlyTheConfirmedItemsAndCompletesThem() {
+        val (confirmed, unconfirmed) = runBlocking { f.seed(motion(1, "PXL_1.MP.jpg"), motion(2, "MVIMG_2.jpg")) }
+        analysis.motionPhotos[confirmed.key] = info(3_200_000)
+        val runner = f.runner()
+        val vm = model(runner)
+        until { vm.infos.value.containsKey(confirmed.key) }
+        vm.convert(listOf(confirmed, unconfirmed))
+        runBlocking { f.settle(runner) }
+        until { vm.rows.value[confirmed.key] == CompressionRow.Completed }
+        assertEquals(listOf(confirmed.key), encoder.calls)
+    }
+
+    @Test
+    fun convertByKeysIgnoresKeysThatAreNotListed() {
+        val (confirmed) = runBlocking { f.seed(motion(1, "PXL_1.MP.jpg")) }
+        analysis.motionPhotos[confirmed.key] = info(3_200_000)
+        val runner = f.runner()
+        val vm = model(runner)
+        until { vm.infos.value.containsKey(confirmed.key) }
+        vm.convert(listOf(confirmed.key, "no-such-key"))
+        runBlocking { f.settle(runner) }
+        until { vm.rows.value[confirmed.key] == CompressionRow.Completed }
+        assertEquals(listOf(confirmed.key), encoder.calls)
+    }
+
+    @Test
+    fun aDeclinedTrashKeepsTheOriginalAndRetryTrashesIt() {
+        val (confirmed) = runBlocking { f.seed(motion(1, "PXL_1.MP.jpg")) }
+        analysis.motionPhotos[confirmed.key] = info(3_200_000)
+        val runner = f.runner()
+        val vm = model(runner)
+        until { vm.infos.value.containsKey(confirmed.key) }
+        f.mutations.declined = true
+        vm.convert(listOf(confirmed))
+        runBlocking { f.settle(runner) }
+        until { vm.session.kept.value.isNotEmpty() }
+        assertEquals(CompressionRow.KeptOriginal(KeepReason.BothVersions), vm.rows.value[confirmed.key])
+        f.mutations.declined = false
+        vm.session.tryAgain()
+        runBlocking { f.settle(runner) }
+        until { vm.rows.value[confirmed.key] == CompressionRow.Completed }
+    }
+
+    @Test
+    fun aFailedConversionShowsFailed() {
+        val (confirmed) = runBlocking { f.seed(motion(1, "PXL_1.MP.jpg")) }
+        analysis.motionPhotos[confirmed.key] = info(3_200_000)
+        encoder.fail = true
+        val runner = f.runner()
+        val vm = model(runner)
+        until { vm.infos.value.containsKey(confirmed.key) }
+        vm.convert(listOf(confirmed))
+        runBlocking { f.settle(runner) }
+        until { vm.rows.value[confirmed.key] == CompressionRow.Failed }
+    }
+
+    @Test
+    fun ownCopiesAndDoneOriginalsAreNotListed() {
+        val plain = motion(1, "IMG_1.jpg")
+        val candidate = motion(2, "PXL_2.MP.jpg")
+        val done = motion(3, "PXL_3.MP.jpg")
+        val video = mediaItem(4, "PXL_4.MP.mp4", mimeType = "video/mp4")
+        assertEquals(listOf(candidate), MotionPhotoPolicy.listed(listOf(plain, candidate, done, video), setOf(done.key)))
+    }
+}

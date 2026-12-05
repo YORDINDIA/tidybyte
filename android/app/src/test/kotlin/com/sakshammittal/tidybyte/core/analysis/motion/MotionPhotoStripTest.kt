@@ -96,6 +96,15 @@ class MotionPhotoStripTest {
     }
 
     @Test
+    fun writeVideoCopiesOnlyTheEmbeddedVideo() {
+        val video = video(40)
+        val file = pixelFile(video)
+        val out = ByteArrayOutputStream()
+        MotionPhotoStrip.writeVideo(ArraySource(file), parse(file)!!, out)
+        assertEquals(video.toList(), out.toByteArray().toList())
+    }
+
+    @Test
     fun exifInterfaceVariantRemovesTheVideoAndKeepsMake() {
         val video = video(40)
         val file = pixelFile(video)

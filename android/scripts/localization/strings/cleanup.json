@@ -34,5 +34,10 @@
   "cleanup_chat_media_notice": {
     "draft": true,
     "en": "These files belong to the chat app. Deleting moves them to the trash, and the chat shows them as missing. Your messages are not deleted."
-  }
+  },
+  "cleanup_motion_explainer": {"draft": true, "en": "TidyByte saves a new, still copy of each motion photo without its video, and keeps the original."},
+  "cleanup_motion_empty": {"draft": true, "en": "You don't have any motion photos in your library."},
+  "cleanup_motion_convert": {"draft": true, "en": "Convert"},
+  "cleanup_motion_saves_x": {"draft": true, "en": "Saves %1$s"},
+  "cleanup_motion_close": {"draft": true, "en": "Close"}
 }
