@@ -1,0 +1,210 @@
+package com.sakshammittal.tidybyte.feature.cleanup.common
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.sakshammittal.tidybyte.R
+import com.sakshammittal.tidybyte.core.designsystem.component.DeleteActionBar
+import com.sakshammittal.tidybyte.core.designsystem.component.EmptyState
+import com.sakshammittal.tidybyte.core.designsystem.component.LimitedAccessBanner
+import com.sakshammittal.tidybyte.core.designsystem.component.TidySnackbarHost
+import com.sakshammittal.tidybyte.core.designsystem.component.ToolScaffold
+import com.sakshammittal.tidybyte.core.designsystem.component.ToolState
+import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
+import com.sakshammittal.tidybyte.core.media.api.MediaItem
+import java.text.NumberFormat
+
+/**
+ * The shared screen of every Cleanup tool (iOS `CleanupToolScaffold`, PRD §3.0) on [ToolScaffold]: the explainer and
+ * Start Scan, the scan percent and Cancel, Nothing found, the error and Try Again, and the results with the delete bar.
+ *
+ * [selected] is what the delete bar counts and [delete] confirms. Under [partialAccess] the banner shows and [skipped]
+ * says how many items the results do not cover. [onReviewInSwipe] null hides Review with Swipe: each tool builds its
+ * own deck key (PRD §2.1), and some have none.
+ */
+@Composable
+fun CleanupToolScreen(
+    title: String,
+    @DrawableRes icon: Int,
+    explainer: String,
+    emptyBody: String,
+    phase: ToolPhase,
+    selected: List<MediaItem>,
+    delete: CleanupDeleteState,
+    onScan: () -> Unit,
+    onCancel: () -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    partialAccess: Boolean = false,
+    onSelectMore: () -> Unit = {},
+    skipped: Int = 0,
+    onReviewInSwipe: (() -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+    results: @Composable () -> Unit,
+) {
+    val state = when (phase) {
+        ToolPhase.Loading, ToolPhase.Idle -> ToolState.Idle
+        is ToolPhase.Scanning -> ToolState.Scanning
+        is ToolPhase.Failed -> ToolState.Error
+        ToolPhase.Empty -> ToolState.Empty
+        ToolPhase.Results -> ToolState.Results
+    }
+    ToolScaffold(
+        title = title,
+        state = state,
+        onBack = onBack,
+        modifier = modifier,
+        actions = { if (phase == ToolPhase.Results) actions() },
+        bottomBar = {
+            if (phase == ToolPhase.Results) {
+                // An unknown size (0) makes the total unknown: the bar then shows the count only (SAFE-19).
+                val bytes = if (selected.any { it.sizeBytes <= 0 }) null else selected.sumOf { it.sizeBytes }
+                DeleteActionBar(selected.size, bytes, onDelete = { delete.request(selected) })
+            }
+        },
+        snackbarHost = { TidySnackbarHost(delete.snackbar) },
+        idle = {
+            if (phase == ToolPhase.Idle) {
+                WithBanner(partialAccess, onSelectMore) {
+                    Centered(Modifier.weight(1f)) {
+                        EmptyState(icon, title, explainer) {
+                            Button(onClick = onScan, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.start_scan)) }
+                        }
+                    }
+                }
+            }
+        },
+        scanning = { Scanning((phase as? ToolPhase.Scanning)?.progress ?: 0f, onCancel) },
+        empty = {
+            WithBanner(partialAccess, onSelectMore) {
+                Centered(Modifier.weight(1f)) {
+                    EmptyState(R.drawable.ic_check_circle, stringResource(R.string.cleanup_nothing_found), emptyBody) {
+                        FilledTonalButton(onClick = onScan, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Text(stringResource(R.string.scan_again))
+                        }
+                    }
+                }
+            }
+        },
+        error = {
+            Centered {
+                EmptyState(
+                    icon,
+                    stringResource(R.string.something_went_wrong),
+                    (phase as? ToolPhase.Failed)?.error?.localizedMessage.orEmpty(),
+                ) {
+                    Button(onClick = onScan, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.try_again)) }
+                }
+            }
+        },
+        results = {
+            WithBanner(partialAccess, onSelectMore) {
+                if (skipped > 0 || onReviewInSwipe != null) {
+                    FlowRow(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = Spacing.lg),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.End),
+                        itemVerticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (skipped > 0) {
+                            Text(
+                                pluralStringResource(R.plurals.cleanup_n_skipped, skipped, skipped),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                        if (onReviewInSwipe != null) {
+                            TextButton(onClick = onReviewInSwipe) { Text(stringResource(R.string.review_with_swipe)) }
+                        }
+                    }
+                }
+                Box(Modifier.weight(1f)) { results() }
+            }
+        },
+    )
+    CleanupDeleteDialog(delete)
+}
+
+/** The partial-access banner over a state's content (PRD §1.4: first on each tool). */
+@Composable
+private fun WithBanner(partialAccess: Boolean, onSelectMore: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        if (partialAccess) {
+            LimitedAccessBanner(onSelectMore, Modifier.padding(start = Spacing.lg, end = Spacing.lg, bottom = Spacing.sm))
+        }
+        content()
+    }
+}
+
+/** Centered when it fits, scrolls at large font sizes. */
+@Composable
+private fun Centered(modifier: Modifier = Modifier.fillMaxSize(), content: @Composable () -> Unit) {
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val minHeight = maxHeight
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .heightIn(min = minHeight),
+            contentAlignment = Alignment.Center,
+        ) { content() }
+    }
+}
+
+/** The scan percent ("37%" in the user's locale), a bar and Cancel. */
+@Composable
+private fun Scanning(progress: Float, onCancel: () -> Unit) {
+    val locale = LocalConfiguration.current.locales[0]
+    val percent = NumberFormat.getPercentInstance(locale).format(progress.coerceIn(0f, 1f).toDouble())
+    Centered {
+        Column(
+            Modifier
+                .widthIn(max = 560.dp)
+                .fillMaxWidth()
+                .padding(horizontal = Spacing.xxl, vertical = Spacing.xxl),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+        ) {
+            Text(stringResource(R.string.scanning), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+            LinearProgressIndicator(
+                progress = { progress.coerceIn(0f, 1f) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { progressBarRangeInfo = ProgressBarRangeInfo(progress.coerceIn(0f, 1f), 0f..1f) },
+            )
+            Text(percent, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
+            TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) }
+        }
+    }
+}
