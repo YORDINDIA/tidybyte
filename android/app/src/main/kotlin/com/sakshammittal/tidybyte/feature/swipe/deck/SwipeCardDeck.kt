@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -617,8 +618,11 @@ private fun DeckButton(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
-        Box(Modifier.size(size).clip(CircleShape).background(fill), contentAlignment = Alignment.Center) {
-            Icon(painterResource(icon), a11yName, Modifier.size(size * 0.45f), tint = LocalTidyColors.current.onFill)
+        // Every circle sits in a 60 dp slot, so the circles share a center line and the labels a baseline.
+        Box(Modifier.height(60.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(size).clip(CircleShape).background(fill), contentAlignment = Alignment.Center) {
+                Icon(painterResource(icon), a11yName, Modifier.size(size * 0.45f), tint = LocalTidyColors.current.onFill)
+            }
         }
         if (showLabel) {
             Text(

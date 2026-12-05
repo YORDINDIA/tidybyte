@@ -4,8 +4,10 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.os.Looper
 import androidx.annotation.OptIn
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
@@ -77,7 +79,7 @@ internal class DeckHarness(items: List<MediaItem>) {
         reviewReason: String? = null,
         cardFor: (MediaItem) -> DeckCard = { DeckCard(it) },
     ) {
-        Box(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             SwipeCardDeck(
                 cards = queue.map(cardFor),
                 canUndo = history.isNotEmpty(),
