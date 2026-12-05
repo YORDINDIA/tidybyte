@@ -169,7 +169,7 @@ private fun WithBanner(partialAccess: Boolean, onSelectMore: () -> Unit, content
 
 /** Centered when it fits, scrolls at large font sizes. */
 @Composable
-private fun Centered(modifier: Modifier = Modifier.fillMaxSize(), content: @Composable () -> Unit) {
+private fun Centered(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val minHeight = maxHeight
         Box(

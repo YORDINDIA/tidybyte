@@ -29,7 +29,7 @@ import com.sakshammittal.tidybyte.R
 fun <T> SortMenu(
     selected: T,
     options: List<T>,
-    @StringRes label: (T) -> Int,
+    label: (T) -> Int,
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
     @StringRes title: Int = R.string.sort,
