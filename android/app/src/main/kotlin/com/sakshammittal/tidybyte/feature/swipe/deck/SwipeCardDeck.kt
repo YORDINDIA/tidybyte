@@ -477,10 +477,40 @@ private fun CardSlot(
         label = "depth",
     )
     val shape = MaterialTheme.shapes.large
-    val semantics = if (isTop) {
-        topCardSemantics(item, reviewReason, item.key in shown, item.key in failed, slot.card.isMotionPhoto && onPlayMotion != null, zoom.isZoomed, canUndo, onAction, onUndo, onRetry, onPlay, onPlayMotion, onToggleZoom)
-    } else {
-        Modifier.clearAndSetSemantics { }
+    val isShown = item.key in shown
+    val isFailed = item.key in failed
+    val context = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0]
+    val kind = stringResource(if (item.isVideo) R.string.video else R.string.photo)
+    val size = if (item.sizeBytes > 0) Formatters.fileSize(context, item.sizeBytes) else stringResource(R.string.size_unknown)
+    val pending = stringResource(R.string.not_loaded_yet_delete_is_off_until_it_shows)
+    val label = listOfNotNull(reviewReason, kind, Formatters.mediumDate(item.dateMs, locale), size, pending.takeUnless { isShown }).joinToString(", ")
+    val keep = stringResource(R.string.keep_2)
+    val delete = stringResource(R.string.delete_2)
+    val skip = stringResource(R.string.skip)
+    val album = stringResource(R.string.add_to_album)
+    val undo = stringResource(R.string.undo)
+    val retryLabel = stringResource(R.string.try_loading_again)
+    val playVideo = stringResource(R.string.play_video)
+    val playMotion = stringResource(R.string.swipe_play_motion)
+    val zoomIn = stringResource(R.string.zoom_in)
+    val zoomOut = stringResource(R.string.zoom_out)
+    // Only the top card speaks; TalkBack users decide through these actions.
+    val semantics = if (!isTop) Modifier.clearAndSetSemantics { } else Modifier.clearAndSetSemantics {
+        contentDescription = label
+        customActions = buildList {
+            add(CustomAccessibilityAction(keep) { onAction(DeckAction.Keep); true })
+            add(CustomAccessibilityAction(delete) { onAction(DeckAction.Delete); true })
+            add(CustomAccessibilityAction(skip) { onAction(DeckAction.Skip); true })
+            add(CustomAccessibilityAction(album) { onAction(DeckAction.Album); true })
+            if (canUndo) add(CustomAccessibilityAction(undo) { onUndo(); true })
+            if (isFailed) add(CustomAccessibilityAction(retryLabel) { onRetry(); true })
+            if (item.isVideo && !isFailed) add(CustomAccessibilityAction(playVideo) { onPlay(); true })
+            if (slot.card.isMotionPhoto && onPlayMotion != null) add(CustomAccessibilityAction(playMotion) { onPlayMotion(); true })
+            if (!item.isVideo && isShown) {
+                add(CustomAccessibilityAction(if (zoom.isZoomed) zoomOut else zoomIn) { onToggleZoom(); true })
+            }
+        }
     }
     DeckCardFace(
         card = slot.card,
@@ -514,56 +544,6 @@ private fun CardSlot(
             }
             .then(semantics),
     )
-}
-
-@Composable
-private fun topCardSemantics(
-    item: MediaItem,
-    reviewReason: String?,
-    isShown: Boolean,
-    isFailed: Boolean,
-    canPlayMotion: Boolean,
-    isZoomed: Boolean,
-    canUndo: Boolean,
-    onAction: (DeckAction) -> Unit,
-    onUndo: () -> Unit,
-    onRetry: () -> Unit,
-    onPlay: () -> Unit,
-    onPlayMotion: (() -> Unit)?,
-    onToggleZoom: () -> Unit,
-): Modifier {
-    val context = LocalContext.current
-    val locale = LocalConfiguration.current.locales[0]
-    val kind = stringResource(if (item.isVideo) R.string.video else R.string.photo)
-    val size = if (item.sizeBytes > 0) Formatters.fileSize(context, item.sizeBytes) else stringResource(R.string.size_unknown)
-    val pending = stringResource(R.string.not_loaded_yet_delete_is_off_until_it_shows)
-    val label = listOfNotNull(reviewReason, kind, Formatters.mediumDate(item.dateMs, locale), size, pending.takeUnless { isShown }).joinToString(", ")
-    val keep = stringResource(R.string.keep_2)
-    val delete = stringResource(R.string.delete_2)
-    val skip = stringResource(R.string.skip)
-    val album = stringResource(R.string.add_to_album)
-    val undo = stringResource(R.string.undo)
-    val retry = stringResource(R.string.try_loading_again)
-    val playVideo = stringResource(R.string.play_video)
-    val playMotion = stringResource(R.string.swipe_play_motion)
-    val zoomIn = stringResource(R.string.zoom_in)
-    val zoomOut = stringResource(R.string.zoom_out)
-    return Modifier.clearAndSetSemantics {
-        contentDescription = label
-        customActions = buildList {
-            add(CustomAccessibilityAction(keep) { onAction(DeckAction.Keep); true })
-            add(CustomAccessibilityAction(delete) { onAction(DeckAction.Delete); true })
-            add(CustomAccessibilityAction(skip) { onAction(DeckAction.Skip); true })
-            add(CustomAccessibilityAction(album) { onAction(DeckAction.Album); true })
-            if (canUndo) add(CustomAccessibilityAction(undo) { onUndo(); true })
-            if (isFailed) add(CustomAccessibilityAction(retry) { onRetry(); true })
-            if (item.isVideo && !isFailed) add(CustomAccessibilityAction(playVideo) { onPlay(); true })
-            if (canPlayMotion && onPlayMotion != null) add(CustomAccessibilityAction(playMotion) { onPlayMotion(); true })
-            if (!item.isVideo && isShown) {
-                add(CustomAccessibilityAction(if (isZoomed) zoomOut else zoomIn) { onToggleZoom(); true })
-            }
-        }
-    }
 }
 
 /** Delete, Skip, Undo, Album, Keep from the start edge, so RTL mirrors it with the gestures (`SwipeCardDeck.swift:575-660`). */
