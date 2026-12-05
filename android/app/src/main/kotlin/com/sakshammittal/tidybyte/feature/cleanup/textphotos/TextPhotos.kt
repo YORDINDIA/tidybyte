@@ -5,6 +5,7 @@ import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.analysis.api.AnalysisEngine
 import com.sakshammittal.tidybyte.core.analysis.api.TextAmount
 import com.sakshammittal.tidybyte.core.data.api.ScanRun
+import com.sakshammittal.tidybyte.core.data.db.AssetFingerprint
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaQueries
 import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
@@ -62,12 +63,13 @@ object TextPhotoPolicy {
     }
 
     /**
-     * True when a saved photo must leave the result (iOS `restoreSavedScan`): edited since the scan (its text may
-     * differ), now a favorite, or now a screenshot. [now] is null when the library did not return it: that means gone
-     * only under [fullAccess] (SAFE-17).
+     * True when a saved photo must leave the result (iOS `restoreSavedScan`): another file now (the delete guard's
+     * fingerprint differs, so its text may differ), now a favorite, or now a screenshot. Not `GENERATION_MODIFIED`: a
+     * trash and a Restore change it too. [now] is null when the library did not return it: that means gone only under
+     * [fullAccess] (SAFE-17).
      */
     fun isStale(saved: MediaItem, now: MediaItem?, fullAccess: Boolean): Boolean =
-        if (now == null) fullAccess else now.generationModified != saved.generationModified || now.isFavorite || MediaQueries.isScreenshot(now)
+        if (now == null) fullAccess else AssetFingerprint.of(now) != AssetFingerprint.of(saved) || now.isFavorite || MediaQueries.isScreenshot(now)
 }
 
 /** A finished scan: the text photos as the scan saw them, and the photos it could not load or read. */
@@ -75,8 +77,8 @@ object TextPhotoPolicy {
 data class TextPhotoResult(val scannedAtMs: Long, val photos: List<SavedItem>, val skipped: Int, val failed: Int)
 
 /**
- * Where an interrupted scan stops. [scannedAtMs] fixes the candidate cutoff, so a resume a day later reads the same
- * candidates. [library] is [libraryDigest] of the candidates: a resume needs the same set (iOS compares `candidateIds`).
+ * Where an interrupted scan stops. [library] is [libraryDigest] of the candidates: a resume needs the same set (iOS
+ * compares `candidateIds`). A resumed scan keeps its first [scannedAtMs] (iOS `scanDate = resume.scanDate`).
  */
 @Serializable
 data class TextPhotoCheckpoint(
@@ -95,11 +97,13 @@ private const val CHECKPOINT_EVERY = 10
  * loaded (skipped), `succeeded = false` when recognition failed (failed).
  */
 class TextPhotoScanner(private val read: suspend (MediaItem) -> TextAmount?) {
-    suspend fun scan(run: ScanRun<TextPhotoCheckpoint>, scannedAtMs: Long, candidates: List<MediaItem>): TextPhotoResult {
+    /** [candidates] come from [TextPhotoPolicy.candidates] at [nowMs], so a resume never misses a photo that aged in. */
+    suspend fun scan(run: ScanRun<TextPhotoCheckpoint>, nowMs: Long, candidates: List<MediaItem>): TextPhotoResult {
         // The cursor indexes this order; the digest ignores order, so sort by key to make both agree.
         val items = candidates.sortedBy { it.key }
         val library = libraryDigest(items)
-        val resume = run.resumeFrom?.takeIf { it.library == library && it.scannedAtMs == scannedAtMs }
+        val resume = run.resumeFrom?.takeIf { it.library == library }
+        val scannedAtMs = resume?.scannedAtMs ?: nowMs
         val photos = resume?.photos.orEmpty().toMutableList()
         var skipped = resume?.skipped ?: 0
         var failed = resume?.failed ?: 0

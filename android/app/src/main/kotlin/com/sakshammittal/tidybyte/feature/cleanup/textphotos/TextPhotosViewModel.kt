@@ -133,11 +133,9 @@ class TextPhotosViewModel(
         val clock = clock
         val age = age
         scans.start(TOOL, STAMP, TextPhotoResult.serializer(), TextPhotoCheckpoint.serializer()) {
-            // A resume keeps the first run's time, so the 2-week cutoff and the candidates stay the same.
-            val scannedAt = resumeFrom?.scannedAtMs ?: clock()
-            val candidates = media.query(TextPhotoPolicy.candidates(scannedAt))
-            scanner.scan(this, scannedAt, candidates).also { result ->
-                val shown = TextPhotoPolicy.visible(result.photos.map { it.item() }, age, scannedAt, ItemSort.Oldest)
+            val now = clock()
+            scanner.scan(this, now, media.query(TextPhotoPolicy.candidates(now))).also { result ->
+                val shown = TextPhotoPolicy.visible(result.photos.map { it.item() }, age, result.scannedAtMs, ItemSort.Oldest)
                 recordCount(shown.size)
             }
         }

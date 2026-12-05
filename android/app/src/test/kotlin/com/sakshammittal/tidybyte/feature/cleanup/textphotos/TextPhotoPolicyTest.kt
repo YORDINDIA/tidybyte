@@ -20,6 +20,12 @@ import org.junit.Test
 class TextPhotoPolicyTest {
     private val zone = ZoneId.of("Europe/Berlin")
 
+    private companion object {
+        const val DAY0 = 1_000L
+        const val DAY1 = DAY0 + 86_400_000L
+        const val DAY40 = DAY0 + 40 * 86_400_000L
+    }
+
     private fun ms(year: Int, month: Int, day: Int, hour: Int = 10) = ZonedDateTime.of(year, month, day, hour, 0, 0, 0, zone).toInstant().toEpochMilli()
 
     private fun amount(characters: Int, lines: Int, succeeded: Boolean = true) = TextAmount(characters, lines, 0.1f, succeeded)
@@ -98,7 +104,8 @@ class TextPhotoPolicyTest {
     fun aSavedPhotoLeavesWhenEditedNewlyFavoriteNewlyAScreenshotOrGoneUnderFullAccess() {
         val saved = mediaItem(1)
         assertFalse(TextPhotoPolicy.isStale(saved, saved, fullAccess = true))
-        assertTrue("Edited", TextPhotoPolicy.isStale(saved, saved.copy(generationModified = 99), fullAccess = false))
+        assertTrue("Edited", TextPhotoPolicy.isStale(saved, saved.copy(sizeBytes = 900_000), fullAccess = false))
+        assertFalse("A trash and a Restore change only the generation", TextPhotoPolicy.isStale(saved, saved.copy(generationModified = 99), fullAccess = true))
         assertTrue("Favorite", TextPhotoPolicy.isStale(saved, saved.copy(isFavorite = true), fullAccess = false))
         assertTrue("Screenshot", TextPhotoPolicy.isStale(saved, saved.copy(relativePath = "Pictures/Screenshots/"), fullAccess = false))
         assertTrue("Gone", TextPhotoPolicy.isStale(saved, null, fullAccess = true))
@@ -121,7 +128,7 @@ class TextPhotoPolicyTest {
         }
         val first = FakeScanRun<TextPhotoCheckpoint>(stopAfter = 1)
         try {
-            scanner.scan(first, 1_000, items)
+            scanner.scan(first, DAY0, items)
             error("The run should stop at its first checkpoint")
         } catch (_: CancellationException) {
         }
@@ -133,20 +140,20 @@ class TextPhotoPolicyTest {
 
         reads.clear()
         val resumed = FakeScanRun(resumeFrom = checkpoint)
-        val result = scanner.scan(resumed, 1_000, items.shuffled())
+        val result = scanner.scan(resumed, DAY1, items.shuffled())
         assertEquals("The resume reads only the rest", byKey.drop(10), reads)
+        assertEquals("A resume keeps the first scan time", DAY0, result.scannedAtMs)
         assertEquals(listOf(5L, 10, 15, 20, 25), result.photos.map(SavedItem::id).sorted())
         assertEquals(1, result.skipped)
         assertEquals(1, result.failed)
         assertEquals(1f, resumed.progress.last())
 
-        // One candidate more: the checkpoint expires and the scan starts again.
-        reads.clear()
-        scanner.scan(FakeScanRun(resumeFrom = checkpoint), 1_000, items + mediaItem(26))
-        assertEquals(26, reads.size)
-        // Another scan time: also a fresh start.
-        reads.clear()
-        scanner.scan(FakeScanRun(resumeFrom = checkpoint), 2_000, items)
-        assertEquals(25, reads.size)
+        // A photo aged in, or one was deleted or edited: other candidates, so the scan starts again at the new time.
+        for (changed in listOf(items + mediaItem(26), items.drop(1), items.drop(1) + items[0].copy(generationModified = 99))) {
+            reads.clear()
+            val restart = scanner.scan(FakeScanRun(resumeFrom = checkpoint), DAY40, changed)
+            assertEquals(changed.size, reads.size)
+            assertEquals(DAY40, restart.scannedAtMs)
+        }
     }
 }
