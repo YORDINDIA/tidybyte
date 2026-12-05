@@ -1,12 +1,15 @@
 package com.sakshammittal.tidybyte.feature.cleanup.common
 
 import android.content.Context
-import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -78,7 +81,7 @@ class CleanupDeleteStateTest {
             TidyTheme {
                 if (shown) {
                     val snackbar = remember { SnackbarHostState() }
-                    Scaffold(snackbarHost = { TidySnackbarHost(snackbar) }) { }
+                    Box(Modifier.fillMaxSize()) { TidySnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter)) }
                     CleanupDeleteEffects(state, snackbar)
                 }
             }
