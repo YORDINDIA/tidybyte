@@ -103,8 +103,34 @@ fun SwipeHomeScreen(
     val default = settings.collectAsStateWithLifecycle(null).value?.defaultSwipeFilter ?: SwipeFilter.NotSwipedYet
     var showDates by rememberSaveable { mutableStateOf(false) }
     var showAlbums by rememberSaveable { mutableStateOf(false) }
-    val title = stringResource(R.string.swipe)
+    SwipeHomeContent(counts, default, onStart, onPickDate = { showDates = true }, onPickAlbum = { showAlbums = true }, modifier, banners)
+    if (showDates) {
+        DateCutoffSheet(today(), onDismiss = { showDates = false }, onStart = { day ->
+            showDates = false
+            onStart(SwipeFilter.AllMediaBefore(day.toEpochDay()))
+        })
+    }
+    if (showAlbums) {
+        AlbumPickerSheet(media, loader, onDismiss = { showAlbums = false }, onPick = { path ->
+            showAlbums = false
+            onStart(SwipeFilter.Album(path))
+        })
+    }
+}
 
+/** The stateless home, for [SwipeHomeScreen] and the previews. Null [counts] = still counting. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun SwipeHomeContent(
+    counts: SwipeHomeCounts?,
+    default: SwipeFilter,
+    onStart: (SwipeFilter) -> Unit,
+    onPickDate: () -> Unit,
+    onPickAlbum: () -> Unit,
+    modifier: Modifier = Modifier,
+    banners: @Composable ColumnScope.() -> Unit = {},
+) {
+    val title = stringResource(R.string.swipe)
     Scaffold(modifier, topBar = { TopAppBar(title = { Text(title) }) }) { padding ->
         Box(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
             Column(
@@ -119,24 +145,12 @@ fun SwipeHomeScreen(
                     FilterCard(R.drawable.ic_blur_on, R.string.worst_shots, R.string.review_low_scoring_photos_lowest_first, scansLibrary = true, marked = c?.marked(SwipeFilter.WorstShots)) { onStart(SwipeFilter.WorstShots) }
                     FilterCard(R.drawable.ic_swap_vert, R.string.largest_first, R.string.biggest_photos_and_videos_first, scansLibrary = true, marked = c?.marked(SwipeFilter.LargestFirst)) { onStart(SwipeFilter.LargestFirst) }
                     FilterCard(R.drawable.ic_photo_library, R.string.all_media, R.string.every_photo_and_video_including_ones_you_skipped, isDefault = default == SwipeFilter.AllMedia, count = c?.total?.takeIf { it > 0 }, marked = c?.marked(SwipeFilter.AllMedia)) { onStart(SwipeFilter.AllMedia) }
-                    FilterCard(R.drawable.ic_calendar_month, R.string.photos_before_a_date, R.string.review_photos_and_videos_taken_on_or_before_a_date, marked = c?.marked("allMediaBefore.")) { showDates = true }
+                    FilterCard(R.drawable.ic_calendar_month, R.string.photos_before_a_date, R.string.review_photos_and_videos_taken_on_or_before_a_date, marked = c?.marked("allMediaBefore."), onClick = onPickDate)
                     FilterCard(R.drawable.ic_folder_off, R.string.platform_not_in_any_user_album, R.string.photos_not_organized_into_your_albums, isDefault = default == SwipeFilter.NotInAnyAlbum, marked = c?.marked(SwipeFilter.NotInAnyAlbum)) { onStart(SwipeFilter.NotInAnyAlbum) }
-                    FilterCard(R.drawable.ic_folder, R.string.specific_album, R.string.review_photos_from_a_specific_album, marked = c?.marked("album.")) { showAlbums = true }
+                    FilterCard(R.drawable.ic_folder, R.string.specific_album, R.string.review_photos_from_a_specific_album, marked = c?.marked("album."), onClick = onPickAlbum)
                 }
             }
         }
-    }
-    if (showDates) {
-        DateCutoffSheet(today(), onDismiss = { showDates = false }, onStart = { day ->
-            showDates = false
-            onStart(SwipeFilter.AllMediaBefore(day.toEpochDay()))
-        })
-    }
-    if (showAlbums) {
-        AlbumPickerSheet(media, loader, onDismiss = { showAlbums = false }, onPick = { path ->
-            showAlbums = false
-            onStart(SwipeFilter.Album(path))
-        })
     }
 }
 
