@@ -6,6 +6,9 @@ import android.graphics.Bitmap
 import android.provider.MediaStore
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.sakshammittal.tidybyte.core.analysis.ml.MlKitFaces
+import com.sakshammittal.tidybyte.core.analysis.ml.MlKitLabels
+import com.sakshammittal.tidybyte.core.analysis.ml.MlKitText
 import com.sakshammittal.tidybyte.fakes.mediaItem
 import java.io.ByteArrayInputStream
 import java.io.IOException
@@ -68,20 +71,32 @@ class DefaultAnalysisEngineTest {
     @Test
     fun closeBeforeUseLoadsNothing() {
         var opens = 0
-        DefaultAnalysisEngine(app) { opens++; error("unused") }.close()
+        DefaultAnalysisEngine(
+            app,
+            MlKitText { opens++; error("unused") },
+            MlKitLabels { opens++; error("unused") },
+            MlKitFaces { opens++; error("unused") },
+        ) { opens++; error("unused") }.close()
         assertEquals(0, opens)
     }
 
     @Test
-    fun mlKitMethodsReturnNeutralValuesUntilAnd11() = runTest {
+    fun mlKitFailuresReadAsFailedTextNoLabelsAndNoFace() = runTest {
+        val engine = DefaultAnalysisEngine(
+            app,
+            MlKitText { error("no ML Kit") },
+            MlKitLabels { error("no ML Kit") },
+            MlKitFaces { error("no ML Kit") },
+        ) { error("no model in this test") }
         val bitmap = Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888)
-        val text = noModel.text(bitmap)
+        val text = engine.text(bitmap)
         assertFalse(text.succeeded)
         assertFalse(text.isTextHeavy)
-        assertTrue(noModel.labels(bitmap, 0.1f).isEmpty())
-        val faces = noModel.faces(bitmap)
+        assertTrue(engine.labels(bitmap, 0.1f).isEmpty())
+        val faces = engine.faces(bitmap)
         assertEquals(0, faces.count)
         assertNull(faces.minEyeOpenProbability)
-        assertNull(noModel.motionPhoto(mediaItem(1)))
+        assertNull(engine.motionPhoto(mediaItem(1)))
+        engine.close()
     }
 }
