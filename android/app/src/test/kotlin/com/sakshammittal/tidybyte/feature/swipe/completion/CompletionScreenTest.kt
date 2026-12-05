@@ -131,6 +131,7 @@ class CompletionScreenTest {
         }
         composeRule.waitForIdle()
         composeRule.onNodeWithText(text(R.string.deletion_error)).assertIsDisplayed()
+        save("${name}_review_top")
         shown(text(R.string.review_changes))
         shown(text(R.string.x_marked_for_deletion_x, plural(R.plurals.n_item, 3), size(12_000_000)))
         composeRule.onNodeWithContentDescription(text(R.string.review_marked_items)).performScrollTo().assertIsDisplayed()

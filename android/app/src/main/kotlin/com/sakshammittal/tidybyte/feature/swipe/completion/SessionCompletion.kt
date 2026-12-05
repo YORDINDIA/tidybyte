@@ -29,7 +29,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -48,6 +47,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.font.FontWeight
@@ -197,7 +197,7 @@ private fun PendingBlock(
                     .clearAndSetSemantics {
                         contentDescription = reviewLabel
                         role = Role.Button
-                        onClick { onReview(); true }
+                        if (busy) disabled() else onClick { onReview(); true }
                     },
                 horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
             ) {
@@ -205,7 +205,8 @@ private fun PendingBlock(
                     MediaThumbnail(item, loader, Modifier.size(64.dp).clip(MaterialTheme.shapes.small))
                 }
             }
-            OutlinedButton(onClick = onReview, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            // A link under the strip, not a second button shape beside Delete.
+            TextButton(onClick = onReview, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(reviewLabel)
             }
         }
