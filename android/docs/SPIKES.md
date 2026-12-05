@@ -417,3 +417,97 @@ The decor view resolves RTL only after its first layout pass. Read the direction
 - `app/proguard-rules.pro`: the five SP7b `-assumenosideeffects` rules (ML Kit telemetry through Play services).
 
 `testInstrumentationRunner` was already set by the scaffold.
+
+## Wave 0 closing check
+
+- **Date:** 2026-12-05
+- **Build:** `feat/android` at 356f23c, `installStandardDebug` (one build, installed on each AVD)
+- **AVDs:** tb36 (API 36, gesture navigation), tb30 (API 30, 3-button navigation), tb34 (API 34, step 7 only). One emulator at a time, fixed ports 5580, 5582 and 5584. All AVDs are pixel_7, 1080x2400, 420 dpi.
+- **Driver:** `w0close.py` (uiautomator dumps, taps by text). Screenshots and logs are in `/private/tmp/claude-501/s/364389975306/scratchpad/w0close/` (below: `w0close/`).
+- **Result:** PASS on all 8 steps. Issues found are in "Findings".
+
+| Step | tb36 (API 36) | tb30 (API 30) |
+|---|---|---|
+| 1. 4-tab shell, light and dark | PASS. Each tab is selected and shows its title. | PASS |
+| 2. System bar icons legible | PASS | PASS |
+| 3. Deep links (7) and onNewIntent | PASS, 7/7. onNewIntent: same pid, `LaunchState: UNKNOWN`. | PASS, 7/7. onNewIntent: same pid. |
+| 4. 13 Cleanup tools open and go back | PASS, 13/13 | PASS, 13/13 |
+| 5. RTL (`ar`, `iw`) | PASS, mirrors | PASS, mirrors |
+| 6. Rotation keeps state | PASS. No navigation rail. | not run (not asked) |
+| 7. Photos and videos labels | tb34: "Always allow all" | |
+| 8. logcat: our package | PASS: 0 FATAL, 0 ANR, 0 StrictMode | PASS: 0 FATAL, 0 ANR, 0 StrictMode |
+
+### 1 and 2: tabs and system bars
+
+- Screenshots: `w0close/api36-{light,dark}-tab-{swipe,cleanup,storage,settings}.png`, contact sheets `w0close/api36-{light,dark}-tabs.png`. Same names with `api30-`.
+- Bar crops (top 120 px and bottom 160 px of each tab, stacked): `w0close/api36-{light,dark}-bars.png`, `w0close/api30-{light,dark}-bars.png`.
+- tb36 light: dark grey status icons and a dark gesture handle on a light surface (#faf8ff, nav bar #eeedf4). Dark: white status icons and a light handle on #121318 (nav bar #1e1f25).
+- tb30 light: dark grey status icons; dark grey 3-button icons (#666666) on a near-white band (#fdfdfe). Dark: white icons on #111317. The app surface is #f9f9ff light and #10131b dark.
+- The colors differ between the AVDs because `TidyTheme` uses `dynamicLightColorScheme` and `dynamicDarkColorScheme` on API 31 and higher. The tb36 values come from the emulator wallpaper. Only tb30 shows the static Tidy palette.
+
+### 3: deep links
+
+`adb shell am start -W -a android.intent.action.VIEW -d <uri> com.sakshammittal.tidybyte` after `am force-stop`, then a uiautomator dump.
+
+| URI | Tab | Title |
+|---|---|---|
+| `tidybyte://storage` | Storage | Storage |
+| `tidybyte://activity` | Storage | Activity & Savings |
+| `tidybyte://swipe` | Swipe | Swipe |
+| `tidybyte://cleanup` | Cleanup | Cleanup |
+| `tidybyte://cleanup/duplicates` | Cleanup | Duplicates |
+| `tidybyte://cleanup/videoCompression` | Cleanup | Video Compression |
+| `tidybyte://cleanup/unknownTool` | Cleanup | Cleanup (home) |
+
+Same result on both API levels. onNewIntent: the app was open on Cleanup > Duplicates; `tidybyte://activity` moved it to Storage > Activity & Savings. The pid did not change, and `am start` reported `LaunchState: UNKNOWN` (delivered to the running activity). Screenshot: `w0close/api36-link-onnewintent.png`, `w0close/api30-link-onnewintent.png`.
+
+On tb30 the first run reported 2 false failures: a failed `uiautomator dump` returned the previous screen's file. The driver now deletes the old dump first. The rerun passed 7/7.
+
+### 4: Cleanup tools
+
+All 13 tools open their placeholder with the right title on the Cleanup tab, and Back returns to Cleanup home with the scroll position kept. Screenshots: `w0close/api36-tool-duplicates.png`, `w0close/api36-tool-videocompression.png`, `w0close/api36-tools.png`, and the `api30-` versions.
+
+On tb30 each uiautomator dump takes about 13 s (2 GB RAM). In the first run, after Burst Photos, the device ended on the Chat Media placeholder, so the last 3 tools were not found. The probable cause is a slow scroll swipe that registered as a tap: the swipe starts at y=1700, which is on the Chat Media row. This cause is inferred, not proven. A rerun of Motion Photos, Video Compression and Photo Compression from Cleanup home passed.
+
+### 5: RTL
+
+- tb36: `adb shell cmd locale set-app-locales com.sakshammittal.tidybyte --locales ar` (then `iw`), relaunch. Reset with `--locales ""`; `get-app-locales` then returns `[]`.
+- tb30: `cmd locale` does not exist on API 30. The system locale was set instead: `adb root`, `setprop persist.sys.locale ar` (then `iw`), `setprop ctl.restart zygote`. Reset to `en-US` the same way.
+- Both levels, both languages: the tab order is reversed (Settings, Storage, Cleanup, Swipe from left to right). The row icons are on the right and the chevrons point left at the left edge. The back arrow points right and sits at the right edge (x 944 to 1070). On tb30 the status bar and the 3-button bar also mirror.
+- Screenshots: `w0close/api36-{ar,iw}-{cleanup-home,tool}.png`, `w0close/api30-{ar,iw}-{cleanup-home,tool}.png`, sheets `w0close/api36-rtl.png`, `w0close/api30-rtl.png`.
+
+### 6: rotation (tb36)
+
+`settings put system accelerometer_rotation 0`, then `user_rotation 1` and back to `0`. Cleanup > Large Files stayed open in portrait, landscape and portrait again. In landscape (2400x1080 px, about 914x411 dp, a compact height) the app shows the bottom bar, not a navigation rail; the bar items are icon and label side by side, and the bar takes about 210 of 1080 px. The content respects the left cutout inset. Screenshots: `w0close/api36-landscape-tool.png`, `w0close/api36-landscape-cleanup-home.png`, `w0close/api36-portrait-after-rotation.png`.
+
+### 7: Photos and videos labels (tb34)
+
+App info > Permissions > Photos and videos (`com.google.android.permissioncontroller`):
+
+| Resource id | Label |
+|---|---|
+| `allow_radio_button` | Always allow all |
+| `select_radio_button` | Ask every time |
+| `deny_radio_button` | Don’t allow (U+2019 apostrophe) |
+
+The header is "Photos and videos access for this app". These labels come from the PermissionController on this tb34 image; its version was not recorded, and other versions can use other labels. With only `READ_MEDIA_VISUAL_USER_SELECTED` granted (by `pm grant`, not through the photo picker), "Ask every time" is the checked option, and the Permissions list puts Photos and videos under an "Ask every time" heading. Screenshots: `w0close/api34-photos-and-videos.png`, `w0close/api34-photos-and-videos-limited.png`, `w0close/api34-app-permissions.png`. The app was uninstalled from tb34 after the check.
+
+### 8: logcat
+
+Logs: `w0close/logcat-tb36.txt` (92,982 lines), `w0close/logcat-tb30.txt` (65,982 lines). Our pids come from the `Start proc <pid>:com.sakshammittal.tidybyte` lines.
+
+- FATAL: 0 on both.
+- ANR: none for our package. tb30 logged 24 `am_anr` lines for system apps (System UI, GMS, Gboard and others): 7 at 03:38, just after boot, and 17 from 03:56 to 04:03, after the zygote restarts for the locale changes. tb30 and tb34 both showed a "System UI isn't responding" dialog after boot.
+- StrictMode: none from our pids. tb36: 136 lines from `com.google.android.googlequicksearchbox:search`; 4 lines from `system_server` are a flag name that contains "StrictMode". tb30: lines from `googlequicksearchbox:search` and `com.google.android.youtube` only.
+
+### Findings
+
+1. **Light mode, selected tab label:** the selected label has less contrast than the unselected labels. tb36 (dynamic color): #575e71 at 5.6:1 against #44464f at 8.1:1. tb30 (static palette): #405f91 at 5.5:1 against #414754 at 8.0:1. Both pass 4.5:1. Dark mode on tb36 is 9.7:1 for both.
+2. **API 30, 3-button navigation:** the system bar band (#fdfdfe light, #111317 dark) does not match the app's NavigationBar (#ebedf8, #1c2027), so the bottom shows two bands. The light value matches the `enableEdgeToEdge` default scrim over the bar color.
+3. **RTL strings:** "Coming in a later build" (`shell_coming_later`) and the back button content description "Back" (`designsystem_back`) stay English in `ar` and `iw`. Both strings use `tools:ignore="MissingTranslation"`. The untranslated "Back" is an accessibility gap for TalkBack users.
+4. **Placeholders:** the top bar title repeats as the EmptyState title on every tool placeholder.
+5. **Launcher icon:** `AndroidManifest.xml` has no `android:icon`, so Settings shows the default Android icon.
+6. **Wide window:** pixel_7 landscape (about 914x411 dp) stays on the bottom bar and loses about 210 of 1080 px to it. A compact height can correctly keep the bar, so this is not a defect yet. The rail path was not verified.
+7. **Dynamic color:** on API 31 and higher the theme follows the wallpaper, so the teal tertiary and the rest of the Tidy palette show only on API 30. Confirm that this is the intended design.
+
+The emulators were left in this state: night mode off, app locales empty (tb36), system locale en-US (tb30), all stopped. tb36 was left with `accelerometer_rotation` 0; its value before the check was not recorded.
