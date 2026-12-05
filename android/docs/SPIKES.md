@@ -761,3 +761,111 @@ Thumbnails at 256 px, 100 items per pass, run 2 (0 nulls in every pass):
 - tb34: 45 seed files, 5 favorites, both APKs uninstalled. `accelerometer_rotation` was set to 0 during run 1 and to 1 after; it read 1 at the start of run 2. The value before run 1 was not read.
 - All emulators stopped.
 - The test APK was built 4 times on tb36 (first build, the SP5 shell fix, the SP5 activity fix, the thumbnail and partial-access probes), not once. tb30 and tb34 used the last build.
+
+## Wave 2 QA
+
+- **Date:** 2026-12-05
+- **Build:** `feat/android` at 989377a merged into `android/w0-qa` for items 1, 2, 5, 6 (debug and static) and 7. The items marked "d2bbb34" ran after the Wave 3 merge.
+- **AVDs:** tb36 (API 36, port 5580), tb30 (API 30, port 5582), tb34 (API 34, port 5584), tb36aosp (API 36, no Play services). One emulator at a time.
+- **Evidence:** `/private/tmp/claude-501/s/364389975306/scratchpad/w2qa/` (below: `w2qa/`). Each test run has `<name>.am.txt`, `<name>.logcat.txt` and `<name>.spike.txt`.
+- **Probes:** `app/src/androidTest/java/com/sakshammittal/tidybyte/spike/W2QaTest.kt` (`screenRecordings`, `queueMoves`, `reviewReasons`, `facesTiming`). They log to tag `SPIKE` and do not assert.
+- **tb36 baseline:** rotation 1, `animator_duration_scale` null, font 1.0, locale en-US, accessibility null, MANAGE_MEDIA default, 4,734 file rows, 5 favorites.
+
+### 1. Wave 1 fixes (tb30, tb36)
+
+| Check | Result |
+|---|---|
+| tb30 light, 3-button navigation | App bar and the band under it are both (235,237,248). Icons #666, 4.92:1. |
+| tb30 dark | Both (28,32,39). Icons white, 16.34:1. |
+| tb36 `seed.py --sets recordings` | 4 rows, one is `Movies/screen-20240703-180000.mp4`. `MediaQueries.screenRecordings` returns all 4. |
+| tb36 Quick Settings recording | `Movies/screen-20261205-094442.mp4`, owner `com.android.systemui`, 35 s (the stop tap was late). Returned as the 5th row. The file was deleted after. |
+
+Evidence: `w2qa/i1-tb30-*.png`, `w2qa/i1-recordings.*`.
+
+**Result:** PASS
+
+### 2. Access UI (tb34, tb36)
+
+| Step | Result |
+|---|---|
+| Fresh install | "TidyByte Needs Your Photos" page with Allow Access. |
+| Allow Access, then Back in the system dialog | "Photo Access Is Off" page with Open Settings. **FAIL**: the system still asks (no `USER_SET` or `USER_FIXED` flag). Same on tb36. |
+| Allow Access, then Cancel in the photo picker (0 items) | Same "Open Settings" page. **FAIL**, same cause. |
+| `pm clear`, Don't allow, Don't allow | First deny: Allow Access again. Second deny: Open Settings. Open Settings opens the Settings app-info page. PASS |
+| Partial access, 0 items | The system dialog "Allow TidyByte to access more photos…" with "Don't select more". Then "No Photos Shared Yet" with Select Photos, Open Settings, Try Again. PASS |
+| Select Photos, select 3, "Allow (3)" | Home with the long banner "Limited Photo Access / You shared some photos with TidyByte. To clean up your whole library, share all of them." and Add More Photos. PASS |
+| Cleanup tab, then back | Short text "TidyByte can only see the photos you selected." PASS |
+| Kill and relaunch, 0 selected | The dialog shows once per cold launch. No dialog on a hot resume. PASS |
+| Kill and relaunch, 3 selected | No picker. `AccessGate.shouldOfferPicker` offers it only when 0 items are visible. The brief expects one picker. |
+| Font scale 200% | No clipping. The permission page and the off page scroll (Allow Access is below the fold). The "Settings" nav label ends about 12 px from the screen edge. PASS |
+| Full access | No banner. PASS |
+
+- Cause of the FAIL: Back and Cancel return a non-empty map with all values false. The callback sets `hasRequestedMediaAccess = true`. `shouldShowRequestPermissionRationale` is false after a dismiss, so `PermissionAsk.of` reads DeniedForever.
+- Dialog labels: API 34 "Select photos and videos / Allow all / Don't allow". API 36 "Allow limited access / Allow all / Don't allow".
+- 0 FATAL. tb34 afterwards: `font_scale` deleted (it was null), APKs uninstalled.
+
+Evidence: `w2qa/i2-*.png`.
+
+**Result:** FAIL (Back or Cancel in the first dialog locks the user on Open Settings).
+
+### 5. Moves
+
+`MoveRoundTripDeviceTest`:
+
+| AVD | Move 3 | Reverse 3 |
+|---|---|---|
+| tb30 | 1 dialog, 2,553 ms | 1 dialog, 1,921 ms |
+| tb36, dialog | 1 dialog, 1,179 ms | 1 dialog, 1,113 ms |
+| tb36, MANAGE_MEDIA allowed | 0 dialogs, 1,076 ms | 0 dialogs, 1,144 ms |
+
+MANAGE_MEDIA was set back to default.
+
+Banner on tb36 (`W2QaTest#queueMoves` queues 2 Album decisions to `Pictures/TBSeed/W2Moves/`):
+
+- The Swipe tab shows "2 moves waiting / These files go to their new folders when you allow it." with Discard and Move Now.
+- Move Now: 1 dialog, "Allow TidyByte to modify 2 photos?". After Allow, both files are in `W2Moves/`, both rows are Applied, and the banner goes away.
+- Discard on a second pair (`-e skip 2`): the banner goes away, the 2 queued rows are deleted, and the files do not move.
+- Clean-up: the 2 moved files were moved back to `Bulk/` with `mv`. `W2Moves/` and `TBSeedMoved/` were removed with `rmdir`.
+
+**Result:** PASS
+
+### 6. ML Kit (debug and static, 989377a)
+
+- `MlKitDeviceTest` on tb36: OK (4 tests). Text set 7 of 7 heavy, Distinct 0 heavy. `face_01` 1 face (eye open 0.996), `face_02` 2 faces. Element confidences: n = 164, min 0.666, median 0.858.
+- `W2QaTest#facesTiming` on tb36, 100 non-bulk seed photos at the 512 px analysis edge, ACCURATE: first call 64.3 ms; warm p50 13.8 ms, p95 15.0 ms, max 21.5 ms. Host load about 9.9.
+- Static check on the plain `standardRelease` (R8, obfuscated), `mapping.txt`: `zao` → `lr4`, `MethodInvocation` → `mb2`, `zap` → `nr4`. `zzoe`, `zztf` and `zzue` are removed. `TelemetryLogging` is merged into `xk5` (`mlkit_vision_face_bundled.zzcj`). `new lr4` is only in `xk5.c`; `xk5.b` is called only from `GoogleApiManager.handleMessage`. `mb2` is created only in `zacd` and in an `ActivityResult` creator. No ML Kit class calls the telemetry client. PASS
+
+### 7. Review reasons (tb36)
+
+`W2QaTest#reviewReasons`, `AppContainer.reviewReasons.reason(item)`, two passes:
+
+| Input | Expected | Got | Cold ms | Warm ms |
+|---|---|---|---|---|
+| `Blurry/` first | Blurry | Blurry | 102.1 | 9.5 |
+| `Dark/` first | Dark | **Blurry** | 9.5 | 10.9 |
+| `Overexposed/` first | Bright | **null** | 199.1 | 36.2 |
+| Screenshot | Screenshot | Screenshot | 0.4 | 0.3 |
+| `Movies/TBSeed/Large/` | Large | Large | 0.2 | 0.1 |
+| Favorite | null | null | 0.0 | 0.0 |
+
+Host check at 512 px:
+
+- `dark_*` Laplacian variance is 1.5 to 5.3, below the Medium limit of 70. Mean luma is 0.036 to 0.077. Blurry is checked first, so it wins. The variance scales with the square of the contrast, so almost every dark photo also reads as blurry.
+- `overexposed_*` mean luma: 0.761, 0.856, 0.889, 0.998, 0.648, 0.963. Only 3 of 6 are above 0.88. `overexposed_5` has variance 22.9, so it reads as Blurry. `overexposed_0` (0.761) fell through to faces and returned null.
+
+**Result:** FAIL against the brief. The rules do what the code says; the seed and the rule order disagree with the expected labels.
+
+### 3. Deck on DeckPreviewScreen (989377a, superseded)
+
+This pass ran before the Wave 3 merge, on `DeckPreviewScreen`. It is kept for the numbers; the real-session pass is below.
+
+- Home: 7 cards in order (Not Swiped Yet, Worst Shots, Largest First, All Media 4,690, Photos Before a Date, Not in Any Album, Specific Album).
+- Date sheet: 6 Months, 1 Year (default), 3 Years. 3 Years gives "1 of 4423", equal to the MediaStore count.
+- Album sheet: "zzqq" gives "No Albums / Try a different search term". Distinct opens "1 of 32".
+- Drags from the centre: 300 px snaps back, 450 px commits (the limit is 0.4 x 996 = 398 px). A 200 px flick in 50 ms commits; a 1,500 ms slow drag snaps back. Up 700 px commits Album, but the ALBUM stamp is not visible: the card is cut at the deck top edge (y ≈ 300) during the drag.
+- Buttons and keys 22, 21, 19, 20, Ctrl+Z work.
+- Delete gate (an undecodable `broken_0.jpg`): Delete is dimmed; the button and key 21 do nothing; a left drag snaps back with "Delete is off until the photo loads." The card description says "Not loaded yet" while the card shows "Couldn't load this photo".
+- Worst Shots shows "Available after the quality scan ships" under the title "1 of 4680".
+- `animator_duration_scale 0`: no tilt, quarter travel, decisions commit.
+- TalkBack: focus and descriptions work ("Photo, May 11, 2024, 292 kB"). Injected gestures reach the app as drags, so the actions menu was not driven.
+- Arabic: the button row is mirrored (Delete on the right). A right drag shows the حذف stamp, a left drag the احتفاظ stamp. Keys 22 and 21 are mirrored. Recordings `w2qa/i3-ltr.mp4` (106 s), `w2qa/i3-ar.mp4` (35.6 s), screenshot `w2qa/i3-ar.png`.
