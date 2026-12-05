@@ -34,12 +34,14 @@ import com.sakshammittal.tidybyte.app.navigation.toEntries
 import com.sakshammittal.tidybyte.feature.access.AccessGateState
 import com.sakshammittal.tidybyte.feature.access.AccessGated
 import com.sakshammittal.tidybyte.feature.activity.ActivityPlaceholder
+import com.sakshammittal.tidybyte.feature.cleanup.blurry.BlurryScreen
 import com.sakshammittal.tidybyte.feature.cleanup.bursts.BurstsScreen
 import com.sakshammittal.tidybyte.feature.cleanup.duplicates.DuplicatesScreen
 import com.sakshammittal.tidybyte.feature.cleanup.home.CleanupHomeScreen
 import com.sakshammittal.tidybyte.feature.cleanup.largefiles.LargeFilesScreen
 import com.sakshammittal.tidybyte.feature.cleanup.screenrecordings.ScreenRecordingsScreen
 import com.sakshammittal.tidybyte.feature.cleanup.screenshots.ScreenshotsScreen
+import com.sakshammittal.tidybyte.feature.cleanup.similar.SimilarScreen
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
 import com.sakshammittal.tidybyte.feature.cleanup.CompressionHistoryPlaceholder
 import com.sakshammittal.tidybyte.feature.cleanup.ToolPlaceholder
@@ -209,6 +211,13 @@ private fun ToolDestination(tool: CleanupTool, navigator: Navigator, access: Acc
         )
         CleanupTool.Bursts -> BurstsScreen(
             c.scans, c.media, c.access, c.thumbnails, c.cleanupDelete, c.appScope, back, onSelectMore = selectMore,
+        )
+        CleanupTool.Similar -> SimilarScreen(
+            c.scans, c.media, c.access, c.analysis, c.thumbnails, c.cleanupDelete, c.appScope, c.preferences, back, onSelectMore = selectMore,
+        )
+        CleanupTool.Blurry -> BlurryScreen(
+            c.scans, c.media, c.access, c.thumbnails, c.cleanupDelete, c.appScope, c.preferences, c.handoff, back,
+            onReviewInSwipe = navigator::push, partialAccess = access.isPartial, onSelectMore = selectMore,
         )
         else -> ToolPlaceholder(tool, back, onOpenHistory = { navigator.push(Route.CompressionHistory) })
     }
