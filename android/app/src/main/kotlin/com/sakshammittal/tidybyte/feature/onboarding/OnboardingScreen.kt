@@ -177,7 +177,7 @@ internal fun OnboardingContent(
     }
 }
 
-/** Centered when it fits. The demo takes the height the text leaves; below [MIN_PREVIEW] the page scrolls instead. */
+/** Centered when it fits. The demo takes the height the text leaves; below [MIN_PREVIEW] the demo keeps that height and the text scrolls. */
 @Composable
 private fun PageContent(page: Page, preview: (@Composable () -> Unit)?) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -217,13 +217,13 @@ private fun PageContent(page: Page, preview: (@Composable () -> Unit)?) {
     }
 }
 
-/** The smallest height the demo may take. Below it the demo keeps its full size and the page scrolls. */
-// shortcut: fixed floor, not the card the page needs; a 360 x 640 phone without system bars fits, one with 2 more body lines falls back. Upgrade: a card floor measured on device.
+/** The smallest height the demo may take. Below it the demo keeps this height and the page text scrolls. */
+// shortcut: fixed floor, not measured per device; a phone with system bars or a larger body text scrolls the text. Upgrade: measure the card floor on device.
 private val MIN_PREVIEW = 240.dp
 
 /**
- * Stacks [top] over [text]. The text is measured first, so [top] gets the height that is left. Its own max height
- * is that space, or unbounded when the space is under [MIN_PREVIEW].
+ * Stacks [top] over [text]. The text is measured first, so [top] gets the height that is left, but never less than
+ * [MIN_PREVIEW].
  */
 @Composable
 private fun PageLayout(available: Dp, top: @Composable () -> Unit, text: @Composable () -> Unit) {
@@ -232,7 +232,7 @@ private fun PageLayout(available: Dp, top: @Composable () -> Unit, text: @Compos
         val body = measurables[1].measure(Constraints(maxWidth = constraints.maxWidth))
         val room = available.roundToPx() - body.height - gap
         val head = measurables[0].measure(
-            Constraints(maxWidth = constraints.maxWidth, maxHeight = if (room >= MIN_PREVIEW.roundToPx()) room else Constraints.Infinity),
+            Constraints(maxWidth = constraints.maxWidth, maxHeight = maxOf(room, MIN_PREVIEW.roundToPx())),
         )
         layout(constraints.maxWidth, head.height + gap + body.height) {
             head.placeRelative((constraints.maxWidth - head.width) / 2, 0)

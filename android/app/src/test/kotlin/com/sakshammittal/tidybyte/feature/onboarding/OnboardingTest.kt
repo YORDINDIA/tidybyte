@@ -15,13 +15,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -208,6 +212,15 @@ class OnboardingTest {
             .getUnclippedBoundsInRoot()
         val dots = page(1).getUnclippedBoundsInRoot()
         assertTrue("body bottom ${body.bottom} is below the dots top ${dots.top}", body.bottom <= dots.top)
+    }
+
+    /** Under the floor the demo keeps the floor height and the text scrolls, so the demo never takes the whole page. */
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 2f)
+    fun aPreviewUnderTheFloorKeepsItsFloorHeight() {
+        show(preview = { BoxWithConstraints { Box(Modifier.testTag("demo").fillMaxWidth().height(maxHeight)) } })
+        val demo = composeRule.onNodeWithTag("demo").getBoundsInRoot()
+        assertTrue("demo height ${demo.bottom - demo.top}", demo.bottom - demo.top <= 240.dp)
     }
 
     private fun renders(name: String, appearance: Appearance) {

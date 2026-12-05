@@ -54,14 +54,20 @@ import kotlin.math.roundToInt
 /** Past the full-stamp drag, so each stamp reaches full strength. */
 private const val DEMO_DRAG_DP = SwipeMotion.STAMP_FULL_DP + 20f
 
-/** The card moves this share of the demo drag, so it stays inside its frame on a 360 dp screen. */
+/** The card moves this share of the demo drag in its laid-out width. The on-screen share follows the scale. */
 private const val DEMO_DRAWN = 0.45f
 
-/** The card's full width. On a short page it shrinks to fit, so the page text stays on screen. */
-private val cardWidth = 168.dp
+/** The card's width on screen at most. On a short page it shrinks to fit, so the page text stays on screen. */
+private val maxCardWidth = 200.dp
 
-/** Room above the card for the album swipe, per unit of card width. */
-private val roomPerWidth = DEMO_DRAG_DP * DEMO_DRAWN / cardWidth.value
+/**
+ * The card is laid out at a deck-like width, so its stamps have room for their words, then scaled to the width on
+ * screen.
+ */
+private val laidOutWidth = 320.dp
+
+/** Room above the card for the album swipe, per unit of on-screen card width. */
+private val roomPerWidth = DEMO_DRAG_DP * DEMO_DRAWN / laidOutWidth.value
 
 /** One loop: rest, delete, back, album, back, keep, back (ms). */
 private const val LOOP_MS = 7200
@@ -132,10 +138,10 @@ fun SwipeGesturePreview(modifier: Modifier = Modifier, reduced: Boolean = reduce
         modifier = modifier.widthIn(max = 360.dp).fillMaxWidth(),
     ) { (card, legend), constraints ->
         val key = legend.measure(constraints.copy(minHeight = 0))
-        // The card keeps its full layout, so its stamps keep their size, and the layer scales it down to fit.
-        val full = cardWidth.roundToPx()
+        // The card is laid out at full width, so its stamps keep their words, and the layer scales it to the width on screen.
+        val full = laidOutWidth.roundToPx()
         val fit = if (constraints.hasBoundedHeight) ((constraints.maxHeight - key.height) / (roomPerWidth + 4f / 3f)).toInt() else Int.MAX_VALUE
-        val width = minOf(fit, full, constraints.maxWidth).coerceAtLeast(0)
+        val width = minOf(fit, maxCardWidth.roundToPx(), constraints.maxWidth).coerceAtLeast(0)
         val scale = width.toFloat() / full
         val face = card.measure(Constraints.fixed(full, full * 4 / 3))
         val room = (width * roomPerWidth).roundToInt()

@@ -29,6 +29,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -54,8 +55,8 @@ class GesturePreviewTest {
             CompositionLocalProvider(LocalLayoutDirection provides direction) {
                 TidyTheme(appearance) {
                     Surface(Modifier.fillMaxSize()) {
-                        Box(Modifier.padding(24.dp).testTag("frame").then(size?.let { Modifier.size(it) } ?: Modifier), contentAlignment = Alignment.Center) {
-                            SwipeGesturePreview(reduced = reduced)
+                        Box(Modifier.padding(24.dp), contentAlignment = Alignment.Center) {
+                            SwipeGesturePreview(reduced = reduced, modifier = Modifier.testTag("frame").then(size?.let { Modifier.size(it) } ?: Modifier))
                         }
                     }
                 }
@@ -99,6 +100,7 @@ class GesturePreviewTest {
             composeRule.mainClock.advanceTimeBy(time - at)
             labels.forEach { label(it).assertIsDisplayed() }
             val box = composeRule.onNodeWithTag("frame").getBoundsInRoot()
+            size?.let { assertEquals("frame height", it.height.value.toDouble(), (box.bottom - box.top).value.toDouble(), 0.5) }
             labels.forEach { assertTrue("$gesture: label $it leaves the frame", label(it).getUnclippedBoundsInRoot().bottom <= box.bottom) }
             val held = frame()
             assertTrue("the card did not move for $gesture", changedPixels(rest, held) > 200)
