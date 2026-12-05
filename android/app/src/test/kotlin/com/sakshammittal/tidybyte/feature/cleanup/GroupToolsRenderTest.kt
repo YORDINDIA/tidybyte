@@ -3,6 +3,7 @@ package com.sakshammittal.tidybyte.feature.cleanup
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
@@ -15,6 +16,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -110,6 +113,13 @@ class GroupToolsRenderTest {
         assertTrue("$name ${string(label)} gutters ${node.left} / ${root.right - node.right}", abs(node.left - (root.right - node.right)) <= 2f)
     }
 
+    /** The label's own text node lays out on one line: a segment label never breaks mid-word. */
+    private fun assertOneLine(name: String, label: Int) {
+        val layouts = mutableListOf<TextLayoutResult>()
+        composeRule.onNodeWithText(string(label), useUnmergedTree = true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        assertEquals("$name ${string(label)} lines", 1, layouts.single().lineCount)
+    }
+
     private fun assertInside(name: String, vararg labels: String) {
         val root = composeRule.onRoot().fetchSemanticsNode().boundsInRoot
         labels.forEach { label ->
@@ -163,8 +173,11 @@ class GroupToolsRenderTest {
 
     private fun renderDuplicates(name: String, appearance: Appearance) {
         showDuplicates(appearance)
-        // The three scan types, each with its description.
-        text(R.string.exact).assertIsDisplayed()
+        // The three scan types, each on one line with the check icon of the selected one, and its description.
+        listOf(R.string.exact, R.string.visual, R.string.all).forEach {
+            text(it).performClick()
+            assertOneLine(name, it)
+        }
         text(R.string.all).performClick()
         text(R.string.runs_both_exact_and_visual_matching).assertIsDisplayed()
         scanThroughStates(
@@ -220,6 +233,18 @@ class GroupToolsRenderTest {
     @Test @Config(qualifiers = "+ar") fun duplicatesArabic() = renderDuplicates("ar", Appearance.System)
 
     @Test @Config(fontScale = 2f) fun duplicatesLargeFont() = renderDuplicates("font200", Appearance.Light)
+
+    /** A long locale at font scale 2: "Визуальные" shrinks to fit its segment instead of breaking mid-word. */
+    @Test
+    @Config(qualifiers = "+ru", fontScale = 2f)
+    fun duplicatesScanTypesStayOnOneLineInALongLocale() {
+        showDuplicates(Appearance.Light)
+        listOf(R.string.exact, R.string.visual, R.string.all).forEach {
+            text(it).performClick()
+            assertOneLine("ru_font200", it)
+        }
+        save("duplicates_ru_font200_idle")
+    }
 
     // Bursts: a Pixel burst with a cover, and a rapid run that the dHash confirms.
 
