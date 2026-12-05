@@ -105,11 +105,13 @@ class SwipeRenderTest {
         assertTrue("$name button row ${left} / ${root.right - right}", abs(left - (root.right - right)) <= 1f)
         assertTrue("$name buttons inside the screen", left >= 0f && right <= root.right && buttons.all { it.bottom <= root.bottom })
         save("deck_$name")
-        // 0.4 card widths is past 150 dp: each stamp at full opacity and full rotation.
-        composeRule.topCard().performTouchInput { down(center); moveBy(Offset(width * 0.4f, 0f)) }
-        save("deck_${name}_keep_stamp")
-        composeRule.topCard().performTouchInput { moveBy(Offset(-width * 0.8f, 0f)) }
-        save("deck_${name}_delete_stamp")
+        // 0.4 card widths is past 150 dp: each stamp at full opacity and full rotation. The layout width, as the
+        // tilted card's bounds are wider. Files are named by drag direction: right, then left.
+        val cardWidth = composeRule.topCard().fetchSemanticsNode().size.width.toFloat()
+        composeRule.topCard().performTouchInput { down(center); moveBy(Offset(cardWidth * 0.4f, 0f)) }
+        save("deck_${name}_drag_right")
+        composeRule.topCard().performTouchInput { moveBy(Offset(-cardWidth * 0.8f, 0f)) }
+        save("deck_${name}_drag_left")
         composeRule.topCard().performTouchInput { up() }
     }
 
