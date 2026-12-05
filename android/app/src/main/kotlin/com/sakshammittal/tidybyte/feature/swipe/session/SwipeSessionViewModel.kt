@@ -189,8 +189,11 @@ class SwipeSessionViewModel(
 
     override val needsDeletionDecision: Boolean get() = pending.isNotEmpty() && !(savedForLater && deckKey != null)
 
-    /** The completion screen: the cards ran out after a decision or with marks, or the Exit button asked for it. */
-    val showCompletion: Boolean get() = reviewing || upcoming?.isEmpty() == true && (pending.isNotEmpty() || passed > 0)
+    /**
+     * The completion screen: the cards ran out after a decision or with marks, or the Exit button asked for it. A
+     * Custom deck lost to process death shows its own panel unless marks still wait for a decision.
+     */
+    val showCompletion: Boolean get() = reviewing || upcoming?.isEmpty() == true && (pending.isNotEmpty() || passed > 0 && !handoffLost)
 
     /** The album picker's partial-access message (PRD §2.6). */
     val partialAccess: Boolean get() = access.state.value.media == MediaAccess.Partial

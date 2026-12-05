@@ -71,18 +71,36 @@ class GesturePreviewTest {
         labels.forEach { label(it).assertIsDisplayed() }
     }
 
-    /** The loop never hides a label, and it does not keep the test from going idle. */
-    @Test
-    fun withMotionOnTheLabelsStayThroughTheLoop() {
-        show(reduced = false)
-        composeRule.mainClock.autoAdvance = false
-        repeat(8) {
-            composeRule.mainClock.advanceTimeBy(900)
-            labels.forEach { label(it).assertIsDisplayed() }
-        }
-        composeRule.mainClock.autoAdvance = true
-        composeRule.waitForIdle()
+    private fun frame() = composeRule.onRoot().captureToImage().asAndroidBitmap()
+
+    private fun changedPixels(a: Bitmap, b: Bitmap): Int {
+        var changed = 0
+        for (y in 0 until a.height step 4) for (x in 0 until a.width step 4) if (a.getPixel(x, y) != b.getPixel(x, y)) changed++
+        return changed
     }
+
+    /**
+     * The loop moves the card and never hides a label. The test clock cancels infinite animations while it advances on
+     * its own, so it is paused before the first frame. Frames at the delete, album and keep holds go to TIDY_SCREENSHOTS.
+     */
+    private fun loops(name: String, rtl: Boolean) {
+        composeRule.mainClock.autoAdvance = false
+        show(reduced = false, rtl = rtl)
+        composeRule.mainClock.advanceTimeByFrame()
+        val rest = frame()
+        listOf(1600L to "delete", 3800L to "album", 6000L to "keep").fold(0L) { at, (time, gesture) ->
+            composeRule.mainClock.advanceTimeBy(time - at)
+            labels.forEach { label(it).assertIsDisplayed() }
+            val held = frame()
+            assertTrue("the card did not move for $gesture", changedPixels(rest, held) > 200)
+            outDir?.let { dir -> File(dir, "gesture_motion_${name}_$gesture.png").outputStream().use { held.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+            time
+        }
+    }
+
+    @Test fun withMotionOnTheCardMovesAndTheLabelsStay() = loops("ltr", rtl = false)
+
+    @Test @Config(qualifiers = "+ar") fun withMotionOnInArabicTheCardMovesAndTheLabelsStay() = loops("ar", rtl = true)
 
     /** In RTL the delete gesture points to the end, so its label sits on the right. */
     @Test
