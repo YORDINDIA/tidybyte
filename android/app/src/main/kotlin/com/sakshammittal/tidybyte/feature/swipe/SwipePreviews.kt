@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.graphics.createBitmap
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
@@ -55,7 +56,7 @@ private val sampleItems = (1L..3L).map { id ->
 
 private val sampleLoader = object : ThumbnailLoader {
     override suspend fun load(item: MediaItem, sizePx: Int): ImageBitmap =
-        Bitmap.createBitmap(4, 3, Bitmap.Config.ARGB_8888)
+        createBitmap(4, 3)
             .apply { eraseColor(sampleColors[(item.id % sampleColors.size).toInt()]) }
             .asImageBitmap()
 
