@@ -89,6 +89,9 @@ abstract class ItemListViewModel(
         setMarks(Selection(marks.value.keys.filterTo(HashSet()) { it in keys }))
     }
 
+    /** A new result starts with no marks. */
+    protected fun clearMarks() = setMarks(Selection())
+
     /** A delete removed [keys]: they leave the list and the marks. */
     protected open fun removed(keys: Set<String>) {
         found.value = found.value?.filterNot { it.key in keys }

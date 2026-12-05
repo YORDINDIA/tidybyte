@@ -12,4 +12,5 @@
     </plurals>
     <string name="cleanup_size_and_date" translatable="false">%1$s · %2$s</string>
     <string name="cleanup_deselect" tools:ignore="MissingTranslation">Deselect</string>
+    <string name="cleanup_blurry_sensitivity_changed" tools:ignore="MissingTranslation">Scanned at %1$s sensitivity. The setting is now %2$s.</string>
 </resources>
