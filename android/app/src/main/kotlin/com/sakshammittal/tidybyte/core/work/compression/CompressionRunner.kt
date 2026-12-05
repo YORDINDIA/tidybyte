@@ -21,6 +21,9 @@ import com.sakshammittal.tidybyte.core.media.write.MediaWriter
 import java.io.File
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,6 +41,8 @@ data class CompressionProgress(
     val mediaType: CompressionMediaType = CompressionMediaType.Photo,
     /** By original key. `Pending`: the copy is saved and the original waits for step 2. */
     val outcomes: Map<String, CompressionOutcome> = emptyMap(),
+    /** The original key whose step 1 runs now. */
+    val current: String? = null,
 ) {
     /** `Copying` is step 1. `Confirming` is step 2: it waits for the app on screen, then for the trash consent. */
     enum class Phase { Idle, Copying, Confirming, Done }
@@ -87,8 +92,25 @@ class CompressionRunner(
     @Volatile
     private var stopping = false
 
+    /** The encode that runs now; [stop] cancels it. */
+    @Volatile
+    private var encoding: Job? = null
+
+    /** Rows closed with "Keep Both": [keptOriginals] leaves them out until the process ends. */
+    private val keptBoth = mutableSetOf<Long>()
+
     /** The keys of every copy this app saved. Never a candidate: a copy of a copy loses quality for nothing. */
     suspend fun ownCopies(): Set<String> = records.history().first().mapNotNullTo(HashSet()) { it.replacementKey }
+
+    /**
+     * COMP-16: originals with a `Completed` or `Kept` row whose copy is still in the library. Never a candidate: a
+     * second copy loses quality for nothing. A copy the user deleted frees its original again (iOS `idsWithLiveCopy`).
+     */
+    suspend fun alreadyCompressed(): Set<String> {
+        val done = records.history().first().filter { (it.outcome == Completed || it.outcome == Kept) && it.replacementKey != null }
+        val live = media.items(done.map { it.replacementKey!! }).keys
+        return done.filter { it.replacementKey in live }.mapTo(HashSet()) { it.originalKey }
+    }
 
     /**
      * Starts a batch for [items] and returns at once. Refused when the app is not on screen, when a batch or a
@@ -121,9 +143,10 @@ class CompressionRunner(
         return Start.Started
     }
 
-    /** Stops after the current item. Copies already saved still go through step 2. */
+    /** Cancels the current encode and saves nothing more (COMP-08). Copies already saved still go through step 2. */
     fun stop() {
         stopping = true
+        encoding?.cancel()
     }
 
     /**
@@ -132,7 +155,8 @@ class CompressionRunner(
      * [reconcile], and when a batch is done.
      */
     suspend fun keptOriginals(): List<CompressionRecord> {
-        val kept = records.history().first().filter { it.outcome == Kept && it.deletesOriginal && it.replacementKey != null }
+        val closed = synchronized(keptBoth) { keptBoth.toSet() }
+        val kept = records.history().first().filter { it.outcome == Kept && it.deletesOriginal && it.replacementKey != null && it.id !in closed }
         val now = media.items(kept.flatMap { listOf(it.originalKey, it.replacementKey!!) }).keys
         return kept.filter { it.originalKey in now && it.replacementKey in now }
     }
@@ -148,7 +172,13 @@ class CompressionRunner(
         rows.filter { it.replacementKey in trashed }.forEach { finish(it.originalKey, it.id, Skipped) }
     }
 
-    /** "Keep Both", or the summary closed: back to idle. The journal rows are final already. */
+    /** "Keep Both" on the kept-originals list: both versions stay, and the list leaves [rows] out from now on. */
+    fun keepBoth(rows: List<CompressionRecord>) {
+        synchronized(keptBoth) { keptBoth += rows.map { it.id } }
+        dismiss()
+    }
+
+    /** The summary closed: back to idle. The journal rows are final already. */
     fun dismiss() {
         if (!state.value.running) state.value = CompressionProgress()
     }
@@ -174,8 +204,10 @@ class CompressionRunner(
         val saved = mutableListOf<Long>()
         for (item in queue) {
             if (stopping) break
+            state.update { it.copy(current = item.key) }
             copy(item, encoder, replace)?.let(saved::add)
         }
+        state.update { it.copy(current = null) }
         if (saved.isNotEmpty()) {
             state.update { it.copy(phase = CompressionProgress.Phase.Confirming) }
             commit(saved)
@@ -185,7 +217,7 @@ class CompressionRunner(
     /** Step 1 for one item. Returns the row id of a copy saved in replace mode: it stays `Pending` until [commit]. */
     private suspend fun copy(item: MediaItem, encoder: Encoder, replace: Boolean): Long? {
         val id = try {
-            journal.beginPending(item, encoder.mediaType, encoder.preset, replace)
+            journal.beginPending(item, encoder.mediaType, encoder.preset(item), replace)
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             // No row, no write: a crash from here on could not be recovered.
@@ -194,7 +226,19 @@ class CompressionRunner(
         }
         val output = File.createTempFile("compress", null, cacheDir)
         try {
-            val result = output.outputStream().use { encoder.encode(item, it) }
+            val result = try {
+                coroutineScope { async { encoder.encode(item, output) }.also { encoding = it }.await() }
+            } catch (e: CancellationException) {
+                if (!stopping) throw e
+                null
+            } finally {
+                encoding = null
+            }
+            // COMP-08: a stop before the swap saves nothing. Null: nothing to save, for example a size limit not reached.
+            if (result == null || stopping) {
+                finish(item.key, id, Skipped)
+                return null
+            }
             writer.copyMetadata(item, output, result.mimeType)
             // SAFE-10: a copy that is not smaller is never saved. An unknown size (0) is never beaten (SAFE-19).
             if (output.length() >= item.sizeBytes) {
@@ -203,6 +247,8 @@ class CompressionRunner(
             }
             journal.markSaveAttempted(id)
             val key = writer.save(item, output, result.mimeType)
+            // shortcut: a copy saved but not readable here ends Failed and stays in the library; record its key first
+            // if QA sees it (Wave 7 bug buffer).
             val copy = checkNotNull(media.items(listOf(key))[key]) { "The saved copy $key is not readable" }
             journal.recordReplacement(id, copy, copy.sizeBytes)
             if (!replace) {

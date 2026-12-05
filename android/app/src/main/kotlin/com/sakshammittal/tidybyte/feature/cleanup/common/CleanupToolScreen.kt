@@ -54,6 +54,7 @@ import java.text.NumberFormat
  * [CleanupDeleteState], and the tool runs [CleanupDeleteEffects] with the same [snackbar]. Under [partialAccess] the
  * banner shows and [skipped] says how many items the results do not cover. [onReviewInSwipe] null hides Review with Swipe: each tool builds its
  * own deck key (PRD §2.1), and some have none. [idleOptions] (for example a scan type) shows above Start Scan.
+ * [bottomBar] replaces the delete bar of the results (the compression tools).
  */
 @Composable
 fun CleanupToolScreen(
@@ -75,6 +76,9 @@ fun CleanupToolScreen(
     onReviewInSwipe: (() -> Unit)? = null,
     idleOptions: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
+    /** Shown in every phase, after [actions]: a way out that must not vanish with the results (Compression History). */
+    alwaysActions: @Composable RowScope.() -> Unit = {},
+    bottomBar: (@Composable () -> Unit)? = null,
     results: @Composable () -> Unit,
 ) {
     val state = when (phase) {
@@ -89,9 +93,14 @@ fun CleanupToolScreen(
         state = state,
         onBack = onBack,
         modifier = modifier,
-        actions = { if (phase == ToolPhase.Results) actions() },
+        actions = {
+            if (phase == ToolPhase.Results) actions()
+            alwaysActions()
+        },
         bottomBar = {
-            if (phase == ToolPhase.Results) {
+            if (phase == ToolPhase.Results && bottomBar != null) {
+                bottomBar()
+            } else if (phase == ToolPhase.Results) {
                 // An unknown size (0) makes the total unknown: the bar then shows the count only (SAFE-19).
                 val bytes = if (selected.any { it.sizeBytes <= 0 }) null else selected.sumOf { it.sizeBytes }
                 DeleteActionBar(selected.size, bytes, onDelete = onDelete)

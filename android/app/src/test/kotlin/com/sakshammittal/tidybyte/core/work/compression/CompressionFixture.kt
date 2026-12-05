@@ -21,7 +21,7 @@ import com.sakshammittal.tidybyte.fakes.FakeMediaRepository
 import com.sakshammittal.tidybyte.fakes.FakeMediaStore
 import com.sakshammittal.tidybyte.fakes.mediaItem
 import java.io.ByteArrayOutputStream
-import java.io.OutputStream
+import java.io.File
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -41,16 +41,25 @@ fun jpegBytes(side: Int): ByteArray = ByteArrayOutputStream().also {
     Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.GRAY) }.compress(Bitmap.CompressFormat.JPEG, 90, it)
 }.toByteArray()
 
-/** Writes [bytes] for every item and records the order. [onEncode] runs first; throw [Kill] from it to crash. */
-class FakeEncoder(private val bytes: ByteArray = jpegBytes(40), var onEncode: (MediaItem) -> Unit = {}) : Encoder {
+/**
+ * Writes [bytes] for every item and records the order. [onEncode] runs first; throw [Kill] from it to crash, or
+ * suspend in it to hold the encode. [skip] keys return null: nothing to save.
+ */
+class FakeEncoder(
+    private val bytes: ByteArray = jpegBytes(40),
+    private val skip: Set<String> = emptySet(),
+    var onEncode: suspend (MediaItem) -> Unit = {},
+) : Encoder {
     val order = mutableListOf<String>()
     override val mediaType = CompressionMediaType.Photo
-    override val preset = "high"
 
-    override suspend fun encode(original: MediaItem, out: OutputStream): EncodeResult {
+    override fun preset(item: MediaItem) = "preset-${item.id}"
+
+    override suspend fun encode(original: MediaItem, out: File): EncodeResult? {
         onEncode(original)
         order += original.key
-        out.write(bytes)
+        if (original.key in skip) return null
+        out.writeBytes(bytes)
         return EncodeResult("image/jpeg")
     }
 }

@@ -54,7 +54,7 @@ class MediaWriterTest {
     }
 
     @Test
-    fun savesACopyInTheSameFolderWithDateFavoriteGpsOrientationAndXmpDates() = runTest {
+    fun savesACopyInTheSameFolderWithDateFavoriteGpsAndXmpDatesButNotTheOrientation() = runTest {
         val before = store.files.getValue(original.key).readBytes()
         val copy = jpeg(200, "copy")
 
@@ -73,7 +73,8 @@ class MediaWriterTest {
         val saved = ExifInterface(store.files.getValue(key))
         assertEquals("2020:09:13 14:26:40", saved.getAttribute(ExifInterface.TAG_DATETIME_ORIGINAL))
         assertEquals("+02:00", saved.getAttribute(ExifInterface.TAG_OFFSET_TIME_ORIGINAL))
-        assertEquals(ExifInterface.ORIENTATION_ROTATE_90, saved.getAttributeInt(ExifInterface.TAG_ORIENTATION, 0))
+        // The encoder wrote upright pixels: a copied rotate-90 tag would turn the copy a second time.
+        assertEquals(ExifInterface.ORIENTATION_UNDEFINED, saved.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_UNDEFINED))
         val latLong = checkNotNull(saved.latLong)
         assertEquals(48.8584, latLong[0], 1e-4)
         assertEquals(2.2945, latLong[1], 1e-4)

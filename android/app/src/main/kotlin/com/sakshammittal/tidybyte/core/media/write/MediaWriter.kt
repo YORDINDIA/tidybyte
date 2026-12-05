@@ -24,8 +24,9 @@ class MediaWriter(private val context: Context) {
     private val resolver get() = context.contentResolver
 
     /**
-     * Copies the EXIF dates, GPS and orientation, and the XMP dates, of [original] into [file]. Run it before the
-     * size check: the tags add bytes. Does nothing when [mimeType] is not JPEG, PNG or WebP (ExifInterface writes only those).
+     * Copies the EXIF dates and GPS, and the XMP dates, of [original] into [file]. Run it before the size check: the
+     * tags add bytes. Not the orientation: a re-encoded photo has upright pixels, and a byte copy keeps its own tag.
+     * Does nothing when [mimeType] is not JPEG, PNG or WebP (ExifInterface writes only those).
      */
     suspend fun copyMetadata(original: MediaItem, file: File, mimeType: String) = withContext(Dispatchers.IO) {
         if (mimeType !in WRITABLE || !ExifInterface.isSupportedMimeType(original.mimeType)) return@withContext
@@ -94,7 +95,6 @@ class MediaWriter(private val context: Context) {
             ExifInterface.TAG_SUBSEC_TIME,
             ExifInterface.TAG_SUBSEC_TIME_ORIGINAL,
             ExifInterface.TAG_SUBSEC_TIME_DIGITIZED,
-            ExifInterface.TAG_ORIENTATION,
             ExifInterface.TAG_GPS_VERSION_ID,
             ExifInterface.TAG_GPS_LATITUDE,
             ExifInterface.TAG_GPS_LATITUDE_REF,

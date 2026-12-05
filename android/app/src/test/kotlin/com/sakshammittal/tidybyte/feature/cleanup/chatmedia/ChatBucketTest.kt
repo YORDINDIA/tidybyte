@@ -155,6 +155,12 @@ class ChatBucketTest {
 
     private fun ChatMediaViewModel.shown() = visible.value!!.map { it.id }
 
+    /** `visible` is a `stateIn` on the ViewModel scope: a setter shows up after the next emission, not at once. */
+    private fun ChatMediaViewModel.awaitShown(expected: List<Long>) {
+        runCatching { until { shown() == expected } }
+        assertEquals(expected, shown())
+    }
+
     private fun until(check: () -> Boolean) {
         val end = System.currentTimeMillis() + 5_000
         while (!check()) {
@@ -171,9 +177,9 @@ class ChatBucketTest {
         assertEquals(listOf("WhatsApp Images" to 2, "WhatsApp Video" to 1, "Telegram Images" to 1), vm.buckets.value)
         assertEquals(4, scans.counts.value[CleanupTool.ChatMedia])
         vm.setBucket("WhatsApp Images")
-        assertEquals(listOf(1L, 2L), vm.shown())
+        vm.awaitShown(listOf(1L, 2L))
         vm.setBucket(null)
-        assertEquals(4, vm.shown().size)
+        until { vm.shown().size == 4 }
     }
 
     /** The media filter, and Longest falls back to Largest when only photos show. */
@@ -181,11 +187,11 @@ class ChatBucketTest {
     fun mediaFilterAndSort() {
         val vm = viewModel()
         vm.setFilter(MediaFilter.Videos)
-        assertEquals(listOf(3L), vm.shown())
+        vm.awaitShown(listOf(3L))
         vm.setSort(ItemSort.Longest)
         vm.setFilter(MediaFilter.Photos)
         assertEquals(ItemSort.Largest, vm.sort.value)
-        assertEquals(listOf(1L, 4L, 2L), vm.shown())
+        vm.awaitShown(listOf(1L, 4L, 2L))
     }
 
     /** A user list replaces the defaults; an empty list chooses nothing; the list reruns the query each time. */

@@ -21,6 +21,7 @@ import com.sakshammittal.tidybyte.core.analysis.api.TextAmount
 import com.sakshammittal.tidybyte.core.data.api.CleanupKind
 import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
+import com.sakshammittal.tidybyte.core.platform.Formatters
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
 import com.sakshammittal.tidybyte.fakes.FakeAccessRepository
 import com.sakshammittal.tidybyte.fakes.FakeCleanupLedger
@@ -156,10 +157,10 @@ class TextPhotosRenderTest {
         chooseAge(R.string.older_than_1_month, R.string.older_than_2_weeks)
         waitFor(plural(R.plurals.n_text_photo, 3))
         text(R.string.select_all).performClick()
-        composeRule.runOnIdle { assertEquals(3, vm.selected.size) }
+        composeRule.runOnIdle { assertEquals(3, vm.selection.value.size) }
         chooseAge(R.string.older_than_2_weeks, R.string.older_than_3_months)
         waitFor(plural(R.plurals.n_text_photo, 1))
-        composeRule.runOnIdle { assertEquals(setOf(months5.key), vm.state.selection.keys) }
+        composeRule.runOnIdle { assertEquals(setOf(months5.key), vm.selection.value.keys) }
 
         // Review in Swipe gets the visible keys and the saved deck of this age.
         text(R.string.review_with_swipe).performClick()
@@ -169,7 +170,7 @@ class TextPhotosRenderTest {
         text(R.string.sort).performClick()
         text(R.string.largest).assertIsDisplayed()
         text(R.string.newest).performClick()
-        composeRule.runOnIdle { assertEquals(ItemSort.Newest, vm.sort) }
+        composeRule.runOnIdle { assertEquals(ItemSort.Newest, vm.sort.value) }
 
         // 1 year: nothing this old, and the age choice stays.
         chooseAge(R.string.older_than_3_months, R.string.older_than_1_year)
@@ -204,7 +205,8 @@ class TextPhotosRenderTest {
         text(R.string.start_scan).performClick()
         waitFor(plural(R.plurals.n_text_photo, 2))
         composeRule.runOnIdle { vm.toggle(months2) }
-        composeRule.runOnIdle { vm.deleteSelected() }
+        // The delete bar of ItemToolScreen sends the visible marks.
+        composeRule.onNodeWithText(context.resources.getQuantityString(R.plurals.designsystem_delete_n_size, 1, 1, Formatters.fileSize(context, months2.sizeBytes))).performClick()
         composeRule.onNode(isDialog()).assertIsDisplayed()
         composeRule.onNodeWithText(plural(R.plurals.delete_n_item, 1)).performClick()
         waitFor(plural(R.plurals.n_text_photo, 1))

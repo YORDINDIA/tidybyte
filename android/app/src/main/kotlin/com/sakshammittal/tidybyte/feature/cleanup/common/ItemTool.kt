@@ -163,7 +163,7 @@ abstract class ItemToolViewModel(
  * The screen of an [ItemListViewModel] tool on [CleanupToolScreen]: the phase, the delete bar on the visible marks, and
  * the confirm dialog and snackbar. [phase] null is the phase of a query tool; a scan tool passes its scan phase, with
  * [onCancel], [skipped] and [idleOptions]. [actions] and [results] get the visible marked rows; [results] gets the
- * visible rows too.
+ * visible rows too. [bottomBar] replaces the delete bar.
  */
 @Composable
 fun ItemToolScreen(
@@ -180,6 +180,8 @@ fun ItemToolScreen(
     skipped: Int = 0,
     idleOptions: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.(selected: List<MediaItem>) -> Unit = {},
+    alwaysActions: @Composable RowScope.() -> Unit = {},
+    bottomBar: (@Composable (selected: List<MediaItem>) -> Unit)? = null,
     results: @Composable (visible: List<MediaItem>, selected: List<MediaItem>) -> Unit,
 ) {
     val items by model.items.collectAsStateWithLifecycle()
@@ -209,5 +211,7 @@ fun ItemToolScreen(
         skipped = skipped,
         idleOptions = idleOptions,
         actions = { actions(selected) },
+        alwaysActions = alwaysActions,
+        bottomBar = bottomBar?.let { bar -> { bar(selected) } },
     ) { results(shown, selected) }
 }
