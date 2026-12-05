@@ -17,7 +17,6 @@ import com.sakshammittal.tidybyte.core.media.access.AndroidAccessRepository
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaKind
 import com.sakshammittal.tidybyte.core.media.api.MediaQuery
-import com.sakshammittal.tidybyte.core.media.api.MediaSort
 import com.sakshammittal.tidybyte.core.media.mutation.MediaStoreMutations
 import com.sakshammittal.tidybyte.core.media.store.MediaStoreRepository
 import com.sakshammittal.tidybyte.core.media.write.MediaWriter
@@ -80,18 +79,23 @@ class VideoCompressionDeviceTest {
         }
     }
 
-    /** The foreground service types of WorkManager's service, or null when it is not in the foreground now. */
-    private fun foregroundTypes(): Int? {
+    /** The `dumpsys` lines of WorkManager's service that name its foreground state and type, or null when it is not in the foreground. */
+    private fun foregroundLine(): String? {
         val dump = Spike.shell("dumpsys activity services ${Spike.ctx.packageName}/androidx.work.impl.foreground.SystemForegroundService")
         if ("isForeground=true" !in dump) return null
-        return Regex("""(?:types|foregroundServiceType)=0x([0-9a-fA-F]+)""").find(dump)?.groupValues?.get(1)?.toInt(16) ?: 0
+        return dump.lines().filter { "isForeground" in it || "foregroundServiceType" in it || "types=" in it }.joinToString("\n")
     }
+
+    /** The type bits in [line]: hex, with or without `0x`. 0 when none is printed. */
+    private fun typeBits(line: String): Int =
+        Regex("""(?:types=|foregroundServiceType=)(?:0x)?([0-9a-fA-F]+)""").find(line)?.groupValues?.get(1)?.toInt(16) ?: 0
 
     @Test
     fun hd720CopyIsSmallerWithAudioInTheForeground() = runBlocking {
         Spike.grantMediaRead()
         access.refresh()
-        val original = media.query(MediaQuery(kind = MediaKind.Video, folders = setOf(FOLDER), sort = MediaSort.LargestFirst)).lastOrNull()
+        // The seeded originals by name: a copy left by a killed run is in the folder too.
+        val original = media.query(MediaQuery(kind = MediaKind.Video, folders = setOf(FOLDER))).firstOrNull { SEEDED.matches(it.displayName) }
         assumeTrue("Run `seed.py large` first", original != null)
         original!!
         val mime = videoMimeType(deviceEncoderTypes())
@@ -115,16 +119,16 @@ class VideoCompressionDeviceTest {
             try {
                 val started = System.currentTimeMillis()
                 assertEquals(CompressionRunner.Start.Started, runner.start(listOf(original), VideoBatchEncoder(mapOf(original.key to VideoPreset.Hd720), transcoder), replaceOriginals = false))
-                var types: Int? = null
+                var line: String? = null
                 withTimeout(600_000) {
                     while (runner.progress.value.phase != CompressionProgress.Phase.Done) {
-                        if (types == null) types = foregroundTypes()
+                        if (line == null) line = foregroundLine()
                         delay(250)
                     }
                 }
                 val row = db.compression().history().first().single()
                 copy = row.replacementKey?.let { media.items(listOf(it))[it] }
-                Spike.log("SP10 api=${Build.VERSION.SDK_INT} foregroundTypes=${types?.let { "0x" + it.toString(16) }} expected=0x${CompressionWorker.SERVICE_TYPE.toString(16)}")
+                Spike.log("SP10 api=${Build.VERSION.SDK_INT} dumpsys=[${line?.replace("\n", " | ")}] expected=0x${CompressionWorker.SERVICE_TYPE.toString(16)}")
                 Spike.log("AND35 mime=$mime ${original.displayName} ${original.sizeBytes} -> ${copy?.displayName} ${copy?.sizeBytes} in ${System.currentTimeMillis() - started} ms, ${row.outcome}")
 
                 assertEquals(CompressionOutcome.Kept, row.outcome)
@@ -144,8 +148,8 @@ class VideoCompressionDeviceTest {
                 // From the file: MediaStore may not have scanned the length of a copy that was just published.
                 assertTrue("Same length", abs(video.getLong(MediaFormat.KEY_DURATION) / 1_000 - original.durationMs) < 1_000)
                 if (Build.VERSION.SDK_INT >= 35) {
-                    assertNotNull("The worker ran in the foreground", types)
-                    assertTrue("0x${types!!.toString(16)}", types!! and CompressionWorker.SERVICE_TYPE != 0)
+                    assertNotNull("The worker ran in the foreground", line)
+                    assertTrue(line!!, typeBits(line!!) and CompressionWorker.SERVICE_TYPE != 0)
                 }
             } finally {
                 // The app's own copy, so no consent is needed. The seeded original stays.
@@ -157,5 +161,6 @@ class VideoCompressionDeviceTest {
     private companion object {
         const val DB_NAME = "and35-device-test.db"
         const val FOLDER = "Movies/TBSeed/Large/"
+        val SEEDED = Regex("""large_\d+_\d+s\.mp4""")
     }
 }
