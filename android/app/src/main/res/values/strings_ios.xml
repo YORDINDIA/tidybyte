@@ -820,7 +820,7 @@
     <string name="this_photo_has_very_high_brightness">This photo has very high brightness.</string>
     <string name="this_photo_has_very_low_brightness">This photo has very low brightness.</string>
     <string name="this_photo_may_be_out_of_focus">This photo may be out of focus.</string>
-    <string name="this_photo_received_a_low_visual_quality_score">This photo received a low visual-quality score.</string>
+    <string name="this_photo_received_a_low_visual_quality_score">This photo received a low quality score.</string>
     <string name="this_will_delete_x_x">This will delete %1$s. %2$s</string>
     <plurals name="this_will_delete_n_duplicate_items_x">
         <item quantity="one">This will delete %1$d duplicate item. %2$s</item>

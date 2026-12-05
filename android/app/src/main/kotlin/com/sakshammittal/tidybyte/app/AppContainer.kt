@@ -12,6 +12,7 @@ import com.sakshammittal.tidybyte.app.navigation.IdHandoff
 import com.sakshammittal.tidybyte.app.navigation.SessionGate
 import com.sakshammittal.tidybyte.core.analysis.DefaultAnalysisEngine
 import com.sakshammittal.tidybyte.core.analysis.api.AnalysisEngine
+import com.sakshammittal.tidybyte.core.analysis.quality.ReviewReasonAnalyzer
 import com.sakshammittal.tidybyte.core.data.api.CleanupLedger
 import com.sakshammittal.tidybyte.core.data.api.ScanRepository
 import com.sakshammittal.tidybyte.core.data.db.TidyDatabase
@@ -87,6 +88,7 @@ class AppContainer(private val app: Application) {
     val cleanupDelete by lazy { CleanupDeleteFlow(media, access, mutations, ledger) }
     val keyGuard: AssetKeyGuard by lazy<AssetKeyGuard> { FingerprintAssetKeyGuard(db.fingerprints(), media, access) }
     val analysis: AnalysisEngine by lazy<AnalysisEngine> { DefaultAnalysisEngine(app) }
+    val reviewReasons: ReviewReasonAnalyzer by lazy { ReviewReasonAnalyzer(thumbnails, analysis, preferences.settings) }
     val scans: ScanRepository by lazy<ScanRepository> { DefaultScanRepository(appScope, savedScans, media, access) }
     val ledger: CleanupLedger by lazy<CleanupLedger> { RoomCleanupLedger(db.ledger(), db.compression(), preferences) }
     val journal: CompressionJournal by lazy { CompressionJournal(db.compression(), db.fingerprints(), media, access) }
