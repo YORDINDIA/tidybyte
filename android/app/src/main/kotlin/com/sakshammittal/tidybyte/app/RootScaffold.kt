@@ -34,7 +34,11 @@ import com.sakshammittal.tidybyte.app.navigation.toEntries
 import com.sakshammittal.tidybyte.feature.access.AccessGateState
 import com.sakshammittal.tidybyte.feature.access.AccessGated
 import com.sakshammittal.tidybyte.feature.activity.ActivityPlaceholder
-import com.sakshammittal.tidybyte.feature.cleanup.CleanupHomePlaceholder
+import com.sakshammittal.tidybyte.feature.cleanup.home.CleanupHomeScreen
+import com.sakshammittal.tidybyte.feature.cleanup.largefiles.LargeFilesScreen
+import com.sakshammittal.tidybyte.feature.cleanup.screenrecordings.ScreenRecordingsScreen
+import com.sakshammittal.tidybyte.feature.cleanup.screenshots.ScreenshotsScreen
+import com.sakshammittal.tidybyte.core.media.api.CleanupTool
 import com.sakshammittal.tidybyte.feature.cleanup.CompressionHistoryPlaceholder
 import com.sakshammittal.tidybyte.feature.cleanup.ToolPlaceholder
 import com.sakshammittal.tidybyte.feature.googlephotos.GooglePhotosPlaceholder
@@ -115,10 +119,18 @@ private fun Destination(route: Route, navigator: Navigator, access: AccessGateSt
                 reviewReason = { c.reviewReasons.reason(it)?.text(app, it) },
             )
         }
-        Route.Cleanup -> Gated(access) { CleanupHomePlaceholder(onOpen = { navigator.push(Route.Tool(it)) }) }
-        is Route.Tool -> Gated(access) {
-            ToolPlaceholder(route.tool, back, onOpenHistory = { navigator.push(Route.CompressionHistory) })
+        Route.Cleanup -> Gated(access) {
+            val c = LocalAppContainer.current
+            CleanupHomeScreen(
+                c.media,
+                c.scans,
+                c.preferences.settings,
+                onOpen = navigator::push,
+                partialAccess = access.isPartial,
+                onSelectMore = { access?.request?.request() },
+            )
         }
+        is Route.Tool -> Gated(access) { ToolDestination(route.tool, navigator, access) }
         Route.CompressionHistory -> CompressionHistoryPlaceholder(back)
         Route.Storage -> Gated(access) {
             StoragePlaceholder(
@@ -168,4 +180,28 @@ private fun ColumnScope.SwipeHomeBanners(c: AppContainer, access: AccessGateStat
         onRetry = { c.appScope.launch { c.moves.retryFailed() } },
         modifier = gutter,
     )
+}
+
+private val AccessGateState?.isPartial: Boolean get() = this?.access?.media == MediaAccess.Partial
+
+/** One Cleanup tool. Each story replaces its placeholder branch. */
+@Composable
+private fun ToolDestination(tool: CleanupTool, navigator: Navigator, access: AccessGateState?) {
+    val c = LocalAppContainer.current
+    val back = navigator::pop
+    val selectMore = { access?.request?.request(); Unit }
+    when (tool) {
+        CleanupTool.Screenshots -> ScreenshotsScreen(
+            c.media, c.cleanupDelete, c.thumbnails, c.appScope, back,
+            onReviewInSwipe = navigator::push, partialAccess = access.isPartial, onSelectMore = selectMore,
+        )
+        CleanupTool.ScreenRecordings -> ScreenRecordingsScreen(
+            c.media, c.cleanupDelete, c.thumbnails, c.appScope, back, partialAccess = access.isPartial, onSelectMore = selectMore,
+        )
+        CleanupTool.LargeFiles -> LargeFilesScreen(
+            c.media, c.cleanupDelete, c.thumbnails, c.preferences, c.appScope, back,
+            partialAccess = access.isPartial, onSelectMore = selectMore,
+        )
+        else -> ToolPlaceholder(tool, back, onOpenHistory = { navigator.push(Route.CompressionHistory) })
+    }
 }
