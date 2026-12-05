@@ -1,7 +1,9 @@
 package com.sakshammittal.tidybyte.app
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -24,7 +26,9 @@ class MainActivity : AppCompatActivity() {
     private val linkFlow = links.receiveAsFlow()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
+        // A transparent navigation bar scrim: with 3-button navigation the app's bottom bar shows under the buttons
+        // instead of a second, lighter band (W0 closing check on API 30).
+        enableEdgeToEdge(navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
         val container = (application as TidyApplication).container
         container.consent.attach(this)

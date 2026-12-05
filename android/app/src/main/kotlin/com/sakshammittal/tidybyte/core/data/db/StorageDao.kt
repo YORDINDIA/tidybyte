@@ -16,4 +16,7 @@ interface StorageDao {
 
     @Query("DELETE FROM storage_snapshot WHERE day < :day")
     suspend fun pruneBefore(day: Long)
+
+    @Query("SELECT EXISTS(SELECT 1 FROM storage_snapshot WHERE day = :day)")
+    suspend fun exists(day: Long): Boolean
 }
