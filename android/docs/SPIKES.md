@@ -904,3 +904,35 @@ Recordings: `w2qa/r3-ltr-part1.mp4` (171 s), `w2qa/r3-ltr-part2.mp4` (74 s), `w2
 The first two recordings were written to `/sdcard/` and MediaStore indexed them; one showed as a deck card. Both were pulled and deleted. Later recordings went to `/data/local/tmp/`.
 
 **Result:** PASS for the trash check (nothing reaches the trash before "Delete N items" and its system dialog). Open: the ALBUM stamp is not visible.
+
+### 4. First card at 25,000 (tb36)
+
+Setup: `seed.py --serial emulator-5580 --sets bulk --count 25000` (25,000 files, 104.5 MB). MediaStore showed 25,000 rows, and "All Media" showed 25,190. `show_touches` on, animator scale 1, 1080 x 2400 screen.
+
+Steps for each run (`w2qa/i4/run.sh`):
+
+1. `am force-stop`, then start `screenrecord` (6 Mbps).
+2. `am start -W` (cold launch).
+3. Wait 4 s on Home.
+4. `input tap 563 832` on "Start with Not Swiped Yet".
+5. Read the frames with ffprobe (`pts_time`) and a frame-diff script (`w2qa/i4/analyze.py`). Tap frame: the first change in the button area. Photo frame: the first frame where the card shows content and the Delete button is enabled.
+
+| Run | Launch `TotalTime` (ms) | Tap (s) | First photo (s) | Tap to photo (ms) |
+|---|---|---|---|---|
+| 1 | 2,156 | 7.65 | 10.94 | 3,294 |
+| 2 | 1,976 | 7.13 | 9.06 | 1,929 |
+| 3 | 3,290 | 8.83 | 13.22 | 4,388 |
+
+Median 3,294 ms, max 4,388 ms. Host load was 12 to 15 during the runs (other agents' builds), emulator load 1.0 to 1.5.
+
+Run 1 timeline:
+
+- 7.65 s: the button shows its press state. Frames 7.80 to 10.43 s show the spinner on a blank screen.
+- 10.76 s: the card placeholder appears, Delete dimmed.
+- 10.94 s: card content and Delete enabled.
+
+Cause (read from source, not measured per step): `SwipeSessionViewModel.loadNow()` waits for `cards()`. That runs `media.query` over all 25,190 items and then `deckCards()`, which builds burst groups over every item before `show()`. The earlier SP6 measurement put `query(MediaQueries.all)` at 72 to 208 ms for 25,189 rows, so the rest of the time is probably in `deckCards()`. Not measured.
+
+Fix to check: build the first cards before the full pass, or group bursts lazily for the visible cards only. Re-run this item after the change.
+
+**Result:** FAIL. Target < 2 s; 1 of 3 runs passed (run 2, 1,929 ms).
