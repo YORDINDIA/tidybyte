@@ -515,7 +515,7 @@ The emulators were left in this state: night mode off, app locales empty (tb36),
 ## Wave 1 QA
 
 - **Date:** 2026-12-05
-- **Build:** `feat/android` at 4257929 merged into `android/w0-qa`. `standardDebug` and its test APK, built once.
+- **Build:** `feat/android` at 4257929 merged into `android/w0-qa`. `standardDebug` built once; its test APK built 4 times (see End state).
 - **AVDs:** tb36 (API 36, port 5580) first, then tb30 (API 30) and tb34 (API 34). One emulator at a time.
 - **Evidence:** `/private/tmp/claude-501/s/364389975306/scratchpad/w1qa/` (below: `w1qa/`). Each test run has `<name>.am.txt`, `<name>.logcat.txt` and `<name>.spike.txt`.
 - **Probes:** `app/src/androidTest/java/com/sakshammittal/tidybyte/spike/W1QaTest.kt` (`names`, `sp4SeedDeck`, `sp5Changes`, `sp6Perf`, `requestSelectedPhotos`). They log to tag `SPIKE` and do not assert.
@@ -563,7 +563,7 @@ tb30, the same steps. On API 30 the permission is Files and media, with "Allow a
 |---|---|---|---|---|
 | tb36 | default (not allowed) | 50 affected, 1 dialog, Allow by `android:id/button1`, 2,653 ms | 50 affected, 1 dialog, Allow by text, 2,146 ms | `w1qa/item3-tb36-dialog.*` |
 | tb36 | `appops set ... MANAGE_MEDIA allow` | 50 affected, 0 dialogs, 1,538 ms | 50 affected, 0 dialogs, 1,942 ms | `w1qa/item3-tb36-manage.*` |
-| tb30 | default (not allowed) | 50 affected, 1 dialog (`com.google.android.providers.media.module`, "Allow", `android:id/button1`), 2,588 ms | 50 affected, 1 dialog, 2,186 ms | `w1qa/item3-tb30-dialog.*` |
+| tb30 | not available (added in API 31) | 50 affected, 1 dialog (`com.google.android.providers.media.module`, "Allow", `android:id/button1`), 2,588 ms | 50 affected, 1 dialog, 2,186 ms | `w1qa/item3-tb30-dialog.*` |
 
 After every run, `is_trashed=1` returns 0 rows.
 
@@ -612,21 +612,25 @@ The recording lasted 73 s, not 3 s: uiautomator cannot dump the screen while the
 - `screencap -p /sdcard/Pictures/Screenshots/Screenshot_qa.png` at `1796439689200`, then a scan. 2 s later: `capturedAt 1796439691942` (2.7 s after the file), `screenshotCount` 8 to 9, `screenshotBytes` 1224333 to 1295028.
 - `dumpsys jobscheduler` (`w1qa/jobs-tb36.txt`): one job for the package, `SystemJobService`, `batteryNotLow=true`, `charging=false`, no connectivity constraint, earliest run +23 h 56 min. WorkManager's `WorkSpec`: `SnapshotWorker`, `interval_duration 86400000`, `required_network_type 0` (not required), unique name `storage-snapshot`.
 
-tb34 (API 34), partial access. `seed.py --sets distinct,screenshots,favorites` (45 files), then both APKs installed (first build for this AVD).
+tb34 (API 34), partial access. `seed.py --sets distinct,screenshots,favorites` (45 files), then both APKs installed (the same build). Two runs: run 1 found the picker labels; run 2 (after a reinstall) added a positive control under full access and a change the app can see under partial access. Run 2 state per step: `w1qa/item9b-tb34.txt` (`state34.sh` reads the `storage_snapshot` row, `files/widget/snapshot.json` and DataStore).
 
-| Step | Result |
-|---|---|
-| Launch, then Settings "Always allow all", resume | `storage_snapshot` row: `capturedAt 1796442026273`, `usedBytes 9170378752`, `totalBytes 16000000000`, `photoBytes 10480555`, `screenshotBytes 1224333` |
-| Settings "Don’t allow" | App process killed. |
-| `W1QaTest#requestSelectedPhotos` | System dialog button: "Select photos and videos". The picker showed 14 photos; the test picked 3 (`w1qa/tb34-picker.png`). The picker's confirm button is "Allow (3)"; the test's full-match pattern missed it, so it was tapped from the host. Then `READ_MEDIA_VISUAL_USER_SELECTED` granted, `READ_MEDIA_IMAGES` and `READ_MEDIA_VIDEO` denied (all three `USER_FIXED`). `AndroidAccessRepository`: `media=Partial`. |
-| Cold launch under partial access | 2,074 ms, Swipe tab (`w1qa/tb34-partial-home.png`). Snapshot row unchanged. `mediaGeneration` saved 254 to 300, `mediaStoreVersion` unchanged. |
-| `input keyevent 120` (`Screenshot_20261205-091313.png`, owner `com.android.systemui`), wait 10 s | Snapshot row unchanged: `capturedAt 1796442026273`. |
+| Step (run 2) | `capturedAt` (row and widget) | Other |
+|---|---|---|
+| Launch, Settings "Always allow all", resume | 1796442523015 | `screenshotCount` 8, `lastStorageScanAt` = `capturedAt` |
+| Full access: `input keyevent 120`, wait 10 s | **1796442538034** (moved) | `screenshotCount` 9, `screenshotBytes` 1224333 to 1287428 |
+| Settings "Don’t allow" | | App process killed. |
+| `W1QaTest#requestSelectedPhotos`, then "Allow (3)" tapped from the host | | Picked: the new screenshot and 2 Distinct photos (`w1qa/tb34-picker-2.png`). `READ_MEDIA_VISUAL_USER_SELECTED` granted; `READ_MEDIA_IMAGES` and `READ_MEDIA_VIDEO` denied; all three `USER_FIXED`. `AndroidAccessRepository`: `media=Partial`. |
+| Cold launch under partial access (759 ms) | 1796442538034 (unchanged) | generation 365 to 397 |
+| `is_favorite=1` on all 41 images outside `Favorites/` (includes the 3 selected), wait 10 s | 1796442538034 (unchanged) | generation 397 to 438 |
+| `input keyevent 120`, wait 10 s | 1796442538034 (unchanged) | generation 438 to 447, `lastStorageScanAt` unchanged |
 
-- `w1qa/item9-partial-resume-tb34.logcat.txt`: 0 FATAL, 0 ANR, 0 error lines from the app.
+- Under full access a screenshot moved both `capturedAt` values in under 10 s. Under partial access, a change to selected items and a new screenshot moved neither, while the monitor kept saving new generations. That the monitor emitted a `LibraryChange` under partial access was not observed directly (no log line); the skip itself is the `access.state.value.media != MediaAccess.Full` return in `SnapshotWriter.write()`.
+- Run 1: the dialog button is "Select photos and videos"; the picker's confirm button is "Allow (3)". The test's full-match pattern `Allow|Done|Add` misses "Allow (3)"; it stays as committed and the host taps (921, 2241).
+- `w1qa/item9-partial-resume-tb34.logcat.txt` and `w1qa/item9b-partial-resume-tb34.logcat.txt`: 0 FATAL, 0 ANR, 0 error lines from the app.
 - On this AVD, MediaStore `_ID`s are above 1,000,000,000 (`1000000070`). Keys are strings, so this has no effect.
-- Afterwards the QA screenshot was deleted and both APKs were uninstalled. The 45 seed files stay on tb34.
+- Afterwards the 41 favorites were cleared again (5 remain), the QA screenshots were deleted and both APKs were uninstalled. The 45 seed files stay on tb34.
 
-**Result:** PASS on tb36 and tb34. Under partial access the writer skips, and the old snapshot stays.
+**Result:** PASS on tb36 and tb34. Under partial access no snapshot was written, and the old one stays.
 
 ### 10. Closing-check fixes
 
@@ -641,8 +645,8 @@ tb30 (API 30, 3-button navigation), the bottom bar in light and dark (`w1qa/api3
 | Dark | (28, 32, 39) | (17, 19, 23) | white, 18.6:1 on the band |
 
 - There are still two colour bands. The band under the buttons is the system contrast scrim, not the app's colour.
-- Cause: `enableEdgeToEdge(navigationBarStyle = SystemBarStyle.auto(TRANSPARENT, TRANSPARENT))` sets `window.isNavigationBarContrastEnforced = (navigationBarStyle.nightMode == MODE_NIGHT_AUTO)`, which is true for `SystemBarStyle.auto` (androidx activity `EdgeToEdgeApi29`). With contrast enforced, the system draws its own scrim behind 3-button navigation, whatever colour the app passes.
-- Fix: in `MainActivity.onCreate`, after `enableEdgeToEdge(...)`, add `if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false`. The app's bottom bar then shows under the buttons. The same icon colours on the app bar colour give 4.92:1 (light, #666 on (235, 237, 248)) and 16.34:1 (dark), both above 4.5:1 (computed from the measured colours; the icon colour without the scrim was not measured).
+- Cause: `enableEdgeToEdge(navigationBarStyle = SystemBarStyle.auto(TRANSPARENT, TRANSPARENT))` sets `window.isNavigationBarContrastEnforced = (navigationBarStyle.nightMode == MODE_NIGHT_AUTO)`, which is true for `SystemBarStyle.auto` (androidx activity `EdgeToEdgeApi29`). With contrast enforced, the system draws its own scrim behind 3-button navigation, whatever colour the app passes. The band colours match that: light = 0.9 x 255 + 0.1 x (235, 237, 248) = (253, 253, 254), dark = 0.6 x (28, 32, 39) = (17, 19, 23). The app already draws its bar behind the buttons; the system lays a 90% white or 40% black scrim over it.
+- Fix: in `MainActivity.onCreate`, after `enableEdgeToEdge(...)`, add `if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false`. Not tested on a device. With the scrim gone, the app's bar colour should show under the buttons. The same icon colours on the app bar colour give 4.92:1 (light, #666 on (235, 237, 248)) and 16.34:1 (dark), both above 4.5:1 (computed from the measured colours; the icon colour without the scrim was not measured).
 - tb36 uses gesture navigation and has no band.
 
 **Result:** tb36 icon PASS; tb30 navigation bar **FAIL**.
@@ -754,6 +758,6 @@ Thumbnails at 256 px, 100 items per pass, run 2 (0 nulls in every pass):
 
 - tb36: `accelerometer_rotation 1`, MANAGE_MEDIA back to default, themed icons off, SP5 files removed, 5 favorites, bulk set at 4,500.
 - tb30: night mode off, 5 favorites marked again after the provider clear, `sp4` deck rows left in the app database.
-- tb34: 45 seed files, both APKs uninstalled. `accelerometer_rotation` was set to 0 during the run and to 1 after; the value before the run was not read.
+- tb34: 45 seed files, 5 favorites, both APKs uninstalled. `accelerometer_rotation` was set to 0 during run 1 and to 1 after; it read 1 at the start of run 2. The value before run 1 was not read.
 - All emulators stopped.
 - The test APK was built 4 times on tb36 (first build, the SP5 shell fix, the SP5 activity fix, the thumbnail and partial-access probes), not once. tb30 and tb34 used the last build.
