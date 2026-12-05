@@ -50,7 +50,10 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sakshammittal.tidybyte.R
@@ -174,39 +177,66 @@ internal fun OnboardingContent(
     }
 }
 
-/** Centered when it fits; scrolls at large text sizes. */
+/** Centered when it fits. The demo takes the height the text leaves; below [MIN_PREVIEW] the page scrolls instead. */
 @Composable
 private fun PageContent(page: Page, preview: (@Composable () -> Unit)?) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val height = maxHeight
+        val available = maxHeight - Spacing.lg * 2
         Column(
             Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .heightIn(min = height)
+                .heightIn(min = maxHeight)
                 .padding(horizontal = Spacing.xxl, vertical = Spacing.lg),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(Spacing.xxl, Alignment.CenterVertically),
+            verticalArrangement = Arrangement.Center,
         ) {
-            if (preview != null) {
-                preview()
-            } else {
-                Icon(painterResource(page.icon), contentDescription = null, tint = LocalTidyColors.current.actionText, modifier = Modifier.size(72.dp))
+            PageLayout(available, top = {
+                if (preview != null) {
+                    preview()
+                } else {
+                    Icon(painterResource(page.icon), contentDescription = null, tint = LocalTidyColors.current.actionText, modifier = Modifier.size(72.dp))
+                }
+            }) {
+                Column(Modifier.widthIn(max = 560.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                    Text(
+                        stringResource(page.title),
+                        style = MaterialTheme.typography.headlineMedium,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    Text(
+                        stringResource(page.body),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
-            Column(Modifier.widthIn(max = 560.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                Text(
-                    stringResource(page.title),
-                    style = MaterialTheme.typography.headlineMedium,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.semantics { heading() },
-                )
-                Text(
-                    stringResource(page.body),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-            }
+        }
+    }
+}
+
+/** The smallest height the demo may take. Below it the demo keeps its full size and the page scrolls. */
+// shortcut: fixed floor, not the card the page needs; a 360 x 640 phone without system bars fits, one with 2 more body lines falls back. Upgrade: a card floor measured on device.
+private val MIN_PREVIEW = 240.dp
+
+/**
+ * Stacks [top] over [text]. The text is measured first, so [top] gets the height that is left. Its own max height
+ * is that space, or unbounded when the space is under [MIN_PREVIEW].
+ */
+@Composable
+private fun PageLayout(available: Dp, top: @Composable () -> Unit, text: @Composable () -> Unit) {
+    Layout(content = { top(); text() }, modifier = Modifier.fillMaxWidth()) { measurables, constraints ->
+        val gap = Spacing.xxl.roundToPx()
+        val body = measurables[1].measure(Constraints(maxWidth = constraints.maxWidth))
+        val room = available.roundToPx() - body.height - gap
+        val head = measurables[0].measure(
+            Constraints(maxWidth = constraints.maxWidth, maxHeight = if (room >= MIN_PREVIEW.roundToPx()) room else Constraints.Infinity),
+        )
+        layout(constraints.maxWidth, head.height + gap + body.height) {
+            head.placeRelative((constraints.maxWidth - head.width) / 2, 0)
+            body.placeRelative((constraints.maxWidth - body.width) / 2, head.height + gap)
         }
     }
 }

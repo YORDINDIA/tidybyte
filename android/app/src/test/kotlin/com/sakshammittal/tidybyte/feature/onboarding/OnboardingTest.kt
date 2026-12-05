@@ -6,10 +6,17 @@ import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContract
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.captureToImage
@@ -78,7 +85,7 @@ class OnboardingTest {
         }
     }
 
-    private fun show(withRequest: Boolean = true, appearance: Appearance = Appearance.System) {
+    private fun show(withRequest: Boolean = true, appearance: Appearance = Appearance.System, preview: @Composable () -> Unit = { Text(DEMO) }) {
         watchFlag()
         composeRule.setContent {
             CompositionLocalProvider(LocalActivityResultRegistryOwner provides object : ActivityResultRegistryOwner {
@@ -86,7 +93,7 @@ class OnboardingTest {
             }) {
                 TidyTheme(appearance) {
                     val request = if (withRequest) rememberMediaAccessRequest(access, preferences) else null
-                    OnboardingScreen(access, request, preferences, scope, onDone = { done++ }, gesturePreview = { Text(DEMO) })
+                    OnboardingScreen(access, request, preferences, scope, onDone = { done++ }, gesturePreview = preview)
                 }
             }
         }
@@ -190,6 +197,17 @@ class OnboardingTest {
         text(R.string.done).performClick()
         composeRule.waitUntil { done == 1 }
         assertTrue(registry.launched.isEmpty())
+    }
+
+    /** A preview that takes all the height it is given. At 360 x 640 the page text must still sit above the dots. */
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    fun aPreviewThatFillsItsSpaceKeepsThePageTextAboveTheDots() {
+        show(preview = { BoxWithConstraints { Box(Modifier.fillMaxWidth().height(maxHeight)) } })
+        val body = composeRule.onNodeWithText(context.getString(R.string.review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee))
+            .getUnclippedBoundsInRoot()
+        val dots = page(1).getUnclippedBoundsInRoot()
+        assertTrue("body bottom ${body.bottom} is below the dots top ${dots.top}", body.bottom <= dots.top)
     }
 
     private fun renders(name: String, appearance: Appearance) {

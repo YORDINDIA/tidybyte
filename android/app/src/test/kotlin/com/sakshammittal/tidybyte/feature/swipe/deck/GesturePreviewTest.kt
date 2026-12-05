@@ -5,18 +5,23 @@ import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
@@ -43,13 +48,15 @@ class GesturePreviewTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val labels = listOf(R.string.delete_2, R.string.add_to_album, R.string.keep_2)
 
-    private fun show(reduced: Boolean, appearance: Appearance = Appearance.System, rtl: Boolean = false) {
+    private fun show(reduced: Boolean, appearance: Appearance = Appearance.System, rtl: Boolean = false, size: DpSize? = null) {
         composeRule.setContent {
             val direction = if (rtl) LayoutDirection.Rtl else LocalLayoutDirection.current
             CompositionLocalProvider(LocalLayoutDirection provides direction) {
                 TidyTheme(appearance) {
                     Surface(Modifier.fillMaxSize()) {
-                        Box(Modifier.padding(24.dp), contentAlignment = Alignment.Center) { SwipeGesturePreview(reduced = reduced) }
+                        Box(Modifier.padding(24.dp).testTag("frame").then(size?.let { Modifier.size(it) } ?: Modifier), contentAlignment = Alignment.Center) {
+                            SwipeGesturePreview(reduced = reduced)
+                        }
                     }
                 }
             }
@@ -83,14 +90,16 @@ class GesturePreviewTest {
      * The loop moves the card and never hides a label. The test clock cancels infinite animations while it advances on
      * its own, so it is paused before the first frame. Frames at the delete, album and keep holds go to TIDY_SCREENSHOTS.
      */
-    private fun loops(name: String, rtl: Boolean) {
+    private fun loops(name: String, rtl: Boolean, size: DpSize? = null) {
         composeRule.mainClock.autoAdvance = false
-        show(reduced = false, rtl = rtl)
+        show(reduced = false, rtl = rtl, size = size)
         composeRule.mainClock.advanceTimeByFrame()
         val rest = frame()
         listOf(1600L to "delete", 3800L to "album", 6000L to "keep").fold(0L) { at, (time, gesture) ->
             composeRule.mainClock.advanceTimeBy(time - at)
             labels.forEach { label(it).assertIsDisplayed() }
+            val box = composeRule.onNodeWithTag("frame").getBoundsInRoot()
+            labels.forEach { assertTrue("$gesture: label $it leaves the frame", label(it).getUnclippedBoundsInRoot().bottom <= box.bottom) }
             val held = frame()
             assertTrue("the card did not move for $gesture", changedPixels(rest, held) > 200)
             outDir?.let { dir -> File(dir, "gesture_motion_${name}_$gesture.png").outputStream().use { held.compress(Bitmap.CompressFormat.PNG, 100, it) } }
@@ -113,6 +122,9 @@ class GesturePreviewTest {
         val keep = label(R.string.keep_2).getUnclippedBoundsInRoot().left
         assertTrue("delete $delete, keep $keep", delete > keep)
     }
+
+    /** A short frame scales the card down, so the labels stay in the frame and the stamps keep their size. */
+    @Test fun aShortFrameKeepsTheLabelsInside() = loops("short", rtl = false, size = DpSize(300.dp, 240.dp))
 
     private fun renders(name: String, appearance: Appearance) {
         show(reduced = true, appearance = appearance)

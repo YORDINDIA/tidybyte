@@ -13,11 +13,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,8 +31,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -42,18 +42,26 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.designsystem.motion.SwipeMotion
 import com.sakshammittal.tidybyte.core.designsystem.theme.LocalTidyColors
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
+import kotlin.math.roundToInt
 
 /** Past the full-stamp drag, so each stamp reaches full strength. */
 private const val DEMO_DRAG_DP = SwipeMotion.STAMP_FULL_DP + 20f
 
 /** The card moves this share of the demo drag, so it stays inside its frame on a 360 dp screen. */
 private const val DEMO_DRAWN = 0.45f
+
+/** The card's full width. On a short page it shrinks to fit, so the page text stays on screen. */
+private val cardWidth = 168.dp
+
+/** Room above the card for the album swipe, per unit of card width. */
+private val roomPerWidth = DEMO_DRAG_DP * DEMO_DRAWN / cardWidth.value
 
 /** One loop: rest, delete, back, album, back, keep, back (ms). */
 private const val LOOP_MS = 7200
@@ -89,39 +97,56 @@ fun SwipeGesturePreview(modifier: Modifier = Modifier, reduced: Boolean = reduce
             }
         }
     }
-    Column(modifier.widthIn(max = 360.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Surface(
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-            shadowElevation = 2.dp,
-            modifier = Modifier
-                // Room above for the album swipe, so the card never meets the edge of the page.
-                .padding(top = (DEMO_DRAG_DP * DEMO_DRAWN).dp)
-                .width(168.dp)
-                .aspectRatio(3f / 4f)
-                .graphicsLayer {
-                    val d = drag()
-                    translationX = d.x * DEMO_DRAWN
-                    translationY = d.y * DEMO_DRAWN
-                    rotationZ = tiltDegrees(d.x / density.density, reduced)
+    val tidy = LocalTidyColors.current
+    Layout(
+        content = {
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                shadowElevation = 2.dp,
+                modifier = Modifier
+                    .graphicsLayer {
+                        val d = drag()
+                        translationX = d.x * DEMO_DRAWN
+                        translationY = d.y * DEMO_DRAWN
+                        rotationZ = tiltDegrees(d.x / density.density, reduced)
+                    }
+                    .clearAndSetSemantics {},
+            ) {
+                Box {
+                    Image(painterResource(R.drawable.swipe_demo_photo), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    Stamps(drag)
                 }
-                .clearAndSetSemantics {},
-        ) {
-            Box {
-                Image(painterResource(R.drawable.swipe_demo_photo), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                Stamps(drag)
             }
-        }
-        val tidy = LocalTidyColors.current
-        Row(
-            Modifier.fillMaxWidth().padding(top = Spacing.xl),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-            verticalAlignment = Alignment.Top,
-        ) {
-            // The back arrow mirrors in RTL, so each arrow points the way its gesture goes.
-            LegendItem(R.drawable.ic_arrow_back, 0f, stringResource(R.string.delete_2), tidy.deleteText, active == DeckAction.Delete)
-            LegendItem(R.drawable.ic_arrow_back, if (isRtl) -90f else 90f, stringResource(R.string.add_to_album), tidy.actionText, active == DeckAction.Album)
-            LegendItem(R.drawable.ic_arrow_back, 180f, stringResource(R.string.keep_2), tidy.keepText, active == DeckAction.Keep)
+            Row(
+                Modifier.fillMaxWidth().padding(top = Spacing.xl),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                verticalAlignment = Alignment.Top,
+            ) {
+                // The back arrow mirrors in RTL, so each arrow points the way its gesture goes.
+                LegendItem(R.drawable.ic_arrow_back, 0f, stringResource(R.string.delete_2), tidy.deleteText, active == DeckAction.Delete)
+                LegendItem(R.drawable.ic_arrow_back, if (isRtl) -90f else 90f, stringResource(R.string.add_to_album), tidy.actionText, active == DeckAction.Album)
+                LegendItem(R.drawable.ic_arrow_back, 180f, stringResource(R.string.keep_2), tidy.keepText, active == DeckAction.Keep)
+            }
+        },
+        modifier = modifier.widthIn(max = 360.dp).fillMaxWidth(),
+    ) { (card, legend), constraints ->
+        val key = legend.measure(constraints.copy(minHeight = 0))
+        // The card keeps its full layout, so its stamps keep their size, and the layer scales it down to fit.
+        val full = cardWidth.roundToPx()
+        val fit = if (constraints.hasBoundedHeight) ((constraints.maxHeight - key.height) / (roomPerWidth + 4f / 3f)).toInt() else Int.MAX_VALUE
+        val width = minOf(fit, full, constraints.maxWidth).coerceAtLeast(0)
+        val scale = width.toFloat() / full
+        val face = card.measure(Constraints.fixed(full, full * 4 / 3))
+        val room = (width * roomPerWidth).roundToInt()
+        val height = (full * 4 / 3 * scale).roundToInt()
+        layout(constraints.maxWidth, (room + height + key.height).coerceIn(constraints.minHeight, constraints.maxHeight)) {
+            face.placeWithLayer((constraints.maxWidth - full) / 2, room) {
+                scaleX = scale
+                scaleY = scale
+                transformOrigin = TransformOrigin(0.5f, 0f)
+            }
+            key.placeRelative(0, room + height)
         }
     }
 }
