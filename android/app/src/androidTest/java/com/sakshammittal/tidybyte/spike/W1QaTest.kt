@@ -120,7 +120,14 @@ class W1QaTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             val consent = Consent(scenario)
             var n = 0
-            val engine = MediaStoreMutations(Spike.ctx, access) { consent.run(it, "w1qa-sp5-${n++}", Answer.Allow).ok }
+            val engine = MediaStoreMutations(
+                Spike.ctx,
+                access,
+                { consent.run(it, "w1qa-sp5-${n++}", Answer.Allow).ok },
+                db.moves(),
+                FingerprintAssetKeyGuard(db.fingerprints(), repo, access),
+                repo,
+            )
             delay(2_000)
             Spike.log("W1QA sp5 step trash2 t=${t()}")
             val trashed = engine.trash(pushed.take(2))
@@ -242,7 +249,7 @@ class W1QaTest {
                 Thread.sleep(400)
             }
             d.takeScreenshot(File(Spike.outDir, "w1qa-picker.png"))
-            val confirm = d.findObject(By.text(Pattern.compile("Allow|Done|Add", Pattern.CASE_INSENSITIVE)))
+            val confirm = d.findObject(By.text(Pattern.compile("(Allow|Done|Add)\\b.*", Pattern.CASE_INSENSITIVE)))
             Spike.log("W1QA partial confirm=${confirm?.text}")
             confirm?.click()
             Thread.sleep(3_000)
