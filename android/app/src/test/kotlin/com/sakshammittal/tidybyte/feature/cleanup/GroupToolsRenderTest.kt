@@ -327,6 +327,25 @@ class GroupToolsRenderTest {
         composeRule.onNodeWithText(string(R.string.compare)).assertIsDisplayed()
     }
 
+    /** Restore on the delete snackbar brings the frames back, and the collapse notice never shows. */
+    @Test
+    fun restoreAfterAutoCleanShowsNoCollapseNotice() {
+        media.library = pixel + rapid + single
+        val vm = showBursts(Appearance.Light)
+        text(R.string.start_scan).performClick()
+        waitFor(string(R.string.auto_clean))
+        text(R.string.auto_clean).performClick()
+        composeRule.onNodeWithText(context.resources.getQuantityString(R.plurals.delete_n_item, 4, 4)).performClick()
+        waitFor(context.resources.getQuantityString(R.plurals.cleanup_moved_n_items_to_trash, 4, 4))
+        text(R.string.cleanup_restore).performClick()
+        val notice = context.getString(R.string.n_bursts_cleaned_down_to_single_photos, 2)
+        composeRule.onAllNodesWithText(notice).assertCountEquals(0)
+        waitFor(context.resources.getQuantityString(R.plurals.n_burst_group, 2, 2))
+        composeRule.mainClock.advanceTimeBy(11_000)
+        composeRule.onAllNodesWithText(notice).assertCountEquals(0)
+        composeRule.runOnIdle { assertEquals(0, vm.collapsed) }
+    }
+
     /** Auto-Clean asks, trashes every frame but the keepers, and then says the bursts are down to single photos. */
     @Test
     fun autoCleanTrashesTheSuggestionAndShowsTheCollapseNotice() {
@@ -346,6 +365,9 @@ class GroupToolsRenderTest {
         composeRule.mainClock.advanceTimeBy(11_000)
         composeRule.onNodeWithText(context.getString(R.string.n_bursts_cleaned_down_to_single_photos, 2)).assertIsDisplayed()
         save("bursts_collapse_notice")
+        // The notice is Short (4 s); when it ends, the count is cleared.
+        composeRule.mainClock.advanceTimeBy(5_000)
+        composeRule.onAllNodesWithText(context.getString(R.string.n_bursts_cleaned_down_to_single_photos, 2)).assertCountEquals(0)
         composeRule.runOnIdle { assertEquals(0, vm.collapsed) }
     }
 }

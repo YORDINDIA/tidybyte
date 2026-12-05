@@ -168,6 +168,24 @@ class BurstGroupingToolTest {
         assertEquals(emptyList<Any>(), runBlocking { scanner.scan(FakeScanRun(), listOf(pixel[0], samsung[0], rapid[0], single)) }.groups)
     }
 
+    /** The collapse notice count clears at the Restore tap (before the frames are back) and at the start of a scan. */
+    @Test
+    fun restoreAndANewScanClearTheCollapseNotice() {
+        val vm = viewModel()
+        // Pixel, rapid and Samsung are each down to one photo.
+        vm.autoCleanAll()
+        vm.delete.confirm()
+        assertEquals(3, vm.collapsed)
+        vm.delete.restore(vm.delete.outcome!!.notice!!)
+        assertEquals(0, vm.collapsed)
+
+        vm.autoCleanAll()
+        vm.delete.confirm()
+        assertEquals(3, vm.collapsed)
+        vm.scan()
+        assertEquals(0, vm.collapsed)
+    }
+
     /** SAFE-06 and SAFE-13: the keeper is never sent; touched groups and marks survive recreation and a rescan. */
     @Test
     fun safe06_safe13_keeperNeverSentAndChoicesSurviveRecreationAndRescan() {
