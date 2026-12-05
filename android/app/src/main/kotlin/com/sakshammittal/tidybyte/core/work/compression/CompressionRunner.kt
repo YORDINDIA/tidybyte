@@ -203,6 +203,8 @@ class CompressionRunner(
             }
             journal.markSaveAttempted(id)
             val key = writer.save(item, output, result.mimeType)
+            // shortcut: a copy saved but not readable here ends Failed and stays in the library; record its key first
+            // if QA sees it (Wave 7 bug buffer).
             val copy = checkNotNull(media.items(listOf(key))[key]) { "The saved copy $key is not readable" }
             journal.recordReplacement(id, copy, copy.sizeBytes)
             if (!replace) {

@@ -1,12 +1,6 @@
 package com.sakshammittal.tidybyte.feature.cleanup.textphotos
 
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sakshammittal.tidybyte.core.data.api.Saved
 import com.sakshammittal.tidybyte.core.data.api.ScanRepository
@@ -16,21 +10,23 @@ import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
-import com.sakshammittal.tidybyte.feature.cleanup.common.CleanupDeleteState
-import com.sakshammittal.tidybyte.feature.cleanup.common.GroupToolState
+import com.sakshammittal.tidybyte.feature.cleanup.common.ItemListViewModel
 import com.sakshammittal.tidybyte.feature.cleanup.common.ItemSort
-import com.sakshammittal.tidybyte.feature.cleanup.common.Selection
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * Text Photos (PRD §3.2, iOS `TextPhotosViewModel`). The scan runs in [scans], so it outlives the screen. [age] narrows
- * the saved result without a new scan, against the scan's own time. Marks, the age and the sort live in [handle]
- * (SAFE-13); a mark that the age filter hides is dropped, so Delete and Review in Swipe get only visible rows.
+ * Text Photos (PRD §3.2, iOS `TextPhotosViewModel`). The scan runs in [scans], so it outlives the screen. [items] holds
+ * every live text photo of the saved result; [age] narrows it without a new scan, against the scan's own time. The age,
+ * the sort and the marks live in [handle] (SAFE-13); a mark that the age hides is dropped (iOS `formIntersection`).
  */
 class TextPhotosViewModel(
     private val handle: SavedStateHandle,
@@ -41,61 +37,42 @@ class TextPhotosViewModel(
     appScope: CoroutineScope,
     private val scanner: TextPhotoScanner,
     private val clock: () -> Long = System::currentTimeMillis,
-) : ViewModel() {
-    // shortcut: marks are an ArrayList<String> in the handle (GroupToolState); move to ItemTool's LongArray per volume
-    // if a result ever holds thousands of photos.
-    val state = GroupToolState(handle)
-
-    private var saved by mutableStateOf<Saved<TextPhotoResult>?>(null)
-    private var loaded by mutableStateOf(false)
+) : ItemListViewModel(handle, deleteFlow, TOOL, appScope, TextPhotoPolicy.defaultSort) {
+    private val saved = MutableStateFlow<Saved<TextPhotoResult>?>(null)
+    private val loaded = MutableStateFlow(false)
 
     /** Saved photos that are gone, edited, or now a favorite or a screenshot ([TextPhotoPolicy.isStale]). */
-    private var stale by mutableStateOf(emptySet<String>())
+    private var stale = emptySet<String>()
 
-    var age by mutableStateOf(handle.get<String>(AGE)?.let(TextPhotoAge::valueOf) ?: TextPhotoPolicy.defaultAge)
-        private set
-    var sort by mutableStateOf(handle.get<String>(SORT)?.let(ItemSort::valueOf) ?: TextPhotoPolicy.defaultSort)
-        private set
+    /** Trashed or dropped by this tool's delete, until a Restore. */
+    private var deleted = emptySet<String>()
 
-    /** Every text photo of the saved result still in the library, all ages. */
-    private val photos by derivedStateOf {
-        val removed = stale + state.removed
-        saved?.value?.photos.orEmpty().filter { it.key !in removed }.map { it.item() }
-    }
+    val age: StateFlow<TextPhotoAge> = handle.getStateFlow(AGE, TextPhotoPolicy.defaultAge)
 
-    /** The rows on screen: [age] and [sort] applied. */
-    val visible: List<MediaItem> by derivedStateOf {
-        saved?.value?.let { TextPhotoPolicy.visible(photos, age, it.scannedAtMs, sort) }.orEmpty()
-    }
+    /** Photos the scan could not load, and photos whose text recognition failed. */
+    val skipped: StateFlow<Int> = saved.map { it?.value?.skipped ?: 0 }.stateIn(viewModelScope, SharingStarted.Eagerly, 0)
+    val failed: StateFlow<Int> = saved.map { it?.value?.failed ?: 0 }.stateIn(viewModelScope, SharingStarted.Eagerly, 0)
 
-    val selected: List<MediaItem> by derivedStateOf { visible.filter { it.key in state.selection } }
-
-    val skipped: Int get() = saved?.value?.skipped ?: 0
-    val failed: Int get() = saved?.value?.failed ?: 0
+    override val visible: StateFlow<List<MediaItem>?> = combine(items, saved, age, sort) { items, saved, age, sort ->
+        if (items == null || saved == null) null else TextPhotoPolicy.visible(items, age, saved.value.scannedAtMs, sort)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** For `rememberToolPhase`: every age counts, so an age with no match still shows the age control. */
-    val photoCount: Flow<Int?> = snapshotFlow { loaded to saved?.let { photos.size } }.filter { it.first }.map { it.second }
-
-    val delete = CleanupDeleteState(
-        deleteFlow,
-        TOOL,
-        appScope,
-        onDeleted = { outcome ->
-            appScope.launch(Dispatchers.Main) {
-                state.deleted(outcome)
-                scans.recordCount(TOOL, visible.size)
-            }
-        },
-        onRestored = { result -> appScope.launch(Dispatchers.Main) { state.restored(result) } },
-    )
+    val resultCount: Flow<Int?> = combine(loaded, items) { loaded, items -> loaded to items?.size }.filter { it.first }.map { it.second }
 
     init {
         viewModelScope.launch {
             scans.result(TOOL, STAMP, TextPhotoResult.serializer()).collect { result ->
-                // A new result starts unmarked (iOS); the result the marks belong to keeps them.
-                if (result != null) state.adopt(result.savedAt) { Selection() }
-                saved = result
-                loaded = true
+                // A new result starts unmarked (iOS); the result the marks belong to keeps them (SAFE-13).
+                if (result != null && handle.get<Long>(RESULT_AT) != result.savedAt) {
+                    handle[RESULT_AT] = result.savedAt
+                    stale = emptySet()
+                    deleted = emptySet()
+                    clearMarks()
+                }
+                saved.value = result
+                republish()
+                loaded.value = true
                 prune()
             }
         }
@@ -106,32 +83,56 @@ class TextPhotosViewModel(
         }
     }
 
+    /** The saved photos without the stale and deleted ones. */
+    private fun republish() {
+        publish(saved.value?.value?.photos?.filter { it.key !in deleted && it.key !in stale }?.map { it.item() })
+    }
+
     private suspend fun prune() {
-        val result = saved?.value ?: return
+        val result = saved.value?.value ?: return
         val now = media.items(result.photos.map { it.key })
         val full = access.state.value.media == MediaAccess.Full
-        stale = result.photos.filter { TextPhotoPolicy.isStale(it.item(), now[it.key], full) }.mapTo(HashSet()) { it.key }
+        val found = result.photos.filter { TextPhotoPolicy.isStale(it.item(), now[it.key], full) }.mapTo(HashSet()) { it.key }
+        if (found == stale) return
+        stale = found
+        republish()
+        recordCount()
     }
+
+    override fun removed(keys: Set<String>) {
+        deleted = deleted + keys
+        republish()
+        recordCount()
+    }
+
+    override fun restored(keys: Set<String>) {
+        deleted = deleted - keys
+        republish()
+        recordCount()
+    }
+
+    /** The rows for [age] now; [visible] follows a dispatch later. */
+    private fun shown(age: TextPhotoAge = this.age.value): List<MediaItem> {
+        val scannedAt = saved.value?.value?.scannedAtMs ?: return emptyList()
+        return TextPhotoPolicy.visible(items.value.orEmpty(), age, scannedAt, sort.value)
+    }
+
+    /** iOS records the count for the chosen age (`ScanResults.record`); it survives the library change of a delete. */
+    private fun recordCount() = scans.recordCount(TOOL, shown().size)
 
     fun chooseAge(value: TextPhotoAge) {
-        age = value
-        handle[AGE] = value.name
-        // A mark the new age hides must not be deleted unseen (iOS `formIntersection`).
-        val shown = visible.mapTo(HashSet()) { it.key }
-        state.select(Selection(state.selection.keys.filterTo(HashSet()) { it in shown }))
-        if (saved != null) scans.recordCount(TOOL, visible.size)
+        handle[AGE] = value
+        val keep = shown(value).mapTo(HashSet()) { it.key }
+        deselectAll(items.value.orEmpty().filter { it.key !in keep })
+        if (saved.value != null) recordCount()
     }
 
-    fun chooseSort(value: ItemSort) {
-        sort = value
-        handle[SORT] = value.name
-    }
-
-    fun scan() {
+    /** Start Scan, Try Again, Scan Again and New Scan. */
+    override fun reload() {
         val media = media
         val scanner = scanner
         val clock = clock
-        val age = age
+        val age = age.value
         scans.start(TOOL, STAMP, TextPhotoResult.serializer(), TextPhotoCheckpoint.serializer()) {
             val now = clock()
             scanner.scan(this, now, media.query(TextPhotoPolicy.candidates(now))).also { result ->
@@ -144,20 +145,12 @@ class TextPhotosViewModel(
     /** Stops the scan; its checkpoint stays, so the next scan of the same candidates resumes. */
     fun cancel() = scans.cancel(TOOL)
 
-    fun toggle(item: MediaItem) = state.select(state.selection.toggle(item.key))
-
-    fun selectAll() = state.select(state.selection.selectAll(visible.map { it.key }))
-
-    fun deselectAll() = state.select(state.selection.deselectAll(visible.map { it.key }))
-
-    fun deleteSelected() = delete.request(selected)
-
     companion object {
         val TOOL = CleanupTool.TextPhotos
 
         /** One result: the age is a view filter, not a scan setting. Bump when the result changes meaning. */
         const val STAMP = "v1"
         private const val AGE = "textPhotos.age"
-        private const val SORT = "textPhotos.sort"
+        private const val RESULT_AT = "textPhotos.resultAt"
     }
 }

@@ -38,9 +38,9 @@ import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
 import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
-import com.sakshammittal.tidybyte.feature.cleanup.common.CleanupDeleteEffects
 import com.sakshammittal.tidybyte.feature.cleanup.common.CleanupToolScreen
 import com.sakshammittal.tidybyte.feature.cleanup.common.ItemGrid
+import com.sakshammittal.tidybyte.feature.cleanup.common.ItemToolScreen
 import com.sakshammittal.tidybyte.feature.cleanup.common.NoThumbnails
 import com.sakshammittal.tidybyte.feature.cleanup.common.Selection
 import com.sakshammittal.tidybyte.feature.cleanup.common.SortMenu
@@ -66,7 +66,6 @@ fun TextPhotosScreen(
     appScope: CoroutineScope,
     onBack: () -> Unit,
     onReviewInSwipe: (Route.SwipeSession) -> Unit,
-    modifier: Modifier = Modifier,
     onSelectMore: () -> Unit = {},
 ) {
     val vm = viewModel {
@@ -75,7 +74,6 @@ fun TextPhotosScreen(
     TextPhotosScreen(
         vm, scans, access, thumbnails, onBack,
         onReviewInSwipe = { keys, deckKey -> onReviewInSwipe(Route.SwipeSession(SwipeFilter.Custom(handoff.put(keys)), deckKey)) },
-        modifier = modifier,
         onSelectMore = onSelectMore,
     )
 }
@@ -89,61 +87,64 @@ internal fun TextPhotosScreen(
     thumbnails: ThumbnailLoader,
     onBack: () -> Unit,
     onReviewInSwipe: (keys: List<String>, deckKey: String) -> Unit,
-    modifier: Modifier = Modifier,
     onSelectMore: () -> Unit = {},
 ) {
     val accessState by access.state.collectAsStateWithLifecycle()
-    val phase = rememberToolPhase(scans, TextPhotosViewModel.TOOL, vm.photoCount)
-    val snackbar = remember { SnackbarHostState() }
-    CleanupDeleteEffects(vm.delete, snackbar)
-    val visible = vm.visible
-    TextPhotosScaffold(
-        phase = phase,
-        selected = vm.selected,
-        snackbar = snackbar,
-        onDelete = vm::deleteSelected,
-        onScan = vm::scan,
-        onCancel = vm::cancel,
+    val phase = rememberToolPhase(scans, TextPhotosViewModel.TOOL, vm.resultCount)
+    val visible by vm.visible.collectAsStateWithLifecycle()
+    val age by vm.age.collectAsStateWithLifecycle()
+    val sort by vm.sort.collectAsStateWithLifecycle()
+    val selection by vm.selection.collectAsStateWithLifecycle()
+    val skipped by vm.skipped.collectAsStateWithLifecycle()
+    val failed by vm.failed.collectAsStateWithLifecycle()
+    val shown = visible.orEmpty()
+    ItemToolScreen(
+        model = vm,
+        tool = TextPhotosViewModel.TOOL,
+        explainer = stringResource(R.string.notes_tickets_receipts_and_boards_you_photographed_are_often),
+        emptyBody = stringResource(R.string.no_photos_full_of_text_are_this_old),
         onBack = onBack,
-        modifier = modifier,
         partialAccess = accessState.media == MediaAccess.Partial,
         onSelectMore = onSelectMore,
-        onReviewInSwipe = if (visible.isEmpty()) null else { { onReviewInSwipe(visible.map { it.key }, vm.age.deckKey) } },
-        actions = { SortMenu(vm.sort, TextPhotoPolicy.sorts, { it.label }, vm::chooseSort) },
-    ) {
+        onReviewInSwipe = if (shown.isEmpty()) null else ({ onReviewInSwipe(shown.map { it.key }, age.deckKey) }),
+        phase = phase,
+        onCancel = vm::cancel,
+        idleOptions = { Footnote() },
+        actions = { SortMenu(sort, TextPhotoPolicy.sorts, { it.label }, vm::setSort) },
+    ) { rows, _ ->
         TextPhotoResults(
-            age = vm.age,
+            age = age,
             onAge = vm::chooseAge,
-            visible = visible,
-            skipped = vm.skipped,
-            failed = vm.failed,
-            selection = vm.state.selection,
+            visible = rows,
+            skipped = skipped,
+            failed = failed,
+            selection = selection,
             thumbnails = thumbnails,
             onToggle = vm::toggle,
-            onSelectAll = vm::selectAll,
-            onDeselectAll = vm::deselectAll,
+            onSelectAll = { vm.selectAll(rows) },
+            onDeselectAll = { vm.deselectAll(rows) },
             onDelete = { vm.delete.request(listOf(it)) },
-            onNewScan = vm::scan,
+            onNewScan = vm::reload,
         )
     }
 }
 
-/** [CleanupToolScreen] with the Text Photos title, icon and copy; the idle state names what the scan leaves out. */
+/** What the scan leaves out, under the explainer. */
 @Composable
-private fun TextPhotosScaffold(
+private fun Footnote() = Text(
+    stringResource(R.string.screenshots_and_favorites_are_not_included),
+    style = MaterialTheme.typography.bodySmall,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    textAlign = TextAlign.Center,
+)
+
+/** The tool on [CleanupToolScreen] for the previews: [ItemToolScreen] needs a ViewModel. */
+@Composable
+private fun PreviewScaffold(
     phase: ToolPhase,
-    selected: List<MediaItem>,
-    snackbar: SnackbarHostState,
-    onDelete: () -> Unit,
-    onScan: () -> Unit,
-    onCancel: () -> Unit,
-    onBack: () -> Unit,
-    modifier: Modifier = Modifier,
-    partialAccess: Boolean = false,
-    onSelectMore: () -> Unit = {},
+    selected: List<MediaItem> = emptyList(),
     onReviewInSwipe: (() -> Unit)? = null,
-    actions: @Composable () -> Unit = {},
-    results: @Composable () -> Unit,
+    results: @Composable () -> Unit = {},
 ) = CleanupToolScreen(
     title = stringResource(R.string.text_photos),
     icon = R.drawable.ic_document_scanner,
@@ -151,24 +152,14 @@ private fun TextPhotosScaffold(
     emptyBody = stringResource(R.string.no_photos_full_of_text_are_this_old),
     phase = phase,
     selected = selected,
-    onDelete = onDelete,
-    snackbar = snackbar,
-    onScan = onScan,
-    onCancel = onCancel,
-    onBack = onBack,
-    modifier = modifier,
-    partialAccess = partialAccess,
-    onSelectMore = onSelectMore,
+    onDelete = {},
+    snackbar = remember { SnackbarHostState() },
+    onScan = {},
+    onCancel = {},
+    onBack = {},
     onReviewInSwipe = onReviewInSwipe,
-    idleOptions = {
-        Text(
-            stringResource(R.string.screenshots_and_favorites_are_not_included),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-    },
-    actions = { actions() },
+    idleOptions = { Footnote() },
+    actions = { SortMenu(TextPhotoPolicy.defaultSort, TextPhotoPolicy.sorts, { it.label }, {}) },
     results = results,
 )
 
@@ -235,16 +226,14 @@ private fun TextPhotoResults(
 
 @ThemePreviews
 @Composable
-private fun TextPhotosIdlePreview() = TidyTheme {
-    TextPhotosScaffold(ToolPhase.Idle, emptyList(), remember { SnackbarHostState() }, {}, {}, {}, {}) {}
-}
+private fun TextPhotosIdlePreview() = TidyTheme { PreviewScaffold(ToolPhase.Idle) }
 
 @ThemePreviews
 @Composable
 private fun TextPhotosResultsPreview() = TidyTheme {
     val items = (1L..6).map { sampleItem(it, 1_200_000L + it * 90_000, "IMG_2025031$it.jpg") }
     val selection = Selection(setOf(items[1].key))
-    TextPhotosScaffold(ToolPhase.Results, items.filter { it.key in selection }, remember { SnackbarHostState() }, {}, {}, {}, {}, onReviewInSwipe = {}) {
+    PreviewScaffold(ToolPhase.Results, items.filter { it.key in selection }, onReviewInSwipe = {}) {
         TextPhotoResults(TextPhotoAge.OneMonth, {}, items, 2, 1, selection, NoThumbnails, {}, {}, {}, {}, {})
     }
 }
@@ -252,7 +241,7 @@ private fun TextPhotosResultsPreview() = TidyTheme {
 @ThemePreviews
 @Composable
 private fun TextPhotosNoneThisOldPreview() = TidyTheme {
-    TextPhotosScaffold(ToolPhase.Results, emptyList(), remember { SnackbarHostState() }, {}, {}, {}, {}) {
+    PreviewScaffold(ToolPhase.Results) {
         TextPhotoResults(TextPhotoAge.OneYear, {}, emptyList(), 0, 0, Selection(), NoThumbnails, {}, {}, {}, {}, {})
     }
 }
