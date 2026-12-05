@@ -67,4 +67,19 @@
     <string name="storage_savings_empty" tools:ignore="MissingTranslation">Nothing cleaned up yet.</string>
     <string name="storage_trash_empty" tools:ignore="MissingTranslation">Nothing in the trash.</string>
     <string name="storage_legend_photos_and_videos" tools:ignore="MissingTranslation">Photos and videos</string>
+    <string name="storage_trash_select_all" tools:ignore="MissingTranslation">Select all</string>
+    <string name="storage_trash_expires_today" tools:ignore="MissingTranslation">Deletes today</string>
+    <string name="storage_trash_expiry_unknown" tools:ignore="MissingTranslation">Expiry unknown</string>
+    <plurals name="storage_trash_expires_in" tools:ignore="MissingTranslation">
+        <item quantity="one">Deletes in %d day</item>
+        <item quantity="other">Deletes in %d days</item>
+    </plurals>
+    <plurals name="storage_trash_selected" tools:ignore="MissingTranslation">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
+    <plurals name="storage_trash_restored" tools:ignore="MissingTranslation">
+        <item quantity="one">Restored %d item</item>
+        <item quantity="other">Restored %d items</item>
+    </plurals>
 </resources>

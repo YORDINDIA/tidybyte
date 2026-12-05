@@ -202,5 +202,41 @@
   "storage_legend_photos_and_videos": {
     "draft": true,
     "en": "Photos and videos"
+  },
+  "storage_trash_select_all": {
+    "draft": true,
+    "en": "Select all"
+  },
+  "storage_trash_expires_today": {
+    "draft": true,
+    "en": "Deletes today"
+  },
+  "storage_trash_expiry_unknown": {
+    "draft": true,
+    "en": "Expiry unknown"
+  },
+  "storage_trash_expires_in": {
+    "draft": true,
+    "quantity": true,
+    "en": {
+      "one": "Deletes in %d day",
+      "other": "Deletes in %d days"
+    }
+  },
+  "storage_trash_selected": {
+    "draft": true,
+    "quantity": true,
+    "en": {
+      "one": "%d selected",
+      "other": "%d selected"
+    }
+  },
+  "storage_trash_restored": {
+    "draft": true,
+    "quantity": true,
+    "en": {
+      "one": "Restored %d item",
+      "other": "Restored %d items"
+    }
   }
 }

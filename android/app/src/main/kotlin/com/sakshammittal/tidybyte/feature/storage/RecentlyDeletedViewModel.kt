@@ -1,0 +1,128 @@
+package com.sakshammittal.tidybyte.feature.storage
+
+import android.util.Log
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.sakshammittal.tidybyte.core.data.api.CleanupKind
+import com.sakshammittal.tidybyte.core.data.api.DeletionNotice
+import com.sakshammittal.tidybyte.core.media.api.MediaItem
+import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+/** One trashed row with its days left (null when the row has no expiry). */
+data class TrashRow(val item: MediaItem, val expiresAtSec: Long?, val daysLeft: Int?)
+
+data class RecentlyDeletedState(
+    /** Soonest expiry first. */
+    val rows: List<TrashRow> = emptyList(),
+    val selected: Set<String> = emptySet(),
+    val loaded: Boolean = false,
+    val restoring: Boolean = false,
+    /** Items the last Restore put back. Zero after a cancelled dialog. */
+    val restored: Int = 0,
+) {
+    val totalBytes: Long get() = rows.sumOf { maxOf(0L, it.item.sizeBytes) }
+}
+
+/**
+ * Recently deleted (AND-50, PRD §4.2). Restore sends exactly the selected items through [flow], which records the
+ * restored part as a negative ledger row (SAFE-20). The screen has no permanent delete (SAFE-04). Selection is kept in
+ * [handle], so a rotation keeps it.
+ */
+class RecentlyDeletedViewModel(
+    private val handle: SavedStateHandle,
+    private val trash: TrashedItems,
+    private val flow: CleanupDeleteFlow,
+    private val appScope: CoroutineScope,
+    private val nowSec: () -> Long = { System.currentTimeMillis() / 1000 },
+) : ViewModel() {
+    private val items = MutableStateFlow<List<TrashedItem>>(emptyList())
+    private val loaded = MutableStateFlow(false)
+    private val restoring = MutableStateFlow(false)
+    private val restored = MutableStateFlow(0)
+    private val selected = handle.getStateFlow(SELECTED_KEY, emptyList<String>())
+
+    val state: StateFlow<RecentlyDeletedState> = combine(items, loaded, restoring, restored, selected) { list, done, busy, count, picked ->
+        val now = nowSec()
+        val rows = list.map { trashed ->
+            TrashRow(trashed.item, trashed.expiresAtSec, trashed.expiresAtSec?.let { daysLeft(it, now) })
+        }
+        val keys = rows.map { it.item.key }.toSet()
+        RecentlyDeletedState(
+            rows = rows,
+            selected = picked.filter { it in keys }.toSet(),
+            loaded = done,
+            restoring = busy,
+            restored = count,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecentlyDeletedState())
+
+    init {
+        viewModelScope.launch { reload() }
+    }
+
+    fun toggle(key: String) {
+        val current = selected.value
+        handle[SELECTED_KEY] = if (key in current) current - key else current + key
+    }
+
+    fun selectAll() {
+        handle[SELECTED_KEY] = items.value.map { it.item.key }
+    }
+
+    fun clearSelection() {
+        handle[SELECTED_KEY] = emptyList<String>()
+    }
+
+    /** Un-trashes exactly the selected rows. A cancelled dialog restores nothing and keeps the selection. */
+    fun restoreSelected() {
+        val chosen = items.value.map { it.item }.filter { it.key in selected.value }
+        if (chosen.isEmpty() || restoring.value) return
+        appScope.launch {
+            restoring.value = true
+            try {
+                // The kind is not stored: a restore writes its own Restored row (CleanupDeleteFlow.restore).
+                val result = flow.restore(DeletionNotice(CleanupKind.Restored, chosen))
+                restored.value = result.affected.size
+                if (restored.value > 0) handle[SELECTED_KEY] = emptyList<String>()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Restore failed", e)
+            } finally {
+                restoring.value = false
+                reload()
+            }
+        }
+    }
+
+    private suspend fun reload() {
+        try {
+            items.value = trash.list()
+            loaded.value = true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // The last list stays on screen.
+            Log.e(TAG, "Trash read failed", e)
+        }
+    }
+
+    private companion object {
+        const val TAG = "RecentlyDeleted"
+        const val SELECTED_KEY = "selected"
+        const val DAY_SECONDS = 86_400L
+
+        /** Whole days, rounded up, never below zero: a row that expires in 2 hours says 1 day. */
+        fun daysLeft(expiresAtSec: Long, nowSec: Long): Int =
+            ((expiresAtSec - nowSec + DAY_SECONDS - 1) / DAY_SECONDS).coerceAtLeast(0L).toInt()
+    }
+}
