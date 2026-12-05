@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -88,18 +89,26 @@ fun rememberMediaAccessRequest(access: AccessRepository, preferences: Preference
     val activity = LocalActivity.current
     val scope = rememberCoroutineScope()
     val request = remember { MediaAccessRequest() }
-    request.askNow = {
-        // ACCESS_MEDIA_LOCATION is not a read permission: its rationale says nothing about the library.
-        val rationale = activity != null && access.mediaPermissions
+    // ACCESS_MEDIA_LOCATION is not a read permission: its rationale says nothing about the library.
+    val rationale = {
+        activity != null && access.mediaPermissions
             .filter { it != Manifest.permission.ACCESS_MEDIA_LOCATION }
             .any { ActivityCompat.shouldShowRequestPermissionRationale(activity, it) }
-        PermissionAsk.of(preferences.get(PrefKeys.hasRequestedMediaAccess) == true, rationale)
     }
+    var rationaleBefore by remember { mutableStateOf(false) }
+    // Refusals with no rationale before or after. One is Back or Cancel; a second one means the dialog no longer
+    // shows, so the page must offer Open Settings, never a dead Allow Access.
+    var silentRefusals by remember { mutableIntStateOf(0) }
+    request.askNow = { PermissionAsk.of(preferences.get(PrefKeys.hasRequestedMediaAccess) == true, rationale()) }
     val permissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         request.requesting = false
         access.refresh()
         // An empty map is an interrupted request (rotation, process death): no answer, so "asked" stays as it was.
-        if (result.isNotEmpty()) {
+        // Back or Cancel in the first dialog returns all false with no rationale before or after: not a refusal, so
+        // the page keeps "Allow Access". A first deny sets the rationale; a second deny clears it again (QA W2 item 2).
+        val silent = result.isNotEmpty() && result.values.none { it } && !rationaleBefore && !rationale()
+        if (silent) silentRefusals++
+        if (result.isNotEmpty() && (!silent || silentRefusals >= 2)) {
             scope.launch {
                 preferences.set(PrefKeys.hasRequestedMediaAccess, true)
                 request.refreshAsk()
@@ -108,7 +117,10 @@ fun rememberMediaAccessRequest(access: AccessRepository, preferences: Preference
     }
     val settings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { access.refresh() }
     val packageUri = Uri.fromParts("package", context.packageName, null)
-    request.launchPermissions = { permissions.launch(access.mediaPermissions.toTypedArray()) }
+    request.launchPermissions = {
+        rationaleBefore = rationale()
+        permissions.launch(access.mediaPermissions.toTypedArray())
+    }
     request.launchSettings = { settings.launch(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri)) }
     request.launchManageMedia = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         { settings.launch(Intent(Settings.ACTION_REQUEST_MANAGE_MEDIA, packageUri)) }

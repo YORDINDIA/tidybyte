@@ -130,11 +130,27 @@ class AccessFlowTest {
         composeRule.onNodeWithText("library").assertIsDisplayed()
     }
 
-    /** PRD §1.4: after a refusal Android no longer shows the dialog (no rationale), so the page offers Open Settings. */
+    /** Back or Cancel in the first dialog: all false, no rationale before or after. The page keeps Allow Access. */
+    @Test
+    fun backInTheFirstDialogKeepsAllowAccess() {
+        registry.answer = access.mediaPermissions.associateWith { false }
+        show()
+        text(R.string.allow_access).performClick()
+        composeRule.waitForIdle()
+        text(R.string.allow_access).assertIsDisplayed()
+        assertEquals(null, runBlocking { preferences.get(PrefKeys.hasRequestedMediaAccess) })
+    }
+
+    /**
+     * PRD §1.4: when the dialog no longer shows (no rationale, a second answer of all false), the page offers Open
+     * Settings, so Allow Access is never a dead button.
+     */
     @Test
     fun deniedForeverShowsOpenSettings() {
         registry.answer = access.mediaPermissions.associateWith { false }
         show()
+        text(R.string.allow_access).performClick()
+        composeRule.waitForIdle()
         text(R.string.allow_access).performClick()
         composeRule.waitUntil { composeRule.onAllNodes(hasText(R.string.open_settings)).fetchSemanticsNodes().isNotEmpty() }
         text(R.string.photo_access_is_off).assertIsDisplayed()

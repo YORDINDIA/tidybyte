@@ -42,7 +42,10 @@ class ReviewReasonTest {
 
     @Test
     fun imageChecksInRuleOrder() {
-        assertEquals(ReviewReason.Blurry, imageReason(quality(10f, 0.05f)) { 0f })
+        // Exposure comes before blur: a dark photo is also flat (QA Wave 2 item 7).
+        assertEquals(ReviewReason.Dark, imageReason(quality(10f, 0.05f)) { 0f })
+        assertEquals(ReviewReason.Bright, imageReason(quality(10f, 0.95f)) { 0f })
+        assertEquals(ReviewReason.Blurry, imageReason(quality(10f, 0.5f)) { 0f })
         assertEquals(ReviewReason.Dark, imageReason(quality(300f, 0.05f)) { 0f })
         assertEquals(ReviewReason.Bright, imageReason(quality(300f, 0.95f)) { 0f })
         // Not blurry (75 >= 70), not dark (0.15): Q = 0.5 * 0.25 + 0.3 * 0.3 + 0 = 0.215.
