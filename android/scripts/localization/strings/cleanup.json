@@ -10,5 +10,6 @@
     "draft": true,
     "quantity": true,
     "en": { "one": "%d item skipped", "other": "%d items skipped" }
-  }
+  },
+  "cleanup_deselect": { "draft": true, "en": "Deselect" }
 }

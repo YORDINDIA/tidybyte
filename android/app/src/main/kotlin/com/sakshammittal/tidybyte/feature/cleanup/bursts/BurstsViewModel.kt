@@ -113,7 +113,13 @@ class BurstsViewModel(
         TOOL,
         appScope,
         onDeleted = { outcome -> appScope.launch(Dispatchers.Main) { applyDeleted(outcome) } },
-        onRestored = { result -> appScope.launch(Dispatchers.Main) { groupState.restored(result) } },
+        onRestored = { result ->
+            appScope.launch(Dispatchers.Main) {
+                // Restore brings the frames back: the bursts are no longer down to one photo.
+                collapsed = 0
+                groupState.restored(result)
+            }
+        },
     )
 
     init {
