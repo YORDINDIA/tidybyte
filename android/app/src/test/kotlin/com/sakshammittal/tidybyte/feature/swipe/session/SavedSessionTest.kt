@@ -47,7 +47,7 @@ class SavedSessionTest {
         Dispatchers.resetMain()
     }
 
-    private fun TestScope.harness(items: List<MediaItem> = library) = SessionHarness(this, items, temp.newFolder()).also { h = it }
+    private fun TestScope.harness(items: List<MediaItem> = library) = SessionHarness(backgroundScope, items, temp.newFolder()).also { h = it }
 
     private val SwipeSessionViewModel.cardKeys get() = upcoming!!.map { it.item.key }
 

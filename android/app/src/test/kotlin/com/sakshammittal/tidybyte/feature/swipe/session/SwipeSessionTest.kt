@@ -59,7 +59,7 @@ class SwipeSessionTest {
         Dispatchers.resetMain()
     }
 
-    private fun TestScope.harness() = SessionHarness(this, library, temp.newFolder()).also { h = it }
+    private fun TestScope.harness() = SessionHarness(backgroundScope, library, temp.newFolder()).also { h = it }
 
     private suspend fun decisions() = h.deck.decisions("allMedia").associate { it.assetKey to it.decision }
 
@@ -506,7 +506,7 @@ class SwipeSessionTest {
     fun theReviewReasonComes300MsAfterACardReachesTheTopAndNeverForAFavorite() = runTest {
         val asked = mutableListOf<String>()
         val favorite = mediaItem(9, dateTakenMs = 1, isFavorite = true)
-        val h = SessionHarness(this, library.take(1) + favorite, temp.newFolder()).also { h = it }
+        val h = SessionHarness(backgroundScope, library.take(1) + favorite, temp.newFolder()).also { h = it }
         val vm = h.session(reviewReason = { asked += it.key; "Blurry" })
         vm.idle()
         runCurrent()

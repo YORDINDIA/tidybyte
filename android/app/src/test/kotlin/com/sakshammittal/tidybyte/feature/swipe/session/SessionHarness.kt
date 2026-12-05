@@ -17,14 +17,15 @@ import com.sakshammittal.tidybyte.fakes.FakeMediaMutations
 import com.sakshammittal.tidybyte.fakes.FakeMediaRepository
 import com.sakshammittal.tidybyte.fakes.testPreferences
 import com.sakshammittal.tidybyte.feature.swipe.deck.DeckAction
-import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.CoroutineScope
 import java.io.File
 
 /**
  * A swipe session on an in-memory database and the fakes. Room runs on its own threads: await the `Job` an action
- * returns, or [SwipeSessionViewModel.idle]. The test sets Main to a `StandardTestDispatcher`.
+ * returns, or [SwipeSessionViewModel.idle]. ViewModel tests set Main to a `StandardTestDispatcher` and pass
+ * `backgroundScope` as [appScope].
  */
-class SessionHarness(private val scope: TestScope, library: List<MediaItem>, dir: File) {
+class SessionHarness(private val appScope: CoroutineScope, library: List<MediaItem>, dir: File) {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     val db: TidyDatabase = Room.inMemoryDatabaseBuilder(context, TidyDatabase::class.java).allowMainThreadQueries().build()
     val deck get() = db.deck()
@@ -34,7 +35,7 @@ class SessionHarness(private val scope: TestScope, library: List<MediaItem>, dir
     val mutations = FakeMediaMutations()
     val ledger = FakeCleanupLedger()
     val flow = CleanupDeleteFlow(media, access, mutations, ledger)
-    val preferences = testPreferences(dir, scope.backgroundScope)
+    val preferences = testPreferences(dir, appScope)
     var now = 1_000L
 
     fun session(
@@ -44,7 +45,7 @@ class SessionHarness(private val scope: TestScope, library: List<MediaItem>, dir
         customKeys: (String) -> List<String>? = { null },
         reviewReason: suspend (MediaItem) -> String? = { null },
     ) = SwipeSessionViewModel(
-        handle, filter, deckKey, media, deck, moves, mutations, flow, access, preferences, scope.backgroundScope,
+        handle, filter, deckKey, media, deck, moves, mutations, flow, access, preferences, appScope,
         clock = { now }, customKeys = customKeys, reviewReason = reviewReason,
     )
 
