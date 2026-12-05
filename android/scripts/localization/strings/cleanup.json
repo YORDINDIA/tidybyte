@@ -30,5 +30,9 @@
   "cleanup_preset_1080p": { "translatable": false, "en": "1080p HD" },
   "cleanup_preset_720p": { "translatable": false, "en": "720p" },
   "cleanup_preset_480p": { "translatable": false, "en": "480p" },
-  "cleanup_dimensions": { "translatable": false, "en": "%1$d × %2$d" }
+  "cleanup_dimensions": { "translatable": false, "en": "%1$d × %2$d" },
+  "cleanup_chat_media_notice": {
+    "draft": true,
+    "en": "These files belong to the chat app. Deleting moves them to the trash, and the chat shows them as missing. Your messages are not deleted."
+  }
 }

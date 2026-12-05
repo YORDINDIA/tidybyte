@@ -317,6 +317,30 @@ class ScanToolsRenderTest {
 
     @Test @Config(fontScale = 2f) fun blurryLargeFont() = renderBlurry("font200", Appearance.Light)
 
+    /** The marks are shared, but the delete bar counts only the open tab's marks: Delete never sends a photo out of view. */
+    @Test
+    fun blurryDeleteBarCountsTheOpenTabOnly() {
+        media.library = blurryItems
+        val scanner = BlurryScanner { item, sensitivity ->
+            measures[item.id]?.let { (variance, luma) -> ImageQuality(variance, Exposure(luma, 0f, 0f), sensitivity) }
+        }
+        val vm = BlurryViewModel(SavedStateHandle(), scans, media, access, flow, scope, preferences, scanner)
+        composeRule.setContent { TidyTheme(Appearance.Light) { BlurryScreen(vm, scans, thumbnails, onBack = {}, onReviewInSwipe = {}) } }
+        text(R.string.start_scan).performClick()
+        waitFor(context.getString(R.string.blurry_n, 2))
+        fun deleteBar(count: Int) =
+            context.resources.getQuantityString(R.plurals.designsystem_delete_n_size, count, count, Formatters.fileSize(context, count * 1_000_000L))
+        // Blurry is 1 and 3. Dark is 2 and 3: of the marks 1 and 3, only 3 is on it.
+        text(R.string.select_all).performClick()
+        composeRule.onNodeWithText(deleteBar(2)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.dark_n, 2)).performClick()
+        composeRule.onNodeWithText(deleteBar(1)).assertIsDisplayed()
+        // Select All on Dark adds 2: three marks, two of them on this tab.
+        text(R.string.select_all).performClick()
+        composeRule.runOnIdle { assertEquals(3, vm.selection.value.keys.size) }
+        composeRule.onNodeWithText(deleteBar(2)).assertIsDisplayed()
+    }
+
     /** Each tile's score bar reads its tab's label and the percentage. */
     @Test
     fun blurryScoreBarsReadTheirLabel() {

@@ -85,6 +85,8 @@ class DetectionRulesTest {
         assertTrue(saved("clip.mp4", path = "Android/media/org.telegram.messenger/Telegram/", mime = "video/mp4"))
         assertFalse("a bare -WA is not WhatsApp", saved("Trip-WALL.mp4", mime = "video/mp4"))
         assertFalse("a video with no marker is unknown", saved("clip.mp4", mime = "video/mp4"))
+        assertTrue("a chat bucket (PRD §3.2)", saved("clip.mp4", path = "Telegram/Telegram Video/", mime = "video/mp4"))
+        assertTrue(saved("clip.mp4", path = "Movies/Viber Videos/", mime = "video/mp4"))
     }
 
     @Test

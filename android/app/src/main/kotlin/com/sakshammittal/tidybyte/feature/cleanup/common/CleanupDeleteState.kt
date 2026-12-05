@@ -40,6 +40,8 @@ class CleanupDeleteState(
     private val scope: CoroutineScope,
     private val onDeleted: (DeleteOutcome) -> Unit = {},
     private val onRestored: (MutationResult) -> Unit = {},
+    /** Restore was tapped; runs on the caller's thread before the restore starts. */
+    private val onRestore: () -> Unit = {},
 ) {
     /** The items the confirm dialog asks about; null = no dialog. */
     var pending by mutableStateOf<List<MediaItem>?>(null)
@@ -84,6 +86,7 @@ class CleanupDeleteState(
 
     /** The snackbar's Restore: that batch only (SAFE-20). */
     fun restore(notice: DeletionNotice) {
+        onRestore()
         scope.launch { onRestored(flow.restore(notice)) }
     }
 

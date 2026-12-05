@@ -26,4 +26,5 @@
     <string name="cleanup_preset_720p" translatable="false">720p</string>
     <string name="cleanup_preset_480p" translatable="false">480p</string>
     <string name="cleanup_dimensions" translatable="false">%1$d × %2$d</string>
+    <string name="cleanup_chat_media_notice" tools:ignore="MissingTranslation">These files belong to the chat app. Deleting moves them to the trash, and the chat shows them as missing. Your messages are not deleted.</string>
 </resources>
