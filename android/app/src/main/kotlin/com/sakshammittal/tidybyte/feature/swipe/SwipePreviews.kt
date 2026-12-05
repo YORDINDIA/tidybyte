@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.graphics.createBitmap
+import com.sakshammittal.tidybyte.core.data.prefs.AppSettings
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
@@ -21,9 +22,9 @@ import com.sakshammittal.tidybyte.feature.swipe.deck.DeckCard
 import com.sakshammittal.tidybyte.feature.swipe.deck.SwipeCardDeck
 import com.sakshammittal.tidybyte.feature.swipe.home.SwipeHomeContent
 import com.sakshammittal.tidybyte.feature.swipe.home.SwipeHomeCounts
+import com.sakshammittal.tidybyte.feature.swipe.session.DeckPreviewContent
 
-// Studio previews in light, dark and Arabic. The deck preview session has none: it is temporary (AND-16
-// replaces it) and its states are the deck's and the shared EmptyState's. SwipeRenderTest renders all of them.
+// Studio previews in light, dark and Arabic. SwipeRenderTest renders the same screens in Robolectric.
 
 @Preview(name = "Light", showBackground = true)
 @Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
@@ -104,5 +105,13 @@ private fun SwipeCardDeckPreview() {
                 modifier = Modifier.fillMaxSize(),
             )
         }
+    }
+}
+
+@SwipePreviews
+@Composable
+private fun DeckPreviewSessionPreview() {
+    TidyTheme {
+        DeckPreviewContent(SwipeFilter.AllMedia, sampleItems, AppSettings(), sampleLoader, onExit = {})
     }
 }

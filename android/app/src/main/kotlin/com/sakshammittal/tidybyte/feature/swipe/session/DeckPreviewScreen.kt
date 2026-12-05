@@ -56,7 +56,6 @@ suspend fun previewItems(filter: SwipeFilter, media: MediaRepository, deck: Deck
  * memory only: it never deletes, moves or writes anything, not even the zoom tip flag, so the tip shows once
  * per preview. [deck] is read for the swiped keys only.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DeckPreviewScreen(
     filter: SwipeFilter,
@@ -69,6 +68,20 @@ fun DeckPreviewScreen(
 ) {
     val items by produceState<List<MediaItem>?>(null, filter) { value = previewItems(filter, media, deck) }
     val prefs = settings.collectAsStateWithLifecycle(null).value
+    DeckPreviewContent(filter, items, prefs, loader, onExit, modifier)
+}
+
+/** The preview without its data sources, for [DeckPreviewScreen] and the Studio previews. Null = still loading. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun DeckPreviewContent(
+    filter: SwipeFilter,
+    items: List<MediaItem>?,
+    prefs: AppSettings?,
+    loader: ThumbnailLoader,
+    onExit: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     var position by rememberSaveable(filter) { mutableIntStateOf(0) }
     var hintShown by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
