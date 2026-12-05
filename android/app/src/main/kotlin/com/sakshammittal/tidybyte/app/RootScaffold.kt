@@ -36,12 +36,14 @@ import com.sakshammittal.tidybyte.feature.access.AccessGated
 import com.sakshammittal.tidybyte.feature.activity.ActivityPlaceholder
 import com.sakshammittal.tidybyte.feature.cleanup.blurry.BlurryScreen
 import com.sakshammittal.tidybyte.feature.cleanup.bursts.BurstsScreen
+import com.sakshammittal.tidybyte.feature.cleanup.chatmedia.ChatMediaScreen
 import com.sakshammittal.tidybyte.feature.cleanup.duplicates.DuplicatesScreen
 import com.sakshammittal.tidybyte.feature.cleanup.home.CleanupHomeScreen
 import com.sakshammittal.tidybyte.feature.cleanup.largefiles.LargeFilesScreen
 import com.sakshammittal.tidybyte.feature.cleanup.screenrecordings.ScreenRecordingsScreen
 import com.sakshammittal.tidybyte.feature.cleanup.screenshots.ScreenshotsScreen
 import com.sakshammittal.tidybyte.feature.cleanup.similar.SimilarScreen
+import com.sakshammittal.tidybyte.feature.cleanup.smartcategories.SmartCategoriesScreen
 import com.sakshammittal.tidybyte.feature.cleanup.textphotos.TextPhotosScreen
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
 import com.sakshammittal.tidybyte.feature.cleanup.CompressionHistoryPlaceholder
@@ -223,6 +225,14 @@ private fun ToolDestination(tool: CleanupTool, navigator: Navigator, access: Acc
         CleanupTool.TextPhotos -> TextPhotosScreen(
             c.scans, c.media, c.access, c.analysis, c.thumbnails, c.cleanupDelete, c.handoff, c.appScope, back,
             onReviewInSwipe = navigator::push, onSelectMore = selectMore,
+        )
+        CleanupTool.SmartCategories -> SmartCategoriesScreen(
+            c.scans, c.media, c.access, c.thumbnails, c.analysis, c.cleanupDelete, c.appScope, c.preferences, c.handoff, back,
+            onReviewInSwipe = navigator::push, partialAccess = access.isPartial, onSelectMore = selectMore,
+        )
+        CleanupTool.ChatMedia -> ChatMediaScreen(
+            c.media, c.cleanupDelete, c.thumbnails, c.scans, c.preferences, c.appScope, back,
+            partialAccess = access.isPartial, onSelectMore = selectMore,
         )
         else -> ToolPlaceholder(tool, back, onOpenHistory = { navigator.push(Route.CompressionHistory) })
     }

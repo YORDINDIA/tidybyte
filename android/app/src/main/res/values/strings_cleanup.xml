@@ -17,4 +17,5 @@
         <item quantity="one">%d original kept</item>
         <item quantity="other">%d originals kept</item>
     </plurals>
+    <string name="cleanup_chat_media_notice" tools:ignore="MissingTranslation">These files belong to the chat app. Deleting moves them to the trash, and the chat shows them as missing. Your messages are not deleted.</string>
 </resources>

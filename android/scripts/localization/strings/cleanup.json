@@ -18,5 +18,9 @@
     "draft": true,
     "quantity": true,
     "en": { "one": "%d original kept", "other": "%d originals kept" }
+  },
+  "cleanup_chat_media_notice": {
+    "draft": true,
+    "en": "These files belong to the chat app. Deleting moves them to the trash, and the chat shows them as missing. Your messages are not deleted."
   }
 }
