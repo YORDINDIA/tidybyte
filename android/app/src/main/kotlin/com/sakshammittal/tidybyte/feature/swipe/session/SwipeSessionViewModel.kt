@@ -8,12 +8,14 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sakshammittal.tidybyte.app.navigation.GatedSession
 import com.sakshammittal.tidybyte.core.data.api.CleanupKind
 import com.sakshammittal.tidybyte.core.data.api.DeletionNotice
 import com.sakshammittal.tidybyte.core.data.db.AssetFingerprint
 import com.sakshammittal.tidybyte.core.data.db.DeckDao
 import com.sakshammittal.tidybyte.core.data.db.MoveDao
 import com.sakshammittal.tidybyte.core.data.db.MoveState
+import com.sakshammittal.tidybyte.core.data.db.PendingMove
 import com.sakshammittal.tidybyte.core.data.db.SwipeRecord
 import com.sakshammittal.tidybyte.core.data.prefs.AppSettings
 import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
@@ -53,6 +55,24 @@ import java.util.UUID
 /** One undo step: the card and the decision it got. */
 data class UndoStep(val key: String, val kind: DeckDecision)
 
+/** Where the session goes when it ends. */
+enum class ExitTarget { Home, Cleanup }
+
+/**
+ * Why the exit dialog is open. After Back, a tab tap or a parked link, "Delete N items" stays on the session so the
+ * Restore snackbar shows; after a completion button it leaves for [target] (`SessionCompletionView.swift:275-284`).
+ */
+enum class ExitReason(val target: ExitTarget, val leavesAfterDelete: Boolean) {
+    Back(ExitTarget.Home, false),
+    Home(ExitTarget.Home, true),
+    Cleanup(ExitTarget.Cleanup, true),
+}
+
+/** The completion screen's stats (`SessionStats`, `SwipeSessionViewModel.swift:5-13`). [deleted] counts credited trashes only. */
+data class SessionStats(val kept: Int = 0, val filed: Int = 0, val skipped: Int = 0, val deleted: Int = 0, val deletedBytes: Long = 0) {
+    val acted: Boolean get() = kept + filed + deleted > 0
+}
+
 /** A message for the session's snackbar. Plain classes, so the same text twice shows twice. */
 sealed interface SessionNotice {
     /** The mark toast with Undo. [long]: the first marks explain that nothing is deleted yet. */
@@ -90,7 +110,7 @@ class SwipeSessionViewModel(
     private val clock: () -> Long = System::currentTimeMillis,
     private val customKeys: (String) -> List<String>? = { null },
     private val reviewReason: suspend (MediaItem) -> String? = { null },
-) : ViewModel() {
+) : ViewModel(), GatedSession {
     val sessionId: String = handle[SESSION] ?: UUID.randomUUID().toString().also { handle[SESSION] = it }
 
     val settings: StateFlow<AppSettings?> = preferences.settings.stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -114,6 +134,10 @@ class SwipeSessionViewModel(
 
     var history by mutableStateOf(savedHistory())
         private set
+
+    /** This session's queued moves: the completion screen's moves block. */
+    val sessionMoves: StateFlow<List<PendingMove>> =
+        moves.observeQueuedInSession(sessionId).stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     /** The card waiting on top for the album picker (PRD §2.6). */
     var albumFor by mutableStateOf<MediaItem?>(null)
@@ -142,11 +166,34 @@ class SwipeSessionViewModel(
     var deletionError by mutableStateOf<String?>(null)
         private set
 
-    var exitDialog by mutableStateOf(false)
+    var exitDialog by mutableStateOf<ExitReason?>(null)
         private set
 
-    var exited by mutableStateOf(false)
+    /** Set once: the screen navigates there. */
+    var exitTo by mutableStateOf<ExitTarget?>(null)
         private set
+
+    /** The Exit button with marks shows the completion screen before the deck runs out (iOS `endSession`). */
+    var reviewing by mutableStateOf(handle[REVIEWING] ?: false)
+        private set
+
+    var stats by mutableStateOf(savedStats())
+        private set
+
+    /** A Custom deck whose handoff list is gone (process death): nothing can rebuild it. */
+    var handoffLost by mutableStateOf(false)
+        private set
+
+    /** "Keep for Later" in a saved deck: the marks no longer block an exit or a deep link (`SwipeSessionViewModel.swift:104-108`). */
+    private var savedForLater by mutableStateOf(handle[LATER] ?: false)
+
+    override val needsDeletionDecision: Boolean get() = pending.isNotEmpty() && !(savedForLater && deckKey != null)
+
+    /** The completion screen: the cards ran out after a decision or with marks, or the Exit button asked for it. */
+    val showCompletion: Boolean get() = reviewing || upcoming?.isEmpty() == true && (pending.isNotEmpty() || passed > 0)
+
+    /** The album picker's partial-access message (PRD §2.6). */
+    val partialAccess: Boolean get() = access.state.value.media == MediaAccess.Partial
 
     val canUndo: Boolean get() = history.isNotEmpty() && !committing && !reversing && !undoing && albumFor == null
 
@@ -177,11 +224,20 @@ class SwipeSessionViewModel(
         DeckAction.Skip -> settle(item, DeckDecision.Skip, SwipeDecision.Skipped, null)
     }
 
-    // shortcut: folder list only, AND-17 adds recents, New Album and Keep Without Album in Wave 4
+    /** A folder from the picker; it goes first in the recents (`AlbumPickerSheet.swift:324-328`). */
     fun pickAlbum(relativePath: String): Job? {
         val item = albumFor ?: return null
         albumFor = null
+        val recents = (listOf(relativePath) + settings.value?.recentAlbumIds.orEmpty()).distinctBy { it.lowercase() }.take(MAX_RECENTS)
+        appScope.launch { preferences.set(PrefKeys.recentAlbumIds, recents.joinToString("\n")) }
         return settle(item, DeckDecision.Album, SwipeDecision.AddedToAlbum, relativePath)
+    }
+
+    /** "Keep Without Album" counts as a keep (`SwipeSessionViewModel.swift:642-652`). */
+    fun keepWithoutAlbum(): Job? {
+        val item = albumFor ?: return null
+        albumFor = null
+        return settle(item, DeckDecision.Keep, SwipeDecision.Kept, null)
     }
 
     /** The picker closed with no folder: the card stays on top (`SwipeSessionViewModel.swift:635-638`). */
@@ -206,14 +262,14 @@ class SwipeSessionViewModel(
                     null
                 } else {
                     savePending(pending - key)
-                    rewind(key)
+                    rewind(key, step.kind)
                     serial(appScope) { deckKey?.let { deck.remove(listOf(key), it) } }
                 }
             }
             DeckDecision.Album -> undoAlbum(key)
             else -> {
                 history = saveHistory(history.dropLast(1))
-                rewind(key)
+                rewind(key, step.kind)
                 serial(appScope) {
                     deck.deleteRecords(listOf(key))
                     deckKey?.let { deck.remove(listOf(key), it) }
@@ -241,7 +297,8 @@ class SwipeSessionViewModel(
      */
     fun commit(): Job? {
         if (committing || pending.isEmpty()) return null
-        exitDialog = false
+        val reason = exitDialog
+        exitDialog = null
         deletionError = null
         committing = true
         return serial(appScope) {
@@ -250,6 +307,8 @@ class SwipeSessionViewModel(
             } finally {
                 committing = false
             }
+            // iOS leaves only once nothing is pending: a declined or failed batch keeps the user here.
+            if (reason?.leavesAfterDelete == true && pending.isEmpty()) leave(reason.target)
         }
     }
 
@@ -267,35 +326,77 @@ class SwipeSessionViewModel(
         if (notice === shown) notice = null
     }
 
-    /**
-     * Back and Exit (SWIPE-02): marks wait for a decision in the exit dialog. A saved deck's marks already sit in Room,
-     * and "Keep for Later" always leaves, so the iOS `marksSavedForLater` flag never matters here.
-     */
-    fun requestExit() {
+    /** Back, predictive back, a tab tap or a parked deep link (SAFE-15, SWIPE-02): marks wait for the exit dialog. */
+    fun back() {
         if (committing) return
-        if (pending.isEmpty()) leave() else exitDialog = true
+        if (needsDeletionDecision) requestDeletionReview() else leave(ExitTarget.Home)
     }
 
-    /** The trash-count button. shortcut: opens the exit dialog, AND-18 adds the review screen in Wave 4. */
-    fun openReview() {
-        if (pending.isNotEmpty() && !committing) exitDialog = true
+    override fun requestDeletionReview() {
+        if (!committing) exitDialog = ExitReason.Back
+    }
+
+    /** The toolbar Exit button: with marks, the completion screen reviews them first (`SwipeSessionView.swift:160-172`). */
+    fun requestExit() {
+        if (committing) return
+        if (pending.isEmpty()) leave(ExitTarget.Home) else saveReviewing(true)
+    }
+
+    /** "Start Another Session" and "Go to Cleanup Tools": undecided marks open the exit dialog first. */
+    fun finish(target: ExitTarget) {
+        if (committing) return
+        if (needsDeletionDecision) exitDialog = if (target == ExitTarget.Cleanup) ExitReason.Cleanup else ExitReason.Home else leave(target)
+    }
+
+    /** "Resume Session": back to the cards that remain. */
+    fun resume() {
+        if (upcoming.orEmpty().isNotEmpty()) saveReviewing(false)
     }
 
     fun cancelExit() {
-        exitDialog = false
+        exitDialog = null
     }
 
     /** The marks stay in the saved deck; its home card shows "N marked" (PRD §2.5 step 7). */
     fun keepForLater() {
-        if (deckKey != null) leave()
+        if (deckKey == null) return
+        savedForLater = true
+        handle[LATER] = true
+        leave(exitDialog?.target ?: ExitTarget.Home)
     }
 
     /** "Keep All Items" (PRD §2.5 step 6): only the marks this session shows; hidden ones stay (SAFE-17). */
     fun keepAll() {
-        val keys = pending
-        savePending(emptyList())
-        serial(appScope) { deckKey?.let { deck.remove(keys, it) } }
-        leave()
+        val target = exitDialog?.target ?: ExitTarget.Home
+        unmark(pending)
+        leave(target)
+    }
+
+    /** The completion screen's "Keep All Items": the marks go, the session stays. */
+    fun discardMarks() {
+        unmark(pending)
+    }
+
+    /** The Review Marked Items grid: unchecked marks go; the cards do not return this session (`applyDeletionReview`). */
+    fun unmark(keys: Collection<String>) {
+        val gone = keys.toSet() intersect pending.toSet()
+        if (gone.isEmpty()) return
+        savePending(pending.filterNot { it in gone })
+        history = saveHistory(history.filterNot { it.kind == DeckDecision.Marked && it.key in gone })
+        serial(appScope) { deckKey?.let { deck.remove(gone, it) } }
+    }
+
+    /**
+     * The completion screen with nothing left to decide counts once as a successful action (PRD §6.2,
+     * `SessionCompletionView.swift:229-262`), and only when something was kept, filed or deleted.
+     */
+    fun completionShown() {
+        if (pending.isNotEmpty() || handle.get<Boolean>(RECORDED) == true || !stats.acted) return
+        handle[RECORDED] = true
+        appScope.launch {
+            // shortcut: the prompt UI is AND-42; until then an earned milestone waits in pendingReviewMilestone, as after an early exit on iOS.
+            if (preferences.recordSuccessfulAction(clock())) preferences.set(PrefKeys.pendingReviewMilestone, true)
+        }
     }
 
     /** "Start Over" (PRD §2.8): keep, skip and album decisions go, the marks stay. */
@@ -307,6 +408,7 @@ class SwipeSessionViewModel(
             deck.removeKinds(listOf(DeckDecision.Keep, DeckDecision.Skip, DeckDecision.Album), key)
             history = saveHistory(emptyList())
             savePassed(0)
+            saveReviewing(false)
             loadNow()
         }
     }
@@ -331,8 +433,8 @@ class SwipeSessionViewModel(
     private suspend fun cards(): List<DeckCard> {
         val items = when (filter) {
             is SwipeFilter.Custom -> {
-                // The handoff gives its list once; Try Again and Start Over reuse it.
-                val keys = customCache ?: customKeys(filter.handoffKey).orEmpty().also { customCache = it }
+                // The handoff gives its list once; Try Again and Start Over reuse it. Null: it died with the process.
+                val keys = customCache ?: (customKeys(filter.handoffKey) ?: emptyList<String>().also { handoffLost = true }).also { customCache = it }
                 val found = media.items(keys)
                 keys.mapNotNull(found::get)
             }
@@ -356,6 +458,9 @@ class SwipeSessionViewModel(
 
     private fun mark(item: MediaItem): Job {
         advance(item, DeckDecision.Marked)
+        // A new mark needs a decision again (`SwipeSessionViewModel.swift:570`).
+        savedForLater = false
+        handle[LATER] = false
         savePending(pending - item.key + item.key)
         val hints = undoHints ?: settings.value?.swipeUndoHintCount ?: 0
         undoHints = hints + 1
@@ -402,7 +507,7 @@ class SwipeSessionViewModel(
                 moves.deleteFailed(key)
                 val at = history.lastIndexOf(UndoStep(key, DeckDecision.Album))
                 if (at >= 0) history = saveHistory(history.toMutableList().apply { removeAt(at) })
-                rewind(key)
+                rewind(key, DeckDecision.Album)
             } finally {
                 undoing = false
             }
@@ -427,6 +532,7 @@ class SwipeSessionViewModel(
             val unchecked = keys.filter { it in now && it !in prints }
             val gone = if (access.state.value.media == MediaAccess.Full) keys.filter { it !in now } else emptyList()
             val outcome = cleanupDelete.delete(CleanupKind.Swipe, marked)
+            saveStats(stats.copy(deleted = stats.deleted + outcome.credited.size, deletedBytes = stats.deletedBytes + outcome.credited.sumOf { it.sizeBytes }))
             val done = outcome.credited.map { it.key } + outcome.dropped + gone + unchecked
             deck.removeEverywhere(done)
             savePending(pending - done.toSet())
@@ -438,22 +544,23 @@ class SwipeSessionViewModel(
         }
     }
 
-    private fun leave() {
-        exitDialog = false
-        // Any exit applies this session's moves (PRD §2.6). shortcut: predictive back, the tab-change gate and
-        // deep-link parking are AND-18 in Wave 4.
+    private fun leave(target: ExitTarget) {
+        exitDialog = null
+        // Any exit applies this session's moves (PRD §2.6).
         serial(appScope) { mutations.applyPendingMoves(sessionId) }
-        exited = true
+        exitTo = target
     }
 
     private fun advance(item: MediaItem, kind: DeckDecision) {
         show(upcoming.orEmpty().filterNot { it.item.key == item.key })
         savePassed(passed + 1)
         history = saveHistory(history + UndoStep(item.key, kind))
+        count(kind, 1)
     }
 
     /** The undone card goes back on top; the deck flies it home with `SwipeMotion.undoReturn`. */
-    private fun rewind(key: String) {
+    private fun rewind(key: String, kind: DeckDecision) {
+        count(kind, -1)
         savePassed(maxOf(0, passed - 1))
         val card = base[key] ?: return
         show(listOf(card) + upcoming.orEmpty().filterNot { it.item.key == key })
@@ -491,6 +598,32 @@ class SwipeSessionViewModel(
         handle[PASSED] = count
     }
 
+    private fun saveReviewing(on: Boolean) {
+        reviewing = on
+        handle[REVIEWING] = on
+    }
+
+    private fun count(kind: DeckDecision, by: Int) {
+        saveStats(
+            when (kind) {
+                DeckDecision.Keep -> stats.copy(kept = stats.kept + by)
+                DeckDecision.Album -> stats.copy(filed = stats.filed + by)
+                DeckDecision.Skip -> stats.copy(skipped = stats.skipped + by)
+                else -> return
+            },
+        )
+    }
+
+    private fun saveStats(next: SessionStats) {
+        stats = next
+        handle[STATS] = longArrayOf(next.kept.toLong(), next.filed.toLong(), next.skipped.toLong(), next.deleted.toLong(), next.deletedBytes)
+    }
+
+    private fun savedStats(): SessionStats {
+        val s = handle.get<LongArray>(STATS) ?: return SessionStats()
+        return SessionStats(s[0].toInt(), s[1].toInt(), s[2].toInt(), s[3].toInt(), s[4])
+    }
+
     private fun saveHistory(steps: List<UndoStep>): List<UndoStep> {
         // shortcut: saved state keeps the newest 300 undo steps (Binder limit), move the history to Room if users need more.
         val kept = steps.takeLast(MAX_HISTORY)
@@ -524,6 +657,11 @@ class SwipeSessionViewModel(
         const val MARKS = "marks"
         const val UNDO_KEYS = "undoKeys"
         const val UNDO_KINDS = "undoKinds"
+        const val REVIEWING = "reviewing"
+        const val LATER = "savedForLater"
+        const val STATS = "stats"
+        const val RECORDED = "recordedSuccess"
+        const val MAX_RECENTS = 5
         const val MAX_HISTORY = 300
         const val LONG_HINTS = 3
         const val REASON_DELAY_MS = 300L

@@ -10,6 +10,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -154,9 +155,9 @@ class SwipeSessionScreenTest {
                             modifier = Modifier.fillMaxSize(),
                             reviewReason = "Blurry",
                         )
-                        state == 6 -> SessionEndPanel(SessionEnd.Marks, 3, true, true, false, {}, {}, {}, {}, {}, {}, {})
+                        state == 6 -> Box(Modifier)
                         state == 7 -> ExitDialog(3, saved = true, onDelete = {}, onKeepForLater = {}, onKeepAll = {}, onCancel = {})
-                        end != null -> SessionEndPanel(end, 3, saved = true, canUndo = true, startOverBlocked = end == SessionEnd.CaughtUp, {}, {}, {}, {}, {}, {}, {})
+                        end != null -> SessionEndPanel(end, canUndo = true, startOverBlocked = end == SessionEnd.CaughtUp, {}, {}, {}, {})
                         else -> Box(Modifier)
                     }
                 }
@@ -170,13 +171,10 @@ class SwipeSessionScreenTest {
         save("${name}_deck")
 
         composeRule.runOnIdle { state = 2 }
-        shown(text(R.string.review_changes))
-        shown(plural(R.plurals.delete_n_item, 3))
-        shown(text(R.string.keep_for_later))
-        shown(text(R.string.keep_all_items))
-        shown(text(R.string.undo))
-        composeRule.onNodeWithContentDescription(plural(R.plurals.n_item_marked_for_deletion, 3)).assertIsDisplayed()
-        save("${name}_marks")
+        shown(text(R.string.swipe_deck_gone_title))
+        shown(text(R.string.swipe_deck_gone_body))
+        shown(text(R.string.swipe_go_back))
+        save("${name}_lost")
 
         composeRule.runOnIdle { state = 3 }
         shown(text(R.string.all_photos_reviewed))
@@ -198,6 +196,7 @@ class SwipeSessionScreenTest {
         composeRule.onNodeWithText(text(R.string.deletion_error)).assertIsDisplayed()
         composeRule.onNodeWithText(context.resources.getQuantityString(R.plurals.failed_to_delete_n_photo_x, 3, 3, "Disk full")).assertIsDisplayed()
         composeRule.onNodeWithText(text(R.string.close)).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(text(R.string.review_marked_items), substring = true).assertIsDisplayed()
         save("${name}_error")
 
         composeRule.runOnIdle { state = 7 }
@@ -249,12 +248,16 @@ class SwipeSessionScreenTest {
     }
 
     @Test
-    fun exitWithMarksOpensTheDialogAndKeepAllItemsLeaves() {
+    fun exitWithMarksShowsTheReviewAndItsExitAsksFirst() {
         val vm = open()
         vm.act { decide(top, DeckAction.Delete) }
         composeRule.onNodeWithText(text(R.string.exit)).performClick()
+        shown(text(R.string.review_changes))
+        shown(text(R.string.resume_session))
+        composeRule.onNodeWithText(text(R.string.start_another_session)).performScrollTo().performClick()
         composeRule.onNodeWithText(plural(R.plurals.n_item_marked_for_deletion, 1)).assertIsDisplayed()
-        composeRule.onNodeWithText(text(R.string.keep_all_items)).performClick()
+        composeRule.onAllNodes(hasText(text(R.string.keep_all_items))).fetchSemanticsNodes().size.let { assertEquals(2, it) }
+        composeRule.onAllNodes(hasText(text(R.string.keep_all_items)))[1].performClick()
         await { exits == 1 }
         assertTrue(vm.pending.isEmpty())
     }
@@ -266,7 +269,8 @@ class SwipeSessionScreenTest {
         composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
         composeRule.onNodeWithText(text(R.string.keep_for_later)).assertIsDisplayed()
         composeRule.onNodeWithText(text(R.string.cancel)).performClick()
-        composeRule.onNodeWithContentDescription(plural(R.plurals.n_item_marked_for_deletion, 1)).performClick()
+        composeRule.onNodeWithContentDescription(text(R.string.review_marked_items), substring = true).performClick()
+        await { composeRule.onAllNodes(hasText(plural(R.plurals.delete_n_item, 1))).fetchSemanticsNodes().isNotEmpty() }
         composeRule.onNodeWithText(plural(R.plurals.delete_n_item, 1)).performClick()
         await { vm.pending.isEmpty() && !vm.committing }
         assertEquals(Call.Trash(setOf(library[0].key)), h!!.mutations.calls.first())
@@ -284,22 +288,32 @@ class SwipeSessionScreenTest {
     }
 
     @Test
-    fun theMarksPanelShowsWhenTheCardsRunOut() {
+    fun theReviewShowsWhenTheCardsRunOutAndKeepForLaterLeaves() {
         val vm = open(library.take(1))
         vm.act { decide(top, DeckAction.Delete) }
         shown(text(R.string.review_changes))
-        composeRule.onNodeWithText(text(R.string.keep_for_later)).performScrollTo().performClick()
+        composeRule.onNodeWithText(text(R.string.go_to_cleanup_tools)).performScrollTo().performClick()
+        composeRule.onNodeWithText(text(R.string.keep_for_later)).performClick()
         await { exits == 1 }
+        assertEquals(listOf(library[0].key), vm.pending)
     }
 
     @Test
-    fun startOverAsksFirstThenRefillsTheDeck() {
-        val vm = open(library.take(1))
-        vm.act { decide(top, DeckAction.Keep) }
+    fun aFinishedDeckShowsCompletionAndAReopenedOneOffersStartOver() {
+        val harness = SessionHarness(scope, library.take(1), temp.newFolder()).also { h = it }
+        val first = harness.session().also { sessions += it }
+        var vm by mutableStateOf(first)
+        composeRule.setContent { TidyTheme { SwipeSession(vm, harness.media, loader, onExit = { exits++ }) } }
+        await { first.upcoming != null && first.settings.value != null }
+        first.act { decide(top, DeckAction.Keep) }
+        shown(text(R.string.session_complete))
+        val second = harness.session().also { sessions += it }
+        composeRule.runOnIdle { vm = second }
+        await { second.upcoming != null }
         composeRule.onNodeWithText(text(R.string.start_over)).performScrollTo().performClick()
         composeRule.onNodeWithText(text(R.string.start_this_deck_over)).assertIsDisplayed()
         composeRule.onAllNodes(hasText(text(R.string.start_over)))[1].performClick()
-        await { vm.upcoming?.size == 1 }
+        await { second.upcoming?.size == 1 }
         composeRule.onNodeWithText(text(R.string.n_of_n, 1, 1)).assertIsDisplayed()
     }
 

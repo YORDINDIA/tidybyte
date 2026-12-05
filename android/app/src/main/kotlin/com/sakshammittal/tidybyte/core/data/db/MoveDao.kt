@@ -21,6 +21,10 @@ interface MoveDao {
     @Query("SELECT * FROM pending_move WHERE state = 'Queued' AND sessionId = :sessionId ORDER BY createdAt")
     suspend fun queuedInSession(sessionId: String): List<PendingMove>
 
+    /** [queuedInSession] as it changes: the swipe completion screen's moves block. */
+    @Query("SELECT * FROM pending_move WHERE state = 'Queued' AND sessionId = :sessionId ORDER BY createdAt")
+    fun observeQueuedInSession(sessionId: String): Flow<List<PendingMove>>
+
     @Query("SELECT * FROM pending_move WHERE state = 'Failed' ORDER BY createdAt")
     suspend fun failed(): List<PendingMove>
 

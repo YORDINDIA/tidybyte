@@ -21,10 +21,14 @@ import com.sakshammittal.tidybyte.feature.swipe.deck.DeckCard
 import com.sakshammittal.tidybyte.feature.swipe.deck.SwipeCardDeck
 import com.sakshammittal.tidybyte.feature.swipe.home.SwipeHomeContent
 import com.sakshammittal.tidybyte.feature.swipe.home.SwipeHomeCounts
+import com.sakshammittal.tidybyte.feature.swipe.album.AlbumPickerContent
+import com.sakshammittal.tidybyte.feature.swipe.completion.MarkedItemsReviewContent
+import com.sakshammittal.tidybyte.feature.swipe.completion.SessionCompletion
 import com.sakshammittal.tidybyte.feature.swipe.session.ExitDialog
 import com.sakshammittal.tidybyte.feature.swipe.session.SessionEnd
 import com.sakshammittal.tidybyte.feature.swipe.session.SessionEndPanel
 import com.sakshammittal.tidybyte.feature.swipe.session.SessionScaffold
+import com.sakshammittal.tidybyte.feature.swipe.session.SessionStats
 
 // Studio previews in light, dark and Arabic. SwipeRenderTest renders the same screens in Robolectric.
 
@@ -135,10 +139,62 @@ private fun SwipeSessionPreview() {
 
 @SwipePreviews
 @Composable
-private fun SwipeSessionEndPreview() {
+private fun SwipeCompletionReviewPreview() {
     TidyTheme {
-        SessionScaffold(0, 0, marked = 3, onReview = {}, onExit = {}, error = "Disk full", onRetry = {}, onDismissError = {}, snackbar = remember { SnackbarHostState() }) {
-            SessionEndPanel(SessionEnd.Marks, 3, saved = true, canUndo = true, startOverBlocked = false, {}, {}, {}, {}, {}, {}, {})
+        SessionScaffold(0, 0, marked = 3, onReview = null, onExit = null, error = "Disk full", onRetry = {}, onDismissError = {}, snackbar = remember { SnackbarHostState() }) {
+            SessionCompletion(
+                markedCount = 3, marked = sampleItems, loader = sampleLoader, moveFolders = listOf("Pictures/Trips/", "Pictures/Trips/"),
+                stats = SessionStats(kept = 14, filed = 2, skipped = 3), cardsRemain = true, busy = false,
+                onReview = {}, onDelete = {}, onKeepAll = {}, onResume = {}, onStartAnother = {}, onCleanup = {},
+            )
+        }
+    }
+}
+
+@SwipePreviews
+@Composable
+private fun SwipeCompletionDonePreview() {
+    TidyTheme {
+        SessionScaffold(0, 0, marked = 0, onReview = null, onExit = null, error = null, onRetry = {}, onDismissError = {}, snackbar = remember { SnackbarHostState() }) {
+            SessionCompletion(
+                markedCount = 0, marked = emptyList(), loader = sampleLoader, moveFolders = emptyList(),
+                stats = SessionStats(kept = 14, filed = 2, skipped = 3, deleted = 6, deletedBytes = 48_000_000), cardsRemain = false, busy = false,
+                onReview = {}, onDelete = {}, onKeepAll = {}, onResume = {}, onStartAnother = {}, onCleanup = {},
+            )
+        }
+    }
+}
+
+@SwipePreviews
+@Composable
+private fun SwipeMarkedReviewPreview() {
+    TidyTheme { MarkedItemsReviewContent(sampleItems, sampleLoader, busy = false, onCancel = {}, onApply = {}, onDelete = {}) }
+}
+
+@SwipePreviews
+@Composable
+private fun SwipeAlbumPickerPreview() {
+    TidyTheme {
+        Surface {
+            AlbumPickerContent(
+                item = sampleItems[0].copy(relativePath = "Pictures/WhatsApp/", bucketName = "WhatsApp"),
+                folders = listOf("Pictures/Family/", "Pictures/Receipts/", "Pictures/Trips/"),
+                recents = listOf("Pictures/Trips/"),
+                chatFolders = null,
+                partialAccess = true,
+                onPick = {},
+                onKeepWithoutAlbum = {},
+            )
+        }
+    }
+}
+
+@SwipePreviews
+@Composable
+private fun SwipeSessionLostPreview() {
+    TidyTheme {
+        SessionScaffold(0, 0, marked = 0, onReview = {}, onExit = {}, error = null, onRetry = {}, onDismissError = {}, snackbar = remember { SnackbarHostState() }) {
+            SessionEndPanel(SessionEnd.Lost, canUndo = false, startOverBlocked = false, onStartOver = {}, onTryAgain = {}, onLeave = {}, onUndo = {})
         }
     }
 }
@@ -148,7 +204,7 @@ private fun SwipeSessionEndPreview() {
 private fun SwipeSessionCaughtUpPreview() {
     TidyTheme {
         SessionScaffold(0, 0, marked = 0, onReview = {}, onExit = {}, error = null, onRetry = {}, onDismissError = {}, snackbar = remember { SnackbarHostState() }) {
-            SessionEndPanel(SessionEnd.CaughtUp, 0, saved = true, canUndo = true, startOverBlocked = true, {}, {}, {}, {}, {}, {}, {})
+            SessionEndPanel(SessionEnd.CaughtUp, canUndo = true, startOverBlocked = true, onStartOver = {}, onTryAgain = {}, onLeave = {}, onUndo = {})
         }
     }
 }

@@ -107,7 +107,7 @@ class SavedSessionTest {
         vm.swipe(DeckAction.Delete)
         vm.swipe(DeckAction.Skip)
         assertTrue(vm.canStartOver)
-        assertEquals(SessionEnd.Marks, vm.end)
+        assertTrue(vm.showCompletion)
         vm.startOver()!!.join()
         assertEquals(listOf(keys[0], keys[2]), vm.cardKeys)
         assertEquals(listOf(keys[1]), vm.pending)
