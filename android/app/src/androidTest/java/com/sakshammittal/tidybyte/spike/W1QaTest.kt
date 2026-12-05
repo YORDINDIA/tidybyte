@@ -120,7 +120,14 @@ class W1QaTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             val consent = Consent(scenario)
             var n = 0
-            val engine = MediaStoreMutations(Spike.ctx, access) { consent.run(it, "w1qa-sp5-${n++}", Answer.Allow).ok }
+            val engine = MediaStoreMutations(
+                Spike.ctx,
+                access,
+                { consent.run(it, "w1qa-sp5-${n++}", Answer.Allow).ok },
+                db.moves(),
+                FingerprintAssetKeyGuard(db.fingerprints(), repo, access),
+                repo,
+            )
             delay(2_000)
             Spike.log("W1QA sp5 step trash2 t=${t()}")
             val trashed = engine.trash(pushed.take(2))
