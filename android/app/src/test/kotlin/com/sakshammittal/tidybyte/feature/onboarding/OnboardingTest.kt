@@ -22,7 +22,6 @@ import androidx.core.app.ActivityOptionsCompat
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.R
-import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
 import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.media.api.AccessState
@@ -34,8 +33,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.launch
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -81,6 +79,7 @@ class OnboardingTest {
     }
 
     private fun show(withRequest: Boolean = true, appearance: Appearance = Appearance.System) {
+        watchFlag()
         composeRule.setContent {
             CompositionLocalProvider(LocalActivityResultRegistryOwner provides object : ActivityResultRegistryOwner {
                 override val activityResultRegistry: ActivityResultRegistry = registry
@@ -97,8 +96,15 @@ class OnboardingTest {
 
     private fun page(n: Int) = composeRule.onNodeWithContentDescription(context.getString(R.string.page_n_of_n, n, 3))
 
-    /** Read off the main thread, and bounded, so a stuck read fails the test instead of hanging it. */
-    private fun onboarded() = runBlocking(Dispatchers.IO) { withTimeout(5_000) { preferences.get(PrefKeys.hasCompletedOnboarding) } } == true
+    @Volatile private var onboarded = false
+
+    /**
+     * Watches the flag from IO. A blocking read on the main thread can deadlock: the screen's own first DataStore read
+     * runs on the main dispatcher and holds the store's one-time init.
+     */
+    private fun watchFlag() {
+        scope.launch { preferences.settings.collect { onboarded = it.hasCompletedOnboarding } }
+    }
 
     private fun toLastPage() {
         text(R.string.s_continue).performClick()
@@ -133,7 +139,7 @@ class OnboardingTest {
     fun skipSetsTheFlagAndAsksNothing() {
         show()
         text(R.string.skip).performClick()
-        composeRule.waitUntil { done == 1 && onboarded() }
+        composeRule.waitUntil { done == 1 && onboarded }
         assertTrue(registry.launched.isEmpty())
     }
 
@@ -142,7 +148,7 @@ class OnboardingTest {
         show()
         toLastPage()
         text(R.string.allow_access).performClick()
-        composeRule.waitUntil { done == 1 && onboarded() }
+        composeRule.waitUntil { done == 1 && onboarded }
         assertEquals(listOf(access.mediaPermissions), registry.launched.map { (it as Array<*>).toList() })
     }
 
@@ -173,7 +179,7 @@ class OnboardingTest {
         toLastPage()
         composeRule.onAllNodes(hasText(context.getString(R.string.allow_access))).assertCountEquals(0)
         text(R.string.done).performClick()
-        composeRule.waitUntil { done == 1 && onboarded() }
+        composeRule.waitUntil { done == 1 && onboarded }
         assertTrue(registry.launched.isEmpty())
     }
 
