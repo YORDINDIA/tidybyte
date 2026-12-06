@@ -256,6 +256,7 @@ extension AppViewModel {
         Task { @MainActor [weak self] in
             guard let self else { return }
             _ = resolveInboxBookmark()
+            var resolvedFolders: [URL] = []
             for data in folderDatas {
                 var isStale = false
                 if let url = try? URL(
@@ -265,8 +266,19 @@ extension AppViewModel {
                     bookmarkDataIsStale: &isStale
                 ) {
                     trackSecurityScopedURL(url)
+                    resolvedFolders.append(url.standardizedFileURL)
                 }
             }
+            // A bookmark can point to a folder that moved since the last launch.
+            // Use its resolved URL so the next scan follows the folder's new path.
+            guard resolvedFolders.count == folderDatas.count, !resolvedFolders.isEmpty else { return }
+            var normalized: [URL] = []
+            for url in resolvedFolders where !normalized.contains(url) {
+                normalized.append(url)
+            }
+            guard normalized != selectedFolders else { return }
+            selectedFolders = normalized
+            saveSettings()
         }
     }
 
