@@ -259,11 +259,9 @@ extension AppViewModel {
         Task { @MainActor [weak self] in
             guard let self else { return }
             _ = resolveInboxBookmark()
-            // Bookmarks pair with paths by index. Older builds dropped failed bookmarks,
-            // so a count mismatch cannot be paired. Keep the saved folders in that case.
-            guard folderDatas.count == savedPaths.count else { return }
-            var folders: [URL] = []
-            for (index, data) in folderDatas.enumerated() {
+            // Track every usable bookmark, even when the lists cannot be paired.
+            var resolvedURLs: [URL?] = []
+            for data in folderDatas {
                 var isStale = false
                 if let url = try? URL(
                     resolvingBookmarkData: data,
@@ -272,16 +270,21 @@ extension AppViewModel {
                     bookmarkDataIsStale: &isStale
                 ) {
                     trackSecurityScopedURL(url)
-                    // A folder that moved since the last launch resolves to its new path.
-                    folders.append(url.standardizedFileURL)
+                    resolvedURLs.append(url.standardizedFileURL)
                 } else {
-                    // No usable bookmark: keep the saved path so the folder stays selected.
-                    folders.append(URL(fileURLWithPath: savedPaths[index]).standardizedFileURL)
+                    resolvedURLs.append(nil)
                 }
             }
+            // Replace the selection only when bookmarks pair with paths by index. Older
+            // builds dropped failed bookmarks, so a count mismatch keeps the saved selection.
+            guard resolvedURLs.count == savedPaths.count else { return }
             var normalized: [URL] = []
-            for url in folders where !normalized.contains(url) {
-                normalized.append(url)
+            for (index, resolved) in resolvedURLs.enumerated() {
+                // A moved folder resolves to its new path. A folder with no usable bookmark keeps its saved path.
+                let folder = resolved ?? URL(fileURLWithPath: savedPaths[index]).standardizedFileURL
+                if !normalized.contains(folder) {
+                    normalized.append(folder)
+                }
             }
             guard !normalized.isEmpty, normalized != selectedFolders else { return }
             selectedFolders = normalized
