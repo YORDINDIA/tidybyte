@@ -235,12 +235,14 @@ extension AppViewModel {
     }
 
     private func persistSelectedFolderBookmarks() {
-        let datas: [Data] = selectedFolders.compactMap { url in
-            try? url.bookmarkData(
+        // One entry per folder, in the same order as the saved paths. A failed
+        // bookmark stores empty data so every entry still lines up with its path.
+        let datas: [Data] = selectedFolders.map { url in
+            (try? url.bookmarkData(
                 options: .withSecurityScope,
                 includingResourceValuesForKeys: nil,
                 relativeTo: nil
-            )
+            )) ?? Data()
         }
         if datas.isEmpty {
             defaults.removeObject(forKey: SettingsKey.selectedFolderBookmarks.rawValue)
@@ -252,12 +254,16 @@ extension AppViewModel {
     func resolveSavedBookmarksAsync() {
         let inboxData = defaults.data(forKey: SettingsKey.inboxBookmarkData.rawValue)
         let folderDatas = defaults.array(forKey: SettingsKey.selectedFolderBookmarks.rawValue) as? [Data] ?? []
+        let savedPaths = defaults.stringArray(forKey: AutoScanSettingsKey.selectedFolderPaths.rawValue) ?? []
         guard inboxData != nil || !folderDatas.isEmpty else { return }
         Task { @MainActor [weak self] in
             guard let self else { return }
             _ = resolveInboxBookmark()
-            var resolvedFolders: [URL] = []
-            for data in folderDatas {
+            // Bookmarks pair with paths by index. Older builds dropped failed bookmarks,
+            // so a count mismatch cannot be paired. Keep the saved folders in that case.
+            guard folderDatas.count == savedPaths.count else { return }
+            var folders: [URL] = []
+            for (index, data) in folderDatas.enumerated() {
                 var isStale = false
                 if let url = try? URL(
                     resolvingBookmarkData: data,
@@ -266,17 +272,18 @@ extension AppViewModel {
                     bookmarkDataIsStale: &isStale
                 ) {
                     trackSecurityScopedURL(url)
-                    resolvedFolders.append(url.standardizedFileURL)
+                    // A folder that moved since the last launch resolves to its new path.
+                    folders.append(url.standardizedFileURL)
+                } else {
+                    // No usable bookmark: keep the saved path so the folder stays selected.
+                    folders.append(URL(fileURLWithPath: savedPaths[index]).standardizedFileURL)
                 }
             }
-            // A bookmark can point to a folder that moved since the last launch.
-            // Use its resolved URL so the next scan follows the folder's new path.
-            guard resolvedFolders.count == folderDatas.count, !resolvedFolders.isEmpty else { return }
             var normalized: [URL] = []
-            for url in resolvedFolders where !normalized.contains(url) {
+            for url in folders where !normalized.contains(url) {
                 normalized.append(url)
             }
-            guard normalized != selectedFolders else { return }
+            guard !normalized.isEmpty, normalized != selectedFolders else { return }
             selectedFolders = normalized
             saveSettings()
         }
