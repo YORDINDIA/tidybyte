@@ -143,6 +143,7 @@ final class MonitorModel {
     private var drainingTask: Task<Void, Never>?
     private var isWindowVisible = false
     private var defaultsObserver: NSObjectProtocol?
+    private var groupingGeneration = 0
 
     private(set) var liveSeries: [LivePoint] = []
 
@@ -310,6 +311,8 @@ final class MonitorModel {
 
     func setGroupingMode(_ mode: AppProcessCatalog.GroupingMode) {
         groupingMode = mode
+        groupingGeneration += 1
+        let generation = groupingGeneration
         guard var snapshot, let engine else { return }
         snapshot.groups = []
         clearSelection()
@@ -317,6 +320,7 @@ final class MonitorModel {
         Task {
             await engine.setGroupingMode(mode)
             let regrouped = await engine.regroup(snapshot: snapshot, mode: mode)
+            guard self.groupingGeneration == generation, self.groupingMode == mode else { return }
             if let regrouped { self.snapshot = regrouped }
         }
     }

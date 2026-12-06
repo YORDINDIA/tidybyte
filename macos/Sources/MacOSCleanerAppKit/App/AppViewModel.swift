@@ -269,15 +269,16 @@ final class AppViewModel {
 
     func schedulePlanPersistence() {
         planRevision += 1
+        let revision = planRevision
         guard let currentPlan = plan else { return }
         planSaveTask?.cancel()
         planSaveTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(0.5))
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, let self, self.planRevision == revision else { return }
             do {
-                try await self?.store.savePlan(currentPlan)
+                try await self.store.savePlan(currentPlan)
             } catch {
-                self?.logger.warning("Plan persistence failed: \(error.localizedDescription)")
+                self.logger.warning("Plan persistence failed: \(error.localizedDescription)")
             }
         }
     }

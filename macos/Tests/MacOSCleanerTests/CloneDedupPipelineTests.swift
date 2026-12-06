@@ -178,6 +178,39 @@ final class CloneDedupPipelineTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: duplicate), content)
     }
 
+    func testUnfoldUndoFailsClosedWhenCloneIdentityIsMissing() async throws {
+        let root = try makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let duplicate = try makeFile("duplicate.txt", in: root, content: Data("keep safe".utf8))
+        let store = try SQLiteStore.inMemory()
+        let memory = MemoryEngine(store: store)
+        let undoService = UndoManagerService(store: store, memory: memory)
+        let logID = "clone-without-identity"
+        let log = OperationLog(
+            id: logID, plannedActionID: "a1", operationType: .cloneDeduplicate,
+            beforeState: ["path": duplicate.path], afterState: [:],
+            executorVersion: "1.0", result: "folded_into_clone", error: nil, timestamp: Date()
+        )
+        try await store.saveOperationLog(log)
+        let undo = UndoRecord(
+            id: "unfold-without-identity", operationLogID: logID, inverseAction: .unfoldClone,
+            restoreURL: duplicate, trashURL: nil, validUntil: nil, status: .available
+        )
+        try await store.saveUndoRecord(undo)
+
+        do {
+            _ = try await undoService.restore(undo)
+            XCTFail("Unfold must refuse a record without the folded clone identity")
+        } catch let error as UndoManagerServiceError {
+            guard case .restoreArtifactIdentityUnknown = error else {
+                return XCTFail("Unexpected error: \(error)")
+            }
+        }
+        XCTAssertEqual(try Data(contentsOf: duplicate), Data("keep safe".utf8))
+        let storedStatus = try await store.loadUndoRecords().first?.status
+        XCTAssertEqual(storedStatus, .available)
+    }
+
     func testExecutorFailsSafelyWhenStorageIdentityChangedSinceScan() async throws {
         let root = try makeTemporaryDirectory()
         defer { try? FileManager.default.removeItem(at: root) }

@@ -134,13 +134,19 @@ extension AppViewModel {
             $0.findingID == findingID && ($0.userDecision != .undecided || $0.executedAt != nil)
         }
         guard !hasDecidedAction else { return }
-        currentPlan.actions.removeAll { $0.findingID == findingID }
-        currentPlan.actions.append(contentsOf: PlannerAgent.duplicateResolutionActions(
+        let replacementActions = PlannerAgent.duplicateResolutionActions(
             for: finding,
             filesByID: filesByID,
             strategy: strategy,
             planID: currentPlan.id
-        ))
+        )
+        currentPlan.actions.removeAll { $0.findingID == findingID }
+        currentPlan.actions.append(contentsOf: replacementActions)
+        if var originalActions = currentPlan.originalActions {
+            originalActions.removeAll { $0.findingID == findingID }
+            originalActions.append(contentsOf: replacementActions)
+            currentPlan.originalActions = originalActions
+        }
         currentPlan.actions.sort { lhs, rhs in
             if lhs.risk != rhs.risk { return lhs.risk > rhs.risk }
             if lhs.confidence != rhs.confidence { return lhs.confidence > rhs.confidence }
@@ -150,13 +156,7 @@ extension AppViewModel {
         plan = currentPlan
         selectedActionID = currentPlan.actions.first { $0.findingID == findingID }?.id
         if let selected = selectedActionID { selectedActionIDs = [selected] }
-        Task { [weak self] in
-            do {
-                try await self?.store.savePlan(currentPlan)
-            } catch {
-                self?.logger.warning("Plan persistence failed: \(error.localizedDescription)")
-            }
-        }
+        schedulePlanPersistence()
     }
 
     func reject(_ action: PlannedAction) {

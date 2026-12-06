@@ -188,6 +188,36 @@ final class NativeReviewTests: XCTestCase {
         XCTAssertTrue(model.showsInspector)
     }
 
+    func testDuplicateStrategySwitchUpdatesNaturalLanguageRestoreBaseline() throws {
+        let model = try makeModel([])
+        let first = TestFixtures.makeFileRecord(id: "first", path: "/tmp/first.txt", sizeBytes: 10)
+        let second = TestFixtures.makeFileRecord(id: "second", path: "/tmp/second.txt", sizeBytes: 10)
+        let finding = Finding(
+            id: "duplicate-finding", scanSessionID: "scan", category: .duplicate,
+            severity: .low, confidence: 1, bytesReclaimable: 10, summary: "duplicate",
+            evidence: [:], targetFileIDs: [first.id, second.id])
+        model.outcome = ScanOutcome(
+            session: ScanSession(scanType: .homeFolder, rootURLs: [], permissionsSnapshot: "test"),
+            files: [first, second], fingerprints: [], contentSummaries: [], projects: [], edges: [],
+            findings: [finding], recommendations: [],
+            snapshot: StorageSnapshot(
+                id: "snapshot", createdAt: Date(), totalBytes: 20, bytesByCategory: [:],
+                bytesByRootPath: [:], bytesByProject: [:], removedBytesThroughApp: 0), packageCandidates: [])
+        var original = action("original", type: .cloneDeduplicate, targets: [second.id])
+        original.findingID = finding.id
+        original.userDecision = .undecided
+        original.status = .proposed
+        model.plan = Plan(
+            id: "plan", scanSessionID: "scan", createdAt: Date(), status: .proposed,
+            summary: "duplicates", estimatedReclaimableBytes: 10, estimatedFilesAffected: 1,
+            riskBreakdown: [.low: 1], actions: [original], originalActions: [original])
+
+        model.switchDuplicateResolution(forFinding: finding.id, to: .moveToTrash)
+
+        XCTAssertEqual(model.plan?.actions.first?.actionType, .moveToTrash)
+        XCTAssertEqual(model.plan?.originalActions?.first?.actionType, .moveToTrash)
+    }
+
     func testEveryCategoryHasOneReviewRow() {
         for category in FindingCategory.allCases {
             let row = AppDestination.forCategory(category)

@@ -1085,10 +1085,10 @@ public actor SQLiteStore {
         // Backfill legacy fingerprints that lacked scan_session_id before scoping IDs.
         try executeMigration(
             """
-            UPDATE fingerprints SET scan_session_id = (
-                SELECT fr.scan_session_id FROM file_records fr
-                WHERE fr.id = fingerprints.id OR fr.id LIKE fingerprints.id || '::%'
-                LIMIT 1
+            UPDATE fingerprints SET scan_session_id = COALESCE(
+                (SELECT fr.scan_session_id FROM file_records fr WHERE fr.id = fingerprints.id LIMIT 1),
+                (SELECT fr.scan_session_id FROM file_records fr
+                 WHERE fr.id >= fingerprints.id || '::' AND fr.id < fingerprints.id || ':;' LIMIT 1)
             ) WHERE scan_session_id IS NULL
             """,
             database: database
