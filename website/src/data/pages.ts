@@ -9,27 +9,72 @@
 
 import type { PageMeta } from "./page-meta";
 import HOME_META from "./home-meta.json";
+import { breadcrumbScript, pageFaqScript } from "../lib/page-schema";
+import supportBody from "../content/pages/support.html?raw";
+import macBody from "../content/pages/mac.html?raw";
+import monitorBody from "../content/pages/activity-monitor-alternative.html?raw";
 import { TOOL_PAGES } from "./tools";
 import { IOS_VERSION, MAC_DOWNLOAD_URL, MAC_VERSION } from "./releases";
 
 export type { PageMeta };
 
+const SITE = "https://tidybyte.site";
+const MAC_FAQ_LABEL = "FAQPage (mirrors the visible FAQ on this page)";
+
+function corePage(
+  route: string,
+  fields: Pick<PageMeta, "title" | "description"> &
+    Partial<Pick<PageMeta, "fontPreload" | "extraScripts" | "dateModified" | "headTail" | "contentFile" | "ogHeight">> &
+    { useAppIcon?: boolean },
+): PageMeta {
+  const slug = route.slice(1) || "home";
+  const canonical = SITE + route;
+  return {
+    route,
+    title: fields.title,
+    description: fields.description,
+    robots: "index, follow",
+    ogType: "website",
+    ogImage: fields.useAppIcon ? SITE + "/assets/img/icon-1024.png" : `${SITE}/assets/img/og/${slug}.jpg`,
+    ogWidth: fields.useAppIcon ? "1024" : "1200",
+    ogHeight: fields.ogHeight ?? "630",
+    ogUrl: canonical,
+    canonical,
+    fontPreload: fields.fontPreload ?? false,
+    extraScripts: fields.extraScripts ?? [],
+    ...(fields.dateModified ? { dateModified: fields.dateModified } : {}),
+    headTail: fields.headTail ?? "\n\n",
+    contentFile: fields.contentFile ?? slug,
+  };
+}
+
+const BLOG_LAUNCH = "2026-06-13T00:00:00Z";
+
 function blogPage(
   slug: string,
-  fields: Required<Pick<PageMeta, "title" | "description" | "datePublished" | "dateModified" | "blog">> & { headTail?: string },
+  datePublished: string,
+  fields: Required<Pick<PageMeta, "title" | "description" | "blog">> & {
+    dateModified?: string;
+    breadcrumb?: string;
+  },
 ): PageMeta {
   const route = `/blog/${slug}`;
-  const canonical = `https://tidybyte.site${route}`;
+  const canonical = SITE + route;
+  const { breadcrumb, ...post } = fields;
+  const headTail = breadcrumb ? breadcrumbScript(route, breadcrumb, { name: "Blog", route: "/blog" }) : "";
   return {
-    ...fields,
+    ...(breadcrumb ? { headTail } : {}),
+    ...post,
+    datePublished,
+    dateModified: post.dateModified ?? datePublished.slice(0, 10),
     route,
     canonical,
     ogUrl: canonical,
     contentFile: `blog-${slug}`,
-    headTail: fields.headTail ?? "",
+    headTail,
     ogType: "article",
     robots: "index, follow",
-    ogImage: `https://tidybyte.site/assets/img/blog/${slug}-og.jpg`,
+    ogImage: `${SITE}/assets/img/blog/${slug}-og.jpg`,
     ogWidth: "1200",
     ogHeight: "630",
     fontPreload: false,
@@ -38,168 +83,318 @@ function blogPage(
 }
 
 const CORE_PAGES: PageMeta[] = [
-  {
-    route: "/",
+  corePage("/", {
     title: HOME_META.title,
     description: HOME_META.description,
-    robots: "index, follow",
-    ogType: "website",
-    ogImage: "https://tidybyte.site/assets/img/og/home.jpg",
-    ogWidth: "1200",
-    ogHeight: "630",
-    ogUrl: "https://tidybyte.site/",
-    canonical: "https://tidybyte.site/",
-    fontPreload: true,
-    extraScripts: [],
     dateModified: "2026-11-05",
-    headTail: `\n\n  <!-- Structured Data: SoftwareApplication -->\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"SoftwareApplication\",\n    \"@id\": \"https://tidybyte.site/#app\",\n    \"name\": \"TidyByte\",\n    \"operatingSystem\": [\"iOS 17+\", \"macOS 26+\"],\n    \"applicationCategory\": \"UtilitiesApplication\",\n    \"applicationSubCategory\": \"Photo & Video\",\n    \"description\": \"Free iPhone photo cleanup. Core iPhone-library processing runs on-device; no photos are sent to TidyByte. Optional Google Photos connects directly to Google in enabled builds.\",\n    \"offers\": {\n      \"@type\": \"Offer\",\n      \"price\": \"0\",\n      \"priceCurrency\": \"USD\"\n    },\n    \"softwareVersion\": \"${IOS_VERSION}\",\n    \"screenshot\": [\n      \"https://tidybyte.site/assets/img/screenshots/05-swipe-session.webp\",\n      \"https://tidybyte.site/assets/img/screenshots/03-storage-dashboard.webp\",\n      \"https://tidybyte.site/assets/img/screenshots/01-swipe-home.webp\"\n    ],\n    \"author\": {\n      \"@type\": \"Organization\",\n      \"name\": \"TidyByte\",\n      \"url\": \"https://tidybyte.site\"\n    },\n    \"creator\": {\n      \"@type\": \"Person\",\n      \"@id\": \"https://sakshammittal.com/#person\",\n      \"name\": \"Saksham Mittal\",\n      \"url\": \"https://sakshammittal.com/\"\n    },\n    \"softwareRequirements\": \"iOS 17.0 or later\",\n    \"featureList\": [\n      \"Swipe to delete or keep photos\",\n      \"Exact duplicate detection (SHA-256)\",\n      \"Near-duplicate and similar photo grouping\",\n      \"Screenshot cleanup\",\n      \"Blurry photo detection\",\n      \"Large file finder\",\n      \"Burst photo management\",\n      \"Live Photo to still conversion\",\n      \"Video compression\",\n      \"Photo compression\",\n      \"Storage dashboard with category breakdown\",\n      \"Smart categories for photo browsing\",\n      \"Screen recording cleanup\",\n      \"Chat media cleanup (WhatsApp, Telegram, Signal and more)\",\n      \"On-device AI photo search in plain language\",\n      \"Swipe to organize into albums\"\n    ],\n    \"dateModified\": \"{{dateModified}}\",\n    \"isAccessibleForFree\": true,\n    \"url\": \"https://tidybyte.site\",\n    \"downloadUrl\": \"https://apps.apple.com/app/id6775769763\",\n    \"sameAs\": [\n      \"https://github.com/YORDINDIA/tidybyte\",\n      \"https://apps.apple.com/app/id6775769763\"\n    ]\n  }\n  </script>\n  <!-- Structured Data: WebSite -->\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"WebSite\",\n    \"@id\": \"https://tidybyte.site/#website\",\n    \"name\": \"TidyByte\",\n    \"url\": \"https://tidybyte.site\",\n    \"publisher\": { \"@id\": \"https://tidybyte.site/#org\" },\n    \"inLanguage\": \"en\"\n  }\n  </script>\n  <!-- Structured Data: Organization -->\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"Organization\",\n    \"@id\": \"https://tidybyte.site/#org\",\n    \"name\": \"TidyByte\",\n    \"url\": \"https://tidybyte.site\",\n    \"logo\": \"https://tidybyte.site/assets/img/icon-1024.png\",\n    \"founder\": { \"@id\": \"https://sakshammittal.com/#person\" },\n    \"sameAs\": [\n      \"https://github.com/YORDINDIA/tidybyte\"\n    ],\n    \"contactPoint\": {\n      \"@type\": \"ContactPoint\",\n      \"email\": \"contact@sakshammittal.com\",\n      \"contactType\": \"customer support\",\n      \"availableLanguage\": \"English\"\n    }\n  }\n  </script>\n  <!-- HOME_FAQ_SCHEMA -->\n`,
+    fontPreload: true,
     contentFile: "index",
-  },
+    headTail: `
+
+  <!-- Structured Data: SoftwareApplication -->
+  <script type="application/ld+json">
   {
-    route: "/404",
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "@id": "https://tidybyte.site/#app",
+    "name": "TidyByte",
+    "operatingSystem": ["iOS 17+", "macOS 26+"],
+    "applicationCategory": "UtilitiesApplication",
+    "applicationSubCategory": "Photo & Video",
+    "description": "Free iPhone photo cleanup. Core iPhone-library processing runs on-device; no photos are sent to TidyByte. Optional Google Photos connects directly to Google in enabled builds.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "softwareVersion": "${IOS_VERSION}",
+    "screenshot": [
+      "https://tidybyte.site/assets/img/screenshots/05-swipe-session.webp",
+      "https://tidybyte.site/assets/img/screenshots/03-storage-dashboard.webp",
+      "https://tidybyte.site/assets/img/screenshots/01-swipe-home.webp"
+    ],
+    "author": {
+      "@type": "Organization",
+      "name": "TidyByte",
+      "url": "https://tidybyte.site"
+    },
+    "creator": {
+      "@type": "Person",
+      "@id": "https://sakshammittal.com/#person",
+      "name": "Saksham Mittal",
+      "url": "https://sakshammittal.com/"
+    },
+    "softwareRequirements": "iOS 17.0 or later",
+    "featureList": [
+      "Swipe to delete or keep photos",
+      "Exact duplicate detection (SHA-256)",
+      "Near-duplicate and similar photo grouping",
+      "Screenshot cleanup",
+      "Blurry photo detection",
+      "Large file finder",
+      "Burst photo management",
+      "Live Photo to still conversion",
+      "Video compression",
+      "Photo compression",
+      "Storage dashboard with category breakdown",
+      "Smart categories for photo browsing",
+      "Screen recording cleanup",
+      "Chat media cleanup (WhatsApp, Telegram, Signal and more)",
+      "On-device AI photo search in plain language",
+      "Swipe to organize into albums"
+    ],
+    "dateModified": "{{dateModified}}",
+    "isAccessibleForFree": true,
+    "url": "https://tidybyte.site",
+    "downloadUrl": "https://apps.apple.com/app/id6775769763",
+    "sameAs": [
+      "https://github.com/YORDINDIA/tidybyte",
+      "https://apps.apple.com/app/id6775769763"
+    ]
+  }
+  </script>
+  <!-- Structured Data: WebSite -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://tidybyte.site/#website",
+    "name": "TidyByte",
+    "url": "https://tidybyte.site",
+    "publisher": { "@id": "https://tidybyte.site/#org" },
+    "inLanguage": "en"
+  }
+  </script>
+  <!-- Structured Data: Organization -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": "https://tidybyte.site/#org",
+    "name": "TidyByte",
+    "url": "https://tidybyte.site",
+    "logo": "https://tidybyte.site/assets/img/icon-1024.png",
+    "founder": { "@id": "https://sakshammittal.com/#person" },
+    "sameAs": [
+      "https://github.com/YORDINDIA/tidybyte"
+    ],
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "email": "contact@sakshammittal.com",
+      "contactType": "customer support",
+      "availableLanguage": "English"
+    }
+  }
+  </script>
+  <!-- HOME_FAQ_SCHEMA -->
+`,
+  }),
+  corePage("/404", {
     title: "Page not found — TidyByte",
     description: "The page you’re looking for doesn’t exist. Return to the TidyByte home page or contact support.",
-    robots: "index, follow",
-    ogType: "website",
-    ogImage: "https://tidybyte.site/assets/img/icon-1024.png",
-    ogWidth: "1024",
-    ogHeight: "630",
-    ogUrl: "https://tidybyte.site/404",
-    canonical: "https://tidybyte.site/404",
-    fontPreload: false,
-    extraScripts: [],
-    headTail: "\n\n",
-    contentFile: "404",
-  },
-  {
-    route: "/privacy",
+    useAppIcon: true,
+  }),
+  corePage("/privacy", {
     title: "Privacy Policy — TidyByte",
     description: "TidyByte processes local iPhone photos on-device and operates no server that receives them. Optional Google Photos connects directly to Google in enabled builds.",
-    robots: "index, follow",
-    ogType: "website",
-    ogImage: "https://tidybyte.site/assets/img/og/privacy.jpg",
-    ogWidth: "1200",
-    ogHeight: "630",
-    ogUrl: "https://tidybyte.site/privacy",
-    canonical: "https://tidybyte.site/privacy",
-    fontPreload: false,
-    extraScripts: [],
-    headTail: "\n\n  <!-- Structured Data: BreadcrumbList -->\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BreadcrumbList\",\n    \"itemListElement\": [\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 1,\n        \"name\": \"Home\",\n        \"item\": \"https://tidybyte.site/\"\n      },\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 2,\n        \"name\": \"Privacy Policy\",\n        \"item\": \"https://tidybyte.site/privacy\"\n      }\n    ]\n  }\n  </script>\n",
-    contentFile: "privacy",
-  },
-  {
-    route: "/terms",
+    headTail: "\n\n" + breadcrumbScript("/privacy", "Privacy Policy"),
+  }),
+  corePage("/terms", {
     title: "Terms of Service — TidyByte",
     description: "Terms of Service for TidyByte across iPhone, iPad, and Mac (App Store and Direct builds). No accounts, subscriptions, or ads; local-first cleanup.",
-    robots: "index, follow",
-    ogType: "website",
-    ogImage: "https://tidybyte.site/assets/img/og/terms.jpg",
-    ogWidth: "1200",
-    ogHeight: "630",
-    ogUrl: "https://tidybyte.site/terms",
-    canonical: "https://tidybyte.site/terms",
-    fontPreload: false,
-    extraScripts: [],
-    headTail: "\n\n  <!-- Structured Data: BreadcrumbList -->\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BreadcrumbList\",\n    \"itemListElement\": [\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 1,\n        \"name\": \"Home\",\n        \"item\": \"https://tidybyte.site/\"\n      },\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 2,\n        \"name\": \"Terms of Service\",\n        \"item\": \"https://tidybyte.site/terms\"\n      }\n    ]\n  }\n  </script>\n",
-    contentFile: "terms",
-  },
-  {
-    route: "/support",
+    headTail: "\n\n" + breadcrumbScript("/terms", "Terms of Service"),
+  }),
+  corePage("/support", {
     title: "TidyByte Support — FAQ, Bug Reports & Feature Requests",
     description: "Get help with TidyByte for iPhone, iPad, and Mac. FAQs covering local cleanup, compression, iCloud Photos, Direct vs. App Store builds, CLI, and privacy.",
-    robots: "index, follow",
-    ogType: "website",
-    ogImage: "https://tidybyte.site/assets/img/og/support.jpg",
-    ogWidth: "1200",
-    ogHeight: "630",
-    ogUrl: "https://tidybyte.site/support",
-    canonical: "https://tidybyte.site/support",
-    fontPreload: false,
-    extraScripts: [],
-    headTail: "\n\n  <!-- Structured Data: BreadcrumbList -->\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BreadcrumbList\",\n    \"itemListElement\": [\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 1,\n        \"name\": \"Home\",\n        \"item\": \"https://tidybyte.site/\"\n      },\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 2,\n        \"name\": \"Support\",\n        \"item\": \"https://tidybyte.site/support\"\n      }\n    ]\n  }\n  </script>\n  <!-- Structured Data: FAQPage -->\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"FAQPage\",\n    \"mainEntity\": [\n      {\n        \"@type\": \"Question\",\n        \"name\": \"Does TidyByte upload my photos?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"No. TidyByte has no server that receives photos. iPhone, iPad, and Mac library cleanup runs locally on your device. In iOS builds with Google Photos enabled, the app connects directly to Google for sign-in, storage quota, and the items you select. On Mac Direct builds, external network requests only happen if you opt into an AI provider in Settings or check Sparkle updates.\"\n        }\n      },\n      {\n        \"@type\": \"Question\",\n        \"name\": \"What about iCloud-only photos?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"TidyByte works with your full library on iOS and Mac, including assets stored only in iCloud. On iPhone and iPad, the system downloads them as needed or lets you swipe past; on Mac, TidyByte identifies iCloud-only items and can download full-resolution copies before reviewing or compressing.\"\n        }\n      },\n      {\n        \"@type\": \"Question\",\n        \"name\": \"Are deleted photos gone immediately?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"No. Deleted photos on iPhone, iPad, and Mac move to the system Recently Deleted album for ~30 days before permanent removal. On Mac, cleaned files normally move to Trash (and non-deleting APFS clone folding or archive restores are recorded in SQLite undo history), though asking external package managers or simulator tools to purge caches cannot be undone by TidyByte.\"\n        }\n      },\n      {\n        \"@type\": \"Question\",\n        \"name\": \"Will it lower the quality of my photos?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"No cleanup tool re-encodes behind your back. Only the explicit Photo Compression, Video Compression, or Live Photos-to-still tools re-encode media, and you choose the settings — including Keep Both vs. Replace & Trash Original (reversible via Trash or Recently Deleted), HEIC/HEVC options, Max File Size targets, and Check Result Sizes on Mac.\"\n        }\n      },\n      {\n        \"@type\": \"Question\",\n        \"name\": \"How are duplicates detected?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"Exact duplicates are matched by SHA-256 hash of the file data. Near-duplicates use Apple Vision feature prints to find visually similar shots.\"\n        }\n      },\n      {\n        \"@type\": \"Question\",\n        \"name\": \"Is there a free trial or subscription?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"TidyByte is free, with no in-app purchases and no paywalls. Every feature is available to every user.\"\n        }\n      },\n      {\n        \"@type\": \"Question\",\n        \"name\": \"Does TidyByte support iPad?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"Yes. TidyByte is a universal app that runs natively on iPhone and iPad. Every cleanup tool works on both, the swipe interface adapts to the iPad's larger screen, and iPad supports all orientations.\"\n        }\n      },\n      {\n        \"@type\": \"Question\",\n        \"name\": \"Does TidyByte work on iPhone Duo?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"Yes. The same app runs on iPhone, iPad and iPhone Duo, and the swipe interface adapts to the Duo's outer and inner displays with nothing to configure. Every cleanup tool is built for both displays.\"\n        }\n      },\n      {\n        \"@type\": \"Question\",\n        \"name\": \"What is the difference between Direct and App Store Mac builds?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"Direct Mac builds ship as a signed, notarized disk image in 21 languages with Sparkle auto-updates, the system-wide Monitor, the tidybyte CLI and tidybyte-mcp inside Tidybyte.app/Contents/MacOS/ (preview-first by default; execute and undo require confirm: true), and optional LaunchAgent APFS clone-folding. Sandboxed App Store Mac builds omit system-wide Monitor, Sparkle, CLI/MCP, external AI gateway calls, and LaunchAgent automation, focusing safely on user-selected folders and Photos.\"\n        }\n      },\n      {\n        \"@type\": \"Question\",\n        \"name\": \"How do I report a bug or request a feature?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"Open an issue on GitHub or email us using the link above.\"\n        }\n      }\n    ]\n  }\n  </script>\n",
-    contentFile: "support",
-  },
-  {
-    route: "/pricing",
+    headTail: "\n\n" + breadcrumbScript("/support", "Support") + pageFaqScript(supportBody),
+  }),
+  corePage("/pricing", {
     title: "TidyByte Pricing: Free, No Ads, No Subscription",
     description: "TidyByte is free on iPhone, iPad, and Mac. No ads, no subscription, no in-app purchases. Core cleanup needs no account. Optional sign-ins are listed.",
-    robots: "index, follow",
-    ogType: "website",
-    ogImage: "https://tidybyte.site/assets/img/icon-1024.png",
-    ogWidth: "1024",
+    useAppIcon: true,
     ogHeight: "1024",
-    ogUrl: "https://tidybyte.site/pricing",
-    canonical: "https://tidybyte.site/pricing",
-    fontPreload: false,
-    extraScripts: [],
-    headTail: "\n\n  <!-- Structured Data: BreadcrumbList -->\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BreadcrumbList\",\n    \"itemListElement\": [\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 1,\n        \"name\": \"Home\",\n        \"item\": \"https://tidybyte.site/\"\n      },\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 2,\n        \"name\": \"Pricing\",\n        \"item\": \"https://tidybyte.site/pricing\"\n      }\n    ]\n  }\n  </script>\n",
-    contentFile: "pricing",
-  },
-  {
-    route: "/mac",
+    headTail: "\n\n" + breadcrumbScript("/pricing", "Pricing"),
+  }),
+  corePage("/mac", {
     title: "TidyByte for Mac: Mac Cleaner & Activity Monitor Alternative",
     description: "TidyByte for Mac is a free, open-source Mac cleaner and system monitor. It finds caches, developer files, duplicates, leftovers. Nothing changes until you approve.",
-    robots: "index, follow",
-    ogType: "website",
-    ogImage: "https://tidybyte.site/assets/img/og/mac.jpg",
-    ogWidth: "1200",
-    ogHeight: "630",
-    ogUrl: "https://tidybyte.site/mac",
-    canonical: "https://tidybyte.site/mac",
     fontPreload: true,
-    extraScripts: [],
-    headTail: `\n\n  <!-- Structured Data: SoftwareApplication -->\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"SoftwareApplication\",\n    \"@id\": \"https://tidybyte.site/mac#app\",\n    \"isRelatedTo\": { \"@id\": \"https://tidybyte.site/#app\" },\n    \"name\": \"TidyByte for Mac\",\n    \"operatingSystem\": \"macOS 26\",\n    \"applicationCategory\": \"UtilitiesApplication\",\n    \"description\": \"Free, open-source Mac cleaner and system monitor in 21 languages. Finds caches, developer clutter, duplicates, Photos bloat, and bundle-ID leftovers. Nothing changes until you approve.\",\n    \"offers\": {\n      \"@type\": \"Offer\",\n      \"price\": \"0\",\n      \"priceCurrency\": \"USD\"\n    },\n    \"softwareVersion\": \"${MAC_VERSION}\",\n    \"softwareRequirements\": \"macOS 26 or later on a Mac with Apple silicon\",\n    \"screenshot\": [\n      \"https://tidybyte.site/assets/img/mac/01-overview-1200.webp\"\n    ],\n    \"featureList\": [\n      \"System junk: caches, logs, and browser data\",\n      \"Developer cleanup: node_modules, build folders, Xcode DerivedData, simulators, and package caches\",\n      \"Large and old files, and old installers\",\n      \"Exact duplicates checked with SHA-256, folded into APFS clones or moved to the Trash\",\n      \"Photos and media: similar, blurry, burst, screenshot, Live Photos to stills, and iCloud-aware compression (Keep Both or Replace & Trash Original, HEIC/HEVC, Max File Size, Check Result Sizes)\",\n      \"App removal with settings, caches, containers, and helpers\",\n      \"Leftovers matched by bundle IDs, code-signature app groups, and launch jobs with running-app and upgrade protection\",\n      \"Login items\",\n      \"Space Explorer with eight visualization modes alongside the file list\",\n      \"Storage forecast and scan comparison\",\n      \"SQLite undo history with restore, plus preview-first tidybyte-mcp and CLI in Direct builds\"\n    ],\n    \"isAccessibleForFree\": true,\n    \"url\": \"https://tidybyte.site/mac\",\n    \"downloadUrl\": \"${MAC_DOWNLOAD_URL}\",\n    \"author\": {\n      \"@type\": \"Organization\",\n      \"name\": \"TidyByte\",\n      \"url\": \"https://tidybyte.site\"\n    },\n    \"creator\": {\n      \"@type\": \"Person\",\n      \"@id\": \"https://sakshammittal.com/#person\",\n      \"name\": \"Saksham Mittal\",\n      \"url\": \"https://sakshammittal.com/\"\n    },\n    \"sameAs\": [\n      \"https://github.com/YORDINDIA/tidybyte\"\n    ]\n  }\n  </script>\n  <!-- Structured Data: BreadcrumbList -->\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BreadcrumbList\",\n    \"itemListElement\": [\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 1,\n        \"name\": \"Home\",\n        \"item\": \"https://tidybyte.site/\"\n      },\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 2,\n        \"name\": \"TidyByte for Mac\",\n        \"item\": \"https://tidybyte.site/mac\"\n      }\n    ]\n  }\n  </script>\n  <!-- Structured Data: FAQPage (mirrors the visible FAQ on this page) -->\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"FAQPage\",\n    \"mainEntity\": [\n      {\n        \"@type\": \"Question\",\n        \"name\": \"Is TidyByte for Mac free?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"Yes. It is free and open source under the MIT license, translated into 21 languages (including right-to-left Arabic and Hebrew), with no ads, accounts, or subscriptions.\"\n        }\n      },\n      {\n        \"@type\": \"Question\",\n        \"name\": \"Is anything sent over the network?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"No, unless you opt into an external AI provider in Direct builds under AI & Privacy. The default is local only, and Direct builds check the Sparkle update feed for new releases.\"\n        }\n      },\n      {\n        \"@type\": \"Question\",\n        \"name\": \"Will compressing photos or videos delete my originals?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"You choose before compressing: Keep Both saves a new compressed copy alongside the original, while Replace & Trash Original reclaims space by sending the original to Trash or Photos' Recently Deleted for ~30 days. You can also set Max File Size targets, pick HEIC or HEVC, enable Check Result Sizes, and convert Live Photos to stills.\"\n        }\n      },\n      {\n        \"@type\": \"Question\",\n        \"name\": \"How does TidyByte handle iCloud Photos and app leftovers?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"TidyByte identifies iCloud-only Photos items, can download full-resolution copies before reviewing or compressing, and sends deleted Photos items to Recently Deleted (~30 days). Leftovers matching uses bundle IDs, helper prefixes, code-signature app groups, and launch jobs — protecting running apps and upgrades instead of guessing by name.\"\n        }\n      },\n      {\n        \"@type\": \"Question\",\n        \"name\": \"Can an AI assistant delete files through tidybyte-mcp?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"No. In Direct builds, tidybyte-mcp defaults to read-only and preview-only tools (scan, show_plan, check_finding, history, and monitor_*). execute and undo only run with explicit confirm: true, execute is restricted to APFS clone folding (never Trash or package removal), and undo records are saved to local SQLite.\"\n        }\n      },\n      {\n        \"@type\": \"Question\",\n        \"name\": \"Why is there no button to free up RAM?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"macOS manages memory better than an app can. TidyByte shows memory use and pressure in the menu bar, and it does not purge memory.\"\n        }\n      },\n      {\n        \"@type\": \"Question\",\n        \"name\": \"Why do some sizes say Unknown?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"TidyByte could not read that location, usually because Full Disk Access is off. It does not guess.\"\n        }\n      },\n      {\n        \"@type\": \"Question\",\n        \"name\": \"How do I install and update it?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"For the Direct release, open the signed and notarized disk image and drag TidyByte to Applications; Sparkle handles updates automatically or via Check for Updates. The sandboxed App Store build updates via the App Store and focuses strictly on user-selected folders and your Photos library.\"\n        }\n      }\n    ]\n  }\n  </script>\n`,
-    contentFile: "mac",
-  },
+    headTail: `
+
+  <!-- Structured Data: SoftwareApplication -->
+  <script type="application/ld+json">
   {
-    route: "/activity-monitor-alternative",
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "@id": "https://tidybyte.site/mac#app",
+    "isRelatedTo": { "@id": "https://tidybyte.site/#app" },
+    "name": "TidyByte for Mac",
+    "operatingSystem": "macOS 26",
+    "applicationCategory": "UtilitiesApplication",
+    "description": "Free, open-source Mac cleaner and system monitor in 21 languages. Finds caches, developer clutter, duplicates, Photos bloat, and bundle-ID leftovers. Nothing changes until you approve.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "softwareVersion": "${MAC_VERSION}",
+    "softwareRequirements": "macOS 26 or later on a Mac with Apple silicon",
+    "screenshot": [
+      "https://tidybyte.site/assets/img/mac/01-overview-1200.webp"
+    ],
+    "featureList": [
+      "System junk: caches, logs, and browser data",
+      "Developer cleanup: node_modules, build folders, Xcode DerivedData, simulators, and package caches",
+      "Large and old files, and old installers",
+      "Exact duplicates checked with SHA-256, folded into APFS clones or moved to the Trash",
+      "Photos and media: similar, blurry, burst, screenshot, Live Photos to stills, and iCloud-aware compression (Keep Both or Replace & Trash Original, HEIC/HEVC, Max File Size, Check Result Sizes)",
+      "App removal with settings, caches, containers, and helpers",
+      "Leftovers matched by bundle IDs, code-signature app groups, and launch jobs with running-app and upgrade protection",
+      "Login items",
+      "Space Explorer with eight visualization modes alongside the file list",
+      "Storage forecast and scan comparison",
+      "SQLite undo history with restore, plus preview-first tidybyte-mcp and CLI in Direct builds"
+    ],
+    "isAccessibleForFree": true,
+    "url": "https://tidybyte.site/mac",
+    "downloadUrl": "${MAC_DOWNLOAD_URL}",
+    "author": {
+      "@type": "Organization",
+      "name": "TidyByte",
+      "url": "https://tidybyte.site"
+    },
+    "creator": {
+      "@type": "Person",
+      "@id": "https://sakshammittal.com/#person",
+      "name": "Saksham Mittal",
+      "url": "https://sakshammittal.com/"
+    },
+    "sameAs": [
+      "https://github.com/YORDINDIA/tidybyte"
+    ]
+  }
+  </script>
+${breadcrumbScript("/mac", "TidyByte for Mac")}${pageFaqScript(macBody, { label: MAC_FAQ_LABEL })}`,
+  }),
+  corePage("/activity-monitor-alternative", {
     title: "TidyByte Monitor: the Activity Monitor alternative for Mac",
     description: "A free Activity Monitor alternative for Mac that shows apps, not processes: per-app CPU, memory, disk, network and energy, a year of local history, and alerts.",
-    robots: "index, follow",
-    ogType: "website",
-    ogImage: "https://tidybyte.site/assets/img/icon-1024.png",
-    ogWidth: "1024",
+    useAppIcon: true,
     ogHeight: "1024",
-    ogUrl: "https://tidybyte.site/activity-monitor-alternative",
-    canonical: "https://tidybyte.site/activity-monitor-alternative",
     fontPreload: true,
-    extraScripts: [],
-    headTail: `\n\n  <!-- Structured Data: SoftwareApplication -->\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"SoftwareApplication\",\n    \"@id\": \"https://tidybyte.site/activity-monitor-alternative#app\",\n    \"name\": \"TidyByte Monitor\",\n    \"alternateName\": [\n      \"TidyByte Monitor\",\n      \"TidyByte activity monitor alternative\",\n      \"TidyByte system monitor\"\n    ],\n    \"operatingSystem\": \"macOS 26\",\n    \"applicationCategory\": \"UtilitiesApplication\",\n    \"applicationSubCategory\": \"System Utility\",\n    \"description\": \"The system monitor inside Direct builds of TidyByte for Mac. Groups helper processes under the app that owns them, records per-app history for up to a year in local SQLite, and adds dashboards for dev servers, coding agents, and Docker containers.\",\n    \"offers\": {\n      \"@type\": \"Offer\",\n      \"price\": \"0\",\n      \"priceCurrency\": \"USD\"\n    },\n    \"softwareVersion\": \"${MAC_VERSION}\",\n    \"softwareRequirements\": \"macOS 26 or later on a Mac with Apple silicon (Direct release)\",\n    \"featureList\": [\n      \"Thirteen dashboards: Overview, CPU, Memory, Disk, Network, GPU, Neural, Battery, Sound, Bluetooth, Projects, Agents, Containers\",\n      \"Apps, not processes: helper processes grouped under the parent app\",\n      \"Process Inspector: code signature, Team ID, sandbox status, parent and child processes, command line, open files, listening ports\",\n      \"Quit and Force Quit from the Inspector, each with a confirmation\",\n      \"One live menu bar item per metric, plus a combined panel with the busiest apps\",\n      \"Per-app history for up to a year in a local SQLite database (raw samples plus hourly rollups)\",\n      \"Alerts for sustained high CPU, fast memory growth, and heavy disk or network use\",\n      \"Projects: dev servers and open ports grouped by project folder, idle servers flagged\",\n      \"Coding agents (Claude Code, Codex, Gemini CLI, Cursor Agent, Copilot, Aider and more) with project, child processes, and locally-known plan usage\",\n      \"Docker containers with CPU, memory, network, and ports\",\n      \"Battery, sound, sensors, GPU, and Bluetooth accessory battery levels\",\n      \"PNG export of any view\",\n      \"CLI: Tidybyte.app/Contents/MacOS/tidybyte monitor status|top|ports|agents|limits|history, table or JSON (Direct builds)\",\n      \"MCP tools (tidybyte-mcp): read-only monitor_* tools plus preview-first cleanup tools where execute and undo require confirm: true and execute is restricted to APFS clone folding with SQLite undo tracking\"\n    ],\n    \"howto\": \"https://tidybyte.site/activity-monitor-alternative#how-to\",\n    \"isAccessibleForFree\": true,\n    \"url\": \"https://tidybyte.site/activity-monitor-alternative\",\n    \"downloadUrl\": \"${MAC_DOWNLOAD_URL}\",\n    \"author\": {\n      \"@type\": \"Organization\",\n      \"name\": \"TidyByte\",\n      \"url\": \"https://tidybyte.site\"\n    },\n    \"creator\": {\n      \"@type\": \"Person\",\n      \"@id\": \"https://sakshammittal.com/#person\",\n      \"name\": \"Saksham Mittal\",\n      \"url\": \"https://sakshammittal.com/\"\n    },\n    \"sameAs\": [\n      \"https://github.com/YORDINDIA/tidybyte\"\n    ]\n  }\n  </script>\n  <!-- Structured Data: BreadcrumbList -->\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BreadcrumbList\",\n    \"itemListElement\": [\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 1,\n        \"name\": \"Home\",\n        \"item\": \"https://tidybyte.site/\"\n      },\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 2,\n        \"name\": \"TidyByte for Mac\",\n        \"item\": \"https://tidybyte.site/mac\"\n      },\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 3,\n        \"name\": \"TidyByte Monitor\",\n        \"item\": \"https://tidybyte.site/activity-monitor-alternative\"\n      }\n    ]\n  }\n  </script>\n  <!-- Structured Data: HowTo (mirrors the visible steps on this page) -->\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"HowTo\",\n    \"@id\": \"https://tidybyte.site/activity-monitor-alternative#how-to\",\n    \"name\": \"How to use TidyByte Monitor\",\n    \"description\": \"Four steps from downloading TidyByte for Mac to watching a live metric in the menu bar.\",\n    \"step\": [\n      {\n        \"@type\": \"HowToStep\",\n        \"position\": 1,\n        \"name\": \"Download and open TidyByte\",\n        \"text\": \"Get the Direct disk image from GitHub and drag TidyByte to Applications. It is signed, notarized, and updates with Sparkle (system-wide Monitor requires the Direct build, not the sandboxed App Store build).\"\n      },\n      {\n        \"@type\": \"HowToStep\",\n        \"position\": 2,\n        \"name\": \"Click Monitor in the sidebar\",\n        \"text\": \"The cleaner and the monitor share one app. Monitor opens on Overview, with the busiest apps on top.\"\n      },\n      {\n        \"@type\": \"HowToStep\",\n        \"position\": 3,\n        \"name\": \"Read the dashboards\",\n        \"text\": \"Thirteen views, from CPU to Containers. Each row is an app, so the overview number drills down to the process causing it.\"\n      },\n      {\n        \"@type\": \"HowToStep\",\n        \"position\": 4,\n        \"name\": \"Watch it from the menu bar\",\n        \"text\": \"Give each metric a live menu bar item — CPU, memory, network, disk, energy — and let alerts flag whatever stays wrong.\"\n      }\n    ]\n  }\n  </script>\n  <!-- Structured Data: FAQPage (mirrors the visible FAQ on this page) -->\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"FAQPage\",\n    \"@id\": \"https://tidybyte.site/activity-monitor-alternative#faq\",\n    \"mainEntity\": [\n      {\n        \"@type\": \"Question\",\n        \"name\": \"Is TidyByte's monitor free?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"Yes. The monitor ships inside TidyByte for Mac, which is free and open source under the MIT license — no ads, no accounts, no subscriptions.\"\n        }\n      },\n      {\n        \"@type\": \"Question\",\n        \"name\": \"How is this different from Activity Monitor?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"Activity Monitor is free, built into macOS, and lists every process live. TidyByte's monitor groups helpers under the app that owns them, keeps per-app history for up to a year, sends alerts, adds menu bar items, and tracks dev servers, coding agents, and Docker containers.\"\n        }\n      },\n      {\n        \"@type\": \"Question\",\n        \"name\": \"Does the monitor slow my Mac down?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"It reads the standard measurements macOS exposes to any app, and history is written to a local SQLite database on your Mac. Nothing is uploaded. The menu bar items mean you can keep an eye on one number without keeping the window open.\"\n        }\n      },\n      {\n        \"@type\": \"Question\",\n        \"name\": \"Where is the history stored?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"On your Mac, in a local SQLite database: raw samples plus hourly rollups, per app, for up to a year. Nothing syncs anywhere — there is no account and no server.\"\n        }\n      },\n      {\n        \"@type\": \"Question\",\n        \"name\": \"Does it work on Intel Macs?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"No. TidyByte for Mac requires macOS 26 or later on a Mac with Apple silicon, and the monitor is part of that app.\"\n        }\n      },\n      {\n        \"@type\": \"Question\",\n        \"name\": \"Can AI assistants read my system stats?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"Only assistants you connect yourself. The monitor makes no network requests and sends no analytics. The app contacts the network only for update checks and for an AI provider you turn on in Settings. An assistant connected through MCP reads live readings locally, on your machine.\"\n        }\n      },\n      {\n        \"@type\": \"Question\",\n        \"name\": \"What do the alerts cover?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"Sustained high CPU, unusually fast memory growth, and heavy disk or network activity. Alerts arrive as normal macOS notifications; the Monitor never acts on them for you.\"\n        }\n      },\n      {\n        \"@type\": \"Question\",\n        \"name\": \"Which coding agents can TidyByte Monitor see?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"The common command-line assistants: Claude Code, Codex, Gemini CLI, Cursor Agent, GitHub Copilot, Aider, and others. Each shows up as a row with its project, its child processes, and its resource use.\"\n        }\n      },\n      {\n        \"@type\": \"Question\",\n        \"name\": \"Does it show AI plan usage?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"Where an agent reports its plan locally, yes — the Monitor shows the usage the agent itself exposes on your Mac. Nothing is fetched from an account or over the network to get it.\"\n        }\n      },\n      {\n        \"@type\": \"Question\",\n        \"name\": \"How does it know which project a dev server belongs to?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"Dev servers are grouped by the project folder they were started from, and each server's open ports are listed with it. Servers that have gone idle are flagged rather than dropped.\"\n        }\n      },\n      {\n        \"@type\": \"Question\",\n        \"name\": \"Can I query it from the terminal or an AI assistant (CLI/MCP)?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"Yes, in Direct builds. The tidybyte CLI and tidybyte-mcp live inside Tidybyte.app/Contents/MacOS/ (or symlinked into PATH). Run monitor status, top, ports, agents, limits, or history as a table or JSON. In tidybyte-mcp, monitor_* and cleanup preview tools are read-only by default, while execute and undo require explicit confirm: true (with execute limited to APFS clone folding and SQLite undo tracking).\"\n        }\n      },\n      {\n        \"@type\": \"Question\",\n        \"name\": \"Does anything about my projects leave my Mac?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"No. Projects, agents, and containers are read and recorded locally, in the same on-disk database as every other metric. There is no account, no sync, and no telemetry.\"\n        }\n      },\n      {\n        \"@type\": \"Question\",\n        \"name\": \"Can it change anything on my Mac?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"Only what you ask. Monitor watches and records locally; in the Process Inspector, Quit and Force Quit confirm before running, and any optional cleanup through tidybyte-mcp requires explicit confirm: true and is limited to non-deleting APFS clone folding backed by SQLite undo history.\"\n        }\n      },\n      {\n        \"@type\": \"Question\",\n        \"name\": \"Can I export or share what I see?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"Any view exports as a PNG — ready to drop into a bug report, an issue, or a message.\"\n        }\n      },\n      {\n        \"@type\": \"Question\",\n        \"name\": \"How do I get it?\",\n        \"acceptedAnswer\": {\n          \"@type\": \"Answer\",\n          \"text\": \"TidyByte Monitor ships in the Direct release of TidyByte for Mac: a signed and notarized disk image from the GitHub releases page with Sparkle auto-updates. Sandboxed App Store builds omit system-wide Monitor, Sparkle, CLI/MCP, and unattended LaunchAgent automation, focusing on user-selected folders and Photos.\"\n        }\n      }\n    ]\n  }\n  </script>\n`,
-    contentFile: "activity-monitor-alternative",
-  },
+    headTail: `
+
+  <!-- Structured Data: SoftwareApplication -->
+  <script type="application/ld+json">
   {
-    route: "/changelog",
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "@id": "https://tidybyte.site/activity-monitor-alternative#app",
+    "name": "TidyByte Monitor",
+    "alternateName": [
+      "TidyByte Monitor",
+      "TidyByte activity monitor alternative",
+      "TidyByte system monitor"
+    ],
+    "operatingSystem": "macOS 26",
+    "applicationCategory": "UtilitiesApplication",
+    "applicationSubCategory": "System Utility",
+    "description": "The system monitor inside Direct builds of TidyByte for Mac. Groups helper processes under the app that owns them, records per-app history for up to a year in local SQLite, and adds dashboards for dev servers, coding agents, and Docker containers.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "softwareVersion": "${MAC_VERSION}",
+    "softwareRequirements": "macOS 26 or later on a Mac with Apple silicon (Direct release)",
+    "featureList": [
+      "Thirteen dashboards: Overview, CPU, Memory, Disk, Network, GPU, Neural, Battery, Sound, Bluetooth, Projects, Agents, Containers",
+      "Apps, not processes: helper processes grouped under the parent app",
+      "Process Inspector: code signature, Team ID, sandbox status, parent and child processes, command line, open files, listening ports",
+      "Quit and Force Quit from the Inspector, each with a confirmation",
+      "One live menu bar item per metric, plus a combined panel with the busiest apps",
+      "Per-app history for up to a year in a local SQLite database (raw samples plus hourly rollups)",
+      "Alerts for sustained high CPU, fast memory growth, and heavy disk or network use",
+      "Projects: dev servers and open ports grouped by project folder, idle servers flagged",
+      "Coding agents (Claude Code, Codex, Gemini CLI, Cursor Agent, Copilot, Aider and more) with project, child processes, and locally-known plan usage",
+      "Docker containers with CPU, memory, network, and ports",
+      "Battery, sound, sensors, GPU, and Bluetooth accessory battery levels",
+      "PNG export of any view",
+      "CLI: Tidybyte.app/Contents/MacOS/tidybyte monitor status|top|ports|agents|limits|history, table or JSON (Direct builds)",
+      "MCP tools (tidybyte-mcp): read-only monitor_* tools plus preview-first cleanup tools where execute and undo require confirm: true and execute is restricted to APFS clone folding with SQLite undo tracking"
+    ],
+    "howto": "https://tidybyte.site/activity-monitor-alternative#how-to",
+    "isAccessibleForFree": true,
+    "url": "https://tidybyte.site/activity-monitor-alternative",
+    "downloadUrl": "${MAC_DOWNLOAD_URL}",
+    "author": {
+      "@type": "Organization",
+      "name": "TidyByte",
+      "url": "https://tidybyte.site"
+    },
+    "creator": {
+      "@type": "Person",
+      "@id": "https://sakshammittal.com/#person",
+      "name": "Saksham Mittal",
+      "url": "https://sakshammittal.com/"
+    },
+    "sameAs": [
+      "https://github.com/YORDINDIA/tidybyte"
+    ]
+  }
+  </script>
+${breadcrumbScript("/activity-monitor-alternative", "TidyByte Monitor", { name: "TidyByte for Mac", route: "/mac" })}  <!-- Structured Data: HowTo (mirrors the visible steps on this page) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    "@id": "https://tidybyte.site/activity-monitor-alternative#how-to",
+    "name": "How to use TidyByte Monitor",
+    "description": "Four steps from downloading TidyByte for Mac to watching a live metric in the menu bar.",
+    "step": [
+      {
+        "@type": "HowToStep",
+        "position": 1,
+        "name": "Download and open TidyByte",
+        "text": "Get the Direct disk image from GitHub and drag TidyByte to Applications. It is signed, notarized, and updates with Sparkle (system-wide Monitor requires the Direct build, not the sandboxed App Store build)."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 2,
+        "name": "Click Monitor in the sidebar",
+        "text": "The cleaner and the monitor share one app. Monitor opens on Overview, with the busiest apps on top."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 3,
+        "name": "Read the dashboards",
+        "text": "Thirteen views, from CPU to Containers. Each row is an app, so the overview number drills down to the process causing it."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 4,
+        "name": "Watch it from the menu bar",
+        "text": "Give each metric a live menu bar item — CPU, memory, network, disk, energy — and let alerts flag whatever stays wrong."
+      }
+    ]
+  }
+  </script>
+${pageFaqScript(monitorBody, { label: MAC_FAQ_LABEL, id: "https://tidybyte.site/activity-monitor-alternative#faq" })}`,
+  }),
+  corePage("/changelog", {
     title: "Changelog — TidyByte for Mac and iPhone",
     description: "Release notes for TidyByte on Mac and iPhone. See what's new in each version — features, fixes, and improvements, newest first.",
-    robots: "index, follow",
-    ogType: "website",
-    ogImage: "https://tidybyte.site/assets/img/og/changelog.jpg",
-    ogWidth: "1200",
-    ogHeight: "630",
-    ogUrl: "https://tidybyte.site/changelog",
-    canonical: "https://tidybyte.site/changelog",
-    fontPreload: false,
-    extraScripts: [],
-    headTail: "\n\n  <!-- Structured Data: BreadcrumbList -->\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BreadcrumbList\",\n    \"itemListElement\": [\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 1,\n        \"name\": \"Home\",\n        \"item\": \"https://tidybyte.site/\"\n      },\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 2,\n        \"name\": \"Changelog\",\n        \"item\": \"https://tidybyte.site/changelog\"\n      }\n    ]\n  }\n  </script>\n",
-    contentFile: "changelog",
-  },
-  {
-    route: "/blog",
+    headTail: "\n\n" + breadcrumbScript("/changelog", "Changelog"),
+  }),
+  corePage("/blog", {
     title: "Blog — iPhone Photo Cleanup Tips & Guides | TidyByte",
     description: "{{BLOG_COUNT}} expert guides on iPhone photo management. Learn how to free up storage, delete duplicates, compress videos, and clean up your photo library.",
-    robots: "index, follow",
-    ogType: "website",
-    ogImage: "https://tidybyte.site/assets/img/icon-1024.png",
-    ogWidth: "1024",
-    ogHeight: "630",
-    ogUrl: "https://tidybyte.site/blog",
-    canonical: "https://tidybyte.site/blog",
-    fontPreload: false,
+    useAppIcon: true,
     extraScripts: ["/assets/js/blog.js"],
-    headTail: "\n\n",
     contentFile: "blog-index",
-  },
-  blogPage("are-photo-cleaner-apps-safe", {
+  }),
+  blogPage("are-photo-cleaner-apps-safe", BLOG_LAUNCH, {
     blog: {
       heading: "Are Photo Cleaner Apps Safe? What to Look For",
       imageAlt: "Clay illustration: a sturdy mint clay shield with a small padlock standing guard in front of a neat stack of clay photo prints",
@@ -213,10 +408,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "Are Photo Cleaner Apps Safe? Privacy Guide | TidyByte",
     description: "Are photo cleaner apps safe? Learn what permissions they request, risks of cloud processing, and how to verify on-device privacy.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("best-alternative-to-cleanmyphone", {
+  blogPage("best-alternative-to-cleanmyphone", BLOG_LAUNCH, {
     blog: {
       heading: "Best Free Alternative to CleanMyPhone for iPhone",
       imageAlt: "Clay illustration: two rounded clay smartphones side by side on a small podium",
@@ -230,11 +423,9 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "Best Free Alternative to CleanMyPhone | TidyByte",
     description: "Looking for a free alternative to CleanMyPhone? TidyByte offers duplicate detection, blur removal, and storage cleanup — completely free, on your iPhone.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("best-app-to-delete-similar-photos-iphone-free", {
-    headTail: "  <!-- Structured Data: BreadcrumbList -->\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BreadcrumbList\",\n    \"itemListElement\": [\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 1,\n        \"name\": \"Home\",\n        \"item\": \"https://tidybyte.site/\"\n      },\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 2,\n        \"name\": \"Blog\",\n        \"item\": \"https://tidybyte.site/blog\"\n      },\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 3,\n        \"name\": \"Best Free App to Delete Similar Photos on iPhone\",\n        \"item\": \"https://tidybyte.site/blog/best-app-to-delete-similar-photos-iphone-free\"\n      }\n    ]\n  }\n  </script>\n",
+  blogPage("best-app-to-delete-similar-photos-iphone-free", BLOG_LAUNCH, {
+    breadcrumb: "Best Free App to Delete Similar Photos on iPhone",
     blog: {
       heading: "Best Free App to Delete Similar Photos on iPhone",
       imageAlt: "Clay illustration: a fan of near-identical clay photographs spread like playing cards",
@@ -248,10 +439,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "Best Free App to Delete Similar Photos | TidyByte",
     description: "Find and delete similar photos on iPhone for free. Compare TidyByte, Slidebox, and built-in iOS tools. Vision-based detection, no subscription.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("best-duplicate-photo-finder-free-iphone-2026", {
+  blogPage("best-duplicate-photo-finder-free-iphone-2026", BLOG_LAUNCH, {
     blog: {
       heading: "Best Duplicate Photo Finder for iPhone — Free, 2026",
       imageAlt: "Clay illustration: an oversized clay magnifying glass hovering over two identical clay photographs",
@@ -265,10 +454,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "Best Free Duplicate Photo Finder 2026 | TidyByte",
     description: "Find the best duplicate photo finder for iPhone in 2026. TidyByte, iOS built-in Duplicates, Remo, Slidebox compared. Free tools, honest reviews.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("best-free-photo-cleaner-apps-iphone-2026", {
+  blogPage("best-free-photo-cleaner-apps-iphone-2026", BLOG_LAUNCH, {
     blog: {
       heading: "7 Best Free Photo Cleaner Apps for iPhone in 2026",
       imageAlt: "Clay illustration: three small clay smartphones on a winners podium with a few chunky clay coins scattered at the base",
@@ -282,11 +469,9 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "7 Best Free Photo Cleaner Apps for iPhone in 2026 | TidyByte",
     description: "Comparing the best free photo cleaner apps for iPhone. TidyByte, CleanMy Phone, Slidebox, and more — features, privacy, and pricing compared.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("best-iphone-cleaner-app-no-subscription", {
-    headTail: "  <!-- Structured Data: BreadcrumbList -->\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BreadcrumbList\",\n    \"itemListElement\": [\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 1,\n        \"name\": \"Home\",\n        \"item\": \"https://tidybyte.site/\"\n      },\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 2,\n        \"name\": \"Blog\",\n        \"item\": \"https://tidybyte.site/blog\"\n      },\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 3,\n        \"name\": \"Best iPhone Cleaner App — No Subscription\",\n        \"item\": \"https://tidybyte.site/blog/best-iphone-cleaner-app-no-subscription\"\n      }\n    ]\n  }\n  </script>\n",
+  blogPage("best-iphone-cleaner-app-no-subscription", BLOG_LAUNCH, {
+    breadcrumb: "Best iPhone Cleaner App — No Subscription",
     blog: {
       heading: "Best iPhone Cleaner App With No Subscription (2026)",
       imageAlt: "Clay illustration: a clay smartphone leaning against a chubby pink piggy bank with a coin slot",
@@ -300,11 +485,9 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "Best iPhone Cleaner App — No Subscription | TidyByte",
     description: "Looking for the best iPhone cleaner app with no subscription? Compare TidyByte, built-in iOS tools, and one-time-purchase alternatives in this 2026 guide.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("best-photo-cleaner-app-iphone-2026", {
-    headTail: "  <!-- Structured Data: BreadcrumbList -->\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BreadcrumbList\",\n    \"itemListElement\": [\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 1,\n        \"name\": \"Home\",\n        \"item\": \"https://tidybyte.site/\"\n      },\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 2,\n        \"name\": \"Blog\",\n        \"item\": \"https://tidybyte.site/blog\"\n      },\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 3,\n        \"name\": \"Best Photo Cleaner App for iPhone 2026\",\n        \"item\": \"https://tidybyte.site/blog/best-photo-cleaner-app-iphone-2026\"\n      }\n    ]\n  }\n  </script>\n",
+  blogPage("best-photo-cleaner-app-iphone-2026", BLOG_LAUNCH, {
+    breadcrumb: "Best Photo Cleaner App for iPhone 2026",
     blog: {
       heading: "Best Photo Cleaner App for iPhone in 2026",
       imageAlt: "Clay illustration: a clay smartphone wearing a tiny gold trophy hat",
@@ -318,10 +501,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "Best Photo Cleaner App for iPhone 2026 | TidyByte",
     description: "We tested every major iPhone photo cleaner in 2026. Compare privacy, features, pricing, and UX to find the best photo cleaner app for your needs.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("can-i-undo-deleting-photos-cleaner-app", {
+  blogPage("can-i-undo-deleting-photos-cleaner-app", BLOG_LAUNCH, {
     blog: {
       heading: "Can I Undo Deleting Photos from a Photo Cleaner App?",
       imageAlt: "Clay illustration: a clay photograph hopping back out of a small clay trash bin along a dotted motion arc",
@@ -335,10 +516,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "Can I Undo Deleting Photos from a Cleaner? | TidyByte",
     description: "Can I undo deleting photos from a cleaner app? Learn about the 30-day recovery window, Recently Deleted, and how TidyByte protects your photos.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("compress-videos-iphone", {
+  blogPage("compress-videos-iphone", BLOG_LAUNCH, {
     blog: {
       heading: "How to Compress Videos on iPhone to Save Space",
       imageAlt: "Clay illustration: a chunky clay film clapperboard being gently pressed into a much smaller cube by two symmetric downward arrows",
@@ -352,10 +531,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "How to Compress Videos on iPhone to Save Space | TidyByte",
     description: "iPhone videos too large? Learn how to compress videos directly on your iPhone. Compare quality presets, see real file size reductions, and save gigabytes.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("convert-live-photos-to-stills-iphone", {
+  blogPage("convert-live-photos-to-stills-iphone", BLOG_LAUNCH, {
     blog: {
       heading: "How to Convert Live Photos to Still Images on iPhone (Save Space)",
       imageAlt: "Clay illustration: a clay photograph with wavy motion ripple lines on its left half and a crisp flat surface on its right half",
@@ -369,11 +546,9 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "Convert Live Photos to Still Images | TidyByte",
     description: "Learn how to convert Live Photos to still images on iPhone. Use the built-in method or batch convert with TidyByte to save storage space fast.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("do-photo-cleaner-apps-delete-icloud-photos", {
-    headTail: "  <!-- Structured Data: BreadcrumbList -->\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BreadcrumbList\",\n    \"itemListElement\": [\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 1,\n        \"name\": \"Home\",\n        \"item\": \"https://tidybyte.site/\"\n      },\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 2,\n        \"name\": \"Blog\",\n        \"item\": \"https://tidybyte.site/blog\"\n      },\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 3,\n        \"name\": \"Do Photo Cleaner Apps Delete iCloud Photos Too?\",\n        \"item\": \"https://tidybyte.site/blog/do-photo-cleaner-apps-delete-icloud-photos\"\n      }\n    ]\n  }\n  </script>\n",
+  blogPage("do-photo-cleaner-apps-delete-icloud-photos", BLOG_LAUNCH, {
+    breadcrumb: "Do Photo Cleaner Apps Delete iCloud Photos Too?",
     blog: {
       heading: "Do Photo Cleaner Apps Delete iCloud Photos Too?",
       imageAlt: "Clay illustration: a chubby clay cloud floating safely above a clay smartphone",
@@ -388,10 +563,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "Do Photo Cleaner Apps Delete iCloud Photos? | TidyByte",
     description: "Do photo cleaner apps delete iCloud photos? Learn how iCloud sync works, what happens when you delete via a third-party app, and how TidyByte keeps your photos safe.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("duplicate-photo-finder-iphone-free", {
+  blogPage("duplicate-photo-finder-iphone-free", BLOG_LAUNCH, {
     blog: {
       heading: "Free Duplicate Photo Finder for iPhone",
       imageAlt: "Clay illustration: two identical clay flowers in pots side by side",
@@ -406,10 +579,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "Free Duplicate Photo Finder for iPhone | TidyByte",
     description: "Find and remove duplicate photos on your iPhone for free. SHA-256 exact matching and Vision near-duplicate detection. 100% on-device, no ads.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("find-blurry-photos-iphone", {
+  blogPage("find-blurry-photos-iphone", BLOG_LAUNCH, {
     blog: {
       heading: "Find & Delete Blurry Photos on Your iPhone",
       imageAlt: "Clay illustration: two clay photographs leaning against each other",
@@ -425,10 +596,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "Find & Delete Blurry Photos on iPhone | Step-by-Step Guide",
     description: "Thousands of blurry, dark, or shaky photos in your camera roll? Learn how TidyByte automatically detects blurry and poorly-exposed photos so you can delete them.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("find-delete-duplicate-photos-iphone", {
+  blogPage("find-delete-duplicate-photos-iphone", BLOG_LAUNCH, {
     blog: {
       heading: "How to Find and Delete Duplicate Photos on Your iPhone",
       imageAlt: "Clay illustration: a small clay trash bin with a twin pair of identical photographs leaning over its edge",
@@ -443,10 +612,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "How to Delete Duplicate Photos on iPhone (Free Method) | TidyByte",
     description: "Find and delete exact and similar duplicate photos on your iPhone. Free, step-by-step guide using TidyByte's SHA-256 and Vision-based duplicate finder.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("find-similar-photos-on-iphone", {
+  blogPage("find-similar-photos-on-iphone", BLOG_LAUNCH, {
     blog: {
       heading: "How to Find and Remove Similar Photos on iPhone",
       imageAlt: "Clay illustration: a neat row of near-identical clay photographs pinned to a string with tiny clothespins",
@@ -460,11 +627,9 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "Find Similar Photos on Your iPhone | TidyByte",
     description: "Learn how to find and remove similar photos on iPhone using TidyByte. Detect near-duplicates with Apple Vision and reclaim storage in minutes.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("free-up-icloud-storage-without-deleting-photos", {
-    headTail: "  <!-- Structured Data: BreadcrumbList -->\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BreadcrumbList\",\n    \"itemListElement\": [\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 1,\n        \"name\": \"Home\",\n        \"item\": \"https://tidybyte.site/\"\n      },\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 2,\n        \"name\": \"Blog\",\n        \"item\": \"https://tidybyte.site/blog\"\n      },\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 3,\n        \"name\": \"How to Free Up iCloud Storage Without Deleting Your Photos\",\n        \"item\": \"https://tidybyte.site/blog/free-up-icloud-storage-without-deleting-photos\"\n      }\n    ]\n  }\n  </script>\n",
+  blogPage("free-up-icloud-storage-without-deleting-photos", BLOG_LAUNCH, {
+    breadcrumb: "How to Free Up iCloud Storage Without Deleting Your Photos",
     blog: {
       heading: "How to Free Up iCloud Storage Without Deleting Your Photos",
       imageAlt: "Clay illustration: a plump clay cloud sitting on a tidy stack of photographs with a round gauge beside it pointing to full",
@@ -478,10 +643,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "Free Up iCloud Storage Without Deleting Photos | TidyByte",
     description: "Learn how to free up iCloud storage without deleting photos. Compress videos, remove duplicates, convert Live Photos, and reclaim space with TidyByte.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("how-much-space-do-live-photos-take", {
+  blogPage("how-much-space-do-live-photos-take", BLOG_LAUNCH, {
     blog: {
       heading: "How Much Space Do Live Photos Take Up on iPhone?",
       imageAlt: "Clay illustration: a yellow clay measuring tape wrapped around a thick stack of photographs",
@@ -495,10 +658,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "How Much Space Do Live Photos Take? | TidyByte",
     description: "Find out how much space Live Photos take on your iPhone. Real file-size numbers, comparison tables, and tips to reclaim storage.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("how-to-check-iphone-storage-breakdown", {
+  blogPage("how-to-check-iphone-storage-breakdown", BLOG_LAUNCH, {
     blog: {
       heading: "How to Check Your iPhone Storage Breakdown",
       imageAlt: "Clay illustration: a clay smartphone whose screen is a colorful round donut chart with chunky segments",
@@ -512,10 +673,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "How to Check iPhone Storage Breakdown | TidyByte",
     description: "Learn how to check your iPhone storage breakdown in Settings. Understand each category, what Other storage means, and how TidyByte gives deeper insight.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("how-to-clean-iphone-before-selling", {
+  blogPage("how-to-clean-iphone-before-selling", BLOG_LAUNCH, {
     blog: {
       heading: "How to Clean Up Your iPhone Before Selling or Trading In",
       imageAlt: "Clay illustration: a clay smartphone tucked into a gift box with a big bow on top",
@@ -529,10 +688,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "Clean Your iPhone Before Selling It | TidyByte",
     description: "Step-by-step guide to clean your iPhone before selling. Back up photos, remove personal data, and factory reset safely with TidyByte.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("how-to-clean-iphone-storage-without-deleting-photos", {
+  blogPage("how-to-clean-iphone-storage-without-deleting-photos", BLOG_LAUNCH, {
     blog: {
       heading: "How to Clean iPhone Storage Without Deleting a Single Photo",
       imageAlt: "Clay illustration: a balanced clay scale: a smartphone on one side and a glass jar full of tiny photographs on the other",
@@ -546,10 +703,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "Clean iPhone Storage Without Deleting Photos | TidyByte",
     description: "Free up storage on iPhone without deleting photos. Compress videos, shrink photos, and convert Live Photos with TidyByte — free and on-device.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("how-to-clean-up-iphone-for-free", {
+  blogPage("how-to-clean-up-iphone-for-free", BLOG_LAUNCH, {
     blog: {
       heading: "How to Clean Up Your iPhone Storage for Free",
       imageAlt: "Clay illustration: a clay smartphone being swept by a small broom with a few dust puffs",
@@ -563,10 +718,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "How to Clean Up Your iPhone for Free | TidyByte",
     description: "Free guide to clean up iPhone storage: photos, apps, cache, messages, and Safari data. Step-by-step checklist to reclaim gigabytes without paying anything.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("how-to-clean-up-iphone-photo-library-fast", {
+  blogPage("how-to-clean-up-iphone-photo-library-fast", BLOG_LAUNCH, {
     blog: {
       heading: "How to Clean Up Your iPhone Photo Library in 15 Minutes",
       imageAlt: "Clay illustration: a chunky clay stopwatch next to a tall stack of photographs with the top few photos sliding off into a tray",
@@ -580,10 +733,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "Clean Up Your iPhone Photo Library Fast | TidyByte",
     description: "Learn how to clear iPhone photos fast with TidyByte's swipe workflow. Review 500+ photos in 15 minutes with this speed-focused cleanup protocol.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("how-to-clean-up-screenshots-on-iphone", {
+  blogPage("how-to-clean-up-screenshots-on-iphone", BLOG_LAUNCH, {
     blog: {
       heading: "How to Clean Up Screenshots on Your iPhone",
       imageAlt: "Clay illustration: a clay smartphone tipping forward and dropping screenshot cards into a neat clay tray below",
@@ -598,10 +749,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "How to Clean Up Screenshots on Your iPhone | TidyByte",
     description: "Learn how to clean up screenshots on your iPhone. Find, batch delete, and organize screenshots fast with TidyByte's free screenshot cleaner tool.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("how-to-compress-photos-on-iphone", {
+  blogPage("how-to-compress-photos-on-iphone", BLOG_LAUNCH, {
     blog: {
       heading: "How to Compress Photos on Your iPhone to Save Space",
       imageAlt: "Clay illustration: a thick stack of clay photographs being pressed by a flat clay press into a much thinner stack",
@@ -615,10 +764,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "How to Compress Photos on Your iPhone | TidyByte",
     description: "Learn how to compress photos on your iPhone to save storage. Compare HEIF vs JPEG, quality presets, batch compression, and when to compress vs delete.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("how-to-delete-photos-fast-on-iphone", {
+  blogPage("how-to-delete-photos-fast-on-iphone", BLOG_LAUNCH, {
     blog: {
       heading: "How to Delete Photos from iPhone Fast",
       imageAlt: "Clay illustration: a small conveyor belt carrying clay photographs toward a rounded trash bin",
@@ -632,10 +779,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "How to Delete Photos Fast on Your iPhone | TidyByte",
     description: "Compare every method to delete photos from iPhone fast: manual, batch select, and TidyByte swipe. See real time estimates for 1,000 photos.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("how-to-delete-screenshots-from-iphone", {
+  blogPage("how-to-delete-screenshots-from-iphone", BLOG_LAUNCH, {
     blog: {
       heading: "How to Delete Screenshots from Your iPhone",
       imageAlt: "Clay illustration: a marching line of clay screenshot cards walking up a tiny ramp into an open trash bin",
@@ -649,10 +794,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "How to Delete Screenshots from Your iPhone | TidyByte",
     description: "Learn how to delete screenshots from your iPhone step by step. Use the manual method or TidyByte's batch cleaner to reclaim storage fast.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("how-to-find-burst-photos-on-iphone", {
+  blogPage("how-to-find-burst-photos-on-iphone", BLOG_LAUNCH, {
     blog: {
       heading: "How to Find and Clean Up Burst Photos on Your iPhone",
       imageAlt: "Clay illustration: a wide fan of clay photographs spread like a deck of cards",
@@ -666,10 +809,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "How to Find and Clean Up Burst Photos on iPhone | TidyByte",
     description: "Learn how to find and delete burst photos iPhone users accumulate. Free step-by-step guide using TidyByte's burst picker workflow.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("how-to-find-duplicate-photos-on-iphone-without-app", {
+  blogPage("how-to-find-duplicate-photos-on-iphone-without-app", BLOG_LAUNCH, {
     blog: {
       heading: "How to Find Duplicate Photos on iPhone Without an App",
       imageAlt: "Clay illustration: a clay magnifying glass held over a smartphone showing two identical photo thumbnails",
@@ -683,10 +824,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "Find Duplicate Photos Without an App | TidyByte",
     description: "Learn how to delete duplicate photos on iPhone without app using the built-in Duplicates album, and discover what it misses.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("how-to-find-large-files-in-iphone-photo-library", {
+  blogPage("how-to-find-large-files-in-iphone-photo-library", BLOG_LAUNCH, {
     blog: {
       heading: "How to Find Large Files in Your iPhone Photo Library",
       imageAlt: "Clay illustration: a giant clay photograph on a seesaw outweighing a pile of tiny photographs on the other end",
@@ -700,10 +839,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "Find Large Files in Your iPhone Photo Library | TidyByte",
     description: "Learn how to find large files in your iPhone photo library. Identify videos, ProRes clips, panoramas, and slow-mo files eating your storage with TidyByte.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("how-to-finish-photo-cleanup-in-one-session", {
+  blogPage("how-to-finish-photo-cleanup-in-one-session", BLOG_LAUNCH, {
     blog: {
       heading: "How to Actually Finish Cleaning Your Photo Library (In One Session)",
       imageAlt: "Clay illustration: a checkered finish flag planted beside a tidy shelf of labeled clay photo albums",
@@ -717,10 +854,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "Finish Photo Cleanup in One Session | TidyByte",
     description: "Stop abandoning photo cleanup halfway through. Learn how binary swipe decisions and a 30-minute protocol help you finish photo cleanup in a single session.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("how-to-manage-live-photos-iphone", {
+  blogPage("how-to-manage-live-photos-iphone", BLOG_LAUNCH, {
     blog: {
       heading: "How to Manage Live Photos and Save Space on iPhone",
       imageAlt: "Clay illustration: a clay photograph with gentle ripple lines around it and a chunky pause button floating at its corner",
@@ -734,10 +869,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "How to Manage Live Photos on Your iPhone | TidyByte",
     description: "Learn how to manage Live Photos on iPhone — what they are, how much space they use, how to convert or turn them off, and batch cleanup with TidyByte.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("how-to-organize-iphone-photos", {
+  blogPage("how-to-organize-iphone-photos", BLOG_LAUNCH, {
     blog: {
       heading: "How to Organize Thousands of iPhone Photos",
       imageAlt: "Clay illustration: a set of small labeled clay drawer trays",
@@ -752,10 +885,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "How to Organize Thousands of iPhone Photos | TidyByte",
     description: "A practical system to organize iPhone photos at scale. Use TidyByte's swipe workflow and smart categories to cut decision fatigue and sort fast.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("how-to-organize-thousands-of-photos-iphone", {
+  blogPage("how-to-organize-thousands-of-photos-iphone", BLOG_LAUNCH, {
     blog: {
       heading: "How to Organize 10,000+ Photos on Your iPhone",
       imageAlt: "Clay illustration: a tiny clay forklift stacking pallets of miniature photographs into a tall neat tower",
@@ -769,10 +900,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "Organize 10,000+ Photos on Your iPhone | TidyByte",
     description: "Learn how to organize thousands of photos on iPhone with a proven swipe system, smart categories, and album habits that actually stick.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("how-to-stop-duplicate-photos-iphone", {
+  blogPage("how-to-stop-duplicate-photos-iphone", BLOG_LAUNCH, {
     blog: {
       heading: "How to Stop Getting Duplicate Photos on Your iPhone",
       imageAlt: "Clay illustration: a rounded stop sign on a short post with two identical clay photographs bouncing off it in mid-air",
@@ -786,10 +915,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "How to Stop Getting Duplicate Photos | TidyByte",
     description: "Stop duplicate photos on your iPhone for good. Learn how HDR settings, iCloud sync, and messaging apps create copies and how to prevent them.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("how-to-use-tidybyte", {
+  blogPage("how-to-use-tidybyte", BLOG_LAUNCH, {
     blog: {
       heading: "How to Use TidyByte: Complete Beginner's Guide",
       imageAlt: "Clay illustration: a chunky clay hand flicking a photograph card off a smartphone screen",
@@ -803,10 +930,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "How to Use TidyByte: Complete Guide | TidyByte",
     description: "Learn how to use TidyByte with this step-by-step guide. Download, set up permissions, swipe through photos, and master every cleanup tool.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("iphone-storage-full-but-no-photos", {
+  blogPage("iphone-storage-full-but-no-photos", BLOG_LAUNCH, {
     blog: {
       heading: "iPhone Storage Full But I Have No Photos? Here's Why",
       imageAlt: "Clay illustration: an overstuffed clay smartphone bulging like a stuffed suitcase",
@@ -821,10 +946,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "iPhone Storage Full But No Photos? Here's Why | TidyByte",
     description: "Your iPhone says storage is full but you have no photos? Learn what's eating your space — from Other storage to app caches — and how TidyByte's dashboard reveals it.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("iphone-storage-full-free-up-space", {
+  blogPage("iphone-storage-full-free-up-space", BLOG_LAUNCH, {
     blog: {
       heading: "iPhone Storage Full? Here's Exactly How to Free Up Space in 2026",
       imageAlt: "Clay illustration: a suitcase-shaped clay phone with its lid open and a few items gently floating up and out",
@@ -840,10 +963,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "iPhone Storage Full? How to Free Up Space | TidyByte",
     description: "Your iPhone says storage is full but you don't know what to delete. Every method, from built-in tools to TidyByte's swipe-to-clean workflow — free, on-device.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("open-source-iphone-photo-cleaner", {
+  blogPage("open-source-iphone-photo-cleaner", BLOG_LAUNCH, {
     blog: {
       heading: "Why Open Source Photo Apps Are Safer (And TidyByte Is One)",
       imageAlt: "Clay illustration: a clay smartphone with a small hinged lid flipped open",
@@ -857,10 +978,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "Open Source iPhone Photo Cleaner — Why It Matters | TidyByte",
     description: "Learn why an open source photo cleaner for iOS is safer. Audit TidyByte's code on GitHub, verify zero network calls, and take control of your privacy.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("swipe-left-right-organize-photos", {
+  blogPage("swipe-left-right-organize-photos", BLOG_LAUNCH, {
     blog: {
       heading: "Swipe Left to Delete, Right to Keep: Organize Photos Fast",
       imageAlt: "Clay illustration: a large arrow pointing left and a large arrow pointing right with a single photograph card caught mid-swipe between them",
@@ -874,10 +993,8 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "Swipe Left Right to Organize Photos | TidyByte",
     description: "Learn how to swipe left right to organize photos fast. Delete or keep images with a single gesture and clean up your iPhone library in minutes.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("tidybyte-review", {
+  blogPage("tidybyte-review", BLOG_LAUNCH, {
     blog: {
       heading: "TidyByte Review: Is It the Best Free Photo Cleaner?",
       imageAlt: "Clay illustration: a clay magnifying glass resting over a smartphone that shows a small checklist with check marks",
@@ -891,11 +1008,9 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "TidyByte Review: The Free Photo Cleaner | TidyByte",
     description: "An honest TidyByte review covering features, privacy, speed, and limitations. Find out if this free, on-device photo cleaner is right for you.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("tidybyte-vs-gemini-photos", {
-    headTail: "  <!-- Structured Data: BreadcrumbList -->\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BreadcrumbList\",\n    \"itemListElement\": [\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 1,\n        \"name\": \"Home\",\n        \"item\": \"https://tidybyte.site/\"\n      },\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 2,\n        \"name\": \"Blog\",\n        \"item\": \"https://tidybyte.site/blog\"\n      },\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 3,\n        \"name\": \"TidyByte vs CleanMy Phone (formerly Gemini Photos): Free vs Paid Compared\",\n        \"item\": \"https://tidybyte.site/blog/tidybyte-vs-gemini-photos\"\n      }\n    ]\n  }\n  </script>\n",
+  blogPage("tidybyte-vs-gemini-photos", BLOG_LAUNCH, {
+    breadcrumb: "TidyByte vs CleanMy Phone (formerly Gemini Photos): Free vs Paid Compared",
     blog: {
       heading: "TidyByte vs CleanMy Phone (formerly Gemini Photos): Free vs Paid Compared",
       imageAlt: "Clay illustration: two clay smartphones facing off on a background split into a pink half and a teal half",
@@ -910,11 +1025,9 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "TidyByte vs CleanMy Phone (formerly Gemini Photos): Free vs Paid",
     description: "TidyByte vs CleanMy Phone, formerly Gemini Photos: compare features, pricing, and privacy. TidyByte is free and processes photos on your device.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("tidybyte-vs-slidebox", {
-    headTail: "  <!-- Structured Data: BreadcrumbList -->\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BreadcrumbList\",\n    \"itemListElement\": [\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 1,\n        \"name\": \"Home\",\n        \"item\": \"https://tidybyte.site/\"\n      },\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 2,\n        \"name\": \"Blog\",\n        \"item\": \"https://tidybyte.site/blog\"\n      },\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 3,\n        \"name\": \"TidyByte vs Slidebox: Swipe Photo Cleaners Compared\",\n        \"item\": \"https://tidybyte.site/blog/tidybyte-vs-slidebox\"\n      }\n    ]\n  }\n  </script>\n",
+  blogPage("tidybyte-vs-slidebox", BLOG_LAUNCH, {
+    breadcrumb: "TidyByte vs Slidebox: Swipe Photo Cleaners Compared",
     blog: {
       heading: "TidyByte vs Slidebox: Swipe Photo Cleaners Compared",
       imageAlt: "Clay illustration: two clay smartphones side by side",
@@ -928,11 +1041,9 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "TidyByte vs Slidebox: Swipe Photo Cleaners Compared",
     description: "Compare TidyByte and Slidebox, two swipe-based iPhone photo cleaners. Compare features, pricing, and privacy.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("tidybyte-vs-smart-cleaner", {
-    headTail: "  <!-- Structured Data: BreadcrumbList -->\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BreadcrumbList\",\n    \"itemListElement\": [\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 1,\n        \"name\": \"Home\",\n        \"item\": \"https://tidybyte.site/\"\n      },\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 2,\n        \"name\": \"Blog\",\n        \"item\": \"https://tidybyte.site/blog\"\n      },\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 3,\n        \"name\": \"TidyByte vs Smart Cleaner: Free Photo Cleanup Compared\",\n        \"item\": \"https://tidybyte.site/blog/tidybyte-vs-smart-cleaner\"\n      }\n    ]\n  }\n  </script>\n",
+  blogPage("tidybyte-vs-smart-cleaner", BLOG_LAUNCH, {
+    breadcrumb: "TidyByte vs Smart Cleaner: Free Photo Cleanup Compared",
     blog: {
       heading: "TidyByte vs Smart Cleaner: Free Photo Cleanup Compared",
       imageAlt: "Clay illustration: three clay smartphones of slightly different heights standing on a podium",
@@ -946,11 +1057,9 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "TidyByte vs Smart Cleaner: Free vs Paid | TidyByte",
     description: "TidyByte vs Smart Cleaner: free, open-source photo cleanup vs an app with in-app purchases. Compare price, privacy, and features.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("tinder-for-photos-app", {
-    headTail: "  <!-- Structured Data: BreadcrumbList -->\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BreadcrumbList\",\n    \"itemListElement\": [\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 1,\n        \"name\": \"Home\",\n        \"item\": \"https://tidybyte.site/\"\n      },\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 2,\n        \"name\": \"Blog\",\n        \"item\": \"https://tidybyte.site/blog\"\n      },\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 3,\n        \"name\": \"The 'Tinder for Photos' Method\",\n        \"item\": \"https://tidybyte.site/blog/tinder-for-photos-app\"\n      }\n    ]\n  }\n  </script>\n",
+  blogPage("tinder-for-photos-app", BLOG_LAUNCH, {
+    breadcrumb: "The 'Tinder for Photos' Method",
     blog: {
       heading: "The 'Tinder for Photos' Method: Why Swiping Works for Photo Cleanup",
       imageAlt: "Clay illustration: a chunky clay hand flicking a heart-topped photograph card to the right while a plain card exits to the left",
@@ -964,11 +1073,9 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "The 'Tinder for Photos' Method | TidyByte",
     description: "Discover why the swipe interface works for photo cleanup. Learn the psychology behind binary decisions and how a Tinder for photos app helps you clean faster.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
-  blogPage("why-are-there-duplicate-photos-in-my-iphone", {
-    headTail: "  <!-- Structured Data: BreadcrumbList -->\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"BreadcrumbList\",\n    \"itemListElement\": [\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 1,\n        \"name\": \"Home\",\n        \"item\": \"https://tidybyte.site/\"\n      },\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 2,\n        \"name\": \"Blog\",\n        \"item\": \"https://tidybyte.site/blog\"\n      },\n      {\n        \"@type\": \"ListItem\",\n        \"position\": 3,\n        \"name\": \"Why Are There Duplicate Photos in My iPhone Library?\",\n        \"item\": \"https://tidybyte.site/blog/why-are-there-duplicate-photos-in-my-iphone\"\n      }\n    ]\n  }\n  </script>\n",
+  blogPage("why-are-there-duplicate-photos-in-my-iphone", BLOG_LAUNCH, {
+    breadcrumb: "Why Are There Duplicate Photos in My iPhone Library?",
     blog: {
       heading: "Why Are There Duplicate Photos in My iPhone Library?",
       imageAlt: "Clay illustration: a clay smartphone with a tiny conveyor belt printing pairs of identical photographs out of its screen",
@@ -982,8 +1089,6 @@ const CORE_PAGES: PageMeta[] = [
     },
     title: "Why Are There Duplicate Photos on My iPhone? | TidyByte",
     description: "Learn why duplicate photos appear in your iPhone library from iCloud sync, HDR mode, burst shots, messaging apps, editing, and backup restores. Fix it free.",
-    datePublished: "2026-06-13T00:00:00Z",
-    dateModified: "2026-06-13",
   }),
 ];
 

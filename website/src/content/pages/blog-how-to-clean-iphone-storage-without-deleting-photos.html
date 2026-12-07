@@ -27,52 +27,52 @@
     </nav>
 
     <!-- Article -->
-    <article class="container-prose mx-auto max-w-prose">
+    <article data-blog-prose>
 
       
       
 
       
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">This guide walks through a zero-delete strategy that works whether you have 2,000 photos or 20,000. You will learn how to compress videos, shrink photo file sizes, convert Live Photos, and safely remove only true duplicates &mdash; all without losing a single image from your library. The entire process can be done in one session with a free, open-source app that runs entirely on your iPhone.</p>
+      <p>This guide walks through a zero-delete strategy that works whether you have 2,000 photos or 20,000. You will learn how to compress videos, shrink photo file sizes, convert Live Photos, and safely remove only true duplicates &mdash; all without losing a single image from your library. The entire process can be done in one session with a free, open-source app that runs entirely on your iPhone.</p>
 
       <!-- Section: The Zero-Delete Strategy -->
-      <h2 id="how-to-clean-iphone-storage-without-deleting-photos-section-1" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">The Zero-Delete Strategy</h2>
+      <h2 id="how-to-clean-iphone-storage-without-deleting-photos-section-1">The Zero-Delete Strategy</h2>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">Most "clean up your iPhone" advice starts and ends with deleting. Offload apps, delete old messages, remove photos you do not need. That advice ignores a fundamental truth: the photos on your phone are there because you want them. The problem is not the number of files &mdash; it is their size.</p>
+      <p>Most "clean up your iPhone" advice starts and ends with deleting. Offload apps, delete old messages, remove photos you do not need. That advice ignores a fundamental truth: the photos on your phone are there because you want them. The problem is not the number of files &mdash; it is their size.</p>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">Modern iPhones shoot 4K video at 60 fps, producing files that average 400 MB per minute. A 48-megapixel HEIF photo can exceed 5 MB. Screenshots saved as PNG waste space compared to JPEG. Live Photos bundle a 3-second video clip alongside every still frame. These file formats were chosen for quality, not for storage efficiency.</p>
+      <p>Modern iPhones shoot 4K video at 60 fps, producing files that average 400 MB per minute. A 48-megapixel HEIF photo can exceed 5 MB. Screenshots saved as PNG waste space compared to JPEG. Live Photos bundle a 3-second video clip alongside every still frame. These file formats were chosen for quality, not for storage efficiency.</p>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">The zero-delete strategy flips the script. Instead of removing content, you re-encode it at optimized settings. A 1.2 GB vacation video can shrink to 400 MB in HEVC without any visible difference on a phone screen. A burst of 30 nearly identical screenshots can be consolidated. The goal is simple: <strong class="font-semibold text-ink">same photos, smaller files, zero loss of memories</strong>.</p>
+      <p>The zero-delete strategy flips the script. Instead of removing content, you re-encode it at optimized settings. A 1.2 GB vacation video can shrink to 400 MB in HEVC without any visible difference on a phone screen. A burst of 30 nearly identical screenshots can be consolidated. The goal is simple: <strong class="font-semibold text-ink">same photos, smaller files, zero loss of memories</strong>.</p>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">This approach is especially powerful for users who have accumulated years of media. A library with 15,000 photos and 500 videos often contains 10–20 GB of reclaimable space just from compression alone. That is enough to install a major iOS update, download offline maps, or simply stop seeing that dreaded storage warning every week.</p>
+      <p>This approach is especially powerful for users who have accumulated years of media. A library with 15,000 photos and 500 videos often contains 10–20 GB of reclaimable space just from compression alone. That is enough to install a major iOS update, download offline maps, or simply stop seeing that dreaded storage warning every week.</p>
 
       <!-- Section: Step 1: Compress Videos -->
-      <h2 id="how-to-clean-iphone-storage-without-deleting-photos-section-2" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">Step 1: Compress Videos</h2>
+      <h2 id="how-to-clean-iphone-storage-without-deleting-photos-section-2">Step 1: Compress Videos</h2>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">Videos are the single largest storage consumer in most iPhone libraries. A one-minute 4K 60 fps clip from an iPhone 15 Pro averages 400–600 MB. Most users have dozens or hundreds of these clips, meaning video alone can account for 20–50 GB of storage. Compressing video is the highest-impact action you can take.</p>
+      <p>Videos are the single largest storage consumer in most iPhone libraries. A one-minute 4K 60 fps clip from an iPhone 15 Pro averages 400–600 MB. Most users have dozens or hundreds of these clips, meaning video alone can account for 20–50 GB of storage. Compressing video is the highest-impact action you can take.</p>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">TidyByte uses Apple's AVAssetExportSession to re-encode videos in HEVC (H.265), which delivers the same visual quality at roughly half the bitrate of H.264. Because every iPhone since the iPhone 8 has a hardware HEVC encoder, this process is fast &mdash; a typical 500 MB video compresses in 30–60 seconds. The app shows real-time progress so you know exactly where you are.</p>
+      <p>TidyByte uses Apple's AVAssetExportSession to re-encode videos in HEVC (H.265), which delivers the same visual quality at roughly half the bitrate of H.264. Because every iPhone since the iPhone 8 has a hardware HEVC encoder, this process is fast &mdash; a typical 500 MB video compresses in 30–60 seconds. The app shows real-time progress so you know exactly where you are.</p>
 
-      <h3 class="mt-8 text-lg font-semibold text-ink">What to expect from video compression</h3>
+      <h3>What to expect from video compression</h3>
 
-      <ul class="muted mt-4 space-y-2 text-base sm:text-lg">
+      <ul>
         <li><strong class="font-semibold text-ink">4K 60 fps clips:</strong> Typically shrink by 50–65%. A 500 MB clip becomes 175–250 MB.</li>
         <li><strong class="font-semibold text-ink">4K 30 fps clips:</strong> Expect 40–55% reduction. The lower frame rate means less redundancy to exploit.</li>
         <li><strong class="font-semibold text-ink">1080p clips:</strong> Compress by 30–45%. Already relatively efficient, but gains still add up over hundreds of clips.</li>
         <li><strong class="font-semibold text-ink">Slow-motion video:</strong> Often the best candidates because they record at 120 or 240 fps, creating enormous files that compress extremely well.</li>
       </ul>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">The compressed video replaces the original in your library. If you ever need the full-quality version, you can re-export from the original &mdash; but in practice, the compressed version is visually indistinguishable on any phone, tablet, or social media platform. For a deeper look at the compression pipeline, see the <a class="link hover:underline" href="/#features">TidyByte features page</a>.</p>
+      <p>The compressed video replaces the original in your library. If you ever need the full-quality version, you can re-export from the original &mdash; but in practice, the compressed version is visually indistinguishable on any phone, tablet, or social media platform. For a deeper look at the compression pipeline, see the <a class="link hover:underline" href="/#features">TidyByte features page</a>.</p>
 
       <!-- Section: Step 2: Compress Photos -->
-      <h2 id="how-to-clean-iphone-storage-without-deleting-photos-section-3" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">Step 2: Compress Photos</h2>
+      <h2 id="how-to-clean-iphone-storage-without-deleting-photos-section-3">Step 2: Compress Photos</h2>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">Photos are smaller than videos, but they are far more numerous. A library with 10,000 photos might average 3–5 MB each, totaling 30–50 GB. Many of those bytes are wasted on metadata, inefficient encoding, or unnecessary quality margins that no human eye can detect on a 6-inch screen.</p>
+      <p>Photos are smaller than videos, but they are far more numerous. A library with 10,000 photos might average 3–5 MB each, totaling 30–50 GB. Many of those bytes are wasted on metadata, inefficient encoding, or unnecessary quality margins that no human eye can detect on a 6-inch screen.</p>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">TidyByte compresses photos using Apple's ImageIO framework, re-encoding JPEGs at an optimized quality level and converting PNG screenshots to JPEG. Screenshots are a prime target: the iPhone saves them as lossless PNG files even though they contain text and UI elements that JPEG handles perfectly well at quality 85. Converting a single 3 MB PNG screenshot to a 600 KB JPEG saves 80% with zero visible difference.</p>
+      <p>TidyByte compresses photos using Apple's ImageIO framework, re-encoding JPEGs at an optimized quality level and converting PNG screenshots to JPEG. Screenshots are a prime target: the iPhone saves them as lossless PNG files even though they contain text and UI elements that JPEG handles perfectly well at quality 85. Converting a single 3 MB PNG screenshot to a 600 KB JPEG saves 80% with zero visible difference.</p>
 
-      <h3 class="mt-8 text-lg font-semibold text-ink">Photo compression benchmarks</h3>
+      <h3>Photo compression benchmarks</h3>
 
       <div class="mt-6 overflow-x-auto">
         <div class="clay-card mt-6 overflow-x-auto p-1">
@@ -115,44 +115,44 @@
     </div>
       </div>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">If your library contains 3,000 screenshots alone, converting them from PNG to JPEG can recover nearly 7.5 GB. That is space you get back without deleting a single image. For most users, photo compression is the second-biggest gain after video compression.</p>
+      <p>If your library contains 3,000 screenshots alone, converting them from PNG to JPEG can recover nearly 7.5 GB. That is space you get back without deleting a single image. For most users, photo compression is the second-biggest gain after video compression.</p>
 
       <!-- Section: Step 3: Convert Live Photos -->
-      <h2 id="how-to-clean-iphone-storage-without-deleting-photos-section-4" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">Step 3: Convert Live Photos</h2>
+      <h2 id="how-to-clean-iphone-storage-without-deleting-photos-section-4">Step 3: Convert Live Photos</h2>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">Live Photos are one of the iPhone's most-loved features &mdash; and one of the most space-hungry. Every Live Photo bundles a 1.5-second video before and after the still frame, adding 3–8 MB per image. If you have 2,000 Live Photos, that hidden video data alone consumes 6–16 GB.</p>
+      <p>Live Photos are one of the iPhone's most-loved features &mdash; and one of the most space-hungry. Every Live Photo bundles a 1.5-second video before and after the still frame, adding 3–8 MB per image. If you have 2,000 Live Photos, that hidden video data alone consumes 6–16 GB.</p>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">The truth is, most Live Photos are never viewed as motion. You take a quick snapshot, it happens to be a Live Photo because that is the default mode, and you never press and hold to play it. Converting these to standard still photos strips the unused video data and recovers significant space.</p>
+      <p>The truth is, most Live Photos are never viewed as motion. You take a quick snapshot, it happens to be a Live Photo because that is the default mode, and you never press and hold to play it. Converting these to standard still photos strips the unused video data and recovers significant space.</p>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">TidyByte lets you batch-convert Live Photos to stills. The app shows you which photos are Live and lets you decide: keep the motion for special moments, or convert the rest. Each conversion typically saves 3–6 MB. For a library with 3,000 Live Photos where you keep 500 as-is and convert the remaining 2,500, you recover roughly 7.5–15 GB &mdash; enough to free up storage on iPhone without deleting photos from your collection.</p>
+      <p>TidyByte lets you batch-convert Live Photos to stills. The app shows you which photos are Live and lets you decide: keep the motion for special moments, or convert the rest. Each conversion typically saves 3–6 MB. For a library with 3,000 Live Photos where you keep 500 as-is and convert the remaining 2,500, you recover roughly 7.5–15 GB &mdash; enough to free up storage on iPhone without deleting photos from your collection.</p>
 
-      <h3 class="mt-8 text-lg font-semibold text-ink">When to keep Live Photos as-is</h3>
+      <h3>When to keep Live Photos as-is</h3>
 
-      <ul class="muted mt-4 space-y-2 text-base sm:text-lg">
+      <ul>
         <li><strong class="font-semibold text-ink">Action shots:</strong> Kids running, pets playing, sports &mdash; motion adds real value here.</li>
         <li><strong class="font-semibold text-ink">Scenic moments:</strong> Sunsets, waterfalls, wind through trees. The motion makes these special.</li>
         <li><strong class="font-semibold text-ink">Group photos:</strong> Blinking is common in group shots, and Live Photo lets you pick a better frame.</li>
       </ul>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">For everything else &mdash; food photos, receipts, screenshots that somehow became Live Photos, routine selfies &mdash; conversion is a no-brainer. You keep the still image, lose the dead weight, and never notice the difference. Learn more about how TidyByte handles <a class="link hover:underline" href="/#features">Live Photo conversion on the features page</a>.</p>
+      <p>For everything else &mdash; food photos, receipts, screenshots that somehow became Live Photos, routine selfies &mdash; conversion is a no-brainer. You keep the still image, lose the dead weight, and never notice the difference. Learn more about how TidyByte handles <a class="link hover:underline" href="/#features">Live Photo conversion on the features page</a>.</p>
 
       <!-- Section: Step 4: Remove True Duplicates Only -->
-      <h2 id="how-to-clean-iphone-storage-without-deleting-photos-section-5" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">Step 4: Remove True Duplicates Only</h2>
+      <h2 id="how-to-clean-iphone-storage-without-deleting-photos-section-5">Step 4: Remove True Duplicates Only</h2>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">This is the one step in the zero-delete strategy where actual deletion happens &mdash; but only for files that are byte-for-byte identical. Duplicates accumulate in ways most people do not realize: saving a photo from Messages, re-downloading from iCloud, sharing between apps, or importing from a computer. Each copy is a pure waste of space.</p>
+      <p>This is the one step in the zero-delete strategy where actual deletion happens &mdash; but only for files that are byte-for-byte identical. Duplicates accumulate in ways most people do not realize: saving a photo from Messages, re-downloading from iCloud, sharing between apps, or importing from a computer. Each copy is a pure waste of space.</p>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">TidyByte uses SHA-256 hashing to identify exact duplicates. This is not fuzzy matching &mdash; it compares the actual file contents. Two photos that look the same but differ by even one byte are treated as separate files. This conservative approach means you never accidentally delete a photo that is not truly identical to another.</p>
+      <p>TidyByte uses SHA-256 hashing to identify exact duplicates. This is not fuzzy matching &mdash; it compares the actual file contents. Two photos that look the same but differ by even one byte are treated as separate files. This conservative approach means you never accidentally delete a photo that is not truly identical to another.</p>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">The app also detects near-duplicates using Apple's Vision framework, which generates perceptual feature prints for each image. Photos with a similarity score above a configurable threshold are grouped together, but you make the final call on which one to keep. This is especially useful for burst shots where you took 15 photos of the same scene but only need one.</p>
+      <p>The app also detects near-duplicates using Apple's Vision framework, which generates perceptual feature prints for each image. Photos with a similarity score above a configurable threshold are grouped together, but you make the final call on which one to keep. This is especially useful for burst shots where you took 15 photos of the same scene but only need one.</p>
 
-      <h3 class="mt-8 text-lg font-semibold text-ink">Duplicate detection safety</h3>
+      <h3>Duplicate detection safety</h3>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">Unlike aggressive "clean your library" apps that auto-delete based on heuristics, TidyByte puts you in control. Exact duplicates are clearly marked so you can review before removing. Near-duplicates are grouped for your consideration &mdash; the app suggests a best pick based on sharpness and composition analysis, but the decision is always yours. For a full breakdown of the detection approach, check the <a class="link hover:underline" href="/#features">TidyByte features page</a>.</p>
+      <p>Unlike aggressive "clean your library" apps that auto-delete based on heuristics, TidyByte puts you in control. Exact duplicates are clearly marked so you can review before removing. Near-duplicates are grouped for your consideration &mdash; the app suggests a best pick based on sharpness and composition analysis, but the decision is always yours. For a full breakdown of the detection approach, check the <a class="link hover:underline" href="/#features">TidyByte features page</a>.</p>
 
       <!-- Section: Expected Space Savings -->
-      <h2 id="how-to-clean-iphone-storage-without-deleting-photos-section-6" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">Expected Space Savings</h2>
+      <h2 id="how-to-clean-iphone-storage-without-deleting-photos-section-6">Expected Space Savings</h2>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">The numbers below are based on typical iPhone libraries analyzed by TidyByte. Your results will vary depending on how many videos you shoot, whether you use Live Photos, and how much duplicate content has accumulated. These ranges represent realistic expectations, not best-case marketing numbers.</p>
+      <p>The numbers below are based on typical iPhone libraries analyzed by TidyByte. Your results will vary depending on how many videos you shoot, whether you use Live Photos, and how much duplicate content has accumulated. These ranges represent realistic expectations, not best-case marketing numbers.</p>
 
       <div class="mt-6 overflow-x-auto">
         <div class="clay-card mt-6 overflow-x-auto p-1">
@@ -200,12 +200,12 @@
     </div>
       </div>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">These savings come from compression alone &mdash; no deletion required. Add in duplicate removal and the numbers climb further. A library with 10,000 items and a few hundred duplicate pairs might see 12–25 GB reclaimed in a single session. That is enough to <strong class="font-semibold text-ink">free up storage on iPhone without deleting photos</strong> you actually care about, and without paying for iCloud storage tiers you do not need.</p>
+      <p>These savings come from compression alone &mdash; no deletion required. Add in duplicate removal and the numbers climb further. A library with 10,000 items and a few hundred duplicate pairs might see 12–25 GB reclaimed in a single session. That is enough to <strong class="font-semibold text-ink">free up storage on iPhone without deleting photos</strong> you actually care about, and without paying for iCloud storage tiers you do not need.</p>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">The best part is that this is a one-time process for existing content. Going forward, TidyByte can periodically scan for new duplicates and compress newly added media, keeping your storage lean without any ongoing effort on your part.</p>
+      <p>The best part is that this is a one-time process for existing content. Going forward, TidyByte can periodically scan for new duplicates and compress newly added media, keeping your storage lean without any ongoing effort on your part.</p>
 
       <!-- FAQ -->
-      <h2 id="faq" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
 
       <div class="mt-6 space-y-3">
             <details data-blog-faq>

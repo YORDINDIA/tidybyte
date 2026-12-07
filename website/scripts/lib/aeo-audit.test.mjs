@@ -74,6 +74,28 @@ test("machine-readable website routes", async (t) => {
     }
   });
 
+  await t.test("article typography follows direct children and preserves explicit styles", async () => {
+    const { renderBlogSections } = await server.ssrLoadModule("/src/lib/blog-sections.ts");
+    const tags = ["h2", "p", "h3", "ul"];
+    const nested = "<aside><p>Nested copy</p></aside>";
+    for (let mask = 0; mask < 2 ** tags.length; mask++) {
+      const children = tags.map((tag, i) => {
+        const style = mask & (1 << i) ? ' class="custom"' : "";
+        return `<${tag} id="item-${i}"${style}>Content</${tag}>`;
+      });
+      const body = children.join("") + nested;
+      const ordinary = `<article>${body}</article>`;
+      assert.equal(renderBlogSections(ordinary), ordinary);
+      const rendered = renderBlogSections(`<article data-blog-prose>${body}</article>`);
+      assert.ok(rendered.includes(nested));
+      for (const [i, tag] of tags.entries()) {
+        const classes = rendered.match(new RegExp(`<${tag} id="item-${i}" class="([^"]+)"`))[1];
+        assert.equal(classes === "custom", Boolean(mask & (1 << i)));
+      }
+      assert.equal(renderBlogSections(rendered), rendered);
+    }
+  });
+
   await t.test("article table defaults follow the column and preserve explicit or nested markup", async () => {
     const { renderBlogSections } = await server.ssrLoadModule("/src/lib/blog-sections.ts");
     const inner = '<!-- example: <td> --><table><tr><td>Nested</td></tr></table>';

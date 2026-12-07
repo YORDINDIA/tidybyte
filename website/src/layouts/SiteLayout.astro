@@ -21,6 +21,7 @@
 // Page bodies arrive through the slot: content-file pages inject their
 // assembled HTML with <Fragment set:html>, and the home page renders
 // <HomeMain /> as a component.
+import { breadcrumbScript } from "../lib/page-schema";
 import type { PageMeta } from "../data/page-meta";
 import { ALL_LANGUAGES, BASE_LANGUAGE, TRANSLATED_ROUTES, type SiteLanguage } from "../data/languages";
 import { baseRoute, urlForRoute } from "../lib/localized-page";
@@ -105,34 +106,10 @@ function speakableScript(): string {
  * and the tool pages already do). The trail matches the visible breadcrumbs
  * the pages render.
  */
-function breadcrumbScript(): string {
-  const name =
-    title
-      .replace(/\s*[—–|-]\s*TidyByte\s*$/i, "")
-      .trim() || "TidyByte";
-  const items: { name: string; url: string }[] = [
-    { name: "Home", url: `${SITE}/` },
-  ];
-  if (meta.route.startsWith("/blog/")) {
-    items.push({ name: "Blog", url: `${SITE}/blog` });
-  }
-  items.push({ name, url: meta.canonical });
-  const body = items
-    .map(
-      (it, i) =>
-        `      {\n        "@type": "ListItem",\n        "position": ${i + 1},\n        "name": ${JSON.stringify(it.name)},\n        "item": "${it.url}"\n      }`,
-    )
-    .join(",\n");
-  return (
-    `\n  <!-- Structured Data: BreadcrumbList -->\n` +
-    `  <script type="application/ld+json">\n` +
-    `  {\n` +
-    `    "@context": "https://schema.org",\n` +
-    `    "@type": "BreadcrumbList",\n` +
-    `    "itemListElement": [\n${body}\n    ]\n` +
-    `  }\n` +
-    `  </script>\n`
-  );
+function pageBreadcrumb(): string {
+  const name = title.replace(/\s*[—–|-]\s*TidyByte\s*$/i, "").trim() || "TidyByte";
+  const parent = meta.route.startsWith("/blog/") ? { name: "Blog", route: "/blog" } : undefined;
+  return "\n" + breadcrumbScript(meta.canonical, name, parent);
 }
 
 // JSON-LD region from the data file, plus Speakable for articles and a
@@ -158,7 +135,7 @@ if (
   meta.route !== "/404" &&
   !meta.headTail.includes("BreadcrumbList")
 ) {
-  jsonLdTail += breadcrumbScript();
+  jsonLdTail += pageBreadcrumb();
 }
 
 // og:locale for the page plus og:locale:alternate for the other languages

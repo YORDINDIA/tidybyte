@@ -27,7 +27,7 @@ export function blogArticleScript(meta) {
   return `\n\n  <!-- Structured Data: Article -->\n  <script type="application/ld+json">\n${json}\n  </script>`;
 }
 
-// Use the article's authored text before the shared evidence-claim rules run on
+// Use the page's authored text before the shared evidence-claim rules run on
 // both outputs. Inline emphasis and links contribute their text; icons do not.
 function textContent(node) {
   if (node.type === TEXT_NODE) return node.value;
@@ -37,22 +37,26 @@ function textContent(node) {
   return ["br", "p", "div", "li", "blockquote"].includes(node.name) ? ` ${content} ` : content;
 }
 
-export function blogFaqScript(body) {
+export function faqEntities(body, selector) {
   // ultrahtml discards a text node immediately preceding a comment. Comments
   // have no visible text and can be removed before reading the disclosure.
   const visibleMarkup = body.replace(/<!--[\s\S]*?-->/g, "");
-  const summaries = querySelectorAll(parse(visibleMarkup), "details > summary.faq-summary");
-  if (!summaries.length) return "\n";
-  const mainEntity = summaries.map((summary) => {
+  const summaries = querySelectorAll(parse(visibleMarkup), selector);
+  return summaries.map((summary) => {
     const answer = summary.parent.children.filter((node) => node !== summary).map(textContent).join("");
     const name = plainText(textContent(summary));
-    const text = plainText(answer);
-    if (!name || !text) throw new Error("An article FAQ needs a question and an answer.");
+    const text = plainText(summary.parent.attributes["data-schema-answer"] ?? answer);
+    if (!name || !text) throw new Error("A FAQ entry needs a question and an answer.");
     return {
       "@type": "Question", name,
       acceptedAnswer: { "@type": "Answer", text },
     };
   });
+}
+
+export function blogFaqScript(body) {
+  const mainEntity = faqEntities(body, "details > summary.faq-summary");
+  if (!mainEntity.length) return "\n";
   const faq = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity };
   const json = JSON.stringify(faq, null, 2).replaceAll("<", "\\u003c");
   return `\n\n  <!-- Structured Data: FAQPage -->\n  <script type="application/ld+json">\n${json}\n  </script>\n`;

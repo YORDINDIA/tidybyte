@@ -1,4 +1,6 @@
 import { ELEMENT_NODE, parse, walkSync, type ElementNode } from "ultrahtml";
+import cardFaq from "../content/faq-card.html?raw";
+import numberedFaq from "../content/faq-numbered.html?raw";
 import faqTemplate from "../content/blog/faq.html?raw";
 import tocTemplate from "../content/blog/toc.html?raw";
 
@@ -8,6 +10,19 @@ function faqSection(source: string, details: ElementNode): string {
   const question = source.slice(summary.loc[0].end, summary.loc[1].start);
   const answer = source.slice(summary.loc[1].end, details.loc[1].start).trim();
   return faqTemplate.trimEnd().replace(/{{(QUESTION|ANSWER)}}/g, (_, slot) => slot === "QUESTION" ? question : answer);
+}
+
+function pageFaq(source: string, details: ElementNode, number: number): string {
+  const summary = details.children.find((child) => child.type === ELEMENT_NODE && child.name === "summary");
+  const paragraph = details.children.find((child) => child.type === ELEMENT_NODE && child.name === "p");
+  if (!summary || !paragraph) throw new Error("A page FAQ needs a summary and an answer paragraph.");
+  const slots = {
+    QUESTION: source.slice(summary.loc[0].end, summary.loc[1].start),
+    ANSWER: source.slice(paragraph.loc[0].end, paragraph.loc[1].start),
+    NUMBER: String(number).padStart(2, "0"),
+  };
+  const template = details.attributes["data-page-faq"] === "numbered" ? numberedFaq : cardFaq;
+  return template.trimEnd().replace(/{{(QUESTION|ANSWER|NUMBER)}}/g, (_, key: keyof typeof slots) => slots[key]);
 }
 
 function tableOfContents(source: string, list: ElementNode): string {
@@ -44,16 +59,42 @@ function articleTable(source: string, template: ElementNode): string {
   return rows + source.slice(start, template.loc[1].start);
 }
 
+const articleStyles: Record<string, string> = {
+  p: "muted mt-4 text-base leading-relaxed sm:text-lg",
+  h2: "h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl",
+  h3: "mt-8 text-lg font-semibold text-ink",
+  ul: "muted mt-4 space-y-2 text-base sm:text-lg",
+};
+
 // Replace only the marked sections. Slicing the original source preserves
 // authored inline markup, entities and spacing in both HTML and Markdown.
 export function renderBlogSections(source: string): string {
-  if (!source.includes("data-blog-")) return source;
+  if (!source.includes("data-blog-") && !source.includes("data-page-faq")) return source;
+  let faqNumber = 0;
   const pieces: string[] = [];
   let end = 0;
   walkSync(parse(source), (node) => {
     if (node.type !== ELEMENT_NODE || node.loc[0].start < end) return;
+    // Apply the article's default typography only to direct children. Keep
+    // opt-in classes and markup inside tables, callouts and FAQ answers.
+    if (node.name === "article" && Object.hasOwn(node.attributes, "data-blog-prose")) {
+      const opening = source.slice(node.loc[0].start, node.loc[0].end);
+      pieces.push(source.slice(end, node.loc[0].start),
+        opening.replace("data-blog-prose", 'class="container-prose mx-auto max-w-prose"'));
+      end = node.loc[0].end;
+      return;
+    }
+    if (node.parent?.type === ELEMENT_NODE && Object.hasOwn(node.parent.attributes, "data-blog-prose") &&
+        Object.hasOwn(articleStyles, node.name) && !Object.hasOwn(node.attributes, "class")) {
+      const insertion = node.loc[0].end - 1;
+      pieces.push(source.slice(end, insertion), ` class="${articleStyles[node.name]}"`);
+      end = insertion;
+      return;
+    }
     let rendered: string;
-    if (node.name === "details" && Object.hasOwn(node.attributes, "data-blog-faq")) {
+    if (node.name === "details" && Object.hasOwn(node.attributes, "data-page-faq")) {
+      rendered = pageFaq(source, node, ++faqNumber);
+    } else if (node.name === "details" && Object.hasOwn(node.attributes, "data-blog-faq")) {
       rendered = faqSection(source, node);
     } else if (node.name === "ol" && Object.hasOwn(node.attributes, "data-blog-toc")) {
       rendered = tableOfContents(source, node);
