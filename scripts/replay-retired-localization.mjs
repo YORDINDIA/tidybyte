@@ -56,7 +56,6 @@ function replayTranslationVerifier() {
   const root = join(scratch, 'renamed repository');
   const local = join(root, 'scripts/localization/translations');
   const before = join(root, 'before');
-  const missing = join(root, 'missing');
   const verify = archived(local, '_batch13-verify-te-mr-gu-kn-ml-pa.mjs', '33a29750a789ed6f670870b63a1f15e91db240cc');
   const authorPath = /^const dir = '([^']+)';/m.exec(readFileSync(verify, 'utf8'))[1];
   const snapshotPath = '/tmp/tidybyte-batch13-before';
@@ -83,12 +82,25 @@ function replayTranslationVerifier() {
   const allSubsets = 2 ** edits.length;
   fixture(allSubsets - 1);
   const routes = { [authorPath]: local, [snapshotPath]: before };
-  for (const [path, filename, id] of [[authorPath, '_batch13-keys.json', '4307208628'], [snapshotPath, 'te.json', '4307208720']]) {
-    const result = run(verify, { ...routes, [path]: missing });
-    assert.equal(result.status, 1);
-    assert.ok(result.stderr.includes(join(missing, filename)), result.stderr);
-    console.log(`${id}  The verifier ignores the repo-local input and fails at its fixed path for ${filename}.`);
+  for (const name of ['relocated', 'directory with spaces', 'répertoire']) {
+    const missing = join(root, name);
+    for (const authorAvailable of [false, true]) {
+      for (const snapshotAvailable of [false, true]) {
+        const result = run(verify, {
+          [authorPath]: authorAvailable ? local : missing,
+          [snapshotPath]: snapshotAvailable ? before : missing,
+        });
+        if (authorAvailable && snapshotAvailable) {
+          assert.equal(result.status, 0, result.stderr);
+        } else {
+          assert.equal(result.status, 1);
+          const firstMissing = authorAvailable ? 'te.json' : '_batch13-keys.json';
+          assert.ok(result.stderr.includes(join(missing, firstMissing)), result.stderr);
+        }
+      }
+    }
   }
+  console.log('4307208628, 4307208720  The archived verifier needs both external paths in all 12 relocation and availability combinations.');
   for (let mask = 0; mask < allSubsets; mask++) {
     fixture(mask);
     const result = run(verify, routes);
