@@ -57,7 +57,7 @@ final class LibraryChangeMonitor {
 
     /// PHPhotoLibrary posts one change per mutation, so a bulk delete of N
     /// assets can fire N times in quick succession — coalesce into one bump.
-    private func scheduleGenerationBump() {
+    func scheduleGenerationBump() {
         debounceTask?.cancel()
         debounceTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(500))
