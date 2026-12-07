@@ -140,3 +140,14 @@ test('cloud brand names and reviewed Photos terminology survive in every emitted
     for (const text of forms(key, 'es')) assert.doesNotMatch(text, /\bvideos?\b/iu, 'es: ' + key);
   }
 });
+
+test('foreground interruption messages preserve the reviewed Bengali lifecycle term', () => {
+  for (const key of matching(/stopped .* because it left the foreground\./)) {
+    for (const code of LANGUAGES) {
+      const text = unit(key, code);
+      assert.ok(text.includes('TidyByte'), code + ': ' + key);
+      assert.ok(argumentsMatch(key, text), code + ': ' + key);
+      if (code === 'bn') assert.ok(text.includes('ফোরগ্রাউন্ড'), key);
+    }
+  }
+});

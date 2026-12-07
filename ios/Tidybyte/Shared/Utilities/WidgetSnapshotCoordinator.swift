@@ -24,12 +24,18 @@ final class WidgetSnapshotCoordinator {
     private var snapshotRequesters = Set<UUID>()
     private let statistics: @MainActor () async -> MediaLibraryStats
     private let photoAuthorization: @MainActor () -> PHAuthorizationStatus
+    private let replaceReminder: @MainActor (NotificationService.Snapshot?, Int) async -> Void
 
     init(photoService: PhotoLibraryService = PhotoLibraryService.shared,
          statistics: (@MainActor () async -> MediaLibraryStats)? = nil,
-         photoAuthorization: @escaping @MainActor () -> PHAuthorizationStatus = { PHPhotoLibrary.authorizationStatus(for: .readWrite) }) {
+         photoAuthorization: @escaping @MainActor () -> PHAuthorizationStatus = { PHPhotoLibrary.authorizationStatus(for: .readWrite) },
+         replaceReminder: @escaping @MainActor (NotificationService.Snapshot?, Int) async -> Void = { snapshot, weekday in
+             NotificationService.updateSnapshot(snapshot)
+             _ = await NotificationService.scheduleWeeklyReminder(weekday: weekday)
+         }) {
         self.statistics = statistics ?? { await Self.computeStats(photoService: photoService) }
         self.photoAuthorization = photoAuthorization
+        self.replaceReminder = replaceReminder
     }
 
     // MARK: - Daily Scan
@@ -217,8 +223,7 @@ final class WidgetSnapshotCoordinator {
 
     private func refreshReminder(snapshot: NotificationService.Snapshot?) async {
         if snapshot == nil { lastScanPermission = nil }
-        NotificationService.updateSnapshot(snapshot)
-        _ = await NotificationService.scheduleWeeklyReminder(weekday: AppPreferences.reminderWeekday())
+        await replaceReminder(snapshot, AppPreferences.reminderWeekday())
     }
 
     /// Concurrent launch, permission, and Settings refreshes share one bounded scan.
