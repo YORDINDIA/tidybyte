@@ -284,17 +284,25 @@ final class IOSCleanupBScanTests: XCTestCase {
         // can be released under its main context.
         let container = try ModelContainer(for: schema, configurations: [config])
         let context = container.mainContext
-        let record = try CompressionJournal.beginPending(
-            modelContext: context,
-            mediaType: .video,
-            assetId: "no-access-asset",
-            originalSize: 1_000,
-            compressedSize: 0,
-            exportPreset: "720p"
-        )
-        for status in [PHAuthorizationStatus.denied, .notDetermined, .restricted] {
-            await CompressionJournal.reconcile(modelContext: context, authorization: status)
-            XCTAssertEqual(record.outcome, "pending", "\(status) must not settle rows")
+        let records = try [false, true].map { hasCopy in
+            let row = try CompressionJournal.beginPending(modelContext: context, mediaType: .video,
+                assetId: "original-\(hasCopy)", originalSize: 1_000, compressedSize: 0, exportPreset: "720p")
+            if hasCopy { row.replacementAssetLocalIdentifier = "copy" }
+            return row
+        }
+        try context.save()
+        for status in [PHAuthorizationStatus.limited, .denied, .notDetermined, .restricted] {
+            await CompressionJournal.reconcile(modelContext: context, authorization: status, existingIds: { _ in
+                XCTFail("Incomplete access must never be used to decide which assets exist")
+                return []
+            }, removeAssets: { _ in
+                XCTFail("Incomplete access must never lead to a removal")
+                return []
+            })
+            let persisted = try ModelContext(container).fetch(FetchDescriptor<CompressionRecord>())
+            XCTAssertEqual(persisted.count, records.count)
+            XCTAssertTrue(persisted.allSatisfy { $0.outcome == "pending" })
+            XCTAssertEqual(Set(persisted.compactMap(\.replacementAssetLocalIdentifier)), ["copy"])
         }
         withExtendedLifetime(container) {}
     }

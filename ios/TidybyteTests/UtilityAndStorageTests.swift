@@ -402,6 +402,24 @@ final class UtilityAndStorageTests: XCTestCase {
     /// Nil change details mean "nothing changed" only for a whole-library
     /// baseline. With a narrow one (the first fetch was the screenshots), an
     /// edit elsewhere also gives nil, and its old thumbnail must go.
+    func testLargestFirstAndAllMediaKeepFullLibraryChangeDetail() {
+        let filters: [SwipeFilter] = [.allMedia, .largestFirst, .screenshots, .worstShots, .notInAnyAlbum,
+                                      .specificAlbum(id: "album"), .allMediaBefore(date: .now), .notSwipedYet,
+                                      .customAssetIds(["one"])]
+        for filter in filters {
+            let full = filter == .allMedia || filter == .largestFirst
+            let effects: [(LibraryChangeEffect.Details?, LibraryChangeEffect)] = [
+                (nil, full ? .unaffected : .unknown),
+                (.init(isIncremental: true, removedOrChanged: ["a"]), full ? .assets(removedOrChanged: ["a"]) : .unknown),
+                (.init(isIncremental: false, removedOrChanged: []), .unknown)
+            ]
+            for (detail, expected) in effects {
+                XCTAssertEqual(LibraryChangeEffect(baselineIsFullLibrary: filter.usesFullLibraryBaseline,
+                                                   details: detail), expected)
+            }
+        }
+    }
+
     func testNilDetailsAreUnaffectedOnlyForAWholeLibraryBaseline() {
         let ids = ["a", "b", "c"]
         for full in [nil, false, true] {

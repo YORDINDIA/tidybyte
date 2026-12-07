@@ -337,22 +337,26 @@ final class IOSCleanupAScanTests: XCTestCase {
             .appendingPathComponent("\(PhotoLibraryService.shareExportFolderPrefix)ios-cleanup-a-test-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
-        let urls = [folder.appendingPathComponent("a.jpg"), folder.appendingPathComponent("b.jpg")]
-        var returned = [urls[0]]
-        let viewModel = LargeFilesViewModel(shareExporter: { _, _ in (folder, returned) })
-        viewModel.assets = [makeAsset(id: "a", fileSize: 1_000_000_000), makeAsset(id: "b", fileSize: 1_000_000_000)]
-        viewModel.selectedIds = ["a", "b"]
-
-        viewModel.startShare()
-        while viewModel.isPreparingShare { await Task.yield() }
-        XCTAssertNotNil(viewModel.errorMessage, "one of two items came back, so the shortfall is reported")
-        viewModel.cleanupShareExport()
-
-        returned = urls
-        viewModel.startShare()
-        while viewModel.isPreparingShare { await Task.yield() }
-        XCTAssertNil(viewModel.errorMessage, "a complete export clears the earlier shortfall")
-        viewModel.cleanupShareExport()
+        let urls = ["a", "b", "c"].map { folder.appendingPathComponent("\($0).jpg") }
+        for shortCount in 1..<urls.count {
+            for intervening in [nil, "another operation failed"] {
+                var returned = Array(urls.prefix(shortCount))
+                let model = LargeFilesViewModel(shareExporter: { _, _ in (folder, returned) })
+                model.assets = ["a", "b", "c"].map { makeAsset(id: $0, fileSize: 1_000_000_000) }
+                model.selectedIds = ["a", "b", "c"]
+                model.startShare()
+                while model.isPreparingShare { await Task.yield() }
+                XCTAssertEqual(model.errorMessage, LargeFilesViewModel.shareShortfallMessage(requested: 3, returned: shortCount))
+                model.cleanupShareExport()
+                if let intervening { model.errorMessage = intervening }
+                returned = urls
+                model.startShare()
+                while model.isPreparingShare { await Task.yield() }
+                XCTAssertEqual(model.errorMessage, intervening)
+                XCTAssertNil(model.lastShareShortfall)
+                model.cleanupShareExport()
+            }
+        }
     }
 
     // MARK: - Delete confirmations share one title pattern
@@ -412,6 +416,50 @@ final class IOSCleanupAScanTests: XCTestCase {
         XCTAssertEqual(outcome.deleted, ["a"])
         XCTAssertEqual(outcome.removed, ["a"])
         XCTAssertNotNil(outcome.errorMessage)
+    }
+
+    func testCancellingDeletionRetriesReportsOnlyCompletedMutations() async {
+        enum Retry: CaseIterable, Sendable { case deleted, disappeared, failed }
+        let ids = ["a", "b", "untouched"]
+        defer { CleanupLedger.shared.dismissDeletionNotice() }
+        for first in Retry.allCases {
+            for second in Retry.allCases {
+                let actions = ["a": first, "b": second]
+                for stop in 0...2 {
+                    let visits = LockedValue<[String]>([])
+                    let prefix = ids.prefix(stop)
+                    let deleted = Set(prefix.filter { actions[$0] == .deleted })
+                    let absent = Set(prefix.filter { actions[$0] == .disappeared }).union(["already-gone"])
+                    var applied: [Set<String>] = [], counts: [Int] = []
+                    let outcome = await CleanupDeletion.delete(
+                        requestedIds: Set(ids).union(["already-gone"]), kind: .largeFiles, sizeById: [:],
+                        performDelete: { _ in
+                            try await Task {
+                                if stop == 0 { withUnsafeCurrentTask { $0?.cancel() } }
+                                return try await PhotoLibraryService.retryDeletions(present: Set(ids), alreadyAbsent: ["already-gone"]) { id in
+                                    visits.withValue { $0.append(id) }
+                                    if id == prefix.last {
+                                        withUnsafeCurrentTask { $0?.cancel() }
+                                    }
+                                    switch actions[id] {
+                                    case .deleted: return true
+                                    case .failed: throw CocoaError(.fileWriteUnknown)
+                                    default: return false
+                                    }
+                                }
+                            }.value
+                        }, apply: { applied.append($0) }, recordDeleted: { counts.append($0) })
+                    XCTAssertEqual(visits.withValue { $0 }, Array(prefix))
+                    XCTAssertEqual(outcome.deleted, deleted)
+                    XCTAssertEqual(counts, [deleted.count])
+                    XCTAssertEqual(applied, deleted.isEmpty ? [] : [deleted.union(absent)])
+                    XCTAssertEqual(outcome.removed, deleted.isEmpty ? [] : deleted.union(absent))
+                    let failedCount = ids.count + 1 - deleted.count - absent.count
+                    let expected = PhotoServiceError.partialDeletion(succeededIds: deleted, failedCount: failedCount, alreadyAbsentIds: absent)
+                    XCTAssertEqual(outcome.errorMessage, deleted.isEmpty ? nil : expected.localizedDescription)
+                }
+            }
+        }
     }
 
     func testDeleteCancellationIsSilent() async {

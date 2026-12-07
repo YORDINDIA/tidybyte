@@ -141,6 +141,34 @@ final class CompressionCommitPropagationTests: XCTestCase {
         }
     }
 
+    func testInterruptedLivePhotoConversionsPersistASkipWhileOtherErrorsFail() async throws {
+        let wasActive = CompressionSession.isAppActive
+        defer { CompressionSession.isAppActive = wasActive }
+        let store = try container()
+        for stopped in [false, true] {
+            for cancelled in [false, true] {
+                for active in [false, true] {
+                    CompressionSession.isAppActive = { active }
+                    let model = LivePhotosConverterViewModel()
+                    if stopped { model.cancelConvertAll() }
+                    let id = "still-\(stopped)-\(cancelled)-\(active)"
+                    let swap = try CompressionSwap(mediaType: .livePhoto, assetId: id, originalSize: 100,
+                                                   exportPreset: "still", modelContext: store.mainContext)
+                    let error: Error = cancelled ? CancellationError() : LivePhotoError.invalidImageData
+                    await model.settleConversionError(error, swap: swap)
+                    let rows = try ModelContext(store).fetch(FetchDescriptor<CompressionRecord>())
+                    let record = try XCTUnwrap(rows.first { $0.assetLocalIdentifier == id })
+                    let skipped = stopped || cancelled || !active
+                    XCTAssertEqual(record.outcome, skipped ? "skipped" : "failed")
+                    XCTAssertEqual(record.isFailed, !skipped)
+                    XCTAssertFalse(record.isPending)
+                    XCTAssertEqual(record.savedBytes, 0)
+                    XCTAssertFalse(CompressionSwap.isLive(assetId: id))
+                }
+            }
+        }
+    }
+
     func testLostReplacementRetriesSettleTheirOwnAttemptAndKeepTheSiblingLive() async throws {
         for target in 0..<2 {
             for targetKept in [false, true] {

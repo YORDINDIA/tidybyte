@@ -117,6 +117,10 @@ final class GoogleAuthService: NSObject {
             "grant_type": "authorization_code",
             "code_verifier": verifier
         ])
+        try await completeSignIn(with: response)
+    }
+
+    func completeSignIn(with response: TokenResponse) async throws {
         do {
             try store(response, keepingRefreshToken: nil)
         } catch {

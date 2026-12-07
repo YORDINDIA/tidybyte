@@ -62,6 +62,25 @@ final class ReviewAccessibilityUITests: XCTestCase {
         }
     }
 
+    func testRecentCleanupRowsShowTheirDateAndTimeInBothLayoutsAndAllSampledLocales() {
+        let app = launch("activity")
+        let formatter = DateFormatter()
+        let start = Calendar.current.startOfDay(for: Date(timeIntervalSince1970: 1_700_000_000))
+        for hour in [12, 13] {
+            if hour != 12 { app.buttons["Next sample"].tap() }
+            // The events are an hour apart on the same day. Date-only rows
+            // lose that distinction in both the regular and large-type layout.
+            let instant = start.addingTimeInterval(Double(hour) * 3_600)
+            for identifier in ["en_US", "de_DE", "fr_FR"] {
+                formatter.locale = Locale(identifier: identifier)
+                formatter.dateStyle = .medium
+                formatter.timeStyle = .short
+                let label = formatter.string(from: instant)
+                XCTAssertTrue(app.staticTexts[label].firstMatch.waitForExistence(timeout: 5), label)
+            }
+        }
+    }
+
     func testSessionStatRowsExposeTheirTextAndHideDecorativeIconsInBothLayouts() {
         let app = launch("stats")
         for _ in 0..<2 {

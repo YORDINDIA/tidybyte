@@ -458,16 +458,16 @@ final class LivePhotosConverterViewModel {
                 swap: swap
             )
         } catch {
-            // A cancel is not a failure — History must not render a red badge
-            // for something the batch summary reports as cancelled. Mirrors the
-            // photo and video batch loops. Nor is a background interruption:
-            // the batch runs this item again on return.
-            if isCancelled || error is CancellationError || CompressionSession.isInterrupted {
-                await swap.markSkipped()
-                throw error
-            }
-            await swap.markFailed()
+            await settleConversionError(error, swap: swap)
             throw error
+        }
+    }
+
+    func settleConversionError(_ error: Error, swap: CompressionSwap) async {
+        if isCancelled || error is CancellationError || CompressionSession.isInterrupted {
+            await swap.markSkipped()
+        } else {
+            await swap.markFailed()
         }
     }
 }

@@ -425,6 +425,46 @@ final class SavedScanStoreTests: XCTestCase {
         }
     }
 
+    func testLateSummaryReadsCannotReplaceAClosedOrNewScan() async {
+        SavedScanStore.canPersistScan = { false }
+        let ids = ["a", "b"]
+        let frames = Dictionary(uniqueKeysWithValues: ids.map { ($0, frame($0)) })
+        let duplicateScan = DuplicateFinderViewModel.SavedScan(scannedAt: .now, scanType: .all,
+            exactGroups: [.init(id: "dupes", assetIds: ids, bestAssetId: "a")], visualGroups: [], skippedICloudCount: 0)
+        let similarScan = SimilarPhotosViewModel.SavedScan(scannedAt: .now, groups: [
+            .init(id: "similar", assetIds: ids, bestAssetId: "a", qualityScores: [:], bestReason: .favorite)])
+        SavedScanStore.save(duplicateScan, name: DuplicateFinderViewModel.savedName)
+        SavedScanStore.save(similarScan, name: SimilarPhotosViewModel.savedName, stamp: String(60.0))
+        for cancel in [false, true] {
+            for newScan in [false, true] {
+                for similar in [false, true] {
+                    let duplicates = DuplicateFinderViewModel()
+                    let matches = SimilarPhotosViewModel()
+                    var reads = 0
+                    let load: @MainActor ([String]) async -> [String: AssetSummary] = { request in
+                        XCTAssertEqual(Set(request), Set(ids))
+                        reads += 1
+                        if newScan {
+                            if similar { matches.scanState = .scanning(0.5) }
+                            else { duplicates.scanState = .scanning(0.5) }
+                        }
+                        if cancel { withUnsafeCurrentTask { $0?.cancel() } }
+                        return frames
+                    }
+                    await Task { @MainActor in
+                        if similar { await matches.restoreSavedScan(timeWindow: 60, loadSummaries: load) }
+                        else { await duplicates.restoreSavedScan(loadSummaries: load) }
+                    }.value
+                    XCTAssertEqual(reads, 1)
+                    let groups = similar ? matches.groups.map(\.id) : duplicates.allGroups.map(\.id)
+                    XCTAssertEqual(groups, cancel || newScan ? [] : [similar ? "similar" : "dupes"])
+                    let expected: ScanState = newScan ? .scanning(0.5) : (cancel ? .idle : .completed)
+                    XCTAssertEqual(similar ? matches.scanState : duplicates.scanState, expected)
+                }
+            }
+        }
+    }
+
     func testRestoredManualBurstBestRequiresTheChosenFrameInItsOriginalGroup() async {
         for savedKeeper in frameIDs {
             for primary in subsets(of: frameIDs) {

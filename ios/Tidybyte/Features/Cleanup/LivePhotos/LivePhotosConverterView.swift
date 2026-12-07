@@ -155,16 +155,15 @@ struct LivePhotosConverterView: View {
     /// The saved review's decisions for photos still in the list. A converted
     /// or deleted Live Photo has left the library, so its decision goes too.
     private func savedReviewDecisions() -> [String: Bool] {
+        Self.savedReviewDecisions(listed: Set(viewModel.items.map(\.id)), loaded: viewModel.hasLoadedItems,
+                                  authorization: PHPhotoLibrary.authorizationStatus(for: .readWrite), context: modelContext)
+    }
+
+    static func savedReviewDecisions(listed: Set<String>, loaded: Bool, authorization: PHAuthorizationStatus,
+                                     context: ModelContext) -> [String: Bool] {
         let key = SwipeDeckStore.livePhotosKey
-        let entries = SwipeDeckStore.decisions(deckKey: key, context: modelContext)
-        let listed = Set(viewModel.items.map(\.id))
-        // Missing from the list means gone only when the whole library is
-        // readable: limited access hides Live Photos that still exist.
-        if viewModel.hasLoadedItems, CompressionJournal.canReadLibrary(PHPhotoLibrary.authorizationStatus(for: .readWrite)) {
-            let gone = Set(entries.map(\.assetLocalIdentifier)).subtracting(listed)
-            SwipeDeckStore.remove(assetIds: gone, deckKey: key, context: modelContext)
-        }
-        return entries.reduce(into: [:]) { result, entry in
+        let entries = SwipeDeckStore.decisions(deckKey: key, context: context)
+        let visible = entries.reduce(into: [String: Bool]()) { result, entry in
             guard listed.contains(entry.assetLocalIdentifier) else { return }
             switch entry.deckDecision {
             case .convert: result[entry.assetLocalIdentifier] = true
@@ -172,6 +171,13 @@ struct LivePhotosConverterView: View {
             default: break
             }
         }
+        // Missing from the list means gone only when the whole library is
+        // readable: limited access hides Live Photos that still exist.
+        if loaded, CompressionJournal.canReadLibrary(authorization) {
+            let gone = Set(entries.map(\.assetLocalIdentifier)).subtracting(listed)
+            SwipeDeckStore.remove(assetIds: gone, deckKey: key, context: context)
+        }
+        return visible
     }
 
     // MARK: - Loading View

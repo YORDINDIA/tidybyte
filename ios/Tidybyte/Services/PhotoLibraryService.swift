@@ -19,6 +19,9 @@ enum SwipeFilter: Sendable, Hashable {
     /// An explicit list, in the order the deck shows it (a tool's sort).
     case customAssetIds([String])
 
+    /// These decks retain a fetch result covering every asset for subsequent change notifications.
+    var usesFullLibraryBaseline: Bool { self == .allMedia || self == .largestFirst }
+
     /// A date-picker deck includes the whole local day, down to fractional
     /// seconds. An explicit timestamp keeps its inclusive cutoff.
     func creationDatePredicate(calendar: Calendar = .current) -> NSPredicate? {
@@ -277,8 +280,7 @@ actor PhotoLibraryService {
     /// size order and the custom-list order.
     func fetchAssets(filter: SwipeFilter) async -> [AssetSummary] {
         guard let query = query(for: filter) else { return [] }
-        let isFullLibrary = filter == .allMedia || filter == .largestFirst
-        return await extractSummaries(from: query.assets, excluding: query.excluding, isFullLibrary: isFullLibrary)
+        return await extractSummaries(from: query.assets, excluding: query.excluding, isFullLibrary: filter.usesFullLibraryBaseline)
     }
 
     /// The PhotoKit fetch behind each filter, plus the ids the filter drops
@@ -909,7 +911,7 @@ actor PhotoLibraryService {
         let assets = PHAsset.fetchAssets(withLocalIdentifiers: Array(requested), options: allAssetsFetchOptions())
         var present = Set<String>()
         assets.enumerateObjects { asset, _, _ in present.insert(asset.localIdentifier) }
-        var absent = requested.subtracting(present)
+        let absent = requested.subtracting(present)
         guard !present.isEmpty else { return PhotoDeletionOutcome(deletedIds: [], alreadyAbsentIds: absent) }
         do {
             try Task.checkCancellation()
@@ -920,42 +922,49 @@ actor PhotoLibraryService {
         } catch {
             if error is CancellationError { throw error }
             if PhotoServiceError.isUserDeclined(error) { throw PhotoServiceError.userDeclined(alreadyAbsentIds: absent) }
-            var deleted = Set<String>()
-            var failed = 0
-            for (offset, id) in present.sorted().enumerated() {
-                if offset % 10 == 0 { await Task.yield() }
-                if Task.isCancelled {
-                    guard !deleted.isEmpty else { throw CancellationError() }
-                    throw PhotoServiceError.partialDeletion(
-                        succeededIds: deleted, failedCount: requested.subtracting(deleted.union(absent)).count,
-                        alreadyAbsentIds: absent
-                    )
+            return try await Self.retryDeletions(present: present, alreadyAbsent: absent) { id in
+                guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [id], options: self.allAssetsFetchOptions()).firstObject else {
+                    return false
                 }
-                guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [id], options: allAssetsFetchOptions()).firstObject else {
-                    absent.insert(id)
-                    continue
+                try await PHPhotoLibrary.shared().performChanges {
+                    PHAssetChangeRequest.deleteAssets([asset] as NSArray)
                 }
-                do {
-                    try await PHPhotoLibrary.shared().performChanges {
-                        PHAssetChangeRequest.deleteAssets([asset] as NSArray)
-                    }
-                    deleted.insert(id)
-                } catch {
-                    if PhotoServiceError.isUserDeclined(error) {
-                        guard !deleted.isEmpty else { throw PhotoServiceError.userDeclined(alreadyAbsentIds: absent) }
-                        throw PhotoServiceError.partialDeletion(
-                            succeededIds: deleted, failedCount: requested.subtracting(deleted.union(absent)).count,
-                            alreadyAbsentIds: absent
-                        )
-                    }
-                    failed += 1
-                }
+                return true
             }
-            if failed > 0 {
-                throw PhotoServiceError.partialDeletion(succeededIds: deleted, failedCount: failed, alreadyAbsentIds: absent)
-            }
-            return PhotoDeletionOutcome(deletedIds: deleted, alreadyAbsentIds: absent)
         }
+    }
+
+    /// A retry can discover that another client already removed the asset.
+    static func retryDeletions(present: Set<String>, alreadyAbsent: Set<String>,
+                               deleteIfPresent: @Sendable (String) async throws -> Bool) async throws -> PhotoDeletionOutcome {
+        var deleted = Set<String>()
+        var absent = alreadyAbsent
+        var failed = 0
+        func partialOutcome() -> PhotoServiceError {
+            let remaining = present.subtracting(deleted).subtracting(absent)
+            return .partialDeletion(succeededIds: deleted, failedCount: remaining.count, alreadyAbsentIds: absent)
+        }
+        for (offset, id) in present.sorted().enumerated() {
+            if offset % 10 == 0 { await Task.yield() }
+            if Task.isCancelled {
+                guard !deleted.isEmpty else { throw CancellationError() }
+                throw partialOutcome()
+            }
+            do {
+                if try await deleteIfPresent(id) { deleted.insert(id) }
+                else { absent.insert(id) }
+            } catch {
+                if PhotoServiceError.isUserDeclined(error) {
+                    guard !deleted.isEmpty else { throw PhotoServiceError.userDeclined(alreadyAbsentIds: absent) }
+                    throw partialOutcome()
+                }
+                failed += 1
+            }
+        }
+        if failed > 0 {
+            throw PhotoServiceError.partialDeletion(succeededIds: deleted, failedCount: failed, alreadyAbsentIds: absent)
+        }
+        return PhotoDeletionOutcome(deletedIds: deleted, alreadyAbsentIds: absent)
     }
 
     func addToAlbum(assetIdentifiers: [String], albumIdentifier: String) async throws {
