@@ -13,7 +13,8 @@ struct LocalizationCatalog: BuildToolPlugin {
         }.filter { FileManager.default.fileExists(atPath: $0.path) }
         let inputs = translationFiles + [
             categories, scripts.appendingPathComponent("render-catalog.py"),
-            scripts.appendingPathComponent("catalog-entries.json"), translations.appendingPathComponent("_plural-keys.json")
+            scripts.appendingPathComponent("catalog-entries.json"), translations.appendingPathComponent("_plural-keys.json"),
+            translations.appendingPathComponent("_scan-findings.json")
         ]
         let compiler = scripts.appendingPathComponent("compile-catalog.sh")
         let output = context.pluginWorkDirectoryURL

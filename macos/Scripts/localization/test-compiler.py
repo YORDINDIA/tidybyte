@@ -20,7 +20,11 @@ class CompilerTests(unittest.TestCase):
             translations.mkdir(parents=True)
             for name in ["render-catalog.py", "build-catalog.mjs", "plural-categories.mjs", "format-placeholders.mjs"]:
                 shutil.copy(SCRIPTS / name, scripts / name)
-            keys = ["GPU 1", "Kqueue", "Ordinary English"]
+            finding = "Review this folder."
+            formatted = "%@ contains %lld records."
+            keys = ["GPU 1", "Kqueue", "Ordinary English", finding, formatted]
+            findings = translations / "_scan-findings.json"
+            findings.write_text(json.dumps({finding: {"de": "Original", "fr": "Avis"}, formatted: {"de": "%lld aus %@"}}))
             target = "MacOSCleanerCore"
             entries = {target: dict.fromkeys(keys, {}), "MacOSCleanerAppKit": {}, "literalKeys": keys[:2]}
             entries["entryTemplates"] = {"hardware": {"extractionState": "manual", "generatesSymbol": False}}
@@ -30,10 +34,10 @@ class CompilerTests(unittest.TestCase):
             (scripts / "strings.found.json").write_text(json.dumps({"coreKeys": keys, "appKitKeys": []}))
             (translations / "_plural-keys.json").write_text("{}")
             german = translations / "de.json"
-            german.write_text(json.dumps({"strings": {"Kqueue": "Mac override"}}))
+            german.write_text(json.dumps({"strings": {"Kqueue": "Mac override", finding: "Local override"}}))
             ios = Path(temp) / "ios/scripts/localization/translations"
             ios.mkdir(parents=True)
-            (ios / "de.json").write_text(json.dumps({"strings": dict(zip(keys, ["iOS GPU", "iOS Kqueue", "Deutsch"]))}))
+            (ios / "de.json").write_text(json.dumps({"strings": dict(zip(keys, ["iOS GPU", "iOS Kqueue", "Deutsch", "Ignored", "Ignored"]))}))
 
             catalog = json.loads(subprocess.check_output([sys.executable, scripts / "render-catalog.py", target, "-"]))
             gpu = catalog["strings"]["GPU 1"]
@@ -43,14 +47,23 @@ class CompilerTests(unittest.TestCase):
                 self.assertEqual(units["de"]["stringUnit"], {"state": state, "value": value})
                 self.assertEqual(units["fr"]["stringUnit"], {"state": "needs_review", "value": key})
 
+            self.assertEqual(catalog["strings"][finding]["localizations"]["de"]["stringUnit"]["value"], "Local override")
+            self.assertEqual(catalog["strings"][finding]["localizations"]["fr"]["stringUnit"]["value"], "Avis")
+            self.assertEqual(catalog["strings"][formatted]["localizations"]["fr"]["stringUnit"]["state"], "needs_review")
+
             def refresh():
                 subprocess.run(["node", scripts / "build-catalog.mjs"], check=True, stdout=subprocess.DEVNULL)
 
             refresh()
             first = german.read_bytes()
-            self.assertEqual(json.loads(first)["strings"], {"Kqueue": "Mac override", "Ordinary English": "Deutsch"})
+            self.assertEqual(json.loads(first)["strings"], {
+                "Kqueue": "Mac override", "Ordinary English": "Deutsch", finding: "Local override",
+            })
+            normalized = findings.read_bytes()
+            self.assertEqual(json.loads(normalized)[formatted]["de"], "%2$lld aus %1$@")
             refresh()
             self.assertEqual(german.read_bytes(), first)
+            self.assertEqual(findings.read_bytes(), normalized)
 
     def test_permission_approvals_follow_the_english_and_remain_available_to_both_targets(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -60,6 +73,7 @@ class CompilerTests(unittest.TestCase):
             translations.mkdir(parents=True)
             for name in ["render-catalog.py", "build-catalog.mjs", "plural-categories.mjs", "format-placeholders.mjs"]:
                 shutil.copy(SCRIPTS / name, scripts / name)
+            (translations / "_scan-findings.json").write_text("{}")
             locales = ["en", "de", "fr", "hi", "es"]
             english = "Review local photos."
             key = "NSPhotoLibraryUsageDescription"
@@ -118,6 +132,7 @@ class CompilerTests(unittest.TestCase):
             root = Path(temp)
             translations = root / "translations"
             translations.mkdir()
+            (translations / "_scan-findings.json").write_text("{}")
             for name in ["compile-catalog.sh", "render-catalog.py"]:
                 shutil.copy(SCRIPTS / name, root / name)
             locales = {"en": ["one", "other"], "de": ["one", "other"]}

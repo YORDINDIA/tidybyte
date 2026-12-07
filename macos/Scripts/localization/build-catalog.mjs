@@ -64,6 +64,24 @@ function loadAndSeedTranslations(allMacKeys, entries, plurals, prompts, previous
     return metadata?.english?.value;
   }
 
+  function normalized(key, value) {
+    return positionalize(englishOverride('MacOSCleanerAppKit', key) ?? englishOverride('MacOSCleanerCore', key) ?? key, value);
+  }
+
+  const findingsPath = join(TRANSLATIONS_DIR, '_scan-findings.json');
+  const findings = JSON.parse(readFileSync(findingsPath, 'utf8'));
+  let findingsChanged = false;
+  for (const [key, values] of Object.entries(findings)) {
+    for (const [language, value] of Object.entries(values)) {
+      const text = normalized(key, value);
+      if (text !== value) {
+        values[language] = text;
+        findingsChanged = true;
+      }
+    }
+  }
+  if (findingsChanged) writeFileSync(findingsPath, JSON.stringify(findings, null, 2) + '\n');
+
   for (const language of LANGUAGES) {
     if (language === 'en') continue;
     const macFile = translationFile(TRANSLATIONS_DIR, language);
@@ -78,7 +96,8 @@ function loadAndSeedTranslations(allMacKeys, entries, plurals, prompts, previous
       const iosPlurals = iosFile.plurals ?? {};
 
       for (const key of allMacKeys) {
-        if (!macStrings[key] && typeof iosStrings[key] === 'string' && iosStrings[key].length > 0) {
+        const macTranslation = macStrings[key] ?? findings[key]?.[language];
+        if (!macTranslation && typeof iosStrings[key] === 'string' && iosStrings[key].length > 0) {
           macStrings[key] = iosStrings[key];
           seededCount += 1;
         }
@@ -92,8 +111,7 @@ function loadAndSeedTranslations(allMacKeys, entries, plurals, prompts, previous
     // Keep the argument positions in the translation source so the SwiftPM
     // renderer can use it directly in a clean, offline build.
     for (const [key, translation] of Object.entries(macStrings)) {
-      const english = englishOverride('MacOSCleanerAppKit', key) ?? englishOverride('MacOSCleanerCore', key) ?? key;
-      macStrings[key] = positionalize(english, translation);
+      macStrings[key] = normalized(key, translation);
     }
     for (const [key, forms] of Object.entries(macPlurals)) {
       if (!Object.hasOwn(plurals, key)) continue;
@@ -108,7 +126,7 @@ function loadAndSeedTranslations(allMacKeys, entries, plurals, prompts, previous
     for (const { key, english } of prompts) {
       const localizations = previous[key]?.localizations;
       const prior = localizations?.en?.stringUnit?.value === english ? localizations[language]?.stringUnit : null;
-      const translation = macStrings[english] || macFile.infoPlist?.[english];
+      const translation = macStrings[english] || macFile.infoPlist?.[english] || findings[english]?.[language];
       if (typeof translation === 'string' && translation.length > 0) {
         approved[english] = translation;
       } else if (prior?.state === 'translated' && prior.value) {

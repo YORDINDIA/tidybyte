@@ -24,14 +24,16 @@ def catalog(target):
     entries = source[target]
     literals = {key: key for key in source.get("literalKeys", [])}
     categories = read(HERE / "plural-categories.json")
+    findings = read(HERE / "translations" / "_scan-findings.json")
     translations = {}
     for language in categories:
         if language != "en":
             path = HERE / "translations" / f"{language}.json"
             data = read(path) if path.exists() else {}
+            strings = {key: values[language] for key, values in findings.items() if language in values}
             if "strings" in data or "infoPlist" in data:
-                data["strings"] = {**literals, **data.get("infoPlist", {}), **data.get("strings", {})}
-            translations[language] = data
+                strings = {**literals, **strings, **data.get("infoPlist", {}), **data.get("strings", {})}
+            translations[language] = {**data, "strings": strings}
     if target == "InfoPlist":
         strings = {}
         for key, metadata in entries.items():

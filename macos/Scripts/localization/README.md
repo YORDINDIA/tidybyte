@@ -47,6 +47,7 @@ The native app-bundle smoke check compares every packaged module table with a fr
 | `plural-categories.mjs` | Derives CLDR plural categories per language from `Intl.PluralRules` |
 | `format-placeholders.mjs` | Positional placeholder validator and rewriter |
 | `translations/<lang>.json` | Per-language translation dictionaries (`strings`, `infoPlist` and `plurals`) |
+| `translations/_scan-findings.json` | Scan findings and explanations from the cleanup rules, system scanner, package-manager scanner and application footprint scanner. Each English key has an editable language-to-translation map. An entry in `<lang>.json` overrides that language’s wording. |
 | `translations/_glossary.json` | Terminology rules and keep-literal tokens |
 | `translations/_plural-keys.json` | English `one`/`other` pairs for counted plural keys |
 
