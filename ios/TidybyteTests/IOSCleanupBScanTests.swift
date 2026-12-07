@@ -193,6 +193,33 @@ final class IOSCleanupBScanTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testOnlyLiveExpiredBatchesCountAsInterruptedAndStopRemainsExplicit() {
+        let previous = CompressionSession.isAppActive
+        CompressionSession.isAppActive = { true }
+        defer { CompressionSession.isAppActive = previous }
+        for endedMask in 0..<4 {
+            for expiredMask in 0..<4 {
+                let sessions = (0..<2).map { _ in CompressionSession.begin(title: "Test batch", total: 1) }
+                for (index, session) in sessions.enumerated() {
+                    let bit = 1 << index
+                    if endedMask & bit != 0 { session.end() }
+                    if expiredMask & bit != 0 {
+                        session.backgroundTimeEnded()
+                        session.backgroundTimeEnded()
+                    }
+                    let paused = endedMask & bit == 0 && expiredMask & bit != 0
+                    XCTAssertEqual(session.afterFailure(userStopped: false, error: CocoaError(.fileReadUnknown)),
+                                   paused ? .retry : .fail)
+                    XCTAssertEqual(session.afterFailure(userStopped: true, error: CancellationError()), .stop)
+                }
+                XCTAssertEqual(CompressionSession.isInterrupted, expiredMask & ~endedMask != 0)
+                for session in sessions { session.end() }
+                XCTAssertFalse(CompressionSession.isInterrupted)
+            }
+        }
+    }
+
     /// A copy the user later deleted frees its original for a new run; a live
     /// copy blocks a second compression or Live Photo conversion.
     func testIdsWithLiveCopy() {

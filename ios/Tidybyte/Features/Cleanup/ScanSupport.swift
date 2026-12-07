@@ -166,6 +166,19 @@ final class ScanRunner {
     /// requesting cancellation can pass this token to their guarded helper.
     var currentToken: Int? { task == nil ? nil : generation }
 
+    /// A checkpoint read yields the actor. A fresh result or a scan started in
+    /// the meantime owns the screen, even if the old checkpoint still exists.
+    func resumeCheckpointIfAvailable(
+        while eligible: @MainActor () -> Bool,
+        load: @MainActor () async -> Bool,
+        resume: @MainActor () -> Void
+    ) async -> Bool {
+        guard !Task.isCancelled, !isRunning, eligible(), await load() else { return false }
+        guard !Task.isCancelled, !isRunning, eligible() else { return false }
+        resume()
+        return true
+    }
+
     /// Starts `work` unless a scan is already running. `work` receives a token
     /// that identifies this run.
     func start(_ work: @escaping @MainActor (_ token: Int) async -> Void) {

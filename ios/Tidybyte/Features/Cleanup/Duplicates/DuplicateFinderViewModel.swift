@@ -404,20 +404,20 @@ final class DuplicateFinderViewModel {
     /// listed are dropped. The saved picks are used as they are (the automatic
     /// selection does not run over them), except that a keeper is never checked.
     func restoreSavedScan() async {
-        guard scanState == .idle, exactGroups.isEmpty, visualGroups.isEmpty else { return }
-        if await loadCheckpoint(for: scanType) != nil {
-            guard scanState == .idle, exactGroups.isEmpty, visualGroups.isEmpty else { return }
-            startScan()
-            return
-        }
-        guard scanState == .idle, exactGroups.isEmpty, visualGroups.isEmpty, SavedScanStore.canTrustLibrary(),
+        let resumed = await scanRunner.resumeCheckpointIfAvailable(
+            while: { scanState == .idle && exactGroups.isEmpty && visualGroups.isEmpty },
+            load: { await loadCheckpoint(for: scanType) != nil },
+            resume: { startScan() }
+        )
+        guard !resumed, !Task.isCancelled, !scanRunner.isRunning,
+              scanState == .idle, exactGroups.isEmpty, visualGroups.isEmpty, SavedScanStore.canTrustLibrary(),
               let saved = await SavedScanStore.load(SavedScan.self, name: Self.savedName) else { return }
         let epoch = ScanResults.epoch
         let ids = (saved.payload.exactGroups + saved.payload.visualGroups).flatMap(\.assetIds)
         let summaries = await SavedScanStore.summaries(for: ids)
         let picks = await SavedScanStore.selection(name: Self.savedName)
         // The user left, or started a scan meanwhile: that wins.
-        guard !Task.isCancelled, scanState == .idle, exactGroups.isEmpty, visualGroups.isEmpty else { return }
+        guard !Task.isCancelled, !scanRunner.isRunning, scanState == .idle, exactGroups.isEmpty, visualGroups.isEmpty else { return }
         let rebuild = { (groups: [SavedGroup], type: DuplicateType) -> [DuplicateGroup] in
             groups.compactMap { group in
                 let assets = group.assetIds.compactMap { summaries[$0] }

@@ -38,6 +38,41 @@ final class IOSCleanupAScanTests: XCTestCase {
         )
     }
 
+    func testCheckpointResumesOnlyWhileTheSameScreenCanStillAcceptIt() async {
+        for eligibleBefore in [false, true] {
+            for eligibleAfter in [false, true] {
+                for exists in [false, true] {
+                    for cancellation in 0..<3 { // never, before lookup, during lookup
+                        for startOtherScan in [false, true] {
+                            let task = Task { @MainActor in
+                                let runner = ScanRunner()
+                                let (events, continuation) = AsyncStream<Void>.makeStream()
+                                defer {
+                                    continuation.finish()
+                                    runner.cancel()
+                                }
+                                var eligible = eligibleBefore, reads = 0, resumes = 0
+                                if cancellation == 1 { withUnsafeCurrentTask { $0?.cancel() } }
+                                let resumed = await runner.resumeCheckpointIfAvailable(while: { eligible }, load: {
+                                    reads += 1
+                                    eligible = eligibleAfter
+                                    if startOtherScan { runner.start { _ in for await _ in events {} } }
+                                    if cancellation == 2 { withUnsafeCurrentTask { $0?.cancel() } }
+                                    return exists
+                                }, resume: { resumes += 1 })
+                                let expected = eligibleBefore && eligibleAfter && exists && cancellation == 0 && !startOtherScan
+                                XCTAssertEqual(reads, eligibleBefore && cancellation != 1 ? 1 : 0)
+                                XCTAssertEqual(resumes, expected ? 1 : 0)
+                                XCTAssertEqual(resumed, expected)
+                            }
+                            await task.value
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     // MARK: - Bursts: keeper is never marked (BURST-01)
 
     /// A refresh can move a group's keeper onto a frame the user had already

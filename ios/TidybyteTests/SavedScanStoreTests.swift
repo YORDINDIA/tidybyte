@@ -284,6 +284,63 @@ final class SavedScanStoreTests: XCTestCase {
         XCTAssertFalse(SavedScanStore.sameModification(nil, modified))
     }
 
+    func testBlurryRestorePrunesChangesDuringTheReadAndKeepsItsScanSensitivity() async {
+        let key = AppPreferences.Key.blurSensitivity
+        let oldPreference = UserDefaults.standard.object(forKey: key)
+        defer {
+            UserDefaults.standard.set(oldPreference, forKey: key)
+            ScanResults.resetForTesting()
+        }
+        let ids = ["left", "right"]
+        let photos = ids.map { id in
+            AssetSummary(id: id, mediaType: .photo, creationDate: nil, modificationDate: nil,
+                         pixelWidth: 640, pixelHeight: 480, duration: 0, fileSize: 100, filename: nil,
+                         isFavorite: false, isBurst: false, burstIdentifier: nil, isLivePhoto: false,
+                         isScreenshot: false, isLocallyAvailable: true)
+        }
+        let byID = Dictionary(uniqueKeysWithValues: photos.map { ($0.id, $0) })
+        let name = BlurryPhotosViewModel.savedName
+        let scan = BlurryPhotosViewModel.SavedScan(
+            scannedAt: Date(timeIntervalSince1970: 100),
+            photos: ids.map { .init(id: $0, blurScore: 0.8, luminance: 0.4, categories: [.blurry],
+                                    smudgeConfidence: nil, modified: nil) },
+            supportsLensSmudge: false, skippedScreenshotCount: 0, skippedAnalysisCount: 0, skippedSmudgeCount: 0
+        )
+        for changed in [false, true] {
+            for remaining in 0..<4 {
+                let present = Set(ids.indices.filter { remaining & (1 << $0) != 0 }.map { ids[$0] })
+                for selection in 0..<4 {
+                    let picks = Set(ids.indices.filter { selection & (1 << $0) != 0 }.map { ids[$0] })
+                    AppPreferences.saveBlurSensitivity(.medium)
+                    SavedScanStore.save(scan, name: name, stamp: BlurSensitivity.medium.rawValue)
+                    SavedScanStore.saveSelection(picks, name: name)
+                    var checks = 0
+                    let model = BlurryPhotosViewModel(loadSavedAssets: { request in
+                        XCTAssertEqual(request, ids)
+                        AppPreferences.saveBlurSensitivity(.high)
+                        if changed { ScanResults.invalidate() }
+                        return byID
+                    }, existingAssetIDs: { request in
+                        checks += 1
+                        XCTAssertEqual(request, ids)
+                        return present
+                    })
+                    await model.restoreSavedScan()
+                    let expected = changed ? ids.filter(present.contains) : ids
+                    XCTAssertEqual(checks, changed ? 1 : 0)
+                    XCTAssertEqual(model.analyzedPhotos.map(\.id), expected)
+                    XCTAssertEqual(model.selectedIds, picks.intersection(expected))
+                    let saved = await SavedScanStore.load(BlurryPhotosViewModel.SavedScan.self, name: name,
+                                                          stamp: BlurSensitivity.medium.rawValue)
+                    XCTAssertEqual(saved?.payload.photos.map(\.id), expected)
+                    let wrongStamp = await SavedScanStore.load(BlurryPhotosViewModel.SavedScan.self, name: name,
+                                                               stamp: BlurSensitivity.high.rawValue)
+                    XCTAssertNil(wrongStamp)
+                }
+            }
+        }
+    }
+
     /// The tools' payloads encode and decode as saved, including the enum sets.
     func testToolPayloadsRoundTrip() async throws {
         let blurry = BlurryPhotosViewModel.SavedScan(

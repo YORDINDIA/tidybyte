@@ -71,6 +71,18 @@ final class BlurryPhotosViewModel {
     private let photoService = PhotoLibraryService.shared
     private let visionService = VisionAnalysisService()
 
+    private let loadSavedAssets: @MainActor ([String]) async -> [String: AssetSummary]
+    private let existingAssetIDs: @MainActor ([String]) async -> Set<String>
+
+    init(
+        loadSavedAssets: @escaping @MainActor ([String]) async -> [String: AssetSummary] = SavedScanStore.summaries(for:),
+        existingAssetIDs: @escaping @MainActor ([String]) async -> Set<String> = { await PhotoLibraryService.shared.existingIds($0) }
+    ) {
+        self.loadSavedAssets = loadSavedAssets
+        self.existingAssetIDs = existingAssetIDs
+    }
+
+
     /// One selection per photo, shared by all tabs. A photo that is both
     /// blurry and too dark shows the same check on both tabs, and the action
     /// bar, the confirm and the delete all count the same set. Switching tabs
@@ -453,7 +465,7 @@ final class BlurryPhotosViewModel {
         let stamp = sensitivity.rawValue
         guard let saved = await SavedScanStore.load(SavedScan.self, name: Self.savedName, stamp: stamp) else { return }
         let epoch = ScanResults.epoch
-        let summaries = await SavedScanStore.summaries(for: saved.payload.photos.map(\.id))
+        let summaries = await loadSavedAssets(saved.payload.photos.map(\.id))
         let picks = await SavedScanStore.selection(name: Self.savedName)
         // The user left, or started a scan meanwhile: that wins.
         guard !Task.isCancelled, scanState == .idle, analyzedPhotos.isEmpty else { return }
@@ -499,7 +511,7 @@ final class BlurryPhotosViewModel {
         // while we suspend, and applying the old membership set to the fresh
         // results would drop them.
         let scannedIds = analyzedPhotos.map(\.id)
-        let present = await PhotoLibraryService.shared.existingIds(scannedIds)
+        let present = await existingAssetIDs(scannedIds)
         guard present.count < scannedIds.count else { return }
         guard scanState == .completed, !isDeleting else { return }
         let goneIds = Set(scannedIds.filter { !present.contains($0) })

@@ -180,7 +180,9 @@ final class CompressionSession {
         if #available(iOS 26.0, *) { submitContinuedTask() }
     }
 
-    private func backgroundTimeEnded() {
+    /// A continued-task callback can reach the main actor after end() returned.
+    func backgroundTimeEnded() {
+        guard !ended else { return }
         lostBackgroundTime = true
         stopBackgroundTime()
         finishContinuedTask(success: false)
