@@ -174,8 +174,9 @@ const out = {
   _comment:
     'App Store Connect localizations for TidyByte. One entry per storefront language. The limits below are App Store Connect hard limits: a value over the limit is rejected at submission, so check-listings.mjs validates every field. The en entry is the source of truth; every other entry is a translation of it. name is the brand and stays TidyByte in every language.',
   _limits: LIMITS,
-  _pendingDecision:
-    'Name and subtitle: TidyByte: Photo Cleaner / Swipe to free up storage, the same name in all 21 storefronts. Translations are machine-drafted and need a native review. Keywords are an ASO hypothesis without App Store search-term data (see docs/APP_STORE_LISTING.md section 4).',
+  _pendingDecision: typeof existing._pendingDecision === 'string' && existing._pendingDecision.trim()
+    ? existing._pendingDecision
+    : 'Name and subtitle: TidyByte: Photo Cleaner / Swipe to free up storage, the same name in all 21 storefronts. Translations are machine-drafted and need a native review. Keywords are an ASO hypothesis without App Store search-term data (see docs/APP_STORE_LISTING.md section 4).',
   en,
   ...listings,
   ...Object.fromEntries(unexpected.map((key) => [key, existing[key]])),

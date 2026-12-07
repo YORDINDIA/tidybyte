@@ -19,14 +19,16 @@ BUILD_ID = "a1b2c3d4-e5f6-7890-1234-567890abcdef"
 EDITABLE = ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED")
 
 
-def run_cli(script, args, **scenario):
+def run_cli(script, args, *, cwd=IOS, **scenario):
     with tempfile.TemporaryDirectory() as tmp:
+        fixture = pathlib.Path(tmp) / "store.json"
+        fixture.write_text(json.dumps(dict(version=VERSION, buildId=BUILD_ID, number="17", **scenario)))
         env = {
             "ASC_KEY_ID": "TEST", "ASC_ISSUER_ID": "TEST", "ASC_KEY_PATH": str(pathlib.Path(tmp) / "test.p8"),
-            "STORE_SCENARIO": json.dumps(dict(version=VERSION, buildId=BUILD_ID, number="17", **scenario)),
+            "STORE_SCENARIO": str(fixture),
         }
         return subprocess.run([NODE, "--import", str(HERE / "fake-store.mjs"), f"scripts/publish/{script}.mjs", *args],
-                              cwd=IOS, env=env, capture_output=True, text=True, timeout=10)
+                              cwd=cwd, env=env, capture_output=True, text=True, timeout=10)
 
 
 class ReleaseRegressions(unittest.TestCase):
@@ -99,6 +101,80 @@ class ReleaseRegressions(unittest.TestCase):
             self.assertNotEqual(run.returncode, 0)
             self.assertEqual(path.read_text(), "{truncated")
 
+    def test_regeneration_preserves_release_decisions_even_when_replacing_translations(self):
+        # PR #11, discussion_r4376126120. A later release note was replaced by an older decision.
+        shipped = json.loads((IOS / "docs/appstore/listings.json").read_text())["_pendingDecision"]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "listings.json"
+            command = [NODE, "scripts/localization/make-listings.mjs", "--out", str(path)]
+
+            def regenerate(args):
+                subprocess.run(command + args, cwd=IOS, check=True, capture_output=True)
+                return json.loads(path.read_text())["_pendingDecision"]
+
+            default = regenerate([])
+            self.assertIsInstance(default, str)
+            self.assertTrue(default.strip())
+            for args, initial in itertools.product(([], ["--force"]), (
+                shipped, "  Release 2\nગુજરાતી ✓  ", "", "  ", None, 42, {}, [],
+            )):
+                with self.subTest(args=args, decision=initial):
+                    path.write_text(json.dumps({"_pendingDecision": initial}))
+                    expected = initial if isinstance(initial, str) and initial.strip() else default
+                    self.assertEqual(regenerate(args), expected)
+                    self.assertEqual(regenerate(args), expected)
+            path.write_text("{}")
+            self.assertEqual(regenerate([]), default)
+
+    def test_asset_library_properties(self):
+        # PR #5, 75ad79c8: the first real upload timed out on processed assets and
+        # submitted search-result artwork under an incompatible device screenshot type.
+        run = subprocess.run([NODE, "--test", str(HERE / "asset-library.test.mjs")],
+                             cwd=IOS, capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+
+    def test_details_repairs_required_urls_only_on_the_localizations_that_need_them(self):
+        # PR #5, 75ad79c8. App Review reports a missing support URL per version localization.
+        listings = json.loads((IOS / "docs/appstore/listings.json").read_text())
+        mapping = json.loads(subprocess.check_output([NODE, "--input-type=module", "-e",
+            "import { LOCALE_BY_LANGUAGE } from './scripts/publish/plan.mjs'; console.log(JSON.stringify(LOCALE_BY_LANGUAGE))"
+        ], cwd=IOS, text=True))
+        doc = (IOS / "docs/APP_STORE_LISTING.md").read_text()
+        def documented_url(label):
+            return re.search(r"\| " + label + r" URL \| `([^`]+)`", doc)[1]
+        support = documented_url("Support")
+        marketing = documented_url("Marketing")
+        privacy = documented_url("Privacy Policy")
+        variants = (None, "https://example.invalid/old", "current")
+        for offset in range(9):
+            version_rows, info_rows, expected = [], [], {}
+            for i, (language, entry) in enumerate((k, v) for k, v in listings.items() if not k.startswith("_")):
+                locale = mapping[language]
+                existing_support = variants[(i + offset) % 3]
+                existing_privacy = variants[((i + offset) // 3) % 3]
+                version = {k: entry[k] for k in ("description", "promotionalText", "keywords", "whatsNew")}
+                version.update(locale=locale, marketingUrl=marketing)
+                info = dict(locale=locale, name=entry["name"], subtitle=entry["subtitle"])
+                if existing_support is not None:
+                    version["supportUrl"] = support if existing_support == "current" else existing_support
+                if existing_privacy is not None:
+                    info["privacyPolicyUrl"] = privacy if existing_privacy == "current" else existing_privacy
+                version_rows.append(dict(id=language, attributes=version))
+                info_rows.append(dict(id=language, attributes=info))
+                if existing_support != "current":
+                    expected[f"/v1/appStoreVersionLocalizations/{language}"] = ("supportUrl", support)
+                if existing_privacy != "current":
+                    expected[f"/v1/appInfoLocalizations/{language}"] = ("privacyPolicyUrl", privacy)
+            with self.subTest(rotation=offset):
+                run = run_cli("publish", ["details"], state=EDITABLE[0], versionRows=version_rows, infoRows=info_rows)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                writes = [json.loads(line[6:]) for line in run.stdout.splitlines() if line.startswith("WRITE ")]
+                self.assertCountEqual([path for _, path, _ in writes], expected.keys())
+                for method, path, data in writes:
+                    field, url = expected[path]
+                    self.assertEqual((method, data["type"], data["id"]), ("PATCH", *path.split("/")[-2:]))
+                    self.assertEqual(data["attributes"][field], url)
+
     def test_store_validator_detects_missing_locales_and_invalid_keywords(self):
         # e4a3538: removing a language used to remove it from the denominator.
         shipped = json.loads((IOS / "docs/appstore/listings.json").read_text())
@@ -156,6 +232,47 @@ class ReleaseRegressions(unittest.TestCase):
                     default = single or "IPHONE_DUO_PROFILE"
                     self.assertEqual(json.loads(run.stdout), [{}, {"duo-outer": outer or default,
                                                                    "duo-inner": inner or default}])
+
+    def test_replacing_inherited_screenshots_frees_the_row_before_new_placements(self):
+        # 75ad79c8. A full inherited iPad gallery consumed all ten slots on a new version.
+        group = "IPAD_13_PROFILE"
+        def placement(ident, kind, row):
+            return dict(id=ident, attributes=dict(placementType=kind, placementGroup=row))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            scripts = root / "scripts/publish"
+            scripts.mkdir(parents=True)
+            for name in ("publish.mjs", "asc.mjs", "plan.mjs"):
+                shutil.copy(HERE.parent / name, scripts)
+            shutil.copy(IOS / "project.yml", root)
+            gallery = root / "docs/screenshots/ipad"
+            gallery.mkdir(parents=True)
+            image = b"local screenshot fixture"
+            (gallery / "01-screen.png").write_bytes(image)
+            asset = dict(id="asset", attributes=dict(referenceName=hashlib.sha256(image).hexdigest()))
+            for count, replace in itertools.product((0, 1, 9, 10), (False, True)):
+                inherited = [placement(f"old-{i}", "APP_SCREENSHOT", group) for i in range(count)]
+                inherited.append(placement("old-display", "APP_SCREENSHOT", "UNMANAGED_PROFILE"))
+                keep = placement("unrelated", "PRODUCT_PAGE_HEADER_ASSET", "UNMANAGED_PROFILE")
+                args = ["media", "--yes"] + (["--replace"] if replace else [])
+                with self.subTest(inherited=count, replace=replace):
+                    run = run_cli("publish", args, cwd=root, state=EDITABLE[0], events=[],
+                                  types=[dict(placementTypeId="APP_SCREENSHOT")], groups=[group], images=[asset],
+                                  versionRows=[dict(id="primary", attributes=dict(locale="en-US"))],
+                                  inherited=[*inherited, keep])
+                    self.assertEqual(run.returncode, 0, run.stderr)
+                    writes = [json.loads(line[6:]) for line in run.stdout.splitlines() if line.startswith("WRITE ")]
+                    self.assertEqual([(method, path) for method, path, _ in writes], [
+                        *(("DELETE", f"/v1/appAssetLibraryPlacements/{row['id']}") for row in inherited if replace),
+                        ("POST", "/v1/appAssetLibraryPlacements"),
+                    ])
+                    self.assertEqual(writes[-1][2]["attributes"],
+                                     dict(placementType="APP_SCREENSHOT", placementGroup=group))
+                    if count == 10 and not replace:
+                        self.assertIn("GALLERY_FULL", run.stdout)
+                    else:
+                        self.assertIn("1 placement(s) created", run.stdout)
 
     def test_gallery_order_uses_each_pages_included_images_and_separates_groups(self):
         # e4a3538. Both captures have identical names and different content.

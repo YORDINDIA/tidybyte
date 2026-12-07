@@ -6,7 +6,7 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { parse } from "yaml";
-import { RENDER_SOURCE_PATHS } from "../../ios/scripts/growth/manifest.mjs";
+import { RENDER_SOURCE_PATHS, SURFACES } from "../../ios/scripts/growth/manifest.mjs";
 
 const workflows = new URL("../../.github/workflows/", import.meta.url);
 const ci = parse(readFileSync(new URL("ci.yml", workflows), "utf8"));
@@ -64,6 +64,8 @@ test("iOS CI skips only a complete pull-request diff containing exclusively unre
   const run = sandbox(t, "gh", fakeGh);
   const script = ci.jobs.changes.steps.find(s => s.id === "diff").run;
   const job = ci.jobs["build-and-test"];
+  assert.equal(ci.jobs.changes.permissions["pull-requests"], "read");
+  assert.equal(ci.jobs.changes.permissions.contents, "read");
   assert.equal(job.needs, "changes");
   assert.equal(job.if, "${{ !cancelled() && needs.changes.outputs.ios != 'false' }}");
   assert.equal(run(script, { fail: "count" }, { EVENT: "push" }).output, "ios=true\n");
@@ -138,8 +140,41 @@ test("build and test reuse the same derived data and growth inputs trigger rende
       ? path.startsWith(pattern.slice(0, -2)) : path === pattern), `${event} misses ${path}`);
   }
   const steps = growth.jobs.render.steps.map(s => s.run ?? "").join("\n").split("\n").map(s => s.trim());
+  assert.match(growth.jobs.render["runs-on"], /^macos-/);
   const render = steps.indexOf("npm run growth");
   assert.ok(render >= 0 && render < steps.indexOf("npm run check:growth"));
+});
+
+test("a growth render that changes any tracked surface manifest fails the publishing gate", t => {
+  const dir = mkdtempSync(join(tmpdir(), "tidybyte-growth-gate-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const script = growth.jobs.render.steps.find(s => s.name === "Render and validate App Store growth creatives").run;
+  const paths = SURFACES.map(({ id }) => `docs/growth/${id}/manifest.json`);
+  const git = (...args) => {
+    const result = spawnSync("git", args, { cwd: dir, encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+  };
+  git("init", "--quiet");
+  for (const { id } of SURFACES) mkdirSync(join(dir, "docs/growth", id), { recursive: true });
+  for (const path of paths) writeFileSync(join(dir, path), "original\n");
+  git("add", "--", ...paths);
+  const npm = join(dir, "npm");
+  writeFileSync(npm, `#!/usr/bin/env node
+    const fs = require("node:fs");
+    if (process.argv[2] !== "run") process.exit(2);
+    if (process.argv[3] === "growth") {
+      for (const path of JSON.parse(process.env.RENDERED_CHANGES)) fs.writeFileSync(path, "updated\\n");
+      fs.writeFileSync("docs/growth/rendered.png", "untracked");
+    } else if (process.argv[3] !== "check:growth") process.exit(2);
+  `);
+  chmodSync(npm, 0o755);
+  for (let mask = 0; mask < 2 ** paths.length; mask++) {
+    git("restore", "--worktree", "--", ...paths);
+    const changed = paths.filter((_, i) => mask & (1 << i));
+    const run = spawnSync("bash", ["-e", "-o", "pipefail", "-c", script], { cwd: dir, encoding: "utf8",
+      env: { ...process.env, PATH: dir + ":" + process.env.PATH, RENDERED_CHANGES: JSON.stringify(changed) } });
+    assert.equal(run.status, changed.length ? 1 : 0, JSON.stringify({ changed, stderr: run.stderr }));
+  }
 });
 
 
