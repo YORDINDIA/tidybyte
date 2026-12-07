@@ -239,8 +239,8 @@ jobs:
           npx playwright install --with-deps chromium
           npm run test:layout
 
-      - name: Check CI workflow selection and simulator policies
-        run: node --test scripts/ci-workflows.test.mjs
+      - name: Check CI selection and simulator tooling
+        run: node --test scripts/ci-workflows.test.mjs ../ios/scripts/perf/seed-library.test.mjs
 
       # iPhone Duo (foldable, iOS 27.1) presents the system bars vertically on a
       # side edge and can resize the window at any moment, so code that reads the

@@ -57,7 +57,23 @@ test("machine-readable website routes", async (t) => {
     optimizeDeps: { noDiscovery: true, include: [] },
   });
   t.after(() => server.close());
-  const { contentFor, htmlToMarkdown } = await server.ssrLoadModule("/src/lib/llms.ts");
+  const { contentFor, htmlToMarkdown, stripBodyH1 } = await server.ssrLoadModule("/src/lib/llms.ts");
+
+  await t.test("Markdown alternates preserve all non-title lines around the source H1", () => {
+    const blocks = ["", "<p>Release announcement.</p>", "<h2>Details</h2><p>More text.</p>", "<h3>Next</h3><ul><li>Read on.</li></ul>"];
+    for (const before of blocks) {
+      for (const after of blocks) {
+        for (const heading of ["", "<h1>Body title</h1>", '<h1 class="hero">A <em>title</em> &amp; more</h1>']) {
+          const converted = stripBodyH1(htmlToMarkdown(before + heading + after));
+          const markdown = "# Page title\n\n" + converted;
+          const lines = markdown.split("\n").filter(Boolean);
+          const remaining = htmlToMarkdown(before + after).split("\n").filter(Boolean);
+          assert.deepEqual(lines, ["# Page title", ...remaining], before + heading + after);
+          assert.doesNotMatch(converted, /\n{3,}/);
+        }
+      }
+    }
+  });
 
   await t.test("blog sections preserve inline markup, literal placeholders and ordinary disclosures", async () => {
     const { renderBlogSections } = await server.ssrLoadModule("/src/lib/blog-sections.ts");

@@ -101,6 +101,53 @@ test("every missing accessible or visible string fails the translation build", (
   }
 });
 
+// PR 5 retired a one-time inserter with stale Marathi, Gujarati, Punjabi
+// and Tamil dictionaries. Exercise those key-set changes in the live builder.
+test("a same-size stale dictionary cannot substitute old keys for new Duo copy", (t) => {
+  const locales = ["mr", "gu", "pa", "ta"];
+  const template = readFileSync(new URL("../../../src/components/HomeMain.astro", import.meta.url), "utf8");
+  const project = translationProject(t, template);
+  const sourceKeys = new Set();
+  mapMarkupStrings(template, (value) => {
+    if (isTranslatable(value.trim())) sourceKeys.add(value.trim());
+    return value;
+  });
+  const maps = Object.fromEntries(locales.map(locale => [
+    locale, JSON.parse(readFileSync(new URL(`site-translations/${locale}.json`, import.meta.url), "utf8")),
+  ]));
+  for (const locale of locales) project.dictionary(locale, maps[locale]);
+  // Prefer the Duo copy and platform tagline involved in the review. Other
+  // live strings keep the property applicable when that copy is rewritten.
+  const active = [...sourceKeys].filter(key => Object.hasOwn(maps.mr, key));
+  const keys = [...new Set([...active.filter(key => /iPhone Duo|^Free &middot; iPhone/.test(key)), ...active])].slice(0, 3);
+  assert.equal(keys.length, 3);
+  for (const locale of locales) {
+    for (let mask = 0; mask < 2 ** keys.length; mask++) {
+      const dictionary = { ...maps[locale] };
+      for (const [i, key] of keys.entries()) {
+        if (mask & (1 << i)) {
+          dictionary[`Retired label ${i}`] = dictionary[key];
+          delete dictionary[key];
+        }
+      }
+      project.dictionary(locale, dictionary);
+      const run = project.build();
+      if (mask === 0) {
+        assert.equal(run.status, 0, run.stderr);
+        const output = readFileSync(join(project.output, `index.${locale}.astro`), "utf8");
+        for (const key of keys) assert.ok(output.includes(maps[locale][key]), key);
+      } else {
+        assert.notEqual(run.status, 0, `${locale} accepted stale keys for mask ${mask}`);
+        assert.ok(run.stderr.includes(`${locale} missing translations`), run.stderr);
+        for (const [i, key] of keys.entries()) {
+          if (mask & (1 << i)) assert.ok(run.stderr.includes(key), key);
+        }
+      }
+    }
+    project.dictionary(locale, maps[locale]);
+  }
+});
+
 // PR 5, discussion 4307208660. Model language, language-region and
 // language-script filenames on a case-sensitive checkout.
 test("dictionary casing selects the input while generated route slugs are lowercase", (t) => {
