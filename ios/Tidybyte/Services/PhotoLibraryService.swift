@@ -1654,7 +1654,13 @@ private actor SummaryBuilder {
             // One atomic sample per completed full-library build, after the timer stops.
             let filename = "summary-\(ProcessInfo.processInfo.processIdentifier)-\(DispatchTime.now().uptimeNanoseconds).tsv"
             let file = FileManager.default.temporaryDirectory.appendingPathComponent(filename)
-            try? "\(summaries.count)\t\(reads)\t\(milliseconds)".write(to: file, atomically: true, encoding: .utf8)
+            do {
+                let coverage = resources.benchmarkCoverage(of: seen, stamp: stamp)
+                try JSONEncoder().encode(coverage).write(to: file.deletingPathExtension().appendingPathExtension("json"), options: .atomic)
+                try "\(summaries.count)\t\(reads)\t\(milliseconds)".write(to: file, atomically: true, encoding: .utf8)
+            } catch {
+                AppLog.photo.error("Benchmark sample write failed: \(error.localizedDescription, privacy: .public)")
+            }
         }
         #endif
         return summaries
@@ -1928,6 +1934,17 @@ final class ResourceCache: @unchecked Sendable {
     }
 
     var count: Int { lock.withLock { entries.count } }
+
+    #if TIDYBYTE_STORAGE_BENCHMARK && targetEnvironment(simulator)
+    /// The fetch stamp is still open. A PhotoKit edit can evict an entry or
+    /// prevent its insertion while the old fetch is being enumerated.
+    func benchmarkCoverage(of ids: Set<String>, stamp: Int) -> [String: [String]] {
+        let (missing, invalidated) = lock.withLock {
+            (ids.filter { entries[$0] == nil }, ids.filter { clearedAt > stamp || removedAt[$0, default: 0] > stamp })
+        }
+        return ["assets": ids.sorted(), "missingInMemory": missing.sorted(), "invalidatedDuringFetch": invalidated.sorted()]
+    }
+    #endif
 
     // MARK: File
 
