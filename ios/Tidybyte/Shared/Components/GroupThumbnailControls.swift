@@ -42,21 +42,21 @@ struct SelectToggle: View {
     let action: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.locale) private var locale
-    @Environment(\.isEnabled) private var isEnabled
     @ScaledMetric(relativeTo: .title3) private var symbolSize: CGFloat = 20
 
     var body: some View {
-        let side = max(44, symbolSize + (overPhoto ? 2 * Spacing.sm : 0))
-        HitTarget(isSelected: isSelected, overPhoto: overPhoto, reduceMotion: reduceMotion, symbolSize: symbolSize,
-                  label: isSelected ? String(localized: "Deselect \(itemName)", locale: locale)
-                                    : String(localized: "Select \(itemName)", locale: locale), action: select)
-        .frame(width: side, height: side)
-        .anchorPreference(key: SelectionTargetKey.self, value: .bounds) {
-            SelectionTarget(bounds: $0, select: isEnabled ? select : nil)
-        }
+        let side: CGFloat = max(44, symbolSize + (overPhoto ? 2 * Spacing.sm : 0))
+        let label: String = isSelected ? String(localized: "Deselect \(itemName)", locale: locale)
+                                       : String(localized: "Select \(itemName)", locale: locale)
+        let target = HitTarget(isSelected: isSelected, overPhoto: overPhoto, reduceMotion: reduceMotion,
+                               symbolSize: symbolSize, label: label, action: { Self.activate(action) })
+        target.frame(width: side, height: side)
+            .anchorPreference(key: SelectionBoundsKey.self, value: Anchor<CGRect>.Source.bounds) { bounds in
+                Optional(bounds)
+            }
     }
 
-    private func select() {
+    fileprivate static func activate(_ action: () -> Void) {
         HapticHelper.selection()
         action()
     }
@@ -126,14 +126,9 @@ struct SelectToggle: View {
     }
 }
 
-private struct SelectionTarget {
-    let bounds: Anchor<CGRect>
-    let select: (() -> Void)?
-}
-
-private enum SelectionTargetKey: PreferenceKey {
-    static var defaultValue: SelectionTarget? { nil }
-    static func reduce(value: inout SelectionTarget?, nextValue: () -> SelectionTarget?) {
+private enum SelectionBoundsKey: PreferenceKey {
+    static var defaultValue: Anchor<CGRect>? { nil }
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
         value = nextValue() ?? value
     }
 }
@@ -141,12 +136,12 @@ private enum SelectionTargetKey: PreferenceKey {
 extension View {
     /// A row or cell has one physical tap handler. The button remains independently
     /// accessible, while a touch anywhere in its rendered rectangle selects it.
-    func onSelectionOrPreviewTap(preview: @escaping () -> Void) -> some View {
-        overlayPreferenceValue(SelectionTargetKey.self) { target in
+    func onSelectionOrPreviewTap(select: (() -> Void)?, preview: @escaping () -> Void) -> some View {
+        overlayPreferenceValue(SelectionBoundsKey.self) { bounds in
             GeometryReader { geometry in
                 Color.clear.contentShape(Rectangle()).onTapGesture(coordinateSpace: .local) { point in
-                    if let target, geometry[target.bounds].contains(point) {
-                        target.select?()
+                    if let bounds, geometry[bounds].contains(point) {
+                        if let select { SelectToggle.activate(select) }
                     } else {
                         preview()
                     }

@@ -129,7 +129,7 @@ struct SelectableMediaGridCell<MenuContent: View>: View {
                     .allowsHitTesting(false)
             }
         }
-        .onSelectionOrPreviewTap(preview: onPreview)
+        .onSelectionOrPreviewTap(select: isSelectionDisabled ? nil : onToggleSelection, preview: onPreview)
         .contextMenu {
             menuContent()
         }

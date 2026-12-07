@@ -22,18 +22,18 @@ struct SelectToggleHitFixture: View {
         @State private var lastPreviewPoint: CGPoint?
 
         private var name: String { overPhoto ? "grid" : "list" }
+        private func select() { selections += 1 }
 
         var body: some View {
             VStack {
                 ZStack {
                     Color.gray
-                    SelectToggle(isSelected: !selections.isMultiple(of: 2), itemName: overPhoto ? "photo" : "file", overPhoto: overPhoto) {
-                        selections += 1
-                    }
+                    SelectToggle(isSelected: !selections.isMultiple(of: 2), itemName: overPhoto ? "photo" : "file",
+                                 overPhoto: overPhoto, action: select)
                     .disabled(!selectionEnabled)
                 }
                 .frame(width: overPhoto ? 160 : 220, height: 76)
-                .onSelectionOrPreviewTap { previews += 1 }
+                .onSelectionOrPreviewTap(select: selectionEnabled ? select : nil) { previews += 1 }
                 .simultaneousGesture(SpatialTapGesture(coordinateSpace: .global).onEnded { lastPreviewPoint = $0.location })
                 Text(verbatim: "\(selections)/\(previews)")
                     .accessibilityIdentifier("counts-\(name)")

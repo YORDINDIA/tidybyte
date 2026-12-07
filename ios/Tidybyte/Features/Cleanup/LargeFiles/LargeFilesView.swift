@@ -340,7 +340,7 @@ struct LargeFileRow: View {
                 sizeLabel
             }
         }
-        .onSelectionOrPreviewTap(preview: onPreview)
+        .onSelectionOrPreviewTap(select: onToggle, preview: onPreview)
     }
 
     @ViewBuilder
