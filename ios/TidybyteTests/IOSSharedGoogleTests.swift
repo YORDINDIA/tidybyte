@@ -114,6 +114,48 @@ final class GoogleKeychainTests: XCTestCase {
         XCTAssertEqual(GoogleKeychain.load(), sampleTokens())
     }
 
+    func testDelayedOAuthResponsesRespectTheActiveGrant() async throws {
+        for revoke in [false, true] {
+            for status in [200, 400, 401] {
+                for replacesGrant in [false, true] {
+                    let fake = FakeKeychain(refuseAdds: false)
+                    GoogleKeychain.backend = fake.backend
+                    let auth = GoogleAuthService(), gate = GoogleRequestGate()
+                    try auth.store(.init(access_token: "old", expires_in: 0, refresh_token: "old-grant"), keepingRefreshToken: nil)
+                    auth.dataForRequest = { request in
+                        await gate.wait()
+                        let url = try XCTUnwrap(request.url)
+                        XCTAssertEqual(url.path, revoke ? "/revoke" : "/token")
+                        let response = try XCTUnwrap(HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil))
+                        let data = Data(#"{"access_token":"stale","expires_in":3600}"#.utf8)
+                        return (data, response)
+                    }
+                    let oldRequest = Task {
+                        defer { gate.entered.continuation.finish() }
+                        if revoke {
+                            _ = await auth.signOut()
+                        } else {
+                            _ = try? await auth.accessToken()
+                        }
+                    }
+                    let started = await gate.started()
+                    XCTAssertTrue(started)
+                    // A sign-in replaces the grant; another successful refresh keeps the same grant.
+                    let refreshed = GoogleAuthService.TokenResponse(
+                        access_token: "new", expires_in: 3600, refresh_token: replacesGrant ? "new-grant" : nil
+                    )
+                    try auth.store(refreshed, keepingRefreshToken: replacesGrant ? nil : "old-grant")
+                    gate.released.continuation.finish()
+                    await oldRequest.value
+                    let shouldClear = revoke && !replacesGrant && (status == 200 || status == 400)
+                    XCTAssertEqual(auth.tokens?.accessToken, shouldClear ? nil : "new")
+                    XCTAssertEqual(GoogleKeychain.load(), auth.tokens)
+                    XCTAssertEqual(auth.isSignedIn, !shouldClear)
+                }
+            }
+        }
+    }
+
     func testStoreKeepsTokensWhenTheKeychainAccepts() throws {
         let fake = FakeKeychain(refuseAdds: false)
         GoogleKeychain.backend = fake.backend
