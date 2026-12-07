@@ -56,6 +56,8 @@ node scripts/benchmark-article.mjs /tmp/base/dist dist
 BENCH_REDUCED_MOTION=1 BENCH_PAIRS=5 node scripts/benchmark-article.mjs /tmp/base/dist dist
 ```
 
+A follow-up benchmark restored 27,000 Smart Categories results to their listing order. Nine alternating optimized Swift pairs measured 151.6 ms for the original rank-and-sort method and 12.5 ms for the single snapshot pass. Inputs were unique `photo-N` identifiers fed in `(index × 1009) mod 27000` order, with the identity sequence as the required result. The benchmark excludes classification and Photos access. The generated tests separately check repeated IDs, missing snapshot IDs and precedence between saved and newly analyzed rows.
+
 ## Persisted photo resources
 
 An optimized Linux replay used the production Swift resource cache with a deterministic reader for 27,000 IDs. The initial fill made 27,000 reads. After saving and relaunching, all entries were cache hits. Evicting one ID, either directly or by trimming a full-library result, produced exactly one miss on reopening. All 26,999 unaffected IDs were hits. Saving that read and reopening again produced zero misses. These counts isolate cache behavior from PhotoKit and storage-device latency.
