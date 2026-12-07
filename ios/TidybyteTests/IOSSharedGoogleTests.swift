@@ -156,6 +156,52 @@ final class GoogleKeychainTests: XCTestCase {
         }
     }
 
+    func testLateSiblingRefreshRespectsIdenticalOrRestoredCredentialValues() async throws {
+        enum Intervening: CaseIterable { case sameValue, changedThenRestored, writeFailed }
+        for intervening in Intervening.allCases {
+            for lateStatus in [200, 400, 401] {
+                let fake = FakeKeychain(refuseAdds: false)
+                GoogleKeychain.backend = fake.backend
+                let auth = GoogleAuthService(now: { Date(timeIntervalSince1970: 1_000) })
+                let gate = GoogleRequestGate()
+                try auth.store(.init(access_token: "original", expires_in: 30, refresh_token: "grant"), keepingRefreshToken: nil)
+                let before = try XCTUnwrap(auth.tokens)
+                var requests = 0
+                auth.dataForRequest = { request in
+                    requests += 1
+                    let number = requests
+                    if number == 1 { await gate.wait() }
+                    let httpStatus = number == 1 ? lateStatus : 200
+                    let url = try XCTUnwrap(request.url)
+                    let response = try XCTUnwrap(HTTPURLResponse(url: url, statusCode: httpStatus, httpVersion: nil, headerFields: nil))
+                    let access = number == 1 ? "late" : (number == 2 && intervening == .changedThenRestored ? "temporary" : "original")
+                    return (Data(#"{"access_token":"\#(access)","expires_in":30}"#.utf8), response)
+                }
+                let late = Task {
+                    defer { gate.entered.continuation.finish() }
+                    return try? await auth.accessToken()
+                }
+                let started = await gate.started()
+                XCTAssertTrue(started)
+                if intervening == .changedThenRestored {
+                    let temporary = try await auth.accessToken()
+                    XCTAssertEqual(temporary, "temporary")
+                }
+                if intervening == .writeFailed { fake.updateStatus = errSecIO }
+                let winner = try? await auth.accessToken()
+                XCTAssertEqual(winner, intervening == .writeFailed ? nil : "original")
+                fake.updateStatus = nil
+                XCTAssertEqual(auth.tokens, before, "the late operation sees precisely the tuple it captured")
+                gate.released.continuation.finish()
+                let returned = await late.value
+                let expected = intervening == .writeFailed ? (lateStatus == 200 ? "late" : nil) : "original"
+                XCTAssertEqual(returned, expected)
+                XCTAssertEqual(auth.tokens?.accessToken, expected)
+                XCTAssertEqual(GoogleKeychain.load(), auth.tokens)
+            }
+        }
+    }
+
     func testStoreKeepsTokensWhenTheKeychainAccepts() throws {
         let fake = FakeKeychain(refuseAdds: false)
         GoogleKeychain.backend = fake.backend
