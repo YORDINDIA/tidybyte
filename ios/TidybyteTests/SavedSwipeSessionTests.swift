@@ -1,5 +1,6 @@
 import XCTest
 import SwiftData
+import Photos
 @testable import Tidybyte
 
 /// Saved swipe decks: decisions survive a quit, a keep beats a delete mark in
@@ -28,6 +29,27 @@ final class SavedSwipeSessionTests: XCTestCase {
     }
 
     // MARK: - Store
+
+    func testLiveReviewPrunesSavedDecisionsOnlyFromACompleteLibrary() {
+        let key = SwipeDeckStore.livePhotosKey
+        let entries: [(String, SwipeDeckDecision)] = [("c", .convert), ("k", .keepLive), ("m", .marked)]
+        for status in [PHAuthorizationStatus.authorized, .limited, .denied, .restricted, .notDetermined] {
+            for loaded in [false, true] {
+                for mask in 0..<8 {
+                    let listed = Set(entries.indices.filter { mask & (1 << $0) != 0 }.map { entries[$0].0 })
+                    for (id, choice) in entries { SwipeDeckStore.record(choice, assetId: id, deckKey: key, context: context) }
+                    let visible = LivePhotosConverterView.savedReviewDecisions(listed: listed, loaded: loaded,
+                                                                               authorization: status, context: context)
+                    XCTAssertEqual(visible, ["c": true, "k": false].filter { listed.contains($0.key) })
+                    let fresh = ModelContext(container)
+                    let kept = SwipeDeckStore.decisions(deckKey: key, context: fresh)
+                    let expected = entries.filter { !loaded || status != .authorized || listed.contains($0.0) }
+                    XCTAssertEqual(Dictionary(uniqueKeysWithValues: kept.map { ($0.assetLocalIdentifier, $0.decision) }),
+                                   Dictionary(uniqueKeysWithValues: expected.map { ($0.0, $0.1.rawValue) }))
+                }
+            }
+        }
+    }
 
     func testUndoFetchMaterializesOnlyTheRequestedRowsInTheSelectedDeck() throws {
         let ids = ["one", "two", "three"]

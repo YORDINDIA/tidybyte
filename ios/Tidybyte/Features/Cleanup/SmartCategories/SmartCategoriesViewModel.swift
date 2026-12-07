@@ -225,7 +225,8 @@ final class SmartCategoriesViewModel {
         // Captured before any await: a library change during the scan bumps the
         // epoch, and this run's result must then be dropped rather than
         // published as a pre-change count.
-        let scanEpoch = ScanResults.epoch
+        let scanStart = ScanResults.captureStart(for: .smartCategories)
+        let scanEpoch = scanStart.epoch
         searchText = ""
         scanState = .scanning(0)
         categorizedPhotos = []
@@ -309,7 +310,7 @@ final class SmartCategoriesViewModel {
         scanStamp = sensitivity.rawValue
         savedScanDate = nil
         saveScan()
-        ScanResults.record(.smartCategories, count: categorizedPhotos.count, epoch: scanEpoch)
+        ScanResults.record(count: categorizedPhotos.count, from: scanStart)
         if checkpointScope == .limited {
             checkpointCursor = checkpointAssetIds.count
             saveCheckpoint(token: token, progress: 1)

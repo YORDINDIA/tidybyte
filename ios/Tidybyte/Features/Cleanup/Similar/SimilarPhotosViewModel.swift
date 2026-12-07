@@ -152,7 +152,8 @@ final class SimilarPhotosViewModel {
         // Captured before any await: a library change during the scan bumps the
         // epoch, and this run's result must then be dropped rather than
         // published as a pre-change count.
-        let scanEpoch = ScanResults.epoch
+        let scanStart = ScanResults.captureStart(for: .similar)
+        let scanEpoch = scanStart.epoch
         let savedCheckpoint = await loadCheckpoint(timeWindow: timeWindow)
         guard !Task.isCancelled, scanRunner.isCurrent(token), scanEpoch == ScanResults.epoch else { return }
         scanState = .scanning(0)
@@ -295,7 +296,7 @@ final class SimilarPhotosViewModel {
         checkpointRunID = nil
         checkpointStartedAt = nil
         checkpointScope = nil
-        ScanResults.record(.similar, count: totalDuplicateCount, epoch: scanEpoch)
+        ScanResults.record(count: totalDuplicateCount, from: scanStart)
 
     }
 

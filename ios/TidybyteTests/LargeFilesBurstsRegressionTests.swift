@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import Tidybyte
 
@@ -8,6 +9,51 @@ final class LargeFilesBurstsRegressionTests: XCTestCase {
     override func setUp() {
         super.setUp()
         AppPreferences.saveLargeFileThresholdMB(10)
+    }
+
+    func testGroupSelectionHintPredictsTheNextMarkingAction() {
+        let ids = ["a", "b", "c"]
+        for keeper in ids {
+            for mask in 0..<8 {
+                let marked = Set(ids.indices.filter { mask & (1 << $0) != 0 }.map { ids[$0] })
+                var state = SelectionState(ids: marked.union(["outside"]))
+                let control = GroupSelectToggle(isMarked: state.isGroupMarked(ids, keeper: keeper), action: {})
+                state.toggleGroup(ids, keeper: keeper)
+                let next = state.ids.intersection(ids)
+                let hint = next.isEmpty
+                    ? Text("Unmarks every photo in this group")
+                    : Text("Marks every photo in this group for deletion, except the one to keep")
+                XCTAssertEqual(control.selectionHint, hint)
+                XCTAssertEqual(next, control.isMarked ? [] : Set(ids).subtracting([keeper]))
+                XCTAssertTrue(state.ids.contains("outside"))
+            }
+        }
+    }
+
+    func testEmptyBurstPreservesThePriorStatusAfterDeletingItsLastFrame() async {
+        for rest in [[], ["b"], ["b", "c"]] {
+            for previous: String? in [nil, "Previous collapse", "Previous scan"] {
+                for cancelled in [false, true] {
+                    let model = BurstCleanerViewModel()
+                    let other = makeGroup(id: "untouched", best: "k", others: ["u"])
+                    model.groups = [makeGroup(id: "target", best: "a", others: rest), other]
+                    model.selectedForDeletion = ["a", "u"]
+                    model.statusMessage = previous
+                    let removed = await model.deleteAsset(id: "a", fromGroup: "target") { ids in
+                        XCTAssertEqual(ids, ["a"])
+                        if cancelled { throw CancellationError() }
+                        return PhotoDeletionOutcome(deletedIds: [], alreadyAbsentIds: ["a"])
+                    }
+                    XCTAssertEqual(removed, !cancelled)
+                    let hasTarget = cancelled || rest.count > 1
+                    XCTAssertEqual(model.groups.map(\.id), hasTarget ? ["target", "untouched"] : ["untouched"])
+                    XCTAssertEqual(model.selectedForDeletion, cancelled ? ["a", "u"] : ["u"])
+                    let expected = !cancelled && rest.count == 1
+                        ? BurstCleanerViewModel.collapseNotice(burstCount: 1) : previous
+                    XCTAssertEqual(model.statusMessage, expected)
+                }
+            }
+        }
     }
 
     // MARK: - LF-01 / LF-02: selection preservation across refresh & delete

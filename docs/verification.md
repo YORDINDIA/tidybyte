@@ -16,6 +16,8 @@ The iOS figures are medians of five alternating optimized Swift runs on Linux. T
 
 The website figures are medians of nine paired cold Chromium loads per version with a 390 × 844 viewport, 2× device pixel density, 4× CPU slowdown, 40 ms latency, 4 Mbps bandwidth, Brotli and the default motion preference. With reduced motion, cold LCP fell from 996 ms to 672 ms. The new build had the lower LCP in seven of nine default-motion pairs and eight of nine reduced-motion pairs. On the homepage cleanup demo, 16 clicks triggered 32 synchronous layouts before and 16 after. Website latency varies with network, device and content. A 100× cold-load improvement on this profile would require LCP within 9 ms. The configured 40 ms request latency alone exceeds that budget on a fresh navigation.
 
+A repeat against the final changes measured the 27,000-photo review kernel at 17,687.9 ms before and 21.2 ms after (833× across five alternating pairs). The benchmark returned 13,500 items for each build. In a separate run on the same cold Chromium profile, homepage LCP fell from 1,080 ms to 712 ms (1.52×), and layout CPU time fell from 558.3 ms to 234.1 ms (2.39×). The revised site painted earlier in all nine pairs. All 491 tracked baseline website files matched the baseline Git blobs used to build the archived site.
+
 An additional nine-pair control under the same browser and network settings compared the revised homepage with a 403-byte HTML page containing only its LCP paragraph. The full page painted in 640 ms and the paragraph alone in 144 ms (medians in that run). That control measures protocol and browser costs for this device profile. The 9 ms target still falls below the configured request latency. Timings will vary on other devices and networks.
 
 A separate interaction benchmark clicks the theme picker on the 2,058-element mobile homepage. At 4× CPU slowdown with reduced motion, switching palettes took 254.2 ms and choosing the active palette took 28.2 ms (medians of five trials). The measurement runs from trusted click to a task after the next animation frame. An experiment that restored keyboard focus earlier made the switch take longer, so the site keeps its original focus behavior.
@@ -60,7 +62,7 @@ A follow-up benchmark restored 27,000 Smart Categories results to their listing 
 
 ## Formal proofs and counterexamples
 
-Run `python3 scripts/check-smt.py` from the repository root with `z3` on your path. CI uses Z3 4.13.3. The checker expects all 41 negated invariants to be unsatisfiable and all 18 historical or boundary counterexamples to remain satisfiable, in the order specified for each of the 11 models. The models state the assumptions under which the results hold.
+Run `python3 scripts/check-smt.py` from the repository root with `z3` on your path. CI uses Z3 4.13.3. The checker expects all 52 negated invariants to be unsatisfiable and all 20 historical or boundary counterexamples to remain satisfiable, in the order specified for each of the 13 models. The models state the assumptions under which the results hold.
 
 ## Persisted photo resources
 
@@ -88,6 +90,8 @@ Removing a resource ID while an older fetch was outstanding repeatedly scanned a
 Run `python3 scripts/measure-codebase.py 80c9db9 HEAD` to compare committed trees. The total counts physical lines and bytes in regular UTF-8 text files, including generated text, tests, and documentation. Binary files and symlinks are excluded. A second count isolates authored product code and markup under the Apple app source directories, `website/src` and the browser scripts. It excludes the generated landing-page copies and the iOS developer scripts. Most of the overall reduction comes from generating identical catalogs and shared markup once per build.
 
 Across 20 non-English homepage dictionaries, five sections now share 182 English keys, saving 106,516 net tracked bytes. Seven alternating clean generations measured 146.3 ms before and 165.4 ms after that change. Sharing another 47 keys in the hero, privacy, download and open-source sections saved a further 28,785 bytes. Across the two changes, all 5,220 resolved translation values, 20 generated homepage components and 458 production website files remained byte-identical. A translation edited in the shared source appeared in the running German page after reload.
+
+The Mac photo and compression dictionaries share 111 more English keys across 20 languages, saving 73,957 tracked bytes. The planning, review and undo table removes another 151,434 repeated dictionary bytes across 289 keys and 5,780 values. A clean generation and the normal refresh each reproduced all 8,791,843 bytes of the Core, AppKit and Info.plist catalogs. The refresh left the source dictionaries unchanged.
 
 ## Localization parity
 

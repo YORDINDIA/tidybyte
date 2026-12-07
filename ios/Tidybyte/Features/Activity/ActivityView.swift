@@ -12,10 +12,6 @@ struct ActivityView: View {
     @Environment(LibraryChangeMonitor.self) private var libraryMonitor
     @Environment(AppNavigation.self) private var appNavigation
     @State private var selectedDay: Date?
-    /// Read by the formatted values below: the environment is what makes this
-    /// row re-render on a language change. `Formatters` resolves against
-    /// `Locale.current` on its own, which never changes.
-    @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -301,7 +297,7 @@ struct ActivityView: View {
                     .font(.headline)
 
                 ForEach(Array(viewModel.summary.recent.prefix(25).enumerated()), id: \.offset) { _, event in
-                    recentRow(event)
+                    RecentCleanupRow(event: event, color: color(for: event.kind))
                 }
 
                 Text("Only the first 25 are listed. Space freed by cleaning items stored only in iCloud may not be counted.")
@@ -310,62 +306,6 @@ struct ActivityView: View {
                     .padding(.top, Spacing.xs)
             }
         }
-    }
-
-    private func recentRow(_ event: CleanupEvent) -> some View {
-        Group {
-            if dynamicTypeSize.isAccessibilitySize {
-                // Accessibility sizes: the event and its values go full width
-                // below the fixed icon, so they never wrap per word.
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Image(systemName: event.kind.icon)
-                        .font(.caption)
-                        .foregroundStyle(color(for: event.kind))
-                    Text(LocalizedStringKey(event.kind.title))
-                        .font(.subheadline)
-                    Text(Formatters.dateTime(event.date, in: locale))
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                    Text(L10n.format("%lld item", fallback: "%lld items", event.itemCount))
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                    if event.freedBytes > 0 {
-                        Text("-\(event.freedBytes.formattedFileSize)")
-                            .font(.caption.bold().monospacedDigit())
-                            .foregroundStyle(.green)
-                    }
-                }
-            } else {
-                HStack(spacing: Spacing.md) {
-                    Image(systemName: event.kind.icon)
-                        .font(.caption)
-                        .foregroundStyle(color(for: event.kind))
-                        .frame(width: 24)
-
-                    VStack(alignment: .leading, spacing: Spacing.xs) {
-                        Text(LocalizedStringKey(event.kind.title))
-                            .font(.subheadline)
-                        Text(Formatters.dateTime(event.date, in: locale))
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                    }
-
-                    Spacer()
-
-                    VStack(alignment: .trailing, spacing: Spacing.xs) {
-                        Text(L10n.format("%lld item", fallback: "%lld items", event.itemCount))
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                        if event.freedBytes > 0 {
-                            Text("-\(event.freedBytes.formattedFileSize)")
-                                .font(.caption.bold().monospacedDigit())
-                                .foregroundStyle(.green)
-                        }
-                    }
-                }
-            }
-        }
-        .padding(.vertical, Spacing.xs)
     }
 
     // MARK: - Skeleton
@@ -380,5 +320,53 @@ struct ActivityView: View {
                 .frame(height: 160)
         }
         .padding(Spacing.lg)
+    }
+}
+
+struct RecentCleanupRow: View {
+    let event: CleanupEvent
+    let color: Color
+    @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        let icon = Image(systemName: event.kind.icon).font(.caption).foregroundStyle(color)
+        let title = Text(LocalizedStringKey(event.kind.title)).font(.subheadline)
+        let timestamp = Text(Formatters.dateTime(event.date, in: locale)).font(.caption2).foregroundStyle(.secondary)
+        let count = Text(L10n.format("%lld item", fallback: "%lld items", event.itemCount))
+            .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    icon
+                    title
+                    timestamp
+                    count
+                    savings
+                }
+            } else {
+                HStack(spacing: Spacing.md) {
+                    icon.frame(width: 24)
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        title
+                        timestamp
+                    }
+                    Spacer()
+                    VStack(alignment: .trailing, spacing: Spacing.xs) {
+                        count
+                        savings
+                    }
+                }
+            }
+        }
+        .padding(.vertical, Spacing.xs)
+    }
+
+    @ViewBuilder private var savings: some View {
+        if event.freedBytes > 0 {
+            Text("-\(event.freedBytes.formattedFileSize)")
+                .font(.caption.bold().monospacedDigit())
+                .foregroundStyle(.green)
+        }
     }
 }

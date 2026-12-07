@@ -102,16 +102,56 @@ final class GoogleKeychainTests: XCTestCase {
     /// A failed in-place update must leave the previous token in place. The old
     /// code deleted it first, so a failed add lost the last usable credential.
     func testFailedUpdateKeepsThePreviousToken() {
-        let fake = FakeKeychain(refuseAdds: false)
-        GoogleKeychain.backend = fake.backend
-        XCTAssertTrue(GoogleKeychain.save(sampleTokens()))
-        fake.updateStatus = errSecIO
-        let next = GoogleAuthService.Tokens(
-            accessToken: "next", refreshToken: "refresh",
-            expiresAt: Date(timeIntervalSince1970: 2_000_000_000)
-        )
-        XCTAssertFalse(GoogleKeychain.save(next))
-        XCTAssertEqual(GoogleKeychain.load(), sampleTokens())
+        let outcomes: [OSStatus?] = [nil, errSecIO, errSecInteractionNotAllowed]
+        for first in outcomes {
+            for second in outcomes {
+                let fake = FakeKeychain(refuseAdds: false)
+                GoogleKeychain.backend = fake.backend
+                var expected = sampleTokens()
+                XCTAssertTrue(GoogleKeychain.save(expected))
+                for (index, status) in [first, second].enumerated() {
+                    var next = sampleTokens()
+                    next.accessToken = "replacement-\(index)"
+                    fake.updateStatus = status
+                    XCTAssertEqual(GoogleKeychain.save(next), status == nil)
+                    if status == nil { expected = next }
+                    XCTAssertEqual(GoogleKeychain.load(), expected)
+                    XCTAssertEqual(fake.addCount, 1)
+                }
+            }
+        }
+    }
+
+    func testSignInRevokesOnlyAsOftenAsNeededAfterStorageFails() async throws {
+        for refuses in [false, true] {
+            for first in [200, 400, 503] {
+                for second in [200, 400, 503] {
+                    let fake = FakeKeychain(refuseAdds: refuses)
+                    GoogleKeychain.backend = fake.backend
+                    let auth = GoogleAuthService()
+                    var statuses = [first, second]
+                    auth.dataForRequest = { request in
+                        let url = try XCTUnwrap(request.url)
+                        XCTAssertEqual(url.path, "/revoke")
+                        XCTAssertEqual(request.httpBody, Data("token=access".utf8))
+                        let status = try XCTUnwrap(statuses.first)
+                        statuses.removeFirst()
+                        return (Data(), try XCTUnwrap(HTTPURLResponse(url: url, statusCode: status,
+                                                                      httpVersion: nil, headerFields: nil)))
+                    }
+                    do {
+                        try await auth.completeSignIn(with: sampleResponse())
+                        XCTAssertFalse(refuses)
+                    } catch {
+                        XCTAssertTrue(refuses)
+                        let expected: GoogleAuthError = first == 503 && second == 503 ? .grantNotRevoked : .keychainWriteFailed
+                        XCTAssertEqual(error as? GoogleAuthError, expected)
+                    }
+                    XCTAssertEqual(auth.isSignedIn, !refuses)
+                    XCTAssertEqual(statuses.count, refuses ? (first == 503 ? 0 : 1) : 2)
+                }
+            }
+        }
     }
 
     func testDelayedOAuthResponsesRespectTheActiveGrant() async throws {

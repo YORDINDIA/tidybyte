@@ -119,7 +119,8 @@ final class DuplicateFinderViewModel {
         // Captured before any await: a library change during the scan bumps the
         // epoch, and this run's result must then be dropped rather than
         // published as a pre-change count.
-        let scanEpoch = ScanResults.epoch
+        let scanStart = ScanResults.captureStart(for: .duplicates)
+        let scanEpoch = scanStart.epoch
         let currentScanType = scanType
         let savedCheckpoint = await loadCheckpoint(for: currentScanType)
         guard !Task.isCancelled, scanRunner.isCurrent(token), scanEpoch == ScanResults.epoch else { return }
@@ -279,7 +280,7 @@ final class DuplicateFinderViewModel {
         checkpointRunID = nil
         checkpointStartedAt = nil
         checkpointScope = nil
-        ScanResults.record(.duplicates, count: totalDuplicateCount, epoch: scanEpoch)
+        ScanResults.record(count: totalDuplicateCount, from: scanStart)
 
     }
 

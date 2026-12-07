@@ -1,5 +1,6 @@
 import Foundation
 import MacOSCleanerCore
+import Synchronization
 import XCTest
 
 final class SlaneToolServiceTests: XCTestCase {
@@ -48,6 +49,29 @@ final class SlaneToolServiceTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: folder.path))
     }
 
+    func testShredderSubmitsOnlySelectedFoldersWithoutProjectArchives() async throws {
+        let root = try TestFixtures.makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let layouts = ["Notes", "App.xcarchive", "Build/Products/Test.xcarchive", "Build/Products/Release"]
+        let folders = try layouts.enumerated().map { index, layout in
+            let directory = root.appendingPathComponent("Selection-\(index)", isDirectory: true)
+            try FileManager.default.createDirectory(at: directory.appendingPathComponent(layout),
+                                                    withIntermediateDirectories: true)
+            return directory
+        }
+        let allowed = Set([folders[0], folders[3]])
+        var subsets: [[URL]] = [[]]
+        for folder in folders { subsets += subsets.map { $0 + [folder] } }
+        for subset in subsets {
+            for selection in [subset, Array(subset.reversed())] {
+                let recorder = RemovalRequests()
+                let service = SlaneToolService(fileManager: RecordingFileManager(recorder: recorder), home: root)
+                _ = await service.removePermanently(urls: selection)
+                XCTAssertEqual(recorder.urls.withLock { $0 }, selection.filter(allowed.contains))
+            }
+        }
+    }
+
     func testCloudReportUsesProviderNativeOffloadCopy() async throws {
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("slane-cloud-\(UUID().uuidString)", isDirectory: true)
@@ -75,5 +99,23 @@ final class SlaneToolServiceTests: XCTestCase {
         let report = await SlaneToolService(home: root).report(for: .malwareRemoval)
 
         XCTAssertTrue(report.items.contains { $0.id.hasSuffix("/Downloads/Example.app") })
+    }
+}
+
+/// Records the policy-approved requests without removing the fixture folders.
+private final class RemovalRequests: Sendable {
+    let urls = Mutex<[URL]>([])
+}
+
+private final class RecordingFileManager: FileManager {
+    private let recorder: RemovalRequests
+
+    init(recorder: RemovalRequests) {
+        self.recorder = recorder
+        super.init()
+    }
+
+    override func removeItem(at url: URL) throws {
+        recorder.urls.withLock { $0.append(url) }
     }
 }

@@ -33,6 +33,15 @@ struct ReviewAccessibilityFixture: View {
             case "bursts":
                 BurstCleanerView.compactSummary(for: burstModel)
                     .dynamicTypeSize(.accessibility5)
+            case "activity":
+                ForEach(["en_US", "de_DE", "fr_FR"], id: \.self) { identifier in
+                    let start = Calendar.current.startOfDay(for: Date(timeIntervalSince1970: 1_700_000_000))
+                    let event = CleanupEvent(kind: .swipe, itemCount: 2, freedBytes: 0,
+                                             date: start.addingTimeInterval((alternate ? 13 : 12) * 3_600))
+                    RecentCleanupRow(event: event, color: .blue)
+                        .environment(\.locale, Locale(identifier: identifier))
+                        .dynamicTypeSize(alternate ? .accessibility1 : .large)
+                }
             case "stats":
                 VStack {
                     SessionStatRow(icon: "trash", color: .red, label: "Deleted", value: "42")

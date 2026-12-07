@@ -205,6 +205,11 @@ struct GroupSelectToggle: View {
     let isMarked: Bool
     let action: () -> Void
 
+    var selectionHint: Text {
+        isMarked ? Text("Unmarks every photo in this group")
+            : Text("Marks every photo in this group for deletion, except the one to keep")
+    }
+
     var body: some View {
         Button {
             HapticHelper.selection()
@@ -221,9 +226,7 @@ struct GroupSelectToggle: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityHint(isMarked
-                           ? "Unmarks every photo in this group"
-                           : "Marks every photo in this group for deletion, except the one to keep")
+        .accessibilityHint(selectionHint)
         .accessibilityAddTraits(isMarked ? .isSelected : [])
     }
 }

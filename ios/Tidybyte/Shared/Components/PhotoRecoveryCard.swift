@@ -57,6 +57,10 @@ struct PhotoRecoveryCard: View {
         }
     }
 
+    static func stepAccessibilityLabel(index: Int, key: String) -> Text {
+        Text(verbatim: "\(index + 1). ") + Text(LocalizedStringKey(key))
+    }
+
     private var stepsCard: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             ForEach(Array(presentation.steps.enumerated()), id: \.offset) { index, step in
@@ -82,7 +86,7 @@ struct PhotoRecoveryCard: View {
                 // `step` is a catalog key: speaking it as plain text would read
                 // the English source aloud in every other language.
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(verbatim: "\(index + 1). ") + Text(LocalizedStringKey(step)))
+                .accessibilityLabel(Self.stepAccessibilityLabel(index: index, key: step))
             }
         }
         .glassCard()
