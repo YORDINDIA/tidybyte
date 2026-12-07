@@ -123,15 +123,13 @@ struct RootView: View {
             )
         }
         .onChange(of: scenePhase) { _, newPhase in
+            Self.saveCachedLibraryReads(on: newPhase)
             if newPhase == .active {
                 permissionHandler.updateState()
                 // A widget button tapped while the app was backgrounded queued
                 // its route in the App Group; apply it on the way back up.
                 applyPendingWidgetRoute()
                 Task { await offerLimitedLibraryPickerIfNeeded() }
-            } else if newPhase == .background {
-                saveCachedLibraryReads()
-                Task { await SavedScanStore.flush() }
             }
         }
         .onChange(of: hasCompletedOnboarding) { _, _ in
@@ -291,13 +289,34 @@ struct RootView: View {
     /// (docs/large-library-performance.md), and finish the saved-scan writes
     /// still queued. Both run off the main thread, under a background-task
     /// assertion so iOS lets them finish.
-    private func saveCachedLibraryReads() {
-        let task = BackgroundTaskAssertion()
-        task.id = UIApplication.shared.beginBackgroundTask(withName: "TidyByte library cache") { task.end() }
-        Task.detached(priority: .utility) {
-            PhotoLibraryService.shared.saveCachedResources()
-            await SavedScanStore.flush()
-            await task.end()
+    @MainActor
+    @discardableResult
+    static func saveCachedLibraryReads(
+        on phase: ScenePhase,
+        begin: @MainActor (@escaping @MainActor @Sendable () -> Void) -> UIBackgroundTaskIdentifier = {
+            UIApplication.shared.beginBackgroundTask(withName: "TidyByte library cache", expirationHandler: $0)
+        },
+        end: @escaping @MainActor (UIBackgroundTaskIdentifier) -> Void = { UIApplication.shared.endBackgroundTask($0) },
+        save: @escaping @Sendable () -> Void = { PhotoLibraryService.shared.saveCachedResources() },
+        flush: @escaping @Sendable () async -> Void = { await SavedScanStore.flush() }
+    ) -> Task<Void, Never>? {
+        guard phase == .background else { return nil }
+        var id = UIBackgroundTaskIdentifier.invalid
+        var endRequested = false
+        let finish: @MainActor @Sendable () -> Void = {
+            endRequested = true
+            guard id != .invalid else { return }
+            let current = id
+            id = .invalid
+            end(current)
+        }
+        id = begin(finish)
+        // Expiration can request the end before begin has returned its identifier.
+        if endRequested { finish() }
+        return Task.detached(priority: .utility) {
+            save()
+            await flush()
+            await finish()
         }
     }
 
@@ -423,18 +442,5 @@ private extension View {
         } else {
             self
         }
-    }
-}
-
-/// One `beginBackgroundTask` assertion, ended once: by the work, or by iOS
-/// when the background time runs out.
-@MainActor
-private final class BackgroundTaskAssertion {
-    var id = UIBackgroundTaskIdentifier.invalid
-
-    func end() {
-        guard id != .invalid else { return }
-        UIApplication.shared.endBackgroundTask(id)
-        id = .invalid
     }
 }
