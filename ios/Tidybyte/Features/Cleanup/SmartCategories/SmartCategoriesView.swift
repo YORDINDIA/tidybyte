@@ -89,7 +89,8 @@ struct SmartCategoriesView: View {
                     idleView
                         .transition(.stateTransition)
                 case .scanning(let progress):
-                    scanningView(progress: progress)
+                    scanningView(progress: progress, photoCount: viewModel.analyzedPhotoCount)
+                        .fadeSlideIn()
                         .transition(.stateTransition)
                 case .completed:
                     results(areCategoriesEmpty: viewModel.categorizedPhotos.isEmpty, savedDate: viewModel.savedScanDate)
@@ -226,7 +227,7 @@ struct SmartCategoriesView: View {
 
     // MARK: - Scanning View
 
-    private func scanningView(progress: Float) -> some View {
+    func scanningView(progress: Float, photoCount: Int) -> ToolScanningView {
         ToolScanningView(
             icon: "sparkles.rectangle.stack",
             tint: .pink,
@@ -237,7 +238,7 @@ struct SmartCategoriesView: View {
             detail: L10n.format(
                 "%lld photos",
                 fallback: "%lld photos",
-                viewModel.analyzedPhotoCount
+                photoCount
             ),
             onCancel: {
                 HapticHelper.impact(.light)
@@ -249,7 +250,6 @@ struct SmartCategoriesView: View {
                 viewModel.cancelScan(persistCheckpoint: false)
             }
         )
-        .fadeSlideIn()
     }
 
     // MARK: - Results View
