@@ -181,13 +181,21 @@ enum HappyPathReporter {
         }
     }
 
-    /// Consumes a milestone held back by an early exit and reports whether to
-    /// present it now. The milestone is cleared either way — it has nowhere
-    /// left to go — but a user who has rated the app since earning it must not
-    /// see the prompt again, matching the `hasRatedApp` gate in
-    /// `recordSuccessfulAction`.
-    static func consumePendingReviewMilestone(hasRated: Bool, in defaults: UserDefaults = .standard) -> Bool {
+    /// A mid-deck exit can earn a milestone. The next finished session claims it before counting another action.
+    static func recordSessionSuccess(isFinished: Bool, now: Date = .now, in defaults: UserDefaults = .standard) -> Bool {
+        if isFinished, AppPreferences.hasPendingReviewMilestone(in: defaults) {
+            return consumePendingReviewMilestone(hasRated: AppPreferences.hasRatedApp(in: defaults), now: now, in: defaults)
+        }
+        guard AppPreferences.recordSuccessfulAction(now: now, in: defaults) else { return false }
+        if isFinished { return true }
+        AppPreferences.savePendingReviewMilestone(true, in: defaults)
+        return false
+    }
+
+    /// Another tool can present a prompt, or the user can rate the app, while this milestone waits.
+    static func consumePendingReviewMilestone(hasRated: Bool, now: Date = .now, in defaults: UserDefaults = .standard) -> Bool {
         AppPreferences.savePendingReviewMilestone(false, in: defaults)
-        return !hasRated
+        return AppPreferences.canPresentReview(lastPromptAt: AppPreferences.lastReviewPromptDate(in: defaults),
+                                              hasRated: hasRated, now: now)
     }
 }
