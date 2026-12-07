@@ -41,6 +41,25 @@ final class AppLanguageTests: XCTestCase {
         XCTAssertNil(AppLanguage.match(identifier: "zh-HK"))
     }
 
+    func testChineseLanguagePreferenceUsesOnlyTheLanguageScriptAndRegion() {
+        for script in ["", "Hans", "Hant"] {
+            for region in ["", "CN", "SG", "HK", "TW", "MO"] {
+                let supported = script == "Hans" || (script.isEmpty && !["HK", "TW", "MO"].contains(region))
+                for suffix in [[], ["x", "hans"], ["x", "hant"], ["u", "rg", "twzzzz", "x", "hans"]] {
+                    let core = ["zh", script, region].filter { !$0.isEmpty }
+                    for separator in ["-", "_"] {
+                        let tag = (core + suffix).joined(separator: separator)
+                        for spelling in [tag, tag.uppercased()] {
+                            let fallback: AppLanguage = supported ? .chineseSimplified : .french
+                            XCTAssertEqual(AppLanguage.match(identifier: spelling), supported ? .chineseSimplified : nil, spelling)
+                            XCTAssertEqual(AppLanguage.matchingDeviceLanguage(preferred: [spelling, "fr"]), fallback, spelling)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     func testExplicitSimplifiedScriptOutranksATraditionalRegion() {
         // These regions imply Traditional on their own, so without the script
         // check they fell through to the English fallback even though
