@@ -15,6 +15,7 @@ EXPECTED = {
     "ios/scripts/perf/oauth-grant.smt2": "unsat unsat unsat unsat unsat unsat sat sat sat sat",
     "ios/scripts/perf/resource-clear.smt2": "unsat unsat unsat sat sat",
     "ios/scripts/perf/resource-file.smt2": "unsat unsat unsat unsat unsat sat sat",
+    "ios/scripts/perf/scan-counts.smt2": "unsat unsat unsat unsat sat unsat",
     "ios/scripts/perf/scan-progress.smt2": "unsat unsat unsat sat sat",
     "ios/scripts/perf/swipe-decision.smt2": "unsat unsat unsat sat",
     "ios/scripts/perf/thumbnail-stamp.smt2": "unsat unsat unsat sat",
