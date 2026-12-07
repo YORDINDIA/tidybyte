@@ -96,6 +96,61 @@ final class MacCoreScanTests: XCTestCase {
         XCTAssertEqual(result.decision, .allowed)
     }
 
+    func testReviewVerificationRejectsPackagesWithProtectedDescendants() throws {
+        for prefix in ["", "Contents/Media/"] {
+            for (name, protected) in [("id_rsa", true), (".env", true), ("preview.txt", false)] {
+                let package = try makeFolder("\(UUID().uuidString)/Notes.keynote")
+                let folder = package.appendingPathComponent(prefix, isDirectory: true)
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                try Data("fixture".utf8).write(to: folder.appendingPathComponent(name))
+                let summary = try ReviewSafety.packageSummary(package)
+                var item = ReviewItem(id: package.path, source: .file(package), name: "Notes.keynote",
+                                      kind: .document, bytes: summary.bytes)
+                item.root = try root
+                item.identity = try ReviewSafety.identity(at: package)
+                item.isPackage = true
+                item.packageVersion = summary.version
+                if protected {
+                    XCTAssertThrowsError(try ReviewSafety.verify(item), prefix + name)
+                } else {
+                    XCTAssertNoThrow(try ReviewSafety.verify(item), prefix + name)
+                }
+            }
+        }
+    }
+
+    func testFolderAuditsNameProtectedChildrenOnlyForDestructiveActions() async throws {
+        let auditor = SafetyAuditor()
+        let destination = try makeFolder("destination")
+        for prefix in ["", "one/two/"] {
+            for (name, protected) in [("id_rsa", true), (".env", true), ("readme.txt", false)] {
+                let folder = try makeFolder(UUID().uuidString)
+                let parent = folder.appendingPathComponent(prefix, isDirectory: true)
+                try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true)
+                let child = parent.appendingPathComponent(name)
+                try Data("fixture".utf8).write(to: child)
+                let file = try await record(for: folder)
+                for type: ActionType in [.moveToTrash, .move, .archive, .rename, .tag] {
+                    var action = trashAction(for: file)
+                    action.actionType = type
+                    if [.archive, .move, .rename].contains(type) { action.destination = destination }
+                    let shouldBlock = protected && type != .tag
+                    do {
+                        let result = try await auditor.audit(action: action, filesByID: [file.id: file])
+                        XCTAssertFalse(shouldBlock, "\(type) allowed \(prefix + name)")
+                        XCTAssertEqual(result.decision, .allowed)
+                    } catch SafetyAuditError.containsProtectedContent(let target, let blocked) {
+                        XCTAssertTrue(shouldBlock, "\(type) rejected \(prefix + name)")
+                        XCTAssertEqual(target.resolvingSymlinksInPath().path, folder.resolvingSymlinksInPath().path)
+                        XCTAssertEqual(blocked.resolvingSymlinksInPath().path, child.resolvingSymlinksInPath().path)
+                    } catch {
+                        XCTFail("\(type) for \(prefix + name): \(error)")
+                    }
+                }
+            }
+        }
+    }
+
     // MARK: - Descendant rule: build folders are removable, credentials are never taken along
 
     private func makeFolder(_ relative: String) throws -> URL {
