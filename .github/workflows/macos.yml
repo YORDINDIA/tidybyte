@@ -15,6 +15,11 @@ on:
       - ios/scripts/localization/format-placeholders*.mjs
       - .github/workflows/macos.yml
   workflow_dispatch:
+    inputs:
+      photokit_benchmark:
+        description: Run the 27,000-photo iOS Release benchmark instead of Mac QA
+        type: boolean
+        default: false
 
 concurrency:
   group: macos-${{ github.event.pull_request.number || github.ref }}
@@ -26,6 +31,7 @@ env:
 
 jobs:
   qa:
+    if: ${{ !inputs.photokit_benchmark }}
     name: Build, lint, test
     runs-on: macos-26
     # Headroom for capacity-constrained macOS runners: builds ~4 min, tests
@@ -132,4 +138,29 @@ jobs:
           # upload-artifact resolves paths from the workspace root, not the
           # working directory.
           path: macos/test.log
+          retention-days: 14
+
+  photokit-benchmark:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.photokit_benchmark }}
+    name: PhotoKit 27,000-photo Release benchmark
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Measure a fresh simulator library
+        working-directory: ios
+        run: python3 scripts/perf/benchmark-photokit.py
+      - name: Save simulator measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: photokit-27000
+          path: ${{ runner.temp }}/photokit-27000/
           retention-days: 14
