@@ -192,17 +192,17 @@ final class CleanupInteractionStateTests: XCTestCase {
     /// republish its pre-change count, so the home badge advertised results that
     /// no longer existed.
     func testScanResultRecordedBeforeALibraryChangeIsNotPublished() {
-        let staleEpoch = ScanResults.epoch
+        let staleScan = ScanResults.captureStart(for: .blurry)
         // The library changed: cached counts expire and a new epoch starts.
         ScanResults.invalidate()
         XCTAssertNil(ScanResults.counts[.blurry], "invalidate must expire the cached count")
 
         // The pre-change scan finishes late: its count is dropped.
-        ScanResults.record(.blurry, count: 12, epoch: staleEpoch)
+        ScanResults.record(count: 12, from: staleScan)
         XCTAssertNil(ScanResults.counts[.blurry], "a pre-change scan must not republish")
 
         // A scan that started after the change publishes normally.
-        ScanResults.record(.blurry, count: 7, epoch: ScanResults.epoch)
+        ScanResults.record(count: 7, from: ScanResults.captureStart(for: .blurry))
         XCTAssertEqual(ScanResults.counts[.blurry], 7)
     }
 
@@ -223,7 +223,7 @@ final class CleanupInteractionStateTests: XCTestCase {
     /// Finished scans expire on change; counts derived from the current list
     /// (a tool's own delete or prune) survive it.
     func testLibraryChangedAdvancesTheEpochOncePerGeneration() {
-        ScanResults.record(.screenshots, count: 3, epoch: ScanResults.epoch)
+        ScanResults.record(count: 3, from: ScanResults.captureStart(for: .screenshots))
 
         let generation = 70_001
         ScanResults.libraryChanged(to: generation)
@@ -231,7 +231,7 @@ final class CleanupInteractionStateTests: XCTestCase {
 
         // Re-observing the same generation advances nothing: a scan published
         // now stays visible.
-        ScanResults.record(.screenshots, count: 3, epoch: ScanResults.epoch)
+        ScanResults.record(count: 3, from: ScanResults.captureStart(for: .screenshots))
         ScanResults.libraryChanged(to: generation)
         XCTAssertEqual(ScanResults.counts[.screenshots], 3)
 
@@ -252,9 +252,9 @@ final class CleanupInteractionStateTests: XCTestCase {
     /// while a count derived from the current list — a tool's own delete or
     /// prune — survives it.
     func testCountDerivedAfterTheChangeSurvivesLibraryChanged() {
-        let staleEpoch = ScanResults.epoch
+        let staleScan = ScanResults.captureStart(for: .blurry)
         ScanResults.libraryChanged(to: 70_002)
-        ScanResults.record(.blurry, count: 12, epoch: staleEpoch)
+        ScanResults.record(count: 12, from: staleScan)
         XCTAssertNil(ScanResults.counts[.blurry], "a pre-change scan must not republish")
 
         ScanResults.record(.blurry, count: 7)

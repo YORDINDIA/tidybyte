@@ -201,8 +201,8 @@ final class CleanupFeaturesTests: XCTestCase {
         })
         vm.categorizedPhotos = [CategorizedPhoto(id: "a", asset: asset(), categories: [.other], contentLabels: ["dog": 0.9], wasAnalyzed: true)]
         ScanResults.record(.chatMedia, count: 10)
-        ScanResults.record(.blurry, count: 5, epoch: ScanResults.epoch)
-        let oldEpoch = ScanResults.epoch
+        let oldScan = ScanResults.captureStart(for: .blurry)
+        ScanResults.record(count: 5, from: oldScan)
         vm.searchText = "dog"
         let task = vm.submitSearch()
         await fulfillment(of: [started], timeout: 2)
@@ -210,9 +210,9 @@ final class CleanupFeaturesTests: XCTestCase {
         let monitor = LibraryChangeMonitor()
         monitor.permissionDidChange()
         XCTAssertEqual(monitor.generation, 1)
-        XCTAssertGreaterThan(ScanResults.epoch, oldEpoch)
+        XCTAssertGreaterThan(ScanResults.epoch, oldScan.epoch)
         XCTAssertTrue(ScanResults.counts.isEmpty)
-        ScanResults.record(.blurry, count: 5, epoch: oldEpoch)
+        ScanResults.record(count: 5, from: oldScan)
         XCTAssertTrue(ScanResults.counts.isEmpty)
         continuation.finish()
         await task?.value

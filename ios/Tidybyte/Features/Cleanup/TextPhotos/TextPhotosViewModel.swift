@@ -337,7 +337,8 @@ final class TextPhotosViewModel {
         guard scanRunner.isCurrent(token) else { return }
         // Captured before any await, so a library change during the scan drops
         // this run's count instead of publishing a pre-change one.
-        let scanEpoch = ScanResults.epoch
+        let scanStart = ScanResults.captureStart(for: .textPhotos)
+        let scanEpoch = scanStart.epoch
         beginScan()
 
         let cutoff = TextPhotoPolicy.scanAge.cutoff(from: scanDate)
@@ -397,11 +398,12 @@ final class TextPhotosViewModel {
             return
         }
         scanState = .scanning(1.0)
-        scanState = .completed
         scannedAt = .now
         savedScanDate = nil
-        // Assigned after `.completed`, so the didSet records the derived count.
+        // Publishing this batch completes the scan; it is not a separate live-list edit.
         publishMatches()
+        scanState = .completed
+        saveScan()
         if pendingPrune {
             pendingPrune = false
             await pruneDeleted()
@@ -411,7 +413,7 @@ final class TextPhotosViewModel {
         } else {
             SavedScanStore.removeCheckpoint(name: Self.savedName)
         }
-        ScanResults.record(.textPhotos, count: visiblePhotos.count, epoch: scanEpoch)
+        ScanResults.record(count: visiblePhotos.count, from: scanStart)
     }
 
     /// A library change that lands mid-scan is applied when the scan ends.

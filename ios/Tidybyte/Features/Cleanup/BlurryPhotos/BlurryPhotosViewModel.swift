@@ -179,7 +179,8 @@ final class BlurryPhotosViewModel {
         // Captured before any await: a library change during the scan bumps the
         // epoch, and this run's result must then be dropped rather than
         // published as a pre-change count.
-        let scanEpoch = ScanResults.epoch
+        let scanStart = ScanResults.captureStart(for: .blurry)
+        let scanEpoch = scanStart.epoch
         let savedCheckpoint = await SavedScanStore.loadCheckpoint(
             CheckpointPayload.self, name: Self.savedName, stamp: sensitivity.rawValue
         )
@@ -355,7 +356,7 @@ final class BlurryPhotosViewModel {
             pendingPrune = false
             await pruneDeleted()
         }
-        ScanResults.record(.blurry, count: analyzedPhotos.count, epoch: scanEpoch)
+        ScanResults.record(count: analyzedPhotos.count, from: scanStart)
     }
 
     private func updateProgress(token: Int, processedCount: Int, total: Int) {
