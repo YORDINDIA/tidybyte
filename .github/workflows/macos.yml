@@ -107,6 +107,7 @@ jobs:
       - name: MCP end-to-end (fold and undo on APFS)
         run: |
           swift build --product tidybyte-mcp
+          python3 -B Scripts/test-mcp-fixture.py
           python3 Scripts/mcp-e2e.py .build/debug/tidybyte-mcp
 
       - name: App bundle smoke build

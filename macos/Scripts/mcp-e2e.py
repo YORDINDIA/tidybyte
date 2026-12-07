@@ -16,6 +16,7 @@ are removed at the end.
 Usage: Scripts/mcp-e2e.py [path-to-tidybyte-mcp-binary]
 """
 
+import contextlib
 import hashlib
 import json
 import os
@@ -95,6 +96,31 @@ def inside(root, path):
     return path == root or path.startswith(root + os.sep)
 
 
+@contextlib.contextmanager
+def original_directory(path):
+    # Keep the original inode allocated even if the server removes its last
+    # directory entry. An immediately recreated directory can reuse a freed inode.
+    fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        st = os.fstat(fd)
+        yield st.st_dev, st.st_ino
+    finally:
+        os.close(fd)
+
+
+def check_fixture(root, canary, root_id, canary_id, canary_before, check):
+    """Verify the original directories and the files the smoke test permits."""
+    check("canary outside the fixture is unchanged",
+          canary_before is not None and os.path.isdir(canary) and identity(canary) == canary_id
+          and tree(canary) == canary_before)
+    if not os.path.isdir(root) or identity(root) != root_id:
+        check("the fixture root survived the run", False, root)
+        return
+    allowed = {"a/blob.bin", "b/blob.bin", "a", "b", "home", "tmp", *DATABASE_FILES}
+    stray = sorted(set(tree(root)) - allowed)
+    check("nothing outside the fixture layout was written", not stray, ", ".join(stray))
+
+
 def main():
     if not os.path.exists(BINARY):
         print(f"FAIL: binary not found at {BINARY}; run swift build first")
@@ -113,6 +139,11 @@ def main():
         print(f"FAIL: unsafe fixture layout root={root_real} canary={canary_real}")
         return 2
 
+    with original_directory(root) as root_id, original_directory(canary) as canary_id:
+        return run_fixture(root, canary, root_id, canary_id)
+
+
+def run_fixture(root, canary, root_id, canary_id):
     failures = []
     proc = None
     canary_before = None
@@ -322,25 +353,11 @@ def main():
         if proc is not None:
             try:
                 proc.kill()
-                proc.wait(timeout=10)
+                proc.communicate(timeout=10)
             except Exception:
                 pass
 
-        # Containment checks. The canary must be untouched, and ROOT must hold
-        # only what the test made: the two fixture files, the database with its
-        # journal files, and the empty HOME and TMPDIR.
-        # Each check runs unconditionally. A deleted canary or root is a failure,
-        # not a skipped check: tree() of a missing directory is {}, which differs
-        # from the recorded state.
-        check("canary outside the fixture is unchanged",
-              canary_before is not None and os.path.isdir(canary) and tree(canary) == canary_before)
-        if os.path.isdir(root):
-            allowed = {"a/blob.bin", "b/blob.bin", "a", "b", "home", "tmp"}
-            stray = [rel for rel in tree(root)
-                     if rel not in allowed and rel not in DATABASE_FILES]
-            check("nothing outside the fixture layout was written", not stray, ", ".join(sorted(stray)))
-        else:
-            check("the fixture root survived the run", False, root)
+        check_fixture(root, canary, root_id, canary_id, canary_before, check)
         shutil.rmtree(root, ignore_errors=True)
         shutil.rmtree(canary, ignore_errors=True)
 
