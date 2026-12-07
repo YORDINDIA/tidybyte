@@ -91,7 +91,7 @@ final class MacAppScanTests: XCTestCase {
         try await waitUntil { model.plan != nil && !model.isScanning }
     }
 
-    func waitUntil(_ condition: () -> Bool) async throws {
+    @nonobjc func waitUntil(_ condition: () -> Bool) async throws {
         let deadline = Date().addingTimeInterval(20)
         while !condition() {
             guard Date() < deadline else { throw Timeout() }
