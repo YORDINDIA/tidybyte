@@ -431,9 +431,9 @@ struct SessionStatRow: View {
                 }
             }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(label))
-        .accessibilityValue(Text(verbatim: value))
+        .accessibilityRepresentation {
+            Text(label).accessibilityValue(Text(verbatim: value))
+        }
     }
 }
 

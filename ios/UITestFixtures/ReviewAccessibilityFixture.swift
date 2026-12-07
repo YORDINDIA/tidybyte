@@ -29,7 +29,7 @@ struct ReviewAccessibilityFixture: View {
                 LivePhotoReviewButton(asset: asset, disabled: false, review: preview) {
                     Color.gray
                 }
-                probe(labelContaining: alternate ? "2023" : "2020", readHint: true)
+                probe(.hint(alternate ? "2023" : "2020"))
             case "bursts":
                 BurstCleanerView.compactSummary(for: burstModel)
                     .dynamicTypeSize(.accessibility5)
@@ -42,20 +42,21 @@ struct ReviewAccessibilityFixture: View {
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("sample-stats")
                 .dynamicTypeSize(alternate ? .accessibility5 : .large)
+                probe(.statRows)
             case "local":
                 if cached {
                     SelectableMediaGridCell(asset: asset, isSelected: selected, itemName: "photo",
                                             onPreview: preview, onToggleSelection: { selected.toggle() })
                         .frame(width: 120, height: 120)
                 }
-                probe(labelContaining: "Preview photo", readHint: false)
+                probe(.activate("Preview photo"))
             case "cloud":
                 let item = CloudMediaItem(id: asset.id, kind: alternate ? .video : .photo, createTime: nil,
                                          filename: asset.id, mimeType: alternate ? "video/mp4" : "image/jpeg",
                                          width: 200, height: 100, baseUrl: "", fileSize: asset.fileSize)
                 CloudReviewTile(id: item.id, item: item, image: nil, badge: nil, selected: selected,
                                 preview: preview, toggle: { selected.toggle() })
-                probe(labelContaining: alternate ? "Preview video" : "Preview photo", readHint: false)
+                probe(.activate(alternate ? "Preview video" : "Preview photo"))
             default:
                 EmptyView()
             }
@@ -90,8 +91,8 @@ struct ReviewAccessibilityFixture: View {
 
     private func preview() { result = "Opened " + asset.id }
 
-    private func probe(labelContaining fragment: String, readHint: Bool) -> some View {
-        AccessibilityProbe(fragment: fragment, readHint: readHint, report: { result = $0 })
+    private func probe(_ operation: AccessibilityProbe.Operation) -> some View {
+        AccessibilityProbe(operation: operation, report: { result = $0 })
             .frame(height: 44)
     }
 }
@@ -100,8 +101,11 @@ struct ReviewAccessibilityFixture: View {
 /// Ask the installed UIKit accessibility element itself for its default action
 /// or hint. A missing element or an unhandled action is visible to the test.
 private struct AccessibilityProbe: UIViewRepresentable {
-    let fragment: String
-    let readHint: Bool
+    enum Operation {
+        case hint(String), activate(String), statRows
+    }
+
+    let operation: Operation
     let report: (String) -> Void
 
     func makeUIView(context: Context) -> UIButton {
@@ -116,34 +120,48 @@ private struct AccessibilityProbe: UIViewRepresentable {
         button.addAction(UIAction(identifier: identifier) { [weak button] _ in
             guard let window = button?.window else { return }
             var visited = Set<ObjectIdentifier>()
-            func find(_ node: NSObject) -> NSObject? {
-                guard visited.insert(ObjectIdentifier(node)).inserted, !node.accessibilityElementsHidden else { return nil }
-                if node.isAccessibilityElement, node.accessibilityTraits.contains(.button),
-                   node.accessibilityLabel?.contains(fragment) == true { return node }
+            var targets: [NSObject] = []
+            func visit(_ node: NSObject) {
+                guard visited.insert(ObjectIdentifier(node)).inserted, !node.accessibilityElementsHidden else { return }
+                if node.isAccessibilityElement {
+                    targets.append(node)
+                    // For a focus traversal, an element represents its children.
+                    if case .statRows = operation { return }
+                }
                 if let children = node.accessibilityElements as? [NSObject] {
-                    for child in children { if let found = find(child) { return found } }
+                    children.forEach(visit)
                 } else {
                     let count = node.accessibilityElementCount()
                     if count > 0, count != NSNotFound {
                         for index in 0..<count {
-                            if let child = node.accessibilityElement(at: index) as? NSObject,
-                               let found = find(child) { return found }
+                            if let child = node.accessibilityElement(at: index) as? NSObject { visit(child) }
                         }
                     }
-                    if let view = node as? UIView {
-                        for child in view.subviews { if let found = find(child) { return found } }
-                    }
+                    if let view = node as? UIView { view.subviews.forEach(visit) }
                 }
-                return nil
             }
-            guard let element = find(window) else {
-                report("Missing element")
-                return
-            }
-            if readHint {
-                report(element.accessibilityHint ?? "Missing hint")
-            } else if !element.accessibilityActivate() {
-                report("Unhandled action")
+            visit(window)
+            switch operation {
+            case .statRows:
+                let labels = targets.compactMap { element -> String? in
+                    guard let label = element.accessibilityLabel,
+                          ["Deleted", "42", "Trash", "Reference image"].contains(label)
+                            || element.accessibilityTraits.contains(.image) else { return nil }
+                    return "\(label)=\(element.accessibilityValue ?? "")"
+                }
+                report(labels.sorted().joined(separator: "|"))
+            case .hint(let fragment), .activate(let fragment):
+                guard let element = targets.first(where: {
+                    $0.accessibilityTraits.contains(.button) && $0.accessibilityLabel?.contains(fragment) == true
+                }) else {
+                    report("Missing element")
+                    return
+                }
+                if case .hint = operation {
+                    report(element.accessibilityHint ?? "Missing hint")
+                } else if !element.accessibilityActivate() {
+                    report("Unhandled action")
+                }
             }
         }, for: .touchUpInside)
     }

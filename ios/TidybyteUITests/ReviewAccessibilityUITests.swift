@@ -66,12 +66,11 @@ final class ReviewAccessibilityUITests: XCTestCase {
         let app = launch("stats")
         for _ in 0..<2 {
             let group = app.descendants(matching: .any)["sample-stats"]
-            let stat = group.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Deleted"))
-            XCTAssertTrue(stat.firstMatch.waitForExistence(timeout: 5))
-            XCTAssertEqual(stat.count, 1, group.debugDescription)
-            XCTAssertEqual(stat.firstMatch.value as? String, "42")
-            XCTAssertTrue(group.images["Reference image"].exists)
-            XCTAssertEqual(group.images.count, 1, group.debugDescription)
+            XCTAssertTrue(group.images["Reference image"].waitForExistence(timeout: 5))
+            // XCUI includes visual descendants under grouped rows. Ask the installed
+            // accessibility provider which elements can actually receive focus.
+            app.buttons["Probe accessibility"].tap()
+            expectResult("Deleted=42|Reference image=", in: app)
             app.buttons["Next sample"].tap()
         }
     }
