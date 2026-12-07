@@ -13,6 +13,61 @@ final class SelectToggleGeometryTests: XCTestCase {
         return nil
     }
 
+    func testMountedSelectionButtonsRelabelBothStatesInEveryAppLanguage() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let store = LanguageStore()
+        let previous = store.language
+        defer { store.setLanguage(previous) }
+        let names = ["photo", "IMG 50% 📷.HEIC"]
+        let buttons = VStack {
+            ForEach(names, id: \.self) { name in
+                HStack {
+                    SelectToggle(isSelected: false, itemName: name) {}
+                    SelectToggle(isSelected: true, itemName: name) {}
+                }
+            }
+        }
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIHostingController(rootView: buttons.modifier(RootLanguageEnvironment(languageStore: store)))
+        window.isHidden = false
+        defer { window.isHidden = true }
+
+        func controls(in view: UIView) -> [UIButton] {
+            if let control = view as? UIButton { return [control] }
+            return view.subviews.flatMap { controls(in: $0) }
+        }
+
+        // Keep the same screen mounted while the user's in-app language changes.
+        for language in AppLanguage.concreteLanguages + [.english] {
+            store.setLanguage(language)
+            let url = try XCTUnwrap(Bundle.main.url(forResource: language.rawValue, withExtension: "lproj"))
+            let bundle = try XCTUnwrap(Bundle(url: url))
+            var expected: [String: Bool] = [:]
+            for (key, selected) in [("Select %@", false), ("Deselect %@", true)] {
+                let template = bundle.localizedString(forKey: key, value: key, table: nil)
+                for name in names {
+                    expected[template.replacingOccurrences(of: "%@", with: name)] = selected
+                }
+            }
+            func matches() -> Bool {
+                let found = controls(in: window)
+                return found.count == expected.count && found.allSatisfy {
+                    expected[$0.accessibilityLabel ?? ""] == $0.isSelected
+                } && Set(found.compactMap(\.accessibilityLabel)) == Set(expected.keys)
+            }
+            let clock = ContinuousClock()
+            let deadline = clock.now.advanced(by: .seconds(3))
+            while !matches() && clock.now < deadline {
+                window.layoutIfNeeded()
+                try await Task.sleep(for: .milliseconds(15))
+            }
+            guard matches() else {
+                let actual = controls(in: window).compactMap(\.accessibilityLabel)
+                return XCTFail("\(language.rawValue): expected \(expected.keys.sorted()), rendered \(actual)")
+            }
+        }
+    }
+
     func testWindowRoutesTheEntireSelectionSquareToItsNativeButton() async throws {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         for grid in [false, true] {
