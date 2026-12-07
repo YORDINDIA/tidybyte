@@ -328,44 +328,14 @@ struct LivePhotosConverterView: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.md))
             : AnyLayout(HStackLayout(spacing: Spacing.md))
         return layout {
-            Button {
-                HapticHelper.impact(.light)
-                review = ReviewStart(itemId: item.id, saved: savedReviewDecisions())
-            } label: {
-                HStack(spacing: Spacing.md) {
-                    Self.thumbnail(for: item, photoService: photoService)
-                        .frame(width: 60, height: 60)
-                        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.small))
-                        .overlay(alignment: .bottomLeading) {
-                            if item.asset.isFavorite {
-                                FavoriteMark().padding(Spacing.xs)
-                            }
-                        }
-
-                    VStack(alignment: .leading, spacing: Spacing.xs) {
-                        if let date = item.asset.creationDate {
-                            Text(date, format: .dateTime.day().month(.abbreviated).year())
-                                .font(.subheadline)
-                        }
-
-                        // Current size. Actual savings depend on the photo and are shown
-                        // after conversion rather than guessed up front.
-                        HStack(spacing: Spacing.xs) {
-                            Text(verbatim: "\(item.asset.fileSize.formattedFileSize) · \(item.asset.resolution)")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-
-                    Spacer()
-                }
-                .contentShape(Rectangle())
+            LivePhotoReviewButton(asset: item.asset,
+                                disabled: !item.conversionState.isConvertible || viewModel.convertingAll || viewModel.isBusy,
+                                review: {
+                                    HapticHelper.impact(.light)
+                                    review = ReviewStart(itemId: item.id, saved: savedReviewDecisions())
+                                }) {
+                Self.thumbnail(for: item, photoService: photoService)
             }
-            .buttonStyle(.plain)
-            // Converting, saved and converted rows have nothing left to review.
-            .disabled(!item.conversionState.isConvertible || viewModel.convertingAll || viewModel.isBusy)
-            .accessibilityHint("Review with Swipe")
-
             conversionButton(for: item)
         }
     }
@@ -434,4 +404,48 @@ private struct ReviewStart: Identifiable {
     let itemId: String?
     /// True = convert, false = keep the Live Photo.
     let saved: [String: Bool]
+}
+
+struct LivePhotoReviewButton<Thumbnail: View>: View {
+    let asset: AssetSummary
+    let disabled: Bool
+    let review: () -> Void
+    @ViewBuilder var thumbnail: Thumbnail
+
+    var body: some View {
+        Button(action: review) {
+            HStack(spacing: Spacing.md) {
+                thumbnail
+                    .frame(width: 60, height: 60)
+                    .clipShape(RoundedRectangle(cornerRadius: CornerRadius.small))
+                    .overlay(alignment: .bottomLeading) {
+                        if asset.isFavorite {
+                            FavoriteMark().padding(Spacing.xs)
+                        }
+                    }
+
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    if let date = asset.creationDate {
+                        Text(date, format: .dateTime.day().month(.abbreviated).year())
+                            .font(.subheadline)
+                    }
+
+                    // Current size. Actual savings depend on the photo and are shown
+                    // after conversion rather than guessed up front.
+                    HStack(spacing: Spacing.xs) {
+                        Text(verbatim: "\(asset.fileSize.formattedFileSize) · \(asset.resolution)")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                Spacer()
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        // Converting, saved and converted rows have nothing left to review.
+        .disabled(disabled)
+        .accessibilityHint("Review with Swipe")
+    }
 }

@@ -97,29 +97,43 @@ struct TidybyteApp: App {
 
     var body: some Scene {
         WindowGroup {
-            if let modelContainer {
-                RootView()
-                    .task {
-                        // Wire the cleanup ledger before anything can record into it
-                        // (the daily scan also reconciles its cached totals).
-                        CleanupLedger.shared.attach(modelContext: modelContainer.mainContext)
-                        await handleSceneActivation(modelContext: modelContainer.mainContext)
-                    }
-                    .onReceive(NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)) { _ in
-                        // Evict thumbnails under memory pressure (the cache now
-                        // also has a 50MB cost ceiling; this is the backstop).
-                        Task { await ImageCache.shared.removeAll() }
-                    }
-                    .onChange(of: scenePhase) { _, newPhase in
-                        if newPhase == .active {
-                            Task { await handleSceneActivation(modelContext: modelContainer.mainContext) }
-                        }
-                    }
-                    .modelContainer(modelContainer)
-                    .environment(widgetCoordinator)
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("-uitest-delete-hit-target") {
+                SelectToggleHitFixture()
+            } else if let example = UserDefaults.standard.string(forKey: "uitest-review-accessibility") {
+                ReviewAccessibilityFixture(example: example)
             } else {
-                SwiftDataUnavailableView()
+                appContent
             }
+            #else
+            appContent
+            #endif
+        }
+    }
+
+    @ViewBuilder private var appContent: some View {
+        if let modelContainer {
+            RootView()
+                .task {
+                    // Wire the cleanup ledger before anything can record into it
+                    // (the daily scan also reconciles its cached totals).
+                    CleanupLedger.shared.attach(modelContext: modelContainer.mainContext)
+                    await handleSceneActivation(modelContext: modelContainer.mainContext)
+                }
+                .onReceive(NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)) { _ in
+                    // Evict thumbnails under memory pressure (the cache now
+                    // also has a 50MB cost ceiling; this is the backstop).
+                    Task { await ImageCache.shared.removeAll() }
+                }
+                .onChange(of: scenePhase) { _, newPhase in
+                    if newPhase == .active {
+                        Task { await handleSceneActivation(modelContext: modelContainer.mainContext) }
+                    }
+                }
+                .modelContainer(modelContainer)
+                .environment(widgetCoordinator)
+        } else {
+            SwiftDataUnavailableView()
         }
     }
 

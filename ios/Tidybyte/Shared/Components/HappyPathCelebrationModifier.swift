@@ -32,10 +32,10 @@ struct HappyPathCelebrationModifier: ViewModifier {
                 }
                 showsPrompt = true
             }
-            // iPad on iOS 17 cannot hug the content (see `usesCompactOverlay`),
+            // iPad on iOS 17 cannot hug the content (see `presentation`),
             // so the prompt is an inline overlay there instead of a sheet.
             .overlay {
-                if usesCompactOverlay, showsPrompt {
+                if presentation == .overlay {
                     compactOverlay
                 }
             }
@@ -51,16 +51,26 @@ struct HappyPathCelebrationModifier: ViewModifier {
     /// and `.presentationSizing(.fitted)` is iOS 18+ — so on iPadOS 17 a sheet
     /// would swallow the screen for a three-line prompt. Fall back to an overlay
     /// that hugs the card. iPhone is unaffected (compact size class).
-    private var usesCompactOverlay: Bool {
-        guard horizontalSizeClass == .regular else { return false }
-        if #available(iOS 18.0, *) { return false }
-        return true
+    enum Presentation: Equatable {
+        case hidden, overlay, sheet
+
+        init(visible: Bool, width: UserInterfaceSizeClass?, supportsFitted: Bool) {
+            if !visible { self = .hidden }
+            else if width == .regular && !supportsFitted { self = .overlay }
+            else { self = .sheet }
+        }
+    }
+
+    private var presentation: Presentation {
+        let supportsFitted: Bool
+        if #available(iOS 18.0, *) { supportsFitted = true } else { supportsFitted = false }
+        return Presentation(visible: showsPrompt, width: horizontalSizeClass, supportsFitted: supportsFitted)
     }
 
     /// False while the overlay path is active, so the sheet is not presented too.
     private var sheetPresented: Binding<Bool> {
         Binding(
-            get: { showsPrompt && !usesCompactOverlay },
+            get: { presentation == .sheet },
             set: { if !$0 { showsPrompt = false } }
         )
     }

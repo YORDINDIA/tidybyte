@@ -4,7 +4,6 @@ struct SessionCompletionView: View {
     @Bindable var viewModel: SwipeSessionViewModel
     @Environment(AppNavigation.self) private var appNavigation
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var showCheckmark = false
     /// Where the user wanted to go when they hit an exit button while deletions
@@ -90,11 +89,11 @@ struct SessionCompletionView: View {
             // Stats card
             VStack(spacing: Spacing.lg) {
                 deletionStatRow
-                statRow(icon: "checkmark", color: Color.success, label: "Kept", value: Self.items(stats.keptCount))
-                statRow(icon: "folder", color: .blue, label: "Added to albums", value: Self.items(stats.organizedCount))
-                statRow(icon: "forward.fill", color: .gray, label: "Skipped", value: Self.items(stats.skippedCount))
+                SessionStatRow(icon: "checkmark", color: Color.success, label: "Kept", value: Self.items(stats.keptCount))
+                SessionStatRow(icon: "folder", color: .blue, label: "Added to albums", value: Self.items(stats.organizedCount))
+                SessionStatRow(icon: "forward.fill", color: .gray, label: "Skipped", value: Self.items(stats.skippedCount))
                 if viewModel.deletionCommitted, stats.deletedBytes > 0 {
-                    statRow(icon: "internaldrive", color: Color.success, label: "Moved to Recently Deleted",
+                    SessionStatRow(icon: "internaldrive", color: Color.success, label: "Moved to Recently Deleted",
                             value: stats.deletedBytes.formattedFileSize)
                 }
             }
@@ -398,15 +397,22 @@ struct SessionCompletionView: View {
     @ViewBuilder
     private var deletionStatRow: some View {
         if viewModel.hasPendingDeletions {
-            statRow(icon: "trash", color: .orange, label: "Marked for deletion", value: Self.items(pendingCount))
+            SessionStatRow(icon: "trash", color: .orange, label: "Marked for deletion", value: Self.items(pendingCount))
         } else {
-            statRow(icon: "trash", color: Color.destructive, label: "Deleted", value: Self.items(stats.deletedCount))
+            SessionStatRow(icon: "trash", color: Color.destructive, label: "Deleted", value: Self.items(stats.deletedCount))
         }
     }
+}
 
-    // The label is a key, the value is not: values are counts and file sizes
-    // already localized through `L10n` at the call site.
-    private func statRow(icon: String, color: Color, label: LocalizedStringKey, value: String) -> some View {
+struct SessionStatRow: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    let icon: String
+    let color: Color
+    // The label is a catalog key; the count or file size is already localized.
+    let label: LocalizedStringKey
+    let value: String
+
+    var body: some View {
         Group {
             if dynamicTypeSize.isAccessibilitySize {
                 // Accessibility sizes: the label and value go full width below

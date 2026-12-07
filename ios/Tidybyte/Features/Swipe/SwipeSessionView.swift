@@ -282,7 +282,7 @@ struct SwipeSessionView: View {
             }
         }
         .frame(height: 3)
-        .animation(.reduceMotionAware(.smooth, reduceMotion: reduceMotion), value: viewModel.currentIndex)
+        .modifier(SwipeProgressAnimation(index: viewModel.currentIndex, reduceMotion: reduceMotion))
         .accessibilityElement()
         .accessibilityLabel("Review progress")
         .accessibilityValue("\(min(viewModel.currentIndex, viewModel.assets.count)) of \(viewModel.assets.count) reviewed")
@@ -476,4 +476,14 @@ private struct ReviewReasonTaskID: Hashable {
     let asset: AssetSummary?
     let generation: Int
     let completion: Bool
+}
+
+/// Applies the system motion preference to progress on both advance and undo.
+struct SwipeProgressAnimation: ViewModifier {
+    let index: Int
+    let reduceMotion: Bool
+
+    func body(content: Content) -> some View {
+        content.animation(.reduceMotionAware(.smooth, reduceMotion: reduceMotion), value: index)
+    }
 }
