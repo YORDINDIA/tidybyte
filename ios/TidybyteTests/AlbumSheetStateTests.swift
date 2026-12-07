@@ -82,7 +82,9 @@ final class AlbumSheetStateTests: XCTestCase {
             window.isHidden = false
             defer { window.isHidden = true }
             for index in loads.indices {
-                if index > 0 { monitor.publishLibraryChange() }
+                // PhotoKit coalesces notifications before SwiftUI sees a new
+                // generation. Let each reload complete in its own render cycle.
+                if index > 0 { monitor.scheduleGenerationBump() }
                 let result = await XCTWaiter.fulfillment(of: [loads[index]], timeout: 5)
                 guard result == .completed else {
                     XCTFail("Sheet did not reload at generation \(index), empty reason \(String(describing: reason))")
