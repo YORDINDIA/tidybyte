@@ -482,12 +482,15 @@ final class SmartCategoriesViewModel {
 
     /// Drops results deleted elsewhere (Swipe Review, the Photos app).
     /// An in-flight scan rejects changed epochs before publishing instead.
-    func pruneDeleted() async {
+    func pruneDeleted(
+        unchangedAssetIDs: (@MainActor ([AssetSummary]) async -> Set<String>)? = nil
+    ) async {
         guard scanState == .completed, !categorizedPhotos.isEmpty, !isDeleting else { return }
         cancelSearch()
         let token = indexRevision
         let epoch = ScanResults.epoch
-        let unchanged = await photoService.unchangedAssetIDs(categorizedPhotos.map(\.asset))
+        let lookup = unchangedAssetIDs ?? { await PhotoLibraryService.shared.unchangedAssetIDs($0) }
+        let unchanged = await lookup(categorizedPhotos.map(\.asset))
         guard !Task.isCancelled, scanState == .completed, !isDeleting,
               token == indexRevision, epoch == ScanResults.epoch else { return }
         retainUnchangedPhotos(unchanged)

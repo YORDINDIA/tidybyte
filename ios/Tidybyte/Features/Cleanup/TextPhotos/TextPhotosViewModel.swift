@@ -374,7 +374,9 @@ final class TextPhotosViewModel {
     private var pendingPrune = false
 
     /// Drops results deleted elsewhere (Swipe Review, the Photos app).
-    func pruneDeleted() async {
+    func pruneDeleted(
+        vanishedIds: @MainActor (Set<String>) async -> Set<String> = { await CleanupDeletion.vanishedIds(among: $0) }
+    ) async {
         if case .scanning = scanState {
             pendingPrune = true
             return
@@ -382,7 +384,7 @@ final class TextPhotosViewModel {
         guard scanState == .completed, !photos.isEmpty, !isDeleting else { return }
         // Empty when the library cannot be read, so results never vanish
         // because access changed.
-        let goneIds = await CleanupDeletion.vanishedIds(among: Set(photos.map(\.id)))
+        let goneIds = await vanishedIds(Set(photos.map(\.id)))
         guard !goneIds.isEmpty, scanState == .completed, !isDeleting else { return }
         photos.removeAll { goneIds.contains($0.id) }
     }

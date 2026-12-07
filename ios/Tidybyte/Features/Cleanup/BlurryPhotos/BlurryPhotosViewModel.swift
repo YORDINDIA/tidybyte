@@ -76,10 +76,10 @@ final class BlurryPhotosViewModel {
 
     init(
         loadSavedAssets: @escaping @MainActor ([String]) async -> [String: AssetSummary] = SavedScanStore.summaries(for:),
-        existingAssetIDs: @escaping @MainActor ([String]) async -> Set<String> = { await PhotoLibraryService.shared.existingIds($0) }
+        existingAssetIDs: (@MainActor ([String]) async -> Set<String>)? = nil
     ) {
         self.loadSavedAssets = loadSavedAssets
-        self.existingAssetIDs = existingAssetIDs
+        self.existingAssetIDs = existingAssetIDs ?? { await PhotoLibraryService.shared.existingIds($0) }
     }
 
 
@@ -513,7 +513,7 @@ final class BlurryPhotosViewModel {
         let scannedIds = analyzedPhotos.map(\.id)
         let present = await existingAssetIDs(scannedIds)
         guard present.count < scannedIds.count else { return }
-        guard scanState == .completed, !isDeleting else { return }
+        guard !Task.isCancelled, scanState == .completed, !isDeleting else { return }
         let goneIds = Set(scannedIds.filter { !present.contains($0) })
         analyzedPhotos.removeAll { goneIds.contains($0.id) }
         selectedIds.subtract(goneIds)
