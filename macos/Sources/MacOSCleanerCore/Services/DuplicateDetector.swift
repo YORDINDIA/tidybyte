@@ -1,4 +1,3 @@
-import Darwin
 import Foundation
 import os
 @preconcurrency import Vision
@@ -27,11 +26,14 @@ public struct DuplicateAnalysis: Sendable {
     public var edges: [RelationshipEdge]
 }
 
+typealias FileChangeStampReader = @Sendable (URL) -> (inode: UInt64, changedAtNanoseconds: Int64)?
+
 public actor DuplicateDetector {
     private let policy: PathSafetyPolicy
     /// Persistent full-hash cache. A cached hash is reused only when size and
     /// mtime both match, so rescans stop re-reading unchanged files.
     private let hashCache: SQLiteStore?
+    private let readChangeStamp: FileChangeStampReader
     private let logger = Logger(subsystem: AppIdentity.bundleIdentifier, category: "DuplicateDetector")
 
     /// Pairwise feature-print distance at or below which two images count as
@@ -52,8 +54,14 @@ public actor DuplicateDetector {
     static let hashWorkerCount = 4
 
     public init(policy: PathSafetyPolicy = PathSafetyPolicy(), hashCache: SQLiteStore? = nil) {
+        self.init(policy: policy, hashCache: hashCache, readChangeStamp: Self.changeStamp(of:))
+    }
+
+    init(policy: PathSafetyPolicy = PathSafetyPolicy(), hashCache: SQLiteStore?,
+         readChangeStamp: @escaping FileChangeStampReader) {
         self.policy = policy
         self.hashCache = hashCache
+        self.readChangeStamp = readChangeStamp
     }
 
     /// App and system state under ~/Library (containers, simulators, device
@@ -184,7 +192,7 @@ public actor DuplicateDetector {
             var pendingHash: [String: FileRecord] = [:]
             var stamps: [String: (inode: UInt64, changedAtNanoseconds: Int64)] = [:]
             for file in fullHashCandidates {
-                if let stamp = Self.changeStamp(of: file.url) {
+                if let stamp = readChangeStamp(file.url) {
                     stamps[file.id] = stamp
                 }
             }
@@ -661,14 +669,5 @@ public actor DuplicateDetector {
                 ))
             }
         }
-    }
-
-    /// Inode and status-change time from one lstat, with the time kept as integer
-    /// nanoseconds. Nil when the file cannot be read.
-    static func changeStamp(of url: URL) -> (inode: UInt64, changedAtNanoseconds: Int64)? {
-        var info = stat()
-        guard lstat(url.path, &info) == 0 else { return nil }
-        let nanoseconds = Int64(info.st_ctimespec.tv_sec) * 1_000_000_000 + Int64(info.st_ctimespec.tv_nsec)
-        return (UInt64(info.st_ino), nanoseconds)
     }
 }

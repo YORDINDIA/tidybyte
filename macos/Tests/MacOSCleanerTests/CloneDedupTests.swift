@@ -393,3 +393,54 @@ extension CloneDedupTests {
         }
     }
 }
+
+extension CloneDedupTests {
+    func testMissingChangeStampsNeverReuseOrStoreUnverifiedDigests() async throws {
+        let root = try makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let content = Data("identical readable files".utf8)
+        let first = try makeFile("one.txt", in: root, content: content)
+        let second = try makeFile("two.txt", in: root, content: content)
+        let files = try recordsFor([first, second])
+        let items = files.map {
+            ReviewItem(id: $0.id, source: .file($0.url), name: $0.fileName, kind: .document, bytes: $0.sizeBytes)
+        }
+        let hash = try FingerprintService.fullHash(for: first)
+        for missing in [Set<String>(), [first.path], [second.path], [first.path, second.path]] {
+            let readStamp: FileChangeStampReader = { missing.contains($0.path) ? nil : DuplicateDetector.changeStamp(of: $0) }
+            for seeded in [false, true] {
+                let store = try SQLiteStore.inMemory()
+                if seeded {
+                    for (file, item) in zip(files, items) {
+                        let stale = "stale-" + file.id
+                        try await store.saveFileHash(.init(path: file.url.path, sizeBytes: file.sizeBytes,
+                                                           modifiedAt: file.modifiedAt, fullHash: stale))
+                        try await store.saveCleanupState(stale, key: "hash:" + item.reviewKey + "|none")
+                    }
+                }
+                let detector = DuplicateDetector(hashCache: store, readChangeStamp: readStamp)
+                let scan = try await detector.analyze(files: files, sessionID: "s", strategy: .moveToTrash)
+                XCTAssertEqual(scan.fingerprints.compactMap(\.fullHash), [hash, hash])
+
+                let media = MediaAnalysisService(photos: PhotoLibraryService(), store: store, readChangeStamp: readStamp)
+                let result = try await media.analyze(items, scopeID: "s", settings: .init()) { _ in }
+                let groups = result.groups.filter { $0.tool == .duplicates }
+                XCTAssertEqual(groups.map { Set($0.memberIDs) }, [Set(items.map(\.id))])
+
+                let saved = try await store.cachedFullHashes(forPaths: files.map { $0.url.path })
+                for (file, item) in zip(files, items) {
+                    let path = file.url.path
+                    let stale = seeded ? "stale-" + file.id : nil
+                    XCTAssertEqual(saved[path]?.fullHash, missing.contains(path) ? stale : hash, path)
+                    let prefix = "hash:" + item.reviewKey + "|"
+                    let legacy = try await store.loadCleanupState(String.self, key: prefix + "none")
+                    XCTAssertEqual(legacy, stale, path)
+                    let stamp = try XCTUnwrap(DuplicateDetector.changeStamp(of: file.url))
+                    let key = prefix + "\(stamp.inode)|\(stamp.changedAtNanoseconds)"
+                    let stamped = try await store.loadCleanupState(String.self, key: key)
+                    XCTAssertEqual(stamped, missing.contains(path) ? nil : hash, path)
+                }
+            }
+        }
+    }
+}
