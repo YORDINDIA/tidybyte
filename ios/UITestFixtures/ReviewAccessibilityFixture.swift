@@ -23,6 +23,8 @@ struct ReviewAccessibilityFixture: View {
     var body: some View {
         VStack(spacing: 12) {
             switch example {
+            case "albums":
+                AlbumFooterFixture()
             case "live":
                 LivePhotoReviewButton(asset: asset, disabled: false, review: preview) {
                     Color.gray

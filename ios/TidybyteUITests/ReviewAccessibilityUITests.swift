@@ -19,6 +19,26 @@ final class ReviewAccessibilityUITests: XCTestCase {
                        "Expected \(value). \(app.debugDescription)", file: file, line: line)
     }
 
+    func testAlbumPickerKeepsWithoutAnAlbumAcrossAllLoadingAndResultStates() {
+        let app = launch("albums")
+        let samples = [("loading", "Loading albums"), ("empty", "No Albums"),
+                       ("noSelection", "No Albums Yet"), ("limitedAlbums", "Albums Need Full Access"),
+                       ("inaccessible", "No Photos Found"), ("populated", "Fixture album")]
+        for (sample, marker) in samples {
+            app.buttons[sample].tap()
+            let content = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", marker)).firstMatch
+            XCTAssertTrue(content.waitForExistence(timeout: 5), sample)
+            let keep = app.buttons["Keep Without Album"]
+            XCTAssertTrue(keep.isHittable, sample)
+            keep.tap()
+            let outcome = app.staticTexts["album-outcome"]
+            let kept = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "Kept " + sample), object: outcome)
+            XCTAssertEqual(XCTWaiter.wait(for: [kept], timeout: 5), .completed, sample)
+            let dismissed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == FALSE"), object: keep)
+            XCTAssertEqual(XCTWaiter.wait(for: [dismissed], timeout: 5), .completed, sample)
+        }
+    }
+
     func testLivePhotoReviewButtonsExposeEachPhotosDateAndSizeWithTheSwipeInstructionAsAHint() {
         let app = launch("live")
         for (year, size, name) in [("2020", "2", "first.jpg"), ("2023", "7", "second.jpg")] {
