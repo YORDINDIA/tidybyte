@@ -73,39 +73,39 @@ def main():
         sim("boot", udid)
         run("xcodegen", "generate")
         build = out.parent / f"photokit-build-{udid}"
-        run("xcodebuild", "-project", "Tidybyte.xcodeproj", "-scheme", "Tidybyte", "-configuration", "Release",
-            "-destination", f"platform=iOS Simulator,id={udid}", "-derivedDataPath", str(build),
+        # TCC can leave the read/write status undetermined after a successful
+        # simctl grant. Use the same permission flow as the iPhone UI suite.
+        # Parallel XCTest would set permission on a cloned device.
+        run("xcodebuild", "test", "-project", "Tidybyte.xcodeproj", "-scheme", "Tidybyte",
+            "-configuration", "Release", "-destination", f"platform=iOS Simulator,id={udid}",
+            "-derivedDataPath", str(build), "-parallel-testing-enabled", "NO",
+            "-only-testing:TidybyteUITests/DuoLayoutUITests/testGrantFullPhotosAccessForStorageBenchmark",
             "SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) TIDYBYTE_STORAGE_BENCHMARK",
-            "CODE_SIGNING_ALLOWED=NO", "build")
-        app = build / "Build/Products/Release-iphonesimulator/Tidybyte.app"
-        sim("bootstatus", udid, "-b")
-
-        def install():
-            sim("install", udid, str(app))
-            sim("privacy", udid, "grant", "photos", APP)
+            "ENABLE_TESTABILITY=YES", "CODE_SIGNING_ALLOWED=NO")
 
         def launch():
-            line = sim("launch", udid, APP, "-hasCompletedOnboarding", "YES", capture=True)
+            line = sim("launch", "--terminate-running-process", udid, APP, "-hasCompletedOnboarding", "YES", capture=True)
             pid = int(line.strip().rsplit(":", 1)[1])
             return pid
 
         report(f"### PhotoKit Release benchmark\n\n{phone['name']} · {runtime.rsplit('.', 1)[-1]} · `{udid}`\n")
         report("| Phase | Launch PID | Assets | Resource reads | Summary build (ms) |\n|---|---:|---:|---:|---:|")
-        install()
         pid = launch()
         stock = measure(udid, pid, "stock", out)
         record("Stock library", pid, stock)
         sim("terminate", udid, APP)
-        sim("uninstall", udid, APP)
+        # Keep the real Photos grant. Only clear this benchmark app's cache
+        # while it is stopped, so the seeded launch starts with no saved reads.
+        container = Path(sim("get_app_container", udid, APP, "data", capture=True).strip())
+        cache = container / "Library/Caches/ResourceCache.plist"
+        cache.unlink(missing_ok=True)
         run("npm", "run", "perf:seed", "--", "--count", str(COUNT), "--udid", udid, timeout=2700)
 
-        install()
         cold_pid = launch()
         count = stock[0] + COUNT
         cold = measure(udid, cold_pid, "cold", out, count)
         record("First launch after seed", cold_pid, cold)
-        container = Path(sim("get_app_container", udid, APP, "data", capture=True).strip())
-        with (container / "Library/Caches/ResourceCache.plist").open("rb") as f:
+        with cache.open("rb") as f:
             cached_count = len(plistlib.load(f)["items"])
         if cached_count != count:
             raise RuntimeError(f"Only {cached_count} of {count} assets reached the persisted cache")

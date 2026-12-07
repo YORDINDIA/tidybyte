@@ -36,6 +36,14 @@ final class DuoLayoutUITests: XCTestCase {
         continueAfterFailure = false
     }
 
+    #if TIDYBYTE_STORAGE_BENCHMARK
+    func testGrantFullPhotosAccessForStorageBenchmark() {
+        let app = launch(grantPhotos: true)
+        app.buttons["Storage"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Storage"].waitForExistence(timeout: timeout), app.debugDescription)
+    }
+    #endif
+
     // MARK: - Launch
 
     /// Launches the shell, optionally granting photo access. Mirrors
