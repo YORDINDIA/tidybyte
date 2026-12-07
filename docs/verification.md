@@ -70,6 +70,17 @@ The Mac app workflow also accepts the `photokit_benchmark` dispatch input. It bu
 
 A Release iPhone simulator with six stock assets imported 27,000 additional photos. The first seeded pass enumerated all 27,006 assets and made 27,006 resource reads in 455,800 ms. Its saved file contained 26,929 entries, so this run ended before either relaunch or the one-photo change. A local replay produced the same deficit when 77 IDs were invalidated during a fetch. The original simulator trace has insufficient information to establish its cause. The driver now records missing IDs and observed invalidations, measures a partially cached relaunch separately, and requires zero reads after a complete checkpoint. [Simulator run and artifact](https://github.com/YORDINDIA/tidybyte/actions/runs/47832850112)
 
+A second Release simulator run at `eba2df9` imported 27,000 photos and verified the complete 27,006-ID disk checkpoint. The table shows successive Storage summary builds from that run. [Workflow log](https://github.com/YORDINDIA/tidybyte/actions/runs/47844781664) · [Raw measurements and coverage](https://github.com/YORDINDIA/tidybyte/actions/runs/47844781664/artifacts/16074483565)
+
+| Summary build | Assets | Resource reads | Time |
+|---|---:|---:|---:|
+| First build with an empty cache | 27,006 | 27,006 | 453,370 ms |
+| Relaunch with the complete cache | 27,006 | 0 | 3,282 ms |
+| First build containing the new photo | 27,007 | 4 | 2,914 ms |
+| Next build with the same 27,007 photos | 27,007 | 0 | 1,718 ms |
+
+The warm summary was 138.1× faster than the cold summary in the same build. These durations cover summary construction. The first import pass retained every previous ID and added exactly one. Its four reads disprove the proposed one-read limit on this simulator. At least three reads concerned retained assets. The trace records zero invalidations during that fetch and contains neither the read IDs nor events between the preceding pass and this fetch. The cause of those additional reads remains open.
+
 Removing a resource ID while an older fetch was outstanding repeatedly scanned all prior invalidations. Only releasing a fetch can move the oldest outstanding timestamp. The revised cache records each invalidation once and prunes obsolete timestamps on release. With one held fetch and 50,000 single-ID removals, five paired optimized Swift runs measured 3,178.7 ms at the original baseline and 23.5 ms on the follow-up (135×). An independent comparison with the previous PR revision measured 3,186.1→21.3 ms. Both runs checked afterwards that a stale read could not repopulate the evicted item and that the unrelated item stayed cached. Reproduce with `python3 ios/scripts/perf/benchmark-resource-removals.py`. The timing excludes PhotoKit and I/O.
 
 ## Repository size
