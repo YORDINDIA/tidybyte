@@ -126,12 +126,21 @@ final class IOSCleanupAScanTests: XCTestCase {
     // MARK: - Bursts: deterministic group order
 
     func testRebuildGroupsOrdersEqualSizeBurstsByIdentifier() {
-        let groups = BurstSelectionPolicy.rebuildGroups(from: [
-            "zeta": [makeAsset(id: "z1"), makeAsset(id: "z2")],
-            "alpha": [makeAsset(id: "a1"), makeAsset(id: "a2")],
-            "big": [makeAsset(id: "b1"), makeAsset(id: "b2"), makeAsset(id: "b3")]
-        ])
-        XCTAssertEqual(groups.map(\.id), ["big", "alpha", "zeta"])
+        let ids = ["zeta", "alpha", "mid"]
+        for shape in 0..<64 {
+            let counts = [shape % 4, shape / 4 % 4, shape / 16]
+            let rows = ids.indices.map { i in
+                (ids[i], (0..<counts[i]).map { makeAsset(id: "\(ids[i])-\($0)") })
+            }
+            let expected = (1...3).reversed().flatMap { size in
+                ids.indices.filter { counts[$0] == size }.map { ids[$0] }.sorted()
+            }
+            for start in rows.indices {
+                let rotated = rows.indices.map { rows[($0 + start) % rows.count] }
+                let actual = BurstSelectionPolicy.rebuildGroups(from: Dictionary(uniqueKeysWithValues: rotated))
+                XCTAssertEqual(actual.map(\.id), expected)
+            }
+        }
     }
 
     // MARK: - Bursts: one fetch at a time
@@ -298,29 +307,27 @@ final class IOSCleanupAScanTests: XCTestCase {
     }
 
     func testSmartCategoriesMergePreservesCheckpointAssetOrder() {
-        let resumed = CategorizedPhoto(
-            id: "b",
-            asset: makeAsset(id: "b"),
-            categories: [.documents],
-            contentLabels: [:],
-            wasAnalyzed: true
-        )
-        let newlyAnalyzed = CategorizedPhoto(
-            id: "a",
-            asset: makeAsset(id: "a"),
-            categories: [.nature],
-            contentLabels: [:],
-            wasAnalyzed: true
-        )
-
-        let merged = SmartCategoriesViewModel.orderedCategorizedPhotos(
-            [resumed, newlyAnalyzed],
-            assetIds: ["a", "b"]
-        )
-
-        XCTAssertEqual(merged.map(\.id), ["a", "b"])
-        XCTAssertEqual(merged.first?.categories, [.nature])
-        XCTAssertEqual(merged.last?.categories, [.documents])
+        let ids = ["a", "b", "c", "d"]
+        let snapshots = [ids, Array(ids.reversed()), ["c", "a"], ["a", "b", "a", "c"], []]
+        for mask in 0..<16 {
+            let resumed = ids.indices.filter { mask & (1 << $0) != 0 }.map { ids[$0] }
+            let newer = ids.reversed().filter { !resumed.contains($0) || $0 == "b" }
+            let photos = [(resumed, PhotoCategory.documents), (Array(newer), .nature)].flatMap { keys, category in
+                keys.map { CategorizedPhoto(id: $0, asset: makeAsset(id: $0), categories: [category]) }
+            }
+            for snapshot in snapshots {
+                let merged = SmartCategoriesViewModel.orderedCategorizedPhotos(photos, assetIds: snapshot)
+                let expected = ids.sorted {
+                    let left = snapshot.lastIndex(of: $0) ?? Int.max
+                    let right = snapshot.lastIndex(of: $1) ?? Int.max
+                    return left == right ? $0 < $1 : left < right
+                }
+                XCTAssertEqual(merged.map(\.id), expected)
+                for photo in merged {
+                    XCTAssertEqual(photo.categories, [resumed.contains(photo.id) ? .documents : .nature])
+                }
+            }
+        }
     }
 
     // MARK: - Large Files: a complete share clears the earlier shortfall

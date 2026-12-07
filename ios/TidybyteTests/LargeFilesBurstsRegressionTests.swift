@@ -328,6 +328,30 @@ final class LargeFilesBurstsRegressionTests: XCTestCase {
         )
     }
 
+    func testBurstSelectionUsesTheLiveKeeperAndIgnoresRemovedGroupsAndFrames() {
+        let ids = ["a", "b", "c"]
+        let old = makeGroup(id: "g", best: "a", others: ["b", "c", "vanished"])
+        for keeper in ids {
+            let extras = Set(ids).subtracting([keeper])
+            for mask in 0..<8 {
+                let viewModel = BurstCleanerViewModel()
+                viewModel.groups = [makeGroup(id: "g", best: keeper, others: ids.filter { $0 != keeper })]
+                let chosen = Set(ids.indices.filter { mask & (1 << $0) != 0 }.map { ids[$0] }).intersection(extras)
+                viewModel.selectedForDeletion = chosen.union(["other"])
+                viewModel.setBest(assetId: "vanished", in: "g")
+                XCTAssertEqual(viewModel.groups.first?.bestAssetId, keeper)
+                viewModel.toggleGroupSelection(old)
+                let expected: Set<String> = chosen == extras ? [] : extras
+                XCTAssertEqual(viewModel.selectedForDeletion, expected.union(["other"]))
+                XCTAssertEqual(viewModel.autoCleanArmedCount, expected.count)
+                viewModel.groups = []
+                let surviving = viewModel.selectedForDeletion
+                viewModel.toggleGroupSelection(old)
+                XCTAssertEqual(viewModel.selectedForDeletion, surviving)
+            }
+        }
+    }
+
     /// The confirm copy promises "Favorites are kept". Auto-Clean never suggests
     /// a favorite, but Select All is an explicit choice that arms one.
     func testAutoCleanArmedIncludesFavoriteOnlyAfterAnExplicitPick() {
