@@ -107,27 +107,52 @@ final class DuoLayoutUITests: XCTestCase {
     /// plain `button` copy as a second candidate, which is not allowlisted and
     /// failed the band check on a control this test means to exempt.
     private func edgeBandViolations(in app: XCUIApplication, window: CGRect) -> [String] {
+        func controls(_ elements: [XCUIElement]) -> [Control] {
+            elements.filter(\.exists).map { ($0.label, $0.frame) }
+        }
+        return edgeBandViolations(window: window, tabs: controls(app.tabBars.buttons.allElementsBoundByIndex),
+                                  toolbar: controls(app.navigationBars.buttons.allElementsBoundByIndex),
+                                  buttons: controls(app.buttons.allElementsBoundByIndex))
+    }
+
+    private typealias Control = (label: String, frame: CGRect)
+
+    private func edgeBandViolations(window: CGRect, tabs: [Control], toolbar: [Control], buttons: [Control]) -> [String] {
         let band = min(window.width, window.height) * 0.08
         let leading = CGRect(x: window.minX, y: window.minY, width: band, height: window.height)
         let trailing = CGRect(x: window.maxX - band, y: window.minY, width: band, height: window.height)
-
-        var candidates: [(kind: String, label: String, frame: CGRect)] = []
         var seen = Set<String>()
-        func collect(_ element: XCUIElement, kind: String) {
-            guard element.exists else { return }
-            let frame = element.frame
-            guard !frame.isEmpty, frame.intersects(window) else { return }
-            guard seen.insert("\(element.label)|\(frame)").inserted else { return }
-            candidates.append((kind, element.label, frame))
+        var violations: [String] = []
+        for (kind, controls) in [("tabItem", tabs), ("toolbar", toolbar), ("button", buttons)] {
+            for (label, frame) in controls where !frame.isEmpty && frame.intersects(window) {
+                guard seen.insert("\(label)|\(frame)").inserted, !Self.edgeBandAllowlist.contains(kind),
+                      frame.intersects(leading) || frame.intersects(trailing) else { continue }
+                violations.append("\(kind) \"\(label)\" at \(frame) is inside the \(Int(band)) pt edge band")
+            }
         }
-        app.tabBars.buttons.allElementsBoundByIndex.forEach { collect($0, kind: "tabItem") }
-        app.navigationBars.buttons.allElementsBoundByIndex.forEach { collect($0, kind: "toolbar") }
-        app.buttons.allElementsBoundByIndex.forEach { collect($0, kind: "button") }
+        return violations
+    }
 
-        return candidates
-            .filter { !Self.edgeBandAllowlist.contains($0.kind) }
-            .filter { $0.frame.intersects(leading) || $0.frame.intersects(trailing) }
-            .map { "\($0.kind) \"\($0.label)\" at \($0.frame) is inside the \(Int(band)) pt edge band" }
+    func testEdgeBandRetainsSpecificControlsAndReportsDistinctButtonsOnce() {
+        let window = CGRect(x: 0, y: 0, width: 669, height: 951)
+        for x: CGFloat in [0, window.maxX - 40] {
+            for tab in [false, true] {
+                for label in ["", "Actions"] {
+                    let shared: Control = (label, CGRect(x: x, y: 16, width: 40, height: 40))
+                    let otherFrame: Control = (label, shared.frame.offsetBy(dx: 0, dy: 80))
+                    let otherLabel: Control = ("Other", shared.frame)
+                    let middle: Control = ("Central", CGRect(x: 300, y: 30, width: 40, height: 40))
+                    for copies in 0...3 {
+                        let buttons = Array(repeating: shared, count: copies) + [otherLabel, otherFrame, middle, otherLabel]
+                        let violations = edgeBandViolations(window: window, tabs: tab ? [shared] : [],
+                                                            toolbar: tab ? [] : [shared], buttons: buttons)
+                        XCTAssertEqual(violations.count, 2)
+                        XCTAssertTrue(violations.contains { $0.contains("\"Other\" at \(otherLabel.frame)") })
+                        XCTAssertTrue(violations.contains { $0.contains("\"\(label)\" at \(otherFrame.frame)") })
+                    }
+                }
+            }
+        }
     }
 
     /// Fixed chrome whose frame extends past the window — clipped on any pose.

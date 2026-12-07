@@ -127,15 +127,30 @@ final class LanguagePreferenceStoreTests: XCTestCase {
     }
 
     override func tearDown() {
-        suite.removePersistentDomain(forName: suiteName)
-        // `save(_:to:)` mirrors every write into `.standard` and the App Group,
-        // so clearing the scratch suite alone leaves the override behind in the
-        // test host. `L10n.currentOverride` reads App Group then `.standard`, so
-        // the leftover would resolve German for every later `L10n.string` in
-        // this process and for the next run in this simulator. Written through
-        // the store, so both copies are cleared by the code that wrote them.
-        LanguagePreferenceStore.save(nil)
+        clearLanguageOverride()
         super.tearDown()
+    }
+
+    private func clearLanguageOverride() {
+        suite.removePersistentDomain(forName: suiteName)
+        // A save to a scratch suite mirrors into standard defaults. The app and
+        // widget can also have an override in their shared App Group suite.
+        LanguagePreferenceStore.save(nil)
+    }
+
+    func testFixtureCleanupRemovesEveryLanguageFromScratchStandardAndSharedDefaults() {
+        let stores = [suite!, UserDefaults.standard, AppGroupStore.defaults]
+        for language in AppLanguage.concreteLanguages {
+            LanguagePreferenceStore.save(language)
+            LanguagePreferenceStore.save(language, to: suite)
+            for store in stores {
+                XCTAssertEqual(store.string(forKey: LanguagePreferenceStore.key), language.rawValue)
+            }
+            clearLanguageOverride()
+            for store in stores {
+                XCTAssertNil(store.string(forKey: LanguagePreferenceStore.key), language.rawValue)
+            }
+        }
     }
 
     func testAbsentMeansNoOverride() {
