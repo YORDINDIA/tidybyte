@@ -1,6 +1,19 @@
 import MacOSCleanerCore
 import SwiftUI
 
+struct ExploreGridContext: Equatable {
+    let files: ExploreFilesToken
+    let grouping: ExploreGrouping
+    let nameFilter: String
+    let maxDepth: Int
+
+    func updateNavigation(from previous: Self, drilled: inout [String], selected: inout String?) {
+        guard self != previous else { return }
+        drilled.removeAll()
+        if files != previous.files || grouping != previous.grouping { selected = nil }
+    }
+}
+
 /// Grid of group cards (folders, extensions, or age buckets) with drill-down,
 /// keyboard navigation, and Quick Look support.
 struct FoldersGridView: View {
@@ -39,6 +52,7 @@ struct FoldersGridView: View {
         let path = resolvedPath(in: tree)
         let visible = path.last?.children ?? tree
         let maxBytes = visible.map(\.bytes).max() ?? 1
+        let context = ExploreGridContext(files: ExploreFilesToken(files), grouping: grouping, nameFilter: nameFilter, maxDepth: maxDepth)
 
         return VStack(alignment: .leading, spacing: Spacing.elementNormal) {
             if !path.isEmpty {
@@ -65,19 +79,8 @@ struct FoldersGridView: View {
         .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow, .return, .escape, .space]) { press in
             handleKeyPress(press, visible: visible, filtered: filtered)
         }
-        .onChange(of: ExploreFilesToken(files)) { _, _ in
-            drillIDs = []
-            selectedID = nil
-        }
-        .onChange(of: grouping) { _, _ in
-            drillIDs = []
-            selectedID = nil
-        }
-        .onChange(of: nameFilter) { _, _ in
-            drillIDs = []
-        }
-        .onChange(of: maxDepth) { _, _ in
-            drillIDs = []
+        .onChange(of: context) { previous, current in
+            current.updateNavigation(from: previous, drilled: &drillIDs, selected: &selectedID)
         }
     }
 }

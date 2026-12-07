@@ -53,10 +53,16 @@ final class ExploreSnapshotCache {
         let zoomedIDs: [String]
     }
 
+    private struct BubbleKey: Equatable {
+        let groupKey: GroupKey
+        let limit: Int
+    }
+
     private struct AgeKey: Equatable {
         let token: ExploreFilesToken
         let nameFilter: String
         let dayOrdinal: Int
+        let monthCount: Int
         let language: AppLanguage?
     }
 
@@ -79,7 +85,7 @@ final class ExploreSnapshotCache {
     private var flameKey: FlameKey?
     private var cachedFlameRows: [[SunburstSector]] = []
 
-    private var bubbleKey: GroupKey?
+    private var bubbleKey: BubbleKey?
     private var cachedBubbles: [PlacedBubble] = []
 
     private var ageKey: AgeKey?
@@ -113,11 +119,12 @@ final class ExploreSnapshotCache {
         grouping: ExploreGrouping,
         maxDepth: Int,
         nameFilter: String,
-        language: AppLanguage? = nil
+        language: AppLanguage? = nil,
+        now: @autoclosure () -> Date = Date()
     ) -> [ExploreGroup] {
         let filtered = filteredFiles(files, nameFilter: nameFilter)
         if grouping == .byAge {
-            return ExploreTreeBuilder.build(files: filtered, grouping: grouping, maxDepth: maxDepth, language: language)
+            return ExploreTreeBuilder.buildAgeGroups(files: filtered, language: language, now: now())
         }
         let next = GroupKey(
             token: ExploreFilesToken(files), grouping: grouping, maxDepth: maxDepth,
@@ -195,10 +202,12 @@ final class ExploreSnapshotCache {
         limit: Int = 24,
         language: AppLanguage? = nil
     ) -> [PlacedBubble] {
-        let next = GroupKey(
+        let limit = max(0, limit)
+        let groupKey = GroupKey(
             token: ExploreFilesToken(files), grouping: grouping, maxDepth: maxDepth,
             nameFilter: nameFilter, language: language
         )
+        let next = BubbleKey(groupKey: groupKey, limit: limit)
         if grouping != .byAge, next == bubbleKey { return cachedBubbles }
         bubbleKey = next
         let roots = groups(
@@ -219,8 +228,9 @@ final class ExploreSnapshotCache {
         let calendar = Calendar.current
         let now = Date()
         let dayOrdinal = calendar.ordinality(of: .day, in: .era, for: now) ?? 0
+        let monthCount = max(0, monthCount)
         let next = AgeKey(
-            token: ExploreFilesToken(files), nameFilter: nameFilter, dayOrdinal: dayOrdinal, language: language
+            token: ExploreFilesToken(files), nameFilter: nameFilter, dayOrdinal: dayOrdinal, monthCount: monthCount, language: language
         )
         if next == ageKey, let cachedAgeSnapshot { return cachedAgeSnapshot }
         ageKey = next

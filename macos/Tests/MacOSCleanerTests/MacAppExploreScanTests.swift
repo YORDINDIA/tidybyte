@@ -248,3 +248,68 @@ final class MacAppExploreScanTests: XCTestCase {
         }
     }
 }
+
+extension MacAppExploreScanTests {
+    func testExploreLayoutCacheHonorsEachRequestedBubbleAndMonthCount() {
+        let files = [file("a.txt", bytes: 5), file("b.png", bytes: 3), file("c.mov", bytes: 2)]
+        let cache = ExploreSnapshotCache()
+        for limit in [1, 3, 0, 2, 1, 6, -1] {
+            let bubbles = cache.placedBubbles(files: files, grouping: .byType, maxDepth: 2, nameFilter: "", limit: limit)
+            let fresh = ExploreSnapshotCache().placedBubbles(files: files, grouping: .byType, maxDepth: 2, nameFilter: "", limit: limit)
+            XCTAssertEqual(bubbles.map(\.id), fresh.map(\.id))
+            XCTAssertEqual(bubbles.count, min(files.count, max(0, limit)))
+            let snapshot = cache.ageSnapshot(files: files, nameFilter: "", monthCount: limit)
+            XCTAssertEqual(snapshot.buckets.count, max(0, limit))
+        }
+        XCTAssertEqual(cache.placedBubbles(files: files, grouping: .byType, maxDepth: 2, nameFilter: "").count, files.count)
+        XCTAssertEqual(cache.ageSnapshot(files: files, nameFilter: "").buckets.count, 12)
+    }
+
+    func testCachedAgeGroupsMoveAcrossEveryBoundaryWithoutARescan() {
+        let touched = Date(timeIntervalSince1970: 1_700_000_000)
+        let bounds = [(7, "7d", "30d"), (30, "30d", "90d"), (90, "90d", "1y"), (365, "1y", "older")]
+        for dateKey in [\FileRecord.createdAt, \.modifiedAt, \.lastOpenedAt] {
+            var dated = file("dated.txt", bytes: 17)
+            dated.createdAt = nil
+            dated.modifiedAt = nil
+            dated.lastOpenedAt = nil
+            var undated = dated
+            undated.id = "undated"
+            undated.sizeBytes = 9
+            dated[keyPath: dateKey] = touched
+            let files = [dated, undated]
+            let cache = ExploreSnapshotCache()
+            for (days, before, after) in bounds {
+                for offset in [-1, 0, 1] {
+                    let now = touched.addingTimeInterval(Double(days * 86_400 + offset))
+                    let groups = cache.groups(files: files, grouping: .byAge, maxDepth: 2, nameFilter: "", now: now)
+                    XCTAssertEqual(groups.map(\.id), ["age:" + (offset <= 0 ? before : after), "age:unknown"])
+                    XCTAssertEqual(groups.map(\.bytes), [17, 9])
+                    XCTAssertEqual(groups.map(\.fileCount), [1, 1])
+                }
+            }
+        }
+    }
+
+    func testGridInputChangesResetInvalidDrillAndSelectionState() {
+        let original = ExploreFilesToken([file("one.txt", bytes: 1)])
+        let replacement = ExploreFilesToken([file("two.txt", bytes: 2)])
+        let initial = ExploreGridContext(files: original, grouping: .byFolder, nameFilter: "", maxDepth: 3)
+        for files in [original, replacement] {
+            for grouping in ExploreGrouping.allCases {
+                for filter in ["", "photos"] {
+                    for depth in [2, 3] {
+                        let next = ExploreGridContext(files: files, grouping: grouping, nameFilter: filter, maxDepth: depth)
+                        var drilled = ["old parent", "old child"]
+                        var selected: String? = "selected"
+                        next.updateNavigation(from: initial, drilled: &drilled, selected: &selected)
+                        let newTree = files != original || grouping != .byFolder
+                        let expected = newTree || !filter.isEmpty || depth != 3 ? [] : ["old parent", "old child"]
+                        XCTAssertEqual(drilled, expected)
+                        XCTAssertEqual(selected, newTree ? nil : "selected")
+                    }
+                }
+            }
+        }
+    }
+}
