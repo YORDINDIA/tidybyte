@@ -60,7 +60,7 @@ A follow-up benchmark restored 27,000 Smart Categories results to their listing 
 
 ## Formal proofs and counterexamples
 
-Run `python3 scripts/check-smt.py` from the repository root with `z3` on your path. CI uses Z3 4.13.3. The checker expects all 47 negated invariants to be unsatisfiable and all 19 historical or boundary counterexamples to remain satisfiable, in the order specified for each of the 12 models. The models state the assumptions under which the results hold.
+Run `python3 scripts/check-smt.py` from the repository root with `z3` on your path. CI uses Z3 4.13.3. The checker expects all 52 negated invariants to be unsatisfiable and all 20 historical or boundary counterexamples to remain satisfiable, in the order specified for each of the 13 models. The models state the assumptions under which the results hold.
 
 ## Persisted photo resources
 
