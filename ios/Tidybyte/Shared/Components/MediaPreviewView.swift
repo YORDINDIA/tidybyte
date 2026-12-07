@@ -116,6 +116,10 @@ struct MediaPreviewView: View {
         _currentIndex = State(initialValue: clamped)
     }
 
+    /// Reading the provider while constructing the alert registers the cover's
+    /// observation of the presenting tool, even if the cover itself stays open.
+    var originalsKeptPresentation: Binding<Bool> { .constant(showOriginalsKept?() ?? false) }
+
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
@@ -167,7 +171,7 @@ struct MediaPreviewView: View {
         // No settable state backs this condition — keptOriginals is VM-owned —
         // so a constant binding, re-read from the live provider every render.
         .originalsKeptAlert(
-            isPresented: .constant(showOriginalsKept?() ?? false),
+            isPresented: originalsKeptPresentation,
             onTryAgain: { onRetryRemovingOriginals?() },
             onRemoveCopies: { onRemoveCopies?() },
             onKeepBoth: onKeepBoth

@@ -358,19 +358,12 @@ final class SmartCategoriesViewModel {
         _ photos: [CategorizedPhoto],
         assetIds: [String]
     ) -> [CategorizedPhoto] {
-        let byID = Dictionary(
-            photos.map { ($0.id, $0) },
-            uniquingKeysWith: { first, _ in first }
-        )
-        let order = assetIds.enumerated().reduce(into: [String: Int]()) { result, entry in
-            result[entry.element] = entry.offset
-        }
-        return byID.values.sorted { lhs, rhs in
-            let lhsOrder = order[lhs.id] ?? Int.max
-            let rhsOrder = order[rhs.id] ?? Int.max
-            if lhsOrder != rhsOrder { return lhsOrder < rhsOrder }
-            return lhs.id < rhs.id
-        }
+        var remaining = Dictionary(photos.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        // Read backwards so repeated snapshot IDs retain their last position.
+        var ordered = assetIds.reversed().compactMap { remaining.removeValue(forKey: $0) }
+        ordered.reverse()
+        ordered.append(contentsOf: remaining.values.sorted { $0.id < $1.id })
+        return ordered
     }
 
     private func checkpointPayload(with additional: [CategorizedPhoto] = []) -> CheckpointPayload {

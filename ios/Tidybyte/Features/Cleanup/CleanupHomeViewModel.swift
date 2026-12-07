@@ -115,6 +115,12 @@ final class CleanupHomeViewModel {
     /// no-ops otherwise. Work survives `.task` cancellation when the user
     /// switches tabs mid-fetch.
     func sync(to generation: Int, excludingCompressedCopies: @escaping @MainActor () -> Set<String> = { [] }) async {
+        await syncBadges(to: generation) {
+            await self.loadCounts(excludingCompressedCopies: excludingCompressedCopies())
+        }
+    }
+
+    func syncBadges(to generation: Int, loadCounts: @escaping @MainActor () async -> Void) async {
         guard !(hasLoadedCounts && generation == syncedGeneration) else { return }
         // The scan cache is expired where the change is observed
         // (`ScanResults.libraryChanged`, driven by `LibraryChangeMonitor`), so
@@ -124,7 +130,7 @@ final class CleanupHomeViewModel {
         applyScanResults()
         syncedGeneration = generation
         await enqueue {
-            await self.loadCounts(excludingCompressedCopies: excludingCompressedCopies())
+            await loadCounts()
             self.hasLoadedCounts = true
         }
     }

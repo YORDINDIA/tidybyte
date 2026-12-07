@@ -140,7 +140,11 @@ extension AppViewModel {
         }
     }
 
-    func loadStorageTimeline() async {
+    func loadStorageTimeline(
+        readForecast: @MainActor (SQLiteStore) async throws -> SpaceForecaster.Forecast? = { store in
+            try await SpaceForecaster(store: store).forecast(volumeURL: FileManager.default.homeDirectoryForCurrentUser)
+        }
+    ) async {
         timelineLoadsInFlight += 1
         isLoadingTimeline = true
         defer {
@@ -148,8 +152,7 @@ extension AppViewModel {
             isLoadingTimeline = timelineLoadsInFlight > 0
         }
         do {
-            let forecaster = SpaceForecaster(store: store)
-            spaceForecast = try await forecaster.forecast(volumeURL: FileManager.default.homeDirectoryForCurrentUser)
+            spaceForecast = try await readForecast(store)
             storageSnapshots = try await store.recentSnapshots(limit: 30)
             if olderSnapshotID == nil || newerSnapshotID == nil {
                 olderSnapshotID = storageSnapshots.dropFirst().first?.id

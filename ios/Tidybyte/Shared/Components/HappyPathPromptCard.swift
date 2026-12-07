@@ -78,6 +78,35 @@ struct MailDraft: Identifiable {
     let body: String
 }
 
+/// The feedback step stays open until MessageUI reports a terminal outcome.
+struct FeedbackComposer {
+    enum Status { case ready, noAccount, failed }
+
+    private(set) var status: Status = .ready
+    var draft: MailDraft?
+
+    @MainActor var detail: String {
+        if status == .failed {
+            return L10n.format("The message couldn't be sent. Try again, or email us at %@.", FeedbackMail.address)
+        }
+        if status == .noAccount {
+            return L10n.format("No mail account is set up on this device. Email us at %@.", FeedbackMail.address)
+        }
+        return L10n.string("Tell us what got in the way.")
+    }
+
+    mutating func begin(canSend: Bool, draft makeDraft: @autoclosure () -> MailDraft) {
+        status = canSend ? .ready : .noAccount
+        draft = canSend ? makeDraft() : nil
+    }
+
+    mutating func finish(_ result: MFMailComposeResult) -> Bool {
+        draft = nil
+        status = result == .failed ? .failed : .ready
+        return result != .failed
+    }
+}
+
 /// The system mail composer, embedded in a SwiftUI sheet.
 ///
 /// Preferred over `openURL(mailto:)` because MessageUI reports the no-account
@@ -118,6 +147,10 @@ struct MailComposeView: UIViewControllerRepresentable {
             didFinishWith result: MFMailComposeResult,
             error: Error?
         ) {
+            complete(result, error: error)
+        }
+
+        func complete(_ result: MFMailComposeResult, error: Error?) {
             onFinish(error == nil ? result : .failed)
         }
     }
@@ -136,12 +169,7 @@ struct HappyPathPromptCard: View {
     private enum Step { case question, rated, feedback }
 
     @State private var step: Step = .question
-    @State private var mailUnavailable = false
-    /// The last composer attempt failed to hand the message to Mail, so the
-    /// feedback step shows a retry instead of acting as if it was sent.
-    @State private var mailSendFailed = false
-    /// The in-app composer's payload, or nil when it is not presented.
-    @State private var mailDraft: MailDraft?
+    @State private var mail = FeedbackComposer()
     @Environment(\.requestReview) private var requestReview
     @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -156,14 +184,9 @@ struct HappyPathPromptCard: View {
         }
         .frame(maxWidth: .infinity)
         .animation(.reduceMotionAware(.spring(response: 0.35, dampingFraction: 0.9), reduceMotion: reduceMotion), value: step)
-        .sheet(item: $mailDraft) { draft in
+        .sheet(item: $mail.draft) { draft in
             MailComposeView(subject: draft.subject, body: draft.body) { result in
-                mailDraft = nil
-                // MessageUI's `.failed` means the message was neither saved nor
-                // queued, so the feedback never went out. Keep the prompt open
-                // with a retry instead of closing over the loss.
-                mailSendFailed = (result == .failed)
-                if result != .failed { onClose() }
+                if mail.finish(result) { onClose() }
             }
         }
     }
@@ -211,27 +234,12 @@ struct HappyPathPromptCard: View {
         .frame(minHeight: 44)
     }
 
-    /// What the feedback step explains: the failure from the last attempt wins,
-    /// then the no-account fallback, then the plain ask.
-    ///
-    /// `L10n` rather than `Text`: the address is interpolated at runtime, so
-    /// the sentence is built here as a `String`.
-    private var feedbackDetail: String {
-        if mailSendFailed {
-            return L10n.format("The message couldn't be sent. Try again, or email us at %@.", FeedbackMail.address)
-        }
-        if mailUnavailable {
-            return L10n.format("No mail account is set up on this device. Email us at %@.", FeedbackMail.address)
-        }
-        return L10n.string("Tell us what got in the way.")
-    }
-
     private var feedback: some View {
         Group {
-            heading("What should we fix?", detail: feedbackDetail)
+            heading("What should we fix?", detail: mail.detail)
             choiceRow(
                 secondary: ("Not now", onClose),
-                primary: (mailSendFailed ? "Try Again" : "Send Feedback", sendFeedback)
+                primary: (mail.status == .failed ? "Try Again" : "Send Feedback", sendFeedback)
             )
         }
     }
@@ -246,19 +254,10 @@ struct HappyPathPromptCard: View {
     }
 
     private func sendFeedback() {
-        // MessageUI reports the no-account case up front, so the sheet stays
-        // open with the plain-text address instead of closing into a dead Mail
-        // composer — which is what `openURL(mailto:)` used to do, because it
-        // reports success whenever Mail is merely installed.
-        guard FeedbackMail.canSend else {
-            mailUnavailable = true
-            return
-        }
-        mailSendFailed = false
-        mailDraft = MailDraft(
+        mail.begin(canSend: FeedbackMail.canSend, draft: MailDraft(
             subject: "TidyByte Feedback",
             body: FeedbackMail.body(prompt: "What got in the way:\n\nWhat would make TidyByte better:\n")
-        )
+        ))
     }
 
     // MARK: - Building Blocks

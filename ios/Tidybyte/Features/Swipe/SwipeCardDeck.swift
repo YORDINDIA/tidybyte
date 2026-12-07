@@ -38,6 +38,67 @@ final class CardMotion {
     }
 }
 
+/// Owns the motion of the visible top card and any cards still leaving.
+/// Animation completions refer to a particular flight, since an undo can
+/// return and re-fling the same asset before its first animation completes.
+@Observable
+@MainActor
+final class SwipeDeckFlights {
+    struct Departure {
+        let asset: AssetSummary
+        let motion: CardMotion
+    }
+
+    private(set) var top = CardMotion()
+    private(set) var departing: [Departure] = []
+    var pendingAlbum: AssetSummary?
+
+    func parkForAlbum(in session: SwipeSessionViewModel) {
+        session.keepWithAlbum()
+        pendingAlbum = session.pendingKeepAsset
+    }
+
+    // The new top is rendered before onChange reconciles its return. Use the
+    // existing motion during that first render as well as during the spring.
+    func topMotion(for id: String) -> CardMotion {
+        departing.first { $0.asset.id == id }?.motion ?? top
+    }
+
+    func start(_ asset: AssetSummary, motion: CardMotion) {
+        departing.removeAll { $0.asset.id == asset.id }
+        departing.append(Departure(asset: asset, motion: motion))
+    }
+
+    func finish(_ motion: CardMotion) {
+        departing.removeAll { $0.motion === motion }
+    }
+
+    func cardsChanged(
+        visible: [AssetSummary], reduced: Bool, distance: CGFloat,
+        animate: (Animation, () -> Void, @escaping () -> Void) -> Void
+    ) {
+        if let asset = pendingAlbum, !visible.contains(where: { $0.id == asset.id }) {
+            pendingAlbum = nil
+            let target = reduced ? .zero : SwipeDirection.album.flingOffset(from: .zero, distance: distance)
+            let flying = CardMotion(offset: target)
+            let fling = Animation.interpolatingSpring(duration: 0.35, bounce: 0, initialVelocity: 0)
+            animate(reduced ? SwipeMotionStyle.fade : fling, { self.start(asset, motion: flying) }, { self.finish(flying) })
+        }
+        if let returning = departing.first(where: { $0.asset.id == visible.first?.id }) {
+            let spring = Animation.spring(response: 0.35, dampingFraction: 0.8)
+            animate(reduced ? SwipeMotionStyle.fade : spring, {
+                // Keep the returning card's motion object. Resetting the unrelated,
+                // already centered top motion would give SwiftUI no change to animate.
+                self.top = returning.motion
+                self.top.offset = .zero
+                self.finish(returning.motion)
+            }, {})
+        } else if top.offset != .zero {
+            top.offset = .zero
+        }
+    }
+}
+
 /// What a swipe does, and where the card flies when it commits.
 enum SwipeDirection: Equatable {
     case delete, keep, album, skip
@@ -184,13 +245,8 @@ struct SwipeCardDeck: View {
         var id: String { asset.id }
     }
 
-    @State private var motion = CardMotion()
-    @State private var departing: [DeckSlot] = []
-    /// The card parked on top while the album picker is open. Filing is an
-    /// explicit choice, so the card waits for the picker instead of flying off;
-    /// when the choice lands the deck flings it out like any other decision, so
-    /// its exit animates instead of vanishing.
-    @State private var albumCardPending: AssetSummary?
+    @State private var flights = SwipeDeckFlights()
+    private var motion: CardMotion { flights.top }
     @State private var deckSize: CGSize = .zero
     /// True while the top card is pinch-zoomed: the swipe drag yields so a
     /// one-finger drag pans the photo instead of committing a swipe.
@@ -249,9 +305,12 @@ struct SwipeCardDeck: View {
         let visible = viewModel.visibleCards
         let visibleIds = Set(visible.map(\.id))
         let stack = visible.enumerated().reversed().map { index, asset in
-            DeckSlot(asset: asset, depth: index, motion: index == 0 ? motion : nil)
+            DeckSlot(asset: asset, depth: index, motion: index == 0 ? flights.topMotion(for: asset.id) : nil)
         }
-        return stack + departing.filter { !visibleIds.contains($0.id) }
+        return stack + flights.departing.compactMap { flight in
+            guard !visibleIds.contains(flight.asset.id) else { return nil }
+            return DeckSlot(asset: flight.asset, depth: nil, motion: flight.motion)
+        }
     }
 
     var body: some View {
@@ -288,29 +347,9 @@ struct SwipeCardDeck: View {
             playRequest = 0
             retryRequest = 0
             motion.isDragging = false
-            // The album picker resolved (or the user chose "Keep Without
-            // Album"): the parked card leaves `visibleCards` with no fling of
-            // its own, so give it a departing slot or it vanishes mid-deck.
-            // Guarded on `visibleCards` rather than the top card, so a cancelled
-            // picker (the card is still on screen) flings nothing.
-            if let parked = albumCardPending,
-               !viewModel.visibleCards.contains(where: { $0.id == parked.id }) {
-                albumCardPending = nil
-                flingOut(parked)
-            }
-            // Undo can land while the departing card is still flinging. That
-            // card is back on top, and `slots` now renders it from `motion`
-            // instead of its departing `flying` offset. Animating `motion.offset`
-            // home (even though it is already zero) lets SwiftUI interpolate
-            // from the on-screen fling position instead of teleporting the card
-            // to deck center.
-            if let returningId = viewModel.currentAsset?.id,
-               departing.contains(where: { $0.id == returningId }) {
-                withAnimation(cardAnimation(.spring(response: 0.35, dampingFraction: 0.8))) {
-                    motion.offset = .zero
-                }
-            } else if motion.offset != .zero {
-                motion.offset = .zero
+            flights.cardsChanged(visible: viewModel.visibleCards, reduced: reduceSwipeMotion, distance: flingDistance) {
+                animation, changes, completion in
+                withAnimation(animation, completionCriteria: .logicallyComplete, changes, completion: completion)
             }
         }
         .onChange(of: isTopCardZoomed) {
@@ -442,23 +481,6 @@ struct SwipeCardDeck: View {
         ) { commit($0, velocity: value.velocity) }
     }
 
-    /// Flings a card out of the deck without applying a decision. Used for the
-    /// album card once the picker's choice has already advanced the view model,
-    /// so its exit animates like every other decision instead of vanishing.
-    private func flingOut(_ asset: AssetSummary) {
-        let target = reduceSwipeMotion ? .zero : SwipeDirection.album.flingOffset(from: .zero, distance: flingDistance)
-        let flying = CardMotion(offset: target)
-        withAnimation(
-            cardAnimation(.interpolatingSpring(duration: 0.35, bounce: 0, initialVelocity: 0)),
-            completionCriteria: .logicallyComplete
-        ) {
-            departing.removeAll { $0.id == asset.id }
-            departing.append(DeckSlot(asset: asset, depth: nil, motion: flying))
-        } completion: {
-            departing.removeAll { $0.motion === flying }
-        }
-    }
-
     // MARK: - Commit
 
     /// The one path for every swipe, button, arrow key and VoiceOver action.
@@ -468,7 +490,7 @@ struct SwipeCardDeck: View {
         motion.isDragging = false
         // Any fresh decision supersedes a card parked for the album picker (the
         // picker was dismissed without a choice), so it is not flung twice.
-        albumCardPending = nil
+        flights.pendingAlbum = nil
 
         if direction == .delete, !canDeleteTopCard {
             // The photo never showed: refuse the delete and snap back.
@@ -483,8 +505,7 @@ struct SwipeCardDeck: View {
             // Filing is an explicit choice: the card stays on top until the
             // picker resolves, and leaves (or stays) with the view model.
             snapBack()
-            albumCardPending = asset
-            viewModel.keepWithAlbum()
+            flights.parkForAlbum(in: viewModel)
             return
         }
 
@@ -500,8 +521,7 @@ struct SwipeCardDeck: View {
             initialVelocity: SwipeDirection.relativeVelocity(velocity, from: start, to: target)
         )
         withAnimation(cardAnimation(fling), completionCriteria: .logicallyComplete) {
-            departing.removeAll { $0.id == asset.id }
-            departing.append(DeckSlot(asset: asset, depth: nil, motion: flying))
+            flights.start(asset, motion: flying)
             motion.offset = .zero
             switch direction {
             case .delete: viewModel.swipeLeft()
@@ -510,7 +530,7 @@ struct SwipeCardDeck: View {
             case .album: break
             }
         } completion: {
-            departing.removeAll { $0.motion === flying }
+            flights.finish(flying)
         }
         if direction == .delete { onUndoHint(asset.id) }
     }

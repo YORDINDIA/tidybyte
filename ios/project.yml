@@ -91,6 +91,8 @@ targets:
           - "Scripts/**"
           - "*.entitlements"
           - "Info.plist"
+      # DEBUG-only scenes that host real controls for the UI-test runner.
+      - path: UITestFixtures
     resources:
       - path: Tidybyte/Resources
         buildPhase: resources

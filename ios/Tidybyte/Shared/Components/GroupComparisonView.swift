@@ -185,27 +185,10 @@ struct GroupComparisonView<G: ComparisonGroup, Detail: View>: View {
             ActionBarView {
                 if let current = group.assets[safe: currentPage] {
                     let isBest = current.id == group.bestAssetId
-                    if dynamicTypeSize.isAccessibilitySize {
-                        VStack(alignment: .leading, spacing: Spacing.sm) {
-                            pagerControls(isBest: isBest)
-                            comparisonActionControls(for: current, isBest: isBest)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    } else {
-                        ViewThatFits(in: .horizontal) {
-                            HStack(spacing: Spacing.sm) {
-                                pagerControls(isBest: isBest)
-                                Spacer(minLength: Spacing.sm)
-                                comparisonActionControls(for: current, isBest: isBest)
-                            }
-                            VStack(alignment: .leading, spacing: Spacing.sm) {
-                                pagerControls(isBest: isBest)
-                                HStack {
-                                    Spacer()
-                                    comparisonActionControls(for: current, isBest: isBest)
-                                }
-                            }
-                        }
+                    ComparisonActionLayout {
+                        pagerControls(isBest: isBest)
+                    } actions: {
+                        comparisonActionControls(for: current, isBest: isBest)
                     }
                 }
             }
@@ -305,11 +288,11 @@ struct GroupComparisonView<G: ComparisonGroup, Detail: View>: View {
                 }
                 .overlay(alignment: .topTrailing) {
                     if asset.id == group.bestAssetId {
-                        statusPill(icon: "star.fill", text: descriptor.bestPillText(group), color: Color.successFill)
+                        ComparisonStatusPill(icon: "star.fill", text: descriptor.bestPillText(group), color: Color.successFill)
                     } else if selectedForDeletion.contains(asset.id) {
-                        statusPill(icon: "trash.fill", text: L10n.string("Delete"), color: Color.destructiveFill)
+                        ComparisonStatusPill(icon: "trash.fill", text: L10n.string("Delete"), color: Color.destructiveFill)
                     } else {
-                        statusPill(icon: "checkmark.circle.fill", text: L10n.string("Keep"), color: Color.successFill)
+                        ComparisonStatusPill(icon: "checkmark.circle.fill", text: L10n.string("Keep"), color: Color.successFill)
                     }
                 }
                 .padding(.horizontal, Spacing.lg)
@@ -376,7 +359,7 @@ struct GroupComparisonView<G: ComparisonGroup, Detail: View>: View {
     @ViewBuilder
     private func comparisonActionControls(for current: AssetSummary, isBest: Bool) -> some View {
         if isBest {
-            statusPill(icon: "star.fill", text: descriptor.bestPillText(group), color: Color.successFill, padding: 0)
+            ComparisonStatusPill(icon: "star.fill", text: descriptor.bestPillText(group), color: Color.successFill, padding: 0)
         } else {
             // Side by side when they fit; stacked at large text sizes
             // or on narrow phones instead of truncating.
@@ -397,8 +380,46 @@ struct GroupComparisonView<G: ComparisonGroup, Detail: View>: View {
         let sign = delta > 0 ? "+" : "-"
         return "\(asset.displaySize) (\(sign)\(abs(delta).formattedFileSize))"
     }
+}
 
-    private func statusPill(icon: String, text: String, color: Color, padding: CGFloat = Spacing.sm) -> some View {
+struct ComparisonActionLayout<Pager: View, Actions: View>: View {
+    @Environment(\.dynamicTypeSize) private var textSize
+    @ViewBuilder var pager: Pager
+    @ViewBuilder var actions: Actions
+
+    var body: some View {
+        if textSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                pager
+                actions
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.sm) {
+                    pager
+                    Spacer(minLength: Spacing.sm)
+                    actions
+                }
+                VStack(alignment: .leading, spacing: Spacing.sm) {
+                    pager
+                    HStack {
+                        Spacer()
+                        actions
+                    }
+                }
+            }
+        }
+    }
+}
+
+struct ComparisonStatusPill: View {
+    let icon: String
+    let text: String
+    let color: Color
+    var padding: CGFloat = Spacing.sm
+
+    var body: some View {
         HStack(spacing: Spacing.xs) {
             Image(systemName: icon)
             Text(text)

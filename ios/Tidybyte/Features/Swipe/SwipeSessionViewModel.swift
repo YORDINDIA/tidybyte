@@ -186,6 +186,8 @@ final class SwipeSessionViewModel {
     private static let detailWindow = 40
     /// Complete summaries for deck ids. Reads PhotoKit; replaced in tests.
     var loadDetails: @Sendable ([String]) -> [String: AssetSummary]
+    @ObservationIgnored var startImageCache: @MainActor ([String], CGSize) async -> Void
+    @ObservationIgnored var stopImageCache: @MainActor ([String], CGSize) async -> Void
     let filter: SwipeFilter
     /// The saved deck this session reads and writes. Nil: memory only.
     let deckKey: String?
@@ -214,6 +216,8 @@ final class SwipeSessionViewModel {
         self.photoService = photoService
         self.modelContext = modelContext
         self.loadDetails = { [photoService] ids in photoService.fetchSummaries(for: ids) }
+        self.startImageCache = { ids, target in await photoService.startCaching(assetIds: ids, targetSize: target) }
+        self.stopImageCache = { ids, target in await photoService.stopCaching(assetIds: ids, targetSize: target) }
     }
 
     func loadAssetsIfNeeded() async {
@@ -312,7 +316,7 @@ final class SwipeSessionViewModel {
         if let deckKey {
             let saved = SwipeDeckStore.decisions(deckKey: deckKey, context: modelContext)
             if !restoredSavedMarks {
-                await restoreSavedMarks(saved)
+                await restoreSavedMarks(saved, generation: token)
                 guard !Task.isCancelled, token == loadGeneration else { return }
             }
             undecided = Self.undecidedDeck(deck, decided: Set(saved.map(\.assetLocalIdentifier)))
@@ -377,16 +381,15 @@ final class SwipeSessionViewModel {
 
     /// Puts the deck's saved delete marks back on the pending list and rebuilds
     /// the tally. A marked photo that is gone from the library is dropped.
-    private func restoreSavedMarks(_ saved: [SwipeDeckEntry]) async {
-        restoredSavedMarks = true
+    private func restoreSavedMarks(_ saved: [SwipeDeckEntry], generation: Int) async {
         guard deckKey != nil else { return }
         let markedIds = saved.filter { $0.deckDecision == .marked }.map(\.assetLocalIdentifier)
+        let hadFullAccess = SavedScanStore.canTrustLibrary()
         let summaries = markedIds.isEmpty ? [:] : await fetchDetails(for: markedIds)
-        // A missing summary means deleted only when the whole library is
-        // readable: limited access hides photos that still exist.
-        if CompressionJournal.canReadLibrary(PHPhotoLibrary.authorizationStatus(for: .readWrite)) {
-            SwipeDeckStore.removeEverywhere(assetIds: Set(markedIds).subtracting(summaries.keys), context: modelContext)
-        }
+        guard !Task.isCancelled, generation == loadGeneration else { return }
+        restoredSavedMarks = true
+        SwipeDeckStore.pruneMissingMarks(requested: Set(markedIds), found: Set(summaries.keys),
+                                         hadFullAccess: hadFullAccess, context: modelContext)
         var pending = Set(pendingDeletionIds)
         for id in markedIds {
             guard let summary = summaries[id], pending.insert(id).inserted else { continue }
@@ -413,9 +416,9 @@ final class SwipeSessionViewModel {
     }
 
     /// Drops decisions from the saved deck (undo, unmark).
-    private func forget(_ assetIds: Set<String>) {
+    private func forget(_ assetIds: Set<String>, matching decision: SwipeDeckDecision? = nil) {
         guard let deckKey else { return }
-        if !SwipeDeckStore.remove(assetIds: assetIds, deckKey: deckKey, context: modelContext) {
+        if !SwipeDeckStore.remove(assetIds: assetIds, deckKey: deckKey, context: modelContext, matching: decision) {
             errorMessage = L10n.string("Couldn't save your changes. Please try again.")
         }
     }
@@ -488,7 +491,6 @@ final class SwipeSessionViewModel {
     /// Removes the given IDs from the pending deletion batch without marking them as skipped.
     func applyDeletionReview(keeping keptIds: Set<String>) {
         guard !keptIds.isEmpty else { return }
-        forget(keptIds)
         var removedIds = Set<String>()
         for id in keptIds {
             guard let removedSize = pendingDeletionSizeById.removeValue(forKey: id) else { continue }
@@ -498,6 +500,7 @@ final class SwipeSessionViewModel {
             sessionStats.deletedBytes = max(0, sessionStats.deletedBytes - removedSize)
         }
         guard !removedIds.isEmpty else { return }
+        forget(removedIds, matching: .marked)
         pendingDeletionIds.removeAll { removedIds.contains($0) }
         undoStack.removeAll { $0.decision == .deleted && removedIds.contains($0.asset.id) }
     }
@@ -686,7 +689,7 @@ final class SwipeSessionViewModel {
         guard isPendingDeletion(asset.id) else { return }
         unmarkPendingDeletion(asset)
         currentIndex = max(0, currentIndex - 1)
-        forget([asset.id])
+        forget([asset.id], matching: .marked)
     }
 
     func undo() async {
@@ -836,7 +839,7 @@ final class SwipeSessionViewModel {
         // the stats; only the optimistic pending tally goes.
         sessionStats.deletedCount = committedDeletionCount
         sessionStats.deletedBytes = committedDeletionBytes
-        forget(Set(pendingDeletionIds))
+        forget(Set(pendingDeletionIds), matching: .marked)
         pendingDeletionIds.removeAll()
         pendingDeletionSizeById.removeAll()
         pendingDeletionAssetById.removeAll()
@@ -864,7 +867,7 @@ final class SwipeSessionViewModel {
             let releasing = Array(cachedAssetIDs)
             cachedAssetIDs.removeAll()
             Task {
-                await photoService.stopCaching(assetIds: releasing, targetSize: previous)
+                await stopImageCache(releasing, previous)
             }
         }
         prefetchUpcoming(includingCurrent: true)
@@ -954,7 +957,7 @@ final class SwipeSessionViewModel {
         cachedAssetIDs.formUnion(ids)
         let target = renderTarget
         Task {
-            await photoService.startCaching(assetIds: ids, targetSize: target)
+            await startImageCache(ids, target)
         }
     }
 
@@ -971,7 +974,7 @@ final class SwipeSessionViewModel {
         cachedAssetIDs.subtract(stale)
         let target = renderTarget
         Task {
-            await photoService.stopCaching(assetIds: Array(stale), targetSize: target)
+            await stopImageCache(Array(stale), target)
         }
     }
 

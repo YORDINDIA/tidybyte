@@ -95,8 +95,8 @@ struct SettingsView: View {
         return Formatters.shortTime(date)
     }
 
-    private var photoPermissionLabel: String {
-        switch photoPermissionStatus {
+    static func photoPermissionLabel(for status: PHAuthorizationStatus) -> String {
+        switch status {
         case .notDetermined: return L10n.string("Not Asked Yet")
         case .restricted: return L10n.string("Restricted")
         case .denied: return L10n.string("Denied")
@@ -144,7 +144,7 @@ struct SettingsView: View {
                             Spacer()
                         }
                         Text("Photo Library")
-                        Text(photoPermissionLabel)
+                        Text(Self.photoPermissionLabel(for: photoPermissionStatus))
                             .foregroundStyle(.secondary)
                     }
                 } else {
@@ -153,7 +153,7 @@ struct SettingsView: View {
                             .foregroundStyle(photoPermissionColor)
                         Text("Photo Library")
                         Spacer()
-                        Text(photoPermissionLabel)
+                        Text(Self.photoPermissionLabel(for: photoPermissionStatus))
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -553,8 +553,11 @@ struct SettingsView: View {
             OnboardingView(
                 onFinish: { showOnboardingGuide = false },
                 onRequestAccess: {
-                    await permissionHandler.requestPermission()
-                    refreshPhotoPermissionStatus()
+                    await Self.requestGuideAccess(
+                        request: { await permissionHandler.requestPermission() },
+                        readStatus: { PHPhotoLibrary.authorizationStatus(for: .readWrite) },
+                        status: $photoPermissionStatus
+                    )
                 }
             )
         }
@@ -658,6 +661,13 @@ struct SettingsView: View {
                 languageStore.appearance = appearance
             }
         )
+    }
+
+    static func requestGuideAccess(
+        request: () async -> Void, readStatus: () -> PHAuthorizationStatus, status: Binding<PHAuthorizationStatus>
+    ) async {
+        await request()
+        status.wrappedValue = readStatus()
     }
 
     private func refreshPhotoPermissionStatus() {

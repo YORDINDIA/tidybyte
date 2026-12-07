@@ -257,7 +257,7 @@ final class LivePhotosConverterViewModel {
         func attempt(_ itemId: String, lastTry: Bool) async -> AttemptResult {
             setState(.converting, for: itemId)
             do {
-                let pending = try await performConversion(assetId: itemId, modelContext: modelContext, albumIdentifiers: albumMap[itemId] ?? [])
+                let pending = try await performConversion(assetId: itemId, modelContext: modelContext, albumIdentifiers: albumMap[itemId] ?? [], session: session)
                 saved.append(pending)
                 setState(.copySaved, for: itemId)
                 return .done
@@ -324,21 +324,23 @@ final class LivePhotosConverterViewModel {
 
     /// Reads the still's bytes from PhotoKit. Stop (task cancellation) ends the
     /// read and cancels the PhotoKit request, so no still is saved after Stop.
-    private func readStillData(_ photoResource: PHAssetResource) async throws -> Data {
+    private func readStillData(_ photoResource: PHAssetResource, session: CompressionSession) async throws -> Data {
         let resourceManager = PHAssetResourceManager.default()
         let options = PHAssetResourceRequestOptions()
         options.isNetworkAccessAllowed = true
-        return try await Self.readStillData(start: { chunk, finish in
+        return try await Self.readStillData(in: session, start: { chunk, finish in
             resourceManager.requestData(for: photoResource, options: options,
                                         dataReceivedHandler: chunk, completionHandler: finish)
         }, cancel: { resourceManager.cancelDataRequest($0) })
     }
 
     static func readStillData(
+        in session: CompressionSession? = nil,
         start: (_ chunk: @escaping @Sendable (Data) -> Void, _ finish: @escaping @Sendable (Error?) -> Void) -> Int32,
         cancel: @escaping (Int32) -> Void
     ) async throws -> Data {
-        let relay = CancelRelay()
+        let relay = session?.beginResourceRead() ?? CancelRelay()
+        defer { session?.finishResourceRead(relay) }
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
                 let resumer = ThrowingContinuationResumer<Data>(continuation)
@@ -366,7 +368,7 @@ final class LivePhotosConverterViewModel {
 
     /// Step 1 of a conversion: save the still as a new asset. The Live Photo
     /// itself is deleted later, in `commitOriginals`.
-    private func performConversion(assetId: String, modelContext: ModelContext, albumIdentifiers: [String]) async throws -> PendingOriginal {
+    private func performConversion(assetId: String, modelContext: ModelContext, albumIdentifiers: [String], session: CompressionSession) async throws -> PendingOriginal {
         guard let phAsset = photoService.getPHAsset(for: assetId) else {
             throw LivePhotoError.assetNotFound
         }
@@ -402,7 +404,7 @@ final class LivePhotosConverterViewModel {
             // Read the still-image resource bytes directly. Writing these bytes back
             // (rather than decoding to a UIImage and re-encoding) preserves the
             // original quality and EXIF metadata.
-            let imageData = try await readStillData(photoResource)
+            let imageData = try await readStillData(photoResource, session: session)
             try Task.checkCancellation()
 
             guard !imageData.isEmpty else {

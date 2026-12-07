@@ -4,6 +4,7 @@ import Foundation
 
 struct Asset { let id: String; let fileSize: Int64 }
 enum Decision { case deleted, kept }
+enum StoredDecision { case marked }
 struct Undo { let asset: Asset; let decision: Decision }
 struct Stats { var deletedCount: Int; var deletedBytes: Int64 }
 
@@ -23,7 +24,7 @@ final class Review {
     }
 
     // The production method returns immediately here on an in-memory deck.
-    func forget(_ ids: Set<String>) {}
+    func forget(_ ids: Set<String>, matching decision: StoredDecision? = nil) {}
 }
 
 func benchmarkReview(count: Int) {

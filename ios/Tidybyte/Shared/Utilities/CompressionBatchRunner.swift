@@ -74,6 +74,7 @@ final class CompressionSession {
     /// stored property needs no availability check.
     private var continuedTask: AnyObject?
     private var ended = false
+    private var resourceReads: [CancelRelay] = []
     /// iOS ended this session's background time. It asks again on return.
     private var lostBackgroundTime = false {
         didSet {
@@ -216,6 +217,7 @@ final class CompressionSession {
         guard !ended else { return }
         ended = true
         lostBackgroundTime = false
+        cancelResourceReads()
         Self.active -= 1
         if Self.active == 0 {
             UIApplication.shared.isIdleTimerDisabled = Self.idleTimerWasDisabled
@@ -237,8 +239,27 @@ final class CompressionSession {
     func backgroundTimeEnded() {
         guard !ended else { return }
         lostBackgroundTime = true
+        cancelResourceReads()
         stopBackgroundTime()
         finishContinuedTask(success: false)
+    }
+
+    /// Expiry ends a PhotoKit read immediately. The owning batch stays alive
+    /// and retries that item after obtaining fresh background time.
+    func beginResourceRead() -> CancelRelay {
+        let relay = CancelRelay()
+        if ended || lostBackgroundTime { relay.cancel() } else { resourceReads.append(relay) }
+        return relay
+    }
+
+    func finishResourceRead(_ relay: CancelRelay) {
+        resourceReads.removeAll { $0 === relay }
+    }
+
+    private func cancelResourceReads() {
+        let reads = resourceReads
+        resourceReads.removeAll()
+        for read in reads { read.cancel() }
     }
 
     private func stopBackgroundTime() {
@@ -542,6 +563,9 @@ enum CompressionBatchRunner {
         /// Sets the row state at an index into the VM's list.
         var setState: @MainActor @Sendable (Int, CompressionState) -> Void
         var setPhase: @MainActor @Sendable (ReplacePhase) -> Void
+        var reportFailure: @MainActor @Sendable (String, Error) -> Void = { id, error in
+            AppLog.compression.error("Compression failed for \(id, privacy: .public): \(String(describing: error), privacy: .public)")
+        }
     }
 
     /// The batch's failure line, or nil when none is due.
@@ -624,9 +648,7 @@ enum CompressionBatchRunner {
                 case .later, .fail:
                     break
                 }
-                // The full error, for the journal, load and save steps. The
-                // export step logs its NSError where it throws.
-                AppLog.compression.error("Compression failed for \(id, privacy: .public): \(String(describing: error), privacy: .public)")
+                handlers.reportFailure(id, error)
                 failed += 1
                 handlers.setState(index, .failed(error.localizedDescription))
                 return .done

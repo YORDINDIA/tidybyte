@@ -285,7 +285,7 @@ final class BurstCleanerViewModel {
     /// Touches the group, so a refresh keeps the choice.
     func toggleGroupSelection(_ group: BurstGroup) {
         // The current copy: "Keep as Best" may have moved the keeper since the caller read it.
-        let group = groups.first { $0.id == group.id } ?? group
+        guard let group = groups.first(where: { $0.id == group.id }) else { return }
         var state = SelectionState(ids: selectedForDeletion)
         state.toggleGroup(group.assets.map(\.id), keeper: group.bestAssetId)
         selectedForDeletion = state.ids
@@ -297,7 +297,8 @@ final class BurstCleanerViewModel {
     /// it (or never armed it) it stays kept (LF-12). The new best is always
     /// removed from the deletion set.
     func setBest(assetId: String, in groupId: String) {
-        guard let index = groups.firstIndex(where: { $0.id == groupId }) else { return }
+        guard let index = groups.firstIndex(where: { $0.id == groupId }),
+              groups[index].assets.contains(where: { $0.id == assetId }) else { return }
         let oldBest = groups[index].bestAssetId
         guard oldBest != assetId else { return }
         groups[index].bestAssetId = assetId

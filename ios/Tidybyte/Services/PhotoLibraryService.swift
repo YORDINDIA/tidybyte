@@ -445,6 +445,11 @@ actor PhotoLibraryService {
     /// favorites: the Text Photos scan. PhotoKit applies the predicate, so
     /// resources are read only for these photos, not the whole library.
     func fetchTextPhotoCandidates(takenOnOrBefore cutoff: Date) async -> [AssetSummary] {
+        let options = textPhotoFetchOptions(takenOnOrBefore: cutoff)
+        return await extractSummaries(from: PHAsset.fetchAssets(with: options))
+    }
+
+    nonisolated func textPhotoFetchOptions(takenOnOrBefore cutoff: Date) -> PHFetchOptions {
         let options = allAssetsFetchOptions()
         options.predicate = NSPredicate(
             format: "mediaType = %d AND creationDate <= %@ AND favorite == NO AND (mediaSubtypes & %d) == 0",
@@ -452,7 +457,7 @@ actor PhotoLibraryService {
             cutoff as NSDate,
             PHAssetMediaSubtype.photoScreenshot.rawValue
         )
-        return await extractSummaries(from: PHAsset.fetchAssets(with: options))
+        return options
     }
 
     /// `sortByCreationDate: false` keeps PhotoKit's fetch order, which is the
@@ -1649,7 +1654,13 @@ private actor SummaryBuilder {
             // One atomic sample per completed full-library build, after the timer stops.
             let filename = "summary-\(ProcessInfo.processInfo.processIdentifier)-\(DispatchTime.now().uptimeNanoseconds).tsv"
             let file = FileManager.default.temporaryDirectory.appendingPathComponent(filename)
-            try? "\(summaries.count)\t\(reads)\t\(milliseconds)".write(to: file, atomically: true, encoding: .utf8)
+            do {
+                let coverage = resources.benchmarkCoverage(of: seen, stamp: stamp)
+                try JSONEncoder().encode(coverage).write(to: file.deletingPathExtension().appendingPathExtension("json"), options: .atomic)
+                try "\(summaries.count)\t\(reads)\t\(milliseconds)".write(to: file, atomically: true, encoding: .utf8)
+            } catch {
+                AppLog.photo.error("Benchmark sample write failed: \(error.localizedDescription, privacy: .public)")
+            }
         }
         #endif
         return summaries
@@ -1861,11 +1872,11 @@ final class ResourceCache: @unchecked Sendable {
         tick += 1
         for id in ids {
             entries[id] = nil
-            removedAt[id] = tick
+            // Only releasing a stamp can advance the oldest open fetch.
+            if !openStamps.isEmpty { removedAt[id] = tick }
             if !isLoaded { removedBeforeLoad.insert(id) }
         }
         isDirty = true
-        pruneRemovals()
     }
 
     /// Invalidates earlier reads immediately, even if a writer is staging a file.
@@ -1923,6 +1934,17 @@ final class ResourceCache: @unchecked Sendable {
     }
 
     var count: Int { lock.withLock { entries.count } }
+
+    #if TIDYBYTE_STORAGE_BENCHMARK && targetEnvironment(simulator)
+    /// The fetch stamp is still open. A PhotoKit edit can evict an entry or
+    /// prevent its insertion while the old fetch is being enumerated.
+    func benchmarkCoverage(of ids: Set<String>, stamp: Int) -> [String: [String]] {
+        let (missing, invalidated) = lock.withLock {
+            (ids.filter { entries[$0] == nil }, ids.filter { clearedAt > stamp || removedAt[$0, default: 0] > stamp })
+        }
+        return ["assets": ids.sorted(), "missingInMemory": missing.sorted(), "invalidatedDuringFetch": invalidated.sorted()]
+    }
+    #endif
 
     // MARK: File
 

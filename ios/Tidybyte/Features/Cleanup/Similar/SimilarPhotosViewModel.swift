@@ -281,21 +281,8 @@ final class SimilarPhotosViewModel {
         // stale, so `groups` would be paired with a newer scan's state).
         guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
 
-        // The library changed mid-scan: this run's count is dropped, so its
-        // groups would disagree with the badge it used to feed. Drop them too
-        // instead of showing shots that may no longer exist.
-        guard scanEpoch == ScanResults.epoch else {
-            groups = []
-            scanState = .idle
-            return
-        }
-
-        groups = foundGroups
-        selectedForDeletion = Self.selectionAfterScan(
-            resumeSelection: resumePayload.map { Set($0.selectedForDeletion) },
-            groups: foundGroups
-        )
-        scanState = .completed
+        guard finishScan(groups: foundGroups, epoch: scanEpoch,
+                         restoringSelection: resumePayload.map { Set($0.selectedForDeletion) }) else { return }
         scannedAt = .now
         scanTimeWindow = timeWindow
         savedScanDate = nil
@@ -310,6 +297,25 @@ final class SimilarPhotosViewModel {
         checkpointScope = nil
         ScanResults.record(.similar, count: totalDuplicateCount, epoch: scanEpoch)
 
+    }
+
+    func finishScan(groups foundGroups: [SimilarGroup], epoch scanEpoch: Int, restoringSelection: Set<String>?) -> Bool {
+        // The library changed mid-scan: this run's count is dropped, so its
+        // groups would disagree with the badge it used to feed. Drop them too
+        // instead of showing shots that may no longer exist.
+        guard scanEpoch == ScanResults.epoch else {
+            groups = []
+            scanState = .idle
+            return false
+        }
+
+        groups = foundGroups
+        selectedForDeletion = Self.selectionAfterScan(
+            resumeSelection: restoringSelection,
+            groups: foundGroups
+        )
+        scanState = .completed
+        return true
     }
 
     private func loadCheckpoint(timeWindow: Double) async -> SavedScanStore.ScanCheckpoint<CheckpointPayload>? {
@@ -793,8 +799,9 @@ final class SimilarPhotosViewModel {
     /// The group's Select control: marks every photo but the keeper, favorites
     /// included, unlike Select All's suggestion. All marked already: clears them.
     func toggleGroupSelection(_ group: SimilarGroup) {
-        // The current copy: "Keep as Best" may have moved the keeper since the caller read it.
-        let group = groups.first { $0.id == group.id } ?? group
+        // A tap delivered after the delete started still refers to the old row.
+        // The current group also accounts for a changed keeper or a collapsed group.
+        guard !isDeleting, let group = groups.first(where: { $0.id == group.id }) else { return }
         var state = SelectionState(ids: selectedForDeletion)
         state.toggleGroup(group.assets.map(\.id), keeper: group.bestAssetId)
         selectedForDeletion = state.ids

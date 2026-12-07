@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { readBodyTranslations } from "../localization/site/build-site-translations.mjs";
+import { plainText } from "../../src/lib/plain-text.js";
 
 async function openPage(t, options = {}) {
   const dist = new URL("../../dist/", import.meta.url);
@@ -417,4 +419,130 @@ test("published iPhone versions and changelog notes match the App Store release 
   }
   assert.ok(await page.locator("main article a").evaluateAll((links, source) =>
     links.some((a) => a.href === source), record.source));
+});
+
+// PR #48: the initial controls were translated, but the click handlers wrote
+// English strings back into both demos. Check the visible result after each action.
+test("home demo actions preserve translated controls, results and undo in every language", async (t) => {
+  const page = await openPage(t, { reducedMotion: "reduce" });
+  const normalize = (text) => text.replace(/\s+/g, " ").trim();
+  const mismatches = [];
+  for (const { code, file } of await publishedHomes(page)) {
+    await page.goto(`http://site.test/${file}.html#how-it-works`);
+    const dictionary = code === "en" ? null : readBodyTranslations(code);
+    const translated = (key) => {
+      if (dictionary) assert.ok(Object.hasOwn(dictionary, key), `${code} missing ${key}`);
+      return normalize(plainText(dictionary ? dictionary[key] : key));
+    };
+    function check(actual, expected) {
+      if (normalize(actual) !== expected) mismatches.push({ code, actual, expected });
+    }
+
+    const desktop = page.locator("[data-desk-item]");
+    const first = desktop.first();
+    const status = page.locator("[data-desk-status]");
+    await first.scrollIntoViewIfNeeded();
+    const originalLabel = normalize(await first.innerText());
+    check(await status.innerText(), translated("Tap to clean"));
+    await first.click();
+    check(await first.innerText(), translated("Cleaned &middot; Trash"));
+    check(await status.innerText(), `1 / ${await desktop.count()} ${translated("tidy")}`);
+    await first.click();
+    check(await first.innerText(), originalLabel);
+    check(await status.innerText(), translated("Tap to clean"));
+
+    const tidy = page.locator("[data-bento-tidy-btn]");
+    const rows = page.locator("[data-bento-tidy] li");
+    await tidy.scrollIntoViewIfNeeded();
+    const initialRows = await rows.allInnerTexts();
+    check(await tidy.innerText(), translated("Tidy Up"));
+    await tidy.click();
+    check(await tidy.innerText(), translated("Undo"));
+    const expectedRows = ["Cleaned &middot; 4.2 MB", "Removed &middot; 3.1 MB", "Compressed &middot; 310 MB"];
+    const rendered = await rows.allInnerTexts();
+    assert.equal(rendered.length, expectedRows.length);
+    for (const [i, key] of expectedRows.entries()) {
+      if (!normalize(rendered[i]).includes(translated(key))) mismatches.push({ code, row: rendered[i], expected: translated(key) });
+    }
+    await tidy.click();
+    check(await tidy.innerText(), translated("Tidy Up"));
+    assert.deepEqual(await rows.allInnerTexts(), initialRows, code);
+  }
+  assert.deepEqual(mismatches, []);
+});
+
+async function themedHome(t, theme, anchor = "") {
+  const page = await openPage(t, { reducedMotion: "reduce" });
+  await page.addInitScript((choice) => localStorage.setItem("tidybyte-theme", choice), theme);
+  await page.goto("http://site.test/index.html" + anchor);
+  assert.equal(await page.locator("html").evaluate(el => el.classList.contains("dark")), theme === "dark");
+  return page;
+}
+
+// The tested components have opaque, solid foregrounds and backgrounds. Use
+// Chromium's computed sRGB colors and WCAG's relative-luminance formula.
+function assertTextContrast({ foreground, background }, description) {
+  function luminance(color) {
+    const match = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(color);
+    assert.ok(match, `${description}: expected a solid sRGB color, got ${color}`);
+    const [r, g, b] = match.slice(1).map(channel => {
+      const value = Number(channel) / 255;
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+  const a = luminance(foreground), b = luminance(background);
+  const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  assert.ok(ratio >= 4.5, `${description}: ${foreground} on ${background} gives ${ratio.toFixed(2)}:1`);
+}
+
+test("FAQ numbers meet text contrast on their cards in both themes", async (t) => {
+  for (const theme of ["light", "dark"]) {
+    const page = await themedHome(t, theme, "#faq");
+    const colors = await page.locator("#faq .faq-num:visible").evaluateAll(numbers => numbers.map(number => ({
+      foreground: getComputedStyle(number).color,
+      background: getComputedStyle(number.closest(".faq-item")).backgroundColor,
+      label: number.textContent.trim(),
+    })));
+    assert.ok(colors.length > 0, theme);
+    for (const color of colors) assertTextContrast(color, `${theme} FAQ ${color.label}`);
+  }
+});
+
+test("primary button labels meet text contrast on their fills in both themes", async (t) => {
+  for (const theme of ["light", "dark"]) {
+    const page = await themedHome(t, theme);
+    const colors = await page.locator(".btn-primary:visible").evaluateAll(buttons => buttons.map(button => ({
+      foreground: getComputedStyle(button).color,
+      background: getComputedStyle(button).backgroundColor,
+      label: button.textContent.trim(),
+    })));
+    assert.ok(colors.length > 0, theme);
+    for (const color of colors) assertTextContrast(color, `${theme} button ${color.label}`);
+  }
+});
+
+// PR 48, r4726418071. The mobile and desktop comparison share the same table.
+test("the Activity Monitor comparison headers stay legible in both themes", async (t) => {
+  for (const theme of ["light", "dark"]) {
+    const page = await openPage(t, { reducedMotion: "reduce" });
+    await page.addInitScript(choice => localStorage.setItem("tidybyte-theme", choice), theme);
+    await page.goto("http://site.test/activity-monitor-alternative.html");
+    assert.equal(await page.locator("html").evaluate(el => el.classList.contains("dark")), theme === "dark");
+    const product = page.getByRole("columnheader", { name: "TidyByte Monitor", exact: true });
+    const headers = page.getByRole("table").filter({ has: product }).getByRole("columnheader");
+    for (const width of [375, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      const colors = await headers.evaluateAll(cells => cells.map(cell => {
+        let painted = cell;
+        while (painted.parentElement && getComputedStyle(painted).backgroundColor === "rgba(0, 0, 0, 0)") {
+          painted = painted.parentElement;
+        }
+        return { foreground: getComputedStyle(cell).color, background: getComputedStyle(painted).backgroundColor,
+          label: cell.textContent.trim() };
+      }));
+      assert.ok(colors.length >= 2, "both products must have a heading");
+      for (const color of colors) assertTextContrast(color, `${theme}, ${width}px, ${color.label}`);
+    }
+  }
 });

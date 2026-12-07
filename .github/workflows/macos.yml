@@ -66,6 +66,9 @@ jobs:
           node Scripts/localization/check.mjs
           python3 Scripts/localization/test-compiler.py
 
+      - name: Test Instruments trace analysis
+        run: python3 -B Scripts/test-instruments-traces.py
+
       - name: Build (direct)
         run: swift build
 
@@ -107,6 +110,7 @@ jobs:
       - name: MCP end-to-end (fold and undo on APFS)
         run: |
           swift build --product tidybyte-mcp
+          python3 -B Scripts/test-mcp-fixture.py
           python3 Scripts/mcp-e2e.py .build/debug/tidybyte-mcp
 
       - name: App bundle smoke build

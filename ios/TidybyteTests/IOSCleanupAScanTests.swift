@@ -126,12 +126,21 @@ final class IOSCleanupAScanTests: XCTestCase {
     // MARK: - Bursts: deterministic group order
 
     func testRebuildGroupsOrdersEqualSizeBurstsByIdentifier() {
-        let groups = BurstSelectionPolicy.rebuildGroups(from: [
-            "zeta": [makeAsset(id: "z1"), makeAsset(id: "z2")],
-            "alpha": [makeAsset(id: "a1"), makeAsset(id: "a2")],
-            "big": [makeAsset(id: "b1"), makeAsset(id: "b2"), makeAsset(id: "b3")]
-        ])
-        XCTAssertEqual(groups.map(\.id), ["big", "alpha", "zeta"])
+        let ids = ["zeta", "alpha", "mid"]
+        for shape in 0..<64 {
+            let counts = [shape % 4, shape / 4 % 4, shape / 16]
+            let rows = ids.indices.map { i in
+                (ids[i], (0..<counts[i]).map { makeAsset(id: "\(ids[i])-\($0)") })
+            }
+            let expected = (1...3).reversed().flatMap { size in
+                ids.indices.filter { counts[$0] == size }.map { ids[$0] }.sorted()
+            }
+            for start in rows.indices {
+                let rotated = rows.indices.map { rows[($0 + start) % rows.count] }
+                let actual = BurstSelectionPolicy.rebuildGroups(from: Dictionary(uniqueKeysWithValues: rotated))
+                XCTAssertEqual(actual.map(\.id), expected)
+            }
+        }
     }
 
     // MARK: - Bursts: one fetch at a time
@@ -183,6 +192,34 @@ final class IOSCleanupAScanTests: XCTestCase {
     }
 
     // MARK: - Duplicates and Similar: items vanish during review
+
+    func testOnlyCurrentLibraryEpochCanFinishSimilarOrDuplicateScans() {
+        defer { ScanResults.resetForTesting() }
+        let assets = [makeAsset(id: "a"), makeAsset(id: "b")]
+        for count in 0...3 {
+            for changes in 0...3 {
+                let epoch = ScanResults.epoch
+                let similar = SimilarPhotosViewModel()
+                let duplicate = DuplicateFinderViewModel()
+                similar.scanState = .scanning(0.9)
+                duplicate.scanState = .scanning(0.9)
+                let ids = (0..<count).map { String($0) }
+                let found = ids.map { SimilarGroup(id: $0, assets: assets, bestAssetId: "a") }
+                similar.groups = found
+                duplicate.exactGroups = ids.map { DuplicateGroup(id: $0, assets: assets, bestAssetId: "a", type: .exact) }
+                duplicate.visualGroups = ids.map { DuplicateGroup(id: $0, assets: assets, bestAssetId: "a", type: .visual) }
+                for _ in 0..<changes { ScanResults.invalidate() }
+                let current = changes == 0
+                XCTAssertEqual(similar.finishScan(groups: found, epoch: epoch, restoringSelection: nil), current)
+                XCTAssertEqual(duplicate.finishScan(epoch: epoch), current)
+                XCTAssertEqual(similar.scanState, current ? .completed : .idle)
+                XCTAssertEqual(duplicate.scanState, current ? .completed : .idle)
+                XCTAssertEqual(similar.groups.map(\.id), current ? ids : [])
+                XCTAssertEqual(duplicate.exactGroups.map(\.id), current ? ids : [])
+                XCTAssertEqual(duplicate.visualGroups.map(\.id), current ? ids : [])
+            }
+        }
+    }
 
     func testDuplicatePruneRemovesGoneItemsAndDropsSmallGroups() {
         let viewModel = DuplicateFinderViewModel()
@@ -270,29 +307,27 @@ final class IOSCleanupAScanTests: XCTestCase {
     }
 
     func testSmartCategoriesMergePreservesCheckpointAssetOrder() {
-        let resumed = CategorizedPhoto(
-            id: "b",
-            asset: makeAsset(id: "b"),
-            categories: [.documents],
-            contentLabels: [:],
-            wasAnalyzed: true
-        )
-        let newlyAnalyzed = CategorizedPhoto(
-            id: "a",
-            asset: makeAsset(id: "a"),
-            categories: [.nature],
-            contentLabels: [:],
-            wasAnalyzed: true
-        )
-
-        let merged = SmartCategoriesViewModel.orderedCategorizedPhotos(
-            [resumed, newlyAnalyzed],
-            assetIds: ["a", "b"]
-        )
-
-        XCTAssertEqual(merged.map(\.id), ["a", "b"])
-        XCTAssertEqual(merged.first?.categories, [.nature])
-        XCTAssertEqual(merged.last?.categories, [.documents])
+        let ids = ["a", "b", "c", "d"]
+        let snapshots = [ids, Array(ids.reversed()), ["c", "a"], ["a", "b", "a", "c"], []]
+        for mask in 0..<16 {
+            let resumed = ids.indices.filter { mask & (1 << $0) != 0 }.map { ids[$0] }
+            let newer = ids.reversed().filter { !resumed.contains($0) || $0 == "b" }
+            let photos = [(resumed, PhotoCategory.documents), (Array(newer), .nature)].flatMap { keys, category in
+                keys.map { CategorizedPhoto(id: $0, asset: makeAsset(id: $0), categories: [category]) }
+            }
+            for snapshot in snapshots {
+                let merged = SmartCategoriesViewModel.orderedCategorizedPhotos(photos, assetIds: snapshot)
+                let expected = ids.sorted {
+                    let left = snapshot.lastIndex(of: $0) ?? Int.max
+                    let right = snapshot.lastIndex(of: $1) ?? Int.max
+                    return left == right ? $0 < $1 : left < right
+                }
+                XCTAssertEqual(merged.map(\.id), expected)
+                for photo in merged {
+                    XCTAssertEqual(photo.categories, [resumed.contains(photo.id) ? .documents : .nature])
+                }
+            }
+        }
     }
 
     // MARK: - Large Files: a complete share clears the earlier shortfall

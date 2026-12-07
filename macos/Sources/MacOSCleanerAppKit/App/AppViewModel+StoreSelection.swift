@@ -251,14 +251,18 @@ extension AppViewModel {
         }
     }
 
-    func resolveSavedBookmarksAsync() {
+    @discardableResult
+    func resolveSavedBookmarksAsync() -> Task<Void, Never>? {
         let inboxData = defaults.data(forKey: SettingsKey.inboxBookmarkData.rawValue)
         let folderDatas = defaults.array(forKey: SettingsKey.selectedFolderBookmarks.rawValue) as? [Data] ?? []
         let savedPaths = defaults.stringArray(forKey: AutoScanSettingsKey.selectedFolderPaths.rawValue) ?? []
-        guard inboxData != nil || !folderDatas.isEmpty else { return }
-        Task { @MainActor [weak self] in
+        guard inboxData != nil || !folderDatas.isEmpty else { return nil }
+        let selectionAtLaunch = selectedFolders
+        return Task { @MainActor [weak self] in
             guard let self else { return }
             _ = resolveInboxBookmark()
+            // A selection made after launch supersedes this queued restore.
+            guard selectedFolders == selectionAtLaunch else { return }
             // Track every usable bookmark, even when the lists cannot be paired.
             var resolvedURLs: [URL?] = []
             for data in folderDatas {
@@ -425,10 +429,6 @@ extension AppViewModel {
         removedApplications = [:]
         fullDiskAccessHint = nil
         dismissedScanNoticeIDs = []
-    }
-
-    func saveIncludeAI() {
-        defaults.set(includeAI, forKey: SettingsKey.includeAI.rawValue)
     }
 
     func saveSettings() {

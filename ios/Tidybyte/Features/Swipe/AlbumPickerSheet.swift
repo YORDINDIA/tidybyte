@@ -9,6 +9,9 @@ struct AlbumPickerSheet: View {
     /// behind this presentation and would never be seen (B4).
     let onAlbumSelected: (String) async -> String?
     let onSkip: () -> Void
+    var fetchAlbums: @MainActor (PhotoLibraryService) async -> (albums: [AlbumInfo], emptyReason: AlbumListEmptyReason?) = {
+        await AlbumSheetLoader.load(photoService: $0, editableOnly: true)
+    }
 
     @State private var albumState = AlbumSheetState()
     @State private var showNewAlbumField = false
@@ -269,7 +272,7 @@ struct AlbumPickerSheet: View {
     // MARK: - Actions
 
     private func loadAlbums() async {
-        await albumState.load { await AlbumSheetLoader.load(photoService: photoService, editableOnly: true) }
+        await albumState.load { await fetchAlbums(photoService) }
         if let assetId {
             memberAlbumIds = Set(await photoService.userAlbumIdentifiers(containing: assetId))
         }

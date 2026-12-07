@@ -338,20 +338,9 @@ struct SimilarPhotosView: View {
                 .disabled(viewModel.isDeleting)
                 // Keeps "Select" and "Review" apart, so they read as two controls.
                 .padding(.trailing, Spacing.md)
-                Button {
+                SimilarGroupReviewButton(count: group.assets.count, date: group.assets.first?.creationDate) {
                     selectedGroup = group
-                } label: {
-                    HStack(spacing: Spacing.xs) {
-                        Text("Review")
-                            .font(.caption.bold())
-                        Image(systemName: "chevron.forward")
-                            .font(.caption)
-                            .foregroundStyle(.tertiary)
-                    }
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
             }
 
             ScrollView(.horizontal, showsIndicators: false) {
@@ -467,5 +456,29 @@ struct SimilarPhotosView: View {
         if quality.isTooDark { return "moon.fill" }
         if quality.isOverexposed { return "sun.max.fill" }
         return nil
+    }
+}
+
+struct SimilarGroupReviewButton: View {
+    let count: Int
+    let date: Date?
+    let review: () -> Void
+
+    static func reviewLabel(count: Int, date: Date?) -> String {
+        let parts = [L10n.string("Review"), L10n.format("%lld photos", count), date.map { Formatters.mediumDate($0) }]
+        return parts.compactMap { $0 }.joined(separator: ", ")
+    }
+
+    var body: some View {
+        Button(action: review) {
+            HStack(spacing: Spacing.xs) {
+                Text("Review").font(.caption.bold())
+                Image(systemName: "chevron.forward").font(.caption).foregroundStyle(.tertiary)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: Self.reviewLabel(count: count, date: date)))
     }
 }

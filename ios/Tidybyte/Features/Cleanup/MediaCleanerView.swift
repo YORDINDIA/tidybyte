@@ -100,8 +100,9 @@ struct MediaCleanerView: View {
                     Text("\(viewModel.visibleSelectedIDs.count) selected")
                     AdaptiveSpacer()
                     if viewModel.isDeleting { ProgressView() }
-                    Button("Delete", role: .destructive) { pendingDeletion = viewModel.visibleSelectedIDs }
-                        .disabled(viewModel.isDeleting)
+                    MediaDeletionButton(model: viewModel, ids: viewModel.visibleSelectedIDs, confirm: { pendingDeletion = $0 }) {
+                        Text("Delete")
+                    }
                 }
             }
         }
@@ -201,12 +202,28 @@ struct MediaCleanerView: View {
             } label: {
                 Label("Preview", systemImage: "eye")
             }
-            Button(role: .destructive) {
-                pendingDeletion = [asset.id]
-            } label: {
+            MediaDeletionButton(model: viewModel, ids: [asset.id], confirm: { pendingDeletion = $0 }) {
                 Label("Delete", systemImage: "trash")
             }
-            .disabled(viewModel.isDeleting)
         }
+    }
+}
+
+/// Shared by the selection bar and a single item's context menu. Check the
+/// current operation again on activation because an open menu can outlive it.
+struct MediaDeletionButton<Label: View>: View {
+    let model: MediaCleanerViewModel
+    let ids: Set<String>
+    let confirm: (Set<String>) -> Void
+    @ViewBuilder var label: Label
+
+    var body: some View {
+        Button(role: .destructive, action: requestConfirmation) { label }
+            .disabled(model.isDeleting)
+    }
+
+    func requestConfirmation() {
+        guard !model.isDeleting, !ids.isEmpty else { return }
+        confirm(ids)
     }
 }

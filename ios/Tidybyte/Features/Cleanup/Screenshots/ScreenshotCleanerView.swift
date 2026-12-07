@@ -19,15 +19,9 @@ struct ScreenshotCleanerView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    var body: some View {
-        VStack(spacing: 0) {
-            if !viewModel.isLoading {
-                LimitedLibraryBanner()
-                    .padding(.horizontal, Spacing.lg)
-                    .padding(.top, Spacing.sm)
-            }
-
-            if viewModel.isLoading {
+    func results(isLoading: Bool, isEmpty: Bool) -> some View {
+        LimitedLibraryResults(isLoading: isLoading) {
+            if isLoading {
                 // D-01: the fetch runs inside a cancellable task, so this is the
                 // one loading state that keeps a Cancel.
                 ToolLoadingView(onCancel: {
@@ -39,7 +33,7 @@ struct ScreenshotCleanerView: View {
                             .padding(Spacing.xs)
                     }
                 }
-            } else if viewModel.screenshots.isEmpty {
+            } else if isEmpty {
                 EmptyStateView(
                     icon: "camera.viewfinder",
                     title: "No Screenshots",
@@ -117,6 +111,10 @@ struct ScreenshotCleanerView: View {
                 }
             }
         }
+    }
+
+    var body: some View {
+        results(isLoading: viewModel.isLoading, isEmpty: viewModel.screenshots.isEmpty)
         .animation(.reduceMotionAware(.spring(response: 0.35, dampingFraction: 0.85), reduceMotion: reduceMotion), value: viewModel.isLoading)
         .localizedNavigationTitle("Screenshots")
         .navigationBarTitleDisplayMode(dynamicTypeSize.isAccessibilitySize ? .inline : .automatic)

@@ -140,3 +140,32 @@ test('cloud brand names and reviewed Photos terminology survive in every emitted
     for (const text of forms(key, 'es')) assert.doesNotMatch(text, /\bvideos?\b/iu, 'es: ' + key);
   }
 });
+
+test('foreground interruption messages preserve the reviewed Bengali lifecycle term', () => {
+  for (const key of matching(/stopped .* because it left the foreground\./)) {
+    for (const code of LANGUAGES) {
+      const text = unit(key, code);
+      assert.ok(text.includes('TidyByte'), code + ': ' + key);
+      assert.ok(argumentsMatch(key, text), code + ': ' + key);
+      if (code === 'bn') assert.ok(text.includes('ফোরগ্রাউন্ড'), key);
+    }
+  }
+});
+
+test('batch summaries place completed and total counts in the order their language describes', () => {
+  const totalFirst = new Set(['bn', 'gu', 'hi', 'ja', 'kn', 'ko', 'ml', 'mr', 'pa', 'ta', 'te']);
+  const keys = ['Compressed %lld of %lld. %lld failed.', 'Converted %lld of %lld. %lld failed.'];
+  for (const code of LANGUAGES) {
+    for (const key of keys) {
+      for (const template of forms(key, code)) {
+        for (const [completed, failed] of [[0, 3], [2, 5], [8, 1], [12, 4]]) {
+          const total = completed + failed;
+          const args = [completed, total, failed];
+          const ordered = [...template.matchAll(/%(?:(\d+)\$)?lld/g)]
+            .map((match, index) => args[match[1] ? Number(match[1]) - 1 : index]);
+          assert.deepEqual(ordered, totalFirst.has(code) ? [total, completed, failed] : args, code + ': ' + template);
+        }
+      }
+    }
+  }
+});

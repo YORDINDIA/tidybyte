@@ -252,3 +252,14 @@ jobs:
       - name: Guard against non-resizable layout patterns
         working-directory: ios
         run: npm run check:duo
+
+      - name: Check formal proofs and counterexamples
+        working-directory: .
+        run: |
+          python3 -m venv "$RUNNER_TEMP/proof-env"
+          "$RUNNER_TEMP/proof-env/bin/pip" install --only-binary=:all: --no-deps z3-solver==4.13.3.0
+          PATH="$RUNNER_TEMP/proof-env/bin:$PATH" python3 scripts/check-smt.py
+
+      - name: Test PhotoKit benchmark checkpoint accounting
+        working-directory: ios
+        run: python3 -B -m unittest discover -s scripts/perf -p test_benchmark_photokit.py

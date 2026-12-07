@@ -97,6 +97,10 @@ extension PhotoPermissionState {
 final class PhotoPermissionHandler {
     var permissionState: PhotoPermissionState = .notDetermined
 
+    init(initialState: PhotoPermissionState) {
+        permissionState = initialState
+    }
+
     init() {
         updateState()
     }

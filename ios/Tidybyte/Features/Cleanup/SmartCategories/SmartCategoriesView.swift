@@ -89,10 +89,11 @@ struct SmartCategoriesView: View {
                     idleView
                         .transition(.stateTransition)
                 case .scanning(let progress):
-                    scanningView(progress: progress)
+                    scanningView(progress: progress, photoCount: viewModel.analyzedPhotoCount)
+                        .fadeSlideIn()
                         .transition(.stateTransition)
                 case .completed:
-                    resultsView
+                    results(areCategoriesEmpty: viewModel.categorizedPhotos.isEmpty, savedDate: viewModel.savedScanDate)
                         .transition(.stateTransition)
                 }
             }
@@ -226,7 +227,7 @@ struct SmartCategoriesView: View {
 
     // MARK: - Scanning View
 
-    private func scanningView(progress: Float) -> some View {
+    func scanningView(progress: Float, photoCount: Int) -> ToolScanningView {
         ToolScanningView(
             icon: "sparkles.rectangle.stack",
             tint: .pink,
@@ -237,7 +238,7 @@ struct SmartCategoriesView: View {
             detail: L10n.format(
                 "%lld photos",
                 fallback: "%lld photos",
-                viewModel.analyzedPhotoCount
+                photoCount
             ),
             onCancel: {
                 HapticHelper.impact(.light)
@@ -249,22 +250,17 @@ struct SmartCategoriesView: View {
                 viewModel.cancelScan(persistCheckpoint: false)
             }
         )
-        .fadeSlideIn()
     }
 
     // MARK: - Results View
 
-    private var resultsView: some View {
-        VStack(spacing: 0) {
-            LimitedLibraryBanner()
-                .padding(.horizontal, Spacing.lg)
-                .padding(.top, Spacing.sm)
-
-            if let date = viewModel.savedScanDate {
+    func results(areCategoriesEmpty: Bool, savedDate: Date?) -> some View {
+        LimitedLibraryResults(isLoading: false) {
+            if let date = savedDate {
                 SavedScanNote(date: date)
             }
 
-            if viewModel.categorizedPhotos.isEmpty {
+            if areCategoriesEmpty {
                 Spacer()
                 EmptyStateView(
                     icon: "square.grid.2x2",
@@ -273,8 +269,7 @@ struct SmartCategoriesView: View {
                     iconColor: .pink,
                     actionTitle: "Scan Again"
                 ) {
-                    draftSearchText = ""
-                    viewModel.startScan()
+                    Self.scanAgain(draft: $draftSearchText) { viewModel.startScan() }
                 }
                 Spacer()
             } else {
@@ -378,6 +373,11 @@ struct SmartCategoriesView: View {
                     }
             }
         }
+    }
+
+    static func scanAgain(draft: Binding<String>, start: () -> Void) {
+        draft.wrappedValue = ""
+        start()
     }
 
     /// The empty category state, which reads differently when a content search

@@ -2,6 +2,53 @@ import XCTest
 @testable import Tidybyte
 
 final class CardImageRequestTests: XCTestCase {
+
+    @MainActor
+    func testOnlyLatestQueuedCardCanLoadAndPublishWhileMounted() async {
+        enum Departure: CaseIterable { case stays, beforeStart, duringFetch }
+        let initial = CGSize(width: 80, height: 100)
+        let resized = CGSize(width: 93, height: 150)
+        for count in 1...6 {
+            for departure in Departure.allCases {
+                for resize in [false, true] {
+                    let started = AsyncStream<Void>.makeStream()
+                    let releases = (0..<count).map { _ in AsyncStream<Void>.makeStream() }
+                    var entered: [Int] = []
+                    var shown: [Int] = []
+                    var targets: [CGSize] = []
+                    var tasks: [Task<Void, Never>] = []
+                    for id in 1...count {
+                        let task = CardImageLoad.replacing(tasks.last) {
+                            entered.append(id)
+                            await CardImageLoad.run(target: initial, fetch: { target in
+                                targets.append(target)
+                                started.continuation.yield()
+                                for await _ in releases[id - 1].stream { break }
+                                return id
+                            }, currentTarget: { resize ? resized : initial }) { image, _ in
+                                if let image { shown.append(image) }
+                            }
+                        }
+                        tasks.append(task)
+                    }
+                    if departure == .beforeStart {
+                        tasks.last?.cancel()
+                    } else {
+                        var iterator = started.stream.makeAsyncIterator()
+                        _ = await iterator.next()
+                        if departure == .duringFetch { tasks.last?.cancel() }
+                    }
+                    for release in releases { release.continuation.finish() }
+                    for task in tasks { await task.value }
+                    started.continuation.finish()
+                    XCTAssertEqual(entered, departure == .beforeStart ? [] : [count])
+                    let expected = departure == .beforeStart ? [] : (departure == .stays && resize ? [initial, resized] : [initial])
+                    XCTAssertEqual(targets, expected)
+                    XCTAssertEqual(shown, departure == .stays ? Array(repeating: count, count: expected.count) : [])
+                }
+            }
+        }
+    }
     /// The deck and first-layout frame can arrive in either order. Fold/unfold
     /// and partially measured frames still produce a usable decode on each axis.
     func testRequestSizeAcrossFrameAndDisplayChanges() {

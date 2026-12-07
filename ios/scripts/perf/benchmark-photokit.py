@@ -34,20 +34,40 @@ def measure(udid, pid, label, out, expected=None):
         if rows:
             (out / f"{label}.tsv").write_text("".join(
                 "\t".join(map(str, row)) + "\n" for row in rows))
+        index = None
         if expected is not None:
-            for row in rows:
-                if row[0] == expected:
-                    return row
+            index = next((i for i, row in enumerate(rows) if row[0] == expected), None)
         elif rows:
             # On a fresh runtime, wait for startup passes to settle before counting its stock media.
             maximum = max(row[0] for row in rows)
             if maximum != largest:
                 largest, stable_since = maximum, time.monotonic()
             if time.monotonic() - stable_since >= 8:
-                return next(row for row in rows if row[0] == largest)
+                index = next(i for i, row in enumerate(rows) if row[0] == largest)
+        if index is not None:
+            coverage = samples[index].with_suffix(".json").read_bytes()
+            (out / f"{label}-fetch.json").write_bytes(coverage)
+            return rows[index], json.loads(coverage)
         time.sleep(3)
     sim("io", udid, "screenshot", str(out / f"{label}.png"))
     raise RuntimeError(f"No fresh {label} summary for PID {pid}, expected {expected} assets; see {out}")
+
+
+def checkpoint_coverage(fetch, cache):
+    expected = set(fetch["assets"])
+    with cache.open("rb") as source:
+        saved = [item["id"] for item in plistlib.load(source)["items"]]
+    actual = set(saved)
+    missing = expected - actual
+    invalidated = set(fetch["invalidatedDuringFetch"])
+    memory_missing = set(fetch["missingInMemory"])
+    return {
+        "saved": len(actual),
+        "missingOnDisk": sorted(missing),
+        "unexpectedOnDisk": sorted(actual - expected),
+        "duplicateDiskIDs": len(saved) - len(actual),
+        "missingWithoutObservedInvalidation": sorted((missing | memory_missing) - invalidated),
+    }
 
 
 def main():
@@ -91,7 +111,7 @@ def main():
         report(f"### PhotoKit Release benchmark\n\n{phone['name']} · {runtime.rsplit('.', 1)[-1]} · `{udid}`\n")
         report("| Phase | Launch PID | Assets | Resource reads | Summary build (ms) |\n|---|---:|---:|---:|---:|")
         pid = launch()
-        stock = measure(udid, pid, "stock", out)
+        stock, _ = measure(udid, pid, "stock", out)
         record("Stock library", pid, stock)
         sim("terminate", udid, APP)
         # Keep the real Photos grant. Only clear this benchmark app's cache
@@ -103,28 +123,58 @@ def main():
 
         cold_pid = launch()
         count = stock[0] + COUNT
-        cold = measure(udid, cold_pid, "cold", out, count)
+        cold, fetch = measure(udid, cold_pid, "cold", out, count)
         record("First launch after seed", cold_pid, cold)
-        with cache.open("rb") as f:
-            cached_count = len(plistlib.load(f)["items"])
-        if cached_count != count:
-            raise RuntimeError(f"Only {cached_count} of {count} assets reached the persisted cache")
+        expected_ids = set(fetch["assets"])
+        errors = []
+        if len(expected_ids) != count or cold[1] != count:
+            errors.append(f"Cold pass expected {count} distinct assets and reads, saw {len(expected_ids)} and {cold[1]}")
 
-        sim("terminate", udid, APP)
+        # Read the exact checkpoint the next process will inherit, while the
+        # app is stopped. Preserve the first cold result even if Photos changed
+        # some assets during its several-minute enumeration.
+        pid = cold_pid
+        for phase in ("cold", "settling"):
+            sim("terminate", udid, APP)
+            coverage = checkpoint_coverage(fetch, cache)
+            (out / f"{phase}-checkpoint.json").write_text(json.dumps(coverage))
+            missing = len(coverage["missingOnDisk"])
+            unmatched = len(coverage["missingWithoutObservedInvalidation"])
+            report(f"{phase} checkpoint: {coverage['saved']}/{count} IDs saved, {missing} missing; "
+                   f"{len(fetch['missingInMemory'])} missing in memory, {len(fetch['invalidatedDuringFetch'])} "
+                   f"invalidated during the fetch, {unmatched} missing without an observed invalidation.")
+            if unmatched or coverage["unexpectedOnDisk"] or coverage["duplicateDiskIDs"]:
+                errors.append(f"{phase} checkpoint has unexplained or invalid IDs; see its checkpoint artifact")
+            if not missing:
+                break
+            if phase == "settling":
+                errors.append(f"The checkpoint is still missing {missing} IDs after its settling launch")
+                break
+            pid = launch()
+            settling, fetch = measure(udid, pid, "settling", out, count)
+            record("First relaunch from incomplete checkpoint", pid, settling)
+            if set(fetch["assets"]) != expected_ids:
+                errors.append("Seeded library membership changed during the settling launch")
+
         warm_pid = launch()
-        if warm_pid == cold_pid:
+        if warm_pid == pid:
             raise RuntimeError("The warm measurement requires a fresh process")
-        warm = measure(udid, warm_pid, "relaunch", out, count)
-        record("Relaunch with persisted cache", warm_pid, warm)
+        warm, warm_fetch = measure(udid, warm_pid, "relaunch", out, count)
+        record("Measured relaunch", warm_pid, warm)
+        if set(warm_fetch["assets"]) != expected_ids or warm[1] != 0:
+            errors.append(f"Warm relaunch expected the same {count} assets and zero reads, saw {warm[1]} reads")
 
         # The seeder writes only 16x16 files. This is a separate, valid 1x1 PNG.
         extra = out / "one-new-photo.png"
         extra.write_bytes(base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNQjeYGAAE0AIzysomKAAAAAElFTkSuQmCC"))
         sim("addmedia", udid, str(extra))
-        changed = measure(udid, warm_pid, "library-change", out, count + 1)
+        changed, changed_fetch = measure(udid, warm_pid, "library-change", out, count + 1)
         record("One import with Storage open", warm_pid, changed)
-        if warm[1] != 0 or changed[1] > 1:
-            raise RuntimeError(f"Expected zero fresh-cache reads on relaunch and at most one for the import; saw {warm[1]} and {changed[1]}")
+        changed_ids = set(changed_fetch["assets"])
+        if not expected_ids < changed_ids or len(changed_ids) != count + 1 or changed[1] > 1:
+            errors.append(f"Import expected the original library plus one asset and at most one read; saw {changed[1]} reads")
+        if errors:
+            raise RuntimeError("\n".join(errors))
     finally:
         subprocess.run(["xcrun", "simctl", "shutdown", udid], check=False, timeout=90)
         sim("delete", udid)

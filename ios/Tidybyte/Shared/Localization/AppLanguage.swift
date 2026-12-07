@@ -127,7 +127,9 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
         guard let base = parts.first?.lowercased() else { return nil }
 
         if base == "zh" {
-            let subtags = parts.dropFirst().map { $0.lowercased() }
+            // A singleton starts an extension or private-use suffix. Its values
+            // cannot select the language’s script or region.
+            let subtags = parts.dropFirst().prefix { $0.count > 1 }.map { $0.lowercased() }
             if subtags.contains("hant") { return nil }
             // An explicit script wins over the region. `zh-Hans-HK`,
             // `zh-Hans-MO` and `zh-Hans-TW` name Simplified directly, so the

@@ -73,6 +73,7 @@ Run these commands from `macos/`:
 ```sh
 swift build                    # build (direct)
 swift test                     # unit, safety, integration, and UI-logic suites (fixtures only)
+python3 -B Scripts/test-instruments-traces.py  # synthetic Instruments exports, no recording required
 swiftlint lint --strict --baseline .swiftlint-baseline.json
 ./Scripts/localization/refresh.sh && node Scripts/localization/check.mjs
 NO_SPARKLE=1 Scripts/build-app.sh direct    # .build/Tidybyte.app (omit NO_SPARKLE=1 with release keys)

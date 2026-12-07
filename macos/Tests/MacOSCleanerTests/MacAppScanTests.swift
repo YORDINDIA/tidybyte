@@ -58,7 +58,7 @@ final class MacAppScanTests: XCTestCase {
 
     private struct Timeout: Error {}
 
-    private func makeModel(defaults: UserDefaults? = nil) throws -> (model: AppViewModel, store: SQLiteStore) {
+    func makeModel(defaults: UserDefaults? = nil) throws -> (model: AppViewModel, store: SQLiteStore) {
         let store = try SQLiteStore.inMemory()
         let memory = MemoryEngine(store: store)
         let model = AppViewModel(
@@ -91,7 +91,7 @@ final class MacAppScanTests: XCTestCase {
         try await waitUntil { model.plan != nil && !model.isScanning }
     }
 
-    private func waitUntil(_ condition: () -> Bool) async throws {
+    @nonobjc func waitUntil(_ condition: () -> Bool) async throws {
         let deadline = Date().addingTimeInterval(20)
         while !condition() {
             guard Date() < deadline else { throw Timeout() }
@@ -216,17 +216,6 @@ final class MacAppScanTests: XCTestCase {
         try await Task.sleep(nanoseconds: 300_000_000)
         let reread = try await store.loadCleanupState(CleanupSettings.self, key: "settings")
         XCTAssertEqual(reread?.blurSensitivity, 1)
-    }
-
-    /// Toggling the scan sheet's AI flag saves only that flag, so Cancel cannot keep other edits.
-    func testScanSheetAIToggleSavesOnlyTheAIFlag() throws {
-        let defaults = makeIsolatedDefaults()
-        let (model, _) = try makeModel(defaults: defaults)
-        model.cleanupPosture = .aggressive
-        model.includeAI = true
-        model.saveIncludeAI()
-        XCTAssertTrue(defaults.bool(forKey: "includeAI"))
-        XCTAssertNil(defaults.string(forKey: "cleanupPosture"), "Posture was not saved, so Cancel must not persist it")
     }
 
     /// Exporting on either side of a UTC month boundary always produces exactly

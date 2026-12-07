@@ -328,6 +328,30 @@ final class LargeFilesBurstsRegressionTests: XCTestCase {
         )
     }
 
+    func testBurstSelectionUsesTheLiveKeeperAndIgnoresRemovedGroupsAndFrames() {
+        let ids = ["a", "b", "c"]
+        let old = makeGroup(id: "g", best: "a", others: ["b", "c", "vanished"])
+        for keeper in ids {
+            let extras = Set(ids).subtracting([keeper])
+            for mask in 0..<8 {
+                let viewModel = BurstCleanerViewModel()
+                viewModel.groups = [makeGroup(id: "g", best: keeper, others: ids.filter { $0 != keeper })]
+                let chosen = Set(ids.indices.filter { mask & (1 << $0) != 0 }.map { ids[$0] }).intersection(extras)
+                viewModel.selectedForDeletion = chosen.union(["other"])
+                viewModel.setBest(assetId: "vanished", in: "g")
+                XCTAssertEqual(viewModel.groups.first?.bestAssetId, keeper)
+                viewModel.toggleGroupSelection(old)
+                let expected: Set<String> = chosen == extras ? [] : extras
+                XCTAssertEqual(viewModel.selectedForDeletion, expected.union(["other"]))
+                XCTAssertEqual(viewModel.autoCleanArmedCount, expected.count)
+                viewModel.groups = []
+                let surviving = viewModel.selectedForDeletion
+                viewModel.toggleGroupSelection(old)
+                XCTAssertEqual(viewModel.selectedForDeletion, surviving)
+            }
+        }
+    }
+
     /// The confirm copy promises "Favorites are kept". Auto-Clean never suggests
     /// a favorite, but Select All is an explicit choice that arms one.
     func testAutoCleanArmedIncludesFavoriteOnlyAfterAnExplicitPick() {
@@ -346,6 +370,27 @@ final class LargeFilesBurstsRegressionTests: XCTestCase {
     }
 
     // MARK: - LF: dropped-pick notice states the limit as a file size
+
+    func testRepeatedBelowThresholdSelectionsPublishDistinctEventsForIdenticalMessages() async throws {
+        let model = LargeFilesViewModel()
+        let limit = model.thresholdBytes
+        let usable = makeAsset(id: "at-limit", fileSize: limit, filename: "kept.jpg")
+        let below = (0..<5).map { makeAsset(id: "small-\($0)", fileSize: limit - 1, filename: "small.jpg") }
+        await model.load(fetchAssets: { below + [usable] }, readSelection: { _ in [] })
+        for count in 1...below.count {
+            var events = [LargeFilesViewModel.DroppedSelectionNotice]()
+            for _ in 0..<4 {
+                model.selectedIds = Set(below.prefix(count).map(\.id) + [usable.id, "gone"])
+                await model.load(fetchAssets: { below + [usable] })
+                events.append(try XCTUnwrap(model.droppedSelectionNotice))
+                XCTAssertEqual(model.selectedIds, [usable.id])
+            }
+            XCTAssertEqual(Set(events.map(\.id)).count, events.count)
+            XCTAssertEqual(Set(events.map(\.text)).count, 1)
+            await model.load(fetchAssets: { below + [usable] })
+            XCTAssertNil(model.droppedSelectionNotice)
+        }
+    }
 
     func testDroppedSelectionNoticeFormatsTheThresholdAsBytes() {
         // `thresholdMB` is a Double in megabytes. Formatting it without scaling

@@ -155,26 +155,85 @@ final class LivePhotoReviewAndSortTests: XCTestCase {
     }
 
     func testLongestIsOfferedOnlyWhenVideosCanBeListed() {
-        XCTAssertTrue(MediaSortOrder.options(includingVideos: true).contains(.longest))
-        XCTAssertFalse(MediaSortOrder.options(includingVideos: false).contains(.longest))
+        let chat = MediaCleanerViewModel(tool: .chatMedia)
+        let files = LargeFilesViewModel()
+        let withoutDuration: [MediaSortOrder] = [.largest, .newest, .oldest, .filename]
+        let withDuration = withoutDuration + [.longest]
+        let recordings = MediaCleanerViewModel(tool: .screenRecordings)
+        XCTAssertEqual(MediaSortOrder.options(includingVideos: recordings.listsVideos), withDuration)
+
+        for source in MediaFilter.allCases {
+            for selected in (source == .photos ? withoutDuration : withDuration) {
+                for destination in MediaFilter.allCases {
+                    chat.mediaFilter = source
+                    files.mediaFilter = source
+                    chat.sortOrder = selected
+                    files.sortOrder = selected
+                    chat.mediaFilter = destination
+                    files.mediaFilter = destination
+
+                    let available = destination == .photos ? withoutDuration : withDuration
+                    let expected = available.contains(selected) ? selected : .largest
+                    XCTAssertEqual(MediaSortOrder.options(includingVideos: chat.listsVideos), available)
+                    XCTAssertEqual(MediaSortOrder.options(includingVideos: files.mediaFilter != .photos), available)
+                    XCTAssertEqual(chat.sortOrder, expected)
+                    XCTAssertEqual(files.sortOrder, expected)
+                }
+            }
+        }
     }
 
     func testDuplicateSortKeepsExactGroupsFirst() {
-        let viewModel = DuplicateFinderViewModel()
-        viewModel.scanType = .all
-        viewModel.exactGroups = [DuplicateGroup(id: "e2", assets: [asset("a"), asset("b")], bestAssetId: "a", type: .exact)]
-        viewModel.visualGroups = [
-            DuplicateGroup(id: "v3", assets: [asset("c"), asset("d"), asset("e")], bestAssetId: "c", type: .visual),
-            DuplicateGroup(id: "v4", assets: [asset("f"), asset("g"), asset("h"), asset("i")], bestAssetId: "f", type: .visual),
+        func group(_ id: String, _ type: DuplicateType, count: Int, bytes: Int64, date: TimeInterval) -> DuplicateGroup {
+            let assets = (0..<count).map { asset("\(id)-\($0)", size: bytes, taken: date) }
+            return DuplicateGroup(id: id, assets: assets, bestAssetId: assets[0].id, type: type)
+        }
+        let groups = [group("e2", .exact, count: 2, bytes: 8, date: 30),
+                      group("v3", .visual, count: 3, bytes: 3, date: 40),
+                      group("e4", .exact, count: 4, bytes: 1, date: 10),
+                      group("v5", .visual, count: 5, bytes: 4, date: 20)]
+        let rankings: [(GroupSortOrder, [String])] = [
+            (.mostItems, ["e4", "e2", "v5", "v3"]), (.largest, ["e2", "e4", "v5", "v3"]),
+            (.newest, ["e2", "e4", "v3", "v5"]), (.oldest, ["e4", "e2", "v5", "v3"])
         ]
-        XCTAssertEqual(viewModel.sortedGroups.map(\.id), ["e2", "v4", "v3"], "Sorted inside each type, exact first")
+        let model = DuplicateFinderViewModel()
+        for input in subsetsInBothOrders(groups) {
+            model.exactGroups = input.filter { $0.type == .exact }
+            model.visualGroups = input.filter { $0.type == .visual }
+            for scope in DuplicateScanType.allCases {
+                model.scanType = scope
+                let visible = Set(input.filter { group in
+                    scope == .all || (scope == .exact ? group.type == .exact : group.type == .visual)
+                }.map(\.id))
+                for (sort, ranking) in rankings {
+                    model.groupSortOrder = sort
+                    XCTAssertEqual(model.sortedGroups.map(\.id), ranking.filter(visible.contains), "\(scope), \(sort)")
+                }
+            }
+        }
     }
 
-    // MARK: - Swipe tab: Largest First
+    // MARK: - Swipe tab: tool order and Largest First
 
     func testCustomDeckFollowsTheToolOrder() {
-        let fetched = [asset("x"), asset("y"), asset("z")]
-        XCTAssertEqual(SwipeSessionViewModel.ordered(fetched, by: ["z", "gone", "x", "y"]).map(\.id), ["z", "x", "y"])
+        let assets = [asset("a", size: 15, taken: 300), asset("b", size: 40, taken: 200),
+                      asset("c", size: 5, taken: 400), asset("d", size: 25, taken: 100)]
+        let model = TextPhotosViewModel()
+        model.photos = assets.map { TextPhoto(id: $0.id, asset: $0, characterCount: 120) }
+        for order in TextPhotosViewModel.sortOptions {
+            model.sortOrder = order
+            let displayed = model.visiblePhotos.map(\.id)
+            XCTAssertEqual(Set(displayed), Set(assets.map(\.id)))
+            guard case .customAssetIds(let ids) = model.swipeReviewRoute.filter else {
+                return XCTFail("Review with Swipe must carry the displayed item order")
+            }
+            XCTAssertEqual(ids, displayed)
+            for fetched in subsetsInBothOrders(assets) {
+                let available = Set(fetched.map(\.id))
+                XCTAssertEqual(SwipeSessionViewModel.ordered(fetched, by: ids).map(\.id),
+                               displayed.filter(available.contains))
+            }
+        }
     }
 
     func testLargestFirstDeckDropsSwipedItemsAndCollapsesBursts() {

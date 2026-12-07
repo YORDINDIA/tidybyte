@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readBodyTranslations } from "./build-site-translations.mjs";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -71,6 +72,11 @@ function translationProject(t, template) {
   symlinkSync(scripts, entry, "dir");
   return {
     output: join(root, "src/generated/home"),
+    section(name, strings) {
+      const sections = join(dictionaries, "sections");
+      mkdirSync(sections, { recursive: true });
+      writeFileSync(join(sections, name + ".json"), JSON.stringify(strings));
+    },
     dictionary(code, strings) {
       writeFileSync(join(dictionaries, code + ".json"), JSON.stringify(strings));
     },
@@ -101,6 +107,25 @@ test("every missing accessible or visible string fails the translation build", (
   }
 });
 
+test("home section copy resolves per language with explicit overrides and missing-key diagnostics", (t) => {
+  const key = "Review the photo";
+  const project = translationProject(t, `<p>${key}</p>`);
+  project.section("review", { [key]: { de: "Foto prüfen", fr: "Consulter la photo" } });
+  project.dictionary("de", {});
+  project.dictionary("fr", { [key]: "Vérifier la photo" });
+  assert.equal(project.build().status, 0);
+  assert.equal(readFileSync(join(project.output, "index.de.astro"), "utf8"), "<p>Foto prüfen</p>");
+  assert.equal(readFileSync(join(project.output, "index.fr.astro"), "utf8"), "<p>Vérifier la photo</p>");
+  project.section("review", { [key]: { fr: "Consulter la photo" } });
+  const missing = project.build();
+  assert.notEqual(missing.status, 0);
+  assert.match(missing.stderr, /de missing translations:\nReview the photo/);
+  project.section("second", { [key]: { de: "Foto prüfen" } });
+  const duplicate = project.build();
+  assert.notEqual(duplicate.status, 0);
+  assert.match(duplicate.stderr, /Duplicate home translation key/);
+});
+
 // PR 5 retired a one-time inserter with stale Marathi, Gujarati, Punjabi
 // and Tamil dictionaries. Exercise those key-set changes in the live builder.
 test("a same-size stale dictionary cannot substitute old keys for new Duo copy", (t) => {
@@ -113,7 +138,7 @@ test("a same-size stale dictionary cannot substitute old keys for new Duo copy",
     return value;
   });
   const maps = Object.fromEntries(locales.map(locale => [
-    locale, JSON.parse(readFileSync(new URL(`site-translations/${locale}.json`, import.meta.url), "utf8")),
+    locale, readBodyTranslations(locale),
   ]));
   for (const locale of locales) project.dictionary(locale, maps[locale]);
   // Prefer the Duo copy and platform tagline involved in the review. Other

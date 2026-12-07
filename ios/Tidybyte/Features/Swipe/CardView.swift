@@ -453,26 +453,18 @@ struct CardView: View {
     }
 
     private func loadImage(frame: CGSize) async {
-        // Serialize: a retry while the initial load is still in flight is
-        // ignored instead of racing it with two unordered completions.
-        guard !isLoadingImage else { return }
+        guard !Task.isCancelled, !isLoadingImage else { return }
         isLoadingImage = true
         defer {
             isLoadingImage = false
             imageLoadTask = nil
         }
-        var requested = pixelTarget(for: frame)
-        while true {
-            // Card-sized pixels, the same target and content mode the session
-            // prefetches, so the cached decode is reused instead of re-fetched.
-            // Aspect-fit matches the fitted card and keeps a wide panorama from
-            // decoding at the card's full height.
-            let loaded = await photoService.loadImage(for: asset.id, targetSize: requested, contentMode: .aspectFit)
-            // The card may have left the deck (or been cancelled) while loading —
-            // a late success must not show, or report the image as shown off-deck.
-            guard !Task.isCancelled else { return }
-            // A failed resize reload keeps the photo already on screen. Only a
-            // first load that fails shows the failure state.
+        await CardImageLoad.run(
+            target: pixelTarget(for: frame),
+            fetch: { await photoService.loadImage(for: asset.id, targetSize: $0, contentMode: .aspectFit) },
+            currentTarget: { pixelTarget(for: cardFrame) }
+        ) { loaded, requested in
+            // A failed resize keeps the photo on screen. Only a first load can show a failure.
             if loaded != nil || image == nil {
                 withAnimation(.easeIn(duration: 0.3)) {
                     image = loaded
@@ -483,20 +475,6 @@ struct CardView: View {
                 loadedTarget = requested
                 onImageShown?(asset.id)
             }
-            // A resize that landed while the request was in flight (a fold,
-            // unfold, or any container change) leaves the image decoded for the
-            // old rect. Re-request the target the card renders at now, inside
-            // this same task, rather than waiting for the card to leave the
-            // deck. This also covers a resize that arrives between the deck's
-            // republish and this check, which the `renderTarget` observer alone
-            // would drop while `isLoadingImage` was set.
-            let current = pixelTarget(for: cardFrame)
-            guard CardImageRequest.shouldReload(
-                currentTarget: current,
-                lastRequestedTarget: requested,
-                hasImage: loaded != nil
-            ) else { return }
-            requested = current
         }
     }
 
@@ -515,16 +493,13 @@ struct CardView: View {
         ) else { return }
         // Cancels only a reload that was queued but has not started. A running load
         // is never reached here, because `isLoading` returns early above.
-        imageLoadTask?.cancel()
-        imageLoadTask = Task { await loadImage(frame: cardFrame) }
+        imageLoadTask = CardImageLoad.replacing(imageLoadTask) { await loadImage(frame: cardFrame) }
     }
 
     private func retryLoad() {
         guard image == nil, loadFailed, !isLoadingImage else { return }
         loadFailed = false
-        imageLoadTask?.cancel()
-        // The card has been on screen (and so measured) since the first attempt.
-        imageLoadTask = Task { await loadImage(frame: cardFrame) }
+        imageLoadTask = CardImageLoad.replacing(imageLoadTask) { await loadImage(frame: cardFrame) }
     }
 
     /// The failure headline, as four whole sentences rather than one assembled

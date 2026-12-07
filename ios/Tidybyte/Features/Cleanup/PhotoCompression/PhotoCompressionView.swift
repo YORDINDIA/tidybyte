@@ -12,17 +12,11 @@ struct PhotoCompressionView: View {
     @State private var celebrationStatLine: String?
     private let photoService = PhotoLibraryService.shared
 
-    var body: some View {
-        VStack(spacing: 0) {
-            if !viewModel.isLoading {
-                LimitedLibraryBanner()
-                    .padding(.horizontal, Spacing.lg)
-                    .padding(.top, Spacing.sm)
-            }
-
-            if viewModel.isLoading {
+    func results(isLoading: Bool, isEmpty: Bool, filterHidesPhotos: Bool) -> some View {
+        LimitedLibraryResults(isLoading: isLoading) {
+            if isLoading {
                 loadingView
-            } else if viewModel.photos.isEmpty, viewModel.filterHidesPhotos {
+            } else if isEmpty, filterHidesPhotos {
                 EmptyStateView(
                     icon: CleanupTool.photoCompression.icon,
                     title: "No Large Photos",
@@ -32,7 +26,7 @@ struct PhotoCompressionView: View {
                 ) {
                     viewModel.showAllPhotos = true
                 }
-            } else if viewModel.photos.isEmpty {
+            } else if isEmpty {
                 EmptyStateView(
                     icon: CleanupTool.photoCompression.icon,
                     title: "No Photos",
@@ -43,6 +37,10 @@ struct PhotoCompressionView: View {
                 contentView
             }
         }
+    }
+
+    var body: some View {
+        results(isLoading: viewModel.isLoading, isEmpty: viewModel.photos.isEmpty, filterHidesPhotos: viewModel.filterHidesPhotos)
         .localizedNavigationTitle("Photo Compression")
         .happyPathCelebration(isPresented: $isCelebrating, statLine: celebrationStatLine)
         .toolbar {

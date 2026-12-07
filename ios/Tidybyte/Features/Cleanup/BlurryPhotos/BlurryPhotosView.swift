@@ -41,7 +41,7 @@ struct BlurryPhotosView: View {
                     idleView
                         .transition(.stateTransition)
                 case .scanning(let progress):
-                    scanningView(progress: progress)
+                    scanningView(progress: progress, issueCount: viewModel.analyzedPhotos.count)
                         .transition(.stateTransition)
                 case .completed:
                     resultsView
@@ -195,7 +195,7 @@ struct BlurryPhotosView: View {
 
     // MARK: - Scanning View
 
-    private func scanningView(progress: Float) -> some View {
+    func scanningView(progress: Float, issueCount: Int) -> ToolScanningView {
         ToolScanningView(
             icon: "magnifyingglass",
             tint: CleanupTool.blurry.color,
@@ -204,7 +204,7 @@ struct BlurryPhotosView: View {
             detail: L10n.format(
                 "%lld issues found",
                 fallback: "%lld issues found",
-                viewModel.analyzedPhotos.count
+                issueCount
             ),
             onCancel: {
                 HapticHelper.impact(.light)

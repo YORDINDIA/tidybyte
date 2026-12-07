@@ -251,17 +251,7 @@ final class DuplicateFinderViewModel {
         // type's empty list.
         guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
 
-        // The library changed mid-scan: this run's count is dropped, so its
-        // groups would disagree with the badge it used to feed. Drop them too
-        // instead of listing duplicates that may no longer exist.
-        guard scanEpoch == ScanResults.epoch else {
-            exactGroups = []
-            visualGroups = []
-            scanState = .idle
-            return
-        }
-
-        scanState = .completed
+        guard finishScan(epoch: scanEpoch) else { return }
         scannedAt = .now
         savedScanDate = nil
         saveScan()
@@ -291,6 +281,21 @@ final class DuplicateFinderViewModel {
         checkpointScope = nil
         ScanResults.record(.duplicates, count: totalDuplicateCount, epoch: scanEpoch)
 
+    }
+
+    func finishScan(epoch scanEpoch: Int) -> Bool {
+        // The library changed mid-scan: this run's count is dropped, so its
+        // groups would disagree with the badge it used to feed. Drop them too
+        // instead of listing duplicates that may no longer exist.
+        guard scanEpoch == ScanResults.epoch else {
+            exactGroups = []
+            visualGroups = []
+            scanState = .idle
+            return false
+        }
+
+        scanState = .completed
+        return true
     }
 
     private func loadCheckpoint(for type: DuplicateScanType) async -> SavedScanStore.ScanCheckpoint<CheckpointPayload>? {
