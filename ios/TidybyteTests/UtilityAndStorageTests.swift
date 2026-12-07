@@ -546,6 +546,67 @@ final class UtilityAndStorageTests: XCTestCase {
         }
     }
 
+    func testDelayedClearsRemoveOnlyFilesFromBeforeTheirPermissionReset() throws {
+        let ids = ["a", "b", "c"]
+        for mask in 0..<8 {
+            let fresh = ids.indices.filter { mask & (1 << $0) != 0 }.map { ids[$0] }
+            for clearCount in 1...2 {
+                for failRetry in [false, true] {
+                    let url = temporaryCacheURL()
+                    let cache = ResourceCache(fileURL: url)
+                    cache.loadIfNeeded()
+                    _ = readAll(cache, ["prior-file"])
+                    cache.saveIfDirty()
+                    _ = readAll(cache, ["staged"])
+                    let prior = cache.stamp()
+                    defer { cache.release(prior) }
+                    let clears = DispatchGroup()
+                    var attempts = 0
+                    cache.saveIfDirty { data, staging in
+                        attempts += 1
+                        if attempts == 1 {
+                            for offset in 1...clearCount {
+                                // The writer owns fileLock. A clear must invalidate
+                                // memory immediately, even while disk I/O is blocked.
+                                DispatchQueue.global().async(group: clears) { cache.removeAll() }
+                                let deadline = DispatchTime.now() + .seconds(5)
+                                var observed = prior
+                                repeat {
+                                    observed = cache.stamp()
+                                    cache.release(observed)
+                                } while observed < prior + offset && DispatchTime.now() < deadline
+                                XCTAssertEqual(observed, prior + offset)
+                            }
+                            XCTAssertEqual(cache.count, 0)
+                            _ = cache.resources(id: "outdated-fetch", modifiedAt: nil, stamp: prior) { self.facts() }
+                            XCTAssertEqual(cache.count, 0)
+                            _ = self.readAll(cache, fresh)
+                        } else if failRetry {
+                            throw CocoaError(.fileWriteUnknown)
+                        }
+                        try data.write(to: staging)
+                    }
+                    XCTAssertEqual(clears.wait(timeout: .now() + .seconds(5)), .success)
+                    XCTAssertEqual(attempts, 2)
+                    let hasFreshFile = !fresh.isEmpty && !failRetry
+                    XCTAssertEqual(FileManager.default.fileExists(atPath: url.path), hasFreshFile)
+                    let reopened = ResourceCache(fileURL: url)
+                    reopened.loadIfNeeded()
+                    XCTAssertEqual(reopened.count, hasFreshFile ? fresh.count : 0)
+                    if hasFreshFile { XCTAssertEqual(readAll(reopened, fresh), []) }
+                    XCTAssertEqual(cache.count, fresh.count)
+                    if failRetry && !fresh.isEmpty {
+                        cache.saveIfDirty()
+                        let retried = ResourceCache(fileURL: url)
+                        retried.loadIfNeeded()
+                        XCTAssertEqual(retried.count, fresh.count)
+                        XCTAssertEqual(readAll(retried, fresh), [])
+                    }
+                }
+            }
+        }
+    }
+
     func testInterruptedResourceSavesLeaveAPreviousFileAndCanRetry() throws {
         let ids = ["a", "b", "c", "d"]
         for failedStage in 0...3 {

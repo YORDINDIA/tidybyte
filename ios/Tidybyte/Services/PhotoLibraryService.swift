@@ -1720,6 +1720,8 @@ final class ResourceCache: @unchecked Sendable {
     private let lock = NSLock()
     /// Serializes file writes and deletes. Never taken inside `lock`.
     private let fileLock = NSLock()
+    /// Tick of the current nonempty file if this instance published it. Protected by fileLock.
+    private var nonemptyFileTick: Int?
     private let now: @Sendable () -> Date
     private let fileURL: URL?
     private var entries: [String: Entry] = [:]
@@ -1847,9 +1849,9 @@ final class ResourceCache: @unchecked Sendable {
         pruneRemovals()
     }
 
-    /// Drops every entry, and the file, so a later launch cannot load them.
+    /// Invalidates earlier reads immediately, even if a writer is staging a file.
     func removeAll() {
-        lock.withLock {
+        let clearTick = lock.withLock {
             tick += 1
             entries.removeAll()
             removedAt.removeAll()
@@ -1857,8 +1859,16 @@ final class ResourceCache: @unchecked Sendable {
             isLoaded = true
             removedBeforeLoad.removeAll()
             isDirty = false
+            return tick
         }
-        if let fileURL { fileLock.withLock { try? FileManager.default.removeItem(at: fileURL) } }
+        guard let fileURL else { return }
+        fileLock.withLock {
+            // A writer that held this lock across the clear may already have
+            // retried with fresh reads. An empty retry still leaves no file.
+            if let nonemptyFileTick, nonemptyFileTick >= clearTick { return }
+            try? FileManager.default.removeItem(at: fileURL)
+            nonemptyFileTick = nil
+        }
     }
 
     /// Applies one library change. Only a change that lists assets drops
@@ -1984,6 +1994,7 @@ final class ResourceCache: @unchecked Sendable {
                 guard rename(staging.path, fileURL.path) == 0 else {
                     throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno))
                 }
+                nonemptyFileTick = snapshot.isEmpty ? nil : snapshotTick
                 return true
             }
         } catch {
