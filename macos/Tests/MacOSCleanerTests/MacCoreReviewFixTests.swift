@@ -134,10 +134,22 @@ final class MacCoreReviewFixTests: XCTestCase {
     // MARK: - Docker, credential names and permission paths
 
     func testDockerReasonMatchesOnlyTheContainerRoot() {
-        XCTAssertTrue(MoCleanScanner.isDockerContainerRoot(
-            "/Users/tester/Library/Containers/com.docker.docker"))
-        XCTAssertFalse(MoCleanScanner.isDockerContainerRoot(
-            "/Users/tester/Library/Containers/com.docker.docker.helper"))
+        for homePath in ["/Users/tester", "/Volumes/Media Archive/Users/José", "/Users/com.docker.docker"] {
+            let home = URL(fileURLWithPath: homePath, isDirectory: true)
+            let roots = [
+                ("Library/Containers/com.docker.docker", true, true),
+                ("Library/Containers/com.docker.docker.helper", false, false),
+                ("Library/Containers/com.docker.docker/data", false, false),
+                ("Library/Caches/com.docker.docker", false, false),
+                ("Library/Developer/Xcode/Archives", false, true),
+                (".bun", false, true)
+            ]
+            for (suffix, docker, reviewOnly) in roots {
+                let path = home.appendingPathComponent(suffix).standardizedFileURL.path
+                XCTAssertEqual(MoCleanScanner.isDockerContainerRoot(path), docker, path)
+                XCTAssertEqual(MoCleanScanner.isReviewOnlyRoot(path, home: home), reviewOnly, path)
+            }
+        }
     }
 
     func testCredentialNamesAndFoldersAreRecognised() {
@@ -191,23 +203,36 @@ final class MacCoreReviewFixTests: XCTestCase {
         XCTAssertNoThrow(try FinderTagHelper.write(["Red"], to: file))
     }
 
-    func testOwnerWithChangedStartTimeCountsAsExited() throws {
+    func testOwnerWithChangedStartTimeCountsAsExited() async throws {
         let child = Process()
         child.executableURL = URL(fileURLWithPath: "/bin/sleep")
         child.arguments = ["30"]
         try child.run()
-        defer { kill(child.processIdentifier, SIGKILL) }
-
+        defer {
+            if child.isRunning { child.terminate() }
+            child.waitUntilExit()
+        }
+        let store = try SQLiteStore.inMemory()
         let pid = child.processIdentifier
         let start = try XCTUnwrap(SQLiteStore.processStartTime(of: pid))
-        var session = ScanSession(id: "owner-check", startedAt: Date(), scanType: .homeFolder, rootURLs: [],
-                                  permissionsSnapshot: "", status: .running)
-        session.ownerProcessID = pid
-        session.ownerProcessStart = start
-        XCTAssertFalse(SQLiteStore.ownerHasExited(session), "A live owner with the same start time is alive")
-
-        session.ownerProcessStart = start + 1
-        XCTAssertTrue(SQLiteStore.ownerHasExited(session), "A reused PID with another start time has exited")
+        let offsets: [Int64?] = [nil, -1_000_000, -1, 0, 1, 1_000_000]
+        var stale = 0
+        for owner in [getpid(), pid] {
+            for (index, delta) in offsets.enumerated() {
+                var session = ScanSession(id: "owner-\(owner)-\(index)", startedAt: Date(), scanType: .selectedFolders,
+                                          rootURLs: [], permissionsSnapshot: "", status: .running)
+                session.ownerProcessID = owner
+                session.ownerProcessStart = delta.map { start + $0 }
+                let exited = owner == pid && delta != nil && delta != 0
+                XCTAssertEqual(SQLiteStore.ownerHasExited(session), exited, session.id)
+                if exited { stale += 1 }
+                try await store.saveScanSession(session)
+            }
+        }
+        let changed = try await store.failStaleRunningSessions(olderThan: .distantPast)
+        let repeated = try await store.failStaleRunningSessions(olderThan: .distantPast)
+        XCTAssertEqual(changed, stale)
+        XCTAssertEqual(repeated, 0)
     }
 
     // MARK: - JSON integer widths

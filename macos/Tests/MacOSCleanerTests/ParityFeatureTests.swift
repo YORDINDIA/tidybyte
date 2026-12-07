@@ -9,11 +9,20 @@ final class ParityFeatureTests: XCTestCase {
         XCTAssertEqual(CloudProvider.box.accountKeychainAccount, "cloud.box.account")
     }
 
-    func testSlaneToolTitlesRespectLanguageOverrides() {
-        XCTAssertEqual(
-            AppDestination.systemData.title(language: .german),
-            L10n.string("System Data", language: .german)
-        )
+    func testSlaneToolTitlesRespectLanguageOverrides() throws {
+        var privacyTitles = Set<String>()
+        for tool in SlaneTool.allCases {
+            let destination = try XCTUnwrap(AppDestination(rawValue: tool.rawValue))
+            let key = destination.title(language: .english)
+            XCTAssertEqual(tool.titleKey, key, tool.rawValue)
+            for language in AppLanguage.concreteLanguages {
+                let resolved = destination.title(language: language)
+                XCTAssertEqual(resolved, L10n.string(key, language: language), "\(tool.rawValue) in \(language.rawValue)")
+                if tool == .privacy { privacyTitles.insert(resolved) }
+            }
+        }
+        // Other tools can legitimately fall back to English. Privacy has shipped translations.
+        XCTAssertGreaterThan(privacyTitles.count, 1)
     }
 
     func testDiskHealthUsesFreeSpaceThresholds() {

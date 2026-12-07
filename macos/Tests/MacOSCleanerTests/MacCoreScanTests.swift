@@ -674,19 +674,26 @@ final class MacCoreScanTests: XCTestCase {
     }
 
     func testFinalStatusWriteFailureKeepsTheFinishedScan() async throws {
-        let store = try SQLiteStore.inMemory()
-        await store.setFailingSessionStatuses([.completed])
-        let orchestrator = ScanOrchestrator(store: store, memory: MemoryEngine(store: store))
         let folder = try root.appendingPathComponent("small", isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try Data("x".utf8).write(to: folder.appendingPathComponent("a.txt"))
-
-        let (outcome, _) = try await orchestrator.scan(
-            mode: .selectedFolders, selectedFolders: [folder], providerSettings: ProviderSettings(), includeAI: false)
-
-        XCTAssertFalse(outcome.wasCancelled)
-        XCTAssertTrue(outcome.notices.contains { $0.message.contains("status could not be saved") },
-                      "The user must be told the status was not saved")
+        for includeAI in [false, true] {
+            for failStatus in [false, true] {
+                let store = try SQLiteStore.inMemory()
+                if failStatus { await store.setFailingSessionStatuses([.completed]) }
+                let keychain = KeychainStore(inMemory: true, injectedLoadError: .unexpectedStatus(-25300))
+                let gateway = AIGateway(keychain: keychain, session: URLSession(configuration: .ephemeral))
+                let orchestrator = ScanOrchestrator(store: store, aiGateway: gateway, memory: MemoryEngine(store: store))
+                let (outcome, _) = try await orchestrator.scan(
+                    mode: .selectedFolders, selectedFolders: [folder],
+                    providerSettings: ProviderSettings(privacyMode: .metadataOnlyAI), includeAI: includeAI)
+                XCTAssertFalse(outcome.wasCancelled)
+                let messages = outcome.notices.map(\.message)
+                XCTAssertEqual(messages.filter { $0.contains("AI classification was skipped") }.count, includeAI ? 1 : 0)
+                XCTAssertEqual(messages.filter { $0.contains("status could not be saved") }.count, failStatus ? 1 : 0)
+                XCTAssertEqual(outcome.session.notices, outcome.notices)
+            }
+        }
     }
 
     // MARK: - Round 4: review fixes
