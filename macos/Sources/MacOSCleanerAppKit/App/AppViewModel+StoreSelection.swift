@@ -431,10 +431,6 @@ extension AppViewModel {
         dismissedScanNoticeIDs = []
     }
 
-    func saveIncludeAI() {
-        defaults.set(includeAI, forKey: SettingsKey.includeAI.rawValue)
-    }
-
     func saveSettings() {
         let normalizedPaths = selectedFolders.map { $0.standardizedFileURL.path }
         defaults.set(selectedMode.rawValue, forKey: SettingsKey.selectedMode.rawValue)
