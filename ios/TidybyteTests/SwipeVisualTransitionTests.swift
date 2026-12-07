@@ -7,7 +7,7 @@ import XCTest
 
 @MainActor
 final class SwipeVisualTransitionTests: XCTestCase {
-    @Observable private final class Progress {
+    @Observable fileprivate final class Progress {
         var index = 0
     }
 

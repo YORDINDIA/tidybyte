@@ -10,7 +10,7 @@ final class CompressionPresentationTests: XCTestCase {
         return try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
     }
 
-    @Observable private final class Input {
+    @Observable fileprivate final class Input {
         var locale = Locale(identifier: "en")
     }
 

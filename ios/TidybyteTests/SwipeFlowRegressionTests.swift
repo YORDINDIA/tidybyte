@@ -32,7 +32,7 @@ final class SwipeFlowRegressionTests: XCTestCase {
         return viewModel
     }
 
-    @Observable private final class DisplayInput { var scale: CGFloat = 1 }
+    @Observable fileprivate final class DisplayInput { var scale: CGFloat = 1 }
 
     private struct ScaledDeck: View {
         let model: SwipeSessionViewModel
