@@ -4,6 +4,7 @@ import cardFaq from "../content/faq-card.html?raw";
 import numberedFaq from "../content/faq-numbered.html?raw";
 import faqTemplate from "../content/blog/faq.html?raw";
 import tocTemplate from "../content/blog/toc.html?raw";
+import { articleTocItems } from "./blog-article.mjs";
 
 function faqSection(source: string, details: ElementNode): string {
   const summary = details.children.find((child) => child.type === ELEMENT_NODE && child.name === "summary");
@@ -87,7 +88,8 @@ const articleStyles: Record<string, string> = {
 // Replace only the marked sections. Slicing the original source preserves
 // authored inline markup, entities and spacing in both HTML and Markdown.
 export function renderBlogSections(source: string): string {
-  if (!source.includes("data-blog-") && !source.includes("data-page-faq")) return source;
+  const tocMarker = "<!-- BLOG_TOC -->";
+  if (!source.includes("data-blog-") && !source.includes("data-page-faq") && !source.includes(tocMarker)) return source;
   let faqNumber = 0;
   const pieces: string[] = [];
   let end = 0;
@@ -126,5 +128,7 @@ export function renderBlogSections(source: string): string {
     pieces.push(source.slice(end, node.loc[0].start), renderBlogSections(rendered));
     end = node.loc[1].end;
   });
-  return pieces.join("") + source.slice(end);
+  const output = pieces.join("") + source.slice(end);
+  if (!output.includes(tocMarker)) return output;
+  return output.replace(tocMarker, () => tocTemplate.trimEnd().replace("{{ITEMS}}", () => articleTocItems(output)));
 }

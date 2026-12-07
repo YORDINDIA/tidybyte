@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { escapeHtml } from '../../src/lib/escape-html.mjs';
-import { blogArticleScript, blogFaqScript } from '../../src/lib/blog-article.mjs';
+import { articleTocItems, blogArticleScript, blogFaqScript } from '../../src/lib/blog-article.mjs';
 import { sanitizeJsonLdTail } from '../../src/lib/evidence-claims.mjs';
 
 test('escapes metadata for HTML and keeps JSON inside its script', () => {
@@ -58,6 +58,26 @@ test('article FAQ schema preserves disclosure order, punctuation and inline text
       assert.ok(!body.includes('<'));
       assert.deepEqual(JSON.parse(body).mainEntity.map((entry) => [entry.name, entry.acceptedAnswer.text]),
         disclosures.map((_, i) => [`Question ${i}?`, `A ${decoded} B. Another line.`]));
+    }
+  }
+});
+
+
+// The automatic contents list follows section moves and removals. Keep encoded
+// labels in text nodes and use the exact ID of the heading as the destination.
+test("article contents follow the selected, ordered headings and escape their visible labels", () => {
+  const headings = [
+    [`<h2 id="first">A &amp; <em>B</em></h2>`, '#first', "A &amp; B"],
+    [`<h2 id="review">Editor’s "pick"<!-- end --><span aria-hidden="true">+</span></h2>`, '#review', "Editor’s &quot;pick&quot;"],
+    [`<h2 id="photos">Today's photos</h2>`, '#photos', "Today&#x27;s photos"],
+  ];
+  for (let mask = 0; mask < 2 ** headings.length; mask++) {
+    const selected = headings.filter((_, i) => mask & (1 << i));
+    for (const order of [selected, [...selected].reverse()]) {
+      const distractors = '<h3 id="sub">Subheading</h3><h2>No anchor</h2><h2 id="">Empty anchor</h2><h2 id="hidden" hidden>Hidden</h2>';
+      const html = distractors + order.map(([source]) => source).join(distractors);
+      const links = [...articleTocItems(html).matchAll(/<a href="([^"]+)" class="link decoration-1">(.*?)<\/a>/g)];
+      assert.deepEqual(links.map(([, href, label]) => [href, label]), order.map(([, href, label]) => [href, label]));
     }
   }
 });
