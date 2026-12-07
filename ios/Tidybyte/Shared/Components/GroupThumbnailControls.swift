@@ -41,13 +41,14 @@ struct SelectToggle: View {
     var overPhoto = true
     let action: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.locale) private var locale
+    @Environment(LanguageStore.self) private var languageStore: LanguageStore?
     @ScaledMetric(relativeTo: .title3) private var symbolSize: CGFloat = 20
 
     var body: some View {
         let side: CGFloat = max(44, symbolSize + (overPhoto ? 2 * Spacing.sm : 0))
-        let label: String = isSelected ? String(localized: "Deselect \(itemName)", locale: locale)
-                                       : String(localized: "Select \(itemName)", locale: locale)
+        let language = languageStore?.effectiveLanguage
+        let label = isSelected ? L10n.format("Deselect %@", language: language, itemName)
+                               : L10n.format("Select %@", language: language, itemName)
         let target = HitTarget(isSelected: isSelected, overPhoto: overPhoto, reduceMotion: reduceMotion,
                                symbolSize: symbolSize, label: label, action: { Self.activate(action) })
         target.frame(width: side, height: side)
