@@ -46,13 +46,16 @@ final class SelectToggleGeometryTests: XCTestCase {
             for (key, selected) in [("Select %@", false), ("Deselect %@", true)] {
                 let template = bundle.localizedString(forKey: key, value: key, table: nil)
                 for name in names {
-                    expected[template.replacingOccurrences(of: "%@", with: name)] = selected
+                    // Foundation isolates a Latin filename inside an RTL label.
+                    let label = String(format: template, locale: Locale(identifier: language.rawValue), arguments: [name])
+                    expected[label] = selected
                 }
             }
             func matches() -> Bool {
                 let found = controls(in: window)
                 return found.count == expected.count && found.allSatisfy {
                     expected[$0.accessibilityLabel ?? ""] == $0.isSelected
+                        && $0.accessibilityTraits.contains(.selected) == $0.isSelected
                 } && Set(found.compactMap(\.accessibilityLabel)) == Set(expected.keys)
             }
             let clock = ContinuousClock()
