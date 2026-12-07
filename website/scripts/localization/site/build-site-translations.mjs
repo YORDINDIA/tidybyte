@@ -46,7 +46,8 @@ export function buildSiteTranslations(languages, watch = () => {}) {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+const entry = process.argv[1];
+if (import.meta.main ?? (entry && import.meta.resolve(pathToFileURL(entry).href) === import.meta.url)) {
   const codes = readdirSync(translations).filter((name) => /^[^.]+\.json$/.test(name));
   if (!codes.length) throw new Error("no body translation files found");
   buildSiteTranslations(codes.map((name) => {

@@ -249,7 +249,8 @@ export function generateCatalogs({ refreshKeys = false } = {}) {
   return { app: catalog, shortcuts };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// Node resolves symlinks when loading modules, including the /var alias on macOS.
+if (import.meta.main ?? (process.argv[1] && import.meta.resolve(pathToFileURL(process.argv[1]).href) === import.meta.url)) {
   const { app, shortcuts } = generateCatalogs({ refreshKeys: process.argv.includes('--refresh-keys') });
   if (process.argv.includes('--project')) {
     writeIfChanged(join(ROOT, 'scripts/localization/.xcode-node.xcfilelist'), process.execPath + '\n');

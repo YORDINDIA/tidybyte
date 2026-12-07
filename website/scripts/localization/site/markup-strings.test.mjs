@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -67,13 +67,15 @@ function translationProject(t, template) {
   }
   mkdirSync(join(root, "src/components"), { recursive: true });
   writeFileSync(join(root, "src/components/HomeMain.astro"), template);
+  const entry = join(root, "translation-tools");
+  symlinkSync(scripts, entry, "dir");
   return {
     output: join(root, "src/generated/home"),
     dictionary(code, strings) {
       writeFileSync(join(dictionaries, code + ".json"), JSON.stringify(strings));
     },
     build() {
-      return spawnSync(process.execPath, [join(scripts, "build-site-translations.mjs")], { encoding: "utf8" });
+      return spawnSync(process.execPath, [join(entry, "build-site-translations.mjs")], { encoding: "utf8" });
     },
   };
 }

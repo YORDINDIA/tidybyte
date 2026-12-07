@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { LANGUAGES } from './plural-categories.mjs';
 
 function fixture(t, files) {
@@ -27,6 +27,34 @@ function run(command, args, options = {}) {
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const write = (path, data) => writeFileSync(path, JSON.stringify(data));
 const builder = ['build-catalog.mjs', 'plural-categories.mjs', 'format-placeholders.mjs'];
+
+test('the catalog commands run through a directory alias and stay idle when imported', t => {
+  const { root, scripts, resources } = fixture(t, [...builder, 'extract.mjs']);
+  const alias = join(root, 'alias');
+  symlinkSync(scripts, alias, 'dir');
+  mkdirSync(join(root, 'TidybyteWidget'));
+  write(join(scripts, 'catalog-keys.json'), ['Photo']);
+  write(join(scripts, 'translations/_plural-keys.json'), {});
+  write(join(scripts, 'translations/_app-shortcuts.json'), { en: {} });
+  writeFileSync(join(root, 'Tidybyte', 'Photo.swift'), 'Text("Photo")');
+
+  for (const script of ['build-catalog.mjs', 'extract.mjs']) {
+    const path = join(alias, script);
+    const source = `await import(${JSON.stringify(pathToFileURL(path).href)})`;
+    for (const args of [[], [join(alias, 'missing-file')], [join(scripts, 'plural-categories.mjs')]]) {
+      const imported = run(process.execPath, ['--input-type=module', '-e', source, ...args]);
+      assert.equal(imported.status, 0, imported.stderr);
+      assert.equal(imported.stdout, '');
+    }
+    const direct = run(process.execPath, [path]);
+    assert.equal(direct.status, 0, direct.stderr);
+    if (script === 'build-catalog.mjs') {
+      assert.ok(read(join(resources, 'Localizable.xcstrings')).strings.Photo.localizations.hi);
+    } else {
+      assert.deepEqual(read(join(scripts, 'strings.found.json')).keys.map(row => row.key), ['Photo']);
+    }
+  }
+});
 
 test('a missing dictionary offers English for review; a corrupt dictionary preserves the published catalogs', t => {
   const { scripts, resources } = fixture(t, builder);

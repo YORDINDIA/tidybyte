@@ -1373,4 +1373,5 @@ function main() {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+// Node resolves symlinks when loading modules, including the /var alias on macOS.
+if (import.meta.main ?? (process.argv[1] && import.meta.resolve(pathToFileURL(process.argv[1]).href) === import.meta.url)) main();
