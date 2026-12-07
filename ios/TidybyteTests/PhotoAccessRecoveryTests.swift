@@ -368,32 +368,27 @@ final class PhotoAccessRecoveryTests: XCTestCase {
     }
 
     func testCopyIsAKeyPerLanguageSoTheCardCanReResolveIt() {
-        // The card hands each line to `Text(LocalizedStringKey(…))`, which is
-        // what lets a live language change re-render it. That only works if the
-        // presentation holds the *key*: a resolved value is not a catalog key in
-        // any language but English, so the second lookup would be a no-op and
-        // the copy would stay in the language it was built in.
-        //
-        // The presentation has no language input at all, which is the property
-        // that makes this true. Asserted structurally and by resolution.
-        LanguagePreferenceStore.save(.german)
-        let card = PhotoRecoveryPresentation.limitedNoSelection
-        XCTAssertEqual(card.title, "No Photos Shared Yet", "the card froze at the override language")
+        let english = allPresentations
+        for language in AppLanguage.concreteLanguages {
+            LanguagePreferenceStore.save(language)
+            XCTAssertEqual(allPresentations, english, language.rawValue)
+            let keys = allPresentations.flatMap { [$0.title, $0.message] + $0.steps + $0.actions.map(\.title) }
+            XCTAssertEqual(Set(keys), Set(Self.recoveryKeys), language.rawValue)
+            for key in keys {
+                let resolved = L10n.string(key)
+                XCTAssertEqual(resolved, L10n.string(key, language: language))
+                if language != .english { XCTAssertNotEqual(resolved, key, language.rawValue) }
+            }
+        }
+    }
 
-        // And the key really does resolve to a different, non-empty value in the
-        // override language — so the assertion above is not passing because the
-        // German translation happens to match the English.
-        let germanTitle = L10n.string(card.title, language: .german)
-        XCTAssertNotEqual(germanTitle, card.title, "German must differ from the key, or this proves nothing")
-        XCTAssertFalse(germanTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-
-        // Every line, not just the title: a step left resolved would read English
-        // under VoiceOver and in the body.
-        for step in PhotoRecoveryPresentation.accessReturnedNothing.steps {
-            XCTAssertTrue(
-                Self.recoveryKeys.contains(step),
-                "a step is not an English key, so it cannot re-resolve: \(step)"
-            )
+    @MainActor
+    func testNumberedRecoveryHintsKeepTheSentenceLocalized() {
+        let steps = PhotoRecoveryPresentation.accessReturnedNothing.steps
+        for (index, key) in steps.enumerated() {
+            let spoken = PhotoRecoveryCard.stepAccessibilityLabel(index: index, key: key)
+            XCTAssertEqual(spoken, Text(verbatim: "\(index + 1). ") + Text(LocalizedStringKey(key)))
+            XCTAssertNotEqual(spoken, Text(verbatim: "\(index + 1). \(key)"))
         }
     }
 

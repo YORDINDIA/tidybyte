@@ -432,7 +432,13 @@ final class BurstCleanerViewModel {
     /// Deletes a single burst frame (used by the in-preview Delete action),
     /// rebuilding its group and dropping the group if it collapses to a single
     /// frame. Other groups' selections are left untouched.
-    func deleteAsset(id: String, fromGroup groupId: String) async -> Bool {
+    func deleteAsset(
+        id: String,
+        fromGroup groupId: String,
+        performDelete: @MainActor ([String]) async throws -> PhotoDeletionOutcome = {
+            try await PhotoLibraryService.shared.deleteAssets(identifiers: $0)
+        }
+    ) async -> Bool {
         guard !isDeleting else { return !groups.contains(where: { $0.assets.contains(where: { $0.id == id }) }) }
         errorMessage = nil
         isDeleting = true
@@ -444,6 +450,7 @@ final class BurstCleanerViewModel {
             requestedIds: [id],
             kind: .bursts,
             sizeById: sizeById,
+            performDelete: performDelete,
             apply: { deletedIds in
                 guard deletedIds.contains(id) else { return }
                 selectedForDeletion.remove(id)

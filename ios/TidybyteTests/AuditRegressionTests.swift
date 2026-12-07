@@ -105,22 +105,26 @@ final class AuditRegressionTests: XCTestCase {
     /// was recorded, the review was requested, and neither was on screen.
     func testAParkedRequestSwitchesToTheTabHostingTheSession() throws {
         let container = try makeContainer([SwipeRecord.self])
-        let session = makeSession(in: container)
-        let navigation = AppNavigation()
-        navigation.selectedTab = .cleanup
-        navigation.cleanupPath = [.screenshots]
-        navigation.setActiveSwipeSession(session)
-        session.pendingDeletionIds = ["asset-0"]
+        let links: [DeepLink] = [.swipe, .storage, .cleanupHome, .cleanupTool(.duplicates)]
+        for host: AppTab in [.swipe, .cleanup] {
+            for from: AppTab in [.swipe, .cleanup, .storage, .settings] where from != host {
+                for link in links {
+                    let session = makeSession(in: container)
+                    let navigation = AppNavigation()
+                    navigation.selectedTab = host
+                    navigation.cleanupPath = [.screenshots]
+                    navigation.setActiveSwipeSession(session)
+                    session.pendingDeletionIds = ["asset-0"]
+                    navigation.selectTabManually(from)
+                    navigation.handle(link)
 
-        // The user moves to Storage, then taps a widget button that deep-links
-        // somewhere else.
-        navigation.selectTabManually(.storage)
-        navigation.handle(.cleanupTool(.duplicates))
-
-        XCTAssertEqual(navigation.selectedTab, .cleanup, "the review lives on the session's tab")
-        XCTAssertEqual(navigation.cleanupPath, [.screenshots], "the stack is still intact")
-        XCTAssertTrue(session.deletionReviewRequested)
-        XCTAssertEqual(navigation.deferredLink, .cleanupTool(.duplicates))
+                    XCTAssertEqual(navigation.selectedTab, host)
+                    XCTAssertEqual(navigation.cleanupPath, [.screenshots])
+                    XCTAssertTrue(session.deletionReviewRequested)
+                    XCTAssertEqual(navigation.deferredLink, link)
+                }
+            }
+        }
     }
 
     /// A manual tab tap retires both parked channels, not just the deep link.
@@ -151,22 +155,31 @@ final class AuditRegressionTests: XCTestCase {
     /// more selected items than the list showed, and retried it every batch.
     func testABatchReportsSelectedIdsThatHaveNoRow() async throws {
         let container = try makeContainer([CompressionRecord.self])
-        let result = await CompressionBatchRunner.run(
-            title: "Test batch",
-            selected: ["has-row", "vanished"],
-            fileSizes: ["has-row": 1_000, "vanished": 2_000],
-            indexById: ["has-row": 0],
-            alreadyCompletedIds: [],
-            isCancelled: { false },
-            isSizeUnknown: { _ in false },
-            modelContext: container.mainContext,
-            handlers: .init(setState: { _, _ in }, setPhase: { _ in }),
-            execute: { _, _, _ in .skipped }
-        )
-
-        XCTAssertEqual(result.idsWithoutRow, ["vanished"])
-        XCTAssertEqual(result.summary.skipped, 2, "the vanished id still lands in the tally")
-        XCTAssertEqual(result.summary.completed, 0)
+        let ids = ["a", "b", "c"]
+        let subsets = (0..<8).map { mask in
+            Set(ids.indices.filter { mask & (1 << $0) != 0 }.map { ids[$0] })
+        }
+        for rows in subsets {
+            let index = Dictionary(uniqueKeysWithValues: ids.indices.filter { rows.contains(ids[$0]) }.map { (ids[$0], $0) })
+            for selected in subsets {
+                var visited: [String] = []
+                let result = await CompressionBatchRunner.run(
+                    title: "Test batch", selected: selected, fileSizes: [:], indexById: index,
+                    alreadyCompletedIds: [], isCancelled: { false }, isSizeUnknown: { _ in false },
+                    modelContext: container.mainContext,
+                    handlers: .init(setState: { _, _ in }, setPhase: { _ in }),
+                    execute: { id, row, _ in
+                        XCTAssertEqual(ids[row], id)
+                        visited.append(id)
+                        return .skipped
+                    }
+                )
+                XCTAssertEqual(visited.sorted(), selected.intersection(rows).sorted())
+                XCTAssertEqual(result.idsWithoutRow, selected.subtracting(rows))
+                XCTAssertEqual(result.summary.skipped, selected.count)
+                XCTAssertEqual(result.summary.completed, 0)
+            }
+        }
     }
 
     /// Records a batch's calls and plays the app going off screen.
@@ -650,18 +663,19 @@ final class AuditRegressionTests: XCTestCase {
     /// single snapshot check returned false on that frame and nothing
     /// re-triggered it, so the launch's only offer was dropped.
     func testTheReadinessWaitOutlastsADismissingCover() async {
-        var checks = 0
-        let ready = await PhotoPermissionHandler.waitUntilReadyToPresent(
-            timeout: .seconds(2),
-            pollInterval: .milliseconds(5),
-            // False for the first three samples, like a cover mid-dismissal.
-            isReady: {
-                checks += 1
-                return checks > 3
-            }
-        )
-        XCTAssertTrue(ready, "the wait must outlast a cover that is still dismissing")
-        XCTAssertEqual(checks, 4, "it returns on the first ready sample, not at the timeout")
+        for hiddenSamples in [0, 1, 3, 7] {
+            let first = await PhotoPermissionHandler.waitUntilReadyToPresent(timeout: .zero, isReady: { false })
+            XCTAssertFalse(first)
+            var checks = 0
+            let ready = await PhotoPermissionHandler.waitUntilReadyToPresent(
+                timeout: .seconds(2), pollInterval: .zero, isReady: {
+                    checks += 1
+                    return checks > hiddenSamples
+                }
+            )
+            XCTAssertTrue(ready)
+            XCTAssertEqual(checks, hiddenSamples + 1)
+        }
     }
 
     func testTheReadinessWaitGivesUpInsteadOfHoldingTheTask() async {

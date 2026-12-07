@@ -189,6 +189,27 @@ final class LocaleFormattingTests: XCTestCase {
         XCTAssertTrue(de.contains("und"), "got \(de)")
     }
 
+    func testDateAndAlbumListFollowSuccessiveRowLocales() {
+        let dates = [1_738_608_000, 1_759_507_200].map { Date(timeIntervalSince1970: Double($0)) }
+        let albums = ["Spring", "Autumn", "Winter"]
+        for language in AppLanguage.concreteLanguages + [.english] {
+            let locale = Formatters.locale(for: language, region: us)
+            let dateFormatter = DateFormatter()
+            dateFormatter.locale = locale
+            dateFormatter.dateStyle = .medium
+            dateFormatter.timeStyle = .short
+            let listFormatter = ListFormatter()
+            listFormatter.locale = locale
+            for date in dates {
+                XCTAssertEqual(Formatters.dateTime(date, in: locale), dateFormatter.string(from: date))
+            }
+            for count in 1...albums.count {
+                let names = Array(albums.prefix(count))
+                XCTAssertEqual(Formatters.list(names, in: locale), listFormatter.string(from: names))
+            }
+        }
+    }
+
     func testListHandlesZeroOneAndMany() {
         XCTAssertEqual(Formatters.list([], language: .english), "")
         XCTAssertEqual(Formatters.list(["only"], language: .english), "only")
