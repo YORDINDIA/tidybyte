@@ -66,8 +66,10 @@ final class ReviewAccessibilityUITests: XCTestCase {
         let app = launch("stats")
         for _ in 0..<2 {
             let group = app.descendants(matching: .any)["sample-stats"]
-            XCTAssertTrue(group.staticTexts["Deleted"].waitForExistence(timeout: 5))
-            XCTAssertTrue(group.staticTexts["42"].exists)
+            let stat = group.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Deleted"))
+            XCTAssertTrue(stat.firstMatch.waitForExistence(timeout: 5))
+            XCTAssertEqual(stat.count, 1, group.debugDescription)
+            XCTAssertEqual(stat.firstMatch.value as? String, "42")
             XCTAssertTrue(group.images["Reference image"].exists)
             XCTAssertEqual(group.images.count, 1, group.debugDescription)
             app.buttons["Next sample"].tap()
