@@ -403,7 +403,9 @@ final class DuplicateFinderViewModel {
     /// drop out, a group left with one photo goes, and picks that are no longer
     /// listed are dropped. The saved picks are used as they are (the automatic
     /// selection does not run over them), except that a keeper is never checked.
-    func restoreSavedScan() async {
+    func restoreSavedScan(
+        loadSummaries: @MainActor ([String]) async -> [String: AssetSummary] = SavedScanStore.summaries(for:)
+    ) async {
         let resumed = await scanRunner.resumeCheckpointIfAvailable(
             while: { scanState == .idle && exactGroups.isEmpty && visualGroups.isEmpty },
             load: { await loadCheckpoint(for: scanType) != nil },
@@ -414,7 +416,7 @@ final class DuplicateFinderViewModel {
               let saved = await SavedScanStore.load(SavedScan.self, name: Self.savedName) else { return }
         let epoch = ScanResults.epoch
         let ids = (saved.payload.exactGroups + saved.payload.visualGroups).flatMap(\.assetIds)
-        let summaries = await SavedScanStore.summaries(for: ids)
+        let summaries = await loadSummaries(ids)
         let picks = await SavedScanStore.selection(name: Self.savedName)
         // The user left, or started a scan meanwhile: that wins.
         guard !Task.isCancelled, !scanRunner.isRunning, scanState == .idle, exactGroups.isEmpty, visualGroups.isEmpty else { return }

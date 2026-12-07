@@ -341,6 +341,118 @@ final class SavedScanStoreTests: XCTestCase {
         }
     }
 
+    private let frameIDs = ["c", "b", "a"]
+
+    private func subsets(of ids: [String]) -> [[String]] {
+        (0..<(1 << ids.count)).map { mask in
+            ids.enumerated().compactMap { index, id in mask & (1 << index) == 0 ? nil : id }
+        }
+    }
+
+    private func frame(_ id: String) -> AssetSummary {
+        AssetSummary(id: id, mediaType: .photo, creationDate: nil, modificationDate: nil,
+                     pixelWidth: 640, pixelHeight: 480, duration: 0, fileSize: 100, filename: nil,
+                     isFavorite: false, isBurst: true, burstIdentifier: nil, isLivePhoto: false,
+                     isScreenshot: false, isLocallyAvailable: true)
+    }
+
+    func testRestoredDuplicateAndSimilarGroupsProtectEveryCurrentKeeper() async {
+        defer { ScanResults.resetForTesting() }
+        SavedScanStore.canPersistScan = { false } // Exercise the completed-scan restore, with no resumable scan.
+        let reasons: [BestReason] = [.favorite, .highestRes, .userChosen]
+        let secondary = ["x", "y"]
+        let window = 60.0
+        for (index, savedKeeper) in frameIDs.enumerated() {
+            let similarScan = SimilarPhotosViewModel.SavedScan(scannedAt: .now, groups: [
+                .init(id: "primary", assetIds: frameIDs, bestAssetId: savedKeeper, qualityScores: [:], bestReason: reasons[index]),
+                .init(id: "secondary", assetIds: secondary, bestAssetId: "x", qualityScores: [:], bestReason: .sharpest)
+            ])
+            let duplicateScan = DuplicateFinderViewModel.SavedScan(scannedAt: .now, scanType: .all,
+                exactGroups: [.init(id: "primary", assetIds: frameIDs, bestAssetId: savedKeeper)],
+                visualGroups: [.init(id: "secondary", assetIds: secondary, bestAssetId: "x")], skippedICloudCount: 0)
+            for visible in subsets(of: frameIDs) {
+                let secondarySurvives = visible.contains("c")
+                let live = visible + (secondarySurvives ? secondary : ["y"])
+                let photos = Dictionary(uniqueKeysWithValues: live.map { ($0, frame($0)) })
+                let loadSummaries: @MainActor ([String]) async -> [String: AssetSummary] = { requested in
+                    let ids = Set(requested)
+                    return photos.filter { ids.contains($0.key) }
+                }
+                var groups: [String] = []
+                var keepers: [String] = []
+                var explanations: [BestReason] = []
+                if visible.count >= 2 {
+                    groups.append("primary")
+                    keepers.append(visible.contains(savedKeeper) ? savedKeeper : visible[0])
+                    explanations.append(visible.contains(savedKeeper) ? reasons[index] : .bestOverall)
+                }
+                if secondarySurvives {
+                    groups.append("secondary")
+                    keepers.append("x")
+                    explanations.append(.sharpest)
+                }
+                let groupedIDs = (visible.count >= 2 ? visible : []) + (secondarySurvives ? secondary : [])
+                for marked in subsets(of: frameIDs) {
+                    let picks = Set(marked + ["y", "unknown"])
+                    let expected = picks.intersection(groupedIDs).subtracting(keepers)
+                    SavedScanStore.save(similarScan, name: SimilarPhotosViewModel.savedName, stamp: String(window))
+                    SavedScanStore.saveSelection(picks, name: SimilarPhotosViewModel.savedName)
+                    let similar = SimilarPhotosViewModel()
+                    await similar.restoreSavedScan(timeWindow: window, loadSummaries: loadSummaries)
+                    XCTAssertEqual(similar.groups.map(\.id), groups)
+                    XCTAssertEqual(similar.groups.map(\.bestAssetId), keepers)
+                    XCTAssertEqual(similar.groups.map(\.bestReason), explanations)
+                    XCTAssertEqual(similar.selectedForDeletion, expected)
+
+                    SavedScanStore.save(duplicateScan, name: DuplicateFinderViewModel.savedName)
+                    SavedScanStore.saveSelection(picks, name: DuplicateFinderViewModel.savedName)
+                    let duplicates = DuplicateFinderViewModel()
+                    await duplicates.restoreSavedScan(loadSummaries: loadSummaries)
+                    XCTAssertEqual(duplicates.allGroups.map(\.id), groups)
+                    XCTAssertEqual(duplicates.allGroups.map(\.bestAssetId), keepers)
+                    XCTAssertEqual(duplicates.selectedForDeletion, expected)
+
+                    if visible.count == frameIDs.count {
+                        duplicates.pruneGone([savedKeeper])
+                        let survivors = visible.filter { $0 != savedKeeper }
+                        // Metadata ties go to the smallest ID after a live removal.
+                        let promoted = survivors.min()!
+                        XCTAssertEqual(duplicates.exactGroups.first?.bestAssetId, promoted)
+                        XCTAssertEqual(duplicates.selectedForDeletion, expected.subtracting([savedKeeper, promoted]))
+                    }
+                }
+            }
+        }
+    }
+
+    func testRestoredManualBurstBestRequiresTheChosenFrameInItsOriginalGroup() async {
+        for savedKeeper in frameIDs {
+            for primary in subsets(of: frameIDs) {
+                // Removed primary frames still exist, but in a different burst.
+                let other = ["x", "y"] + frameIDs.filter { !primary.contains($0) }
+                let live = ["primary": primary.map(frame), "other": other.map(frame)]
+                let keepsManual = primary.contains(savedKeeper)
+                let primaryKeeper = keepsManual ? savedKeeper : primary.min()
+                let otherKeeper = other.min()!
+                for marked in subsets(of: frameIDs) {
+                    let choices = BurstCleanerViewModel.SavedChoices(
+                        selected: Set(marked + ["absent"]), touchedGroups: ["primary", "absent"],
+                        manualBests: ["primary": savedKeeper, "absent": "absent"])
+                    SavedScanStore.save(choices, name: BurstCleanerViewModel.savedName)
+                    let model = BurstCleanerViewModel(fetchBursts: { live })
+                    await model.load()
+                    XCTAssertEqual(model.manuallySetBest, keepsManual ? ["primary"] : [])
+                    XCTAssertEqual(model.touchedGroups, primary.isEmpty ? [] : ["primary"])
+                    XCTAssertEqual(model.groups.first { $0.id == "primary" }?.bestAssetId, primaryKeeper)
+                    XCTAssertEqual(model.groups.first { $0.id == "other" }?.bestAssetId, otherKeeper)
+                    let explicitPicks = primary.filter { marked.contains($0) && $0 != primaryKeeper }
+                    let automaticPicks = other.filter { $0 != otherKeeper }
+                    XCTAssertEqual(model.selectedForDeletion, Set(explicitPicks + automaticPicks))
+                }
+            }
+        }
+    }
+
     /// The tools' payloads encode and decode as saved, including the enum sets.
     func testToolPayloadsRoundTrip() async throws {
         let blurry = BlurryPhotosViewModel.SavedScan(

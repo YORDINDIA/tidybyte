@@ -478,7 +478,10 @@ final class SimilarPhotosViewModel {
     /// drop out, a group left with one photo goes, and picks that are no longer
     /// listed are dropped. The saved picks are used as they are (no suggestion
     /// runs over them), except that a keeper is never checked.
-    func restoreSavedScan(timeWindow: Double) async {
+    func restoreSavedScan(
+        timeWindow: Double,
+        loadSummaries: @MainActor ([String]) async -> [String: AssetSummary] = SavedScanStore.summaries(for:)
+    ) async {
         let resumed = await scanRunner.resumeCheckpointIfAvailable(
             while: { scanState == .idle && groups.isEmpty },
             load: { await loadCheckpoint(timeWindow: timeWindow) != nil },
@@ -488,7 +491,7 @@ final class SimilarPhotosViewModel {
               scanState == .idle, groups.isEmpty, SavedScanStore.canTrustLibrary(),
               let saved = await SavedScanStore.load(SavedScan.self, name: Self.savedName, stamp: Self.stamp(timeWindow)) else { return }
         let epoch = ScanResults.epoch
-        let summaries = await SavedScanStore.summaries(for: saved.payload.groups.flatMap(\.assetIds))
+        let summaries = await loadSummaries(saved.payload.groups.flatMap(\.assetIds))
         let picks = await SavedScanStore.selection(name: Self.savedName)
         // The user left, or started a scan meanwhile: that wins.
         guard !Task.isCancelled, !scanRunner.isRunning, scanState == .idle, groups.isEmpty else { return }
