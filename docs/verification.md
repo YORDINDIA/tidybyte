@@ -60,7 +60,7 @@ A follow-up benchmark restored 27,000 Smart Categories results to their listing 
 
 ## Formal proofs and counterexamples
 
-Run `python3 scripts/check-smt.py` from the repository root with `z3` on your path. CI uses Z3 4.13.3. The checker expects all 41 negated invariants to be unsatisfiable and all 18 historical or boundary counterexamples to remain satisfiable, in the order specified for each of the 11 models. The models state the assumptions under which the results hold.
+Run `python3 scripts/check-smt.py` from the repository root with `z3` on your path. CI uses Z3 4.13.3. The checker expects all 47 negated invariants to be unsatisfiable and all 19 historical or boundary counterexamples to remain satisfiable, in the order specified for each of the 12 models. The models state the assumptions under which the results hold.
 
 ## Persisted photo resources
 
@@ -89,7 +89,7 @@ Run `python3 scripts/measure-codebase.py 80c9db9 HEAD` to compare committed tree
 
 Across 20 non-English homepage dictionaries, five sections now share 182 English keys, saving 106,516 net tracked bytes. Seven alternating clean generations measured 146.3 ms before and 165.4 ms after that change. Sharing another 47 keys in the hero, privacy, download and open-source sections saved a further 28,785 bytes. Across the two changes, all 5,220 resolved translation values, 20 generated homepage components and 458 production website files remained byte-identical. A translation edited in the shared source appeared in the running German page after reload.
 
-The Mac photo and compression dictionaries share 111 more English keys across 20 languages, saving 73,957 tracked bytes. A clean generation and the normal refresh each reproduced all 8,791,843 bytes of the Core, AppKit and Info.plist catalogs. The refresh left the source dictionaries unchanged.
+The Mac photo and compression dictionaries share 111 more English keys across 20 languages, saving 73,957 tracked bytes. The planning, review and undo table removes another 151,434 repeated dictionary bytes across 289 keys and 5,780 values. A clean generation and the normal refresh each reproduced all 8,791,843 bytes of the Core, AppKit and Info.plist catalogs. The refresh left the source dictionaries unchanged.
 
 ## Localization parity
 

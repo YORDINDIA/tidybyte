@@ -25,7 +25,7 @@ def catalog(target):
     literals = {key: key for key in source.get("literalKeys", [])}
     categories = read(HERE / "plural-categories.json")
     grouped = {}
-    for name in ["_scan-findings.json", "_media-cleanup.json", "_monitor.json"]:
+    for name in ["_scan-findings.json", "_media-cleanup.json", "_monitor.json", "_review.json"]:
         group = read(HERE / "translations" / name)
         overlap = grouped.keys() & group.keys()
         if overlap:
