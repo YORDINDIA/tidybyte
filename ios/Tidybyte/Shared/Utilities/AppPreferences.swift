@@ -146,10 +146,15 @@ enum AppPreferences {
     /// Brazil, Saturday across much of the Middle East). Reading it from the
     /// device calendar means a fresh install opens the picker on the day the
     /// user's own calendar starts with.
-    static func reminderWeekday(in defaults: UserDefaults = .standard) -> Int {
+    static func reminderWeekday(in defaults: UserDefaults = .standard, firstWeekday: Int? = nil) -> Int {
         let stored = defaults.integer(forKey: Key.reminderWeekday)
-        guard (1...7).contains(stored) else { return Formatters.firstWeekday() }
-        return stored
+        return (1...7).contains(stored) ? stored : (firstWeekday ?? Formatters.firstWeekday())
+    }
+
+    /// The picker stores the same valid weekday the scheduler uses, including on a fresh install.
+    static func prepareReminderWeekday(in defaults: UserDefaults = .standard, firstWeekday: Int? = nil) {
+        let day = reminderWeekday(in: defaults, firstWeekday: firstWeekday)
+        defaults.set(day, forKey: Key.reminderWeekday)
     }
 
     static func saveReminderWeekday(_ weekday: Int, in defaults: UserDefaults = .standard) {

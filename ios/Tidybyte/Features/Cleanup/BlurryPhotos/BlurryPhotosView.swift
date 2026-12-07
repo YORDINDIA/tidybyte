@@ -20,25 +20,17 @@ struct BlurryPhotosView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    static func errorBanner(_ message: String, onDismiss: @escaping () -> Void) -> ToolErrorBanner {
+        ToolErrorBanner(message: .runtimeText(message), title: .runtimeText(CleanupTool.blurry.name), onDismiss: onDismiss)
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             // Non-modal error surface. Replaces the OK-only alert: an alert
             // interrupts the task and costs a tap to dismiss, and it left the
             // screen exactly as it already was.
             if let message = viewModel.errorMessage {
-                ToolErrorBanner(
-                    // Runtime text, so it renders verbatim. The view model
-                    // fills this with `error.localizedDescription` or with a
-                    // sentence it built through `L10n`, and either is already
-                    // in the user's language, so looking it up as a key would
-                    // miss, and `Text` would apply Markdown to it.
-                    message: .runtimeText(message),
-                    // The tool's own name, which `CleanupTool.name` already
-                    // resolved. A banner that says only "Something went wrong"
-                    // loses the one piece of context the screen provides.
-                    title: .runtimeText(CleanupTool.blurry.name),
-                    onDismiss: { viewModel.errorMessage = nil }
-                )
+                Self.errorBanner(message) { viewModel.errorMessage = nil }
                 .padding(.horizontal, Spacing.lg)
                 .padding(.top, Spacing.sm)
             }
