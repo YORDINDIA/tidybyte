@@ -48,14 +48,42 @@ final class PathSelectionPropertyTests: XCTestCase {
     }
 
     func testStoredFolderQueryReturnsExactlyItsOwnSubtree() async throws {
+        let directory = try TestFixtures.makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        for (index, pragma) in SQLiteEncodingFixtures.pragmas.enumerated() {
+            let url = directory.appendingPathComponent("encoded-\(index).sqlite")
+            SQLiteEncodingFixtures.initialize(at: url, pragma: pragma)
+            try await checkSubtreeQueries(in: SQLiteStore(databaseURL: url))
+        }
+    }
+
+    func testLookupMatchesTheSpellingReturnedByTheFilesystem() async throws {
+        let directory = try TestFixtures.makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let requested = directory.appendingPathComponent("café")
+        try FileManager.default.createDirectory(at: requested, withIntermediateDirectories: true)
+        try Data().write(to: requested.appendingPathComponent("item"))
+        let urls = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+        let onDisk = try XCTUnwrap(urls.first)
+        let file = TestFixtures.makeFileRecord(id: "item", path: onDisk.appendingPathComponent("item").path, sizeBytes: 0)
         let store = try SQLiteStore.inMemory()
-        let names = ["a", "A", "a0", "a%", "a_", "%", "_", "a b", "é", "文件"]
+        try await store.saveFileRecords([file])
+        for spelling in [requested.path, onDisk.path, requested.standardizedFileURL.path] {
+            let result = try await store.loadFileRecords(matchingPrefix: spelling)
+            XCTAssertEqual(result.map(\.id), [file.id])
+        }
+    }
+
+    private func checkSubtreeQueries(in store: SQLiteStore) async throws {
+        let names = ["a", "A", "a0", "a%", "a_", "%", "_", "a b", "é", "文件", "aįwrong"]
         let roots = names.map { "/Users/test/" + $0 }
         let paths = roots.flatMap { root in [root] + names.map { root + "/" + $0 } }
         let records = paths.enumerated().map {
             TestFixtures.makeFileRecord(id: String($0.offset), path: $0.element, sizeBytes: 1)
         }
         try await store.saveFileRecords(records)
+        let invalid = try await store.loadFileRecords(matchingPrefix: "/Users/test/a\0suffix")
+        XCTAssertTrue(invalid.isEmpty)
         for root in roots + ["/", "/absent"] {
             let components = URL(fileURLWithPath: root).pathComponents
             let expected = records.filter { $0.url.pathComponents.starts(with: components) }.map(\.id)

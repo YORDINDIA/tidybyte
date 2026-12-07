@@ -1,5 +1,5 @@
 ; Run "z3 path-prefix.smt2". All four queries must be unsat.
-; SQLite BINARY compares byte strings in lexicographic order. These definitions
+; SQLite BINARY compares byte strings in lexicographic order. For UTF-8 these definitions
 ; cover the path query (separator 0x2f) and the v7 fingerprint backfill
 ; (folder = legacy ID + ":", separator 0x3a).
 (declare-datatype Bytes ((empty) (cons (head (_ BitVec 8)) (tail Bytes))))

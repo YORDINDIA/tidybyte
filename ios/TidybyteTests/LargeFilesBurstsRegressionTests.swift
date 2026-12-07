@@ -359,30 +359,22 @@ final class LargeFilesBurstsRegressionTests: XCTestCase {
         )
     }
 
-    func testDroppedSelectionNoticeMatchesTheSharedByteFormatter() {
-        // Locale-proof twin of the test above: same construction as
-        // `minSizeLabel`'s coverage, so a locale that formats 10,000,000 B
-        // differently cannot make this pass or fail by accident.
-        let notice = LargeFilesViewModel.droppedSelectionNoticeText(count: 3, thresholdMB: 25)
-        XCTAssertEqual(
-            notice,
-            L10n.format(
-                "%lld pick cleared: below the %@ size limit.",
-                fallback: "%lld picks cleared: below the %@ size limit.",
-                3,
-                Int64(25 * 1_000_000).formattedFileSize
-            )
-        )
-        XCTAssertNotEqual(
-            notice,
-            L10n.format(
-                "%lld pick cleared: below the %@ size limit.",
-                fallback: "%lld picks cleared: below the %@ size limit.",
-                3,
-                Int64(25).formattedFileSize
-            ),
-            "the unscaled Double is the pre-fix notice"
-        )
+    func testDroppedSelectionNoticeMatchesEverySliderValueInEveryShippedLanguage() {
+        for language in AppLanguage.concreteLanguages {
+            for megabytes in stride(from: 5, through: 500, by: 5) {
+                let count = megabytes / 5
+                let size = Formatters.fileSize(Int64(megabytes) * 1_000_000, language: language)
+                let notice = LargeFilesViewModel.droppedSelectionNoticeText(
+                    count: count, thresholdMB: Double(megabytes), language: language
+                )
+                let expected = L10n.format(
+                    "%lld pick cleared: below the %@ size limit.",
+                    language: language, fallback: "%lld picks cleared: below the %@ size limit.", count, size
+                )
+                XCTAssertEqual(notice, expected, "\(language.rawValue), \(megabytes) MB")
+                XCTAssertTrue(notice.contains(size), "\(language.rawValue), \(megabytes) MB: \(notice)")
+            }
+        }
     }
 
     // MARK: - Helpers

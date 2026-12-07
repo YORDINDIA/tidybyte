@@ -66,10 +66,12 @@ def benchmark_folder():
     old = re.search(r'"(SELECT json FROM .*?WHERE file_path = \?[^"]+)"', before)[1]
     old = old.replace(r'\(SQLiteTable.fileRecords.rawValue)', "file_records")
     after = source("SQLiteStore.swift", None)
-    current = re.search(r'"""\s*(SELECT json FROM file_records\s+WHERE file_path = .*?)\s*"""', after, re.S)[1]
+    subtree = re.search(r'let subtree = "(file_path = [^"]+)"', after)[1]
+    statement = re.search(r'"(SELECT json FROM file_records WHERE [^"]+ORDER BY created_at, rowid)"', after)[1]
+    current = statement.replace(r'\(condition)', subtree)
     print(f"SQLite {sqlite3.sqlite_version}, warm database, 60,000 rows, {len(expected)} matches")
     measure({"baseline": lambda: run(old, (prefix, prefix + "/%")),
-             "current": lambda: run(current, (prefix, prefix + "/", prefix + "0"))}, 11)
+             "current": lambda: run(current, (prefix, prefix + "/", prefix + "0", prefix + "/"))}, 11)
 
 
 # Only the model fields read by the production estimate are needed on Linux.

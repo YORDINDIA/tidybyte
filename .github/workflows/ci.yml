@@ -81,7 +81,10 @@ jobs:
         run: brew install xcodegen
 
       - name: Generate Xcode project
-        run: xcodegen generate
+        run: |
+          xcodegen generate
+          # Exercise the sandboxed build phase on a cold resource directory.
+          rm -- Tidybyte/Resources/Localizable.xcstrings Tidybyte/Resources/AppShortcuts.xcstrings
 
       # The runner image changes which simulators it ships, and a hard-coded
       # device name ("iPhone 16") failed every build the day the image dropped

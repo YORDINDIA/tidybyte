@@ -15,8 +15,8 @@
  * so it cannot ship silently.
  */
 
-import { readFileSync, writeFileSync, renameSync, rmSync, mkdirSync, existsSync } from 'node:fs';
-import { join, dirname, relative } from 'node:path';
+import { readFileSync, writeFileSync, renameSync, rmSync, mkdirSync, existsSync, realpathSync } from 'node:fs';
+import { join, dirname, basename, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { LANGUAGES, pluralCategories } from './plural-categories.mjs';
@@ -91,7 +91,7 @@ function writeIfChanged(path, contents) {
   const staging = process.env.CATALOG_STAGING_DIR;
   if (staging) mkdirSync(staging, { recursive: true });
   if (existsSync(path) && readFileSync(path, 'utf8') === contents) return;
-  const temporary = join(staging || dirname(path), '.' + randomUUID() + '.tmp');
+  const temporary = staging ? join(staging, basename(path) + '.tmp') : join(dirname(path), '.' + randomUUID() + '.tmp');
   try {
     writeFileSync(temporary, contents);
     renameSync(temporary, path);
@@ -253,6 +253,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const { app, shortcuts } = generateCatalogs({ refreshKeys: process.argv.includes('--refresh-keys') });
   if (process.argv.includes('--project')) {
     writeIfChanged(join(ROOT, 'scripts/localization/.xcode-node.xcfilelist'), process.execPath + '\n');
+    const inputs = [
+      'build-catalog.mjs', 'format-placeholders.mjs', 'plural-categories.mjs', 'catalog-keys.json',
+      'translations/_plural-keys.json', 'translations/_app-shortcuts.json',
+      ...LANGUAGES.filter((lang) => lang !== 'en').map((lang) => `translations/${lang}.json`),
+    ].map((name) => join(ROOT, 'scripts/localization', name)).filter(existsSync);
+    const paths = new Set(inputs.flatMap((path) => [path, realpathSync(path)]));
+    writeIfChanged(join(ROOT, 'scripts/localization/.catalog-inputs.xcfilelist'), [...paths].join('\n') + '\n');
   }
   console.log(`Catalogs ready with ${Object.keys(app.strings).length} app keys and ${Object.keys(shortcuts.strings).length} Siri phrases.`);
 }

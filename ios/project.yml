@@ -50,13 +50,16 @@ aggregateTargets:
         basedOnDependencyAnalysis: false
         inputFiles:
           - "$(SRCROOT)/package.json"
-          - "$(SRCROOT)/scripts/localization"
         inputFileLists:
           - "$(SRCROOT)/scripts/localization/.xcode-node.xcfilelist"
+          - "$(SRCROOT)/scripts/localization/.catalog-inputs.xcfilelist"
         outputFiles:
           - "$(SRCROOT)/Tidybyte/Resources/Localizable.xcstrings"
           - "$(SRCROOT)/Tidybyte/Resources/AppShortcuts.xcstrings"
           - "$(SRCROOT)/.catalog-stage"
+          - "$(SRCROOT)/.catalog-stage/catalog.lock"
+          - "$(SRCROOT)/.catalog-stage/Localizable.xcstrings.tmp"
+          - "$(SRCROOT)/.catalog-stage/AppShortcuts.xcstrings.tmp"
         script: |
           set -eu
           cd "$SRCROOT"
@@ -66,7 +69,17 @@ aggregateTargets:
             echo "Run xcodegen generate with Node on PATH to refresh its executable path." >&2
             exit 1
           fi
-          exec "$node_path" scripts/localization/build-catalog.mjs
+          # Xcode grants exact output paths. Hold an OS lock across exec so
+          # concurrent builds can safely reuse the two same-volume temp files.
+          exec /usr/bin/python3 - "$node_path" <<'PYTHON'
+          import fcntl, os, sys
+          stage = os.environ["CATALOG_STAGING_DIR"]
+          os.makedirs(stage, exist_ok=True)
+          with open(os.path.join(stage, "catalog.lock"), "a") as lock:
+              fcntl.flock(lock, fcntl.LOCK_EX)
+              os.set_inheritable(lock.fileno(), True)
+              os.execv(sys.argv[1], [sys.argv[1], "scripts/localization/build-catalog.mjs"])
+          PYTHON
 
 targets:
   Tidybyte:

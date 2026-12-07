@@ -37,7 +37,14 @@ extension SQLiteStoreWave2Tests {
     func testV7MigrationScopesOnlyLiteralSessionAndFileIDs() throws {
         let root = try TestFixtures.makeTemporaryDirectory(named: "V7-IDs-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
-        let dbURL = root.appendingPathComponent("legacy.sqlite")
+        for (index, pragma) in SQLiteEncodingFixtures.pragmas.enumerated() {
+            let dbURL = root.appendingPathComponent("legacy-\(index).sqlite")
+            SQLiteEncodingFixtures.initialize(at: dbURL, pragma: pragma)
+            try checkScopedKeys(at: dbURL)
+        }
+    }
+
+    private func checkScopedKeys(at dbURL: URL) throws {
         try seedV6Database(at: dbURL)
         var handle: OpaquePointer?
         XCTAssertEqual(sqlite3_open(dbURL.path, &handle), SQLITE_OK)
@@ -56,6 +63,9 @@ extension SQLiteStoreWave2Tests {
             CASE WHEN kind IN ('scoped-both', 'missing') THEN fp ELSE fp || '::' || session END FROM ids;
         INSERT INTO file_records (id, scan_session_id, created_at, json, file_path)
             SELECT file_id, session, 1, '{}', '/fixture' FROM examples WHERE file_id IS NOT NULL;
+        INSERT INTO examples VALUES ('fp-encoding', NULL, NULL, 'fp-encoding');
+        INSERT INTO file_records (id, scan_session_id, created_at, json, file_path)
+            VALUES ('fp-encoding:ĺwrong', 'wrong', 1, '{}', '/unrelated');
         INSERT INTO fingerprints (id, scan_session_id, created_at, json)
             SELECT id, NULL, 1, '{}' FROM examples;
         """
@@ -70,5 +80,19 @@ extension SQLiteStoreWave2Tests {
         defer { sqlite3_finalize(query) }
         XCTAssertEqual(sqlite3_step(query), SQLITE_ROW)
         XCTAssertEqual(sqlite3_column_int(query, 0), 0)
+    }
+}
+
+/// SQLite stores BINARY indices in the database's chosen text encoding.
+enum SQLiteEncodingFixtures {
+    static let pragmas = ["PRAGMA encoding='UTF-8'", "PRAGMA encoding='UTF-16le'", "PRAGMA encoding='UTF-16be'"]
+
+    static func initialize(at url: URL, pragma: String) {
+        var handle: OpaquePointer?
+        XCTAssertEqual(sqlite3_open(url.path, &handle), SQLITE_OK)
+        defer { sqlite3_close(handle) }
+        XCTAssertEqual(sqlite3_exec(handle, pragma, nil, nil, nil), SQLITE_OK)
+        // SQLite persists the encoding in the header on the first schema write.
+        XCTAssertEqual(sqlite3_exec(handle, "CREATE TABLE encoding_anchor(x); DROP TABLE encoding_anchor;", nil, nil, nil), SQLITE_OK)
     }
 }

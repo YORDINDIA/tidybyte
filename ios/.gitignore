@@ -13,6 +13,7 @@ Tidybyte/Resources/AppShortcuts.xcstrings
 scripts/localization/strings.xcode.json
 scripts/localization/strings.found.json
 scripts/localization/.xcode-node.xcfilelist
+scripts/localization/.catalog-inputs.xcfilelist
 .catalog-stage/
 
 # Growth & Marketing renders (scripts/growth/build-assets.mjs)

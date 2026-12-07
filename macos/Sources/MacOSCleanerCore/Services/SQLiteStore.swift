@@ -522,20 +522,25 @@ public actor SQLiteStore {
         return entriesByPath
     }
 
-    /// Exact path and its descendants, in creation order. Under SQLite's BINARY
-    /// collation the next byte after "/" is "0", so this indexed half-open range
-    /// contains every descendant even when file names contain LIKE wildcards.
+    /// The indexed range contains all descendants. A UTF-16LE database can have
+    /// other names in that byte range, so verify the literal slash prefix too.
     public func loadFileRecords(matchingPrefix prefix: String) throws -> [FileRecord] {
+        guard !prefix.utf8.contains(0) else { return [] } // POSIX paths cannot contain NUL.
         var base = prefix
         while base.hasSuffix("/") { base.removeLast() }
+        // Writes standardize file URLs, which can change the Unicode bytes on macOS.
+        // Keep the caller's spelling too for previously stored literal paths.
+        let standardized = base.hasPrefix("/") ? URL(fileURLWithPath: base).standardizedFileURL.path : base
+        let storedBase = standardized == "/" ? "" : standardized
+        let roots = base.utf8.elementsEqual(storedBase.utf8) ? [base] : [base, storedBase]
+        let subtree = "file_path = ? OR (file_path >= ? AND file_path < ? AND instr(file_path, ?) = 1)"
+        let condition = Array(repeating: subtree, count: roots.count).joined(separator: " OR ")
+        let values: [SQLiteValue] = roots.flatMap { root in
+            [.text(root), .text(root + "/"), .text(root + "0"), .text(root + "/")]
+        }
         return try selectJSON(
-            """
-            SELECT json FROM file_records
-            WHERE file_path = ? OR (file_path >= ? AND file_path < ?)
-            ORDER BY created_at, rowid
-            """,
-            values: [.text(base), .text(base + "/"), .text(base + "0")],
-            as: FileRecord.self
+            "SELECT json FROM file_records WHERE \(condition) ORDER BY created_at, rowid",
+            values: values, as: FileRecord.self
         )
     }
 
@@ -1083,7 +1088,8 @@ public actor SQLiteStore {
         UPDATE fingerprints SET scan_session_id = COALESCE(
             (SELECT fr.scan_session_id FROM file_records fr WHERE fr.id = fingerprints.id LIMIT 1),
             (SELECT fr.scan_session_id FROM file_records fr
-             WHERE fr.id >= fingerprints.id || '::' AND fr.id < fingerprints.id || ':;' LIMIT 1)
+             WHERE fr.id >= fingerprints.id || '::' AND fr.id < fingerprints.id || ':;'
+               AND instr(fr.id, fingerprints.id || '::') = 1 LIMIT 1)
         ) WHERE scan_session_id IS NULL
         """
 

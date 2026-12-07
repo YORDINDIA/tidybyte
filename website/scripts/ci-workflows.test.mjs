@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -150,5 +150,50 @@ test("changing any growth copy, renderer or font invalidates cached artwork", ()
     "ios/docs/appstore/listings.json", "ios/scripts/growth/build-assets.mjs", "ios/scripts/growth/manifest.mjs",
     "website/public/assets/fonts/fredoka-var-latin.woff2", "website/public/assets/fonts/fredoka-var-latin-ext.woff2"]) {
     assert.ok(inputs.has(file), file);
+  }
+});
+
+test("screenshot --check requires every requested screen in every requested family", t => {
+  const root = mkdtempSync(join(tmpdir(), "tidybyte-shots-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const script = join(root, "scripts/growth/shoot-screenshots.mjs");
+  mkdirSync(join(root, "scripts/growth"), { recursive: true });
+  copyFileSync(new URL("../../ios/scripts/growth/shoot-screenshots.mjs", import.meta.url), script);
+  // The CLI reads real IHDR fields. Supply the decoder boundary with opaque, nonblank pixels
+  // so failures here isolate directory/file completeness from the separate image-quality gate.
+  const pngjs = join(root, "node_modules/pngjs");
+  mkdirSync(pngjs, { recursive: true });
+  writeFileSync(join(pngjs, "package.json"), JSON.stringify({ type: "module", exports: "./index.mjs" }));
+  writeFileSync(join(pngjs, "index.mjs"), `
+    export const PNG = { sync: { read(header) {
+      const width = header.readUInt32BE(16), height = header.readUInt32BE(20);
+      const data = Buffer.alloc(width * height * 4);
+      data.fill(255, data.length / 2);
+      return { width, height, data };
+    } } };
+  `);
+  const names = ["01-swipe-home.png", "02-cleanup-tools.png"];
+  const base = join(root, "docs/screenshots");
+  for (const [flags, families] of [
+    [[], [["iphone", 1206, 2622], ["ipad", 2064, 2752]]],
+    [["--duo"], [["duo-outer", 1398, 2034], ["duo-inner", 2007, 2853]]],
+  ]) {
+    for (let mask = 0; mask < 16; ++mask) {
+      rmSync(base, { recursive: true, force: true });
+      for (const [i, [family, width, height]] of families.entries()) {
+        for (const [j, file] of names.entries()) {
+          if (!(mask & (1 << (i * 2 + j)))) continue;
+          const header = Buffer.alloc(26);
+          header.writeUInt32BE(width, 16);
+          header.writeUInt32BE(height, 20);
+          header[25] = 2;
+          mkdirSync(join(base, family), { recursive: true });
+          writeFileSync(join(base, family, file), header);
+        }
+      }
+      const result = spawnSync(process.execPath, [script, "--check", "--screens", "swipe-home,cleanup-tools", ...flags],
+        { encoding: "utf8", timeout: 10000 });
+      assert.equal(result.status, mask === 15 ? 0 : 1, JSON.stringify({ flags, mask, stdout: result.stdout, stderr: result.stderr }));
+    }
   }
 });

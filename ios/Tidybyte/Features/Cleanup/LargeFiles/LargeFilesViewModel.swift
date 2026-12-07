@@ -100,12 +100,13 @@ final class LargeFilesViewModel {
     /// formatter as every other size in this feature: `thresholdMB` is a Double
     /// in megabytes, so passing it straight to the byte formatter rendered a
     /// 10 MB limit as "10 bytes".
-    static func droppedSelectionNoticeText(count: Int, thresholdMB: Double) -> String {
+    static func droppedSelectionNoticeText(count: Int, thresholdMB: Double, language: AppLanguage? = nil) -> String {
         L10n.format(
             "%lld pick cleared: below the %@ size limit.",
+            language: language,
             fallback: "%lld picks cleared: below the %@ size limit.",
             count,
-            Int64(thresholdMB * 1_000_000).formattedFileSize
+            Formatters.fileSize(Int64(thresholdMB * 1_000_000), language: language)
         )
     }
 
