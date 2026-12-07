@@ -40,7 +40,7 @@ The native app-bundle smoke check compares every packaged module table with a fr
 |---|---|
 | `extract.mjs` | Scans Swift sources (`String(localized:)`, SwiftUI `Text`/`Label`/`Button`/..., `L10n.*`) and `Scripts/build-app.sh`, flags `(s)`, `L10n.*(rawValue)`, nested literals, and bare display properties |
 | `build-catalog.mjs` | Seeds matching translations from `../ios/scripts/localization/translations/*.json`, records target keys and normalizes format arguments, then builds the Info.plist catalog |
-| `catalog-entries.json` | Keys, Xcode comments, symbol settings and English overrides by SwiftPM target |
+| `catalog-entries.json` | Target keys, Xcode metadata, English overrides and `literalKeys` whose full text is shared across languages. A language’s `strings` dictionary can override a shared literal. |
 | `render-catalog.py` | Expands the same inputs for the build plugin and for the audit. To inspect a catalog, run `python3 Scripts/localization/render-catalog.py MacOSCleanerCore -`. |
 | `plural-categories.json` | Expected ICU categories for each shipped language, in stable output order |
 | `check.mjs` | Verifies 21-language coverage, placeholder parity, ICU CLDR plural rules, and `InfoPlist.xcstrings` parity |

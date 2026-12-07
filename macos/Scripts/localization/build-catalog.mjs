@@ -58,11 +58,12 @@ function readInfoPlistDescriptions() {
 function loadAndSeedTranslations(allMacKeys, entries, plurals) {
   mkdirSync(TRANSLATIONS_DIR, { recursive: true });
   const byLanguage = new Map();
+  const literals = Object.fromEntries((entries.literalKeys ?? []).map(key => [key, key]));
 
   for (const language of LANGUAGES) {
     if (language === 'en') continue;
     const macFile = translationFile(TRANSLATIONS_DIR, language);
-    const macStrings = { ...(macFile.strings ?? {}) };
+    const macStrings = { ...literals, ...macFile.strings };
     const macPlurals = { ...(macFile.plurals ?? {}) };
 
     let seededCount = 0;
@@ -99,7 +100,9 @@ function loadAndSeedTranslations(allMacKeys, entries, plurals) {
     }
 
     const sortedStrings = Object.fromEntries(
-      Object.entries(macStrings).sort(([a], [b]) => a.localeCompare(b)),
+      Object.entries(macStrings)
+        .filter(([key, value]) => !Object.hasOwn(literals, key) || value !== key)
+        .sort(([a], [b]) => a.localeCompare(b)),
     );
     const sortedPlurals = Object.fromEntries(
       Object.entries(macPlurals).sort(([a], [b]) => a.localeCompare(b)),
@@ -118,7 +121,7 @@ function loadAndSeedTranslations(allMacKeys, entries, plurals) {
     }
 
     byLanguage.set(language, {
-      strings: sortedStrings,
+      strings: macStrings,
       plurals: sortedPlurals,
     });
   }

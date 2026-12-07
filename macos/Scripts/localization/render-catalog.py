@@ -20,13 +20,18 @@ def variations(forms):
 
 
 def catalog(target):
-    entries = read(HERE / "catalog-entries.json")[target]
+    source = read(HERE / "catalog-entries.json")
+    entries = source[target]
+    literals = {key: key for key in source.get("literalKeys", [])}
     categories = read(HERE / "plural-categories.json")
     translations = {}
     for language in categories:
         if language != "en":
             path = HERE / "translations" / f"{language}.json"
-            translations[language] = read(path) if path.exists() else {}
+            data = read(path) if path.exists() else {}
+            if "strings" in data:
+                data["strings"] = {**literals, **data["strings"]}
+            translations[language] = data
     plurals = read(HERE / "translations" / "_plural-keys.json")
 
     strings = {}
