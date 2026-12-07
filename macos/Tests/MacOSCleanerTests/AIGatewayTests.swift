@@ -260,3 +260,24 @@ final class AIGatewayTests: XCTestCase {
         XCTAssertEqual(MockURLProtocol.requestCount, 1, "Deterministic malformed output must not burn retry attempts")
     }
 }
+
+extension AIGatewayTests {
+    func testProviderErrorExcerptRedactsAtTheCutoffAndReadsOnlyItsPrefix() {
+        for character in ["a", "é", "🙂"] {
+            for offset in [0, 189, 199, 200, 201] {
+                for key in ["example-key", "example-longer-key"] {
+                    let text = String(repeating: character, count: offset) + key + String(repeating: ".", count: 1_200)
+                    var lastRead = -1
+                    let bytes = Array(text.utf8.enumerated()).lazy.map { offset, byte in
+                        lastRead = max(lastRead, offset)
+                        return byte
+                    }
+                    let excerpt = AIGateway.errorExcerpt(from: bytes, redacting: key)
+                    let reference = text.replacingOccurrences(of: key, with: "[redacted]")
+                    XCTAssertEqual(excerpt, String(reference.prefix(200)))
+                    XCTAssertLessThan(lastRead, 4 * (200 + key.count))
+                }
+            }
+        }
+    }
+}

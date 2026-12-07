@@ -233,10 +233,10 @@ public actor AIGateway {
                        let seconds = Double(retryAfter.trimmingCharacters(in: .whitespaces)) {
                         retryDelayOverride = min(seconds, 60)
                     }
-                    let head = ProcessRunner.readableText(Data(data.prefix(4 * (200 + apiKey.count))))
-                    let sanitized = apiKey.isEmpty ? head : head.replacingOccurrences(of: apiKey, with: "[redacted]")
-                    let truncatedBody = String(sanitized.prefix(200))
-                    throw AIGatewayError.invalidResponse(statusCode: statusCode, body: truncatedBody)
+                    throw AIGatewayError.invalidResponse(
+                        statusCode: statusCode,
+                        body: Self.errorExcerpt(from: data, redacting: apiKey)
+                    )
                 }
                 let envelope = try decoder.decode(ChatCompletionEnvelope.self, from: data)
                 guard let content = envelope.choices.first?.message.content,
@@ -353,6 +353,12 @@ public actor AIGateway {
             return "{}"
         }
         return string
+    }
+
+    static func errorExcerpt<Bytes: Collection>(from body: Bytes, redacting key: String) -> String where Bytes.Element == UInt8 {
+        let head = ProcessRunner.readableText(Data(body.prefix(4 * (200 + key.count))))
+        let redacted = key.isEmpty ? head : head.replacingOccurrences(of: key, with: "[redacted]")
+        return String(redacted.prefix(200))
     }
 
     /// Replaces the running user's home-directory prefix and `/Users/<name>` segments

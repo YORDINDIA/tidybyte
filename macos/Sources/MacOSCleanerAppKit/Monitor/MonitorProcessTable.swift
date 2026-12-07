@@ -11,6 +11,19 @@ enum ProcessTableTier: CaseIterable {
     var showsEnergy: Bool { self != .compact }
 }
 
+struct FittingProcessTable<Rows: View>: View {
+    let rows: (ProcessTableTier) -> Rows
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            rows(.wide)
+            rows(.full)
+            rows(.medium)
+            ScrollView(.horizontal) { rows(.compact) }
+        }
+    }
+}
+
 private enum ProcessTableWidth {
     static let icon: CGFloat = 22
     static let name: CGFloat = 164
@@ -98,13 +111,8 @@ struct ProcessTableView: View {
         let memoryMaximum = max(Double(groups.map(\.memoryBytes).max() ?? 1), 1)
         VStack(alignment: .leading, spacing: Spacing.elementTight) {
             header(filteredCount: groups.count)
-            ViewThatFits(in: .horizontal) {
-                table(groups, tier: .wide, cpuMaximum: cpuMaximum, memoryMaximum: memoryMaximum)
-                table(groups, tier: .full, cpuMaximum: cpuMaximum, memoryMaximum: memoryMaximum)
-                table(groups, tier: .medium, cpuMaximum: cpuMaximum, memoryMaximum: memoryMaximum)
-                ScrollView(.horizontal) {
-                    table(groups, tier: .compact, cpuMaximum: cpuMaximum, memoryMaximum: memoryMaximum)
-                }
+            FittingProcessTable { tier in
+                table(groups, tier: tier, cpuMaximum: cpuMaximum, memoryMaximum: memoryMaximum)
             }
         }
         .sheet(item: $quitIntent) { intent in

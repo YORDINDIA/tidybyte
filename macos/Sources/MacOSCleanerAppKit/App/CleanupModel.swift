@@ -11,6 +11,7 @@ final class CleanupModel {
     let executor: ReviewExecutor
     private let inventory: ReviewInventory
     private let analysis: MediaAnalysisService
+    private let scheduleReminder: @MainActor (CleanupModel) async throws -> Void
     var scope = ReviewScope() {
         didSet {
             if scope != oldValue {
@@ -77,8 +78,12 @@ final class CleanupModel {
         }
     }
 
-    init(store: SQLiteStore) {
+    init(
+        store: SQLiteStore,
+        scheduleReminder: @escaping @MainActor (CleanupModel) async throws -> Void = { try await $0.updateReminder() }
+    ) {
         self.store = store
+        self.scheduleReminder = scheduleReminder
         let access = FolderAccess(store: store)
         let photos = PhotoLibraryService()
         self.access = access
@@ -221,7 +226,7 @@ final class CleanupModel {
     }
 
     func refreshReminder() async {
-        do { try await updateReminder() } catch { notice = error.localizedDescription }
+        do { try await scheduleReminder(self) } catch { notice = error.localizedDescription }
     }
 
     func cancel() { task?.cancel() }

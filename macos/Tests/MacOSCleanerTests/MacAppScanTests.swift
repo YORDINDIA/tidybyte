@@ -1,6 +1,8 @@
 import AppKit
 import Foundation
+import Observation
 import SwiftUI
+import Synchronization
 @testable import MacOSCleanerAppKit
 @testable import MacOSCleanerCore
 import XCTest
@@ -264,5 +266,33 @@ final class MacAppScanTests: XCTestCase {
         async let second: Void = model.loadStorageTimeline()
         _ = await (first, second)
         XCTAssertFalse(model.isLoadingTimeline)
+    }
+}
+
+extension MacAppScanTests {
+    func testEachScanFixtureRemovesItsTemporaryRootOnReturn() async throws {
+        for withCache in [false, true] {
+            let (model, _) = try makeModel()
+            try await scanFixture(model, withCache: withCache)
+            let fixture = try XCTUnwrap(model.selectedFolders.first)
+            XCTAssertFalse(FileManager.default.fileExists(atPath: fixture.path), fixture.path)
+        }
+    }
+
+    func testSharedNoticesOwnEachMonitorHistoryErrorChange() throws {
+        let (model, _) = try makeModel()
+        for message in ["history unavailable", "store unavailable", nil, "history unavailable"] {
+            let shared = Mutex(false)
+            let dashboard = Mutex(false)
+            withObservationTracking { _ = StatusNotices(model: model).body } onChange: {
+                shared.withLock { $0 = true }
+            }
+            withObservationTracking { _ = MonitorView(model: model.monitor).body } onChange: {
+                dashboard.withLock { $0 = true }
+            }
+            model.monitor.lastError = message
+            XCTAssertTrue(shared.withLock { $0 })
+            XCTAssertFalse(dashboard.withLock { $0 })
+        }
     }
 }
