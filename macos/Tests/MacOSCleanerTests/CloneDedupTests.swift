@@ -354,3 +354,42 @@ final class CloneDedupTests: XCTestCase {
         return records
     }
 }
+
+extension CloneDedupTests {
+    func testSubsecondChangeStampsInvalidateBothStoredAndScannedHashes() async throws {
+        let root = try makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let content = Data("equal current contents".utf8)
+        let first = try makeFile("one.txt", in: root, content: content)
+        let second = try makeFile("two.txt", in: root, content: content)
+        let records = try recordsFor([first, second])
+        let currentHash = try FingerprintService.fullHash(for: first)
+        let store = try SQLiteStore.inMemory()
+        let detector = DuplicateDetector(hashCache: store)
+
+        // Both files are equal now. Seed distinct digests for two previous versions
+        // using their real inode and an offset from their real ctime. No sleeps or
+        // assumptions about the host clock are needed to place changes 1 ns apart.
+        for delta: Int64 in [-999_000_000, -1_000_000, -1, 0, 1, 1_000_000, 999_000_000] {
+            for (index, file) in records.enumerated() {
+                let stamp = try XCTUnwrap(DuplicateDetector.changeStamp(of: file.url))
+                let cachedHash = String(repeating: String(index + 1), count: 64)
+                try await store.saveFileHashes([.init(
+                    path: file.url.path, sizeBytes: file.sizeBytes, modifiedAt: file.modifiedAt, fullHash: cachedHash,
+                    inode: stamp.inode, changedAtNanoseconds: stamp.changedAtNanoseconds + delta)])
+                let selected = try await store.cachedFullHash(
+                    forPath: file.url.path, sizeBytes: file.sizeBytes, modifiedAt: file.modifiedAt,
+                    inode: stamp.inode, changedAtNanoseconds: stamp.changedAtNanoseconds)
+                XCTAssertEqual(selected, delta == 0 ? cachedHash : nil)
+            }
+            let scan = try await detector.analyze(files: records, sessionID: "s", strategy: .moveToTrash)
+            let groups = scan.findings.filter { $0.category == .duplicate }
+            XCTAssertEqual(groups.count, delta == 0 ? 0 : 1)
+            if delta != 0 {
+                let refreshed = try await store.cachedFullHashes(forPaths: records.map { $0.url.path })
+                XCTAssertEqual(refreshed.count, records.count)
+                XCTAssertTrue(refreshed.values.allSatisfy { $0.fullHash == currentHash })
+            }
+        }
+    }
+}

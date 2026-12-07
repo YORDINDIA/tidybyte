@@ -92,27 +92,27 @@ final class PlannerAgentServiceTests: XCTestCase {
     }
 
 
-    func testPlannerAgentNaturalLanguageDeleteCommand() async {
+    func testDeleteCommandOnStoredPlansChangesOnlyConvertibleLowRiskActions() async throws {
         let planner = PlannerAgent()
-        let record = FileRecord(scanSessionID: "scan", url: URL(fileURLWithPath: "/tmp/delete-me.txt"), sizeBytes: 100)
-        let filesByID = [record.id: record]
-
-        let plan = Plan(
-            id: "plan", scanSessionID: "scan", createdAt: Date(),
-            status: .proposed, summary: "test", estimatedReclaimableBytes: 100,
-            estimatedFilesAffected: 1, riskBreakdown: [.low: 1],
-            actions: [
-                PlannedAction(
-                    id: "a1", planID: "plan", actionType: .tag,
-                    targets: [record.id], destination: nil, status: .proposed,
-                    risk: .low, confidence: 0.8, reason: "tag it",
-                    userDecision: .undecided, executedAt: nil, findingID: nil
-                )
-            ]
-        )
-
-        let updated = await planner.planForNaturalLanguageCommand("delete this", existingPlan: plan, filesByID: filesByID)
-        XCTAssertEqual(updated.actions.first?.actionType, .moveToTrash)
+        var plan = Plan.empty(sessionID: "scan")
+        for type in ActionType.allCases {
+            for risk in RiskLevel.allCases {
+                let id = type.rawValue + "-" + risk.rawValue
+                plan.actions.append(PlannedAction(
+                    id: id, planID: plan.id, actionType: type, targets: [id],
+                    destination: nil, status: .proposed, risk: risk, confidence: 1, reason: "fixture",
+                    userDecision: .undecided, executedAt: nil, findingID: nil))
+            }
+        }
+        let stored = try JSONDecoder().decode(Plan.self, from: JSONEncoder().encode(plan))
+        let updated = await planner.planForNaturalLanguageCommand("delete this", existingPlan: stored, filesByID: [:])
+        XCTAssertEqual(updated.actions.map(\.id), plan.actions.map(\.id))
+        let convertible: Set<ActionType> = [.tag, .archive, .createAlias, .createSymlink, .move, .rename]
+        for (original, action) in zip(plan.actions, updated.actions) {
+            let changeToTrash = original.risk == .low && convertible.contains(original.actionType)
+            XCTAssertEqual(action.actionType, changeToTrash ? .moveToTrash : original.actionType, original.id)
+            XCTAssertEqual(action.targets, original.targets)
+        }
     }
 
     func testPlannerAgentNaturalLanguageSafeCommand() async {
