@@ -1,4 +1,5 @@
 import { ELEMENT_NODE, parse, walkSync, type ElementNode } from "ultrahtml";
+import downloadCard from "../content/blog/download-card.html?raw";
 import cardFaq from "../content/faq-card.html?raw";
 import numberedFaq from "../content/faq-numbered.html?raw";
 import faqTemplate from "../content/blog/faq.html?raw";
@@ -10,6 +11,23 @@ function faqSection(source: string, details: ElementNode): string {
   const question = source.slice(summary.loc[0].end, summary.loc[1].start);
   const answer = source.slice(summary.loc[1].end, details.loc[1].start).trim();
   return faqTemplate.trimEnd().replace(/{{(QUESTION|ANSWER)}}/g, (_, slot) => slot === "QUESTION" ? question : answer);
+}
+
+function articleDownloadCard(source: string, section: ElementNode): string {
+  const children = section.children.filter((child) => child.type === ELEMENT_NODE);
+  const [heading, description, link] = children;
+  if (children.length !== 3 || heading.name !== "h2" || description.name !== "p" || link.name !== "a") {
+    throw new Error("An article download card needs a heading, a paragraph and a related tool link.");
+  }
+  const slots = {
+    OPEN: source.slice(section.loc[0].start, section.loc[0].end).replace(" data-blog-download", ""),
+    HEADING: source.slice(heading.loc[0].end, heading.loc[1].start),
+    DESCRIPTION: source.slice(description.loc[0].end, description.loc[1].start),
+    LINK: source.slice(link.loc[0].start, link.loc[1].end),
+  };
+  const indent = source.slice(0, section.loc[0].start).match(/(?:^|\n)([ \t]*)$/)?.[1] ?? "";
+  const card = downloadCard.trimEnd().replaceAll("\n", "\n" + indent);
+  return card.replace(/{{(OPEN|HEADING|DESCRIPTION|LINK)}}/g, (_, key: keyof typeof slots) => slots[key]);
 }
 
 function pageFaq(source: string, details: ElementNode, number: number): string {
@@ -92,7 +110,9 @@ export function renderBlogSections(source: string): string {
       return;
     }
     let rendered: string;
-    if (node.name === "details" && Object.hasOwn(node.attributes, "data-page-faq")) {
+    if (node.name === "section" && Object.hasOwn(node.attributes, "data-blog-download")) {
+      rendered = articleDownloadCard(source, node);
+    } else if (node.name === "details" && Object.hasOwn(node.attributes, "data-page-faq")) {
       rendered = pageFaq(source, node, ++faqNumber);
     } else if (node.name === "details" && Object.hasOwn(node.attributes, "data-blog-faq")) {
       rendered = faqSection(source, node);

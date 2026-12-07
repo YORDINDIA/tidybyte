@@ -87,6 +87,22 @@ test("machine-readable website routes", async (t) => {
     }
   });
 
+  await t.test("article download cards preserve the authored text and tool destination", async () => {
+    const { renderBlogSections } = await server.ssrLoadModule("/src/lib/blog-sections.ts");
+    for (const indent of ["", "    "]) {
+      for (const slug of ["photo-cleaner", "storage-cleaner"]) {
+        const link = `<a href="/${slug}" class="btn-ghost">See <em>how</em></a>`;
+        const card = `${indent}<section data-blog-download class="clay-card"><h2>Try it</h2><p>Free &amp; private.</p>${link}</section>`;
+        const html = renderBlogSections(card);
+        assert.equal((html.match(/https:\/\/apps\.apple\.com\/app\/id6775769763/g) || []).length, 1);
+        assert.ok(html.includes(link));
+        assert.ok(html.includes(`\n${indent}  <h2 class="text-xl font-semibold text-ink">Try it</h2>`));
+        assert.ok(html.includes(">Free &amp; private.</p>"));
+        assert.equal(renderBlogSections(html), html);
+      }
+    }
+  });
+
   await t.test("article typography follows direct children and preserves explicit styles", async () => {
     const { renderBlogSections } = await server.ssrLoadModule("/src/lib/blog-sections.ts");
     const tags = ["h2", "p", "h3", "ul"];
