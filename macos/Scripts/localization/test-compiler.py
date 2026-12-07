@@ -22,11 +22,13 @@ class CompilerTests(unittest.TestCase):
                 shutil.copy(SCRIPTS / name, scripts / name)
             finding = "Review this folder."
             formatted = "%@ contains %lld records."
-            keys = ["GPU 1", "Kqueue", "Ordinary English", finding, formatted]
+            monitor_key = "Process history"
+            keys = ["GPU 1", "Kqueue", "Ordinary English", finding, formatted, monitor_key]
             findings = translations / "_scan-findings.json"
             findings.write_text(json.dumps({finding: {"de": "Original", "fr": "Avis"}}))
             cleanup = translations / "_media-cleanup.json"
             cleanup.write_text(json.dumps({formatted: {"de": "%lld aus %@"}}))
+            (translations / "_monitor.json").write_text(json.dumps({monitor_key: {"de": "Prozessverlauf"}}))
             target = "MacOSCleanerCore"
             entries = {target: dict.fromkeys(keys, {}), "MacOSCleanerAppKit": {}, "literalKeys": keys[:2]}
             entries["entryTemplates"] = {"hardware": {"extractionState": "manual", "generatesSymbol": False}}
@@ -39,7 +41,7 @@ class CompilerTests(unittest.TestCase):
             german.write_text(json.dumps({"strings": {"Kqueue": "Mac override", finding: "Local override"}}))
             ios = Path(temp) / "ios/scripts/localization/translations"
             ios.mkdir(parents=True)
-            (ios / "de.json").write_text(json.dumps({"strings": dict(zip(keys, ["iOS GPU", "iOS Kqueue", "Deutsch", "Ignored", "Ignored"]))}))
+            (ios / "de.json").write_text(json.dumps({"strings": dict(zip(keys, ["iOS GPU", "iOS Kqueue", "Deutsch", "Ignored", "Ignored", "iOS process history"]))}))
 
             catalog = json.loads(subprocess.check_output([sys.executable, scripts / "render-catalog.py", target, "-"]))
             gpu = catalog["strings"]["GPU 1"]
@@ -52,6 +54,7 @@ class CompilerTests(unittest.TestCase):
             self.assertEqual(catalog["strings"][finding]["localizations"]["de"]["stringUnit"]["value"], "Local override")
             self.assertEqual(catalog["strings"][finding]["localizations"]["fr"]["stringUnit"]["value"], "Avis")
             self.assertEqual(catalog["strings"][formatted]["localizations"]["fr"]["stringUnit"]["state"], "needs_review")
+            self.assertEqual(catalog["strings"][monitor_key]["localizations"]["de"]["stringUnit"]["value"], "Prozessverlauf")
 
             def refresh():
                 subprocess.run(["node", scripts / "build-catalog.mjs"], check=True, stdout=subprocess.DEVNULL)
@@ -84,6 +87,7 @@ class CompilerTests(unittest.TestCase):
                 shutil.copy(SCRIPTS / name, scripts / name)
             (translations / "_scan-findings.json").write_text("{}")
             (translations / "_media-cleanup.json").write_text("{}")
+            (translations / "_monitor.json").write_text("{}")
             locales = ["en", "de", "fr", "hi", "es"]
             english = "Review local photos."
             key = "NSPhotoLibraryUsageDescription"
@@ -144,6 +148,7 @@ class CompilerTests(unittest.TestCase):
             translations.mkdir()
             (translations / "_scan-findings.json").write_text("{}")
             (translations / "_media-cleanup.json").write_text("{}")
+            (translations / "_monitor.json").write_text("{}")
             for name in ["compile-catalog.sh", "render-catalog.py"]:
                 shutil.copy(SCRIPTS / name, root / name)
             locales = {"en": ["one", "other"], "de": ["one", "other"]}
