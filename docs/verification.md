@@ -70,7 +70,7 @@ Removing a resource ID while an older fetch was outstanding repeatedly scanned a
 
 Run `python3 scripts/measure-codebase.py 80c9db9 HEAD` to compare committed trees. The total counts physical lines and bytes in regular UTF-8 text files, including generated text, tests, and documentation. Binary files and symlinks are excluded. A second count isolates authored product code and markup under the Apple app source directories, `website/src` and the browser scripts. It excludes the generated landing-page copies and the iOS developer scripts. Most of the overall reduction comes from generating identical catalogs and shared markup once per build.
 
-The follow-up shares 182 repeated English keys from five homepage sections across the 20 non-English translation dictionaries. All 5,220 resolved values, 20 generated homepage components and 458 production website files remained byte-identical. This saves 106,516 net tracked bytes. Seven alternating runs of clean homepage generation measured 146.3 ms before and 165.4 ms afterwards. A translation edited in the shared source appeared in the running German page after reload.
+Across 20 non-English homepage dictionaries, five sections now share 182 English keys, saving 106,516 net tracked bytes. Seven alternating clean generations measured 146.3 ms before and 165.4 ms after that change. Sharing another 47 keys in the hero, privacy, download and open-source sections saved a further 28,785 bytes. Across the two changes, all 5,220 resolved translation values, 20 generated homepage components and 458 production website files remained byte-identical. A translation edited in the shared source appeared in the running German page after reload.
 
 ## Localization parity
 
