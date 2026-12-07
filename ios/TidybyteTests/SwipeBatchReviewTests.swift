@@ -167,6 +167,36 @@ final class SwipeBatchReviewTests: XCTestCase {
         XCTAssertEqual(fetchedRequests.withValue { $0.count }, 1)
     }
 
+    func testReviewFetchRequestsOnlyUncachedItemsAndRetriesOnlyMissingPhotos() async throws {
+        for deckMask in 0..<8 {
+            for availableMask in 0..<8 {
+                let vm = try makeViewModel(assetCount: 3)
+                let assets = vm.assets
+                let ids = assets.map(\.id)
+                let inDeck = assets.indices.filter { deckMask & (1 << $0) != 0 }
+                let available = assets.indices.filter { availableMask & (1 << $0) != 0 }
+                vm.assets = inDeck.map { assets[$0] }
+                vm.pendingDeletionIds = ids.reversed()
+                let fetched = Dictionary(uniqueKeysWithValues: available.map { (ids[$0], assets[$0]) })
+                let calls = LockedValue<[[String]]>([])
+                vm.loadDetails = { requested in
+                    calls.withValue { $0.append(requested) }
+                    return fetched.filter { requested.contains($0.key) }
+                }
+                let missing = assets.indices.reversed().filter { !inDeck.contains($0) }
+                let retry = missing.filter { !available.contains($0) }
+                let expected = assets.indices.reversed().filter { inDeck.contains($0) || available.contains($0) }
+                for _ in 0..<2 {
+                    let result = await vm.fetchPendingDeletionAssets()
+                    XCTAssertEqual(result.map(\.id), expected.map { ids[$0] })
+                    XCTAssertEqual(result.map(\.fileSize), expected.map { assets[$0].fileSize })
+                }
+                let wantedCalls = [missing, retry].filter { !$0.isEmpty }.map { $0.map { ids[$0] } }
+                XCTAssertEqual(calls.withValue { $0 }, wantedCalls)
+            }
+        }
+    }
+
     func testSimilarDeleteGroupDeletesOnlyTargetAndPreservesOtherGroups() async {
         CleanupLedger.shared.detach()
         defer { CleanupLedger.shared.detach() }

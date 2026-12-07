@@ -417,9 +417,9 @@ final class SwipeSessionViewModel {
     }
 
     /// Drops decisions from the saved deck (undo, unmark).
-    private func forget(_ assetIds: Set<String>) {
+    private func forget(_ assetIds: Set<String>, matching decision: SwipeDeckDecision? = nil) {
         guard let deckKey else { return }
-        if !SwipeDeckStore.remove(assetIds: assetIds, deckKey: deckKey, context: modelContext) {
+        if !SwipeDeckStore.remove(assetIds: assetIds, deckKey: deckKey, context: modelContext, matching: decision) {
             errorMessage = L10n.string("Couldn't save your changes. Please try again.")
         }
     }
@@ -492,7 +492,6 @@ final class SwipeSessionViewModel {
     /// Removes the given IDs from the pending deletion batch without marking them as skipped.
     func applyDeletionReview(keeping keptIds: Set<String>) {
         guard !keptIds.isEmpty else { return }
-        forget(keptIds)
         var removedIds = Set<String>()
         for id in keptIds {
             guard let removedSize = pendingDeletionSizeById.removeValue(forKey: id) else { continue }
@@ -502,6 +501,7 @@ final class SwipeSessionViewModel {
             sessionStats.deletedBytes = max(0, sessionStats.deletedBytes - removedSize)
         }
         guard !removedIds.isEmpty else { return }
+        forget(removedIds, matching: .marked)
         pendingDeletionIds.removeAll { removedIds.contains($0) }
         undoStack.removeAll { $0.decision == .deleted && removedIds.contains($0.asset.id) }
     }
@@ -690,7 +690,7 @@ final class SwipeSessionViewModel {
         guard isPendingDeletion(asset.id) else { return }
         unmarkPendingDeletion(asset)
         currentIndex = max(0, currentIndex - 1)
-        forget([asset.id])
+        forget([asset.id], matching: .marked)
     }
 
     func undo() async {
@@ -840,7 +840,7 @@ final class SwipeSessionViewModel {
         // the stats; only the optimistic pending tally goes.
         sessionStats.deletedCount = committedDeletionCount
         sessionStats.deletedBytes = committedDeletionBytes
-        forget(Set(pendingDeletionIds))
+        forget(Set(pendingDeletionIds), matching: .marked)
         pendingDeletionIds.removeAll()
         pendingDeletionSizeById.removeAll()
         pendingDeletionAssetById.removeAll()

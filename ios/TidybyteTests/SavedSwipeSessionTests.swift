@@ -335,6 +335,36 @@ final class SavedSwipeSessionTests: XCTestCase {
         XCTAssertFalse(session.deletionCommitted, "nothing was sent to Photos")
     }
 
+    func testStaleMarkActionsPreserveNewerDecisionsInsideAndAcrossDecks() async {
+        enum Action: CaseIterable { case review, discard, undo, commit }
+        for action in Action.allCases {
+            for sameDeck in [false, true] {
+                for replacement in [SwipeDeckDecision.keep, .skip, .album] {
+                    let original = "\(action)-\(sameDeck)-\(replacement.rawValue)"
+                    let destination = sameDeck ? original : original + "-other"
+                    let session = makeSession(deckKey: original)
+                    session.swipeLeft()
+                    XCTAssertTrue(SwipeDeckStore.record(.keep, assetId: "asset-1", deckKey: original, context: context))
+                    XCTAssertTrue(SwipeDeckStore.record(replacement, assetId: "asset-0", deckKey: destination, context: context))
+                    switch action {
+                    case .review:
+                        session.applyDeletionReview(keeping: ["asset-0", "asset-1", "unknown"])
+                    case .discard:
+                        session.discardPendingDeletions()
+                    case .undo:
+                        await session.undo()
+                    case .commit:
+                        await session.commitDeletions()
+                        XCTAssertFalse(session.deletionCommitted)
+                    }
+                    XCTAssertTrue(session.pendingDeletionIds.isEmpty)
+                    XCTAssertEqual(decisions(destination)["asset-0"], replacement)
+                    XCTAssertEqual(decisions(original)["asset-1"], .keep)
+                }
+            }
+        }
+    }
+
     func testKeepAllItemsUnmarksTheSavedMarks() {
         let session = makeSession()
         session.swipeLeft()

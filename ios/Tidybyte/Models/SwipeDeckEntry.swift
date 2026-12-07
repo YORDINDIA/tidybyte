@@ -74,15 +74,22 @@ enum SwipeDeckStore {
     /// Removes this deck's decisions for the given photos (an undo, an unmark).
     @discardableResult
     static func remove(
-        assetIds: Set<String>, deckKey: String, context: ModelContext,
+        assetIds: Set<String>, deckKey: String, context: ModelContext, matching decision: SwipeDeckDecision? = nil,
         fetch: (ModelContext, FetchDescriptor<SwipeDeckEntry>) throws -> [SwipeDeckEntry] = { try $0.fetch($1) }
     ) -> Bool {
         guard !assetIds.isEmpty else { return true }
         let ids = Array(assetIds)
-        let entries = (try? fetch(context, FetchDescriptor<SwipeDeckEntry>(
-            predicate: #Predicate { $0.deckKey == deckKey && ids.contains($0.assetLocalIdentifier) }
-        ))) ?? []
-        entries.forEach(context.delete)
+        do {
+            let entries = try fetch(context, FetchDescriptor<SwipeDeckEntry>(
+                predicate: #Predicate { $0.deckKey == deckKey && ids.contains($0.assetLocalIdentifier) }
+            ))
+            for entry in entries where decision == nil || entry.deckDecision == decision {
+                context.delete(entry)
+            }
+        } catch {
+            AppLog.app.error("Reading swipe decisions for removal failed: \(error.localizedDescription, privacy: .public)")
+            return false
+        }
         return save(context)
     }
 
