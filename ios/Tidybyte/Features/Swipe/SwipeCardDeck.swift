@@ -12,6 +12,30 @@ final class CardMotion {
     init(offset: CGSize = .zero) {
         self.offset = offset
     }
+
+    func dragChanged(_ assetId: String, in session: SwipeSessionViewModel, translation: CGSize) {
+        guard !session.isPerformingMutation, session.currentAsset?.id == assetId else { return }
+        if !isDragging {
+            isDragging = true
+            HapticHelper.impact(.light)
+        }
+        offset = translation
+    }
+
+    func dragEnded(
+        _ assetId: String, in session: SwipeSessionViewModel, direction: @autoclosure () -> SwipeDirection?,
+        returnAnimation: Animation?, commit: (SwipeDirection) -> Void
+    ) {
+        isDragging = false
+        // Undo can put another photo under the finger; a mutation can instead
+        // leave the same photo stuck at its last accepted offset.
+        guard !session.isPerformingMutation, session.currentAsset?.id == assetId,
+              let direction = direction() else {
+            withAnimation(returnAnimation) { offset = .zero }
+            return
+        }
+        commit(direction)
+    }
 }
 
 /// What a swipe does, and where the card flies when it commits.
@@ -367,16 +391,13 @@ struct SwipeCardDeck: View {
                             if !shownAssetIds.contains(asset.id) {
                                 Button("Try Loading Again") { retryRequest += 1 }
                             }
-                            if asset.mediaType == .video {
-                                Button("Play Video") { playRequest += 1 }
-                            } else {
-                                if asset.isLivePhoto {
-                                    Button("Live Photo") { playRequest += 1 }
-                                }
-                                Button(isTopCardZoomed ? "Zoom Out" : "Zoom In") {
-                                    zoomToggleRequest += 1
-                                }
-                            }
+                        }
+                        if let playback = Self.playbackAction(isTop: isTop, mediaType: asset.mediaType,
+                                                              isLivePhoto: asset.isLivePhoto, perform: { playRequest += 1 }) {
+                            playback
+                        }
+                        if isTop && asset.mediaType != .video {
+                            Button(isTopCardZoomed ? "Zoom Out" : "Zoom In") { zoomToggleRequest += 1 }
                         }
                     }
                 }
@@ -407,48 +428,18 @@ struct SwipeCardDeck: View {
     /// (see `unifiedDrag`), because a drag attached anywhere above it is starved
     /// of every `onChanged` by the card's own pinch.
     private func handleDragChanged(_ assetId: String, _ translation: CGSize) {
-        // The card under the finger must still be the top card: an undo (or a
-        // skip) mid-drag re-points the deck at a different asset, and applying
-        // this gesture to it would move the wrong photo.
-        guard !viewModel.isPerformingMutation,
-              assetId == viewModel.currentAsset?.id else { return }
-        if !motion.isDragging {
-            motion.isDragging = true
-            HapticHelper.impact(.light)
-        }
-        motion.offset = translation
+        motion.dragChanged(assetId, in: viewModel, translation: translation)
     }
 
-    /// Relay for the top card's drag end. A pinch can zoom the card mid-drag
-    /// (the drag was already in flight when the touch began) — snap back
-    /// instead of committing a swipe the user replaced with an inspection.
     private func handleDragEnded(_ assetId: String, _ value: DragGesture.Value, cardSize: CGSize) {
-        // An undo mid-drag puts a different card on top. Committing this gesture
-        // would apply the in-flight swipe to the previous card, so drop it.
-        guard !viewModel.isPerformingMutation,
-              assetId == viewModel.currentAsset?.id else {
-            motion.isDragging = false
-            // A mutation that starts mid-drag without changing the top card (a
-            // batch commit) freezes this drag: every frame after it began was
-            // ignored, so the offset is still mid-swipe and rotated. Snap it
-            // home. When the top card did change, the offset is already zero
-            // and the animation has nothing to do.
-            snapBack()
-            return
-        }
-        guard !isTopCardZoomed,
-              let direction = SwipeDirection.resolve(
-                translation: value.translation,
-                predicted: value.predictedEndTranslation,
-                cardWidth: cardSize.width,
-                cardHeight: cardSize.height,
-                isRightToLeft: isRightToLeft
-              ) else {
-            motion.isDragging = false
-            snapBack()
-            return
-        }
-        commit(direction, velocity: value.velocity)
+        motion.dragEnded(
+            assetId, in: viewModel,
+            direction: isTopCardZoomed ? nil : SwipeDirection.resolve(
+                translation: value.translation, predicted: value.predictedEndTranslation,
+                cardWidth: cardSize.width, cardHeight: cardSize.height, isRightToLeft: isRightToLeft
+            ),
+            returnAnimation: cardAnimation(.spring(response: 0.4, dampingFraction: 0.7))
+        ) { commit($0, velocity: value.velocity) }
     }
 
     /// Flings a card out of the deck without applying a decision. Used for the
@@ -537,6 +528,13 @@ struct SwipeCardDeck: View {
     }
 
     // MARK: - Accessibility
+
+    static func playbackAction(isTop: Bool, mediaType: MediaType, isLivePhoto: Bool, perform: @escaping () -> Void) -> Button<Text>? {
+        guard isTop else { return nil }
+        if mediaType == .video { return Button("Play Video", action: perform) }
+        if isLivePhoto { return Button("Live Photo", action: perform) }
+        return nil
+    }
 
     private func accessibilityLabel(for asset: AssetSummary) -> Text {
         var parts: [String] = [asset.mediaType == .video ? L10n.string("Video") : L10n.string("Photo")]

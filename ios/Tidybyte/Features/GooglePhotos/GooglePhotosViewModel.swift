@@ -17,18 +17,17 @@ enum MediaSource: String, CaseIterable, Identifiable {
 @Observable
 @MainActor
 final class GooglePhotosViewModel {
-    static let shared = GooglePhotosViewModel()
+    static let shared = GooglePhotosViewModel(api: GooglePhotosAPI())
     enum Phase: Equatable {
         case idle
         case waitingForPick
         case scanning(Double)
     }
 
-    private let auth = GoogleAuthService.shared
-    private let api = GooglePhotosAPI()
-    private let scanner = GooglePhotosScanner()
+    private let api: GooglePhotosAPI
+    private let scanner: GooglePhotosScanner
 
-    private(set) var isSignedIn = GoogleAuthService.shared.isSignedIn
+    private(set) var isSignedIn: Bool
     private(set) var quota: GoogleStorageQuota?
     private(set) var isLoadingQuota = false
     private(set) var phase: Phase = .idle
@@ -44,14 +43,20 @@ final class GooglePhotosViewModel {
     private var sessionGeneration = 0
     private var quotaGeneration: Int?
 
+    init(api: GooglePhotosAPI) {
+        self.api = api
+        scanner = GooglePhotosScanner(api: api)
+        isSignedIn = api.auth.isSignedIn
+    }
+
     var isConfigured: Bool { GoogleAuthService.isConfigured }
 
     func signIn() async {
         errorMessage = nil
         do {
-            try await auth.signIn()
+            try await api.auth.signIn()
             sessionGeneration += 1
-            isSignedIn = auth.isSignedIn
+            isSignedIn = api.auth.isSignedIn
             await loadQuota()
         } catch GoogleAuthError.cancelled {
         } catch {
@@ -62,11 +67,11 @@ final class GooglePhotosViewModel {
     func signOut() async {
         // Before the first await: the in-flight pick/scan must see the new
         // generation before it can write anything.
-        sessionGeneration += 1
-        pickTask?.cancel()
-        pickTask = nil
-        phase = .idle
-        guard await auth.signOut() else {
+        retireAccountRequests()
+        let generation = sessionGeneration
+        let revoked = await api.auth.signOut()
+        guard generation == sessionGeneration else { return }
+        guard revoked else {
             // The tokens stay on this device, so the account is still signed in.
             errorMessage = L10n.string("Couldn't sign out of Google. Check your connection and try again.")
             return
@@ -247,12 +252,21 @@ final class GooglePhotosViewModel {
         selectedIds = []
     }
 
+    private func retireAccountRequests() {
+        sessionGeneration += 1
+        pickTask?.cancel()
+        pickTask = nil
+        phase = .idle
+        quotaGeneration = nil
+        isLoadingQuota = false
+    }
+
     /// Drops everything that belongs to the signed-in account. Shared by sign-out
     /// and the signed-out error, so the two cannot drift apart.
     private func clearAccountState() {
+        // A revoked grant can arrive while another preview, quota load or pick is waiting.
+        retireAccountRequests()
         isSignedIn = false
-        quotaGeneration = nil
-        isLoadingQuota = false
         result = nil
         quota = nil
         selectedIds = []

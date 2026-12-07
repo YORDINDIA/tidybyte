@@ -87,19 +87,18 @@ final class VideoCompressionViewModel {
         isLoading = true
         errorMessage = nil
         videos = await candidateVideos(presets: [:], modelContext: modelContext)
-        // The first load after a launch brings back the saved picks still listed,
-        // and saves them back pruned.
-        if !hasLoadedVideos {
-            let saved = await SavedScanStore.selection(name: Self.savedName)
-            // A cancelled load, or one another load finished first, leaves the picks alone.
-            if !Task.isCancelled, !hasLoadedVideos {
-                selectedIds = saved.intersection(videos.map(\.id))
-                hasLoadedVideos = true
-                SavedScanStore.saveSelection(selectedIds, name: Self.savedName)
-            }
-        }
-        hasLoadedVideos = true
+        await restoreSelectionAfterFetch()
         isLoading = false
+    }
+
+    func restoreSelectionAfterFetch(
+        read: @MainActor (String) async -> Set<String> = SavedScanStore.selection(name:)
+    ) async {
+        await SavedScanStore.restoreFirstSelection(name: Self.savedName, pending: { !hasLoadedVideos },
+                                                   listed: { videos.map(\.id) }, read: read) { picks in
+            selectedIds = picks
+            hasLoadedVideos = true
+        }
     }
 
     /// Re-fetch without flipping `isLoading`, so existing content stays under the pull-to-refresh spinner.
@@ -118,12 +117,14 @@ final class VideoCompressionViewModel {
     /// exclusion a saved copy (the replacement that survived a swap) is listed
     /// as a candidate and can be re-encoded, stranding yet another duplicate —
     /// the photo stack has always excluded them via `savedCopyIds`.
-    private func candidateVideos(
+    func candidateVideos(
         presets: [String: CompressionPreset],
-        modelContext: ModelContext
+        modelContext: ModelContext,
+        fetchVideos: @MainActor () async -> [AssetSummary] = { await PhotoLibraryService.shared.fetchAssetsByMediaType(.video) }
     ) async -> [VideoItem] {
+        let videoAssets = await fetchVideos()
+        // A compression can journal a saved copy while the library fetch waits.
         let savedCopyIds = CompressionJournal.savedCopyIds(modelContext: modelContext)
-        let videoAssets = await photoService.fetchAssetsByMediaType(.video)
         return videoAssets
             .filter { !savedCopyIds.contains($0.id) }
             .map { VideoItem(id: $0.id, asset: $0, selectedPreset: presets[$0.id] ?? defaultPreset) }
@@ -231,34 +232,20 @@ final class VideoCompressionViewModel {
         isCompressing = true
         Task {
             let outcome = await OriginalsCommit.commit(items) { phase = $0 }
-            let done = Set(outcome.committed.map(\.assetId))
-            videos.removeAll { done.contains($0.id) }
-            selectedIds.subtract(done)
-            // A copy that vanished since the decline leaves its item failed:
-            // the original was never deleted, so it goes back to waiting for
-            // another Compress instead of staying on a kept state that no
-            // alert offers to act on.
-            let missingIds = Set(outcome.failed.map(\.assetId))
-            for index in videos.indices where missingIds.contains(videos[index].id) {
-                videos[index].compressionState = .waiting
-            }
-            isCompressing = false
-            keptOriginals = outcome.kept
-            if !outcome.failed.isEmpty {
-                errorMessage = OriginalsCommit.missingReplacementMessage
-            } else if outcome.kept.isEmpty, errorMessage == OriginalsCommit.copiesKeptMessage {
-                // A retry that finishes the delete clears only the stale "Copies kept"
-                // banner that a declined Remove Copies left. Any other error stays.
-                errorMessage = nil
-            }
-            // A retry that completes the delete IS a clean batch success, but
-            // `batchSummary` is unchanged so the view's `.onChange` never
-            // re-fires and the success haptic is lost. Play it here, matching
-            // the other cleanup tools.
-            if !done.isEmpty, outcome.failed.isEmpty, outcome.kept.isEmpty {
-                HapticHelper.notification(.success)
-            }
+            applyOriginalRetry(outcome)
         }
+    }
+
+    func applyOriginalRetry(
+        _ outcome: OriginalsCommit.Outcome,
+        success: () -> Void = { HapticHelper.notification(.success) }
+    ) {
+        let done = Set(outcome.committed.map(\.assetId))
+        videos.removeAll { done.contains($0.id) }
+        selectedIds.subtract(done)
+        isCompressing = false
+        keptOriginals = outcome.kept
+        if outcome.updateRetryFeedback(in: &videos, state: \.compressionState, error: &errorMessage) { success() }
     }
 
     /// "Remove Copies" on the Originals Kept alert: the originals stay, the
@@ -270,36 +257,18 @@ final class VideoCompressionViewModel {
         isCompressing = true
         Task {
             let outcome = await OriginalsCommit.removeCopies(items)
-            // A decline leaves both versions: say so instead of going quiet.
-            if !outcome.allCopiesRemoved {
-                errorMessage = OriginalsCommit.copiesKeptMessage
-            }
-            // An original that vanished outside the app is already replaced, so
-            // its saved copy is the library's asset now — stop listing the row
-            // instead of claiming both versions are present.
-            let doneIds = Set(outcome.completed.map(\.assetId))
-            videos.removeAll { doneIds.contains($0.id) }
-            selectedIds.subtract(doneIds)
-            // Declined rows stay non-eligible: their copies are still in the
-            // library (journaled as kept), so offering Compress again would
-            // strand another duplicate. Rows whose copies went back to waiting
-            // are the ones the journal nilled a `replacementId` for.
-            let keptIds = Set(outcome.kept.map(\.assetId))
-            let remaining = Set(items.map(\.assetId)).subtracting(doneIds)
-            for index in videos.indices where remaining.contains(videos[index].id) {
-                if keptIds.contains(videos[index].id) {
-                    videos[index].compressionState = .keptOriginal(reason: L10n.string("Original kept — both versions in your library"))
-                } else {
-                    videos[index].compressionState = .waiting
-                }
-            }
-            // A decline leaves the decision open, so the Originals Kept alert
-            // (and the preview cover, which reads the same state) keeps
-            // offering Try Again and Remove Copies for the rows whose copies
-            // are still in the library.
-            keptOriginals = outcome.kept
+            applyRemovedCopies(outcome, to: items)
             isCompressing = false
         }
+    }
+
+    func applyRemovedCopies(_ outcome: OriginalsCommit.CopiesOutcome, to attempted: [PendingOriginal]) {
+        if !outcome.allCopiesRemoved { errorMessage = OriginalsCommit.copiesKeptMessage }
+        let completed = Set(outcome.completed.map(\.assetId))
+        videos.removeAll { completed.contains($0.id) }
+        selectedIds.subtract(completed)
+        outcome.updateRemainingRows(&videos, attempted: attempted, state: \.compressionState)
+        keptOriginals = outcome.kept
     }
 
     func compressSelected(modelContext: ModelContext) async {
@@ -323,22 +292,9 @@ final class VideoCompressionViewModel {
         isCompressing = true
         isCancelled = false
 
-        // D1: resolve leftovers from any interrupted swap BEFORE the batch —
-        // otherwise a stranded duplicate could be re-compressed or double-counted.
-        // Before the "already done" set below: finishing an interrupted swap
-        // settles its row, and that original must not be compressed again.
-        await CompressionJournal.reconcile(modelContext: modelContext)
-
-        // COMP-16: skip assets that already have a usable copy — completed
-        // swaps, no-savings skips, and kept-both declines — so they are never
-        // re-encoded (quality degradation, duplicate copies).
-        //
-        // The copy must still be in the library: a kept-both row whose copy the
-        // user deleted in Photos would otherwise block its original from ever
-        // being compressed again ("Already compressed" forever).
-        let settled = CompressionJournal.settledReplacements(modelContext: modelContext)
-        let liveReplacements = await photoService.existingIds(Array(settled.values))
-        let previouslyCompletedIds = CompressionJournal.idsWithLiveCopy(settled: settled, liveCopies: liveReplacements)
+        let previouslyCompletedIds = await CompressionBatchRunner.previouslyCompletedIDs(modelContext: modelContext) {
+            await photoService.existingIds($0)
+        }
 
         // COMP-12: deterministic batch order (descending file size, id tiebreak)
         // instead of nondeterministic Set iteration. Fixed by size: it does not

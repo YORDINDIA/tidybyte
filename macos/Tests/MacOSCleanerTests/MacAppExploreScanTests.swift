@@ -207,27 +207,109 @@ final class MacAppExploreScanTests: XCTestCase {
         }
     }
 
-    /// Root-level scans have "/" as the common path. Folder ids must not start with "//", and must resolve.
-    func testRootLevelFolderIDsHaveNoDoubleSlashAndResolve() {
-        let files = [
-            TestFixtures.makeFileRecord(id: "a", path: "/Alpha/one.bin", sizeBytes: 100),
-            TestFixtures.makeFileRecord(id: "b", path: "/Beta/two.bin", sizeBytes: 200)
+    /// The visible groups partition the byte and item totals at every cap. Every
+    /// named folder resolves exactly its members, including from a filesystem-root scan.
+    func testFolderGroupsConserveEverySubsetAndResolveVisiblePaths() {
+        func record(_ path: String, bytes: Int64, rolledUp: Int? = nil) -> FileRecord {
+            var file = TestFixtures.makeFileRecord(id: path, path: path, sizeBytes: bytes)
+            if let rolledUp {
+                file.kind = .directory
+                file.rolledUpItemCount = rolledUp
+            }
+            return file
+        }
+        let allFiles = [
+            record("/alpha/deep/a", bytes: 3), record("/alpha/sibling", bytes: 0),
+            record("/alphabet/b", bytes: 2), record("/猫/packed", bytes: 11, rolledUp: 5), record("/loose", bytes: 0)
         ]
-        let groups = ExploreTreeBuilder.build(files: files, grouping: .byFolder, maxDepth: 3)
-        XCTAssertFalse(groups.isEmpty)
-        for group in groups {
-            XCTAssertFalse(group.id.hasPrefix("//"), "Folder id \(group.id) has a double slash")
-            XCTAssertFalse(ExploreTreeBuilder.members(of: group, in: files).isEmpty, "\(group.id) must resolve its members")
+        for mask in 0..<(1 << allFiles.count) {
+            let files = allFiles.enumerated().compactMap { mask & (1 << $0.offset) == 0 ? nil : $0.element }
+            for depth in 1...3 {
+                for cap in 1...3 {
+                    let groups = ExploreTreeBuilder.build(files: files, grouping: .byFolder, maxDepth: depth, maxChildren: cap)
+                    XCTAssertEqual(groups.reduce(0) { $0 + $1.bytes }, files.reduce(0) { $0 + $1.sizeBytes })
+                    XCTAssertEqual(groups.reduce(0) { $0 + $1.fileCount }, files.reduce(0) { $0 + ($1.rolledUpItemCount ?? 1) })
+                    assertMembership(of: groups, in: files)
+                }
+            }
         }
     }
 
-    /// A zero-byte file beside a subfolder still gets an "Other" row, because it counts as an item.
-    func testZeroByteLooseFileBesideSubfolderGetsAnOtherRow() {
-        let files = [
-            TestFixtures.makeFileRecord(id: "a", path: "/fx/sub/a.bin", sizeBytes: 100),
-            TestFixtures.makeFileRecord(id: "z", path: "/fx/zero.txt", sizeBytes: 0)
-        ]
-        let groups = ExploreTreeBuilder.build(files: files, grouping: .byFolder, maxDepth: 3)
-        XCTAssertEqual(groups.first { $0.id == "__other__" }?.fileCount, 1)
+    private func assertMembership(of groups: [ExploreGroup], in files: [FileRecord]) {
+        for group in groups where group.id != "__other__" {
+            let folder = URL(fileURLWithPath: group.id).standardizedFileURL
+            XCTAssertEqual(group.id, folder.path)
+            let underFolder = files.filter { $0.url.standardizedFileURL.pathComponents.starts(with: folder.pathComponents) }
+            let members = ExploreTreeBuilder.members(of: group, in: files)
+            XCTAssertEqual(Set(members.map(\.id)), Set(underFolder.map(\.id)))
+            XCTAssertEqual(group.fileCount, underFolder.reduce(0) { $0 + ($1.rolledUpItemCount ?? 1) })
+            XCTAssertEqual(group.bytes, underFolder.reduce(0) { $0 + $1.sizeBytes })
+            assertMembership(of: group.children, in: files)
+        }
+    }
+}
+
+extension MacAppExploreScanTests {
+    func testExploreLayoutCacheHonorsEachRequestedBubbleAndMonthCount() {
+        let files = [file("a.txt", bytes: 5), file("b.png", bytes: 3), file("c.mov", bytes: 2)]
+        let cache = ExploreSnapshotCache()
+        for limit in [1, 3, 0, 2, 1, 6, -1] {
+            let bubbles = cache.placedBubbles(files: files, grouping: .byType, maxDepth: 2, nameFilter: "", limit: limit)
+            let fresh = ExploreSnapshotCache().placedBubbles(files: files, grouping: .byType, maxDepth: 2, nameFilter: "", limit: limit)
+            XCTAssertEqual(bubbles.map(\.id), fresh.map(\.id))
+            XCTAssertEqual(bubbles.count, min(files.count, max(0, limit)))
+            let snapshot = cache.ageSnapshot(files: files, nameFilter: "", monthCount: limit)
+            XCTAssertEqual(snapshot.buckets.count, max(0, limit))
+        }
+        XCTAssertEqual(cache.placedBubbles(files: files, grouping: .byType, maxDepth: 2, nameFilter: "").count, files.count)
+        XCTAssertEqual(cache.ageSnapshot(files: files, nameFilter: "").buckets.count, 12)
+    }
+
+    func testCachedAgeGroupsMoveAcrossEveryBoundaryWithoutARescan() {
+        let touched = Date(timeIntervalSince1970: 1_700_000_000)
+        let bounds = [(7, "7d", "30d"), (30, "30d", "90d"), (90, "90d", "1y"), (365, "1y", "older")]
+        for dateKey in [\FileRecord.createdAt, \.modifiedAt, \.lastOpenedAt] {
+            var dated = file("dated.txt", bytes: 17)
+            dated.createdAt = nil
+            dated.modifiedAt = nil
+            dated.lastOpenedAt = nil
+            var undated = dated
+            undated.id = "undated"
+            undated.sizeBytes = 9
+            dated[keyPath: dateKey] = touched
+            let files = [dated, undated]
+            let cache = ExploreSnapshotCache()
+            for (days, before, after) in bounds {
+                for offset in [-1, 0, 1] {
+                    let now = touched.addingTimeInterval(Double(days * 86_400 + offset))
+                    let groups = cache.groups(files: files, grouping: .byAge, maxDepth: 2, nameFilter: "", now: now)
+                    XCTAssertEqual(groups.map(\.id), ["age:" + (offset <= 0 ? before : after), "age:unknown"])
+                    XCTAssertEqual(groups.map(\.bytes), [17, 9])
+                    XCTAssertEqual(groups.map(\.fileCount), [1, 1])
+                }
+            }
+        }
+    }
+
+    func testGridInputChangesResetInvalidDrillAndSelectionState() {
+        let original = ExploreFilesToken([file("one.txt", bytes: 1)])
+        let replacement = ExploreFilesToken([file("two.txt", bytes: 2)])
+        let initial = ExploreGridContext(files: original, grouping: .byFolder, nameFilter: "", maxDepth: 3)
+        for files in [original, replacement] {
+            for grouping in ExploreGrouping.allCases {
+                for filter in ["", "photos"] {
+                    for depth in [2, 3] {
+                        let next = ExploreGridContext(files: files, grouping: grouping, nameFilter: filter, maxDepth: depth)
+                        var drilled = ["old parent", "old child"]
+                        var selected: String? = "selected"
+                        next.updateNavigation(from: initial, drilled: &drilled, selected: &selected)
+                        let newTree = files != original || grouping != .byFolder
+                        let expected = newTree || !filter.isEmpty || depth != 3 ? [] : ["old parent", "old child"]
+                        XCTAssertEqual(drilled, expected)
+                        XCTAssertEqual(selected, newTree ? nil : "selected")
+                    }
+                }
+            }
+        }
     }
 }

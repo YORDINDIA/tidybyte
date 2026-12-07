@@ -81,3 +81,30 @@ final class CleanupFreshnessSafetyTests: XCTestCase {
         XCTAssertNil(model.notice)
     }
 }
+
+extension CleanupFreshnessSafetyTests {
+    func testReminderFailureIsANoticeAfterSettingsHaveBeenSaved() async throws {
+        for storeAvailable in [true, false] {
+            for reminderFails in [false, true] {
+                let store = try SQLiteStore.inMemory()
+                var calls = 0
+                let model = CleanupModel(store: store) { _ in
+                    calls += 1
+                    if reminderFails { throw CleanupError.message("fixture reminder unavailable") }
+                }
+                model.suppressSettingsSave = true
+                model.settings.reminderEnabled = true
+                model.suppressSettingsSave = false
+                if !storeAvailable { await store.close() }
+                await model.saveSettings()
+                XCTAssertEqual(calls, storeAvailable ? 1 : 0)
+                XCTAssertEqual(model.notice, storeAvailable && reminderFails ? "fixture reminder unavailable" : nil)
+                XCTAssertEqual(model.error == nil, storeAvailable)
+                if storeAvailable {
+                    let saved = try await store.loadCleanupState(CleanupSettings.self, key: "settings")
+                    XCTAssertEqual(saved, model.settings)
+                }
+            }
+        }
+    }
+}

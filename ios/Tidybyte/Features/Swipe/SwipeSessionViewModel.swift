@@ -340,7 +340,7 @@ final class SwipeSessionViewModel {
         } else {
             // The listing has no file sizes or iCloud state; fill them in for
             // the first cards before showing any.
-            let firstDetails = 0..<min(Self.detailWindow, listed.count)
+            let firstDetails = Self.detailRange(startingAt: 0, count: listed.count)
             let ids = listed[firstDetails].map(\.id)
             let details = await fetchDetails(for: ids)
             guard !Task.isCancelled, token == loadGeneration else { return }
@@ -387,8 +387,9 @@ final class SwipeSessionViewModel {
         if CompressionJournal.canReadLibrary(PHPhotoLibrary.authorizationStatus(for: .readWrite)) {
             SwipeDeckStore.removeEverywhere(assetIds: Set(markedIds).subtracting(summaries.keys), context: modelContext)
         }
-        for id in markedIds where !pendingDeletionIds.contains(id) {
-            guard let summary = summaries[id] else { continue }
+        var pending = Set(pendingDeletionIds)
+        for id in markedIds {
+            guard let summary = summaries[id], pending.insert(id).inserted else { continue }
             pendingDeletionIds.append(id)
             pendingDeletionSizeById[id] = summary.fileSize
             pendingDeletionAssetById[id] = summary
@@ -488,14 +489,17 @@ final class SwipeSessionViewModel {
     func applyDeletionReview(keeping keptIds: Set<String>) {
         guard !keptIds.isEmpty else { return }
         forget(keptIds)
+        var removedIds = Set<String>()
         for id in keptIds {
             guard let removedSize = pendingDeletionSizeById.removeValue(forKey: id) else { continue }
+            removedIds.insert(id)
             pendingDeletionAssetById.removeValue(forKey: id)
-            pendingDeletionIds.removeAll { $0 == id }
             sessionStats.deletedCount = max(0, sessionStats.deletedCount - 1)
             sessionStats.deletedBytes = max(0, sessionStats.deletedBytes - removedSize)
-            undoStack.removeAll { $0.asset.id == id && $0.decision == .deleted }
         }
+        guard !removedIds.isEmpty else { return }
+        pendingDeletionIds.removeAll { removedIds.contains($0) }
+        undoStack.removeAll { $0.decision == .deleted && removedIds.contains($0.asset.id) }
     }
 
     func unmarkPendingDeletion(id: String) {
@@ -661,6 +665,30 @@ final class SwipeSessionViewModel {
         advance()
     }
 
+    enum MarkedPhotoUndo {
+        case undone, unavailable, newerAction, busy
+    }
+
+    /// Toast Undo names one photo. Check and remove its mark in the same
+    /// main-actor turn so a newer swipe cannot become the action being undone.
+    func undoMark(for id: String) -> MarkedPhotoUndo {
+        guard isPendingDeletion(id),
+              undoStack.contains(where: { $0.asset.id == id && $0.decision == .deleted }) else { return .unavailable }
+        guard let last = undoStack.last, last.decision == .deleted, last.asset.id == id else { return .newerAction }
+        guard !isPerformingMutation, !showAlbumPicker, !isDeletingBatch else { return .busy }
+        undoDeletion(last.asset)
+        return .undone
+    }
+
+    private func undoDeletion(_ asset: AssetSummary) {
+        undoStack.removeLast()
+        // A partial commit may already have deleted this card.
+        guard isPendingDeletion(asset.id) else { return }
+        unmarkPendingDeletion(asset)
+        currentIndex = max(0, currentIndex - 1)
+        forget([asset.id])
+    }
+
     func undo() async {
         // The album picker is presented on top of the deck — rewinding the deck
         // underneath the sheet would desync the card the user is choosing an
@@ -674,14 +702,7 @@ final class SwipeSessionViewModel {
 
         switch entry.decision {
         case .deleted:
-            undoStack.removeLast()
-            // Not pending any more (a partial commit already deleted it):
-            // drop the stale entry without rewinding to a deleted photo.
-            guard pendingDeletionSizeById[entry.asset.id] != nil else { return }
-            unmarkPendingDeletion(entry.asset)
-            currentIndex = max(0, currentIndex - 1)
-            // No SwipeRecord was written for a pending deletion, so nothing to remove.
-            forget([entry.asset.id])
+            undoDeletion(entry.asset)
         case .addedToAlbum:
             guard let albumId = entry.albumId else { return }
             isPerformingMutation = true
@@ -877,7 +898,7 @@ final class SwipeSessionViewModel {
     private func detailUpcoming() {
         guard !isDetailing, detailedEnd < assets.count,
               detailedEnd - currentIndex < Self.detailWindow / 2 else { return }
-        let range = detailedEnd..<min(detailedEnd + Self.detailWindow, assets.count)
+        let range = Self.detailRange(startingAt: detailedEnd, count: assets.count)
         let ids = assets[range].map(\.id)
         let token = loadGeneration
         isDetailing = true
@@ -905,6 +926,11 @@ final class SwipeSessionViewModel {
     /// `loadDetails`, off the main actor.
     private func fetchDetails(for ids: [String]) async -> [String: AssetSummary] {
         await Task.detached(priority: .userInitiated) { [loadDetails] in loadDetails(ids) }.value
+    }
+
+    /// Both the initial fetch and lookahead read at most one window of resources.
+    static func detailRange(startingAt start: Int, count: Int) -> Range<Int> {
+        start..<(start + min(detailWindow, count - start))
     }
 
     nonisolated static func apply(_ details: [String: AssetSummary], to deck: inout [AssetSummary], in range: Range<Int>) {

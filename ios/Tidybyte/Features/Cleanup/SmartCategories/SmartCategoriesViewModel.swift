@@ -141,6 +141,14 @@ final class SmartCategoriesViewModel {
         cachedFilteredPhotos
     }
 
+    /// A content search spans categories and its decisions stay in memory.
+    var swipeReviewRoute: SwipeSessionRoute {
+        SwipeSessionRoute(
+            filter: .customAssetIds(filteredPhotos.map(\.id)),
+            deckKey: isSearchActive ? nil : "smartCategory.\(activeCategory.rawValue)"
+        )
+    }
+
     /// Categories that actually have matches, in canonical order — drives the
     /// chip selector so empty buckets aren't shown.
     var nonEmptyCategories: [PhotoCategory] {
@@ -421,7 +429,9 @@ final class SmartCategoriesViewModel {
 
     /// Shows the last saved scan when nothing is on screen. Photos deleted or
     /// edited since drop out, and so do picks that are no longer listed.
-    func restoreSavedScan() async {
+    func restoreSavedScan(
+        loadSummaries: @MainActor ([String]) async -> [String: AssetSummary] = SavedScanStore.summaries(for:)
+    ) async {
         guard scanState == .idle, categorizedPhotos.isEmpty else { return }
         if await SavedScanStore.loadCheckpoint(
             CheckpointPayload.self, name: Self.savedName, stamp: sensitivity.rawValue
@@ -434,7 +444,7 @@ final class SmartCategoriesViewModel {
         let stamp = sensitivity.rawValue
         guard let saved = await SavedScanStore.load(SavedScan.self, name: Self.savedName, stamp: stamp) else { return }
         let epoch = ScanResults.epoch
-        let summaries = await SavedScanStore.summaries(for: saved.payload.photos.map(\.id))
+        let summaries = await loadSummaries(saved.payload.photos.map(\.id))
         let picks = await SavedScanStore.selection(name: Self.savedName)
         // The user left, or started a scan meanwhile: that wins.
         guard !Task.isCancelled, scanState == .idle, categorizedPhotos.isEmpty else { return }
@@ -474,12 +484,15 @@ final class SmartCategoriesViewModel {
 
     /// Drops results deleted elsewhere (Swipe Review, the Photos app).
     /// An in-flight scan rejects changed epochs before publishing instead.
-    func pruneDeleted() async {
+    func pruneDeleted(
+        unchangedAssetIDs: (@MainActor ([AssetSummary]) async -> Set<String>)? = nil
+    ) async {
         guard scanState == .completed, !categorizedPhotos.isEmpty, !isDeleting else { return }
         cancelSearch()
         let token = indexRevision
         let epoch = ScanResults.epoch
-        let unchanged = await photoService.unchangedAssetIDs(categorizedPhotos.map(\.asset))
+        let lookup = unchangedAssetIDs ?? { await PhotoLibraryService.shared.unchangedAssetIDs($0) }
+        let unchanged = await lookup(categorizedPhotos.map(\.asset))
         guard !Task.isCancelled, scanState == .completed, !isDeleting,
               token == indexRevision, epoch == ScanResults.epoch else { return }
         retainUnchangedPhotos(unchanged)

@@ -313,8 +313,7 @@ async function main() {
   }
 
   const sources = loadSources();
-  // The newest mtime among the copy sources and `manifest.mjs` itself. Read once:
-  // nothing in this run edits them.
+  // Compute the newest copy, font, or renderer modification once for the batch.
   const sourcesMtime = Math.max(...RENDER_SOURCE_PATHS.map((p) => statSync(p).mtimeMs));
   const browser = await chromium.launch();
   const missing = [];

@@ -187,40 +187,6 @@ enum DiskGaugeData {
     }
 }
 
-/// Memo for the group tree one Explore canvas renders. Every render used to
-/// rebuild the tree three to six times. The key covers every input, so a
-/// cached tree is never stale.
-@MainActor
-final class ExploreTreeMemo {
-    private struct Key: Equatable {
-        let token: ExploreFilesToken
-        let grouping: ExploreGrouping
-        let maxDepth: Int
-        let nameFilter: String
-    }
-
-    private var key: Key?
-    private var value: [ExploreGroup] = []
-
-    func groups(files: [FileRecord], grouping: ExploreGrouping, maxDepth: Int, nameFilter: String) -> [ExploreGroup] {
-        let build = {
-            ExploreTreeBuilder.build(
-                files: ExploreTreeBuilder.filteredFiles(files, nameFilter: nameFilter),
-                grouping: grouping,
-                maxDepth: maxDepth
-            )
-        }
-        // By Age buckets files against the current time, which the key does not cover.
-        // Rebuild it every time so the buckets do not freeze while the canvas is open.
-        guard grouping != .byAge else { return build() }
-        let next = Key(token: ExploreFilesToken(files), grouping: grouping, maxDepth: maxDepth, nameFilter: nameFilter)
-        if next == key { return value }
-        key = next
-        value = build()
-        return value
-    }
-}
-
 /// File-count copy for Explore labels: "1 file" or "N files".
 enum ExploreCopy {
     static func fileCount(_ count: Int, language: AppLanguage? = nil) -> String {

@@ -292,16 +292,23 @@ final class MacMonitorRound2Tests: XCTestCase {
         return data
     }
 
-    /// An empty argv[0] sits on the aligned boundary; it must not be skipped as padding.
-    func testArgumentParserKeepsEmptyFirstArgument() {
-        let data = kernelArgv(path: "/bin/cat", arguments: ["", "-", "last"])
-        XCTAssertEqual(ProcessProbe.parseArguments(data), ["", "-", "last"])
-    }
-
-    /// An empty argument after the first must keep its place too.
-    func testArgumentParserKeepsEmptyMiddleArgument() {
-        let data = kernelArgv(path: "/bin/sleep", arguments: ["sleep", "", "5"])
-        XCTAssertEqual(ProcessProbe.parseArguments(data), ["sleep", "", "5"])
+    /// Cover every alignment of the executable's terminating NUL, including an
+    /// empty argv[0]. Environment strings after argc must never become arguments.
+    func testArgumentVectorsRoundTripAtEveryKernelAlignment() {
+        let values = ["", "x", "猫📄"]
+        for length in 0..<8 {
+            let path = "/bin/" + String(repeating: "p", count: length)
+            for first in values {
+                for second in values {
+                    for third in values {
+                        let arguments = [first, second, third]
+                        var data = kernelArgv(path: path, arguments: arguments)
+                        data.append(contentsOf: "PATH=/bin\0".utf8)
+                        XCTAssertEqual(ProcessProbe.parseArguments(data), arguments)
+                    }
+                }
+            }
+        }
     }
 
     /// A quoted nettop process field keeps its PID, and its name keeps the comma.
@@ -332,6 +339,46 @@ final class MacMonitorRound2Tests: XCTestCase {
     }
 
     /// An action id that matches no pending action is refused, and nothing runs.
+    func testSharedActionPrefixResolvesExactlyOneOpenActionOrRefusesTheWholeRequest() throws {
+        enum State: CaseIterable { case pending, rejected, executed }
+        func action(_ id: String, state: State) -> PlannedAction {
+            PlannedAction(id: id, planID: "plan", actionType: .inspectOnly, targets: [],
+                          destination: nil, status: .proposed, risk: .low, confidence: 1, reason: "fixture",
+                          userDecision: state == .rejected ? .rejected : .undecided,
+                          executedAt: state == .executed ? Date(timeIntervalSince1970: 0) : nil, findingID: nil)
+        }
+        let prefix = "deadbeef"
+        let other = action("cafefeed-extra", state: .pending)
+        for firstState in State.allCases {
+            for secondState in State.allCases {
+                let first = action(prefix + "-first", state: firstState)
+                let second = action(prefix + "-second", state: secondState)
+                let eligible = [(first, firstState), (second, secondState)].filter { $0.1 == .pending }.map { $0.0.id }
+                for pair in [[first, second], [second, first]] {
+                    var plan = Plan.empty(sessionID: "s")
+                    plan.actions = pair + [other]
+                    // The first prefix is valid. A bad second prefix must invalidate the batch.
+                    let requested = [other.id, prefix, prefix]
+                    if eligible.count == 1 {
+                        let result = try MCPKit.pendingActions(in: plan, requestedIDs: requested)
+                        XCTAssertEqual(result.map(\.id), [other.id] + eligible)
+                    } else {
+                        XCTAssertThrowsError(try MCPKit.pendingActions(in: plan, requestedIDs: requested)) { error in
+                            switch error {
+                            case MCPError.unknownAction(let id) where eligible.isEmpty:
+                                XCTAssertEqual(id, prefix)
+                            case MCPError.ambiguousActionID(let id) where eligible.count == 2:
+                                XCTAssertEqual(id, prefix)
+                            default:
+                                XCTFail("Unexpected selection error: \(error)")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     func testUnknownActionPrefixIsRefusedAfterAScan() async throws {
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("MCP-UnknownAction-\(UUID().uuidString)", isDirectory: true)

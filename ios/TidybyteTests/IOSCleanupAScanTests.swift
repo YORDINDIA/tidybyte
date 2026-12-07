@@ -38,6 +38,41 @@ final class IOSCleanupAScanTests: XCTestCase {
         )
     }
 
+    func testCheckpointResumesOnlyWhileTheSameScreenCanStillAcceptIt() async {
+        for eligibleBefore in [false, true] {
+            for eligibleAfter in [false, true] {
+                for exists in [false, true] {
+                    for cancellation in 0..<3 { // never, before lookup, during lookup
+                        for startOtherScan in [false, true] {
+                            let task = Task { @MainActor in
+                                let runner = ScanRunner()
+                                let (events, continuation) = AsyncStream<Void>.makeStream()
+                                defer {
+                                    continuation.finish()
+                                    runner.cancel()
+                                }
+                                var eligible = eligibleBefore, reads = 0, resumes = 0
+                                if cancellation == 1 { withUnsafeCurrentTask { $0?.cancel() } }
+                                let resumed = await runner.resumeCheckpointIfAvailable(while: { eligible }, load: {
+                                    reads += 1
+                                    eligible = eligibleAfter
+                                    if startOtherScan { runner.start { _ in for await _ in events {} } }
+                                    if cancellation == 2 { withUnsafeCurrentTask { $0?.cancel() } }
+                                    return exists
+                                }, resume: { resumes += 1 })
+                                let expected = eligibleBefore && eligibleAfter && exists && cancellation == 0 && !startOtherScan
+                                XCTAssertEqual(reads, eligibleBefore && cancellation != 1 ? 1 : 0)
+                                XCTAssertEqual(resumes, expected ? 1 : 0)
+                                XCTAssertEqual(resumed, expected)
+                            }
+                            await task.value
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     // MARK: - Bursts: keeper is never marked (BURST-01)
 
     /// A refresh can move a group's keeper onto a frame the user had already
@@ -100,6 +135,35 @@ final class IOSCleanupAScanTests: XCTestCase {
     }
 
     // MARK: - Bursts: one fetch at a time
+
+    func testSharedFetchCounterCountsEveryIndependentBurstLoadAcrossConcurrentWaves() async {
+        for width in [1, 8, 32, 64] {
+            let counter = FetchCounter()
+            let asset = makeAsset(id: "fixture")
+            let models = (0..<width).map { index in
+                BurstCleanerViewModel(fetchBursts: {
+                    await counter.increment()
+                    return ["burst-\(index)": [asset]]
+                })
+            }
+            // Every independent model fetches once. Revisiting a loaded model
+            // does no work, and each subsequent explicit refresh fetches again.
+            for wave in 0..<4 {
+                await withTaskGroup(of: Void.self) { tasks in
+                    for model in models {
+                        tasks.addTask {
+                            if wave < 2 { await model.loadIfNeeded() } else { await model.refresh() }
+                        }
+                    }
+                }
+                let actual = await counter.count
+                XCTAssertEqual(actual, width * max(1, wave))
+                for (index, model) in models.enumerated() {
+                    XCTAssertEqual(model.groups.map(\.id), ["burst-\(index)"])
+                }
+            }
+        }
+    }
 
     func testOverlappingLoadAndRefreshRunOneFetch() async {
         let counter = FetchCounter()
@@ -180,26 +244,29 @@ final class IOSCleanupAScanTests: XCTestCase {
         XCTAssertTrue(viewModel.selectedForDeletion.isEmpty)
     }
 
-    func testSimilarResumeRestoresExplicitDeletionMarksButFreshScanStartsEmpty() {
-        let group = SimilarGroup(
-            id: "g",
-            assets: [makeAsset(id: "a"), makeAsset(id: "b"), makeAsset(id: "c")],
-            bestAssetId: "a",
-            qualityScores: [:],
-            bestReason: .bestOverall
-        )
-
-        let resumed = SimilarPhotosViewModel.selectionAfterScan(
-            resumeSelection: ["a", "b", "gone"],
-            groups: [group]
-        )
-        XCTAssertEqual(resumed, ["b"])
-
-        let fresh = SimilarPhotosViewModel.selectionAfterScan(
-            resumeSelection: nil,
-            groups: [group]
-        )
-        XCTAssertTrue(fresh.isEmpty)
+    func testSimilarResumeKeepsOnlyVisibleExplicitMarksThatAreStillSafe() {
+        let ids = ["a", "b", "c", "d"]
+        let assets = ids.map { makeAsset(id: $0) }
+        for leftKeeper in 0..<2 {
+            for rightKeeper in 2..<4 {
+                let groups = [
+                    SimilarGroup(id: "left", assets: Array(assets[0..<2]), bestAssetId: ids[leftKeeper]),
+                    SimilarGroup(id: "right", assets: Array(assets[2..<4]), bestAssetId: ids[rightKeeper])
+                ]
+                for mask in 0..<16 {
+                    var marked = Set(ids.indices.filter { mask & (1 << $0) != 0 }.map { ids[$0] })
+                    marked.insert("no-longer-visible")
+                    for visible in [groups, [groups[0]], [groups[1]], []] {
+                        let restored = SimilarPhotosViewModel.selectionAfterScan(resumeSelection: marked, groups: visible)
+                        let expected = Set(visible.flatMap { group in
+                            group.assets.map(\.id).filter { $0 != group.bestAssetId && marked.contains($0) }
+                        })
+                        XCTAssertEqual(restored, expected)
+                        XCTAssertEqual(SimilarPhotosViewModel.selectionAfterScan(resumeSelection: nil, groups: visible), [])
+                    }
+                }
+            }
+        }
     }
 
     func testSmartCategoriesMergePreservesCheckpointAssetOrder() {

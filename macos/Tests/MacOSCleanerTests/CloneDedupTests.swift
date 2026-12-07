@@ -205,26 +205,37 @@ final class CloneDedupTests: XCTestCase {
         let twin = root.appendingPathComponent("b/twin.txt")
         try FileManager.default.createDirectory(at: root.appendingPathComponent("b"), withIntermediateDirectories: true)
         try FileManager.default.linkItem(at: first, to: twin)
-        try FileManager.default.setAttributes(
-            [.modificationDate: Date(timeIntervalSinceNow: -3600)], ofItemAtPath: twin.path
-        )
-        let copy = try makeFile("c/copy.txt", in: root, content: content)
+        _ = try makeFile("c/copy.txt", in: root, content: content)
 
-        func captured(_ url: URL) throws -> FileRecord {
-            let captured = try XCTUnwrap(FileArtifactIdentity.capture(at: url))
-            return record(id: url.path, for: url, device: captured.deviceID, inode: captured.inodeID)
+        let crawl = await FileCrawler().crawl(rootURLs: [root], sessionID: "s")
+        let records = crawl.files.filter { $0.kind == .regularFile }
+        XCTAssertEqual(records.compactMap(\.linkCount).sorted(), [1, 2, 2])
+        let copy = try XCTUnwrap(records.first { $0.fileName == "copy.txt" })
+        var orders: [[FileRecord]] = [[]]
+        for record in records {
+            let additional = orders.flatMap { order in
+                (0...order.count).map { index in
+                    var expanded = order
+                    expanded.insert(record, at: index)
+                    return expanded
+                }
+            }
+            orders += additional
         }
         let detector = DuplicateDetector()
-        let analysis = try await detector.analyze(
-            files: [try captured(first), try captured(twin), try captured(copy)],
-            sessionID: "s",
-            strategy: .moveToTrash
-        )
-        // The hardlink twin IS the same storage as `first`: only `copy` can
-        // pair with it, so exactly one group of two — not three.
-        let duplicateFindings = analysis.findings.filter { $0.category == .duplicate }
-        XCTAssertEqual(duplicateFindings.count, 1)
-        XCTAssertEqual(duplicateFindings[0].targetFileIDs.count, 2)
+        for order in orders {
+            let analysis = try await detector.analyze(files: order, sessionID: "s", strategy: .moveToTrash)
+            let findings = analysis.findings.filter { $0.category == .duplicate }
+            let targets = analysis.recommendations.filter { $0.actionType == .moveToTrash }.flatMap(\.targetFileIDs)
+            let alias = order.first { $0.linkCount == 2 }
+            if let alias, order.contains(where: { $0.id == copy.id }) {
+                XCTAssertEqual(findings.map { Set($0.targetFileIDs) }, [Set([alias.id, copy.id])])
+                XCTAssertEqual(targets, [copy.id])
+            } else {
+                XCTAssertTrue(findings.isEmpty)
+                XCTAssertTrue(targets.isEmpty)
+            }
+        }
     }
 
     func testDetectorRecommendsCloneFoldByDefault() async throws {
@@ -341,5 +352,95 @@ final class CloneDedupTests: XCTestCase {
             records.append(record(id: url.path, for: url, device: captured.deviceID, inode: captured.inodeID))
         }
         return records
+    }
+}
+
+extension CloneDedupTests {
+    func testSubsecondChangeStampsInvalidateBothStoredAndScannedHashes() async throws {
+        let root = try makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let content = Data("equal current contents".utf8)
+        let first = try makeFile("one.txt", in: root, content: content)
+        let second = try makeFile("two.txt", in: root, content: content)
+        let records = try recordsFor([first, second])
+        let currentHash = try FingerprintService.fullHash(for: first)
+        let store = try SQLiteStore.inMemory()
+        let detector = DuplicateDetector(hashCache: store)
+
+        // Both files are equal now. Seed distinct digests for two previous versions
+        // using their real inode and an offset from their real ctime. No sleeps or
+        // assumptions about the host clock are needed to place changes 1 ns apart.
+        for delta: Int64 in [-999_000_000, -1_000_000, -1, 0, 1, 1_000_000, 999_000_000] {
+            for (index, file) in records.enumerated() {
+                let stamp = try XCTUnwrap(DuplicateDetector.changeStamp(of: file.url))
+                let cachedHash = String(repeating: String(index + 1), count: 64)
+                try await store.saveFileHashes([.init(
+                    path: file.url.path, sizeBytes: file.sizeBytes, modifiedAt: file.modifiedAt, fullHash: cachedHash,
+                    inode: stamp.inode, changedAtNanoseconds: stamp.changedAtNanoseconds + delta)])
+                let selected = try await store.cachedFullHash(
+                    forPath: file.url.path, sizeBytes: file.sizeBytes, modifiedAt: file.modifiedAt,
+                    inode: stamp.inode, changedAtNanoseconds: stamp.changedAtNanoseconds)
+                XCTAssertEqual(selected, delta == 0 ? cachedHash : nil)
+            }
+            let scan = try await detector.analyze(files: records, sessionID: "s", strategy: .moveToTrash)
+            let groups = scan.findings.filter { $0.category == .duplicate }
+            XCTAssertEqual(groups.count, delta == 0 ? 0 : 1)
+            if delta != 0 {
+                let refreshed = try await store.cachedFullHashes(forPaths: records.map { $0.url.path })
+                XCTAssertEqual(refreshed.count, records.count)
+                XCTAssertTrue(refreshed.values.allSatisfy { $0.fullHash == currentHash })
+            }
+        }
+    }
+}
+
+extension CloneDedupTests {
+    func testMissingChangeStampsNeverReuseOrStoreUnverifiedDigests() async throws {
+        let root = try makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let content = Data("identical readable files".utf8)
+        let first = try makeFile("one.txt", in: root, content: content)
+        let second = try makeFile("two.txt", in: root, content: content)
+        let files = try recordsFor([first, second])
+        let items = files.map {
+            ReviewItem(id: $0.id, source: .file($0.url), name: $0.fileName, kind: .document, bytes: $0.sizeBytes)
+        }
+        let hash = try FingerprintService.fullHash(for: first)
+        for missing in [Set<String>(), [first.path], [second.path], [first.path, second.path]] {
+            let readStamp: FileChangeStampReader = { missing.contains($0.path) ? nil : DuplicateDetector.changeStamp(of: $0) }
+            for seeded in [false, true] {
+                let store = try SQLiteStore.inMemory()
+                if seeded {
+                    for (file, item) in zip(files, items) {
+                        let stale = "stale-" + file.id
+                        try await store.saveFileHash(.init(path: file.url.path, sizeBytes: file.sizeBytes,
+                                                           modifiedAt: file.modifiedAt, fullHash: stale))
+                        try await store.saveCleanupState(stale, key: "hash:" + item.reviewKey + "|none")
+                    }
+                }
+                let detector = DuplicateDetector(hashCache: store, readChangeStamp: readStamp)
+                let scan = try await detector.analyze(files: files, sessionID: "s", strategy: .moveToTrash)
+                XCTAssertEqual(scan.fingerprints.compactMap(\.fullHash), [hash, hash])
+
+                let media = MediaAnalysisService(photos: PhotoLibraryService(), store: store, readChangeStamp: readStamp)
+                let result = try await media.analyze(items, scopeID: "s", settings: .init()) { _ in }
+                let groups = result.groups.filter { $0.tool == .duplicates }
+                XCTAssertEqual(groups.map { Set($0.memberIDs) }, [Set(items.map(\.id))])
+
+                let saved = try await store.cachedFullHashes(forPaths: files.map { $0.url.path })
+                for (file, item) in zip(files, items) {
+                    let path = file.url.path
+                    let stale = seeded ? "stale-" + file.id : nil
+                    XCTAssertEqual(saved[path]?.fullHash, missing.contains(path) ? stale : hash, path)
+                    let prefix = "hash:" + item.reviewKey + "|"
+                    let legacy = try await store.loadCleanupState(String.self, key: prefix + "none")
+                    XCTAssertEqual(legacy, stale, path)
+                    let stamp = try XCTUnwrap(DuplicateDetector.changeStamp(of: file.url))
+                    let key = prefix + "\(stamp.inode)|\(stamp.changedAtNanoseconds)"
+                    let stamped = try await store.loadCleanupState(String.self, key: key)
+                    XCTAssertEqual(stamped, missing.contains(path) ? nil : hash, path)
+                }
+            }
+        }
     }
 }

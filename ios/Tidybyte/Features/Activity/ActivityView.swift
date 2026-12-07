@@ -100,7 +100,7 @@ struct ActivityView: View {
                 let pills = [
                     (value: "\(viewModel.summary.lifetimeItemCount)", label: L10n.string("items, all time")),
                     (value: "\(viewModel.summary.activeDayCount)", label: L10n.format("%lld active day, 30 days", fallback: "%lld active days, 30 days", viewModel.summary.activeDayCount)),
-                    (value: bytesLabel(viewModel.summary.monthFreedBytes), label: L10n.string("this month"))
+                    (value: Self.bytesLabel(viewModel.summary.monthFreedBytes), label: L10n.string("this month"))
                 ]
                 if dynamicTypeSize.isAccessibilitySize {
                     VStack(spacing: Spacing.md) {
@@ -132,7 +132,7 @@ struct ActivityView: View {
     }
 
     /// Byte label that never renders a bare "Zero KB" for a real cleanup.
-    private func bytesLabel(_ bytes: Int64) -> String {
+    private static func bytesLabel(_ bytes: Int64) -> String {
         bytes > 0 ? bytes.formattedFileSize : "—"
     }
 
@@ -183,25 +183,20 @@ struct ActivityView: View {
                 .chartXSelection(value: $selectedDay)
                 // A Chart is one opaque accessibility element by default, so a
                 // VoiceOver user hears "chart" and nothing else. Summarize the
-                // data and let swipe up/down step through active days.
+                // data and let swipe up/down step through the chart’s days.
                 .accessibilityElement()
                 .accessibilityLabel("Space cleaned up per day over the last 30 days")
-                .accessibilityValue(chartAccessibilityValue)
+                .accessibilityValue(Self.chartAccessibilityValue(for: selectedDay, in: viewModel.summary))
                 .accessibilityAdjustableAction { direction in
-                    switch direction {
-                    case .increment: stepSelectedDay(by: 1)
-                    case .decrement: stepSelectedDay(by: -1)
-                    @unknown default: break
-                    }
+                    selectedDay = Self.chartDay(after: direction, from: selectedDay, in: viewModel.summary.daily)
                 }
 
-                Text("\(bytesLabel(viewModel.summary.last30DaysFreedBytes)) cleaned up in the last 30 days")
+                Text("\(Self.bytesLabel(viewModel.summary.last30DaysFreedBytes)) cleaned up in the last 30 days")
                     .font(.caption)
                     .foregroundStyle(.secondary)
 
-                if let selectedDay,
-                   let match = viewModel.summary.daily.first(where: { Calendar.current.isDate($0.day, inSameDayAs: selectedDay) }) {
-                    Text(verbatim: "\(Formatters.mediumDate(match.day)) · \(bytesLabel(match.bytes))")
+                if let detail = Self.dayLabel(for: selectedDay, in: viewModel.summary.daily) {
+                    Text(verbatim: detail)
                         .font(.caption.bold())
                         .foregroundStyle(Color.successText)
                 }
@@ -209,25 +204,25 @@ struct ActivityView: View {
         }
     }
 
-    private var chartAccessibilityValue: String {
-        let buckets = viewModel.summary.daily
-        guard !buckets.isEmpty else { return L10n.string("No activity") }
-        if let selectedDay,
-           let match = buckets.first(where: { Calendar.current.isDate($0.day, inSameDayAs: selectedDay) }) {
-            return "\(Formatters.mediumDate(match.day)) · \(bytesLabel(match.bytes))"
-        }
-        return L10n.format("%@ cleaned up in the last 30 days", bytesLabel(viewModel.summary.last30DaysFreedBytes))
+    private static func dayLabel(for selectedDay: Date?, in buckets: [CleanupActivitySummary.DayBucket]) -> String? {
+        guard let selectedDay, let match = buckets.first(where: { Calendar.current.isDate($0.day, inSameDayAs: selectedDay) }) else { return nil }
+        return "\(Formatters.mediumDate(match.day)) · \(bytesLabel(match.bytes))"
     }
 
-    private func stepSelectedDay(by delta: Int) {
-        let buckets = viewModel.summary.daily
-        guard !buckets.isEmpty else { return }
-        if let selectedDay,
-           let index = buckets.firstIndex(where: { Calendar.current.isDate($0.day, inSameDayAs: selectedDay) }) {
-            let next = min(buckets.count - 1, max(0, index + delta))
-            self.selectedDay = buckets[next].day
-        } else {
-            self.selectedDay = delta > 0 ? buckets.first?.day : buckets.last?.day
+    static func chartAccessibilityValue(for selectedDay: Date?, in summary: CleanupActivitySummary) -> String {
+        guard !summary.daily.isEmpty else { return L10n.string("No activity") }
+        return dayLabel(for: selectedDay, in: summary.daily)
+            ?? L10n.format("%@ cleaned up in the last 30 days", bytesLabel(summary.last30DaysFreedBytes))
+    }
+
+    static func chartDay(after direction: AccessibilityAdjustmentDirection, from selectedDay: Date?,
+                         in buckets: [CleanupActivitySummary.DayBucket]) -> Date? {
+        guard !buckets.isEmpty else { return selectedDay }
+        let index = selectedDay.flatMap { day in buckets.firstIndex { Calendar.current.isDate($0.day, inSameDayAs: day) } }
+        switch direction {
+        case .increment: return buckets[index.map { min(buckets.count - 1, $0 + 1) } ?? 0].day
+        case .decrement: return buckets[index.map { max(0, $0 - 1) } ?? (buckets.count - 1)].day
+        @unknown default: return selectedDay
         }
     }
 
@@ -247,7 +242,7 @@ struct ActivityView: View {
     }
 
     private func breakdownRow(_ entry: CleanupActivitySummary.ToolBreakdown) -> some View {
-        let sizeText = Text(bytesLabel(entry.bytes))
+        let sizeText = Text(Self.bytesLabel(entry.bytes))
             .font(.caption.bold().monospacedDigit())
             .foregroundStyle(entry.bytes > 0 ? .green : .secondary)
         return Group {

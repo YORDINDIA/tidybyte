@@ -72,6 +72,27 @@ final class SwipeBatchReviewTests: XCTestCase {
         XCTAssertEqual(vm.undoStack.map(\.asset.id), ["asset-0", "asset-2"])
     }
 
+    func testEveryReviewSubsetPreservesOrderTotalsAndOtherUndoDecisions() throws {
+        for mask in 0..<32 {
+            let vm = try makeViewModel(assetCount: 5)
+            for i in vm.assets.indices {
+                if i == 2 { vm.swipeRight() } else { vm.swipeLeft() }
+            }
+            let kept = Set(vm.assets.indices.filter { mask & (1 << $0) != 0 }.map { vm.assets[$0].id })
+                .union(["unknown"])
+            let remaining = vm.assets.filter { !kept.contains($0.id) && $0.id != "asset-2" }
+            let undo = vm.assets.filter { !kept.contains($0.id) || $0.id == "asset-2" }
+            for _ in 0..<2 {
+                vm.applyDeletionReview(keeping: kept)
+                XCTAssertEqual(vm.pendingDeletionIds, remaining.map(\.id))
+                XCTAssertEqual(vm.pendingDeletionAssets.map(\.id), remaining.map(\.id))
+                XCTAssertEqual(vm.undoStack.map(\.asset.id), undo.map(\.id))
+                XCTAssertEqual(vm.sessionStats.deletedCount, remaining.count)
+                XCTAssertEqual(vm.sessionStats.deletedBytes, remaining.reduce(0) { $0 + $1.fileSize })
+            }
+        }
+    }
+
     func testApplyDeletionReviewCanClearEntirePendingBatch() throws {
         let vm = try makeViewModel()
         vm.swipeLeft()

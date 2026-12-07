@@ -2,6 +2,27 @@ import AppKit
 import MacOSCleanerCore
 import SwiftUI
 
+struct MaintenanceCommandConfirmation {
+    private(set) var pending: MaintenanceCommand?
+    var isPresented = false
+
+    mutating func request(_ command: MaintenanceCommand) {
+        pending = command
+        isPresented = true
+    }
+
+    mutating func cancel() {
+        pending = nil
+        isPresented = false
+    }
+
+    mutating func confirm(_ command: MaintenanceCommand, run: (MaintenanceCommand) -> Void) {
+        guard pending == command else { return }
+        cancel()
+        run(command)
+    }
+}
+
 struct SlaneToolView: View {
     @Bindable var model: AppViewModel
     let tool: SlaneTool
@@ -11,8 +32,7 @@ struct SlaneToolView: View {
     @State private var maintenanceMessage: String?
     @State private var selectedEraseURLs: [URL] = []
     @State private var showsEraseConfirmation = false
-    @State private var pendingMaintenanceCommand: MaintenanceCommand?
-    @State private var showsMaintenanceConfirmation = false
+    @State private var maintenance = MaintenanceCommandConfirmation()
 
     private let service = SlaneToolService()
 
@@ -67,21 +87,22 @@ struct SlaneToolView: View {
         }
         .confirmationDialog(
             String(localized: "Run maintenance command?"),
-            isPresented: $showsMaintenanceConfirmation,
+            isPresented: $maintenance.isPresented,
             titleVisibility: .visible
         ) {
-            if let command = pendingMaintenanceCommand {
+            if let command = maintenance.pending {
                 Button(command.title) {
-                    pendingMaintenanceCommand = nil
-                    Task {
-                        let result = await service.run(command)
-                        maintenanceMessage = result.message
-                        await reload()
+                    maintenance.confirm(command) { confirmed in
+                        Task {
+                            let result = await service.run(confirmed)
+                            maintenanceMessage = result.message
+                            await reload()
+                        }
                     }
                 }
             }
             Button(String(localized: "Cancel"), role: .cancel) {
-                pendingMaintenanceCommand = nil
+                maintenance.cancel()
             }
         } message: {
             Text(String(localized: "This runs a macOS maintenance command and may take several minutes."))
@@ -156,8 +177,7 @@ struct SlaneToolView: View {
                 }
                 if tool == .maintenance, let command = MaintenanceCommand(rawValue: item.id) {
                     Button(String(localized: "Run")) {
-                        pendingMaintenanceCommand = command
-                        showsMaintenanceConfirmation = true
+                        maintenance.request(command)
                     }
                     .buttonStyle(.bordered)
                 } else if let url = item.url {

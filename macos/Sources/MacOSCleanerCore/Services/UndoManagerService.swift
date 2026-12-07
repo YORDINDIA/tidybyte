@@ -365,14 +365,12 @@ private extension UndoManagerService {
         switch undo.inverseAction {
         case .restore:
             try await restoreTrashedItem(undo)
-        case .move:
+        case .move, .rename:
             try await moveUndoItem(undo)
         case .tag:
             try await restoreTags(undo)
         case .moveToTrash:
             try await trashCreatedItem(undo)
-        case .rename:
-            try await renameUndoItem(undo)
         case .unfoldClone:
             try await unfoldClone(undo)
         case .cloneDeduplicate, .offloadLocalCopy, .createAlias, .createSymlink, .archive, .runProviderCleanup, .runPackageManagerCleanup, .inspectOnly:
@@ -445,19 +443,6 @@ private extension UndoManagerService {
         }
         try await verifyOwnership(of: undo, artifactURL: createdURL)
         _ = try trash.trashItem(at: createdURL)
-    }
-
-    func renameUndoItem(_ undo: UndoRecord) async throws {
-        guard let currentURL = undo.trashURL, let restoreURL = undo.restoreURL else {
-            throw UndoManagerServiceError.undoUnavailable
-        }
-        let destination = try collisionFreeRestoreURL(
-            restoreURL,
-            isDirectory: Self.isDirectoryOnDisk(at: currentURL)
-        )
-        try await verifyMoveSourceIdentity(of: undo, currentURL: currentURL)
-        try ensureParentDirectory(for: destination)
-        try fileManager.moveItem(at: currentURL, to: destination)
     }
 
     func unfoldClone(_ undo: UndoRecord) async throws {

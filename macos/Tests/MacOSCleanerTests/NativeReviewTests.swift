@@ -212,10 +212,20 @@ final class NativeReviewTests: XCTestCase {
             summary: "duplicates", estimatedReclaimableBytes: 10, estimatedFilesAffected: 1,
             riskBreakdown: [.low: 1], actions: [original], originalActions: [original])
 
-        model.switchDuplicateResolution(forFinding: finding.id, to: .moveToTrash)
-
-        XCTAssertEqual(model.plan?.actions.first?.actionType, .moveToTrash)
-        XCTAssertEqual(model.plan?.originalActions?.first?.actionType, .moveToTrash)
+        for firstStrategy in DuplicateStrategy.allCases {
+            for nextStrategy in DuplicateStrategy.allCases {
+                for strategy in [firstStrategy, nextStrategy] {
+                    model.switchDuplicateResolution(forFinding: finding.id, to: strategy)
+                    let live = try XCTUnwrap(model.plan?.actions)
+                    let baseline = try XCTUnwrap(model.plan?.originalActions)
+                    XCTAssertFalse(live.isEmpty)
+                    XCTAssertEqual(Set(live.map(\.id)), Set(baseline.map(\.id)))
+                    if strategy == .moveToTrash {
+                        XCTAssertTrue(live.allSatisfy { $0.actionType == .moveToTrash })
+                    }
+                }
+            }
+        }
     }
 
     func testEveryCategoryHasOneReviewRow() {

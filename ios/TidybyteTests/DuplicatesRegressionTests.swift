@@ -1,3 +1,4 @@
+import os
 import XCTest
 @testable import Tidybyte
 
@@ -29,17 +30,6 @@ private func makeAsset(
         isScreenshot: false,
         isLocallyAvailable: locallyAvailable
     )
-}
-
-/// Deterministic pseudo-random 64-bit hashes (no Foundation randomness).
-private func pseudoRandomHashes(count: Int) -> [String: UInt64] {
-    var state: UInt64 = 0x9E3779B97F4A7C15
-    var result: [String: UInt64] = [:]
-    for index in 0..<count {
-        state = state &* 6364136223846793005 &+ 1442695040888963407
-        result["asset-\(index)"] = state
-    }
-    return result
 }
 
 // MARK: - DUP-01 / DUP-12: visual scan pre-filter
@@ -121,41 +111,40 @@ final class DuplicatesRegressionTests: XCTestCase {
 
     // MARK: Candidate-pair bucketing
 
-    func testCandidatePairsAdmitsEveryWithinBoundPair() {
-        let hashes = pseudoRandomHashes(count: 40)
-        let candidates = VisualPreFilter.candidatePairs(hashes)
-        for (a, hashA) in hashes {
-            for (b, hashB) in hashes where a < b {
-                if VisualPreFilter.hammingDistance(hashA, hashB) <= VisualPreFilter.maxHammingDistance {
-                    XCTAssertTrue(
-                        candidates.contains(PairKey(a, b)),
-                        "pre-filter must admit pair (\(a), \(b)) with hamming \(VisualPreFilter.hammingDistance(hashA, hashB))"
-                    )
-                }
-            }
+    func testGeneratedCandidateRowsMatchBruteForceInScanOrder() {
+        var hashes: [UInt64] = []
+        var seed: UInt64 = 0x9E3779B97F4A7C15
+        for i in 0..<128 {
+            seed = seed &* 6364136223846793005 &+ 1442695040888963407
+            var mask: UInt64 = 0
+            for bit in 0..<(i % 18) { mask |= 1 << ((i + bit * 17) % 64) }
+            hashes.append(contentsOf: [seed, seed ^ mask])
+            if i.isMultiple(of: 11) { hashes.append(0) }
         }
-    }
-
-    func testCandidateIndexMatchesCandidatePairs() {
-        let hashes = pseudoRandomHashes(count: 40)
-        let ids = hashes.keys.sorted()
-        let index = VisualPreFilter.CandidateIndex(hashes: ids.map { hashes[$0] ?? 0 })
-        var indexedPairs = Set<PairKey>()
-
-        for (offset, id) in ids.enumerated() {
-            for neighbor in index.laterNeighbors(of: offset) {
-                indexedPairs.insert(PairKey(id, ids[neighbor]))
+        // At distance 12, the first six chunks can each differ twice.
+        // The seventh chunk alone admits this pair.
+        let boundary = (0..<6).reduce(UInt64(0)) { $0 | (3 << ($1 * 9)) }
+        hashes.insert(contentsOf: [UInt64.max, UInt64.max ^ boundary], at: 0)
+        let index = VisualPreFilter.CandidateIndex(hashes: hashes)
+        var expectedPairs = Set<PairKey>()
+        for i in hashes.indices {
+            let expected = ((i + 1)..<hashes.count).filter { j in
+                hashes[i] == 0 || hashes[j] == 0 || (hashes[i] ^ hashes[j]).nonzeroBitCount <= 12
             }
+            XCTAssertEqual(index.laterNeighbors(of: i), expected, "anchor " + String(i))
+            expectedPairs.formUnion(expected.map { PairKey(String(i), String($0)) })
         }
-
-        XCTAssertEqual(indexedPairs, VisualPreFilter.candidatePairs(hashes))
+        let byID = Dictionary(uniqueKeysWithValues: hashes.indices.map { (String($0), hashes[$0]) })
+        let streamed = Array(VisualPreFilter.candidatePairs(byID))
+        XCTAssertEqual(Set(streamed), expectedPairs)
+        XCTAssertEqual(streamed.count, expectedPairs.count)
+        XCTAssertEqual(index.laterNeighbors(of: -1), [])
+        XCTAssertEqual(index.laterNeighbors(of: hashes.count), [])
     }
 
     func testCandidatePairsRejectsFarPair() {
         let a: UInt64 = 0xAAAAAAAAAAAAAAAA
-        // 16 differing bits spread 2 per 8-bit chunk — every chunk differs by
-        // at least 2 bits, so no radius-1 bucket collision can ever surface
-        // the pair, and the total (16) also exceeds the 12-bit bound.
+        // Sixteen changed bits exceed the 12-bit bound.
         let mask: UInt64 = 0xC0C0C0C0C0C0C0C0
         let far = a ^ mask
         XCTAssertEqual(VisualPreFilter.hammingDistance(a, far), 16)
@@ -205,6 +194,9 @@ final class DuplicatesRegressionTests: XCTestCase {
         // mix of bits.
         XCTAssertEqual(VisualPreFilter.hash64(from: Array(repeating: 0, count: 64)), UInt64.max)
         XCTAssertEqual(VisualPreFilter.hash64(from: Array(repeating: 255, count: 64)), UInt64.max)
+        // A cell beyond the 64-bit grid cannot raise the mean of the hashed cells.
+        let oversized = Array(repeating: UInt8(0), count: 64) + [255]
+        XCTAssertEqual(VisualPreFilter.hash64(from: oversized), UInt64.max)
         let varied: [UInt8] = (0..<64).map { UInt8(($0 * 4) % 256) }
         let variedHash = VisualPreFilter.hash64(from: varied)
         XCTAssertNotEqual(variedHash, 0)
@@ -231,6 +223,97 @@ final class DuplicatesRegressionTests: XCTestCase {
         XCTAssertEqual(Set(candidates.map(\.id)), ["a", "b"])
     }
 
+    private struct HashCalls: Sendable {
+        var batches: [[String]] = []
+        var hashed: [String] = []
+        var checked: [String] = []
+        var checkpoint: ExactDuplicateCheckpoint?
+    }
+
+    func testExactScanCountsOnlyConfirmedOffDeviceHashFailures() async {
+        enum Original: CaseIterable, Sendable {
+            case vanished, missingPrimary, localReadError, offloaded, digestA, digestB
+        }
+        let service = DuplicateDetectionService(photoService: .shared, visionService: VisionAnalysisService())
+        let ids = ["a", "b", "c"]
+        let assets = ids.map { makeAsset(id: $0) } + [makeAsset(id: "known-offline", locallyAvailable: false)]
+        for a in Original.allCases {
+            for b in Original.allCases {
+                for c in Original.allCases {
+                    let originals = Dictionary(uniqueKeysWithValues: zip(ids, [a, b, c]))
+                    let calls = OSAllocatedUnfairLock(initialState: HashCalls())
+                    let result = await service.scanExact(assets: assets, resume: nil, resolve: { requested in
+                        calls.withLock { $0.batches.append(requested) }
+                        let present = requested.filter { originals[$0] != .vanished }
+                        return Dictionary(uniqueKeysWithValues: present.map { ($0, $0) })
+                    }, hash: { id in
+                        calls.withLock { $0.hashed.append(id) }
+                        switch originals[id] {
+                        case .digestA: return "A"
+                        case .digestB: return "B"
+                        default: return nil
+                        }
+                    }, isOnDevice: { id in
+                        calls.withLock { $0.checked.append(id) }
+                        // readResources treats no resources as locally available.
+                        return originals[id] != .offloaded
+                    }, progress: { _ in }, checkpoint: { state, _ in calls.withLock { $0.checkpoint = state } })
+
+                    let observed = calls.withLock { $0 }
+                    XCTAssertEqual(observed.batches, [ids])
+                    XCTAssertEqual(observed.hashed, ids.filter { originals[$0] != .vanished })
+                    XCTAssertEqual(observed.checked, ids.filter { [.missingPrimary, .localReadError, .offloaded].contains(originals[$0]) })
+                    let skipped = 1 + originals.values.filter { $0 == .offloaded }.count
+                    XCTAssertEqual(result.skippedCount, skipped)
+                    var hashes: [String: [String]] = [:]
+                    for id in ids where originals[id] == .digestA { hashes["A", default: []].append(id) }
+                    for id in ids where originals[id] == .digestB { hashes["B", default: []].append(id) }
+                    XCTAssertEqual(observed.checkpoint, .init(cursor: ids.count, hashGroups: hashes, skippedCount: skipped))
+                    let groups = Dictionary(uniqueKeysWithValues: result.groups.map { ($0.id, $0.assets.map(\.id)) })
+                    XCTAssertEqual(groups, hashes.filter { $0.value.count >= 2 })
+                }
+            }
+        }
+    }
+
+    func testCancelledExactHashOrAvailabilityCheckResumesAtTheUnsettledAsset() async throws {
+        let ids = ["a", "b", "c"]
+        let assets = ids.map { makeAsset(id: $0) }
+        let service = DuplicateDetectionService(photoService: .shared, visionService: VisionAnalysisService())
+        let resolve: @Sendable ([String]) -> [String: String] = { Dictionary(uniqueKeysWithValues: $0.map { ($0, $0) }) }
+        for (index, interrupted) in ids.enumerated() {
+            for cancelDuringHash in [false, true] {
+                let calls = OSAllocatedUnfairLock(initialState: HashCalls())
+                let partial = await Task {
+                    await service.scanExact(assets: assets, resume: nil, resolve: resolve, hash: { id in
+                        calls.withLock { $0.hashed.append(id) }
+                        guard id == interrupted else { return "same" }
+                        if cancelDuringHash { withUnsafeCurrentTask { $0?.cancel() } }
+                        return nil
+                    }, isOnDevice: { id in
+                        calls.withLock { $0.checked.append(id) }
+                        withUnsafeCurrentTask { $0?.cancel() }
+                        return false
+                    }, progress: { _ in }, checkpoint: { state, _ in calls.withLock { $0.checkpoint = state } })
+                }.value
+                let first = calls.withLock { $0 }
+                XCTAssertEqual(first.hashed, Array(ids.prefix(index + 1)))
+                XCTAssertEqual(first.checked, cancelDuringHash ? [] : [interrupted])
+                XCTAssertEqual(partial.skippedCount, 0)
+                let saved = try XCTUnwrap(first.checkpoint)
+                XCTAssertEqual(saved, .init(cursor: index, hashGroups: index == 0 ? [:] : ["same": Array(ids.prefix(index))], skippedCount: 0))
+                let resumed = await service.scanExact(assets: assets, resume: saved, resolve: resolve, hash: { id in
+                    calls.withLock { $0.hashed.append(id) }
+                    return "same"
+                }, isOnDevice: { _ in XCTFail("a completed digest needs no availability check"); return true },
+                   progress: { _ in }, checkpoint: { _, _ in })
+                XCTAssertEqual(calls.withLock { Array($0.hashed.dropFirst(index + 1)) }, Array(ids.dropFirst(index)))
+                XCTAssertEqual(resumed.groups.map { $0.assets.map(\.id) }, [ids])
+                XCTAssertEqual(resumed.skippedCount, 0)
+            }
+        }
+    }
+
     // MARK: Resumable scanner state
 
     func testExactCheckpointRoundTripsCursorAndHashGroups() throws {
@@ -254,6 +337,42 @@ final class DuplicatesRegressionTests: XCTestCase {
         let data = try JSONEncoder().encode(checkpoint)
         let restored = try JSONDecoder().decode(VisualDuplicateCheckpoint.self, from: data)
         XCTAssertEqual(restored, checkpoint)
+    }
+
+    func testVisualResumeRechecksPairsWhenTheCandidateSequenceChanges() throws {
+        typealias Candidate = (asset: AssetSummary, hash: UInt64)
+        let original: [Candidate] = [
+            (makeAsset(id: "unrelated"), 0xAAAAAAAAAAAAAAAA),
+            (makeAsset(id: "a"), .max), (makeAsset(id: "b"), .max)
+        ]
+        func plan(_ candidates: [Candidate], _ checkpoint: VisualDuplicateCheckpoint?, threshold: Float = 0.5)
+            -> (signature: Data, checkpoint: VisualDuplicateCheckpoint?, anchors: Range<Int>) {
+            VisualDuplicateCheckpoint.comparison(for: candidates, threshold: threshold, resuming: checkpoint)
+        }
+        var saved = VisualDuplicateCheckpoint(generationCursor: 0, anchorCursor: 1, attemptedPairs: 0, groups: [])
+        // An older checkpoint that predates the signature can still decode.
+        let legacy = try JSONDecoder().decode(VisualDuplicateCheckpoint.self, from: JSONEncoder().encode(saved))
+        XCTAssertEqual(plan(original, legacy).anchors, 0..<3)
+        saved.candidateSignature = plan(original, nil).signature
+        XCTAssertEqual(plan(original, saved).anchors, 1..<3)
+
+        // The library still lists all three photos, but the first thumbnail
+        // failed to load this time. Starting at the previous anchor misses a/b.
+        let rebuilt = Array(original.dropFirst())
+        let index = VisualPreFilter.CandidateIndex(hashes: rebuilt.map(\.hash))
+        let pairs = plan(rebuilt, saved).anchors.flatMap { i in
+            index.laterNeighbors(of: i).map { j in PairKey(rebuilt[i].asset.id, rebuilt[j].asset.id) }
+        }
+        XCTAssertEqual(pairs, [PairKey("a", "b")])
+        for offset in original.indices {
+            var reordered = original
+            reordered.swapAt(offset, (offset + 1) % original.count)
+            XCTAssertNil(plan(reordered, saved).checkpoint)
+            var rehashed = original
+            rehashed[offset].hash ^= 1
+            XCTAssertNil(plan(rehashed, saved).checkpoint)
+        }
+        XCTAssertNil(plan(original, saved, threshold: 0.6).checkpoint)
     }
 
     // MARK: Exact scan hashes only assets that share a size

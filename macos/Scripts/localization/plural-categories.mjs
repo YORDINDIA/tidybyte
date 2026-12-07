@@ -5,11 +5,10 @@
  * `build-catalog.mjs` and `check.mjs` cannot disagree.
  */
 
-/** The shipped languages, in the order the Settings picker shows them. */
-export const LANGUAGES = [
-  'en', 'hi', 'bn', 'ta', 'te', 'mr', 'gu', 'kn', 'ml', 'pa',
-  'es', 'fr', 'de', 'pt-BR', 'it', 'ja', 'ko', 'zh-Hans', 'ru', 'ar', 'he',
-];
+import { readFileSync } from 'node:fs';
+
+export const EXPECTED_CATEGORIES = JSON.parse(readFileSync(new URL('./plural-categories.json', import.meta.url), 'utf8'));
+export const LANGUAGES = Object.keys(EXPECTED_CATEGORIES);
 
 /**
  * Order matters: the catalog writes variations in this order so `git diff`

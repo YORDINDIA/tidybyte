@@ -67,8 +67,8 @@ final class CompressionSession {
     }
 
     private let title: String
-    private var total: Int
-    private var done = 0
+    private(set) var total: Int
+    private(set) var done = 0
     private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
     /// The running `BGContinuedProcessingTask` (iOS 26+). `AnyObject` so the
     /// stored property needs no availability check.
@@ -118,6 +118,17 @@ final class CompressionSession {
         return session
     }
 
+    /// Protect the preflight reads too. The progress total becomes known after
+    /// interrupted swaps have settled and the remaining items have been selected.
+    static func preparing(
+        title: String, readIDs: @MainActor () async -> [String]
+    ) async -> (CompressionSession, [String]) {
+        let session = begin(title: title, total: 0)
+        let ids = await readIDs()
+        session.setTotal(ids.count)
+        return (session, ids)
+    }
+
     /// Returns at once, unless iOS ended the background time. Then it waits
     /// until the app is active again (or the task is cancelled) and asks for
     /// new background time, so the next app switch is covered too.
@@ -138,8 +149,50 @@ final class CompressionSession {
         }
     }
 
+    /// The first pass parks off-screen failures. Only a settled row advances
+    /// the system progress and the progress shown in the app.
+    func processItems(
+        _ ids: [String],
+        isCancelled: @MainActor () -> Bool,
+        setPhase: @MainActor (ReplacePhase) -> Void,
+        attempt: @MainActor (String, Bool) async -> AttemptResult
+    ) async {
+        var deferred: [String] = []
+        func process(_ id: String, lastTry: Bool) async -> Bool {
+            while true {
+                switch await attempt(id, lastTry) {
+                case .waitAndRetry:
+                    await waitToRetry()
+                    if isCancelled() { return false }
+                case .stop:
+                    return false
+                case .later where !lastTry:
+                    deferred.append(id)
+                    return true
+                case .done, .later:
+                    report(done: done + 1)
+                    setPhase(.savingCopies(done: done, total: ids.count))
+                    return true
+                }
+            }
+        }
+        for (offset, id) in ids.enumerated() {
+            if offset.isMultiple(of: 20) { await Task.yield() }
+            await waitWhilePaused()
+            guard !isCancelled() else { break }
+            if offset == 0 { setPhase(.savingCopies(done: 0, total: ids.count)) }
+            guard await process(id, lastTry: false) else { return }
+        }
+        guard !deferred.isEmpty, !isCancelled() else { return }
+        await waitForForeground()
+        await waitWhilePaused()
+        for id in deferred {
+            guard !isCancelled(), await process(id, lastTry: true) else { break }
+        }
+    }
+
     /// Records finished items for the system progress view.
-    func report(done: Int) {
+    private func report(done: Int) {
         self.done = done
         if #available(iOS 26.0, *), let task = continuedTask as? BGContinuedProcessingTask {
             task.progress.completedUnitCount = Int64(done)
@@ -180,7 +233,9 @@ final class CompressionSession {
         if #available(iOS 26.0, *) { submitContinuedTask() }
     }
 
-    private func backgroundTimeEnded() {
+    /// A continued-task callback can reach the main actor after end() returned.
+    func backgroundTimeEnded() {
+        guard !ended else { return }
         lostBackgroundTime = true
         stopBackgroundTime()
         finishContinuedTask(success: false)
@@ -316,13 +371,13 @@ final class CompressionSwap {
     /// Swaps that are still running or waiting for the delete-originals
     /// commit. Weak, so a swap dropped with its view model stops counting.
     private struct WeakSwap { weak var swap: CompressionSwap? }
-    private static var liveSwaps: [String: WeakSwap] = [:]
+    private static var liveSwaps: [String: [WeakSwap]] = [:]
 
     /// True while an in-memory swap still owns the pending row for this
     /// asset. `reconcile` must skip such rows: they are not crash leftovers,
     /// and deleting their copies would race the Originals Kept choice.
     static func isLive(assetId: String) -> Bool {
-        liveSwaps[assetId]?.swap != nil
+        liveSwaps[assetId]?.contains { $0.swap != nil } == true
     }
 
     /// Marks the swap finished. Returns false when it already was.
@@ -343,10 +398,10 @@ final class CompressionSwap {
     }
 
     private func endFinish() {
-        // Only clear our own entry: a newer swap for the same asset may own it.
-        if Self.liveSwaps[assetId]?.swap === self {
-            Self.liveSwaps[assetId] = nil
-        }
+        // An earlier retry and a later compression may own different rows.
+        guard var owners = Self.liveSwaps[assetId] else { return }
+        owners.removeAll { $0.swap == nil || $0.swap === self }
+        Self.liveSwaps[assetId] = owners.isEmpty ? nil : owners
     }
 
     init(
@@ -369,7 +424,8 @@ final class CompressionSwap {
             exportPreset: exportPreset,
             deletesOriginal: deletesOriginal
         )
-        Self.liveSwaps[assetId] = WeakSwap(swap: self)
+        Self.liveSwaps[assetId]?.removeAll { $0.swap == nil }
+        Self.liveSwaps[assetId, default: []].append(WeakSwap(swap: self))
     }
 
     var replacementId: String? { record.replacementAssetLocalIdentifier }
@@ -443,17 +499,15 @@ final class CompressionSwap {
     /// asking PhotoKit to delete an asset it knows is absent.
     func markFailed(replacementAbsent: Bool = false) async {
         guard beginFinish() else { return }
-        await CompressionJournal.markPendingFailed(
-            assetId: assetId,
-            replacementAbsent: replacementAbsent,
-            modelContext: modelContext
-        )
+        await CompressionJournal.resolveStrandedReplacement(of: record, outcome: .failed,
+                                                           replacementAbsent: replacementAbsent, modelContext: modelContext)
         endFinish()
     }
 
     func markSkipped() async {
         guard beginFinish() else { return }
-        await CompressionJournal.markPendingSkipped(assetId: assetId, modelContext: modelContext)
+        await CompressionJournal.resolveStrandedReplacement(of: record, outcome: .skipped,
+                                                           replacementAbsent: false, modelContext: modelContext)
         endFinish()
     }
 }
@@ -471,6 +525,19 @@ enum AttemptResult: Equatable, Sendable {
 
 @MainActor
 enum CompressionBatchRunner {
+    /// A recovered swap may settle its row. Only a copy still in the library
+    /// can exclude its original from the next batch.
+    static func previouslyCompletedIDs(
+        modelContext: ModelContext,
+        reconcile: @MainActor (ModelContext) async -> Void = { await CompressionJournal.reconcile(modelContext: $0) },
+        existingIDs: @MainActor ([String]) async -> Set<String>
+    ) async -> Set<String> {
+        await reconcile(modelContext)
+        let settled = CompressionJournal.settledReplacements(modelContext: modelContext)
+        let existing = await existingIDs(settled.map(\.copy))
+        return CompressionJournal.idsWithLiveCopy(settled: settled, liveCopies: existing)
+    }
+
     struct Handlers: Sendable {
         /// Sets the row state at an index into the VM's list.
         var setState: @MainActor @Sendable (Int, CompressionState) -> Void
@@ -512,6 +579,7 @@ enum CompressionBatchRunner {
         modelContext: ModelContext,
         handlers: Handlers,
         deleteOriginals: Bool = true,
+        commitSaved: @MainActor ([PendingOriginal]) async -> OriginalsCommit.Outcome = { await OriginalsCommit.commit($0) },
         execute: @MainActor @Sendable (String, Int, @escaping @MainActor @Sendable (Float) -> Void) async throws
             -> CompressionItemOutcome
     ) async -> Result {
@@ -522,7 +590,6 @@ enum CompressionBatchRunner {
         var saved: [PendingOriginal] = []
         var failed = 0, skipped = 0
         var idsWithoutRow: Set<String> = []
-        var deferred: [(id: String, index: Int)] = []
 
         /// One try at one item. `lastTry`: an off-screen failure now counts.
         func attempt(_ id: String, _ index: Int, lastTry: Bool) async -> AttemptResult {
@@ -566,70 +633,20 @@ enum CompressionBatchRunner {
             }
         }
 
-        itemLoop: for (offset, id) in orderedIds.enumerated() {
-            if offset % 20 == 0 { await Task.yield() }
-            await session.waitWhilePaused()
-            if isCancelled() { break }
-            handlers.setPhase(.savingCopies(done: offset, total: orderedIds.count))
-            // A deferred item is not done yet: its final pass reports it.
-            defer { session.report(done: offset + 1 - deferred.count) }
-            // A selected id with no row index cannot be reported through
-            // `setState`, but it must still land in the tally. Skipping it
-            // outright left completed + failed + skipped short of `selected`,
-            // so the run summary under-reported what actually happened. It is
-            // also reported back so the caller can drop it from the selection.
+        await session.processItems(orderedIds, isCancelled: isCancelled, setPhase: handlers.setPhase) { id, lastTry in
+            // A selected row can disappear. Count it as skipped so the caller
+            // can clear the selection and the summary still covers the batch.
             guard let index = indexById[id] else {
                 skipped += 1
                 idsWithoutRow.insert(id)
-                continue
+                return .done
             }
             if alreadyCompletedIds.contains(id) {
                 handlers.setState(index, .keptOriginal(reason: L10n.string("Already compressed")))
                 skipped += 1
-                continue
+                return .done
             }
-            // Repeats only when the background time ended mid-item.
-            while true {
-                switch await attempt(id, index, lastTry: false) {
-                case .done:
-                    break
-                case .stop:
-                    break itemLoop
-                case .waitAndRetry:
-                    await session.waitToRetry()
-                    if isCancelled() { break itemLoop }
-                    continue
-                case .later:
-                    deferred.append((id, index))
-                }
-                break
-            }
-        }
-
-        // Items that failed while the app was off screen get one more try,
-        // after every other item, once the app is back.
-        if !deferred.isEmpty, !isCancelled() {
-            await session.waitForForeground()
-            // Clears a pause that ended while waiting, so a failure in this
-            // pass counts instead of waiting again.
-            await session.waitWhilePaused()
-            retryLoop: for (done, item) in deferred.enumerated() {
-                if isCancelled() { break }
-                defer { session.report(done: orderedIds.count - deferred.count + done + 1) }
-                while true {
-                    switch await attempt(item.id, item.index, lastTry: true) {
-                    case .done, .later:
-                        break
-                    case .stop:
-                        break retryLoop
-                    case .waitAndRetry:
-                        await session.waitToRetry()
-                        if isCancelled() { break retryLoop }
-                        continue
-                    }
-                    break
-                }
-            }
+            return await attempt(id, index, lastTry: lastTry)
         }
 
         // Step 2: every copy is saved. Delete all originals at once — one iOS
@@ -652,7 +669,7 @@ enum CompressionBatchRunner {
             // The delete prompt needs the app on screen.
             await session.waitForForeground()
             handlers.setPhase(.removingOriginals(count: saved.count))
-            let outcome = await OriginalsCommit.commit(saved)
+            let outcome = await commitSaved(saved)
             for item in outcome.committed {
                 successfulIds.insert(item.assetId)
                 if let index = indexById[item.assetId] {
@@ -708,6 +725,24 @@ enum OriginalsCommit {
         /// Their originals were never touched, so the caller must report these
         /// as failures instead of producing a zero-failure summary.
         var failed: [PendingOriginal] = []
+
+        /// Reset only rows whose replacement disappeared. A complete retry
+        /// clears the old decline banner and requests the normal success haptic.
+        @MainActor
+        func updateRetryFeedback<Row: Identifiable>(
+            in rows: inout [Row], state: WritableKeyPath<Row, CompressionState>, error: inout String?
+        ) -> Bool where Row.ID == String {
+            let missing = Set(failed.map(\.assetId))
+            for index in rows.indices where missing.contains(rows[index].id) {
+                rows[index][keyPath: state] = .waiting
+            }
+            if !missing.isEmpty {
+                error = OriginalsCommit.missingReplacementMessage
+            } else if kept.isEmpty, error == OriginalsCommit.copiesKeptMessage {
+                error = nil
+            }
+            return !committed.isEmpty && missing.isEmpty && kept.isEmpty
+        }
     }
 
     /// What `removeCopies` did, so callers stop showing rows the library has
@@ -723,6 +758,21 @@ enum OriginalsCommit {
         var kept: [PendingOriginal] = []
         /// True when every copy this call targeted is gone.
         var allCopiesRemoved: Bool = false
+
+        /// Completed originals have already left the list. Only rows from
+        /// this operation can become eligible again or retain an outstanding choice.
+        @MainActor
+        func updateRemainingRows<Row: Identifiable>(
+            _ rows: inout [Row], attempted: [PendingOriginal], state: WritableKeyPath<Row, CompressionState>
+        ) where Row.ID == String {
+            let attemptedIds = Set(attempted.map(\.assetId))
+            let keptIds = Set(kept.map(\.assetId))
+            for index in rows.indices where attemptedIds.contains(rows[index].id) {
+                rows[index][keyPath: state] = keptIds.contains(rows[index].id)
+                    ? .keptOriginal(reason: L10n.string("Original kept — both versions in your library"))
+                    : .waiting
+            }
+        }
     }
 
     /// Splits items by whether their original is still in the library. The
@@ -758,11 +808,26 @@ enum OriginalsCommit {
         _ pending: [PendingOriginal],
         photoService: PhotoLibraryService = .shared
     ) async -> Outcome {
+        await commit(pending, existingIds: { await photoService.existingIds($0) }, deleteOriginals: { ids in
+            do {
+                // A stopped batch still commits the copies already saved.
+                return try await ignoringCancellation { try await photoService.deleteAssets(identifiers: ids).deletedIds }
+            } catch {
+                return (error as? PhotoServiceError)?.deletionOutcome?.deletedIds ?? []
+            }
+        })
+    }
+
+    static func commit(
+        _ pending: [PendingOriginal],
+        existingIds: ([String]) async -> Set<String>,
+        deleteOriginals: ([String]) async -> Set<String>
+    ) async -> Outcome {
         guard !pending.isEmpty else { return Outcome(committed: [], kept: []) }
         // Never delete an original whose copy is gone: verify replacements
         // first and fail those items out without touching their originals.
         let replacementIds = pending.compactMap(\.swap.replacementId)
-        let existingReplacements = await photoService.existingIds(replacementIds)
+        let existingReplacements = await existingIds(replacementIds)
         var viable: [PendingOriginal] = []
         var failed: [PendingOriginal] = []
         viable.reserveCapacity(pending.count)
@@ -783,16 +848,10 @@ enum OriginalsCommit {
         let ids = viable.map(\.assetId)
         // A decline or a partial failure throws; the presence check below
         // decides what happened either way.
-        var deleted = Set<String>()
-        do {
-            // Also after Stop: the copies are saved, so their originals must go.
-            deleted = try await ignoringCancellation { try await photoService.deleteAssets(identifiers: ids).deletedIds }
-        } catch {
-            deleted = (error as? PhotoServiceError)?.deletionOutcome?.deletedIds ?? []
-        }
+        let deleted = await deleteOriginals(ids)
         let sizes = Dictionary(viable.map { ($0.assetId, $0.originalSize) }, uniquingKeysWith: { first, _ in first })
         CleanupLedger.shared.publishDeletion(deletedIds: deleted, sizeOf: { sizes[$0] ?? 0 })
-        let split = partition(viable, id: \.assetId, stillPresent: await photoService.existingIds(ids))
+        let split = partition(viable, id: \.assetId, stillPresent: await existingIds(ids))
         for item in split.committed {
             item.swap.finalizeCompleted(compressedSize: item.compressedSize)
         }
@@ -818,9 +877,18 @@ enum OriginalsCommit {
         _ kept: [PendingOriginal],
         photoService: PhotoLibraryService = .shared
     ) async -> CopiesOutcome {
+        await removeCopies(kept, existingIds: { await photoService.existingIds($0) },
+                           deleteCopies: { _ = try? await photoService.deleteAssets(identifiers: $0) })
+    }
+
+    static func removeCopies(
+        _ kept: [PendingOriginal],
+        existingIds: ([String]) async -> Set<String>,
+        deleteCopies: ([String]) async -> Void
+    ) async -> CopiesOutcome {
         // An original that vanished outside the app is already replaced: the
         // end state holds, so complete those rows and never touch their copies.
-        let existingOriginals = await photoService.existingIds(kept.map(\.assetId))
+        let existingOriginals = await existingIds(kept.map(\.assetId))
         var active: [PendingOriginal] = []
         var completed: [PendingOriginal] = []
         active.reserveCapacity(kept.count)
@@ -834,9 +902,9 @@ enum OriginalsCommit {
         }
         let copyIds = active.compactMap(\.swap.replacementId)
         if !copyIds.isEmpty {
-            _ = try? await photoService.deleteAssets(identifiers: copyIds)
+            await deleteCopies(copyIds)
         }
-        let stillPresent = await photoService.existingIds(copyIds)
+        let stillPresent = await existingIds(copyIds)
         var keptRows: [PendingOriginal] = []
         for item in active {
             let copyGone = item.swap.replacementId.map { !stillPresent.contains($0) } ?? true

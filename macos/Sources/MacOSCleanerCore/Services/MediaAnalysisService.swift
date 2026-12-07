@@ -31,11 +31,17 @@ private struct NearMatchEntry {
 public actor MediaAnalysisService {
     private let photos: PhotoLibraryService
     private let store: SQLiteStore
+    private let readChangeStamp: FileChangeStampReader
     private static let workerLimit = 4
 
     public init(photos: PhotoLibraryService, store: SQLiteStore) {
+        self.init(photos: photos, store: store, readChangeStamp: DuplicateDetector.changeStamp(of:))
+    }
+
+    init(photos: PhotoLibraryService, store: SQLiteStore, readChangeStamp: @escaping FileChangeStampReader) {
         self.photos = photos
         self.store = store
+        self.readChangeStamp = readChangeStamp
     }
 
     public func analyze(
@@ -87,7 +93,7 @@ public actor MediaAnalysisService {
         for item in targets {
             try Task.checkCancellation()
             guard let url = item.url else { continue }
-            if let stamp = DuplicateDetector.changeStamp(of: url) {
+            if let stamp = readChangeStamp(url) {
                 let key = "hash:" + item.reviewKey + "|\(stamp.inode)|\(stamp.changedAtNanoseconds)"
                 if let cached = try await store.loadCleanupState(String.self, key: key) {
                     digests[item.id] = cached

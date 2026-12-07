@@ -12,8 +12,8 @@ enum LoadStall {
     /// Seconds since `origin` on the continuous clock. It keeps running while the
     /// device sleeps, as `Task.sleep` does, so the deadline and the sleep share
     /// one timebase. Uptime would pause during sleep and push a stall back by the sleep time.
-    static func now() -> TimeInterval {
-        let elapsed = (ContinuousClock.now - origin).components
+    static func now(at instant: ContinuousClock.Instant = .now) -> TimeInterval {
+        let elapsed = (instant - origin).components
         return TimeInterval(elapsed.seconds) + TimeInterval(elapsed.attoseconds) / 1e18
     }
 }
@@ -44,9 +44,11 @@ struct StallDeadline: Sendable {
 /// arbitrary queues, so they only hop into this actor.
 actor StallWatch {
     private var deadline: StallDeadline
+    private let clock: @Sendable () -> ContinuousClock.Instant
 
-    init(limit: TimeInterval = LoadStall.limit) {
-        deadline = StallDeadline(limit: limit, startedAt: LoadStall.now())
+    init(limit: TimeInterval = LoadStall.limit, clock: @escaping @Sendable () -> ContinuousClock.Instant = { .now }) {
+        self.clock = clock
+        deadline = StallDeadline(limit: limit, startedAt: LoadStall.now(at: clock()))
     }
 
     func recordProgress(at now: TimeInterval) {
@@ -54,12 +56,16 @@ actor StallWatch {
     }
 
     func remaining() -> TimeInterval {
-        deadline.remaining(at: LoadStall.now())
+        deadline.remaining(at: LoadStall.now(at: clock()))
     }
 }
 
 /// Calls `onStall` once the watch runs out of time. Cancel the returned task to stop it.
-func watchForStall(_ watch: StallWatch, onStall: @escaping @Sendable () -> Void) -> Task<Void, Never> {
+func watchForStall(
+    _ watch: StallWatch,
+    sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0, clock: .continuous) },
+    onStall: @escaping @Sendable () -> Void
+) -> Task<Void, Never> {
     Task {
         while !Task.isCancelled {
             let remaining = await watch.remaining()
@@ -67,7 +73,7 @@ func watchForStall(_ watch: StallWatch, onStall: @escaping @Sendable () -> Void)
                 onStall()
                 return
             }
-            try? await Task.sleep(for: .seconds(remaining))
+            try? await sleep(.seconds(remaining))
         }
     }
 }

@@ -132,6 +132,21 @@ enum SavedScanStore {
         return Set(await load([String].self, name: "\(name).selection")?.payload ?? [])
     }
 
+    /// A first load can lose ownership while its selection file is being read.
+    /// Only the winning load installs and persists the still-listed picks.
+    static func restoreFirstSelection(
+        name: String, pending: () -> Bool, listed: () -> [String],
+        read: @MainActor (String) async -> Set<String> = SavedScanStore.selection(name:),
+        apply: (Set<String>) -> Void
+    ) async {
+        guard pending(), !Task.isCancelled else { return }
+        let saved = await read(name)
+        guard pending(), !Task.isCancelled else { return }
+        let picks = saved.intersection(listed())
+        apply(picks)
+        saveSelection(picks, name: name)
+    }
+
     /// Maps a PhotoKit authorization status to a scope that is safe to store
     /// with a progress checkpoint. Denied and unknown states cannot produce a
     /// usable checkpoint.

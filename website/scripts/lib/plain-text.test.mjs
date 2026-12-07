@@ -39,3 +39,16 @@ test('decodes exactly once: an encoded reference stays visible as text', () => {
   assert.equal(plainText('&#38;mdash;'), '&mdash;');
   assert.equal(plainText('&amp;#8212;'), '&#8212;');
 });
+
+// 61c350c. Exhaust every Unicode value (including invalid surrogates),
+// plus the first out-of-range value. Check both bare and nested references.
+test('numeric references decode exactly once throughout the Unicode range', () => {
+  for (let value = 0; value <= 0x110000; value++) {
+    for (const reference of [`&#${value};`, `&#x${value.toString(16)};`]) {
+      const valid = value > 0 && value <= 0x10ffff && !(value >= 0xd800 && value <= 0xdfff);
+      const decoded = valid ? String.fromCodePoint(value).replace(/\s/g, ' ') : reference;
+      assert.equal(plainText('a' + reference + 'b'), 'a' + decoded + 'b');
+      assert.equal(plainText(reference.replace('&', '&amp;')), reference);
+    }
+  }
+});

@@ -41,11 +41,10 @@ Run these from inside each folder:
   in `macos/AGENTS.md` under "Network and dependencies".
 - Strict concurrency everywhere — fix warnings, don't silence them. macOS
   targets are Swift 6: services are actors, state is `@Observable`.
-- All user-facing strings go through the String Catalogs. iOS ships 21
-  languages (including RTL); the Mac app's catalog is English-only in this
-  release and CI has no Mac localization gate yet. On iOS,
-  `Localizable.xcstrings` (app) and `AppShortcuts.xcstrings` (Siri phrases)
-  are not interchangeable.
+- Both Apple apps ship 21 languages through String Catalogs. Edit their translation
+  sources and run the platform's localization refresh. iOS generates its app
+  catalog for the app and widget, and keeps Siri phrases in `AppShortcuts.xcstrings`.
+  SwiftPM generates separate resource bundles for the Mac Core and AppKit targets.
 - Layout reads the window or view size, never the device — enforced on iOS by
   `npm run check:duo`.
 - iOS library loading must stay fast on 25,000+ item libraries. Read
@@ -73,10 +72,9 @@ Run these from inside each folder:
 - `.github/workflows/growth.yml`: iOS App Store creatives, when their inputs
   change.
 - `.github/workflows/macos.yml`: the Mac app, when `macos/` changes.
-- CI diffs generated files and fails on drift: iOS localization catalogs must
-  be byte-identical after `ios/scripts/localization/refresh.sh`, website
-  localized pages and `site-strings.json` must match their sources, and growth
-  manifests must match the rendered creatives.
+- CI compares iOS localization keys and the tracked Info.plist catalog
+  after refresh. The site checks its extracted translation strings and builds
+  the localized pages. Growth manifests must match the rendered creatives.
 - The `site` job also runs `ios`'s `npm run check:duo` on Linux, so a
   website-only PR can fail on iOS layout rules.
 - `macos.yml` also builds the `tidybyte-mcp` server, runs

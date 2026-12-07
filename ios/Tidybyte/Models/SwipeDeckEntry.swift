@@ -73,10 +73,13 @@ enum SwipeDeckStore {
 
     /// Removes this deck's decisions for the given photos (an undo, an unmark).
     @discardableResult
-    static func remove(assetIds: Set<String>, deckKey: String, context: ModelContext) -> Bool {
+    static func remove(
+        assetIds: Set<String>, deckKey: String, context: ModelContext,
+        fetch: (ModelContext, FetchDescriptor<SwipeDeckEntry>) throws -> [SwipeDeckEntry] = { try $0.fetch($1) }
+    ) -> Bool {
         guard !assetIds.isEmpty else { return true }
         let ids = Array(assetIds)
-        let entries = (try? context.fetch(FetchDescriptor<SwipeDeckEntry>(
+        let entries = (try? fetch(context, FetchDescriptor<SwipeDeckEntry>(
             predicate: #Predicate { $0.deckKey == deckKey && ids.contains($0.assetLocalIdentifier) }
         ))) ?? []
         entries.forEach(context.delete)

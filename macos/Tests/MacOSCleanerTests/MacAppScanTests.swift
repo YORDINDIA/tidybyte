@@ -1,6 +1,8 @@
 import AppKit
 import Foundation
+import Observation
 import SwiftUI
+import Synchronization
 @testable import MacOSCleanerAppKit
 @testable import MacOSCleanerCore
 import XCTest
@@ -227,11 +229,24 @@ final class MacAppScanTests: XCTestCase {
         XCTAssertNil(defaults.string(forKey: "cleanupPosture"), "Posture was not saved, so Cancel must not persist it")
     }
 
-    /// The default export name must be a valid file name: the numeric date style puts "/" in it for en_US.
-    func testDatabaseExportFileNameIsAValidISODate() {
-        let name = AppViewModel.databaseExportFileName(on: Date(timeIntervalSince1970: 1_700_000_000))
-        XCTAssertFalse(name.contains("/"))
-        XCTAssertNotNil(name.range(of: #"^MacOSCleaner-\d{4}-\d{2}-\d{2}\.sqlite$"#, options: .regularExpression))
+    /// Exporting on either side of a UTC month boundary always produces exactly
+    /// one filename component with the Gregorian calendar date of the export.
+    func testDatabaseExportFileNameIsAValidISODate() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(secondsFromGMT: 0))
+        for year in [1900, 1999, 2000, 2024, 2100] {
+            for month in 1...12 {
+                let start = try XCTUnwrap(calendar.date(from: DateComponents(year: year, month: month, day: 1)))
+                for seconds in [-1, 0, 86_399] {
+                    let date = start.addingTimeInterval(Double(seconds))
+                    let expected = String(
+                        format: "MacOSCleaner-%04d-%02d-%02d.sqlite",
+                        calendar.component(.year, from: date), calendar.component(.month, from: date),
+                        calendar.component(.day, from: date))
+                    XCTAssertEqual(AppViewModel.databaseExportFileName(on: date), expected)
+                }
+            }
+        }
     }
 
     /// Clear All Data must not be undone by a settings save that was still pending.
@@ -251,5 +266,33 @@ final class MacAppScanTests: XCTestCase {
         async let second: Void = model.loadStorageTimeline()
         _ = await (first, second)
         XCTAssertFalse(model.isLoadingTimeline)
+    }
+}
+
+extension MacAppScanTests {
+    func testEachScanFixtureRemovesItsTemporaryRootOnReturn() async throws {
+        for withCache in [false, true] {
+            let (model, _) = try makeModel()
+            try await scanFixture(model, withCache: withCache)
+            let fixture = try XCTUnwrap(model.selectedFolders.first)
+            XCTAssertFalse(FileManager.default.fileExists(atPath: fixture.path), fixture.path)
+        }
+    }
+
+    func testSharedNoticesOwnEachMonitorHistoryErrorChange() throws {
+        let (model, _) = try makeModel()
+        for message in ["history unavailable", "store unavailable", nil, "history unavailable"] {
+            let shared = Mutex(false)
+            let dashboard = Mutex(false)
+            withObservationTracking { _ = StatusNotices(model: model).body } onChange: {
+                shared.withLock { $0 = true }
+            }
+            withObservationTracking { _ = MonitorView(model: model.monitor).body } onChange: {
+                dashboard.withLock { $0 = true }
+            }
+            model.monitor.lastError = message
+            XCTAssertTrue(shared.withLock { $0 })
+            XCTAssertFalse(dashboard.withLock { $0 })
+        }
     }
 }

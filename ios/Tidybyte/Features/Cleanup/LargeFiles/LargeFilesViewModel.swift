@@ -100,12 +100,13 @@ final class LargeFilesViewModel {
     /// formatter as every other size in this feature: `thresholdMB` is a Double
     /// in megabytes, so passing it straight to the byte formatter rendered a
     /// 10 MB limit as "10 bytes".
-    static func droppedSelectionNoticeText(count: Int, thresholdMB: Double) -> String {
+    static func droppedSelectionNoticeText(count: Int, thresholdMB: Double, language: AppLanguage? = nil) -> String {
         L10n.format(
             "%lld pick cleared: below the %@ size limit.",
+            language: language,
             fallback: "%lld picks cleared: below the %@ size limit.",
             count,
-            Int64(thresholdMB * 1_000_000).formattedFileSize
+            Formatters.fileSize(Int64(thresholdMB * 1_000_000), language: language)
         )
     }
 
@@ -195,15 +196,21 @@ final class LargeFilesViewModel {
         await load()
     }
 
-    func load() async {
+    func load(
+        fetchAssets: @MainActor () async -> [AssetSummary] = { await PhotoLibraryService.shared.fetchAssets(filter: .allMedia) },
+        readSelection: @MainActor (String) async -> Set<String> = SavedScanStore.selection(name:)
+    ) async {
         isLoading = true
+        defer { isLoading = false }
         errorMessage = nil
-        let allAssets = await photoService.fetchAssets(filter: .allMedia)
-        // The first load after a launch brings back the saved picks.
-        let savedPicks = hasLoadedAssets ? nil : await SavedScanStore.selection(name: Self.savedName)
-        // A load another one already finished must not replace the picks.
-        apply(allAssets, restoring: hasLoadedAssets ? nil : savedPicks)
-        isLoading = false
+        let firstLoad = !hasLoadedAssets
+        let allAssets = await fetchAssets()
+        guard !Task.isCancelled, !firstLoad || !hasLoadedAssets else { return }
+        let savedPicks = firstLoad ? await readSelection(Self.savedName) : nil
+        // Both the assets and the picks belong to this load. A newer first
+        // load may already have presented a different library snapshot.
+        guard !Task.isCancelled, !firstLoad || !hasLoadedAssets else { return }
+        apply(allAssets, restoring: savedPicks)
     }
 
     /// Re-fetch without flipping `isLoading`, so existing content stays under the pull-to-refresh

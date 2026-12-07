@@ -170,7 +170,8 @@ enum ExploreTreeBuilder {
         }
         if group.id.hasPrefix("age:") {
             let bucket = String(group.id.dropFirst(4))
-            return files.filter { ageBucketID(for: $0) == bucket }
+            let now = Date()
+            return files.filter { ageBucketID(for: $0, now: now) == bucket }
         }
         if group.id == "__other__" {
             return []
@@ -184,11 +185,9 @@ enum ExploreTreeBuilder {
     }
 
     /// Age-bucket id matching `buildAgeGroups` ("7d" | "30d" | "90d" | "1y" | "older" | "unknown").
-    static func ageBucketID(for file: FileRecord) -> String {
-        guard let touched = lastTouchedDate(for: file) else {
-            return "unknown"
-        }
-        let days = Date().timeIntervalSince(touched) / 86_400
+    static func ageBucketID(for file: FileRecord, now: Date) -> String {
+        guard let touched = lastTouchedDate(for: file) else { return "unknown" }
+        let days = now.timeIntervalSince(touched) / 86_400
         if days <= 7 {
             return "7d"
         }
@@ -223,7 +222,7 @@ enum ExploreTreeBuilder {
         case .byType:
             buildTypeGroups(files: files, maxChildren: maxChildren, language: language)
         case .byAge:
-            buildAgeGroups(files: files, language: language)
+            buildAgeGroups(files: files, language: language, now: Date())
         }
     }
 
@@ -355,7 +354,7 @@ enum ExploreTreeBuilder {
 
     // MARK: - By Age
 
-    private static func buildAgeGroups(files: [FileRecord], language: AppLanguage?) -> [ExploreGroup] {
+    static func buildAgeGroups(files: [FileRecord], language: AppLanguage?, now: Date) -> [ExploreGroup] {
         let buckets: [(id: String, title: String)] = [
             ("7d", L10n.string("Last 7 days", language: language)),
             ("30d", L10n.string("Last 30 days", language: language)),
@@ -364,7 +363,7 @@ enum ExploreTreeBuilder {
             ("older", L10n.string("Over a year ago", language: language)),
             ("unknown", L10n.string("Unknown date", language: language))
         ]
-        let grouped = Dictionary(grouping: files) { ageBucketID(for: $0) }
+        let grouped = Dictionary(grouping: files) { ageBucketID(for: $0, now: now) }
         var groups: [ExploreGroup] = []
         for (index, bucket) in buckets.enumerated() {
             guard let bucketMembers = grouped[bucket.id], !bucketMembers.isEmpty else {

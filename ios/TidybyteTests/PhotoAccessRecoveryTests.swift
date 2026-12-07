@@ -18,20 +18,29 @@ final class PhotoAccessRecoveryTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
-        // The copy assertions pin English text, and the presentations hold
-        // catalog *keys*, so English is what they hand back regardless of the
-        // override. Pinned anyway by `save(.english)` and not `save(nil)`:
-        // `nil` restores the *device* language, so on a non-English simulator one
-        // leftover override would otherwise leak into these tests and fail them
-        // for an unrelated reason.
+        pinEnglishForCopyAssertions()
+    }
+
+    private func pinEnglishForCopyAssertions() {
         LanguagePreferenceStore.save(.english)
     }
 
     override func tearDown() {
-        // Hand the device language back, so this file cannot leak an override
-        // into whatever runs next.
         LanguagePreferenceStore.save(nil)
+        XCTAssertNil(L10n.currentOverride)
         super.tearDown()
+    }
+
+    func testEnglishCopyFixtureOverridesEveryPriorLanguage() {
+        XCTAssertEqual(L10n.currentOverride, .english, "setUp must pin the test host before the first lookup")
+        for previous in AppLanguage.allCases {
+            LanguagePreferenceStore.save(previous)
+            pinEnglishForCopyAssertions()
+            XCTAssertEqual(L10n.currentOverride, .english)
+            for key in Self.recoveryKeys {
+                XCTAssertEqual(L10n.string(key), key, previous.rawValue)
+            }
+        }
     }
 
     // MARK: - Deck reason
@@ -268,6 +277,36 @@ final class PhotoAccessRecoveryTests: XCTestCase {
             "No Photos Shared Yet",
             "the title must be the key too, not the German value"
         )
+    }
+
+    func testFrenchRecoveryInstructionsAddressTheReaderFormally() {
+        let messages = [PhotoRecoveryPresentation.limitedNoSelection.message,
+                        PhotoRecoveryPresentation.limitedAlbums.message,
+                        PhotoRecoveryPresentation.limitedAlbumsNeedFullAccess.message]
+        for key in PhotoRecoveryPresentation.accessReturnedNothing.steps + messages {
+            let text = L10n.string(key, language: .french)
+            XCTAssertNotNil(text.range(of: #"(?i)\b(?:vos|vous|\p{L}+ez)\b"#, options: .regularExpression), key)
+            let informal = #"(?i)\b(?:tu|tes|ton|ta|reviens|touche|ouvre|vérifie|choisis|passe|désactive|réactive)\b"#
+            XCTAssertNil(text.range(of: informal, options: .regularExpression), text)
+        }
+    }
+
+    func testLimitedRecoveryTranslationsExplainUnsharedPhotosAndUnavailableAlbums() throws {
+        for count in [0, 1, 2, 23, 1000] {
+            let album = try XCTUnwrap(AlbumListEmptyReason.resolve(status: .limited, totalAssetCount: count)).recovery
+            if count == 0 {
+                let deck = try XCTUnwrap(PhotoLibraryEmptyReason.resolve(status: .limited, totalAssetCount: count)).recovery
+                for key in [deck.title, deck.message, album.message] {
+                    let text = L10n.string(key, language: .russian).lowercased()
+                    XCTAssertTrue(text.contains("не добавлен"), text)
+                    XCTAssertFalse(text.contains("не открыт"), text)
+                }
+            } else {
+                let text = L10n.string(album.message, language: .telugu)
+                XCTAssertTrue(text.contains("చూడలేక"), text)
+                XCTAssertFalse(text.contains("చూడలేదు"), text)
+            }
+        }
     }
 
     func testLiveLanguageBundlesResolveEveryRecoveryKey() {

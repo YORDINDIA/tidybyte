@@ -79,18 +79,28 @@ final class MacCoreReviewFixTests: XCTestCase {
 
     // MARK: - Duplicate detection: hard links and change stamps
 
-    func testHardLinkedMembersLeaveNoTrashTarget() {
-        let first = fileRecord(id: "a", path: "/tmp/tidybyte-test/a.txt", linkCount: 2)
-        let second = fileRecord(id: "b", path: "/tmp/tidybyte-test/b.txt", linkCount: 2)
-        XCTAssertNil(DuplicateDetector.selectKeeper(sortedNewestFirst: [first, second]))
-    }
-
-    func testHardLinkedKeeperIsKeptAndSeparateCopyIsTheTarget() throws {
-        let linked = fileRecord(id: "linked", path: "/tmp/tidybyte-test/linked.txt", linkCount: 2)
-        let copy = fileRecord(id: "copy", path: "/tmp/tidybyte-test/copy.txt", linkCount: 1)
-        let result = try XCTUnwrap(DuplicateDetector.selectKeeper(sortedNewestFirst: [copy, linked]))
-        XCTAssertEqual(result.keeper.id, "linked")
-        XCTAssertEqual(result.duplicates.map(\.id), ["copy"])
+    func testHardLinksNeverBecomeDuplicateTargets() {
+        // Enumerate every ordered group up to five copies, with both unknown and
+        // single-link metadata and a hard-linked file in every possible position.
+        let linkCounts: [Int?] = [nil, 1, 2]
+        var groups: [[FileRecord]] = [[]]
+        for depth in 1...5 {
+            groups = groups.flatMap { prefix in
+                linkCounts.map { count in
+                    var record = fileRecord(id: String(depth), path: "/tmp/copy-\(depth)", linkCount: 1)
+                    record.linkCount = count
+                    return prefix + [record]
+                }
+            }
+            for group in groups {
+                let linked = group.filter { ($0.linkCount ?? 1) > 1 }
+                let keeperID = (linked.first ?? group[0]).id
+                let targets = group.filter { $0.id != keeperID && !linked.map(\.id).contains($0.id) }
+                let result = DuplicateDetector.selectKeeper(sortedNewestFirst: group)
+                XCTAssertEqual(result?.keeper.id, targets.isEmpty ? nil : keeperID)
+                XCTAssertEqual(result?.duplicates.map(\.id) ?? [], targets.map(\.id))
+            }
+        }
     }
 
     func testChangeStampReportsInodeAndNanosecondChangeTime() throws {
@@ -105,14 +115,20 @@ final class MacCoreReviewFixTests: XCTestCase {
 
     // MARK: - Log roots match the folder exactly
 
-    func testLogRootMatchesOnlyTheLogFolderItself() {
+    func testLogRootMatchesOnlyTheLogFolderItselfAndItsDescendants() {
         let home = "/Users/tester"
-        XCTAssertTrue(CleanerRuleEngine.isMacOSLogPath("/Library/Logs", home: home))
-        XCTAssertTrue(CleanerRuleEngine.isMacOSLogPath("/Users/tester/Library/Logs", home: home))
-        XCTAssertTrue(CleanerRuleEngine.isMacOSLogPath("/Users/tester/Library/Logs/app/run.txt", home: home))
-        XCTAssertFalse(CleanerRuleEngine.isMacOSLogPath("/Users/tester/Library/Logs-backup/run.txt", home: home))
-        XCTAssertFalse(CleanerRuleEngine.isMacOSLogPath("/Users/tester/Library/Logsx", home: home))
-        XCTAssertFalse(CleanerRuleEngine.isMacOSLogPath("/Users/other/Library/Logs/run.txt", home: home))
+        let roots = ["", home, home + "2", home + "/project", "/Volumes/work"]
+        for root in roots {
+            for library in ["Library", "library", "Library-copy"] {
+                for folder in ["Logs", "logs", "Logs-backup", "Logsx"] {
+                    for suffix in ["", "/entry", "/a/b/測試"] {
+                        let path = "\(root)/\(library)/\(folder)\(suffix)"
+                        let expected = (root.isEmpty || root == home) && library == "Library" && folder == "Logs"
+                        XCTAssertEqual(CleanerRuleEngine.isMacOSLogPath(path, home: home), expected, path)
+                    }
+                }
+            }
+        }
     }
 
     // MARK: - Docker, credential names and permission paths

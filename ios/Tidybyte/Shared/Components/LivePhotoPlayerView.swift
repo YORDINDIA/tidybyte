@@ -31,30 +31,38 @@ struct LivePhotoPlayerView: UIViewRepresentable {
     }
 
     func updateUIView(_ uiView: PHLivePhotoView, context: Context) {
+        update(uiView, coordinator: context.coordinator) { id, size in
+            await photoService.loadLivePhoto(for: id, targetSize: size)
+        }
+    }
+
+    func update(
+        _ uiView: PHLivePhotoView,
+        coordinator: Coordinator,
+        load: @escaping @MainActor (String, CGSize) async -> PHLivePhoto?
+    ) {
         if uiView.backgroundColor != backgroundColor {
             uiView.backgroundColor = backgroundColor
         }
         // COMP-14: the page went inactive — tear down immediately (a pager
         // keeps adjacent pages alive, so dismantleUIView is never called).
         guard isActive else {
-            unload(uiView, coordinator: context.coordinator)
+            unload(uiView, coordinator: coordinator)
             return
         }
 
-        if context.coordinator.loadedAssetId != assetId {
-            context.coordinator.loadedAssetId = assetId
+        if coordinator.loadedAssetId != assetId {
+            coordinator.loadedAssetId = assetId
             uiView.livePhoto = nil
-            context.coordinator.hasAutoPlayed = false
+            coordinator.hasAutoPlayed = false
 
-            let coordinator = context.coordinator
-            let service = photoService
             let size = targetSize
             let shouldAutoPlay = autoPlay
             let view = uiView
 
             coordinator.loadTask?.cancel()
             coordinator.loadTask = Task { @MainActor in
-                let livePhoto = await service.loadLivePhoto(for: assetId, targetSize: size)
+                let livePhoto = await load(assetId, size)
                 guard !Task.isCancelled else { return }
                 guard coordinator.loadedAssetId == assetId else { return }
                 view.livePhoto = livePhoto

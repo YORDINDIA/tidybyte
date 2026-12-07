@@ -30,7 +30,7 @@ private class Wave2MockURLProtocol: URLProtocol {
 }
 
 final class SQLiteStoreWave2Tests: XCTestCase {
-    private func seedV6Database(at url: URL) throws {
+    func seedV6Database(at url: URL) throws {
         var handle: OpaquePointer?
         let openFlags = SQLITE_OPEN_CREATE | SQLITE_OPEN_READWRITE
         XCTAssertEqual(sqlite3_open_v2(url.path, &handle, openFlags, nil), SQLITE_OK)

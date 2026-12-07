@@ -1,5 +1,6 @@
 import Photos
 import SwiftData
+import UIKit
 import XCTest
 @testable import Tidybyte
 
@@ -21,25 +22,150 @@ final class CompressionRegressionTests: XCTestCase {
         id: String,
         pixelWidth: Int,
         pixelHeight: Int,
-        fileSize: Int64 = 100_000_000
+        fileSize: Int64 = 100_000_000,
+        mediaType: MediaType = .video,
+        isLivePhoto: Bool = false
     ) -> AssetSummary {
         AssetSummary(
             id: id,
-            mediaType: .video,
+            mediaType: mediaType,
             creationDate: nil,
             modificationDate: nil,
             pixelWidth: pixelWidth,
             pixelHeight: pixelHeight,
-            duration: 10,
+            duration: mediaType == .video ? 10 : 0,
             fileSize: fileSize,
             filename: nil,
             isFavorite: false,
             isBurst: false,
             burstIdentifier: nil,
-            isLivePhoto: false,
+            isLivePhoto: isLivePhoto,
             isScreenshot: false,
             isLocallyAvailable: true
         )
+    }
+
+    func testRecoveredCopiesAreExcludedOnlyWhenTheyStillExist() async throws {
+        let schema = Schema([CompressionRecord.self])
+        container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
+        let context = container.mainContext
+        for recovered in 0..<4 {
+            for present in 0..<4 {
+                let ids = (0..<2).map { "recover-\(recovered)-\(present)-\($0)" }
+                let swaps = try ids.map { try CompressionSwap(mediaType: .video, assetId: $0, originalSize: 100,
+                                                               exportPreset: "720p", modelContext: context) }
+                for (id, swap) in zip(ids, swaps) { swap.recordReplacement(id: id + "-copy", size: 70) }
+                let excluded = await CompressionBatchRunner.previouslyCompletedIDs(modelContext: context, reconcile: { _ in
+                    for index in ids.indices where recovered & (1 << index) != 0 { swaps[index].finalizeKeptBoth() }
+                }, existingIDs: { requested in
+                    Set(ids.indices.filter { present & (1 << $0) != 0 }.map { ids[$0] + "-copy" }).intersection(requested)
+                })
+                XCTAssertEqual(excluded, Set(ids.indices.filter { recovered & present & (1 << $0) != 0 }.map { ids[$0] }))
+            }
+        }
+    }
+
+    func testPreflightIsProtectedAndProgressUsesThePostRecoveryCount() async {
+        let application = UIApplication.shared
+        let previous = application.isIdleTimerDisabled
+        defer { application.isIdleTimerDisabled = previous }
+        let ids = ["a", "b", "c"]
+        for initialIdleSetting in [false, true] {
+            for mask in 0..<8 {
+                application.isIdleTimerDisabled = initialIdleSetting
+                let eligible = ids.indices.filter { mask & (1 << $0) != 0 }.map { ids[$0] }
+                let (session, pending) = await CompressionSession.preparing(title: "Test batch") {
+                    XCTAssertTrue(application.isIdleTimerDisabled)
+                    await Task.yield()
+                    XCTAssertTrue(application.isIdleTimerDisabled)
+                    return eligible
+                }
+                XCTAssertEqual(pending, eligible)
+                XCTAssertEqual(session.total, eligible.count)
+                session.end()
+                XCTAssertEqual(application.isIdleTimerDisabled, initialIdleSetting)
+            }
+        }
+    }
+
+    func testExpirationAtTheEndOfTheFirstPassDoesNotRepeatForegroundFailures() async {
+        let active = CompressionSession.isAppActive
+        CompressionSession.isAppActive = { true }
+        defer { CompressionSession.isAppActive = active }
+        let ids = ["a", "b", "c"]
+        for mask in 1..<8 {
+            let deferred = ids.indices.filter { mask & (1 << $0) != 0 }.map { ids[$0] }
+            let session = CompressionSession.begin(title: "Test retry", total: ids.count)
+            var finalAttempts: [String] = []
+            await session.processItems(ids, isCancelled: { false }, setPhase: { _ in }) { id, finalPass in
+                if !finalPass {
+                    if id == ids.last { session.backgroundTimeEnded() }
+                    return deferred.contains(id) ? .later : .done
+                }
+                finalAttempts.append(id)
+                let decision = session.afterFailure(userStopped: false, error: CocoaError(.fileReadUnknown))
+                return decision == .retry ? .waitAndRetry : .done
+            }
+            XCTAssertEqual(finalAttempts, deferred)
+            XCTAssertEqual(session.done, ids.count)
+            session.end()
+        }
+    }
+
+    func testLivePhotoRefreshPublishesSavedMarksWithTheRebuiltRows() async {
+        let ids = ["a", "b", "c"]
+        let assets = ids.map { makeAsset(id: $0, pixelWidth: 20, pixelHeight: 10, mediaType: .photo, isLivePhoto: true) }
+        let model = LivePhotosConverterViewModel()
+        for mask in 0..<8 {
+            let saved = Set(ids.indices.filter { mask & (1 << $0) != 0 }.map { ids[$0] })
+            await model.refresh(fetch: { assets }, savedIDs: { saved.union(["no-longer-listed"]) })
+            let marked = model.items.compactMap { item -> String? in
+                guard case .copySaved = item.conversionState else { return nil }
+                return item.id
+            }
+            XCTAssertEqual(Set(marked), saved)
+            XCTAssertEqual(Set(LivePhotosConverterViewModel.eligibleIds(items: model.items, accepted: nil)), Set(ids).subtracting(saved))
+        }
+    }
+
+    func testStoppingAStillReadCancelsTheActualRequestAcrossRegistration() async throws {
+        enum Stop { case alreadyCancelled, insideStart, afterStart, none }
+        for id: Int32 in [7, 21, 2000] {
+            for stop in [Stop.alreadyCancelled, .insideStart, .afterStart, .none] {
+                let cancelled = LockedValue<[Int32]>([])
+                let started = AsyncStream<Void>.makeStream()
+                var late: (@Sendable (Error?) -> Void)?
+                var startCount = 0
+                let read = Task {
+                    if stop == .alreadyCancelled { withUnsafeCurrentTask { $0?.cancel() } }
+                    return try await LivePhotosConverterViewModel.readStillData(start: { chunk, finish in
+                        startCount += 1
+                        late = finish
+                        chunk(Data([1]))
+                        if stop == .insideStart { withUnsafeCurrentTask { $0?.cancel() } }
+                        if stop != .afterStart { chunk(Data([2])); finish(nil) }
+                        started.continuation.yield(())
+                        return id
+                    }, cancel: { id in cancelled.withValue { $0.append(id) } })
+                }
+                if stop == .afterStart {
+                    var iterator = started.stream.makeAsyncIterator()
+                    _ = await iterator.next()
+                    read.cancel()
+                    late?(nil)
+                }
+                switch await read.result {
+                case .success(let bytes):
+                    XCTAssertEqual(stop, .none)
+                    XCTAssertEqual(bytes, Data([1, 2]))
+                case .failure(let error):
+                    XCTAssertNotEqual(stop, .none)
+                    XCTAssertTrue(error is CancellationError)
+                }
+                XCTAssertEqual(startCount, stop == .alreadyCancelled ? 0 : 1)
+                XCTAssertEqual(cancelled.withValue { $0 }, stop == .alreadyCancelled ? [] : [id])
+            }
+        }
     }
 
     // MARK: - One delete prompt per batch
@@ -48,6 +174,102 @@ final class CompressionRegressionTests: XCTestCase {
         let split = OriginalsCommit.partition(["a", "b", "c"], id: { $0 }, stillPresent: ["b"])
         XCTAssertEqual(split.committed, ["a", "c"])
         XCTAssertEqual(split.kept, ["b"])
+    }
+
+    func testRemovingCopiesOnlyTouchesRowsWhoseOriginalStillExists() async throws {
+        let schema = Schema([CompressionRecord.self])
+        let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+        container = try ModelContainer(for: schema, configurations: [configuration])
+        let context = container.mainContext
+        // Each bit selects one of two rows. Vary which originals still exist
+        // and which copy deletions the library confirms after the prompt.
+        for originals in 0..<4 {
+            for remainingCopies in 0..<4 {
+                let prefix = "copies-\(originals)-\(remainingCopies)-"
+                let rows = try (0..<2).map { index -> PendingOriginal in
+                    let id = prefix + String(index)
+                    let swap = try CompressionSwap(mediaType: .video, assetId: id, originalSize: 100,
+                                                   exportPreset: "720p", modelContext: context)
+                    swap.recordReplacement(id: id + "-copy", size: 60)
+                    swap.finalizeKeptBoth()
+                    return PendingOriginal(assetId: id, originalSize: 100, compressedSize: 60, swap: swap)
+                }
+                var library = Set(rows.map { $0.assetId + "-copy" })
+                var requested: [[String]] = []
+                for (index, row) in rows.enumerated() where originals & (1 << index) != 0 {
+                    library.insert(row.assetId)
+                }
+                let outcome = await OriginalsCommit.removeCopies(rows, existingIds: { ids in
+                    Set(ids).intersection(library)
+                }, deleteCopies: { ids in
+                    requested.append(ids)
+                    for (index, row) in rows.enumerated() where remainingCopies & (1 << index) == 0 {
+                        let copy = row.assetId + "-copy"
+                        if ids.contains(copy) { library.remove(copy) }
+                    }
+                })
+
+                let active = rows.indices.filter { originals & (1 << $0) != 0 }
+                let kept = active.filter { remainingCopies & (1 << $0) != 0 }
+                let settled = rows.indices.filter { !active.contains($0) }
+                let deleteIds = active.map { rows[$0].assetId + "-copy" }
+                XCTAssertEqual(requested, deleteIds.isEmpty ? [] : [deleteIds])
+                XCTAssertEqual(outcome.completed.map(\.assetId), settled.map { rows[$0].assetId })
+                XCTAssertEqual(outcome.kept.map(\.assetId), kept.map { rows[$0].assetId })
+                XCTAssertEqual(outcome.allCopiesRemoved, kept.isEmpty)
+                let live = LivePhotosConverterViewModel()
+                let untouched = prefix + "unrelated"
+                live.items = (rows.map(\.assetId) + [untouched]).map { id in
+                    LivePhotoItem(id: id, asset: makeAsset(id: id, pixelWidth: 100, pixelHeight: 100, mediaType: .photo, isLivePhoto: true),
+                                  conversionState: .copySaved, replacementId: id + "-copy")
+                }
+                live.applyRemovedCopies(outcome, to: rows)
+                XCTAssertEqual(live.items.map(\.id), active.map { rows[$0].assetId } + [untouched])
+                XCTAssertEqual(live.keptOriginals.map(\.assetId), kept.map { rows[$0].assetId })
+                let available = active.filter { !kept.contains($0) }.map { rows[$0].assetId }
+                XCTAssertEqual(LivePhotosConverterViewModel.eligibleIds(items: live.items, accepted: nil), available)
+                for item in live.items {
+                    XCTAssertEqual(item.replacementId, available.contains(item.id) ? nil : item.id + "-copy")
+                }
+                let photo = PhotoCompressionViewModel()
+                let video = VideoCompressionViewModel()
+                let ids = rows.map(\.assetId) + [untouched]
+                let photos = ids.map { makeAsset(id: $0, pixelWidth: 100, pixelHeight: 100, mediaType: .photo) }
+                let videos = ids.map { makeAsset(id: $0, pixelWidth: 100, pixelHeight: 100) }
+                photo.photos = photos.map { PhotoItem(id: $0.id, asset: $0, compressionState: .copySaved) }
+                video.videos = videos.map { VideoItem(id: $0.id, asset: $0, compressionState: .copySaved) }
+                photo.selectedIds = Set(ids)
+                video.selectedIds = Set(ids)
+                photo.applyRemovedCopies(outcome, to: rows)
+                video.applyRemovedCopies(outcome, to: rows)
+                let visible = active.map { rows[$0].assetId } + [untouched]
+                XCTAssertEqual(photo.photos.map(\.id), visible)
+                XCTAssertEqual(video.videos.map(\.id), visible)
+                for selected in [photo.selectedIds, video.selectedIds] { XCTAssertEqual(selected, Set(visible)) }
+                for pending in [photo.keptOriginals, video.keptOriginals] {
+                    XCTAssertEqual(pending.map(\.assetId), kept.map { rows[$0].assetId })
+                }
+                for states in [photo.photos.map(\.compressionState), video.videos.map(\.compressionState)] {
+                    let labels = states.map { state in
+                        switch state {
+                        case .keptOriginal: "kept"
+                        case .waiting: "waiting"
+                        case .copySaved: "untouched"
+                        default: "unexpected"
+                        }
+                    }
+                    XCTAssertEqual(labels, active.map { kept.contains($0) ? "kept" : "waiting" } + ["untouched"])
+                }
+                let records = try context.fetch(FetchDescriptor<CompressionRecord>())
+                for (index, row) in rows.enumerated() {
+                    let record = try XCTUnwrap(records.first { $0.assetLocalIdentifier == row.assetId })
+                    let expected: CompressionOutcome = settled.contains(index) ? .completed :
+                        (kept.contains(index) ? .kept : .skipped)
+                    XCTAssertEqual(record.outcome, expected.rawValue)
+                    if settled.contains(index) { XCTAssertTrue(library.contains(row.assetId + "-copy")) }
+                }
+            }
+        }
     }
 
     func testPartitionKeepsEverythingWhenUserDeclines() {
@@ -120,6 +342,64 @@ final class CompressionRegressionTests: XCTestCase {
         XCTAssertEqual(records.first { $0.assetLocalIdentifier == "second" }?.outcome, "pending")
         await second.markFailed()
         XCTAssertEqual(records.first { $0.assetLocalIdentifier == "second" }?.outcome, "failed")
+    }
+
+    func testVideoCandidateSelectionExcludesEverySettledCopyEvenWhenTheFetchOverlaps() async throws {
+        let model = VideoCompressionViewModel()
+        let custom = try XCTUnwrap(CompressionPreset.presets.last)
+        let schema = Schema([CompressionRecord.self])
+        for settledBeforeFetch in 0..<4 {
+            for visibleCopies in 0..<4 {
+                container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
+                let context = container.mainContext
+                let rows = try ["a", "b"].map { id in
+                    let row = try CompressionJournal.beginPending(modelContext: context, mediaType: .video, assetId: id,
+                                                                  originalSize: 100, compressedSize: 60, exportPreset: "720p")
+                    CompressionJournal.recordReplacement(row, replacementId: id + "-copy", modelContext: context)
+                    return row
+                }
+                func settle(_ i: Int) {
+                    CompressionJournal.finalize(rows[i], outcome: i == 0 ? .completed : .kept, modelContext: context)
+                }
+                for i in rows.indices where settledBeforeFetch & (1 << i) != 0 { settle(i) }
+                // The kept original b remains available; completed original a is gone.
+                var library = ["unrelated", "b"]
+                if visibleCopies & 1 != 0 { library.insert("a-copy", at: 0) }
+                if visibleCopies & 2 != 0 { library.append("b-copy") }
+                model.videos = await model.candidateVideos(presets: ["b": custom], modelContext: context) {
+                    for i in rows.indices where settledBeforeFetch & (1 << i) == 0 { settle(i) }
+                    return library.map { self.makeAsset(id: $0, pixelWidth: 100, pixelHeight: 100) }
+                }
+                XCTAssertEqual(model.videos.map(\.id), ["unrelated", "b"])
+                XCTAssertEqual(model.videos.map { $0.selectedPreset.id }, [model.defaultPreset.id, custom.id])
+                model.selectAll()
+                XCTAssertEqual(model.selectedIds, ["unrelated", "b"])
+            }
+        }
+    }
+
+    func testKeptOriginalsCanRetryExactlyWhenAllTheirJournaledCopiesDisappear() async throws {
+        let schema = Schema([CompressionRecord.self])
+        // After a retry, the user can restore an older copy from Recently Deleted.
+        let pairs = [("a", "a-first"), ("a", "a-retry"), ("b", "b-copy")]
+        for reverse in [false, true] {
+            container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
+            let context = container.mainContext
+            for (id, copy) in reverse ? Array(pairs.reversed()) : pairs {
+                let row = try CompressionJournal.beginPending(modelContext: context, mediaType: .video, assetId: id,
+                                                              originalSize: 100, compressedSize: 60, exportPreset: "720p")
+                CompressionJournal.recordReplacement(row, replacementId: copy, modelContext: context)
+                CompressionJournal.finalize(row, outcome: .kept, modelContext: context)
+            }
+            for mask in 0..<8 {
+                let surviving = pairs.indices.filter { mask & (1 << $0) != 0 }.map { pairs[$0] }
+                let library = Set(surviving.map { $0.1 } + ["a", "b", "unrelated"])
+                let blocked = await CompressionBatchRunner.previouslyCompletedIDs(modelContext: context, reconcile: { _ in }) { ids in
+                    library.intersection(ids)
+                }
+                XCTAssertEqual(blocked, Set(surviving.map { $0.0 }))
+            }
+        }
     }
 
     func testPhotoCompressionCandidatesSkipCopiesSmallAndHEIC() {
@@ -265,6 +545,33 @@ final class CompressionRegressionTests: XCTestCase {
         let sizes: [String: Int64] = ["a": 10, "b": 0, "c": 0]
         let ids = sortedBatchIds(selected: Set(sizes.keys), fileSizes: sizes)
         XCTAssertEqual(ids, ["a", "b", "c"])
+    }
+
+    func testHistorySortOrdersEverySubsetByOriginalSizeOrQueryDate() {
+        // Largest refers to the original size shown in each row. Savings and outcome
+        // deliberately disagree with that order, including within equal-size pairs.
+        let samples: [(original: Int64, compressed: Int64, outcome: CompressionOutcome)] = [
+            (80, 10, .completed), (300, 299, .completed), (80, 0, .failed),
+            (0, 0, .skipped), (200, 0, .pending), (300, 180, .completed)
+        ]
+        let newestFirst = samples.enumerated().map { index, sample in
+            CompressionRecord(
+                assetLocalIdentifier: String(index), originalSizeBytes: sample.original,
+                compressedSizeBytes: sample.compressed, compressedAt: Date(timeIntervalSince1970: Double(100 - index)),
+                exportPreset: "720p", outcome: sample.outcome.rawValue
+            )
+        }
+        for mask in 0..<(1 << samples.count) {
+            let records = newestFirst.enumerated().compactMap { mask & (1 << $0.offset) != 0 ? $0.element : nil }
+            func ids(_ order: MediaSortOrder) -> [String] {
+                CompressionHistoryView.sortedRecords(records, by: order).map(\.assetLocalIdentifier)
+            }
+            let largest = [300, 200, 80, 0] as [Int64]
+            let expected = largest.flatMap { size in records.filter { $0.originalSizeBytes == size } }
+            XCTAssertEqual(ids(.largest), expected.map(\.assetLocalIdentifier), "mask \(mask)")
+            XCTAssertEqual(ids(.newest), records.map(\.assetLocalIdentifier))
+            XCTAssertEqual(ids(.oldest), records.reversed().map(\.assetLocalIdentifier))
+        }
     }
 
     // MARK: - COMP-01: history totals exclude failed records

@@ -103,6 +103,18 @@ final class AutoScanTests: XCTestCase {
         ))
     }
 
+    func testMaintenanceExitStatusReflectsEveryReturnedFailureCount() async {
+        let defaults = makeIsolatedDefaults()
+        for failures in [0, 1, 2, 7, 31] {
+            defaults.removeObject(forKey: AutoScanRunner.lastRunKey)
+            let code = await AutoScanRunner.runPass(defaults: defaults) {
+                .init(foldCount: 0, failureCount: failures, freedBytes: 0)
+            }
+            XCTAssertEqual(code, failures == 0 ? 0 : 1, "failures=\(failures)")
+            XCTAssertNotNil(defaults.object(forKey: AutoScanRunner.lastRunKey) as? Date)
+        }
+    }
+
     /// A failed maintenance pass must exit 1 and must not record a completed run.
     func testAutoScanFailedPassReturnsFailureExitCode() async {
         struct PassFailure: Error {}

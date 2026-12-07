@@ -478,11 +478,7 @@ public actor SQLiteStore {
     }
 
     public func saveFileHashes(_ entries: [FileHashCacheEntry]) throws {
-        try withTransaction {
-            for entry in entries {
-                try upsert(entry, id: entry.path, table: .fileHashes)
-            }
-        }
+        try saveAll(entries, idKeyPath: \.path, table: .fileHashes)
     }
 
     /// Cached full hash for `path`, valid only when size and mtime both match.
@@ -526,13 +522,25 @@ public actor SQLiteStore {
         return entriesByPath
     }
 
-    /// File records for a path prefix, using the v5 file_path index instead of
-    /// a full-table JSON scan.
+    /// The indexed range contains all descendants. A UTF-16LE database can have
+    /// other names in that byte range, so verify the literal slash prefix too.
     public func loadFileRecords(matchingPrefix prefix: String) throws -> [FileRecord] {
-        try selectJSON(
-            "SELECT json FROM \(SQLiteTable.fileRecords.rawValue) WHERE file_path = ? OR file_path LIKE ? ORDER BY created_at",
-            values: [.text(prefix), .text(prefix + "/%")],
-            as: FileRecord.self
+        guard !prefix.utf8.contains(0) else { return [] } // POSIX paths cannot contain NUL.
+        var base = prefix
+        while base.hasSuffix("/") { base.removeLast() }
+        // Writes standardize file URLs, which can change the Unicode bytes on macOS.
+        // Keep the caller's spelling too for previously stored literal paths.
+        let standardized = base.hasPrefix("/") ? URL(fileURLWithPath: base).standardizedFileURL.path : base
+        let storedBase = standardized == "/" ? "" : standardized
+        let roots = base.utf8.elementsEqual(storedBase.utf8) ? [base] : [base, storedBase]
+        let subtree = "file_path = ? OR (file_path >= ? AND file_path < ? AND instr(file_path, ?) = 1)"
+        let condition = Array(repeating: subtree, count: roots.count).joined(separator: " OR ")
+        let values: [SQLiteValue] = roots.flatMap { root in
+            [.text(root), .text(root + "/"), .text(root + "0"), .text(root + "/")]
+        }
+        return try selectJSON(
+            "SELECT json FROM file_records WHERE \(condition) ORDER BY created_at, rowid",
+            values: values, as: FileRecord.self
         )
     }
 
@@ -782,13 +790,7 @@ public actor SQLiteStore {
                 ],
                 as: MemoryRule.self
             )
-            let actionTypeMatches: (MemoryRule) -> Bool = { candidate in
-                candidate.actionType == actionType
-            }
-            let match = existing.first { candidate in
-                actionTypeMatches(candidate)
-                    && (!matchOnRuleText || candidate.rule == rule.rule)
-            }
+            let match = existing.first { !matchOnRuleText || $0.rule == rule.rule }
             guard let match else {
                 try upsert(rule, id: rule.id, table: .memoryRules)
                 return nil
@@ -1081,18 +1083,18 @@ public actor SQLiteStore {
         .relationshipEdges, .findings, .recommendations
     ]
 
+    // Prefer the exact legacy file ID, then seek directly to any pre-scoped rows.
+    static let fingerprintBackfillSQL = """
+        UPDATE fingerprints SET scan_session_id = COALESCE(
+            (SELECT fr.scan_session_id FROM file_records fr WHERE fr.id = fingerprints.id LIMIT 1),
+            (SELECT fr.scan_session_id FROM file_records fr
+             WHERE fr.id >= fingerprints.id || '::' AND fr.id < fingerprints.id || ':;'
+               AND instr(fr.id, fingerprints.id || '::') = 1 LIMIT 1)
+        ) WHERE scan_session_id IS NULL
+        """
+
     private static func migrateV7(database: OpaquePointer) throws {
-        // Backfill legacy fingerprints that lacked scan_session_id before scoping IDs.
-        try executeMigration(
-            """
-            UPDATE fingerprints SET scan_session_id = COALESCE(
-                (SELECT fr.scan_session_id FROM file_records fr WHERE fr.id = fingerprints.id LIMIT 1),
-                (SELECT fr.scan_session_id FROM file_records fr
-                 WHERE fr.id >= fingerprints.id || '::' AND fr.id < fingerprints.id || ':;' LIMIT 1)
-            ) WHERE scan_session_id IS NULL
-            """,
-            database: database
-        )
+        try executeMigration(fingerprintBackfillSQL, database: database)
         // Composite row keys prevent rescans from stealing unchanged StableFileID rows from prior sessions.
         for table in sessionScopedTables {
             try executeMigration(
@@ -1100,7 +1102,8 @@ public actor SQLiteStore {
                 UPDATE \(table.rawValue)
                 SET id = id || '::' || scan_session_id
                 WHERE scan_session_id IS NOT NULL
-                  AND id NOT LIKE '%::' || scan_session_id
+                  AND scan_session_id != ''
+                  AND substr(id, -length('::' || scan_session_id)) != '::' || scan_session_id
                 """,
                 database: database
             )

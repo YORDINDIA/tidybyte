@@ -28,21 +28,12 @@ extension AppViewModel {
         }
         let subtree = subtreeTotals
         return targets.mapValues { ids in
-            let ordered = ids.compactMap { files[$0] }
-                .sorted { $0.url.standardizedFileURL.path.count < $1.url.standardizedFileURL.path.count }
-            var coveredDirs: [String] = []
-            var total: Int64 = 0
-            for record in ordered {
-                let path = record.url.standardizedFileURL.path
-                guard !coveredDirs.contains(where: { path.hasPrefix($0 + "/") }) else { continue }
+            ReclaimableBytes.total(for: ids.compactMap { files[$0] }) { record, _ in
                 if record.kind == .directory || record.kind == .package {
-                    coveredDirs.append(path)
-                    total += ExploreSubtreeIndex.subtreeBytes(for: record, totals: subtree)
-                } else {
-                    total += ReclaimableBytes.size(of: record, checkClones: false)
+                    return ExploreSubtreeIndex.subtreeBytes(for: record, totals: subtree)
                 }
+                return ReclaimableBytes.size(of: record, checkClones: false)
             }
-            return total
         }
     }
 

@@ -113,14 +113,14 @@ Run each command from the folder in the first column.
 | Folder | Check | Command | Run it when you change |
 |---|---|---|---|
 | `ios/` | Build and unit tests | see [Build and test](#build-and-test) | Swift code |
-| `ios/` | String Catalogs are current | `./scripts/localization/refresh.sh`, then `git diff` must show no change to the `.xcstrings` files | user-facing text |
+| `ios/` | String Catalogs are current | `./scripts/localization/refresh.sh`, then check the diff of the live keys and the tracked Info.plist catalog | user-facing text |
 | `ios/` | No unlocalized text | `node scripts/localization/extract.mjs --check` | user-facing text |
 | `ios/` | Every key is translated | `node scripts/localization/check.mjs --strict` | user-facing text |
 | `ios/` | App Store listing limits | `node scripts/localization/check-listings.mjs --strict` | `docs/appstore/listings.json` |
 | `ios/` | No fixed-size layout | `npm run check:duo` | layout code |
 | `ios/` | App Store creatives render (separate workflow, runs only when its inputs change) | `npx playwright install chromium`, then `npm run growth && npm run check:growth` | `docs/growth/`, `scripts/growth/`, the String Catalogs, `docs/appstore/listings.json` |
 | `website/` | Site builds and passes the audit | `npm run build && npm run check` | `src/`, `public/` |
-| `website/` | Localized home pages are current | `node scripts/localization/site/extract-site-strings.mjs && node scripts/localization/site/build-site-translations.mjs`, then `git status --porcelain` must show nothing for the generated pages (tracked or untracked) | `src/components/HomeMain.astro` |
+| `website/` | Home translations are current | `node scripts/localization/site/extract-site-strings.mjs`, then check the diff of `site-strings.json` and `site-meta.json`. The Astro build checks every dictionary and generates the localized components. | `src/components/HomeMain.astro` |
 | `macos/` | Lint, build, test, MCP end-to-end, app bundle | see [Mac app](#mac-app-from-macos) | Mac code |
 
 `refresh.sh` uses the simulator in the `DESTINATION` environment variable, for

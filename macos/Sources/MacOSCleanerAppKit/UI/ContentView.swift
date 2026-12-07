@@ -69,9 +69,7 @@ struct ContentView: View {
             return .handled
         }
         .onChange(of: model.searchFocusRequest) { focusSearchField() }
-        .onChange(of: model.errorMessage) { _, message in
-            if let message { AccessibilityNotification.Announcement(message).post() }
-        }
+        .announceErrors(model.errorMessage)
         .onChange(of: model.destination) {
             model.searchText = ""
             if !model.destination.supportsInspector {
@@ -103,7 +101,6 @@ struct ContentView: View {
             }
         }
         .task {
-            if let message = model.errorMessage { AccessibilityNotification.Announcement(message).post() }
             await model.cleanup.load()
             await model.screenshots.load()
             await model.loadUndoHistory()
@@ -440,5 +437,15 @@ extension ContentView {
             Label(L10n.string("Inspector", language: override), systemImage: "sidebar.trailing")
         }
         .help(L10n.string("Show or hide details", language: override))
+    }
+}
+
+extension View {
+    func announceErrors(
+        _ message: String?, post: @escaping (String) -> Void = { AccessibilityNotification.Announcement($0).post() }
+    ) -> some View {
+        onChange(of: message, initial: true) { _, updated in
+            if let updated { post(updated) }
+        }
     }
 }

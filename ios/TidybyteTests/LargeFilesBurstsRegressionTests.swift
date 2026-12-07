@@ -49,39 +49,26 @@ final class LargeFilesBurstsRegressionTests: XCTestCase {
         XCTAssertEqual(merged, ["b", "c"], "untouched groups arm all non-best frames, never the best")
     }
 
-    func testRefreshKeepsManuallySetBestWhenFrameStillExists() {
-        let oldGroups = [makeGroup(id: "g1", best: "a", others: ["b", "c"])]
-        // The library changed and the computed best is now "b".
-        let newGroups = [makeGroup(id: "g1", best: "b", others: ["a", "c"])]
-        let preserved = BurstCleanerViewModel.preservingManualBests(
-            in: newGroups,
-            oldGroups: oldGroups,
-            manuallySetBest: ["g1"]
-        )
-        XCTAssertEqual(preserved.first?.bestAssetId, "a")
-    }
-
-    func testRefreshFallsBackToComputedBestWhenManualBestVanished() {
-        let oldGroups = [makeGroup(id: "g1", best: "a", others: ["b", "c"])]
-        // "a" was deleted elsewhere; the refreshed group recomputes best = "b".
-        let newGroups = [makeGroup(id: "g1", best: "b", others: ["c"])]
-        let preserved = BurstCleanerViewModel.preservingManualBests(
-            in: newGroups,
-            oldGroups: oldGroups,
-            manuallySetBest: ["g1"]
-        )
-        XCTAssertEqual(preserved.first?.bestAssetId, "b")
-    }
-
-    func testRefreshDoesNotTouchDefaultBests() {
-        let oldGroups = [makeGroup(id: "g1", best: "a", others: ["b", "c"])]
-        let newGroups = [makeGroup(id: "g1", best: "b", others: ["a", "c"])]
-        let preserved = BurstCleanerViewModel.preservingManualBests(
-            in: newGroups,
-            oldGroups: oldGroups,
-            manuallySetBest: [] // user never picked a best
-        )
-        XCTAssertEqual(preserved.first?.bestAssetId, "b", "default bests recompute on refresh")
+    func testRefreshPreservesExactlyTheSurvivingManualKeepers() {
+        // f00fb88. Vary manual choices, missing frames and traversal order independently.
+        let ids = ["A", "B", "C"]
+        let before = ids.map { makeGroup(id: $0, best: $0 + "1", others: [$0 + "2"]) }
+        for manualMask in 0..<8 {
+            let manual = Set(ids.indices.filter { manualMask & (1 << $0) != 0 }.map { ids[$0] })
+            for survivorMask in 0..<8 {
+                let refreshed = ids.indices.reversed().map { index in
+                    let id = ids[index]
+                    return makeGroup(id: id, best: id + "2", others: survivorMask & (1 << index) != 0 ? [id + "1"] : [])
+                }
+                let actual = BurstCleanerViewModel.preservingManualBests(in: refreshed, oldGroups: before, manuallySetBest: manual)
+                XCTAssertEqual(actual.map(\.id), refreshed.map(\.id))
+                for (old, new) in zip(refreshed, actual) {
+                    let keep = manual.contains(old.id) && old.assets.contains { $0.id == old.id + "1" }
+                    XCTAssertEqual(new.bestAssetId, keep ? old.id + "1" : old.bestAssetId)
+                    XCTAssertEqual(new.assets, old.assets)
+                }
+            }
+        }
     }
 
     // MARK: - LF-12: setBest preserves explicit deselection of the old best
@@ -372,30 +359,22 @@ final class LargeFilesBurstsRegressionTests: XCTestCase {
         )
     }
 
-    func testDroppedSelectionNoticeMatchesTheSharedByteFormatter() {
-        // Locale-proof twin of the test above: same construction as
-        // `minSizeLabel`'s coverage, so a locale that formats 10,000,000 B
-        // differently cannot make this pass or fail by accident.
-        let notice = LargeFilesViewModel.droppedSelectionNoticeText(count: 3, thresholdMB: 25)
-        XCTAssertEqual(
-            notice,
-            L10n.format(
-                "%lld pick cleared: below the %@ size limit.",
-                fallback: "%lld picks cleared: below the %@ size limit.",
-                3,
-                Int64(25 * 1_000_000).formattedFileSize
-            )
-        )
-        XCTAssertNotEqual(
-            notice,
-            L10n.format(
-                "%lld pick cleared: below the %@ size limit.",
-                fallback: "%lld picks cleared: below the %@ size limit.",
-                3,
-                Int64(25).formattedFileSize
-            ),
-            "the unscaled Double is the pre-fix notice"
-        )
+    func testDroppedSelectionNoticeMatchesEverySliderValueInEveryShippedLanguage() {
+        for language in AppLanguage.concreteLanguages {
+            for megabytes in stride(from: 5, through: 500, by: 5) {
+                let count = megabytes / 5
+                let size = Formatters.fileSize(Int64(megabytes) * 1_000_000, language: language)
+                let notice = LargeFilesViewModel.droppedSelectionNoticeText(
+                    count: count, thresholdMB: Double(megabytes), language: language
+                )
+                let expected = L10n.format(
+                    "%lld pick cleared: below the %@ size limit.",
+                    language: language, fallback: "%lld picks cleared: below the %@ size limit.", count, size
+                )
+                XCTAssertEqual(notice, expected, "\(language.rawValue), \(megabytes) MB")
+                XCTAssertTrue(notice.contains(size), "\(language.rawValue), \(megabytes) MB: \(notice)")
+            }
+        }
     }
 
     // MARK: - Helpers

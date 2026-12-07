@@ -41,7 +41,16 @@ final class ScreenshotCleanerViewModel {
     /// so the view can gate the success haptic on a non-zero result (C12).
     private(set) var deletedCount = 0
 
-    private let photoService = PhotoLibraryService.shared
+    private let loadScreenshots: @MainActor () async -> [AssetSummary]
+    private let existingAssetIDs: @MainActor ([String]) async -> Set<String>
+
+    init(
+        loadScreenshots: @escaping @MainActor () async -> [AssetSummary] = { await PhotoLibraryService.shared.fetchScreenshots() },
+        existingAssetIDs: (@MainActor ([String]) async -> Set<String>)? = nil
+    ) {
+        self.loadScreenshots = loadScreenshots
+        self.existingAssetIDs = existingAssetIDs ?? { await PhotoLibraryService.shared.existingIds($0) }
+    }
     /// C1/C2: owns the cancellable scan task + generation token.
     private let scanRunner = ScanRunner()
 
@@ -104,9 +113,9 @@ final class ScreenshotCleanerViewModel {
         // while we suspend, and applying the old membership set to the fresh
         // array would drop them.
         let snapshotIds = screenshots.map(\.id)
-        let present = await PhotoLibraryService.shared.existingIds(snapshotIds)
+        let present = await existingAssetIDs(snapshotIds)
         guard present.count < snapshotIds.count else { return }
-        guard !isDeleting else { return }
+        guard !Task.isCancelled, !isDeleting else { return }
         let goneIds = Set(snapshotIds.filter { !present.contains($0) })
         screenshots.removeAll { goneIds.contains($0.id) }
         selectedIds.subtract(goneIds)
@@ -139,7 +148,7 @@ final class ScreenshotCleanerViewModel {
     private func fetchScreenshots(showsLoading: Bool) async {
         if showsLoading { isLoading = true }
         errorMessage = nil
-        let fetched = await photoService.fetchScreenshots()
+        let fetched = await loadScreenshots()
         // C15: a cancelled fetch must not publish results or clear state —
         // previously Cancel was cosmetic for this tool.
         guard !Task.isCancelled else { return }
@@ -155,10 +164,11 @@ final class ScreenshotCleanerViewModel {
         // Drain in a loop: a library change arriving during the prune below
         // re-sets `pendingPrune`, and a one-shot check would leave it unpruned
         // for the rest of this scan.
-        while pendingPrune {
+        while pendingPrune && !Task.isCancelled {
             pendingPrune = false
             await pruneNow()
         }
+        guard !Task.isCancelled else { return }
         hasLoadedScreenshots = true
         // Keep the saved picks in step with the ones that survived.
         if savedPicks != nil { SavedScanStore.saveSelection(selectedIds, name: Self.savedName) }

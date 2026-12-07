@@ -7,12 +7,19 @@ on:
     branches: [main]
     paths:
       - macos/**
+      - ios/scripts/localization/format-placeholders*.mjs
       - .github/workflows/macos.yml
   pull_request:
     paths:
       - macos/**
+      - ios/scripts/localization/format-placeholders*.mjs
       - .github/workflows/macos.yml
   workflow_dispatch:
+    inputs:
+      photokit_benchmark:
+        description: Run the 27,000-photo iOS Release benchmark instead of Mac QA
+        type: boolean
+        default: false
 
 concurrency:
   group: macos-${{ github.event.pull_request.number || github.ref }}
@@ -24,6 +31,7 @@ env:
 
 jobs:
   qa:
+    if: ${{ !inputs.photokit_benchmark }}
     name: Build, lint, test
     runs-on: macos-26
     # Headroom for capacity-constrained macOS runners: builds ~4 min, tests
@@ -56,6 +64,7 @@ jobs:
         run: |
           node --test Scripts/localization/format-placeholders.test.mjs
           node Scripts/localization/check.mjs
+          python3 Scripts/localization/test-compiler.py
 
       - name: Build (direct)
         run: swift build
@@ -72,7 +81,11 @@ jobs:
           ! otool -L .build/app-store-scratch/debug/tidybyte-mcp | grep -i sparkle
 
       - name: Test (App Store channel)
-        run: APP_STORE=1 swift test -Xswiftc -DAPP_STORE --scratch-path .build/app-store-scratch --filter DistributionChannel
+        run: |
+          APP_STORE=1 swift test -Xswiftc -DAPP_STORE --scratch-path .build/app-store-scratch --filter DistributionChannelTests \
+            2>&1 | tee "$RUNNER_TEMP/app-store-channel-tests.log"
+          # SwiftPM exits successfully when a filter matches zero tests.
+          grep -Eq 'Executed [1-9][0-9]* tests?, with' "$RUNNER_TEMP/app-store-channel-tests.log"
 
       - name: Test
         # xcodebuild, not `swift test`: the swift-testing/XCTest interop
@@ -109,6 +122,13 @@ jobs:
           test ! -e .build/Tidybyte.app/Contents/Frameworks/Sparkle.framework/PrivateHeaders
           test ! -e .build/Tidybyte.app/Contents/Frameworks/Sparkle.framework/Modules
           codesign --verify --strict --deep .build/Tidybyte.app
+          python3 - <<'PYTHON'
+          import pathlib, plistlib, subprocess
+          app = pathlib.Path(".build/Tidybyte.app")
+          entitlements = subprocess.check_output(["codesign", "-d", "--xml", "--entitlements", "-", str(app)])
+          assert plistlib.loads(entitlements)["com.apple.security.cs.disable-library-validation"] is True
+          PYTHON
+          python3 Scripts/localization/check-compiled-catalogs.py .build/Tidybyte.app
 
       - name: Upload test log
         if: always()
@@ -118,4 +138,29 @@ jobs:
           # upload-artifact resolves paths from the workspace root, not the
           # working directory.
           path: macos/test.log
+          retention-days: 14
+
+  photokit-benchmark:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.photokit_benchmark }}
+    name: PhotoKit 27,000-photo Release benchmark
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Measure a fresh simulator library
+        working-directory: ios
+        run: python3 scripts/perf/benchmark-photokit.py
+      - name: Save simulator measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: photokit-27000
+          path: ${{ runner.temp }}/photokit-27000/
           retention-days: 14

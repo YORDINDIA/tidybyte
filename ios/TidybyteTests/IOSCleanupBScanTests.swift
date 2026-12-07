@@ -88,6 +88,46 @@ final class IOSCleanupBScanTests: XCTestCase {
     }
 
     /// The stall clock must never run backwards, or a deadline could move back.
+    func testStallWatcherCountsSleepFromTheLatestProgressAndFiresOnce() async {
+        let origin = ContinuousClock.now
+        for progress in [0, 5, 9] {
+            for sleeping in [0, 6, 8, 12, 16, 17, 20, 45] {
+                let instant = LockedValue(origin)
+                let watch = StallWatch(limit: 20, clock: { instant.withValue { $0 } })
+                // An older callback delivered last cannot move the deadline back.
+                for timestamp in [progress, 0] {
+                    await watch.recordProgress(at: LoadStall.now(at: origin.advanced(by: .seconds(timestamp))))
+                }
+                // Twelve seconds awake followed by a device-sleep interval. No
+                // callbacks arrive while asleep. The continuous clock advances.
+                instant.withValue { $0 = origin.advanced(by: .seconds(12 + sleeping)) }
+                let expected = Double(max(0, progress + 20 - 12 - sleeping))
+                let remaining = await watch.remaining()
+                XCTAssertEqual(remaining, expected, accuracy: 0.000_001)
+                let sleeps = LockedValue<[Duration]>([])
+                let fired = LockedValue(0)
+                let task = watchForStall(watch, sleep: { duration in
+                    let count = sleeps.withValue { $0.append(duration); return $0.count }
+                    if count > 1 {
+                        withUnsafeCurrentTask { $0?.cancel() }
+                        throw CancellationError()
+                    }
+                    // As on wake, a timer can resume later than its deadline.
+                    instant.withValue { $0 = $0.advanced(by: duration + .seconds(1)) }
+                }) { fired.withValue { $0 += 1 } }
+                await task.value
+                let pending = sleeps.withValue { $0 }
+                XCTAssertEqual(pending.count, expected == 0 ? 0 : 1)
+                if let sleep = pending.first {
+                    let components = sleep.components
+                    XCTAssertEqual(Double(components.seconds) + Double(components.attoseconds) / 1e18,
+                                   expected, accuracy: 0.000_001)
+                }
+                XCTAssertEqual(fired.withValue { $0 }, 1)
+            }
+        }
+    }
+
     func testLoadStallClockNeverGoesBack() {
         var previous = LoadStall.now()
         for _ in 0..<1_000 {
@@ -179,22 +219,51 @@ final class IOSCleanupBScanTests: XCTestCase {
     /// throws while the app is off screen (no GPU there, a suspended read) runs
     /// again on return instead of landing in History as failed.
     func testAfterFailureDecisionTable() {
-        func decide(stopped: Bool = false, paused: Bool = false, active: Bool = true, cancel: Bool = false) -> CompressionSession.AfterFailure {
-            CompressionSession.afterFailure(userStopped: stopped, paused: paused, appActive: active, isCancellationError: cancel)
+        // #38, #42. Check all 16 combinations against disjoint outcome predicates.
+        for bits in 0..<16 {
+            let stopped = bits & 1 != 0, paused = bits & 2 != 0
+            let active = bits & 4 != 0, cancelled = bits & 8 != 0
+            let decision = CompressionSession.afterFailure(
+                userStopped: stopped, paused: paused, appActive: active, isCancellationError: cancelled
+            )
+            XCTAssertEqual(decision == .retry, !stopped && paused, "flags=\(bits)")
+            XCTAssertEqual(decision == .later, !stopped && !paused && !active, "flags=\(bits)")
+            XCTAssertEqual(decision == .fail, !stopped && !paused && active && !cancelled, "flags=\(bits)")
+            XCTAssertEqual(decision == .stop, stopped || (!paused && active && cancelled), "flags=\(bits)")
         }
-        XCTAssertEqual(decide(), .fail)
-        XCTAssertEqual(decide(stopped: true, paused: true, active: false), .stop, "the user's Stop wins")
-        XCTAssertEqual(decide(paused: true), .retry)
-        XCTAssertEqual(decide(active: false), .later, "off screen: the rest of the batch goes on, this item runs last")
-        XCTAssertEqual(decide(active: false, cancel: true), .later, "a cancel error from suspension is not a Stop")
-        XCTAssertEqual(decide(paused: true, active: false), .retry, "with no background time, the batch waits")
-        XCTAssertEqual(decide(cancel: true), .stop)
+    }
+
+    @MainActor
+    func testOnlyLiveExpiredBatchesCountAsInterruptedAndStopRemainsExplicit() {
+        let previous = CompressionSession.isAppActive
+        CompressionSession.isAppActive = { true }
+        defer { CompressionSession.isAppActive = previous }
+        for endedMask in 0..<4 {
+            for expiredMask in 0..<4 {
+                let sessions = (0..<2).map { _ in CompressionSession.begin(title: "Test batch", total: 1) }
+                for (index, session) in sessions.enumerated() {
+                    let bit = 1 << index
+                    if endedMask & bit != 0 { session.end() }
+                    if expiredMask & bit != 0 {
+                        session.backgroundTimeEnded()
+                        session.backgroundTimeEnded()
+                    }
+                    let paused = endedMask & bit == 0 && expiredMask & bit != 0
+                    XCTAssertEqual(session.afterFailure(userStopped: false, error: CocoaError(.fileReadUnknown)),
+                                   paused ? .retry : .fail)
+                    XCTAssertEqual(session.afterFailure(userStopped: true, error: CancellationError()), .stop)
+                }
+                XCTAssertEqual(CompressionSession.isInterrupted, expiredMask & ~endedMask != 0)
+                for session in sessions { session.end() }
+                XCTAssertFalse(CompressionSession.isInterrupted)
+            }
+        }
     }
 
     /// A copy the user later deleted frees its original for a new run; a live
     /// copy blocks a second compression or Live Photo conversion.
     func testIdsWithLiveCopy() {
-        let settled = ["a": "copyA", "b": "copyB", "c": "copyC"]
+        let settled = [("a", "copyA"), ("b", "copyB"), ("c", "copyC")]
         XCTAssertEqual(
             CompressionJournal.idsWithLiveCopy(settled: settled, liveCopies: ["copyA", "copyC", "other"]),
             ["a", "c"]

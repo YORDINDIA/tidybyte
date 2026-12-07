@@ -195,12 +195,13 @@ final class DuplicateFinderViewModel {
             }
         }
 
+        var completedVisualCheckpoint: VisualDuplicateCheckpoint?
         let savedExactCheckpoint = exactCheckpointForVisual
 
         if currentScanType == .visual || currentScanType == .all {
             let startProgress: Float = currentScanType == .all ? 0.5 : 0
             let scale: Float = currentScanType == .all ? 0.5 : 1.0
-            let foundVisualGroups = await duplicateService.findVisualDuplicates(
+            let visual = await duplicateService.findVisualDuplicates(
                 assets: assets,
                 resume: resumePayload?.visual,
                 progress: { [weak self] progress in
@@ -230,7 +231,8 @@ final class DuplicateFinderViewModel {
                 }
             )
             guard !Task.isCancelled else { return }
-            visualGroups = foundVisualGroups
+            visualGroups = visual.groups
+            completedVisualCheckpoint = visual.checkpoint
         }
 
         // DUP-07: exact groups are authoritative — an asset already claimed by an
@@ -273,16 +275,8 @@ final class DuplicateFinderViewModel {
                     hashGroups: Dictionary(uniqueKeysWithValues: exactGroups.map { ($0.id, $0.assets.map(\.id)) }),
                     skippedCount: skippedICloudCount
                 )
-                let visualCheckpoint = VisualDuplicateCheckpoint(
-                    generationCursor: Int.max,
-                    anchorCursor: Int.max,
-                    attemptedPairs: 0,
-                    groups: visualGroups.map { group in
-                        DuplicateGroupCheckpoint(id: group.id, assetIds: group.assets.map(\.id), bestAssetId: group.bestAssetId)
-                    }
-                )
                 SavedScanStore.saveCheckpoint(
-                    CheckpointPayload(assetIds: assetIds, exact: exactCheckpoint, visual: visualCheckpoint,
+                    CheckpointPayload(assetIds: assetIds, exact: exactCheckpoint, visual: completedVisualCheckpoint,
                                      selectedForDeletion: selectedForDeletion.sorted()),
                     name: Self.savedName, stamp: currentScanType.rawValue, phase: "complete",
                     cursor: assetIds.count, processedCount: assetIds.count, totalCount: assetIds.count,
@@ -409,21 +403,23 @@ final class DuplicateFinderViewModel {
     /// drop out, a group left with one photo goes, and picks that are no longer
     /// listed are dropped. The saved picks are used as they are (the automatic
     /// selection does not run over them), except that a keeper is never checked.
-    func restoreSavedScan() async {
-        guard scanState == .idle, exactGroups.isEmpty, visualGroups.isEmpty else { return }
-        if await loadCheckpoint(for: scanType) != nil {
-            guard scanState == .idle, exactGroups.isEmpty, visualGroups.isEmpty else { return }
-            startScan()
-            return
-        }
-        guard scanState == .idle, exactGroups.isEmpty, visualGroups.isEmpty, SavedScanStore.canTrustLibrary(),
+    func restoreSavedScan(
+        loadSummaries: @MainActor ([String]) async -> [String: AssetSummary] = SavedScanStore.summaries(for:)
+    ) async {
+        let resumed = await scanRunner.resumeCheckpointIfAvailable(
+            while: { scanState == .idle && exactGroups.isEmpty && visualGroups.isEmpty },
+            load: { await loadCheckpoint(for: scanType) != nil },
+            resume: { startScan() }
+        )
+        guard !resumed, !Task.isCancelled, !scanRunner.isRunning,
+              scanState == .idle, exactGroups.isEmpty, visualGroups.isEmpty, SavedScanStore.canTrustLibrary(),
               let saved = await SavedScanStore.load(SavedScan.self, name: Self.savedName) else { return }
         let epoch = ScanResults.epoch
         let ids = (saved.payload.exactGroups + saved.payload.visualGroups).flatMap(\.assetIds)
-        let summaries = await SavedScanStore.summaries(for: ids)
+        let summaries = await loadSummaries(ids)
         let picks = await SavedScanStore.selection(name: Self.savedName)
         // The user left, or started a scan meanwhile: that wins.
-        guard !Task.isCancelled, scanState == .idle, exactGroups.isEmpty, visualGroups.isEmpty else { return }
+        guard !Task.isCancelled, !scanRunner.isRunning, scanState == .idle, exactGroups.isEmpty, visualGroups.isEmpty else { return }
         let rebuild = { (groups: [SavedGroup], type: DuplicateType) -> [DuplicateGroup] in
             groups.compactMap { group in
                 let assets = group.assetIds.compactMap { summaries[$0] }

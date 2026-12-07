@@ -2,12 +2,9 @@
 /**
  * Builds `Localizable.xcstrings` from three inputs:
  *
- * 1. The keys Xcode's own extractor found (`xcstringstool sync` output, already
- *    in the catalog when this runs after a build).
- * 2. The keys `extract.mjs` found, which covers the `L10n.*` calls Xcode cannot
- *    see because they are not SwiftUI `Text`/`Label` calls.
- * 3. `translations/<lang>.json` — the per-language translations, plus the
- *    plural forms in `translations/_plurals.json`.
+ * 1. The live app and widget keys in catalog-keys.json, refreshed from the compiler
+ *    and the Swift source scanner.
+ * 2. Per-language translations and plural forms in translations/.
  *
  * Run: node scripts/localization/build-catalog.mjs
  *
@@ -18,13 +15,15 @@
  * so it cannot ship silently.
  */
 
-import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
-import { join, dirname, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync, renameSync, rmSync, mkdirSync, existsSync, realpathSync } from 'node:fs';
+import { join, dirname, basename, relative } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { randomUUID } from 'node:crypto';
 import { LANGUAGES, pluralCategories } from './plural-categories.mjs';
 import { positionalize } from './format-placeholders.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const CATALOG_KEYS = join(ROOT, 'scripts/localization/catalog-keys.json');
 const CATALOG_PATH = join(ROOT, 'Tidybyte/Resources/Localizable.xcstrings');
 const APP_SHORTCUTS_CATALOG_PATH = 'Tidybyte/Resources/AppShortcuts.xcstrings';
 const TRANSLATIONS_DIR = join(ROOT, 'scripts/localization/translations');
@@ -39,11 +38,12 @@ const TRANSLATIONS_DIR = join(ROOT, 'scripts/localization/translations');
  */
 const PLURAL_CATEGORIES = pluralCategories();
 
-function readJSON(path, fallback) {
+function readRequired(path) {
+  const text = readFileSync(path, 'utf8');
   try {
-    return JSON.parse(readFileSync(path, 'utf8'));
-  } catch {
-    return fallback;
+    return JSON.parse(text);
+  } catch (error) {
+    throw new Error(`${relative(ROOT, path)} is not valid JSON: ${error.message}`);
   }
 }
 
@@ -59,14 +59,7 @@ function readJSON(path, fallback) {
  */
 function translationFile(language) {
   const path = join(TRANSLATIONS_DIR, `${language}.json`);
-  if (!existsSync(path)) return {};
-  const file = readJSON(path, undefined);
-  if (file === undefined) {
-    throw new Error(
-      `${relative(ROOT, path)} exists but is not valid JSON; fix it before building the catalog`,
-    );
-  }
-  return file;
+  return existsSync(path) ? readRequired(path) : {};
 }
 
 function loadTranslations() {
@@ -90,7 +83,21 @@ function loadTranslations() {
  * per-language files are translated against these exact pairs.
  */
 function loadPlurals() {
-  return readJSON(join(TRANSLATIONS_DIR, '_plural-keys.json'), {});
+  return readRequired(join(TRANSLATIONS_DIR, '_plural-keys.json'));
+}
+
+// Preserve mtimes on unchanged builds. A reader can only observe a complete catalog.
+function writeIfChanged(path, contents) {
+  const staging = process.env.CATALOG_STAGING_DIR;
+  if (staging) mkdirSync(staging, { recursive: true });
+  if (existsSync(path) && readFileSync(path, 'utf8') === contents) return;
+  const temporary = staging ? join(staging, basename(path) + '.tmp') : join(dirname(path), '.' + randomUUID() + '.tmp');
+  try {
+    writeFileSync(temporary, contents);
+    renameSync(temporary, path);
+  } finally {
+    rmSync(temporary, { force: true });
+  }
 }
 
 function stringUnit(value, state = 'translated') {
@@ -183,17 +190,11 @@ function localizationsFor(key, pluralForms, translations) {
  * `en` comes from the same file as the translations, and `extract.mjs` checks it
  * against the Swift source, so the Swift file stays the source of truth.
  */
-function writeAppShortcutsCatalog() {
-  const source = readJSON(join(TRANSLATIONS_DIR, '_app-shortcuts.json'), null);
-  if (!source) {
-    console.log('App Shortcuts: no _app-shortcuts.json, catalog not written');
-    return;
-  }
-
+function buildAppShortcutsCatalog() {
+  const source = readRequired(join(TRANSLATIONS_DIR, '_app-shortcuts.json'));
   const english = source.en ?? {};
   const keys = Object.keys(english).filter((key) => !key.startsWith('_'));
   const strings = {};
-  let missing = 0;
 
   for (const key of keys) {
     const englishPhrases = english[key];
@@ -211,103 +212,55 @@ function writeAppShortcutsCatalog() {
         // the key still resolves. `state: 'needs_review'` is what makes Xcode
         // and `check.mjs` show it as outstanding work.
         localizations[language] = { stringSet: { state: 'needs_review', values: englishPhrases } };
-        missing += 1;
       }
     }
 
     strings[key] = { extractionState: 'extracted_with_value', localizations };
   }
 
-  writeFileSync(
-    join(ROOT, APP_SHORTCUTS_CATALOG_PATH),
-    JSON.stringify({ sourceLanguage: 'en', strings, version: '1.0' }, null, 2) + '\n',
-  );
-
-  const total = keys.length * (LANGUAGES.length - 1);
-  const done = total - missing;
-  const pct = total > 0 ? ((done / total) * 100).toFixed(0) : '100';
-  console.log(
-    `App Shortcuts catalog: ${keys.length} phrase(s), ${done}/${total} translations (${pct}%)`,
-  );
+  return { sourceLanguage: 'en', strings, version: '1.0' };
 }
 
-function main() {
-  const catalog = readJSON(CATALOG_PATH, { sourceLanguage: 'en', strings: {}, version: '1.0' });
-  const found = readJSON(join(ROOT, 'scripts/localization/strings.found.json'), { keys: [] });
-
-  const xcode = readJSON(join(ROOT, 'scripts/localization/strings.xcode.json'), null);
-  const translations = loadTranslations();
+/** Build from tracked inputs, even when an older generated catalog exists. */
+export function generateCatalogs({ refreshKeys = false } = {}) {
   const plurals = loadPlurals();
-
-  // Start from what Xcode's extractor already put in the catalog — it is the
-  // authority for SwiftUI literals — then add the `L10n` keys it cannot see.
-  //
-  // The live set is the union of the three things that can produce a lookup:
-  // a SwiftUI literal (Xcode's `.stringsdata`), an `L10n` call (our scanner), or
-  // a counted string (the plural keys). Anything in the catalog but outside that
-  // union is dead: no call site can ever look it up.
-  //
-  // Pruning matters more than it looks. `xcstringstool sync` never removes a key
-  // whose source text was deleted or rewritten, so without this the catalog only
-  // grows, every language's percentage is flattered by dead entries, and a
-  // genuinely missing translation hides inside the total. `strings.xcode.json`
-  // is written by `collect-xcode-keys.mjs`, which `refresh.sh` runs after the
-  // build; without it there is no way to tell a live Xcode key from a stale one,
-  // so pruning is skipped rather than guessed at.
-  const live = new Set();
-  for (const entry of found.keys ?? []) live.add(entry.key);
-  for (const key of Object.keys(plurals)) live.add(key);
-  const canPrune = Array.isArray(xcode?.keys);
-  if (canPrune) {
-    for (const key of xcode.keys) live.add(key);
+  let liveKeys;
+  if (refreshKeys) {
+    // Only refresh.sh requests pruning, after a successful app + widget build
+    // and xcstringstool sync. Other Xcode tables can contain Siri phrase keys.
+    const synced = readRequired(CATALOG_PATH).strings;
+    const { keys } = readRequired(join(ROOT, 'scripts/localization/strings.xcode.json'));
+    const found = readRequired(join(ROOT, 'scripts/localization/strings.found.json'));
+    const compiler = keys.filter((key) => key.trim() && Object.hasOwn(synced, key));
+    liveKeys = [...new Set([...compiler, ...found.keys.map(({ key }) => key), ...Object.keys(plurals)])].sort();
+  } else {
+    liveKeys = readRequired(CATALOG_KEYS);
   }
-
-  const keys = new Map();
-  const pruned = [];
-  for (const key of Object.keys(catalog.strings ?? {})) {
-    // Xcode's extractor emits an empty key for some interpolated-only calls.
-    // It is not a real lookup and translating it is meaningless.
-    if (!key.trim()) continue;
-    if (canPrune && !live.has(key)) {
-      pruned.push(key);
-      continue;
-    }
-    keys.set(key, true);
-  }
-  for (const entry of found.keys ?? []) keys.set(entry.key, true);
-  for (const key of Object.keys(plurals)) keys.set(key, true);
-
+  const translations = loadTranslations();
   const strings = {};
-  for (const key of [...keys.keys()].sort()) {
+  for (const key of liveKeys) {
     strings[key] = { localizations: localizationsFor(key, plurals, translations) };
   }
-
-  writeFileSync(
-    CATALOG_PATH,
-    JSON.stringify({ sourceLanguage: 'en', strings, version: '1.0' }, null, 2) + '\n',
-  );
-
-  const pluralCount = Object.keys(plurals).length;
-  console.log(`Catalog written: ${Object.keys(strings).length} keys (${pluralCount} plural)`);
-  if (pruned.length > 0) {
-    console.log(`Pruned ${pruned.length} dead key(s) no call site can reach:`);
-    for (const key of pruned) console.log(`  ${JSON.stringify(key)}`);
-  } else if (!canPrune) {
-    console.log('  (pruning skipped: run collect-xcode-keys.mjs to enable it)');
-  }
-  for (const language of LANGUAGES) {
-    if (language === 'en') continue;
-    const translated = Object.keys(strings).filter((key) => {
-      const loc = strings[key].localizations[language];
-      if (!loc) return false;
-      if (loc.stringUnit?.state === 'needs_review') return false;
-      return true;
-    }).length;
-    const pct = ((translated / Object.keys(strings).length) * 100).toFixed(0);
-    console.log(`  ${language.padEnd(8)} ${String(translated).padStart(4)}/${Object.keys(strings).length}  ${pct}%`);
-  }
-
-  writeAppShortcutsCatalog();
+  const catalog = { sourceLanguage: 'en', strings, version: '1.0' };
+  const shortcuts = buildAppShortcutsCatalog();
+  writeIfChanged(join(ROOT, APP_SHORTCUTS_CATALOG_PATH), JSON.stringify(shortcuts, null, 2) + '\n');
+  writeIfChanged(CATALOG_PATH, JSON.stringify(catalog, null, 2) + '\n');
+  if (refreshKeys) writeIfChanged(CATALOG_KEYS, JSON.stringify(liveKeys, null, 2) + '\n');
+  return { app: catalog, shortcuts };
 }
 
-main();
+// Node resolves symlinks when loading modules, including the /var alias on macOS.
+if (import.meta.main ?? (process.argv[1] && import.meta.resolve(pathToFileURL(process.argv[1]).href) === import.meta.url)) {
+  const { app, shortcuts } = generateCatalogs({ refreshKeys: process.argv.includes('--refresh-keys') });
+  if (process.argv.includes('--project')) {
+    writeIfChanged(join(ROOT, 'scripts/localization/.xcode-node.xcfilelist'), process.execPath + '\n');
+    const inputs = [
+      'build-catalog.mjs', 'format-placeholders.mjs', 'plural-categories.mjs', 'catalog-keys.json',
+      'translations/_plural-keys.json', 'translations/_app-shortcuts.json',
+      ...LANGUAGES.filter((lang) => lang !== 'en').map((lang) => `translations/${lang}.json`),
+    ].map((name) => join(ROOT, 'scripts/localization', name)).filter(existsSync);
+    const paths = new Set(inputs.flatMap((path) => [path, realpathSync(path)]));
+    writeIfChanged(join(ROOT, 'scripts/localization/.catalog-inputs.xcfilelist'), [...paths].join('\n') + '\n');
+  }
+  console.log(`Catalogs ready with ${Object.keys(app.strings).length} app keys and ${Object.keys(shortcuts.strings).length} Siri phrases.`);
+}

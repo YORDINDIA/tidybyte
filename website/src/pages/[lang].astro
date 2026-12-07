@@ -5,7 +5,7 @@
 // emits only the translations: /de, /ja, /pt-br, /zh-hans …
 //
 // Each language renders its own generated copy of the landing page body —
-// build-site-translations.mjs writes src/content/pages/index.<slug>.astro
+// build-site-translations.mjs writes src/generated/home/index.<slug>.astro
 // from the English HomeMain.astro component plus the language's string map —
 // so the localized pages are Astro components too, not injected HTML.
 // SiteLayout derives the head (canonical, og:locale, hreflang, lang/dir)

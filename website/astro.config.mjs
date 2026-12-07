@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { buildSiteTranslations } from './scripts/localization/site/build-site-translations.mjs';
 import { TOOLS } from './src/data/tools.ts';
 import { ALL_LANGUAGES, SITE_LANGUAGES } from './src/data/languages.ts';
 import { PAGES } from './src/data/pages.ts';
@@ -39,6 +40,12 @@ export default defineConfig({
   trailingSlash: 'never',
   build: { format: 'preserve' },
   integrations: [
+    {
+      name: 'localized-home',
+      hooks: {
+        'astro:config:setup': ({ addWatchFile }) => buildSiteTranslations(SITE_LANGUAGES, addWatchFile),
+      },
+    },
     sitemap({
       // Machine-readable alternates and the 404 page are not search content.
       filter: (page) => !/\/404\/?$/.test(page) && !/\.(txt|md)\/?$/.test(page),

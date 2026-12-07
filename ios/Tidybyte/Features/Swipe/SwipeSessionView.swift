@@ -77,24 +77,14 @@ struct SwipeSessionView: View {
                         : L10n.string("Marked for deletion")
                     undoHintCount += 1
                     toast = ToastMessage(text: text, systemImage: "trash", actionTitle: L10n.string("Undo")) {
-                        // Verify before clearing: a stale tap must not silently
-                        // dismiss the hint while the photo stays pending-delete.
-                        // The pending check comes first because `undoStack` is
-                        // not authoritative — a committed or discarded batch
-                        // leaves its `.deleted` entries behind, and undoing one
-                        // does nothing.
-                        guard viewModel.isPendingDeletion(markedId),
-                              viewModel.undoStack.contains(where: { $0.asset.id == markedId && $0.decision == .deleted }) else {
+                        switch viewModel.undoMark(for: markedId) {
+                        case .undone: toast = nil
+                        case .unavailable:
                             toast = ToastMessage(text: L10n.string("That photo can't be undone anymore."), style: .warning)
-                            return
-                        }
-                        guard let last = viewModel.undoStack.last,
-                              last.decision == .deleted, last.asset.id == markedId else {
+                        case .newerAction:
                             toast = ToastMessage(text: L10n.string("Undo your newer actions first to reach that photo."), style: .warning)
-                            return
+                        case .busy: break
                         }
-                        toast = nil
-                        Task { await viewModel.undo() }
                     }
                 }, onDeleteBlocked: {
                     toast = ToastMessage(text: L10n.string("Delete is off until the photo loads."), systemImage: "hourglass", style: .warning)

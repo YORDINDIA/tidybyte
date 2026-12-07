@@ -49,8 +49,21 @@ final class GoogleAuthService: NSObject {
     }
 
     private(set) var tokens: Tokens? = GoogleKeychain.load()
-    var isSignedIn: Bool { tokens?.refreshToken != nil || (tokens.map { $0.expiresAt > .now } ?? false) }
+    private let now: () -> Date
+    init(now: @escaping () -> Date = Date.init) {
+        self.now = now
+    }
 
+    var isSignedIn: Bool { tokens?.refreshToken != nil || (tokens.map { $0.expiresAt > now() } ?? false) }
+
+    var dataForRequest: @MainActor (URLRequest) async throws -> (Data, URLResponse) = {
+        try await URLSession.shared.data(for: $0)
+    }
+
+    /// A completed sign-in or sign-out supersedes older refresh and revoke operations.
+    private var grantGeneration = 0
+    /// Counts successful refresh writes even when Google returns identical credentials.
+    private var credentialRevision = 0
     private var session: ASWebAuthenticationSession?
 
     // MARK: - Sign in
@@ -125,21 +138,31 @@ final class GoogleAuthService: NSObject {
     /// A valid access token, refreshed when it is about to expire.
     func accessToken() async throws -> String {
         guard let tokens else { throw GoogleAuthError.signedOut }
-        if tokens.expiresAt > Date().addingTimeInterval(60) { return tokens.accessToken }
+        if tokens.expiresAt > now().addingTimeInterval(60) { return tokens.accessToken }
         guard let refresh = tokens.refreshToken else { throw GoogleAuthError.signedOut }
+        let generation = grantGeneration
+        let revision = credentialRevision
+        let response: TokenResponse?
         do {
-            let response = try await tokenRequest([
+            response = try await tokenRequest([
                 "refresh_token": refresh,
                 "client_id": Self.clientID,
                 "grant_type": "refresh_token"
             ])
-            try store(response, keepingRefreshToken: refresh)
-            return self.tokens?.accessToken ?? ""
         } catch GoogleAuthError.http(400), GoogleAuthError.http(401) {
-            // Revoked or expired grant: the user must sign in again.
+            response = nil
+        }
+        guard generation == grantGeneration else { throw CancellationError() }
+        if let current = self.tokens, revision != credentialRevision {
+            // Another refresh of this same grant already supplied a token.
+            return current.accessToken
+        }
+        guard let response else {
             clearTokens()
             throw GoogleAuthError.signedOut
         }
+        try store(response, keepingRefreshToken: refresh)
+        return response.access_token
     }
 
     /// Revokes the grant at Google, then deletes the tokens on this device.
@@ -151,8 +174,9 @@ final class GoogleAuthService: NSObject {
             clearTokens()
             return true
         }
+        let generation = grantGeneration
         guard await revoke(token) else { return false }
-        clearTokens()
+        if generation == grantGeneration { clearTokens() }
         return true
     }
 
@@ -163,7 +187,7 @@ final class GoogleAuthService: NSObject {
         request.httpMethod = "POST"
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         request.httpBody = Self.formBody(["token": token])
-        guard let (_, response) = try? await URLSession.shared.data(for: request) else { return false }
+        guard let (_, response) = try? await dataForRequest(request) else { return false }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         return status == 200 || status == 400
     }
@@ -182,7 +206,7 @@ final class GoogleAuthService: NSObject {
         request.httpMethod = "POST"
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         request.httpBody = Self.formBody(fields)
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await dataForRequest(request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard status == 200 else { throw GoogleAuthError.http(status) }
         return try JSONDecoder().decode(TokenResponse.self, from: data)
@@ -194,13 +218,15 @@ final class GoogleAuthService: NSObject {
         let tokens = Tokens(
             accessToken: response.access_token,
             refreshToken: response.refresh_token ?? previous,
-            expiresAt: Date().addingTimeInterval(response.expires_in)
+            expiresAt: now().addingTimeInterval(response.expires_in)
         )
         guard GoogleKeychain.save(tokens) else { throw GoogleAuthError.keychainWriteFailed }
+        if previous == nil { grantGeneration += 1 } else { credentialRevision += 1 }
         self.tokens = tokens
     }
 
     private func clearTokens() {
+        grantGeneration += 1
         tokens = nil
         GoogleKeychain.delete()
     }

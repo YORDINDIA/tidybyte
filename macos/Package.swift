@@ -23,29 +23,25 @@ let package = Package(
         .target(
             name: "MacOSCleanerCore",
             path: "Sources/MacOSCleanerCore",
-            resources: [
-                .process("Resources")
-            ],
             swiftSettings: [
                 .swiftLanguageMode(.v6)
             ] + channelSettings,
             linkerSettings: [
                 .linkedLibrary("sqlite3")
-            ]
+            ],
+            plugins: ["LocalizationCatalog"]
         ),
         .target(
             name: "MacOSCleanerAppKit",
             dependencies: ["MacOSCleanerCore"],
             path: "Sources/MacOSCleanerAppKit",
-            resources: [
-                .process("Resources")
-            ],
             swiftSettings: [
                 .swiftLanguageMode(.v6)
                 // The monitor menu bar scenes read system-wide state, which the
                 // sandboxed App Store build cannot, so they only compile for
                 // the direct channel.
-            ] + channelSettings + (appStore ? [] : [.define("MONITOR_SCENES")])
+            ] + channelSettings + (appStore ? [] : [.define("MONITOR_SCENES")]),
+            plugins: ["LocalizationCatalog"]
         ),
         .executableTarget(
             name: "MacOSCleaner",
@@ -72,6 +68,7 @@ let package = Package(
                 .swiftLanguageMode(.v6)
             ] + channelSettings
         ),
+        .plugin(name: "LocalizationCatalog", capability: .buildTool()),
         .testTarget(
             name: "MacOSCleanerTests",
             // The MCP server logic lives in a library target: test bundles

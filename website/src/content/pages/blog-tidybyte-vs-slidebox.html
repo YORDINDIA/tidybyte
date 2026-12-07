@@ -1,50 +1,10 @@
-<main id="main">
-<nav aria-label="Breadcrumb" class="container-prose mx-auto max-w-prose px-4 pt-6">
-  <ol class="flex items-center gap-1.5 text-sm text-muted">
-    <li><a href="/" class="text-muted hover:text-ink hover:underline">Home</a></li>
-    <li aria-hidden="true">/</li>
-    <li><a href="/blog" class="text-muted hover:text-ink hover:underline">Blog</a></li>
-  </ol>
-</nav>
-
-<article class="container-prose mx-auto max-w-prose px-4 pb-16 pt-8 sm:pt-10">
-  <div class="flex flex-wrap items-center gap-2">
-    <a href="/blog#cat-{{BLOG_PRIMARY_CATEGORY}}" class="badge">{{BLOG_PRIMARY_LABEL}}</a>
-  </div>
-
-  <h1 class="h-display mt-4">{{BLOG_HEADING}}</h1>
-
-<!-- quick-answer -->
+<!-- BLOG_HEADER -->
 
   <p class="lede mt-5">If your iPhone is running low on storage, swipe-based photo cleaners offer a fast way to sort through a large library. This TidyByte vs Slidebox comparison covers the swipe interface, features, pricing, and privacy. Slidebox is a free app with in-app purchases. TidyByte is free and open-source.</p>
 
-  <div class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-    <time datetime="{{BLOG_DATE}}">{{BLOG_DATE_LABEL}}</time>
-    <span aria-hidden="true">&middot;</span>
-    <span>{{BLOG_READING_MINUTES}} min read</span>
-  </div>
+  <!-- BLOG_HERO -->
 
-  <figure class="mt-8">
-    <picture>
-      <source srcset="/assets/img/blog/tidybyte-vs-slidebox.avif" type="image/avif">
-      <img src="/assets/img/blog/tidybyte-vs-slidebox.webp" alt="{{BLOG_IMAGE_ALT}}" width="1400" height="933"
-           loading="eager" fetchpriority="high" decoding="async"
-           class="block h-auto w-full rounded-2xl border border-hairline">
-    </picture>
-  </figure>
-
-  <nav aria-labelledby="toc-h" class="clay-card mt-10 p-5 sm:p-6">
-    <h2 id="toc-h" class="font-display text-sm font-semibold uppercase tracking-[0.12em] text-muted">On this page</h2>
-    <ol class="mt-3 space-y-2 text-[15px]">
-      <li><a href="#tidybyte-vs-slidebox-section-1" class="link decoration-1">Swipe Interface Comparison</a></li>
-      <li><a href="#tidybyte-vs-slidebox-section-2" class="link decoration-1">Feature Comparison</a></li>
-      <li><a href="#tidybyte-vs-slidebox-section-3" class="link decoration-1">Pricing and Ads</a></li>
-      <li><a href="#tidybyte-vs-slidebox-section-4" class="link decoration-1">Privacy and Data Handling</a></li>
-      <li><a href="#tidybyte-vs-slidebox-section-5" class="link decoration-1">Which Swipe Cleaner Is Better?</a></li>
-      <li><a href="#tidybyte-vs-slidebox-section-6" class="link decoration-1">User Experience Differences</a></li>
-      <li><a href="#faq" class="link decoration-1">Frequently Asked Questions</a></li>
-    </ol>
-  </nav>
+  <!-- BLOG_TOC -->
 
 
     <!-- Breadcrumb -->
@@ -59,233 +19,192 @@
     </nav>
 
     <!-- Article -->
-    <article class="container-prose mx-auto max-w-prose">
+    <article data-blog-prose>
 
       <!-- Intro -->
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">A photo library often holds duplicates, blurry shots, and screenshots. A swipe cleaner lets you review these in one pass. Both TidyByte and Slidebox use swipe gestures, but they differ in features, pricing, and privacy.</p>
+      <p>A photo library often holds duplicates, blurry shots, and screenshots. A swipe cleaner lets you review these in one pass. Both TidyByte and Slidebox use swipe gestures, but they differ in features, pricing, and privacy.</p>
 
       <!-- Section 1: Swipe Interface Comparison -->
-      <h2 id="tidybyte-vs-slidebox-section-1" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">Swipe Interface Comparison</h2>
+      <h2 id="tidybyte-vs-slidebox-section-1">Swipe Interface Comparison</h2>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">Both TidyByte and Slidebox use swipe gestures to review photos. The Slidebox App Store listing describes swiping to delete a photo and swiping between duplicate photos to decide which to keep. TidyByte also uses swipe sessions in its cleanup tools.</p>
+      <p>Both TidyByte and Slidebox use swipe gestures to review photos. The Slidebox App Store listing describes swiping to delete a photo and swiping between duplicate photos to decide which to keep. TidyByte also uses swipe sessions in its cleanup tools.</p>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">The Slidebox listing describes sorting photos into albums with a single tap. TidyByte has separate cleanup tools for duplicates, similar photos, blurry photos, screenshots, large files, bursts, and Live Photos, so you can start with the category that matters most to you.</p>
+      <p>The Slidebox listing describes sorting photos into albums with a single tap. TidyByte has separate cleanup tools for duplicates, similar photos, blurry photos, screenshots, large files, bursts, and Live Photos, so you can start with the category that matters most to you.</p>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">TidyByte has a Select All button in its cleanup tools. The Slidebox App Store listing does not mention batch selection.</p>
+      <p>TidyByte has a Select All button in its cleanup tools. The Slidebox App Store listing does not mention batch selection.</p>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">Both apps have undo. The Slidebox listing says you can reverse any action. TidyByte has undo in its cleanup tools.</p>
+      <p>Both apps have undo. The Slidebox listing says you can reverse any action. TidyByte has undo in its cleanup tools.</p>
 
       <!-- Section 2: Feature Comparison -->
-      <h2 id="tidybyte-vs-slidebox-section-2" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">Feature Comparison</h2>
+      <h2 id="tidybyte-vs-slidebox-section-2">Feature Comparison</h2>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">The Slidebox listing describes swipe deletion, album sorting, duplicate comparison, and undo. TidyByte covers those features and adds the tools in the table below. "Not in listing" means the App Store listing does not mention the feature.</p>
+      <p>The Slidebox listing describes swipe deletion, album sorting, duplicate comparison, and undo. TidyByte covers those features and adds the tools in the table below. "Not in listing" means the App Store listing does not mention the feature.</p>
 
       <div class="mt-6 overflow-x-auto">
         <div class="clay-card mt-6 overflow-x-auto p-1">
-<table class="w-full min-w-[36rem] text-left text-sm">
+<template data-blog-table="padded"><table>
           <thead>
-            <tr class="border-b border-hairline">
-              <th class="px-3 py-3 font-semibold text-ink">Feature</th>
-              <th class="px-3 py-3 font-semibold text-ink">TidyByte</th>
-              <th class="px-3 py-3 font-semibold text-ink">Slidebox</th>
+            <tr>
+              <th>Feature</th>
+              <th>TidyByte</th>
+              <th>Slidebox</th>
             </tr>
           </thead>
           <tbody class="muted">
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Swipe to delete/keep</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Yes</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Yes</td>
+              <td>Swipe to delete/keep</td>
+              <td>Yes</td>
+              <td>Yes</td>
             </tr>
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Album sorting while swiping</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Yes</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Yes</td>
+              <td>Album sorting while swiping</td>
+              <td>Yes</td>
+              <td>Yes</td>
             </tr>
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Duplicate photos</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Yes (SHA-256 for exact matches, Vision for similar photos)</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Yes (Compare Similar Photos mode)</td>
+              <td>Duplicate photos</td>
+              <td>Yes (SHA-256 for exact matches, Vision for similar photos)</td>
+              <td>Yes (Compare Similar Photos mode)</td>
             </tr>
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Blurry photo detection</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Yes</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Not in listing</td>
+              <td>Blurry photo detection</td>
+              <td>Yes</td>
+              <td>Not in listing</td>
             </tr>
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Screenshot cleanup</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Yes</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Not in listing</td>
+              <td>Screenshot cleanup</td>
+              <td>Yes</td>
+              <td>Not in listing</td>
             </tr>
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Video compression</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Yes</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Not in listing</td>
+              <td>Video compression</td>
+              <td>Yes</td>
+              <td>Not in listing</td>
             </tr>
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Large file finder</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Yes</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Not in listing</td>
+              <td>Large file finder</td>
+              <td>Yes</td>
+              <td>Not in listing</td>
             </tr>
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Storage dashboard</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Yes</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Not in listing</td>
+              <td>Storage dashboard</td>
+              <td>Yes</td>
+              <td>Not in listing</td>
             </tr>
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Burst photo management</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Yes</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Not in listing</td>
+              <td>Burst photo management</td>
+              <td>Yes</td>
+              <td>Not in listing</td>
             </tr>
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Live Photo to still conversion</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Yes</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Not in listing</td>
+              <td>Live Photo to still conversion</td>
+              <td>Yes</td>
+              <td>Not in listing</td>
             </tr>
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Batch selection (Select All)</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Yes</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Not in listing</td>
+              <td>Batch selection (Select All)</td>
+              <td>Yes</td>
+              <td>Not in listing</td>
             </tr>
             <tr>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Undo</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Yes</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Yes</td>
+              <td>Undo</td>
+              <td>Yes</td>
+              <td>Yes</td>
             </tr>
           </tbody>
-        </table>
+        </table></template>
     </div>
       </div>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">TidyByte uses SHA-256 hashing to find exact duplicates and Apple's Vision framework to find similar photos. Its blurry photo tool scores the sharpness of each photo. The storage dashboard shows where your storage is used.</p>
+      <p>TidyByte uses SHA-256 hashing to find exact duplicates and Apple's Vision framework to find similar photos. Its blurry photo tool scores the sharpness of each photo. The storage dashboard shows where your storage is used.</p>
 
       <!-- Section 3: Pricing and Ads -->
-      <h2 id="tidybyte-vs-slidebox-section-3" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">Pricing and Ads</h2>
+      <h2 id="tidybyte-vs-slidebox-section-3">Pricing and Ads</h2>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">TidyByte is free and open-source under the MIT license. Its iOS source code has no ad SDK.</p>
+      <p>TidyByte is free and open-source under the MIT license. Its iOS source code has no ad SDK.</p>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">Slidebox is free to download and has in-app purchases. Its privacy policy says it uses service providers to show advertisements, including Google ads. The sources checked do not say how often ads appear in the free version, or which purchase removes them.</p>
+      <p>Slidebox is free to download and has in-app purchases. Its privacy policy says it uses service providers to show advertisements, including Google ads. The sources checked do not say how often ads appear in the free version, or which purchase removes them.</p>
 
       <div class="clay-card p-6 sm:p-8 mt-6">
         <h3 class="mt-8 text-lg font-semibold text-ink">Pricing summary</h3>
         <ul class="muted mt-4 space-y-2 text-base sm:text-lg">
-          <li><strong class="font-semibold text-ink">TidyByte:</strong> Free. No ads.</li>
-          <li><strong class="font-semibold text-ink">Free version:</strong> Free to download. The privacy policy says ads are shown.</li>
-          <li><strong class="font-semibold text-ink">Paid options:</strong> the App Store listing shows a 1-week option, 1-year options, a $4.99 monthly option, and lifetime options at $29.99 and $49.99.</li>
+          <li><strong>TidyByte:</strong> Free. No ads.</li>
+          <li><strong>Free version:</strong> Free to download. The privacy policy says ads are shown.</li>
+          <li><strong>Paid options:</strong> the App Store listing shows a 1-week option, 1-year options, a $4.99 monthly option, and lifetime options at $29.99 and $49.99.</li>
         </ul>
       </div>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">Prices vary by plan and country. Check the App Store listing before you buy.</p>
+      <p>Prices vary by plan and country. Check the App Store listing before you buy.</p>
 
       <!-- Section 4: Privacy and Data Handling -->
-      <h2 id="tidybyte-vs-slidebox-section-4" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">Privacy and Data Handling</h2>
+      <h2 id="tidybyte-vs-slidebox-section-4">Privacy and Data Handling</h2>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">When you are dealing with personal photos, privacy matters. The two apps handle data in different ways.</p>
+      <p>When you are dealing with personal photos, privacy matters. The two apps handle data in different ways.</p>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">TidyByte processes photos on your device. The iOS source code has no analytics SDK and no ad SDK. The only network code is for the optional Google Photos source, which you connect yourself. Local cleanup needs no account. The source code is on <a class="link hover:underline" href="https://github.com/YORDINDIA/tidybyte" target="_blank" rel="noopener">GitHub</a>, and the <a class="link hover:underline" href="/privacy">privacy policy</a> is on this site.</p>
+      <p>TidyByte processes photos on your device. The iOS source code has no analytics SDK and no ad SDK. The only network code is for the optional Google Photos source, which you connect yourself. Local cleanup needs no account. The source code is on <a class="link hover:underline" href="https://github.com/YORDINDIA/tidybyte" target="_blank" rel="noopener">GitHub</a>, and the <a class="link hover:underline" href="/privacy">privacy policy</a> is on this site.</p>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">The Slidebox privacy policy says it can collect pictures and other information from your device's camera and photo library, with your permission, for app features. The policy also names Google Analytics, Firebase, and Mixpanel for analytics, and Google for advertising. The App Store privacy label lists usage, crash, performance, and diagnostic data that is not linked to you.</p>
+      <p>The Slidebox privacy policy says it can collect pictures and other information from your device's camera and photo library, with your permission, for app features. The policy also names Google Analytics, Firebase, and Mixpanel for analytics, and Google for advertising. The App Store privacy label lists usage, crash, performance, and diagnostic data that is not linked to you.</p>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">Slidebox also offers cloud sync. Its FAQ says the free tier syncs up to 100 favorite photos, and the paid option syncs all photos and albums. TidyByte's local cleanup does not send your photos to a server.</p>
+      <p>Slidebox also offers cloud sync. Its FAQ says the free tier syncs up to 100 favorite photos, and the paid option syncs all photos and albums. TidyByte's local cleanup does not send your photos to a server.</p>
 
       <!-- Section 5: Which Swipe Cleaner Is Better? -->
-      <h2 id="tidybyte-vs-slidebox-section-5" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">Which Swipe Cleaner Is Better?</h2>
+      <h2 id="tidybyte-vs-slidebox-section-5">Which Swipe Cleaner Is Better?</h2>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">TidyByte covers more cleanup types in one free app, and it has no ads. Slidebox covers swipe deletion, album sorting, and duplicate comparison. Its App Store listing shows about 17,000 ratings and a 4.8 rating.</p>
+      <p>TidyByte covers more cleanup types in one free app, and it has no ads. Slidebox covers swipe deletion, album sorting, and duplicate comparison. Its App Store listing shows about 17,000 ratings and a 4.8 rating.</p>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">If you only need swipe sorting into albums, and you do not mind ads, Slidebox covers that use case.</p>
+      <p>If you only need swipe sorting into albums, and you do not mind ads, Slidebox covers that use case.</p>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">Photo libraries grow. TidyByte includes video compression and a large file finder, so it covers large videos as well as duplicate photos.</p>
+      <p>Photo libraries grow. TidyByte includes video compression and a large file finder, so it covers large videos as well as duplicate photos.</p>
 
       <!-- Section 6: User Experience Differences -->
-      <h2 id="tidybyte-vs-slidebox-section-6" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">User Experience Differences</h2>
+      <h2 id="tidybyte-vs-slidebox-section-6">User Experience Differences</h2>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">Both apps aim for a fast cleanup. The Slidebox listing describes a short set of actions: delete with a swipe, sort into albums, compare similar photos, and undo.</p>
+      <p>Both apps aim for a fast cleanup. The Slidebox listing describes a short set of actions: delete with a swipe, sort into albums, compare similar photos, and undo.</p>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">TidyByte has separate tools for each cleanup type, so you can start with duplicates, screenshots, or large files.</p>
+      <p>TidyByte has separate tools for each cleanup type, so you can start with duplicates, screenshots, or large files.</p>
 
-      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">Both apps support iPhone and iPad. The Slidebox listing says it is designed for iPad. TidyByte's layouts are built to work on iPhone and iPad.</p>
+      <p>Both apps support iPhone and iPad. The Slidebox listing says it is designed for iPad. TidyByte's layouts are built to work on iPhone and iPad.</p>
 
       <!-- FAQ Section -->
-      <h2 id="faq" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">Frequently Asked Questions</h2>
+      <h2 id="faq">Frequently Asked Questions</h2>
 
       <div class="mt-6 space-y-4">
-            <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">What is a free alternative to Slidebox?
-        <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="faq-chev"><path d="m6 9 6 6 6-6"/></svg>
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">TidyByte is a free alternative to Slidebox. It has swipe-based cleanup and album sorting, plus tools for duplicates, similar photos, blurry photos, screenshots, video compression, and a <a class="link hover:underline" href="/#features">storage dashboard</a>. Processing happens on your device.</p></div>
+            <details data-blog-faq>
+      <summary>What is a free alternative to Slidebox?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">TidyByte is a free alternative to Slidebox. It has swipe-based cleanup and album sorting, plus tools for duplicates, similar photos, blurry photos, screenshots, video compression, and a <a class="link hover:underline" href="/#features">storage dashboard</a>. Processing happens on your device.</p>
     </details>
 
-            <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">Is Slidebox free?
-        <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="faq-chev"><path d="m6 9 6 6 6-6"/></svg>
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">Slidebox is free to download and has in-app purchases. Its privacy policy says it shows advertisements. The App Store listing shows a $4.99 monthly option, and lifetime options at $29.99 and $49.99. Prices vary by country.</p></div>
+            <details data-blog-faq>
+      <summary>Is Slidebox free?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">Slidebox is free to download and has in-app purchases. Its privacy policy says it shows advertisements. The App Store listing shows a $4.99 monthly option, and lifetime options at $29.99 and $49.99. Prices vary by country.</p>
     </details>
 
-            <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">Does TidyByte have ads?
-        <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="faq-chev"><path d="m6 9 6 6 6-6"/></svg>
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">No. The iOS source code has no ad SDK. TidyByte is free and open-source under the <a class="link hover:underline" href="/LICENSE">MIT license</a>, and its <a class="link hover:underline" href="https://github.com/YORDINDIA/tidybyte" target="_blank" rel="noopener">source is on GitHub</a>.</p></div>
+            <details data-blog-faq>
+      <summary>Does TidyByte have ads?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">No. The iOS source code has no ad SDK. TidyByte is free and open-source under the <a class="link hover:underline" href="/LICENSE">MIT license</a>, and its <a class="link hover:underline" href="https://github.com/YORDINDIA/tidybyte" target="_blank" rel="noopener">source is on GitHub</a>.</p>
     </details>
 
-            <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">Which covers more photo cleanup: TidyByte or Slidebox?
-        <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="faq-chev"><path d="m6 9 6 6 6-6"/></svg>
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">TidyByte has more cleanup tools. It covers exact and similar duplicates, blurry photos, screenshots, video compression, Live Photos, bursts, and large files. Slidebox focuses on swiping photos into albums and deleting them, with a similar-photo comparison mode.</p></div>
+            <details data-blog-faq>
+      <summary>Which covers more photo cleanup: TidyByte or Slidebox?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">TidyByte has more cleanup tools. It covers exact and similar duplicates, blurry photos, screenshots, video compression, Live Photos, bursts, and large files. Slidebox focuses on swiping photos into albums and deleting them, with a similar-photo comparison mode.</p>
     </details>
 
-            <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">Can I organize photos into albums with both apps?
-        <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="faq-chev"><path d="m6 9 6 6 6-6"/></svg>
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">Yes. The Slidebox listing says you can sort photos into albums with one tap. TidyByte lets you pick an album while you swipe.</p></div>
+            <details data-blog-faq>
+      <summary>Can I organize photos into albums with both apps?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">Yes. The Slidebox listing says you can sort photos into albums with one tap. TidyByte lets you pick an album while you swipe.</p>
     </details>
       </div>
 
       <!-- CTA Card -->
-      <section class="clay-card p-6 sm:p-8 text-center mt-12">
-        <h2 class="text-xl font-semibold text-ink">Ready to clean up your photo library?</h2>
-        <p class="muted mt-2 text-base">TidyByte is free and processes photos on your device.</p>
-        <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
-          <a href="https://apps.apple.com/app/id6775769763" class="btn-primary" target="_blank" rel="noopener">Download TidyByte Free</a>
-          <a href="/photo-cleaner" class="btn-ghost">See all cleanup tools</a>
-        </div>
+      <section data-blog-download class="clay-card p-6 sm:p-8 text-center mt-12">
+        <h2>Ready to clean up your photo library?</h2>
+        <p>TidyByte is free and processes photos on your device.</p>
+        <a href="/photo-cleaner" class="btn-ghost">See all cleanup tools</a>
       </section>
 
     </article>
 
-  <section aria-labelledby="related-h" class="mt-14">
-    <h2 id="related-h" class="h-section text-2xl sm:text-3xl">Keep reading</h2>
-    <div class="mt-6 grid gap-4 sm:grid-cols-3">
-      <a href="/blog/tidybyte-vs-gemini-photos" class="clay-card group overflow-hidden transition hover:-translate-y-0.5 hover:shadow-pop">
-        <img src="/assets/img/blog/tidybyte-vs-gemini-photos-card.webp" alt="Clay illustration: two clay smartphones facing off on a background split into a pink half and a teal half" width="640" height="427"
-             loading="lazy" decoding="async" class="block aspect-[3/2] h-auto w-full object-cover">
-        <div class="p-4">
-          <h3 class="font-display text-base font-medium leading-snug text-ink group-hover:underline">TidyByte vs CleanMy Phone (formerly Gemini Photos)</h3>
-          <p class="muted mt-2 text-xs">June 13, 2026 &middot; 11 min read</p>
-        </div>
-      </a>
-      <a href="/blog/tidybyte-vs-smart-cleaner" class="clay-card group overflow-hidden transition hover:-translate-y-0.5 hover:shadow-pop">
-        <img src="/assets/img/blog/tidybyte-vs-smart-cleaner-card.webp" alt="Clay illustration: three clay smartphones of slightly different heights standing on a podium" width="640" height="427"
-             loading="lazy" decoding="async" class="block aspect-[3/2] h-auto w-full object-cover">
-        <div class="p-4">
-          <h3 class="font-display text-base font-medium leading-snug text-ink group-hover:underline">TidyByte vs Smart Cleaner: Free Photo Cleanup Compared</h3>
-          <p class="muted mt-2 text-xs">June 13, 2026 &middot; 11 min read</p>
-        </div>
-      </a>
-      <a href="/blog/best-alternative-to-cleanmyphone" class="clay-card group overflow-hidden transition hover:-translate-y-0.5 hover:shadow-pop">
-        <img src="/assets/img/blog/best-alternative-to-cleanmyphone-card.webp" alt="Clay illustration: two rounded clay smartphones side by side on a small podium" width="640" height="427"
-             loading="lazy" decoding="async" class="block aspect-[3/2] h-auto w-full object-cover">
-        <div class="p-4">
-          <h3 class="font-display text-base font-medium leading-snug text-ink group-hover:underline">Best Free Alternative to CleanMyPhone for iPhone</h3>
-          <p class="muted mt-2 text-xs">June 13, 2026 &middot; 8 min read</p>
-        </div>
-      </a>
-    </div>
-  </section>
+  <!-- BLOG_RELATED -->
 </article>
   </main>

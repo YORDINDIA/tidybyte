@@ -46,9 +46,6 @@ final class ScanSessionCoordinator {
 
     func detach(_ tool: CleanupTool) {
         guard var session = sessions[tool] else {
-            if let runner = runnerByTool.removeValue(forKey: tool) {
-                toolByRunner.removeValue(forKey: ObjectIdentifier(runner))
-            }
             if visibleTool == tool { visibleTool = nil }
             return
         }
@@ -89,20 +86,12 @@ final class ScanSessionCoordinator {
         return sessions[tool]?.isDetached == true
     }
 
-    /// Explicit registration hook for tools that can pass their `CleanupTool`
-    /// into a runner. Existing models register through the visible destination
-    /// until they adopt the overload on `ScanRunner`.
-    func register(_ runner: ScanRunner, for tool: CleanupTool) {
-        visibleTool = tool
-        toolByRunner[ObjectIdentifier(runner)] = tool
-        runnerByTool[tool] = runner
-    }
-
     func didStart(_ runner: ScanRunner) {
         guard let tool = visibleTool else { return }
-        let identity = ObjectIdentifier(runner)
-        toolByRunner[identity] = tool
-        runnerByTool[tool] = runner
+        if let previous = runnerByTool.updateValue(runner, forKey: tool) {
+            toolByRunner.removeValue(forKey: ObjectIdentifier(previous))
+        }
+        toolByRunner[ObjectIdentifier(runner)] = tool
         sessions[tool] = ScanSessionSnapshot(tool: tool, progress: 0, isDetached: false)
     }
 
@@ -136,7 +125,6 @@ final class ScanSessionCoordinator {
         guard let tool = toolByRunner.removeValue(forKey: identity) else { return }
         runnerByTool.removeValue(forKey: tool)
         sessions.removeValue(forKey: tool)
-        if visibleTool == tool { visibleTool = nil }
     }
 }
 
@@ -178,6 +166,19 @@ final class ScanRunner {
     /// requesting cancellation can pass this token to their guarded helper.
     var currentToken: Int? { task == nil ? nil : generation }
 
+    /// A checkpoint read yields the actor. A fresh result or a scan started in
+    /// the meantime owns the screen, even if the old checkpoint still exists.
+    func resumeCheckpointIfAvailable(
+        while eligible: @MainActor () -> Bool,
+        load: @MainActor () async -> Bool,
+        resume: @MainActor () -> Void
+    ) async -> Bool {
+        guard !Task.isCancelled, !isRunning, eligible(), await load() else { return false }
+        guard !Task.isCancelled, !isRunning, eligible() else { return false }
+        resume()
+        return true
+    }
+
     /// Starts `work` unless a scan is already running. `work` receives a token
     /// that identifies this run.
     func start(_ work: @escaping @MainActor (_ token: Int) async -> Void) {
@@ -193,17 +194,6 @@ final class ScanRunner {
             self.task = nil
             ScanSessionCoordinator.shared.didFinish(self)
         }
-    }
-
-    /// Starts a run with an explicit cleanup tool binding.
-    func start(for tool: CleanupTool, _ work: @escaping @MainActor (_ token: Int) async -> Void) {
-        ScanSessionCoordinator.shared.register(self, for: tool)
-        start(work)
-    }
-
-    /// Binds this runner before a caller invokes the existing `start` method.
-    func bind(to tool: CleanupTool) {
-        ScanSessionCoordinator.shared.register(self, for: tool)
     }
 
     /// Runs `work` as a runner-owned run and awaits its completion, so callers

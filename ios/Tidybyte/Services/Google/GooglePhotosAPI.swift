@@ -39,13 +39,25 @@ struct GoogleStorageQuota: Sendable, Equatable {
     }
 }
 
+@MainActor
+protocol GooglePhotosAccount {
+    var isSignedIn: Bool { get }
+    func signIn() async throws
+    func signOut() async -> Bool
+    func accessToken() async throws -> String
+}
+
+extension GoogleAuthService: GooglePhotosAccount { }
+
 /// Photos Picker API (photospicker.googleapis.com) and Drive `about`.
 /// Every call reads through the signed-in user's token; nothing goes to a
 /// TidyByte server.
 @MainActor
 struct GooglePhotosAPI {
-    var auth: GoogleAuthService = .shared
-    var urlSession: URLSession = .shared
+    var auth: any GooglePhotosAccount = GoogleAuthService.shared
+    var dataForRequest: @MainActor (URLRequest) async throws -> (Data, URLResponse) = {
+        try await URLSession.shared.data(for: $0)
+    }
 
     struct PickerSession: Decodable, Sendable {
         struct Polling: Decodable, Sendable {
@@ -109,7 +121,7 @@ struct GooglePhotosAPI {
         guard let url = item.originalURL,
               var request = try? await authorized(URLRequest(url: url)) else { return nil }
         request.httpMethod = "HEAD"
-        guard let (_, response) = try? await urlSession.data(for: request),
+        guard let (_, response) = try? await dataForRequest(request),
               let http = response as? HTTPURLResponse, http.statusCode == 200,
               http.expectedContentLength > 0 else { return nil }
         return http.expectedContentLength
@@ -140,7 +152,7 @@ struct GooglePhotosAPI {
     }
 
     private func send(_ request: URLRequest) async throws -> Data {
-        let (data, response) = try await urlSession.data(for: request)
+        let (data, response) = try await dataForRequest(request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(status) else { throw GoogleAuthError.http(status) }
         return data

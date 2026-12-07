@@ -15,6 +15,22 @@ enum StorageAction: Sendable {
     /// `deckKey` names the saved swipe deck the row resumes.
     case swipe(SwipeFilter, deckKey: String? = nil)
     case activity
+
+    static func reviewBucket(_ id: String, assetIds: [String]) -> Self {
+        .swipe(.customAssetIds(assetIds), deckKey: "storage.\(id)")
+    }
+
+    @MainActor
+    func open(in navigation: AppNavigation) {
+        switch self {
+        case .cleanup(let tool):
+            navigation.showCleanup(tool: tool)
+        case .swipe(let filter, let deckKey):
+            navigation.showSwipeSession(filter: filter, deckKey: deckKey)
+        case .activity:
+            navigation.showActivity()
+        }
+    }
 }
 
 /// A reclaimable bucket: estimated bytes that could be freed, plus where to tap to do it.
@@ -30,11 +46,13 @@ struct ReclaimWin: Identifiable, Sendable {
 
 /// A bucket for by‑year / by‑source breakdowns, carrying asset IDs for deep‑linking.
 struct StorageBreakdownBucket: Identifiable, Sendable {
-    let id: String                 // e.g. "2019" or "savedFromApp"
+    let id: String                 // e.g. "year.2019" or "savedFromApp"
     let label: String
     let bytes: Int64
     let count: Int
-    let assetIds: [String]         // for .swipe(.customAssetIds(...)) deep-link
+    let assetIds: [String]
+
+    var swipeAction: StorageAction { .reviewBucket(id, assetIds: assetIds) }
 }
 
 struct DeviceStorageInfo: Sendable {
@@ -223,7 +241,7 @@ final class StorageDashboardViewModel {
                 detail = L10n.format("%@ total", bucket.bytes.formattedFileSize)
                 color = .orange
                 // The same deck as the Saved from Apps row of the breakdown.
-                action = .swipe(.customAssetIds(bucket.ids), deckKey: "storage.\(AssetOrigin.savedFromApp.rawValue)")
+                action = .reviewBucket(AssetOrigin.savedFromApp.rawValue, assetIds: bucket.ids)
             case "largeFiles":
                 title = L10n.format("%lld large file", fallback: "%lld large files", bucket.count)
                 detail = L10n.format("%@ total", bucket.bytes.formattedFileSize)

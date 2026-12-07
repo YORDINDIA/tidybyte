@@ -20,10 +20,15 @@ enum CleanupDeletion {
     /// read as every item deleted, so the caller keeps its groups.
     static func vanishedIds(
         among known: Set<String>,
-        authorization: PHAuthorizationStatus = PHPhotoLibrary.authorizationStatus(for: .readWrite)
+        authorization: PHAuthorizationStatus? = nil,
+        readAuthorization: () -> PHAuthorizationStatus = { PHPhotoLibrary.authorizationStatus(for: .readWrite) },
+        existingIds: (@MainActor ([String]) async -> Set<String>)? = nil
     ) async -> Set<String> {
-        guard !known.isEmpty, CompressionJournal.canReadLibrary(authorization) else { return [] }
-        let present = await PhotoLibraryService.shared.existingIds(Array(known))
+        guard !known.isEmpty, CompressionJournal.canReadLibrary(authorization ?? readAuthorization()) else { return [] }
+        let lookup = existingIds ?? { await PhotoLibraryService.shared.existingIds($0) }
+        let present = await lookup(Array(known))
+        // The user can limit or revoke access while PhotoKit fetches these IDs.
+        guard CompressionJournal.canReadLibrary(readAuthorization()) else { return [] }
         return known.subtracting(present)
     }
 

@@ -9,8 +9,14 @@ struct AsyncThumbnailView: View {
 
     @State private var image: UIImage?
     @State private var hasLoaded = false
-    /// The id the current image state describes (E3).
-    @State private var loadedAssetId: String?
+    /// Includes the decode size class and crop mode as well as the photo.
+    @State private var loadedKey: String?
+
+    var photoContentMode: PHImageContentMode { contentMode == .fit ? .aspectFit : .aspectFill }
+
+    var cacheKey: String {
+        ImageCache.key(for: assetId, size: targetSize, fit: photoContentMode == .aspectFit)
+    }
 
     var body: some View {
         Group {
@@ -30,11 +36,12 @@ struct AsyncThumbnailView: View {
                 SkeletonView(cornerRadius: 0)
             }
         }
-        .task(id: assetId) {
-            // E3: only reset when the asset actually changed — re-running for
-            // the same id used to flash the skeleton for one actor-hop before
-            // the cache hit landed.
-            guard assetId != loadedAssetId else { return }
+        .task(id: cacheKey) {
+            // Keep the image on reappearance. A new asset, crop mode or size
+            // class needs a different decode.
+            let sharpKey = cacheKey
+            guard sharpKey != loadedKey else { return }
+            loadedKey = nil
             image = nil
             hasLoaded = false
 
@@ -42,14 +49,11 @@ struct AsyncThumbnailView: View {
             // soft placeholder no longer blocks a sharp re-fetch for the whole
             // session (residual SHARED-05).
             var showingDegraded = false
-            let useFit = contentMode == .fit
-            let phMode: PHImageContentMode = useFit ? .aspectFit : .aspectFill
-            let sharpKey = ImageCache.key(for: assetId, size: targetSize, fit: useFit)
             if let cached = await ImageCache.shared.image(for: sharpKey) {
                 guard !Task.isCancelled else { return }
                 image = cached
                 hasLoaded = true
-                loadedAssetId = assetId
+                loadedKey = sharpKey
                 return
             }
             let degradedKey = "\(sharpKey)#degraded"
@@ -58,13 +62,13 @@ struct AsyncThumbnailView: View {
                 image = cached
                 hasLoaded = true
                 showingDegraded = true
-                loadedAssetId = assetId
+                loadedKey = sharpKey
             }
 
             // E5: an edit of THIS asset can land while the load is in flight,
             // which moves its cache stamp. Those bytes are pre-edit, so the
             // store refuses them — and showing them while pinning
-            // `loadedAssetId` would leave the edited image unseen for as long
+            // `loadedKey` would leave the edited image unseen for as long
             // as this view lives. Retry with a fresh stamp instead. The stamp is
             // per-asset, so an edit of a different asset neither refuses this
             // store nor costs a retry.
@@ -74,7 +78,7 @@ struct AsyncThumbnailView: View {
                 let (loaded, isDegraded) = await photoService.loadThumbnailWithQuality(
                     for: assetId,
                     size: targetSize,
-                    contentMode: phMode
+                    contentMode: photoContentMode
                 )
                 guard !Task.isCancelled else { return }
                 guard let loaded else { break }
@@ -102,7 +106,7 @@ struct AsyncThumbnailView: View {
                 // that is changing under us from spinning here.
             }
             hasLoaded = true
-            loadedAssetId = assetId
+            loadedKey = sharpKey
         }
     }
 }

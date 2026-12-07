@@ -41,6 +41,10 @@ struct MediaSourceGate<Content: View>: View {
 /// The Google Photos source: split across the two tabs (`Storage` shows quota
 /// and scan savings insights; `Cleanup` handles Pick & Scan, selection, and review).
 struct GooglePhotosHomeView: View {
+    static func dateLabel(_ date: Date) -> Text {
+        Text(date, style: .date)
+    }
+
     var mode: GooglePhotosMode = .cleanup
     /// One model for both tabs, so a scan in Cleanup also shows in Storage.
     @State private var viewModel = GooglePhotosViewModel.shared
@@ -447,7 +451,7 @@ private struct CloudMediaPreviewSheet: View {
                         .foregroundStyle(.white)
                     HStack {
                         if let date = item.createTime {
-                            Text(date, style: .date)
+                            GooglePhotosHomeView.dateLabel(date)
                         }
                         if let size = item.fileSize?.formattedFileSize {
                             Text(verbatim: size)
@@ -513,7 +517,7 @@ struct GooglePhotosReviewSheet: View {
                             VStack(alignment: .leading, spacing: Spacing.xs) {
                                 Text(item?.filename ?? "").font(.subheadline).lineLimit(1)
                                 if let date = item?.createTime {
-                                    Text(date, style: .date).font(.caption).foregroundStyle(.secondary)
+                                    GooglePhotosHomeView.dateLabel(date).font(.caption).foregroundStyle(.secondary)
                                 }
                             }
                             Spacer()

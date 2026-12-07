@@ -24,15 +24,18 @@ final class PlanPersistenceTests: XCTestCase {
             id: "action", planID: plan.id, actionType: .tag, targets: [], status: .proposed,
             risk: .low, confidence: 1, reason: "test", userDecision: .undecided
         )]
-        model.plan = plan
-        model.schedulePlanPersistence()
-
-        plan.actions[0].userDecision = .approved
-        model.plan = plan
-        model.schedulePlanPersistence()
-
-        try await Task.sleep(for: .milliseconds(700))
-        let persisted = try await store.latestPlan(for: plan.scanSessionID)
-        XCTAssertEqual(persisted?.actions.first?.userDecision, .approved)
+        let decisions: [UserDecision] = [.undecided, .approved, .rejected, .alwaysDoThis, .neverDoThisHere]
+        for final in decisions {
+            var saves: [Task<Void, Never>] = []
+            for decision in decisions + [final] {
+                plan.actions[0].userDecision = decision
+                model.plan = plan
+                model.schedulePlanPersistence()
+                saves.append(try XCTUnwrap(model.planSaveTask))
+            }
+            for save in saves { await save.value }
+            let persisted = try await store.latestPlan(for: plan.scanSessionID)
+            XCTAssertEqual(persisted?.actions.first?.userDecision, final)
+        }
     }
 }
