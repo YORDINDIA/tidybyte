@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Export the public inline-review trace through PR 64. Requires authenticated gh."""
+import argparse
 import csv
 import json
 import re
@@ -56,13 +57,37 @@ def load_property_links():
     return links
 
 
+def load_dispositions():
+    path = Path(__file__).resolve().parents[1] / "docs/review-dispositions.tsv"
+    result = {}
+    with path.open(encoding="utf-8", newline="") as table:
+        for row in csv.DictReader(table, delimiter="\t"):
+            for value in row["GitHub IDs"].split():
+                key = (int(row["PR"]), row["Subject"], int(value))
+                if key in result:
+                    raise ValueError(f"Duplicate review disposition: {key}")
+                result[key] = row["Disposition"]
+    return result
+
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--keyword-only", action="store_true",
+                    help="Limit the export to the original fixed/resolved/addressed/corrected search.")
+options = parser.parse_args()
 property_links = load_property_links()
+dispositions = load_dispositions()
 comments = api("pulls/comments?per_page=100", ".[] | {id,pr:.pull_request_url,reply:.in_reply_to_id,url:.html_url,login:.user.login,path,body,created_at}", True)
 titles = {r["number"]: r["title"] for r in api("pulls?state=closed&per_page=100", ".[] | {number,title}", True)}
 by_id = {r["id"]: r for r in comments}
-rows = [r for r in comments if int(r["pr"].split("/")[-1]) <= 64 and r["login"] == "saksham1991999" and words.search(r["body"])]
+rows = [r for r in comments if int(r["pr"].split("/")[-1]) <= 64 and r["login"] == "saksham1991999" and r["reply"]]
 if missing := property_links.keys() - {r["reply"] for r in rows}:
     raise ValueError(f"Unknown historical review discussions: {sorted(missing)}")
+known = {(int(r["pr"].split("/")[-1]), subject, r[field])
+         for r in rows for subject, field in [("reply", "id"), ("discussion", "reply")]}
+if missing := dispositions.keys() - known:
+    raise ValueError(f"Unknown GitHub IDs in the disposition table: {sorted(missing)}")
+if options.keyword_only:
+    rows = [r for r in rows if words.search(r["body"])]
 mentions = {r["id"]: list(dict.fromkeys(h.lower() for h in commit.findall(r["body"]) if not (h.isdecimal() and int(h) in by_id))) for r in rows}
 
 
@@ -97,9 +122,9 @@ writer = csv.writer(sys.stdout, lineterminator="\r\n")
 writer.writerow(["PR", "PR title", "PR URL", "Repository path at review", "Reviewer", "Parent comment ID",
                  "Review heading or opening paragraph", "Source of review label", "Parent comment URL",
                  "Reply ID", "Maintainer", "Replied at (UTC)", "Matched words", "Maintainer reply (verbatim)",
-                 "Reply URL", "Fix commits identified in reply", "Fix commit URLs", "Other commit cited in reply",
-                 "Candidate test files changed by cited fix commit (JSON, individual reply coverage unverified)",
-                 "Verified regression assertions (JSON)"])
+                 "Reply URL", "Commits cited for this change", "Cited commit URLs", "Other historical commit cited in reply",
+                 "Candidate test files changed by cited commit (JSON, individual reply coverage unverified)",
+                 "Verified regression assertions (JSON)", "Discussion disposition", "Reply disposition"])
 for r in sorted(rows, key=lambda x: (int(x["pr"].split("/")[-1]), x["created_at"], x["id"])):
     number = int(r["pr"].split("/")[-1])
     parent = by_id[r["reply"]]
@@ -113,6 +138,10 @@ for r in sorted(rows, key=lambda x: (int(x["pr"].split("/")[-1]), x["created_at"
                      ", ".join(dict.fromkeys(w.lower() for w in words.findall(r["body"]))), r["body"], r["url"],
                      "; ".join(fixes), "; ".join(f"{base}/commit/{sha}" for sha in fixes), full[other] if other else "",
                      json.dumps({sha: test_files[sha] for sha in fixes}, ensure_ascii=False) if fixes else "",
-                     json.dumps(property_links.get(parent["id"], []), ensure_ascii=False)])
-print(f"{len(rows)} replies and {len({r['reply'] for r in rows})} discussions, "
-      f"{len(property_links)} discussions linked to specific regression assertions", file=sys.stderr)
+                     json.dumps(property_links.get(parent["id"], []), ensure_ascii=False),
+                     dispositions.get((number, "discussion", parent["id"]), ""),
+                     dispositions.get((number, "reply", r["id"]), "")])
+exported_parents = {r["reply"] for r in rows}
+print(f"{len(rows)} replies and {len(exported_parents)} discussions, "
+      f"{len(property_links.keys() & exported_parents)} discussions linked to specific regression assertions",
+      file=sys.stderr)
