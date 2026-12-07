@@ -121,7 +121,9 @@ final class GoogleKeychainTests: XCTestCase {
                     let fake = FakeKeychain(refuseAdds: false)
                     GoogleKeychain.backend = fake.backend
                     let auth = GoogleAuthService(), gate = GoogleRequestGate()
-                    try auth.store(.init(access_token: "old", expires_in: 0, refresh_token: "old-grant"), keepingRefreshToken: nil)
+                    let originalGrant = UUID().uuidString
+                    try auth.store(.init(access_token: UUID().uuidString, expires_in: 0, refresh_token: originalGrant),
+                                   keepingRefreshToken: nil)
                     auth.dataForRequest = { request in
                         await gate.wait()
                         let url = try XCTUnwrap(request.url)
@@ -142,13 +144,13 @@ final class GoogleKeychainTests: XCTestCase {
                     XCTAssertTrue(started)
                     // A sign-in replaces the grant; another successful refresh keeps the same grant.
                     let refreshed = GoogleAuthService.TokenResponse(
-                        access_token: "new", expires_in: 3600, refresh_token: replacesGrant ? "new-grant" : nil
+                        access_token: UUID().uuidString, expires_in: 3600, refresh_token: replacesGrant ? UUID().uuidString : nil
                     )
-                    try auth.store(refreshed, keepingRefreshToken: replacesGrant ? nil : "old-grant")
+                    try auth.store(refreshed, keepingRefreshToken: replacesGrant ? nil : originalGrant)
                     gate.released.continuation.finish()
                     await oldRequest.value
                     let shouldClear = revoke && !replacesGrant && (status == 200 || status == 400)
-                    XCTAssertEqual(auth.tokens?.accessToken, shouldClear ? nil : "new")
+                    XCTAssertEqual(auth.tokens?.accessToken, shouldClear ? nil : refreshed.access_token)
                     XCTAssertEqual(GoogleKeychain.load(), auth.tokens)
                     XCTAssertEqual(auth.isSignedIn, !shouldClear)
                 }
@@ -164,7 +166,9 @@ final class GoogleKeychainTests: XCTestCase {
                 GoogleKeychain.backend = fake.backend
                 let auth = GoogleAuthService(now: { Date(timeIntervalSince1970: 1_000) })
                 let gate = GoogleRequestGate()
-                try auth.store(.init(access_token: "original", expires_in: 30, refresh_token: "grant"), keepingRefreshToken: nil)
+                let original = UUID().uuidString
+                try auth.store(.init(access_token: original, expires_in: 30, refresh_token: UUID().uuidString),
+                               keepingRefreshToken: nil)
                 let before = try XCTUnwrap(auth.tokens)
                 var requests = 0
                 auth.dataForRequest = { request in
@@ -174,7 +178,7 @@ final class GoogleKeychainTests: XCTestCase {
                     let httpStatus = number == 1 ? lateStatus : 200
                     let url = try XCTUnwrap(request.url)
                     let response = try XCTUnwrap(HTTPURLResponse(url: url, statusCode: httpStatus, httpVersion: nil, headerFields: nil))
-                    let access = number == 1 ? "late" : (number == 2 && intervening == .changedThenRestored ? "temporary" : "original")
+                    let access = number == 1 ? "late" : (number == 2 && intervening == .changedThenRestored ? "temporary" : original)
                     return (Data(#"{"access_token":"\#(access)","expires_in":30}"#.utf8), response)
                 }
                 let late = Task {
@@ -189,12 +193,12 @@ final class GoogleKeychainTests: XCTestCase {
                 }
                 if intervening == .writeFailed { fake.updateStatus = errSecIO }
                 let winner = try? await auth.accessToken()
-                XCTAssertEqual(winner, intervening == .writeFailed ? nil : "original")
+                XCTAssertEqual(winner, intervening == .writeFailed ? nil : original)
                 fake.updateStatus = nil
                 XCTAssertEqual(auth.tokens, before, "the late operation sees precisely the tuple it captured")
                 gate.released.continuation.finish()
                 let returned = await late.value
-                let expected = intervening == .writeFailed ? (lateStatus == 200 ? "late" : nil) : "original"
+                let expected = intervening == .writeFailed ? (lateStatus == 200 ? "late" : nil) : original
                 XCTAssertEqual(returned, expected)
                 XCTAssertEqual(auth.tokens?.accessToken, expected)
                 XCTAssertEqual(GoogleKeychain.load(), auth.tokens)
