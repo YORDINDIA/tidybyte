@@ -726,9 +726,7 @@
     "%@: 1 item": {},
     "%d rpm": {},
     "%d%%": {},
-    "%lld": {
-      "generatesSymbol": false
-    },
+    "%lld": "withoutSymbol",
     "%lld MB": {},
     "%lld MB or larger": {},
     "%lld Trash · %lld kept · %lld moved · %lld skipped": {},
@@ -761,9 +759,7 @@
       "generatesSymbol": false
     },
     "%lld files match this session": {},
-    "%lld folders remain selected.": {
-      "generatesSymbol": false
-    },
+    "%lld folders remain selected.": "withoutSymbol",
     "%lld folders selected. Ready to scan.": {
       "comment": "Status after adding a scan folder\nStatus after folder selection",
       "generatesSymbol": false
@@ -774,15 +770,11 @@
     },
     "%lld idle": {},
     "%lld interrupted operations": {},
-    "%lld items": {
-      "generatesSymbol": false
-    },
+    "%lld items": "withoutSymbol",
     "%lld items processed": {},
     "%lld items · %@ motion video · %@ stills": {},
     "%lld items · %@ removed. Files are in Trash; Photos assets are in Recently Deleted. Empty them in Finder or Photos to return space.": {},
-    "%lld levels": {
-      "generatesSymbol": false
-    },
+    "%lld levels": "withoutSymbol",
     "%lld locations could not be read during the scan.": {},
     "%lld moved · %lld skipped": {},
     "%lld of %lld reviewed": {},
@@ -809,29 +801,17 @@
     "0 bytes uploaded · 1 named on this Mac": {},
     "1 action completed cleanly. Files in Trash can be restored or emptied anytime.": {},
     "1 app": {},
-    "1 approved action is review-only and was not executed.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "1 approved action is review-only and was not executed.": "manualWithoutSymbol",
     "1 coding agent": {},
     "1 connection": {},
     "1 container": {},
     "1 core": {},
     "1 cycle": {},
     "1 dev server": {},
-    "1 file": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "1 file": "manualWithoutSymbol",
     "1 file matches this session": {},
-    "1 folder remains selected.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "1 folder selected. Ready to scan.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "1 folder remains selected.": "manualWithoutSymbol",
+    "1 folder selected. Ready to scan.": "manualWithoutSymbol",
     "1 interrupted operation": {},
     "1 item": {},
     "1 item processed": {},
@@ -861,37 +841,16 @@
     "A previous cleanup was interrupted; 1 operation may be incomplete.": {},
     "A verified replacement asset will be created. The original goes to Recently Deleted and this can sync to iCloud. RAW editing data, motion, and previous edit history that are not in the selected component will be lost from the replacement.": {},
     "AC power": {},
-    "AI & Privacy": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "AI & Privacy Settings…": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "AI & Privacy": "manualWithoutSymbol",
+    "AI & Privacy Settings…": "manualWithoutSymbol",
     "APFS Clone Fold (no deletion, undoable)": {},
     "APFS clone folds and package-manager commands do not count toward the file-mutation byte cap.": {},
-    "API base URL": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "API key": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "API key saved in Keychain.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "API key saved. AI is on, but privacy mode is still Local Only; choose a mode with AI to use scanned content.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "API base URL": "manualWithoutSymbol",
+    "API key": "manualWithoutSymbol",
+    "API key saved in Keychain.": "manualWithoutSymbol",
+    "API key saved. AI is on, but privacy mode is still Local Only; choose a mode with AI to use scanned content.": "manualWithoutSymbol",
     "About": {},
-    "Action": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Action": "manualWithoutSymbol",
     "Actions per batch": {},
     "Acts on largest member: %@ (%@)": {
       "generatesSymbol": false,
@@ -901,37 +860,23 @@
       }
     },
     "Add %@ to Leftovers?": {},
-    "Add Downloads": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Add Downloads": "manualWithoutSymbol",
     "Add Reset to Review": {},
     "Add Watched Folder…": {},
     "Add a client ID for %@ before connecting.": {},
-    "Add the app and its data to Review. Files change only after approval and confirmation.": {
-      "generatesSymbol": false
-    },
+    "Add the app and its data to Review. Files change only after approval and confirmation.": "withoutSymbol",
     "Add to Album": {},
     "Add to Album…": {},
     "Add to Leftovers": {},
-    "Add to Review": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Add to Review": "manualWithoutSymbol",
     "Add to a Photos album without removing from library": {},
     "Added %@ to Leftovers for review.": {},
     "Added to the cleanup plan. Review it in Proposed Actions.": {},
     "Added to “%@”": {},
     "Adds the app and its sure matches to Leftovers. Nothing changes until you approve and confirm.": {},
     "Aesthetics: %@": {},
-    "Affected file size; reclaimable space depends on the operation": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Affected files": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Affected file size; reclaimable space depends on the operation": "manualWithoutSymbol",
+    "Affected files": "manualWithoutSymbol",
     "Affected: %@%@. Check the Trash and undo history.": {
       "comment": "Startup sweep affected-paths suffix",
       "generatesSymbol": false,
@@ -940,95 +885,47 @@
         "value": "Affected: %1$@%2$@. Check the Trash and undo history."
       }
     },
-    "After": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "After": "manualWithoutSymbol",
     "After: %@": {},
-    "Age Map": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Age Map": "manualWithoutSymbol",
     "Agent CLIs appear here with their project, what they started, and any local plan usage.": {},
     "Agents": {},
-    "Aggressive": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Aggressive": "manualWithoutSymbol",
     "Alerts": {},
-    "All": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "All": "manualWithoutSymbol",
     "All Apps": {},
     "All Clear": {},
-    "All Risks": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "All Scanned Files": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "All Risks": "manualWithoutSymbol",
+    "All Scanned Files": "manualWithoutSymbol",
     "All apps": {},
-    "All data cleared.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "All data cleared.": "manualWithoutSymbol",
     "All dropped files already have readable names.": {},
     "All processing happens on this device.": {},
     "All remaining images are already under 2 MB or in HEIC format.": {},
-    "All scan folders removed.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "All scan folders removed.": "manualWithoutSymbol",
     "All screenshot naming runs on this Mac with zero uploads and preserves original file dates.": {},
-    "All selected approved actions completed.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "All selected approved actions completed.": "manualWithoutSymbol",
     "Allocated": {},
     "Allow Full Disk Access": {},
     "Allow Photos Access": {},
     "Allow Photos access in System Settings to scan your library.": {},
     "Allowed": {},
-    "Allowed data": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Allowed data": "manualWithoutSymbol",
     "Already Under Target": {},
-    "Already in Trash": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Already in Trash": "manualWithoutSymbol",
     "An earlier operation stopped before finishing. Verify any output paths below, then dismiss to reconcile Activity.": {},
     "An earlier operation stopped. Check Activity before retrying. No changes will resume automatically.": {},
     "Analysis": {},
     "Analysis runs on this Mac. Files go to Trash. Photos changes use Recently Deleted and can sync to iCloud.": {},
     "App": {},
     "App Memory": {},
-    "Appearance": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Appearance": "manualWithoutSymbol",
     "Apple Intelligence Ready": {},
-    "Apple Silicon Updates": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Application Support": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Applications": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Apple Silicon Updates": "manualWithoutSymbol",
+    "Application Support": "manualWithoutSymbol",
+    "Applications": "manualWithoutSymbol",
     "Apply & Teach Style": {},
-    "Apply Changes": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Apply Changes": "manualWithoutSymbol",
     "Apply Finder tag to %@": {
       "comment": "Operation description for tag action",
       "generatesSymbol": false
@@ -1036,52 +933,20 @@
     "Apply these changes": {},
     "Applying approved changes": {},
     "Applying changes": {},
-    "Applying changes…": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Approve": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Approve Actions": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Approve Low Risk…": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Approve Selected Action": {
-      "generatesSymbol": false
-    },
-    "Approve Visible…": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Approve and Save Always Rule": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Approved": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Applying changes…": "manualWithoutSymbol",
+    "Approve": "manualWithoutSymbol",
+    "Approve Actions": "manualWithoutSymbol",
+    "Approve Low Risk…": "manualWithoutSymbol",
+    "Approve Selected Action": "withoutSymbol",
+    "Approve Visible…": "manualWithoutSymbol",
+    "Approve and Save Always Rule": "manualWithoutSymbol",
+    "Approved": "manualWithoutSymbol",
     "Approved. Review it in Proposed Actions.": {},
     "Apps": {},
-    "Archive": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Ask Tidybyte": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Archive": "manualWithoutSymbol",
+    "Ask Tidybyte": "manualWithoutSymbol",
     "Ask Tidybyte…": {},
-    "Associated data": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Associated data": "manualWithoutSymbol",
     "Audible": {},
     "Auto-Clean All…": {},
     "Auto-Rename Screenshots": {},
@@ -1091,103 +956,49 @@
     "Automatic Screenshot Naming": {},
     "Automatic follows macOS. Tidybyte updates immediately; system dialogs follow on next launch.": {},
     "Automatic maintenance": {},
-    "Available": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Available": "manualWithoutSymbol",
     "Average %@, peak %@, %@": {},
-    "Back": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Backup Of": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Balanced": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Back": "manualWithoutSymbol",
+    "Backup Of": "manualWithoutSymbol",
+    "Balanced": "manualWithoutSymbol",
     "Battery": {},
     "Be more willing to suggest cleanup for old downloads and installers.": {},
-    "Before": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Before": "manualWithoutSymbol",
     "Best": {},
     "Best Shot": {},
     "Best Shot: %@": {},
     "Best · %@": {},
-    "Big and untouched (180+ days)": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Big and untouched (180+ days)": "manualWithoutSymbol",
     "Big files, old downloads, and installers.": {},
-    "Biggest groups first, ranked.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Biggest groups first, ranked.": "manualWithoutSymbol",
     "Biggest win: %@": {},
     "Binary (KiB, MiB)": {},
     "Black": {},
-    "Blocked": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Blocked actions cannot run.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Blocked": "manualWithoutSymbol",
+    "Blocked actions cannot run.": "manualWithoutSymbol",
     "Blue": {},
     "Bluetooth": {},
     "Blur sensitivity": {},
     "Blurry / Smudged": {},
-    "Branches fanning out from your scan.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Branches fanning out from your scan.": "manualWithoutSymbol",
     "Broad": {},
-    "Browse groups as cards, then drill in.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Browse scanned files.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Browsers": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Bubbles": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Browse groups as cards, then drill in.": "manualWithoutSymbol",
+    "Browse scanned files.": "manualWithoutSymbol",
+    "Browsers": "manualWithoutSymbol",
+    "Bubbles": "manualWithoutSymbol",
     "Build": {},
     "Build folders, package caches, and simulator data.": {},
     "Bundle ID": {},
-    "Bundle size": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Bundle size": "manualWithoutSymbol",
     "Burst Pick": {},
     "Busiest right now": {},
     "Buy Me a Coffee": {},
-    "By Age": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "By Age": "manualWithoutSymbol",
     "By App": {},
-    "By Folder": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "By Folder": "manualWithoutSymbol",
     "By Location": {},
     "By Process": {},
-    "By Type": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "By Type": "manualWithoutSymbol",
     "By Year": {},
     "By tool": {},
     "Byte sizes": {},
@@ -1198,33 +1009,15 @@
     "CPU over the last 24 hours": {},
     "CPU time": {},
     "Caches, logs, and browser data that apps rebuild.": {},
-    "Cancel": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Cancel": "manualWithoutSymbol",
     "Cancelled. Completed changes remain in Activity; remaining items were not changed.": {},
-    "Cancelling execution after the current action…": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Cancelling scan…": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Cannot clear data while a scan, media cleanup, or execution is in progress.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Cannot export while a scan or execution is in progress.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Cancelling execution after the current action…": "manualWithoutSymbol",
+    "Cancelling scan…": "manualWithoutSymbol",
+    "Cannot clear data while a scan, media cleanup, or execution is in progress.": "manualWithoutSymbol",
+    "Cannot export while a scan or execution is in progress.": "manualWithoutSymbol",
     "Category": {},
     "Category sensitivity": {},
-    "Category shifts": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Category shifts": "manualWithoutSymbol",
     "Change Tidybyte preferences": {},
     "Changes": {},
     "Charged": {},
@@ -1236,115 +1029,52 @@
     "Choose": {},
     "Choose Files": {},
     "Choose Folder": {},
-    "Choose Folders…": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Choose Folders…": "manualWithoutSymbol",
     "Choose Folder…": {},
     "Choose What to Scan…": {},
     "Choose a folder containing screenshots or images.": {},
     "Choose exported chat folder…": {},
-    "Choose folders or a scan mode to begin.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Choose folders or a scan mode to begin.": "manualWithoutSymbol",
     "Choose how renamed screenshots are formatted": {},
     "Choose how to show files": {},
     "Choose nested folder…": {},
     "Choose the %@ folder to grant access.": {},
-    "Choose what to scan": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Choose what to scan": "manualWithoutSymbol",
     "Choose where Tidybyte should create the inbox folder.": {},
     "Clean": {},
     "Clean Low Risk Only…": {},
-    "Cleanup": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Cleanup": "manualWithoutSymbol",
     "Cleanup Complete": {},
     "Cleanup Scope": {},
-    "Cleanup posture": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Clear": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Clear All Data": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Clear All Data…": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Cleanup posture": "manualWithoutSymbol",
+    "Clear": "manualWithoutSymbol",
+    "Clear All Data": "manualWithoutSymbol",
+    "Clear All Data…": "manualWithoutSymbol",
     "Clear Filters": {},
-    "Clear all data?": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Clearing local data removes the records needed to restore previous changes.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Clear all data?": "manualWithoutSymbol",
+    "Clearing local data removes the records needed to restore previous changes.": "manualWithoutSymbol",
     "Close session": {},
-    "Cloud Copy": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Cloud Storage": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Cloud provider": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Cloud Copy": "manualWithoutSymbol",
+    "Cloud Storage": "manualWithoutSymbol",
+    "Cloud provider": "manualWithoutSymbol",
     "Cloud provider connections": {},
     "Cloud-synced file. Read only": {},
-    "Cloud-synced path": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Coding agent memory or config": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Cloud-synced path": "manualWithoutSymbol",
+    "Coding agent memory or config": "manualWithoutSymbol",
     "Colorblind-friendly chart colors": {},
-    "Command '%@' converted into %lld actions.": {
-      "generatesSymbol": false
-    },
-    "Command '%@' converted into 1 action.": {
-      "generatesSymbol": false
-    },
+    "Command '%@' converted into %lld actions.": "withoutSymbol",
+    "Command '%@' converted into 1 action.": "withoutSymbol",
     "Command Line Tool": {},
     "Command Palette…": {},
     "Command line": {},
-    "Command preview": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Command preview": "manualWithoutSymbol",
     "Compact rows": {},
-    "Compare Scans": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Compare Scans": "manualWithoutSymbol",
     "Compare Side-by-Side…": {},
-    "Completed": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Completed changes and available restore actions appear here.": {
-      "generatesSymbol": false
-    },
+    "Completed": "manualWithoutSymbol",
+    "Completed changes and available restore actions appear here.": "withoutSymbol",
     "Completed changes and interrupted operations appear here.": {},
-    "Completed operations": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Completed operations": "manualWithoutSymbol",
     "Compress %lld Items…": {},
     "Compress 1 Item…": {},
     "Compress and Keep Originals": {},
@@ -1354,23 +1084,14 @@
     "Compressing media": {},
     "Compression": {},
     "Compression requires %@ of free disk space (2× the selected batch) to write verified copies safely. Available: %@. Deselect some large items or free up space first.": {},
-    "Compression savings": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Confidence": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Compression savings": "manualWithoutSymbol",
+    "Confidence": "manualWithoutSymbol",
     "Confirm compression": {},
     "Confirm session": {},
     "Connect": {},
     "Connect a provider with OAuth to review account usage alongside mounted cloud folders.": {},
     "Connected": {},
-    "Conservative": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Conservative": "manualWithoutSymbol",
     "Containers": {
       "comment": "Footprint location: containers",
       "generatesSymbol": false
@@ -1389,53 +1110,29 @@
     "Converting Live Photos to stills": {},
     "Converting keeps the full-resolution still photo (with date, location, and albums) and reclaims the paired motion video.": {},
     "Cooling Fans": {},
-    "Copied": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Copied": "manualWithoutSymbol",
     "Copy Command": {},
-    "Copy Path": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Copy Path": "manualWithoutSymbol",
     "Could not read": {},
-    "Could not resolve Downloads folder.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Could not save completed changes in History: %@": {
-      "generatesSymbol": false
-    },
-    "Could not save your preference: %@": {
-      "generatesSymbol": false
-    },
+    "Could not resolve Downloads folder.": "manualWithoutSymbol",
+    "Could not save completed changes in History: %@": "withoutSymbol",
+    "Could not save your preference: %@": "withoutSymbol",
     "Could not stage. A scan, execution, or plan change is in flight — or there is nothing to stage yet.": {},
     "Could not stage. A scan, execution, or plan change is in flight.": {},
     "Could not start a review for %@: %@": {},
-    "Could not update launch at login: %@": {
-      "generatesSymbol": false
-    },
+    "Could not update launch at login: %@": "withoutSymbol",
     "Cover every connected display with a clean surface while you wipe it.": {},
     "Crawling… %lld items": {},
     "Crawling… %lld items · %@": {},
     "Create & Add": {},
-    "Create Alias": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Create Alias": "manualWithoutSymbol",
     "Create Finder alias for %@": {
       "comment": "Operation description for createAlias action",
       "generatesSymbol": false
     },
     "Create Here": {},
-    "Create Inbox Folder": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Create Symlink": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Create Inbox Folder": "manualWithoutSymbol",
+    "Create Symlink": "manualWithoutSymbol",
     "Create ZIP archive of %@, then trash originals": {
       "comment": "Operation description for archive action",
       "generatesSymbol": false
@@ -1445,74 +1142,36 @@
       "comment": "Operation description for createSymlink action",
       "generatesSymbol": false
     },
-    "Created": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Created": "manualWithoutSymbol",
     "Creates verified still photos and moves %lld original Live Photos to Recently Deleted, reclaiming about %@.": {},
     "Critical": {},
     "Current": {},
     "Current Best Shot": {},
-    "Current folder: %@": {
-      "generatesSymbol": false
-    },
+    "Current folder: %@": "withoutSymbol",
     "Custom name (teaches style)": {},
     "DELETE": {},
-    "Data": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Database exported successfully.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Data": "manualWithoutSymbol",
+    "Database exported successfully.": "manualWithoutSymbol",
     "Date": {},
     "Day at 09:00": {},
     "Decimal (kB, MB)": {},
-    "Deep System": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Deep System": "manualWithoutSymbol",
     "Default swipe filter": {},
-    "Defaults": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Defaults": "manualWithoutSymbol",
     "Delete & reclaim ~%@": {},
     "Denied": {},
-    "Depth": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Depth as stacked bars, top group first.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Depth": "manualWithoutSymbol",
+    "Depth as stacked bars, top group first.": "manualWithoutSymbol",
     "Describe a cleanup plan": {},
-    "Describe the cleanup you want to review. This changes the plan, not your files.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Describe the cleanup you want to review. This changes the plan, not your files.": "manualWithoutSymbol",
     "Describe what to clean in your own words": {},
     "Deselect": {},
     "Deselect All": {},
-    "Developer": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Developer Cleanup": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Developer Tools": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Developer": "manualWithoutSymbol",
+    "Developer Cleanup": "manualWithoutSymbol",
+    "Developer Tools": "manualWithoutSymbol",
     "Development": {},
-    "Development Applications": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Development Applications": "manualWithoutSymbol",
     "Discard draft": {},
     "Discard pending decisions? Completed changes stay in Activity.": {},
     "Discharging": {},
@@ -1530,17 +1189,11 @@
     "Disk space: Healthy": {},
     "Disk space: Low free space": {},
     "Disk written": {},
-    "Dismiss": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Dismiss": "manualWithoutSymbol",
     "Dismissed %lld interrupted operations.": {},
     "Dismissed 1 interrupted operation.": {},
     "Do you want to quit “%@”? Unsaved work in this app could be lost.": {},
-    "Done": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Done": "manualWithoutSymbol",
     "Download": {},
     "Download from iCloud": {},
     "Download this file in Finder before previewing.": {},
@@ -1548,183 +1201,82 @@
     "Downloading %lld%%": {},
     "Drag into the Full Disk Access list": {},
     "Drill In": {},
-    "Drills into this group": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Drills into this group": "manualWithoutSymbol",
     "Drop folders here to add them": {},
     "Drop screenshots, images, or a folder here to tidy up": {},
-    "Duplicate": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Duplicate": "manualWithoutSymbol",
     "Duplicate resolution": {},
     "Duplicate results appear when the scan finishes.": {},
-    "Duplicates": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Duplicates": "manualWithoutSymbol",
     "Each item shows a live reading and opens a list of the apps behind it.": {},
-    "Each scan saves a snapshot. Start another scan to compare results.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Each scan saves a snapshot. Start another scan to compare results.": "manualWithoutSymbol",
     "Edit name to teach your style": {},
     "Empty Trash": {},
     "Empty Trash…": {},
     "Empty the Trash?": {},
-    "Enable AI during scans": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Enable AI during scans": "manualWithoutSymbol",
     "Energy": {},
     "Energy %@": {},
     "Enter an https provider URL such as https://api.example.com/v1.": {},
     "Est.": {},
-    "Est. %lld days until the next threshold": {
-      "generatesSymbol": false
-    },
-    "Est. 1 day until the next threshold": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Est. %lld days until the next threshold": "withoutSymbol",
+    "Est. 1 day until the next threshold": "manualWithoutSymbol",
     "Est. → %@": {},
     "Estimated reduction: %@": {},
     "Estimates can differ from the result. Compression can reduce quality. Each original is removed only after its smaller replacement verifies. Photos replacements can lose edit history or compound-media data; deletion can sync to iCloud. Originals remain recoverable in Trash or Recently Deleted.": {},
-    "Every group as a bubble, sized by bytes.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Every group as a bubble, sized by bytes.": "manualWithoutSymbol",
     "Every group as a proportional rectangle.": {},
-    "Executing": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Executing %@ actions...": {
-      "generatesSymbol": false
-    },
-    "Execution completed with pending approved actions.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Executing": "manualWithoutSymbol",
+    "Executing %@ actions...": "withoutSymbol",
+    "Execution completed with pending approved actions.": "manualWithoutSymbol",
     "Exit": {},
-    "Expired": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Export Database…": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Export Of": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Export Report…": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Expired": "manualWithoutSymbol",
+    "Export Database…": "manualWithoutSymbol",
+    "Export Of": "manualWithoutSymbol",
+    "Export Report…": "manualWithoutSymbol",
     "Export…": {},
     "Extracted Text": {},
-    "Failed": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Failed actions": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Failed or skipped actions": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Failed to export database: %@": {
-      "generatesSymbol": false
-    },
+    "Failed": "manualWithoutSymbol",
+    "Failed actions": "manualWithoutSymbol",
+    "Failed or skipped actions": "manualWithoutSymbol",
+    "Failed to export database: %@": "withoutSymbol",
     "Fair": {},
     "Faster updates draw smoother charts and use slightly more battery.": {},
     "Favorite": {},
-    "File": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "File actions": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "File": "manualWithoutSymbol",
+    "File actions": "manualWithoutSymbol",
     "File information: %@": {},
-    "File relationship node": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "File relationship node": "manualWithoutSymbol",
     "File-mutation byte cap": {},
     "Files changed since the last scan. Scan again to refresh.": {},
     "Files go to the Trash, and History can restore them.": {},
-    "Files in this group": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Files in this group": "manualWithoutSymbol",
     "Files left behind by apps you removed.": {},
     "Files move to Trash. Photos assets move to Recently Deleted and deletion can sync to iCloud. Photos moves first export and verify every original resource. No Trash or Recently Deleted items are permanently deleted by Cleanup. Photos recovery is normally available for 30 days.": {},
-    "Files will move to Trash. Restore them from History while they remain available.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Files will move to Trash. Restore them from History while they remain available.": "manualWithoutSymbol",
     "Filter": {},
     "Filter by App": {},
-    "Find": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Find": "manualWithoutSymbol",
     "Find cleanup opportunities": {},
-    "Find more old downloads": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Find more old downloads": "manualWithoutSymbol",
     "Find what you can clean": {},
-    "Finder Metadata": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Finder Metadata": "manualWithoutSymbol",
     "Finds caches, leftovers, duplicates, and large files.": {},
     "Finish the current operation first, then try again.": {},
     "Finished": {},
-    "Flame": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Focus": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Focused %@.": {
-      "generatesSymbol": false
-    },
+    "Flame": "manualWithoutSymbol",
+    "Focus": "manualWithoutSymbol",
+    "Focused %@.": "withoutSymbol",
     "Fold %@ onto their keepers as APFS clones (nothing is deleted)": {},
     "Fold into APFS Clone": {},
     "Fold into APFS clone (nothing deleted)": {},
-    "Folder": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Folder": "manualWithoutSymbol",
     "Folder Mode": {},
-    "Folder depth": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Folders": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Folder depth": "manualWithoutSymbol",
+    "Folders": "manualWithoutSymbol",
     "Footprint": {},
-    "For example, find old installers": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Forbidden": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "For example, find old installers": "manualWithoutSymbol",
+    "Forbidden": "manualWithoutSymbol",
     "Force Quit": {},
     "Force Quit…": {},
     "Force quit %@?": {},
@@ -1734,94 +1286,48 @@
     "From: %@": {},
     "Full Access": {},
     "Full Disk Access is needed to measure the Trash.": {},
-    "Full Document AI": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Full Document AI": "manualWithoutSymbol",
     "Full Mac Mode": {},
     "Full Mac Mode covers these personal folders. It does not scan system or application folders. Folder access can be changed in System Settings.": {},
     "Future screenshots will learn from the filename style you pick.": {},
     "GPU": {},
     "GPU Memory Used": {},
-    "General": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Generated From": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "General": "manualWithoutSymbol",
+    "Generated From": "manualWithoutSymbol",
     "Go": {},
     "Go to Cleanup Tools": {},
     "Grant access…": {},
     "Grew by %@": {},
     "Grew by %@ in %lld days": {},
     "Grew by %@ in 1 day": {},
-    "Group": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Group actions for %@": {
-      "generatesSymbol": false
-    },
-    "Group files by": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Grown folders": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Growth rate: %@/day": {
-      "generatesSymbol": false
-    },
+    "Group": "manualWithoutSymbol",
+    "Group actions for %@": "withoutSymbol",
+    "Group files by": "manualWithoutSymbol",
+    "Grown folders": "manualWithoutSymbol",
+    "Growth rate: %@/day": "withoutSymbol",
     "Health": {},
     "Heavy thermal throttling": {},
     "Hidden tabs disappear from the monitor's tab rail. Overview always stays.": {},
-    "High": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "History": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "High": "manualWithoutSymbol",
+    "History": "manualWithoutSymbol",
     "History builds up as the monitor runs.": {},
-    "Home Folder": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Home Folder": "manualWithoutSymbol",
     "I'll scan later": {},
     "Identical copies. Fold them to save space without deleting.": {},
-    "Identifier": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Identifier": "manualWithoutSymbol",
     "Idle": {},
     "Image quality": {},
     "Image zoom": {},
-    "In Progress": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "In Progress": "manualWithoutSymbol",
     "Inbox creation canceled.": {},
     "Include System Photos Library": {},
     "Include your Photos library?": {},
     "Included Actions (%lld)": {},
     "Includes nested files. Hidden files and protected folders are excluded.": {},
-    "Information": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Insights": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Information": "manualWithoutSymbol",
+    "Insights": "manualWithoutSymbol",
     "Inspect": {},
-    "Inspect Only": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Inspect Only": "manualWithoutSymbol",
     "Inspector": {},
     "Install CLI (tidybyte)…": {},
     "Install the app in /Applications to enable automatic maintenance.": {},
@@ -1830,14 +1336,8 @@
     "Installs a symlink at ~/.local/bin/tidybyte or lets you link /usr/local/bin/tidybyte manually.": {},
     "Item": {},
     "Items checked": {},
-    "Items inside": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Its reason, affected files, and recovery details appear here.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Items inside": "manualWithoutSymbol",
+    "Its reason, affected files, and recovery details appear here.": "manualWithoutSymbol",
     "KEEP": {},
     "Keep": {},
     "Keep %@?": {},
@@ -1850,60 +1350,28 @@
     "Keeping the Mac awake": {},
     "Keeps the app installed and moves its user-level caches, preferences, and profile data to Review.": {},
     "Keep…": {},
-    "Kept file: %@": {
-      "generatesSymbol": false
-    },
-    "Kind": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Kept file: %@": "withoutSymbol",
+    "Kind": "manualWithoutSymbol",
     "LIVE": {},
     "Language": {},
     "Large & Old Files": {},
-    "Large Files": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Large Files": "manualWithoutSymbol",
     "Large files: %lld MB": {},
     "Largest": {},
-    "Largest inside": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Largest inside": "manualWithoutSymbol",
     "Last 24 hours": {},
-    "Last 30 days": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Last 7 days": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Last 90 days": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Last 30 days": "manualWithoutSymbol",
+    "Last 7 days": "manualWithoutSymbol",
+    "Last 90 days": "manualWithoutSymbol",
     "Last automatic run": {},
     "Last hour": {},
-    "Last opened": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Last opened": "manualWithoutSymbol",
     "Last scan %@: %@ (%@ total to review).": {},
     "Last scan %@: No cleanup items waiting.": {},
-    "Last year": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Last year": "manualWithoutSymbol",
     "Latest Scan": {},
-    "Latest changes": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Launch at login": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Latest changes": "manualWithoutSymbol",
+    "Launch at login": "manualWithoutSymbol",
     "Learned Naming Style": {},
     "Learned naming style: %@": {},
     "Left Arrow or Delete key": {},
@@ -1914,15 +1382,9 @@
     "Limited Access only shows selected photos. Choose Select More Photos… to grant Full Access in System Settings.": {},
     "Limited Photos Access": {},
     "Link": {},
-    "Link target": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Link target": "manualWithoutSymbol",
     "Links and files that are not downloaded have no content preview.": {},
-    "List": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "List": "manualWithoutSymbol",
     "Listening ports": {},
     "Listening servers on your projects show up here, idle ones pointed out.": {},
     "Listing login items…": {},
@@ -1933,67 +1395,33 @@
     "Load %.1f": {},
     "Load Average": {},
     "Loading Live Photo…": {},
-    "Loading applications…": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Loading applications…": "manualWithoutSymbol",
     "Loading history…": {},
     "Loading preview": {},
     "Loading process details…": {},
-    "Loading snapshots…": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Loading snapshots…": "manualWithoutSymbol",
     "Loading storage history…": {},
-    "Local Only": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Local Only sends no data. Other modes send allowed data to your provider.": {
-      "generatesSymbol": false
-    },
-    "Local PDF report generated.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Local storage": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Local Only": "manualWithoutSymbol",
+    "Local Only sends no data. Other modes send allowed data to your provider.": "withoutSymbol",
+    "Local PDF report generated.": "manualWithoutSymbol",
+    "Local storage": "manualWithoutSymbol",
     "Logical bytes processed in the last 30 days": {},
-    "Logical size": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Logical size": "manualWithoutSymbol",
     "Login Items": {},
     "Login Items Settings": {},
     "Login item %@": {},
-    "Low": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Low": "manualWithoutSymbol",
     "MOVE": {},
-    "Manifest Of": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Manifest Of": "manualWithoutSymbol",
     "Max Dimension": {},
     "Max photo dimension": {},
-    "Maximum tokens: %lld": {
-      "generatesSymbol": false
-    },
+    "Maximum tokens: %lld": "withoutSymbol",
     "Measured": {},
     "Measured → %@": {},
-    "Measuring associated data…": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Measuring associated data…": "manualWithoutSymbol",
     "Measuring…": {},
     "Media playback controls": {},
-    "Medium": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Medium": "manualWithoutSymbol",
     "Memory": {},
     "Memory %@ of %@": {},
     "Memory grows by %@ GB in an hour": {},
@@ -2003,48 +1431,25 @@
     "Menu bar item: %@": {},
     "Menu bar item: Disk (Read + Write)": {},
     "Menu bar item: Network (Download)": {},
-    "Metadata Only AI": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Metadata Only AI": "manualWithoutSymbol",
     "Metric": {},
     "Microphone": {},
-    "Mind Map": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Mind Map": "manualWithoutSymbol",
     "Minimum Size": {},
     "Misclassified": {},
-    "Missing records: %lld. Rescan to include these items.": {
-      "generatesSymbol": false
-    },
+    "Missing records: %lld. Rescan to include these items.": "withoutSymbol",
     "Mode": {
       "comment": "Scan mode picker label in the cleanup workspace",
       "generatesSymbol": false
     },
-    "Model options": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Modified": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Model options": "manualWithoutSymbol",
+    "Modified": "manualWithoutSymbol",
     "Modified on or before": {},
-    "Monitor": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Monitor": "manualWithoutSymbol",
     "Monitor snapshot saved.": {},
     "Monitoring": {},
-    "More": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Move": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "More": "manualWithoutSymbol",
+    "Move": "manualWithoutSymbol",
     "Move %@ to %@": {
       "comment": "Operation description for move action",
       "generatesSymbol": false,
@@ -2060,30 +1465,18 @@
     "Move %lld to Trash · %@…": {},
     "Move Others to Trash (%@)…": {},
     "Move duplicates to Trash": {},
-    "Move to Trash": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Move to Trash": "manualWithoutSymbol",
     "Move to Trash (recoverable 30 days)": {},
     "Moves the launch agent to Trash. It stops running at your next login. Restore it from History.": {},
     "Move…": {},
     "Mute": {},
     "Muted": {},
     "My apps": {},
-    "Name": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Name": "manualWithoutSymbol",
     "Naming Format": {},
     "Naming style": {},
-    "Near Duplicate": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Need at least two scans to compare.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Near Duplicate": "manualWithoutSymbol",
+    "Need at least two scans to compare.": "manualWithoutSymbol",
     "Needed later": {},
     "Network": {},
     "Network connections": {},
@@ -2093,55 +1486,30 @@
     "Never suggest actions on cloud-synced files without explicit review.": {},
     "Never suggest deleting design source files (.psd, .sketch, .fig) without review.": {},
     "Never suggest deleting source code files without manual review.": {},
-    "New Scan…": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "New Scan…": "manualWithoutSymbol",
     "New album name": {},
     "New filename": {},
-    "Newer snapshot": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Newer snapshot": "manualWithoutSymbol",
     "Newest": {},
     "Next page": {},
     "No %@ risk actions in this area.": {},
     "No %@ risk actions match “%@”.": {},
     "No Bluetooth accessories": {},
-    "No Extension": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "No Extension": "manualWithoutSymbol",
     "No GPU readings": {},
     "No Large Non-HEIC Photos": {},
-    "No actions match '%@'. Try a different command or say 'everything' to restore.": {
-      "generatesSymbol": false
-    },
+    "No actions match '%@'. Try a different command or say 'everything' to restore.": "withoutSymbol",
     "No actions match “%@”.": {},
     "No active outbound connections.": {},
     "No activity in the last 30 days": {},
     "No activity yet": {},
-    "No application selected": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "No applications found": {
-      "generatesSymbol": false
-    },
-    "No applications found in /Applications or ~/Applications.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "No approved actions in the selected risk band to execute.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "No application selected": "manualWithoutSymbol",
+    "No applications found": "withoutSymbol",
+    "No applications found in /Applications or ~/Applications.": "manualWithoutSymbol",
+    "No approved actions in the selected risk band to execute.": "manualWithoutSymbol",
     "No apps in this filter.": {},
     "No apps match the search.": {},
-    "No associated data found.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "No associated data found.": "manualWithoutSymbol",
     "No battery": {},
     "No change": {},
     "No change in %lld days": {},
@@ -2149,78 +1517,36 @@
     "No coding agents running": {},
     "No containers": {},
     "No dev servers": {},
-    "No duplicates found": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "No duplicates found": "manualWithoutSymbol",
     "No editable albums found. Create a new album above.": {},
-    "No file path recorded": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "No file selected": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "No file path recorded": "manualWithoutSymbol",
+    "No file selected": "manualWithoutSymbol",
     "No files in this scope match the current filters.": {},
     "No files in this scope yet.": {},
-    "No files in this view": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "No files in this view": "manualWithoutSymbol",
     "No files touched during this month.": {},
-    "No folder changed between these snapshots.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "No folder changed between these snapshots.": "manualWithoutSymbol",
     "No folder selected": {},
-    "No folders selected.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "No folders selected.": "manualWithoutSymbol",
     "No folders watched yet. Add a folder to enable automatic renaming.": {},
-    "No history yet": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "No history yet": "manualWithoutSymbol",
     "No large untouched files found. Everything big was opened recently.": {},
     "No login items": {},
-    "No matching duplicates": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "No matching duplicates": "manualWithoutSymbol",
     "No matching items": {},
     "No matching items for filter": {},
     "No open ports.": {},
     "No processes in this filter.": {},
     "No processes match the search.": {},
     "No readings yet": {},
-    "No relationships detected yet.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "No relationships detected yet.": "manualWithoutSymbol",
     "No renamed screenshots match your search.": {},
-    "No report generated yet.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "No scanned children.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "No scanned files": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "No report generated yet.": "manualWithoutSymbol",
+    "No scanned children.": "manualWithoutSymbol",
+    "No scanned files": "manualWithoutSymbol",
     "No screenshots renamed yet.": {},
-    "No selection": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "No snapshots yet: each scan saves one.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "No selection": "manualWithoutSymbol",
+    "No snapshots yet: each scan saves one.": "manualWithoutSymbol",
     "No sound readings": {},
     "No third-party agents or daemons start with this Mac.": {},
     "No throttling": {},
@@ -2233,24 +1559,15 @@
     "Not Now": {},
     "Not Requested": {},
     "Not Scanned Yet": {},
-    "Not Undoable": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Not Undoable": "manualWithoutSymbol",
     "Not connected": {},
     "Not downloaded": {},
-    "Not enough history yet: run at least two scans to build a forecast.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Not enough history yet: run at least two scans to build a forecast.": "manualWithoutSymbol",
     "Not installed": {},
     "Not listed": {},
     "Not scanned": {},
     "Not scanned yet": {},
-    "Not selected": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Not selected": "manualWithoutSymbol",
     "Nothing active right now.": {},
     "Nothing changes until you approve it in Leftovers and confirm.": {},
     "Nothing changes until you approve it.": {},
@@ -2262,121 +1579,64 @@
     "Nothing to clean right now. Scan again after you use your Mac for a while.": {},
     "Nothing to undo.": {},
     "Nothing to undo. No completed cleanup operations yet.": {},
-    "Nothing to visualize yet.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Nothing to visualize yet. Run a scan or clear the name filter.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Nothing to visualize yet.": "manualWithoutSymbol",
+    "Nothing to visualize yet. Run a scan or clear the name filter.": "manualWithoutSymbol",
     "Notifications are disabled in System Settings.": {},
     "Notify me when an app misbehaves": {},
     "OAuth client ID": {},
     "OK": {},
     "Offer to clean up after I delete an app": {},
-    "Office Applications": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Offload Local Copy": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Older snapshot": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Office Applications": "manualWithoutSymbol",
+    "Offload Local Copy": "manualWithoutSymbol",
+    "Older snapshot": "manualWithoutSymbol",
     "Oldest": {},
     "On AC power": {},
     "On-Device OCR & Vision Active": {},
     "Only local folders can be added to a scan.": {},
     "Open": {},
-    "Open Folder": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Open Folder": "manualWithoutSymbol",
     "Open Monitor": {},
     "Open Photos Settings": {},
     "Open Photos Settings…": {},
     "Open Privacy & Security": {},
     "Open Privacy Settings": {},
-    "Open Report": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Open Report": "manualWithoutSymbol",
     "Open Settings": {},
     "Open System Settings › General › Login Items": {},
     "Open Tidybyte": {},
     "Open Trash": {},
     "Open files": {},
     "Open this Tidybyte area": {},
-    "Opened last report.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Operation": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Opened last report.": "manualWithoutSymbol",
+    "Operation": "manualWithoutSymbol",
     "Optional AI features are off by default and send data only to the provider you configure.": {},
-    "Optional: tell Tidybyte why you want to restore it.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Options": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Optional: tell Tidybyte why you want to restore it.": "manualWithoutSymbol",
+    "Options": "manualWithoutSymbol",
     "Or drop folders here to add them to your scan scope.": {},
     "Order containers by a metric": {},
     "Order the rows by a metric or name": {},
     "Original": {},
     "Original created and modified dates never change.": {},
     "Originals": {},
-    "Other": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Other": "manualWithoutSymbol",
     "Other File Operations (undoable)": {},
     "Out of focus": {},
     "Output": {},
     "Output and microphone status show up here once macOS reports them.": {},
     "Output volume": {},
-    "Over a year ago": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Over a year ago": "manualWithoutSymbol",
     "Overexposed": {},
-    "Overview": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Owner": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Package": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Overview": "manualWithoutSymbol",
+    "Owner": "manualWithoutSymbol",
+    "Package": "manualWithoutSymbol",
     "Package-Manager Commands (permanent)": {},
-    "Package-manager cleanup cannot be undone. Review the command before approval.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Package-manager cleanup cannot be undone. Review the command before approval.": "manualWithoutSymbol",
     "Package-manager commands are irreversible. They run external tools (brew, docker, npm) and cannot be undone from Tidybyte.": {},
     "Page %lld of %lld": {},
     "Paired devices show up here with their battery levels.": {},
     "Parent": {},
-    "Partially Undoable": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Pending approved actions": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Partially Undoable": "manualWithoutSymbol",
+    "Pending approved actions": "manualWithoutSymbol",
     "Per-app history is kept for up to 90 days.": {},
     "Permanently Remove": {},
     "Permanently remove selected files?": {},
@@ -2393,24 +1653,12 @@
     "Play Live Photo": {},
     "Playing Live": {},
     "Playing or recording now": {},
-    "Please select folders to scan.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Please select folders to scan.": "manualWithoutSymbol",
     "Power": {},
-    "Prefer archiving": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Prefer archiving": "manualWithoutSymbol",
     "Prefer archiving files instead of moving to trash.": {},
-    "Preference saved.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Preparing your plan…": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Preference saved.": "manualWithoutSymbol",
+    "Preparing your plan…": "manualWithoutSymbol",
     "Preserved Dates": {},
     "Press Escape or select Exit on any display to finish.": {},
     "Pressure critical": {},
@@ -2418,65 +1666,30 @@
     "Pressure warning": {},
     "Preview": {},
     "Preview unavailable": {},
-    "Previous actions": {
-      "generatesSymbol": false
-    },
+    "Previous actions": "withoutSymbol",
     "Previous page": {},
     "Primary database failed. Using a temporary database. Data will not persist after quit.": {},
-    "Privacy": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Privacy": "manualWithoutSymbol",
     "Process": {},
     "Processes": {},
     "Program": {},
     "Program missing": {},
-    "Project Relationships": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Project manifest": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Project Relationships": "manualWithoutSymbol",
+    "Project manifest": "manualWithoutSymbol",
     "Projects": {},
-    "Proposed": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Protect design source files": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Protected directory": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Protected file": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Provider": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Provider name": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Proposed": "manualWithoutSymbol",
+    "Protect design source files": "manualWithoutSymbol",
+    "Protected directory": "manualWithoutSymbol",
+    "Protected file": "manualWithoutSymbol",
+    "Provider": "manualWithoutSymbol",
+    "Provider name": "manualWithoutSymbol",
     "Quality": {},
     "Quality Preset": {},
     "Quality issue": {},
     "Quality preset": {},
     "Queued": {},
-    "Quick Look": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Quit": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Quick Look": "manualWithoutSymbol",
+    "Quit": "manualWithoutSymbol",
     "Quit %@?": {},
     "Quit Tidybyte": {},
     "Quit…": {},
@@ -2489,79 +1702,37 @@
         "value": "Rank %1$lld: %2$@, %3$@"
       }
     },
-    "Re-run with safer mode": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Re-run with safer mode": "manualWithoutSymbol",
     "Read": {},
     "Reading the system…": {},
     "Recent 25 events": {},
     "Reclaim Without Deleting": {},
     "Reclaimable space by area": {},
     "Reclaims %@ without deleting anything. Every file keeps its name and metadata. Undoable.": {},
-    "Recommendation preferences": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Recommendation preferences": "manualWithoutSymbol",
     "Recommendations": {},
     "Reconcile & Dismiss": {},
     "Recover in Photos → Recently Deleted (normally 30 days)": {},
-    "Recovery": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Recovery": "manualWithoutSymbol",
     "Refresh": {},
-    "Reinstallable": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Reject": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Reject Actions": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Reject Selected Action": {
-      "generatesSymbol": false
-    },
-    "Reject Undecided…": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Reject and Save Never Rule": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Rejected": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Relationships": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Reinstallable": "manualWithoutSymbol",
+    "Reject": "manualWithoutSymbol",
+    "Reject Actions": "manualWithoutSymbol",
+    "Reject Selected Action": "withoutSymbol",
+    "Reject Undecided…": "manualWithoutSymbol",
+    "Reject and Save Never Rule": "manualWithoutSymbol",
+    "Rejected": "manualWithoutSymbol",
+    "Relationships": "manualWithoutSymbol",
     "Reminder": {},
     "Reminders quote the date and multi-category counts from the last scan.": {},
-    "Remove %@": {
-      "generatesSymbol": false
-    },
-    "Remove from Plan": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Remove %@": "withoutSymbol",
+    "Remove from Plan": "manualWithoutSymbol",
     "Remove selected files from the filesystem?": {},
-    "Removed %@ from the cleanup plan.": {
-      "generatesSymbol": false
-    },
+    "Removed %@ from the cleanup plan.": "withoutSymbol",
     "Removed RAW components contain editing data. Removed paired videos contain motion. These capabilities will not be preserved in the retained components.": {},
     "Remove…": {},
     "Removing these files removes the local exported or downloaded copy only. It does not remove the copy inside a chat app.": {},
-    "Rename": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Rename": "manualWithoutSymbol",
     "Rename %@": {
       "comment": "Operation description for rename action",
       "generatesSymbol": false
@@ -2591,284 +1762,127 @@
     "Resets %@": {},
     "Resolution: %lld × %lld": {},
     "Resolve": {},
-    "Resolving scan scope": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Restore": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Resolving scan scope": "manualWithoutSymbol",
+    "Restore": "manualWithoutSymbol",
     "Restore adjustment": {},
     "Restore adjustment: %@": {},
     "Restore interrupted. Check the original folder and Trash.": {},
-    "Restore options appear in History. Package-manager cleanup cannot be undone.": {
-      "generatesSymbol": false
-    },
-    "Restore options appear in History. Recovery needs the saved record and available files.": {
-      "generatesSymbol": false
-    },
-    "Restore record": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Restore records": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Restore options appear in History. Package-manager cleanup cannot be undone.": "withoutSymbol",
+    "Restore options appear in History. Recovery needs the saved record and available files.": "withoutSymbol",
+    "Restore record": "manualWithoutSymbol",
+    "Restore records": "manualWithoutSymbol",
     "Restore the latest completed cleanup": {},
-    "Restore this change?": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Restore without answering": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Restored": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Restore this change?": "manualWithoutSymbol",
+    "Restore without answering": "manualWithoutSymbol",
+    "Restored": "manualWithoutSymbol",
     "Restored %@": {},
     "Restored %lld original filenames.": {},
     "Restored original name: %@": {},
     "Restored your last scan from %@.": {},
-    "Results come from the latest scan.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Results come from the latest scan.": "manualWithoutSymbol",
     "Results cover the scanned locations, not the whole disk.": {},
     "Resume": {},
     "Retained components": {},
     "Reveal in Finder": {},
-    "Review": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Review": "manualWithoutSymbol",
     "Review & Clean…": {},
     "Review & Organize": {},
-    "Review Action": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Review Changes": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Review and approve proposed changes before applying them.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Review Action": "manualWithoutSymbol",
+    "Review Changes": "manualWithoutSymbol",
+    "Review and approve proposed changes before applying them.": "manualWithoutSymbol",
     "Review card for %@, %@": {},
-    "Review cloud files carefully": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Review cloud files carefully": "manualWithoutSymbol",
     "Review now": {},
     "Review one file at a time": {},
-    "Review only": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Review source code carefully": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Review only": "manualWithoutSymbol",
+    "Review source code carefully": "manualWithoutSymbol",
     "Review these changes": {},
     "Review these files one by one": {},
     "Review with Swipe": {},
     "Reviewed photos and media appear here once you clean them.": {},
     "Review…": {},
     "Right Arrow key": {},
-    "Risk": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Risk information": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Risk: %@": {
-      "generatesSymbol": false
-    },
+    "Risk": "manualWithoutSymbol",
+    "Risk information": "manualWithoutSymbol",
+    "Risk: %@": "withoutSymbol",
     "Run": {},
-    "Run Package Cleanup": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Run Package Cleanup": "manualWithoutSymbol",
     "Run Package-Manager Commands": {},
-    "Run Provider Cleanup": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Run Provider Cleanup": "manualWithoutSymbol",
     "Run a Photos & Media scan to refresh this breakdown.": {},
-    "Run a scan first to generate a report.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Run a scan first to generate a report.": "manualWithoutSymbol",
     "Run a scan or clear the name filter to fill this view.": {},
-    "Run a scan to discover file connections.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Run a scan to discover file connections.": "manualWithoutSymbol",
     "Run a scan to refresh this tool.": {},
     "Run a scan to start reviewing.": {},
     "Run daily when idle": {},
     "Run maintenance command?": {},
-    "Run package manager cleanup command": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Run package manager cleanup command": "manualWithoutSymbol",
     "Running containers appear here with memory, CPU, and ports. Docker Desktop must be running.": {},
-    "SIP-protected system path": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "SIP-protected system path": "manualWithoutSymbol",
     "Safe Picks": {},
-    "Safe actions completed. Higher-risk approved actions are still pending.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Safe actions completed. Higher-risk approved actions are still pending.": "manualWithoutSymbol",
     "Safety Caps": {},
-    "Safety checks run again before any files change. Blocked and review-only actions are excluded.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Same Project": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Safety checks run again before any files change. Blocked and review-only actions are excluded.": "manualWithoutSymbol",
+    "Same Project": "manualWithoutSymbol",
     "Sampling": {},
     "Sandboxed": {},
-    "Sandboxed App Caches": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Save API Key": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Sandboxed App Caches": "manualWithoutSymbol",
+    "Save API Key": "manualWithoutSymbol",
     "Save a snapshot image of the monitor": {},
     "Save original (new copy ~%@)": {},
-    "Saved rules": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Saved scans": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Saved rules": "manualWithoutSymbol",
+    "Saved scans": "manualWithoutSymbol",
     "Saved smaller compressed copies while keeping originals.": {},
     "Saves still copies for %lld Live Photos and keeps originals.": {},
     "Saving smaller compressed copies while keeping every original.": {},
-    "Scan": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Scan": "manualWithoutSymbol",
     "Scan %lld/%lld: %@.": {},
     "Scan My Mac": {},
     "Scan Now": {},
     "Scan Options…": {},
     "Scan Selected Folders": {},
-    "Scan cancelled.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Scan complete. Review every action before execution.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Scan failed.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Scan folders to compare files.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Scan cancelled.": "manualWithoutSymbol",
+    "Scan complete. Review every action before execution.": "manualWithoutSymbol",
+    "Scan failed.": "manualWithoutSymbol",
+    "Scan folders to compare files.": "manualWithoutSymbol",
     "Scan for cleanup opportunities": {},
     "Scan in Review": {},
-    "Scan mode": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Scan mode": "manualWithoutSymbol",
     "Scan on two different days to see how this scope changes.": {},
     "Scan results changed. Review the selected items again before continuing.": {},
     "Scan stopped early — results cover only what was scanned so far.": {},
     "Scan stopped early — showing what was found so far.": {},
     "Scan to find cleanup opportunities.": {},
-    "Scan total: %@": {
-      "generatesSymbol": false
-    },
+    "Scan total: %@": "withoutSymbol",
     "Scan your personal folders and the Photos library for duplicates, similar shots, and large media. Scanning does not change your files.": {},
-    "Scanned files": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Scanned folders": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Scanning": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Scanning does not change your files. Review proposed actions before applying them.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Scanned files": "manualWithoutSymbol",
+    "Scanned folders": "manualWithoutSymbol",
+    "Scanning": "manualWithoutSymbol",
+    "Scanning does not change your files. Review proposed actions before applying them.": "manualWithoutSymbol",
     "Scanning files…": {},
-    "Scanning…": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Scanning…": "manualWithoutSymbol",
     "Score %@": {},
     "Screen Cleaning": {},
     "Screenshots": {},
     "Screenshots by App": {},
-    "Search %@": {
-      "generatesSymbol": false
-    },
+    "Search %@": "withoutSymbol",
     "Search commands": {},
     "Search processes": {},
-    "Secret or certificate": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "See the latest execution errors in History for failure details.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Secret or certificate": "manualWithoutSymbol",
+    "See the latest execution errors in History for failure details.": "manualWithoutSymbol",
     "Select": {},
     "Select All": {},
     "Select More Photos…": {},
-    "Select a file to see its details.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Select a history item to see its details.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Select a file to see its details.": "manualWithoutSymbol",
+    "Select a history item to see its details.": "manualWithoutSymbol",
     "Select a renamed screenshot to inspect or edit it.": {},
-    "Select an action": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Select an action to inspect it. Approval is a separate step.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Select an action": "manualWithoutSymbol",
+    "Select an action to inspect it. Approval is a separate step.": "manualWithoutSymbol",
     "Select an app to see its details.": {},
     "Select an item to see its details.": {},
-    "Selected": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Selected Folders": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Selected": "manualWithoutSymbol",
+    "Selected Folders": "manualWithoutSymbol",
     "Selected by you": {},
     "Selected month: %@, %@": {
       "generatesSymbol": false,
@@ -2886,10 +1900,7 @@
     },
     "Selects group; double-click to drill in": {},
     "Selects segment; double-click to zoom in": {},
-    "Selects this segment": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Selects this segment": "manualWithoutSymbol",
     "Sensor readings are not available on this Mac.": {},
     "Sent to Recently Deleted": {},
     "Sent to Trash": {},
@@ -2897,32 +1908,17 @@
     "Serious": {},
     "Session filter": {},
     "Session results": {},
-    "Settings…": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Share of parent": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Shared system location": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Settings…": "manualWithoutSymbol",
+    "Share of parent": "manualWithoutSymbol",
+    "Shared system location": "manualWithoutSymbol",
     "Sharpness %@": {},
     "Sharpness: %@": {},
     "Should have archived, not deleted": {},
     "Show All Images": {},
-    "Show Details": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Show Details": "manualWithoutSymbol",
     "Show actions of one risk level": {},
     "Show free space in the menu bar": {},
-    "Show in Finder": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Show in Finder": "manualWithoutSymbol",
     "Show in menu bar": {},
     "Show or hide details": {},
     "Show the monitor in the menu bar": {},
@@ -2932,10 +1928,7 @@
     "Showing 50 of %lld connections.": {},
     "Showing largest %lld of %lld files in this month.": {},
     "Shows free space and quick actions. Tidybyte keeps running when its window closes.": {},
-    "Shows group details": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Shows group details": "manualWithoutSymbol",
     "Shows month files": {},
     "Shows size details": {},
     "Shrank by %@": {},
@@ -2947,50 +1940,23 @@
     "Silent": {},
     "Similar files: %lld seconds": {},
     "Similar photos, screenshots, and large videos.": {},
-    "Size": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Size": "manualWithoutSymbol",
     "Size checked": {},
-    "Size on disk": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Size on disk": "manualWithoutSymbol",
     "Skip": {
       "comment": "Review decision that leaves an item untouched",
       "generatesSymbol": false
     },
     "Skip for Now": {},
-    "Skipped": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Skipped or cancelled actions": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Skipped": "manualWithoutSymbol",
+    "Skipped or cancelled actions": "manualWithoutSymbol",
     "Slightly warm": {},
     "Small": {},
-    "Snapshot Diff": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Snapshot comparison": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Snippets AI": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Some actions failed. Review the execution summary.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Some actions need a fresh review: file identities changed since the scan. Run a new scan, then re-approve those actions.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Snapshot Diff": "manualWithoutSymbol",
+    "Snapshot comparison": "manualWithoutSymbol",
+    "Snippets AI": "manualWithoutSymbol",
+    "Some actions failed. Review the execution summary.": "manualWithoutSymbol",
+    "Some actions need a fresh review: file identities changed since the scan. Run a new scan, then re-approve those actions.": "manualWithoutSymbol",
     "Some changes did not complete. Check each result in Activity.": {},
     "Sort": {},
     "Sort ascending": {},
@@ -3005,29 +1971,16 @@
     "Sorted ascending. Click to sort descending.": {},
     "Sorted descending. Click to sort ascending.": {},
     "Sound": {},
-    "Source or config": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Source or config": "manualWithoutSymbol",
     "Space & Reversibility Breakdown": {},
     "Space Explorer": {},
     "Space bar": {},
     "Space returns after you empty the Trash.": {},
     "Space returns when Trash or Recently Deleted is emptied. These totals record logical bytes removed or reduced, not measured free disk space.": {},
-    "Stage": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Stage uninstall for %@?": {
-      "generatesSymbol": false
-    },
-    "Staged": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Staged %@ for review in Proposed Actions.": {
-      "generatesSymbol": false
-    },
+    "Stage": "manualWithoutSymbol",
+    "Stage uninstall for %@?": "withoutSymbol",
+    "Staged": "manualWithoutSymbol",
+    "Staged %@ for review in Proposed Actions.": "withoutSymbol",
     "Staged from Explore: %@ (%@).": {
       "generatesSymbol": false,
       "english": {
@@ -3037,107 +1990,53 @@
     },
     "Start": {},
     "Start Another Session": {},
-    "Start Scan": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Start Scan": "manualWithoutSymbol",
     "Start Screen Cleaning": {},
-    "Start a scan to browse files and storage.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Start a scan to browse files and storage.": "manualWithoutSymbol",
     "Start session": {},
     "Started": {},
     "Started %lld processes": {},
     "Started 1 process": {},
-    "Startup": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Startup": "manualWithoutSymbol",
     "Startup Disk": {},
     "Startup disk": {},
-    "Status": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Stop": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Status": "manualWithoutSymbol",
+    "Stop": "manualWithoutSymbol",
     "Stop Live playback": {},
     "Stop the current scan or cleanup": {},
-    "Storage Forecast": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Storage Timeline": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Storage Forecast": "manualWithoutSymbol",
+    "Storage Timeline": "manualWithoutSymbol",
     "Storage by Kind": {},
     "Storage by kind": {},
     "Storage by kind; largest is %@ at %@": {},
-    "Storage forecast": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Storage timeline": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Storage forecast": "manualWithoutSymbol",
+    "Storage timeline": "manualWithoutSymbol",
     "Stored in iCloud": {},
     "Strict": {},
     "Style": {},
     "Summarized Folders": {},
-    "Sunburst": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Sunburst": "manualWithoutSymbol",
     "Surface": {},
     "Sustained for %lld minutes": {},
     "Sustained for 1 minute": {},
     "Swap Used": {},
     "Swipe Decision": {},
     "Swipe left/right, use arrow keys, or press Delete. Changes wait for confirmation.": {},
-    "Symbolic Link": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Symbolic Link": "manualWithoutSymbol",
     "System & background": {},
     "System Junk": {},
     "Tabs": {},
-    "Tag": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Tags": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Tag": "manualWithoutSymbol",
+    "Tags": "manualWithoutSymbol",
     "Target Size": {},
     "Target max photo size": {},
     "Target unavailable": {},
-    "Temperature": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Temperature": "manualWithoutSymbol",
     "Temperature Sensors": {},
-    "Temporary Artifact": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Temporary storage is in use. History will not persist after this session.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Text model": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "The AI & Privacy settings control which data is sent to your provider.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Temporary Artifact": "manualWithoutSymbol",
+    "Temporary storage is in use. History will not persist after this session.": "manualWithoutSymbol",
+    "Text model": "manualWithoutSymbol",
+    "The AI & Privacy settings control which data is sent to your provider.": "manualWithoutSymbol",
     "The app is asked to quit normally. Unsaved work could be lost.": {},
     "The app stays installed. Its user data changes only after approval and confirmation.": {},
     "The cloud provider authorization did not complete.": {},
@@ -3149,65 +2048,33 @@
     "The monitor image could not be rendered.": {},
     "The monitor snapshot could not be saved: no window is available to attach the save panel to.": {},
     "The plan changed while Tidybyte was planning. Run the command again.": {},
-    "The plan changed. Cancel and review the current actions.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "The plan changed. Close this sheet and review it again.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "The plan changed. Review the current actions and confirm again.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "The plan changed. Cancel and review the current actions.": "manualWithoutSymbol",
+    "The plan changed. Close this sheet and review it again.": "manualWithoutSymbol",
+    "The plan changed. Review the current actions and confirm again.": "manualWithoutSymbol",
     "The process is killed immediately. Unsaved work is lost.": {},
     "The provider did not issue an access token.": {},
-    "The selected folder no longer exists.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "The selected folder no longer exists.": "manualWithoutSymbol",
     "The selection changed. Review it again before continuing.": {},
     "The start time of this process is unavailable, so it cannot be quit safely.": {},
-    "The whole scan as concentric rings.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "The whole scan as concentric rings.": "manualWithoutSymbol",
     "Thermal Pressure": {},
     "Thermal pressure: %@": {},
     "Thermal throttling active": {},
     "This Mac did not report GPU statistics.": {},
     "This Mac does not have a battery.": {},
     "This PDF cannot be opened.": {},
-    "This action is for review only. Tidybyte cannot execute it.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "This action is for review only. Tidybyte cannot execute it.": "manualWithoutSymbol",
     "This bypasses the Trash and cannot be undone.": {},
     "This bypasses the Trash and cannot be undone. APFS does not guarantee forensic erasure.": {},
-    "This command has no restore action.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "This deletes scan data, restore records, rules, and preferences. It cannot be undone.": {
-      "generatesSymbol": false
-    },
-    "This folder has no scanned files.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "This includes high-risk actions.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "This command has no restore action.": "manualWithoutSymbol",
+    "This deletes scan data, restore records, rules, and preferences. It cannot be undone.": "withoutSymbol",
+    "This folder has no scanned files.": "manualWithoutSymbol",
+    "This includes high-risk actions.": "manualWithoutSymbol",
     "This media file cannot be played.": {},
     "This permanently erases %@. You can't undo this action.": {},
     "This permanently erases everything in the Trash. You can't undo this action.": {},
     "This runs a macOS maintenance command and may take several minutes.": {},
-    "This scan uses local rules. File data is not sent to an AI provider.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "This scan uses local rules. File data is not sent to an AI provider.": "manualWithoutSymbol",
     "This selection cannot be changed. Scan again if the results are out of date.": {},
     "This tool needs the direct Mac build.": {},
     "Tidied %lld files in %@.": {},
@@ -3219,18 +2086,13 @@
     "Tidy Up Folder": {},
     "Tidy Up Screenshots…": {},
     "Tidy Up…": {},
-    "Tidybyte Inbox is ready.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Tidybyte Inbox is ready.": "manualWithoutSymbol",
     "Tidybyte Monitor": {},
     "Tidybyte app icon": {},
     "Tidybyte can find similar shots, blurry photos, and large videos in Photos. Anything you remove goes to Recently Deleted in Photos.": {},
     "Tidybyte can't see Mail, Safari, and some app data. Turn on Full Disk Access to include them.": {},
     "Tidybyte cannot read or clean your Photos library while Photos permission is denied. Open System Settings › Privacy & Security › Photos to allow access.": {},
-    "Tidybyte checks /Applications and ~/Applications.": {
-      "generatesSymbol": false
-    },
+    "Tidybyte checks /Applications and ~/Applications.": "withoutSymbol",
     "Tidybyte continues on its own once access is on.": {},
     "Tidybyte did not find anything in this area.": {},
     "Tidybyte does not have permission to access your Photos library. Allow access in System Settings › Privacy & Security › Photos.": {},
@@ -3239,39 +2101,22 @@
     "Tidybyte only sees the photos you allowed. Update your selection or grant Full Access in System Settings.": {},
     "Tiler": {},
     "Time": {},
-    "Time Machine Backups": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Time Machine Backups": "manualWithoutSymbol",
     "Title": {},
     "Too aggressive": {},
     "Too dark": {},
     "Tools": {},
     "Top %lld by CPU": {},
     "Top %lld by Memory": {},
-    "Top Sizes": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Top Sizes": "manualWithoutSymbol",
     "Top apps": {},
     "Top by CPU": {},
     "Top by Memory": {},
-    "Total %@ in %lld groups": {
-      "generatesSymbol": false
-    },
-    "Total change": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Touched per month": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Total %@ in %lld groups": "withoutSymbol",
+    "Total change": "manualWithoutSymbol",
+    "Touched per month": "manualWithoutSymbol",
     "Trash": {},
-    "Treemap": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Treemap": "manualWithoutSymbol",
     "Trend": {},
     "Turned off": {},
     "Undo": {},
@@ -3280,99 +2125,49 @@
     "Undo Last Cleanup": {},
     "Undo Last Screenshot Rename": {},
     "Undo Rename": {},
-    "Undo completed.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Undo completed.": "manualWithoutSymbol",
     "Undo last decision": {},
     "Undo skipped. A scan or cleanup is already running.": {},
     "Unfold Clone": {},
-    "Uninstall": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Uninstalled App Data": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Uninstall": "manualWithoutSymbol",
+    "Uninstalled App Data": "manualWithoutSymbol",
     "Uninstall…": {},
     "Units": {},
     "Unknown": {},
-    "Unknown date": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Unknown date": "manualWithoutSymbol",
     "Unmute": {},
     "Unprocessed": {},
     "Unsigned": {},
     "Up %@": {},
     "Up Arrow key": {},
-    "Update Plan": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Update decisions for %lld actions. No files change.": {
-      "generatesSymbol": false
-    },
+    "Update Plan": "manualWithoutSymbol",
+    "Update decisions for %lld actions. No files change.": "withoutSymbol",
     "Update every": {},
     "Upload": {},
     "Use Apple Intelligence when available": {},
     "Use HEVC (H.265)": {},
     "Use HEVC (H.265) for video": {},
-    "Use Restore in the history list. Recovery depends on the files remaining available.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Use Restore in the history list. Recovery depends on the files remaining available.": "manualWithoutSymbol",
     "Use as Best Shot": {},
-    "Use configured AI provider": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Use configured AI provider": "manualWithoutSymbol",
     "User %.0f%% · System %.0f%%": {},
-    "User Essentials": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Valid until": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "User Essentials": "manualWithoutSymbol",
+    "Valid until": "manualWithoutSymbol",
     "Value": {},
     "Verified compression and format reductions": {},
     "Version": {},
-    "Version Of": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Version Of": "manualWithoutSymbol",
     "Video Resolution": {},
     "Video resolution": {},
     "Video: %@ · Still: %@": {},
-    "View": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "View": "manualWithoutSymbol",
     "View History": {},
-    "View last report": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Virtual Machine Tools": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Vision AI": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "View last report": "manualWithoutSymbol",
+    "Virtual Machine Tools": "manualWithoutSymbol",
+    "Vision AI": "manualWithoutSymbol",
     "Visual Labels": {},
-    "Wait for the current operation to finish before running a command.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Wait until scan or execution completes to change scan folders.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Wait for the current operation to finish before running a command.": "manualWithoutSymbol",
+    "Wait until scan or execution completes to change scan folders.": "manualWithoutSymbol",
     "Wait until the current cleanup finishes, then restore again.": {},
     "Wait until the current cleanup finishes, then try again.": {},
     "Wait until the current scan or cleanup finishes.": {},
@@ -3389,10 +2184,7 @@
         "value": "What changed? %1$@, %2$lld candidates, %3$lld reviewable actions, %4$lld high-risk."
       }
     },
-    "When files were touched, plus big untouched ones.": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "When files were touched, plus big untouched ones.": "manualWithoutSymbol",
     "Where Space Goes": {},
     "White": {},
     "Why Best Shot won: %@": {},
@@ -3406,70 +2198,28 @@
     "Your startup disk is almost full.": {},
     "Zoom": {},
     "Zoom In": {},
-    "Zoom out": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "Zoomed into %@": {
-      "generatesSymbol": false
-    },
-    "approved": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "destination": {
-      "generatesSymbol": false
-    },
-    "duplicate files": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "everything": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "high-risk and below": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "Zoom out": "manualWithoutSymbol",
+    "Zoomed into %@": "withoutSymbol",
+    "approved": "manualWithoutSymbol",
+    "destination": "withoutSymbol",
+    "duplicate files": "manualWithoutSymbol",
+    "everything": "manualWithoutSymbol",
+    "high-risk and below": "manualWithoutSymbol",
     "iCloud Only": {},
-    "iOS Device Backups": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "low-risk": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "macOS System Caches": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "iOS Device Backups": "manualWithoutSymbol",
+    "low-risk": "manualWithoutSymbol",
+    "macOS System Caches": "manualWithoutSymbol",
     "macOS does not let apps change other apps' volume; control each app from its own window.": {},
     "macOS does not report Neural Engine load to third-party apps, so this reading is not available.": {},
     "macOS hides Mail, Safari, and other apps' data until you allow it. Turn on Tidybyte in Privacy & Security › Full Disk Access. You can also drag the icon below into that list.": {},
-    "medium-risk and below": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "old installers": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "medium-risk and below": "manualWithoutSymbol",
+    "old installers": "manualWithoutSymbol",
     "pid %d": {},
-    "project leftovers": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
-    "safe caches": {
-      "extractionState": "manual",
-      "generatesSymbol": false
-    },
+    "project leftovers": "manualWithoutSymbol",
+    "safe caches": "manualWithoutSymbol",
     "unknown": {},
     "· %@": {},
-    "—": {
-      "generatesSymbol": false
-    },
+    "—": "withoutSymbol",
     "↑ %@": {},
     "↓ %@": {},
     "⌘Z or Edit ▸ Undo reverts the last decision.": {}
@@ -3517,5 +2267,14 @@
     "—",
     "↑ %@",
     "↓ %@"
-  ]
+  ],
+  "entryTemplates": {
+    "manualWithoutSymbol": {
+      "extractionState": "manual",
+      "generatesSymbol": false
+    },
+    "withoutSymbol": {
+      "generatesSymbol": false
+    }
+  }
 }

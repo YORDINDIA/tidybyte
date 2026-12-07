@@ -23,6 +23,8 @@ class CompilerTests(unittest.TestCase):
             keys = ["GPU 1", "Kqueue", "Ordinary English"]
             target = "MacOSCleanerCore"
             entries = {target: dict.fromkeys(keys, {}), "MacOSCleanerAppKit": {}, "literalKeys": keys[:2]}
+            entries["entryTemplates"] = {"hardware": {"extractionState": "manual", "generatesSymbol": False}}
+            entries[target]["GPU 1"] = "hardware"
             (scripts / "catalog-entries.json").write_text(json.dumps(entries))
             (scripts / "plural-categories.json").write_text(json.dumps(dict.fromkeys(["en", "de", "fr"], ["other"])))
             (scripts / "strings.found.json").write_text(json.dumps({"coreKeys": keys, "appKitKeys": []}))
@@ -34,6 +36,8 @@ class CompilerTests(unittest.TestCase):
             (ios / "de.json").write_text(json.dumps({"strings": dict(zip(keys, ["iOS GPU", "iOS Kqueue", "Deutsch"]))}))
 
             catalog = json.loads(subprocess.check_output([sys.executable, scripts / "render-catalog.py", target, "-"]))
+            gpu = catalog["strings"]["GPU 1"]
+            self.assertEqual({k: v for k, v in gpu.items() if k != "localizations"}, entries["entryTemplates"]["hardware"])
             for key, value, state in zip(keys, ["GPU 1", "Mac override", keys[2]], ["translated", "translated", "needs_review"]):
                 units = catalog["strings"][key]["localizations"]
                 self.assertEqual(units["de"]["stringUnit"], {"state": state, "value": value})

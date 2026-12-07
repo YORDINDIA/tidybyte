@@ -36,6 +36,8 @@ def catalog(target):
 
     strings = {}
     for key, metadata in entries.items():
+        if isinstance(metadata, str):
+            metadata = source["entryTemplates"][metadata]
         entry = dict(metadata)
         english = entry.pop("english", {"state": "translated", "value": key})
         if key in plurals:

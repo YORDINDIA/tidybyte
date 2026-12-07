@@ -49,3 +49,5 @@ The native app-bundle smoke check compares every packaged module table with a fr
 | `translations/<lang>.json` | Per-language translation dictionaries (`strings` and `plurals`) |
 | `translations/_glossary.json` | Terminology rules and keep-literal tokens |
 | `translations/_plural-keys.json` | English `one`/`other` pairs for counted plural keys |
+
+In `catalog-entries.json`, a target key may name an `entryTemplates` record when it shares Xcode metadata with other keys. Use an inline object for a key with its own comment, English override or symbol settings.

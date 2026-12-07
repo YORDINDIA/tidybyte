@@ -59,6 +59,11 @@ function loadAndSeedTranslations(allMacKeys, entries, plurals) {
   mkdirSync(TRANSLATIONS_DIR, { recursive: true });
   const byLanguage = new Map();
   const literals = Object.fromEntries((entries.literalKeys ?? []).map(key => [key, key]));
+  function englishOverride(target, key) {
+    const entry = entries[target][key];
+    const metadata = typeof entry === 'string' ? entries.entryTemplates[entry] : entry;
+    return metadata?.english?.value;
+  }
 
   for (const language of LANGUAGES) {
     if (language === 'en') continue;
@@ -88,8 +93,7 @@ function loadAndSeedTranslations(allMacKeys, entries, plurals) {
     // Keep the argument positions in the translation source so the SwiftPM
     // renderer can use it directly in a clean, offline build.
     for (const [key, translation] of Object.entries(macStrings)) {
-      const english = entries.MacOSCleanerAppKit[key]?.english?.value
-        ?? entries.MacOSCleanerCore[key]?.english?.value ?? key;
+      const english = englishOverride('MacOSCleanerAppKit', key) ?? englishOverride('MacOSCleanerCore', key) ?? key;
       macStrings[key] = positionalize(english, translation);
     }
     for (const [key, forms] of Object.entries(macPlurals)) {
