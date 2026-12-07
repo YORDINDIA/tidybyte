@@ -63,12 +63,12 @@
       <!-- Comparison Table -->
       <div class="mt-6 overflow-x-auto">
         <div class="clay-card mt-6 overflow-x-auto p-1">
-<template data-blog-table><table class="w-full min-w-[36rem] text-left text-sm">
+<template data-blog-table="padded"><table>
           <thead>
-            <tr class="border-b border-hairline">
-              <th class="px-3 py-3 font-semibold text-ink">Aspect</th>
-              <th class="px-3 py-3 font-semibold text-ink">Closed-Source Apps</th>
-              <th class="px-3 py-3 font-semibold text-ink">TidyByte (Open Source)</th>
+            <tr>
+              <th>Aspect</th>
+              <th>Closed-Source Apps</th>
+              <th>TidyByte (Open Source)</th>
             </tr>
           </thead>
           <tbody class="muted">
@@ -107,11 +107,11 @@
 
       <p>TidyByte separates local iPhone-library cleanup from the optional Google Photos source. Local tools use Apple frameworks on-device, and TidyByte operates no server that receives photos. In builds with Google Photos enabled, the app connects directly to Google for the actions you choose. The source code lets you inspect both paths.</p>
 
-      <p>The <strong class="font-semibold text-ink">PhotoLibraryService</strong> is a Swift actor that wraps local PhotoKit operations. It fetches assets, reads metadata, loads images, and processes deletions through Apple's PHImageManager framework. Its local-library methods do not send photos to a TidyByte server. The optional Google Photos client is a separate path and makes direct requests to Google in enabled builds.</p>
+      <p>The <strong>PhotoLibraryService</strong> is a Swift actor that wraps local PhotoKit operations. It fetches assets, reads metadata, loads images, and processes deletions through Apple's PHImageManager framework. Its local-library methods do not send photos to a TidyByte server. The optional Google Photos client is a separate path and makes direct requests to Google in enabled builds.</p>
 
-      <p>The <strong class="font-semibold text-ink">DuplicateDetectionService</strong> performs two kinds of comparison. Exact duplicates are detected via SHA-256 hashing of file contents &mdash; a cryptographic operation that runs entirely on the CPU. Near-duplicates use Apple's Vision framework to generate feature prints, which are numerical vectors computed locally by the device's Neural Engine. These vectors are compared using cosine similarity, a mathematical operation that requires no external data. The entire duplicate detection pipeline &mdash; from hashing to feature extraction to comparison &mdash; completes on-device in seconds.</p>
+      <p>The <strong>DuplicateDetectionService</strong> performs two kinds of comparison. Exact duplicates are detected via SHA-256 hashing of file contents &mdash; a cryptographic operation that runs entirely on the CPU. Near-duplicates use Apple's Vision framework to generate feature prints, which are numerical vectors computed locally by the device's Neural Engine. These vectors are compared using cosine similarity, a mathematical operation that requires no external data. The entire duplicate detection pipeline &mdash; from hashing to feature extraction to comparison &mdash; completes on-device in seconds.</p>
 
-      <p>The <strong class="font-semibold text-ink">VisionAnalysisService</strong> evaluates image quality metrics including blur detection and exposure analysis. It operates on CGImage inputs and returns value-type DTOs (Data Transfer Objects) that conform to <code class="text-ink">Sendable</code>, meaning they are safe to pass across actor boundaries but contain no references that could be used to reconstruct or transmit the original image. The <strong class="font-semibold text-ink">VideoCompressionService</strong> uses AVAssetExportSession for re-encoding, writing output to a temporary file on the local filesystem that is cleaned up after the operation completes. Read more about these features on the <a href="/#features" class="link hover:underline">features page</a>.</p>
+      <p>The <strong>VisionAnalysisService</strong> evaluates image quality metrics including blur detection and exposure analysis. It operates on CGImage inputs and returns value-type DTOs (Data Transfer Objects) that conform to <code class="text-ink">Sendable</code>, meaning they are safe to pass across actor boundaries but contain no references that could be used to reconstruct or transmit the original image. The <strong>VideoCompressionService</strong> uses AVAssetExportSession for re-encoding, writing output to a temporary file on the local filesystem that is cleaned up after the operation completes. Read more about these features on the <a href="/#features" class="link hover:underline">features page</a>.</p>
 
       <!-- Section 5 -->
       <h2 id="open-source-iphone-photo-cleaner-section-5">The Broader Case for Open Source Utilities</h2>

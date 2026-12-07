@@ -44,10 +44,10 @@
       <p>The swipe interface is the heart of TidyByte. Tap the "Swipe" tab on the home screen, and the app loads your photos in chronological order, starting with the oldest. You will see one photo at a time, full-screen, with minimal UI so you can focus on the image itself.</p>
       <h3>Swipe gestures</h3>
       <ul>
-        <li><strong class="font-semibold text-ink">Swipe left</strong> &mdash; Mark the photo for deletion. It moves into your review queue.</li>
-        <li><strong class="font-semibold text-ink">Swipe right</strong> &mdash; Keep the photo. It stays in your library untouched.</li>
-        <li><strong class="font-semibold text-ink">Swipe up</strong> &mdash; Skip for now. The photo will reappear later if you revisit the session.</li>
-        <li><strong class="font-semibold text-ink">Tap the screen</strong> &mdash; Pause and zoom into the photo to check sharpness, faces, or details.</li>
+        <li><strong>Swipe left</strong> &mdash; Mark the photo for deletion. It moves into your review queue.</li>
+        <li><strong>Swipe right</strong> &mdash; Keep the photo. It stays in your library untouched.</li>
+        <li><strong>Swipe up</strong> &mdash; Skip for now. The photo will reappear later if you revisit the session.</li>
+        <li><strong>Tap the screen</strong> &mdash; Pause and zoom into the photo to check sharpness, faces, or details.</li>
       </ul>
       <p>After you finish swiping through a batch, TidyByte presents a summary screen showing how many photos you marked for deletion and how much storage you stand to recover. Nothing is deleted until you explicitly confirm. This two-step process &mdash; mark, then confirm &mdash; ensures you never accidentally lose a photo you wanted to keep. You can undo individual marks from the summary screen before confirming.</p>
       <p>Most users find that they can review 100 to 200 photos in about five minutes. If your library has thousands of photos, TidyByte lets you pause and resume at any time. Your progress is saved automatically, so you can close the app and pick up right where you left off later. Learning how to use TidyByte's swipe feature takes less than a minute &mdash; the gesture is intuitive enough that most people need no instructions at all.</p>
@@ -71,12 +71,12 @@
 
       <div class="mt-6 overflow-x-auto">
         <div class="clay-card mt-6 overflow-x-auto p-1">
-<template data-blog-table><table class="w-full min-w-[36rem] text-left text-sm">
+<template data-blog-table="padded"><table>
           <thead>
-            <tr class="border-b border-hairline">
-              <th class="px-3 py-3 font-semibold text-ink">Tool</th>
-              <th class="px-3 py-3 font-semibold text-ink">Avg. Recovery</th>
-              <th class="px-3 py-3 font-semibold text-ink">Time Required</th>
+            <tr>
+              <th>Tool</th>
+              <th>Avg. Recovery</th>
+              <th>Time Required</th>
             </tr>
           </thead>
           <tbody class="muted">
@@ -116,11 +116,11 @@
       <h2 id="how-to-use-tidybyte-section-6">Settings and Customization</h2>
       <p>TidyByte keeps its settings minimal by design, but the options available give you meaningful control over how the app behaves. Open the Settings tab to access the following preferences:</p>
       <ul>
-        <li><strong class="font-semibold text-ink">Swipe direction</strong> &mdash; Reverse the default swipe directions if you are left-handed or prefer the opposite mapping.</li>
-        <li><strong class="font-semibold text-ink">Haptic feedback</strong> &mdash; Toggle vibration on swipe actions. Enabled by default for tactile confirmation.</li>
-        <li><strong class="font-semibold text-ink">Notification reminders</strong> &mdash; Schedule optional reminders to run a cleanup session weekly or monthly. Powered entirely by local notifications &mdash; no server involved.</li>
-        <li><strong class="font-semibold text-ink">Storage display</strong> &mdash; Choose between binary (KiB, MiB, GiB) and decimal (KB, MB, GB) units for storage figures.</li>
-        <li><strong class="font-semibold text-ink">Delete confirmation</strong> &mdash; Require Face ID or Touch ID before confirming deletions, adding a biometric safety gate.</li>
+        <li><strong>Swipe direction</strong> &mdash; Reverse the default swipe directions if you are left-handed or prefer the opposite mapping.</li>
+        <li><strong>Haptic feedback</strong> &mdash; Toggle vibration on swipe actions. Enabled by default for tactile confirmation.</li>
+        <li><strong>Notification reminders</strong> &mdash; Schedule optional reminders to run a cleanup session weekly or monthly. Powered entirely by local notifications &mdash; no server involved.</li>
+        <li><strong>Storage display</strong> &mdash; Choose between binary (KiB, MiB, GiB) and decimal (KB, MB, GB) units for storage figures.</li>
+        <li><strong>Delete confirmation</strong> &mdash; Require Face ID or Touch ID before confirming deletions, adding a biometric safety gate.</li>
       </ul>
       <p>All settings are stored locally on your device and never synced to any cloud service. TidyByte does not use iCloud key-value storage or any third-party analytics SDK. If you delete the app, your settings are removed along with it &mdash; there is no account to deactivate and no data lingering on a remote server.</p>
       <p>For users who want to understand the technical implementation, TidyByte is fully open source. You can inspect every line of code on <a href="https://github.com/YORDINDIA/tidybyte" target="_blank" rel="noopener" class="link hover:underline">GitHub</a>, verify that no analytics SDK, backend, or tracking is present, and even contribute improvements. The app is built with Swift and SwiftUI using Apple's native frameworks &mdash; no third-party dependencies.</p>

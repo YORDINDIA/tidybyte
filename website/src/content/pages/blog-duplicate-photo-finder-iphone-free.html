@@ -13,15 +13,15 @@
         <section data-blog-prose>
           <h2 id="duplicate-photo-finder-iphone-free-section-1">How Duplicate Photos Get on Your iPhone</h2>
           <p>Most iPhone users do not realize how aggressively duplicates accumulate. A 2024 analysis of user libraries found that duplicates account for 5&ndash;15% of total photo storage in a typical library. For someone with 10,000 photos, that means 500&ndash;1,500 redundant images consuming 2&ndash;8 GB of space. The causes are surprisingly varied.</p>
-          <p>First, <strong class="font-semibold text-ink">iCloud sync conflicts</strong> are a top offender. When you restore from a backup, switch devices, or have multiple devices syncing to the same Apple ID, iCloud occasionally writes duplicate copies during the reconciliation process. These are byte-for-byte identical files that waste space silently.</p>
-          <p>Second, <strong class="font-semibold text-ink">HDR and Live Photo settings</strong> create pairs. Older iPhones saved both the standard and HDR version of every shot, instantly doubling your count. Live Photos store a three-second video alongside the still image. If you do not need the motion data, those extra megabytes add up fast.</p>
-          <p>Third, <strong class="font-semibold text-ink">messaging apps</strong> like WhatsApp and Telegram automatically save received photos to your Camera Roll. When friends send you photos you already took yourself, you end up with two copies &mdash; one from the sender and one from your own camera.</p>
-          <p>Finally, <strong class="font-semibold text-ink">editing workflows</strong> generate duplicates. Cropping a photo in a third-party app often saves a new file instead of overwriting the original. Exporting from Lightroom, VSCO, or Snapseed creates additional copies. Over months, these small duplications compound into gigabytes of wasted storage.</p>
+          <p>First, <strong>iCloud sync conflicts</strong> are a top offender. When you restore from a backup, switch devices, or have multiple devices syncing to the same Apple ID, iCloud occasionally writes duplicate copies during the reconciliation process. These are byte-for-byte identical files that waste space silently.</p>
+          <p>Second, <strong>HDR and Live Photo settings</strong> create pairs. Older iPhones saved both the standard and HDR version of every shot, instantly doubling your count. Live Photos store a three-second video alongside the still image. If you do not need the motion data, those extra megabytes add up fast.</p>
+          <p>Third, <strong>messaging apps</strong> like WhatsApp and Telegram automatically save received photos to your Camera Roll. When friends send you photos you already took yourself, you end up with two copies &mdash; one from the sender and one from your own camera.</p>
+          <p>Finally, <strong>editing workflows</strong> generate duplicates. Cropping a photo in a third-party app often saves a new file instead of overwriting the original. Exporting from Lightroom, VSCO, or Snapseed creates additional copies. Over months, these small duplications compound into gigabytes of wasted storage.</p>
         </section>
 
         <section data-blog-prose>
           <h2 id="duplicate-photo-finder-iphone-free-section-2">SHA-256: Finding Exact Duplicates</h2>
-          <p>The most reliable way to identify identical files is cryptographic hashing. TidyByte uses <strong class="font-semibold text-ink">SHA-256</strong> (Secure Hash Algorithm 256-bit) to generate a unique fingerprint for every photo and video in your library. Two files that produce the same SHA-256 hash are mathematically guaranteed to be byte-for-byte identical, regardless of their filename, location, or metadata.</p>
+          <p>The most reliable way to identify identical files is cryptographic hashing. TidyByte uses <strong>SHA-256</strong> (Secure Hash Algorithm 256-bit) to generate a unique fingerprint for every photo and video in your library. Two files that produce the same SHA-256 hash are mathematically guaranteed to be byte-for-byte identical, regardless of their filename, location, or metadata.</p>
           <p>SHA-256 is the same algorithm used in digital forensics, blockchain verification, and government security standards. It processes the raw file data and outputs a 64-character hexadecimal string. Even a single-bit difference between two files produces a completely different hash, making false positives essentially impossible.</p>
           <p>In practice, this means TidyByte catches every exact duplicate in your library &mdash; photos saved twice from iCloud, copies made by messaging apps, and files duplicated by editing software. The scan processes roughly 200&ndash;400 photos per second on modern iPhones, so a 10,000-photo library completes in under a minute.</p>
           <p>One key advantage of SHA-256 over simpler methods (like comparing file sizes or modification dates) is that it eliminates ambiguity. File size comparisons produce false positives when two different photos happen to share the same byte count. Modification dates change when files are moved or re-synced. SHA-256 has none of these weaknesses &mdash; it is a definitive match or a definitive non-match, with no edge cases.</p>
@@ -29,14 +29,14 @@
 
         <section data-blog-prose>
           <h2 id="duplicate-photo-finder-iphone-free-section-3">Vision Feature Prints: Finding Near-Duplicates</h2>
-          <p>Exact duplicates are only half the problem. The more insidious waste comes from <strong class="font-semibold text-ink">near-duplicates</strong> &mdash; photos that look almost identical to the human eye but differ at the byte level. A photo cropped by two pixels, run through a filter, or re-encoded from HEIF to JPEG produces a different SHA-256 hash despite being visually the same image.</p>
-          <p>TidyByte solves this with Apple's <strong class="font-semibold text-ink">Vision framework</strong>, the same machine learning system that powers on-device text recognition, face detection, and object identification in iOS. Specifically, TidyByte uses Vision's <em>feature print</em> capability: a neural network converts each image into a compact mathematical vector that captures its visual content.</p>
+          <p>Exact duplicates are only half the problem. The more insidious waste comes from <strong>near-duplicates</strong> &mdash; photos that look almost identical to the human eye but differ at the byte level. A photo cropped by two pixels, run through a filter, or re-encoded from HEIF to JPEG produces a different SHA-256 hash despite being visually the same image.</p>
+          <p>TidyByte solves this with Apple's <strong>Vision framework</strong>, the same machine learning system that powers on-device text recognition, face detection, and object identification in iOS. Specifically, TidyByte uses Vision's <em>feature print</em> capability: a neural network converts each image into a compact mathematical vector that captures its visual content.</p>
           <p>Once every photo has a feature print, TidyByte compares them using cosine similarity &mdash; a standard metric for measuring how closely two vectors align. Photos with a similarity score above a tuned threshold are grouped as near-duplicates. This catches variations that SHA-256 misses:</p>
           <ul>
-            <li><strong class="font-semibold text-ink">Cropped or recomposed shots</strong> &mdash; the same scene framed slightly differently</li>
-            <li><strong class="font-semibold text-ink">Filtered versions</strong> &mdash; the original photo plus an edited copy with a filter applied</li>
-            <li><strong class="font-semibold text-ink">Re-encoded files</strong> &mdash; photos saved in a different format or with different compression</li>
-            <li><strong class="font-semibold text-ink">Burst sequences</strong> &mdash; multiple frames from the same moment with only minor differences in expression or motion</li>
+            <li><strong>Cropped or recomposed shots</strong> &mdash; the same scene framed slightly differently</li>
+            <li><strong>Filtered versions</strong> &mdash; the original photo plus an edited copy with a filter applied</li>
+            <li><strong>Re-encoded files</strong> &mdash; photos saved in a different format or with different compression</li>
+            <li><strong>Burst sequences</strong> &mdash; multiple frames from the same moment with only minor differences in expression or motion</li>
           </ul>
           <p>Because Vision runs entirely on the Neural Engine of your iPhone's chip, no image data leaves your device. The feature prints are computed locally, and the comparison happens in memory &mdash; nothing is uploaded to any server.</p>
         </section>
@@ -46,19 +46,19 @@
           <p>Using TidyByte as your duplicate photo finder on iPhone takes about five minutes for a typical library. Here is the exact process:</p>
           <ol class="muted mt-4 space-y-4 text-base sm:text-lg">
             <li>
-              <strong class="font-semibold text-ink">Download and open TidyByte.</strong> The app is free on the App Store with no in-app purchases, subscriptions, or account creation. Grant photo library access when prompted &mdash; TidyByte needs this to scan your photos, but it never uploads anything.
+              <strong>Download and open TidyByte.</strong> The app is free on the App Store with no in-app purchases, subscriptions, or account creation. Grant photo library access when prompted &mdash; TidyByte needs this to scan your photos, but it never uploads anything.
             </li>
             <li>
-              <strong class="font-semibold text-ink">Tap "Duplicates" from the home screen.</strong> This starts the SHA-256 exact-match scan. TidyByte reads the raw data of every photo and video, generates a hash for each, and groups files with identical hashes.
+              <strong>Tap "Duplicates" from the home screen.</strong> This starts the SHA-256 exact-match scan. TidyByte reads the raw data of every photo and video, generates a hash for each, and groups files with identical hashes.
             </li>
             <li>
-              <strong class="font-semibold text-ink">Review the duplicate groups.</strong> TidyByte displays each group with the original (oldest by creation date) pre-selected to keep. Newer copies are marked for deletion. You can tap any photo to swap which version you want to keep.
+              <strong>Review the duplicate groups.</strong> TidyByte displays each group with the original (oldest by creation date) pre-selected to keep. Newer copies are marked for deletion. You can tap any photo to swap which version you want to keep.
             </li>
             <li>
-              <strong class="font-semibold text-ink">Run the near-duplicate scan.</strong> After handling exact duplicates, tap "Similar photos" to start the Vision-based scan. This groups photos that look nearly identical but have different file data.
+              <strong>Run the near-duplicate scan.</strong> After handling exact duplicates, tap "Similar photos" to start the Vision-based scan. This groups photos that look nearly identical but have different file data.
             </li>
             <li>
-              <strong class="font-semibold text-ink">Confirm deletion.</strong> Deleted photos move to the iOS Recently Deleted album, where they remain for 30 days before permanent removal. If you accidentally delete something, you can recover it from Photos &rarr; Albums &rarr; Recently Deleted.
+              <strong>Confirm deletion.</strong> Deleted photos move to the iOS Recently Deleted album, where they remain for 30 days before permanent removal. If you accidentally delete something, you can recover it from Photos &rarr; Albums &rarr; Recently Deleted.
             </li>
           </ol>
           <p>For ongoing maintenance, run the duplicate scan once a month. TidyByte remembers your previous scan state, so follow-up scans are faster. If you also want to tackle <a class="link hover:underline" href="/blog/find-blurry-photos-iphone">blurry photos</a> or <a class="link hover:underline" href="/blog/compress-videos-iphone">oversized videos</a>, the same app handles those in separate tools.</p>
@@ -69,13 +69,13 @@
           <p>The storage impact of duplicates depends on your library size, shooting habits, and how many devices sync to your Apple ID. Based on data from TidyByte users, here is what you can typically expect to reclaim:</p>
           <div class="mt-6 overflow-x-auto">
             <div class="clay-card mt-6 overflow-x-auto p-1">
-<template data-blog-table><table class="w-full min-w-[36rem] text-left text-sm">
+<template data-blog-table="standard"><table>
               <thead>
-                <tr class="border-b border-hairline">
-                  <th class="pb-3 pr-4 font-semibold text-ink">Library size</th>
-                  <th class="pb-3 pr-4 font-semibold text-ink">Exact duplicates</th>
-                  <th class="pb-3 pr-4 font-semibold text-ink">Near-duplicates</th>
-                  <th class="pb-3 font-semibold text-ink">Total space saved</th>
+                <tr>
+                  <th>Library size</th>
+                  <th>Exact duplicates</th>
+                  <th>Near-duplicates</th>
+                  <th>Total space saved</th>
                 </tr>
               </thead>
               <tbody class="muted">

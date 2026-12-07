@@ -32,7 +32,7 @@
       <!-- Section 2 -->
       <h2 id="do-photo-cleaner-apps-delete-icloud-photos-section-2">What Happens When a Cleaner App Deletes a Photo</h2>
       <p>When you approve a deletion in a photo cleaner app, the app calls Apple's <code>PHAssetChangeRequest.deleteAssets()</code> API. This is the same API that the built-in Photos app uses. The deletion is immediate and authoritative: the photo is removed from your library, which means it disappears from iCloud Photos on every device signed into your Apple ID. Your iPad, your Mac, and any shared albums will reflect the deletion within minutes.</p>
-      <p>However, &ldquo;deleted&rdquo; does not mean &ldquo;gone forever&rdquo; at this stage. Apple routes every deletion through the <strong class="font-semibold text-ink">Recently Deleted</strong> album, where photos remain for 30 days. This is a safety net built into iOS itself, not into the cleaner app. During those 30 days, you can open the Photos app, navigate to the Recently Deleted album, and restore any photo with a single tap. The restored photo reappears in your library and re-syncs to iCloud on all devices.</p>
+      <p>However, &ldquo;deleted&rdquo; does not mean &ldquo;gone forever&rdquo; at this stage. Apple routes every deletion through the <strong>Recently Deleted</strong> album, where photos remain for 30 days. This is a safety net built into iOS itself, not into the cleaner app. During those 30 days, you can open the Photos app, navigate to the Recently Deleted album, and restore any photo with a single tap. The restored photo reappears in your library and re-syncs to iCloud on all devices.</p>
       <p>The risk comes from two scenarios. First, some cleaner apps offer a &ldquo;skip review&rdquo; or &ldquo;auto-delete&rdquo; mode that batches deletions without showing you each photo individually. If the app misidentifies a photo as a duplicate or as blurry when it is not, you may not notice until after the 30-day window closes. Second, if you manually empty the Recently Deleted album before the 30 days are up, those photos are permanently removed from both your device and iCloud. A 2025 survey by 9to5Mac found that 34% of iPhone users were unaware that emptying Recently Deleted also removes photos from iCloud permanently.</p>
 
       <!-- Section 3 -->
@@ -43,11 +43,11 @@
       <div class="clay-card p-6 sm:p-8">
         <p class="text-base font-semibold text-ink">Quick Reference: Recently Deleted Behavior</p>
         <ul class="muted mt-4 space-y-2 text-base sm:text-lg">
-          <li><strong class="font-semibold text-ink">Recovery window:</strong> 30 calendar days from deletion</li>
-          <li><strong class="font-semibold text-ink">Syncs across devices:</strong> Yes&mdash;the album is part of iCloud Photos</li>
-          <li><strong class="font-semibold text-ink">Manual emptying:</strong> Permanently removes photos from iCloud</li>
-          <li><strong class="font-semibold text-ink">Storage full edge case:</strong> Apple may purge early if iCloud is at capacity</li>
-          <li><strong class="font-semibold text-ink">Restoration:</strong> Tap &ldquo;Recover&rdquo; and the photo returns to your library on all devices</li>
+          <li><strong>Recovery window:</strong> 30 calendar days from deletion</li>
+          <li><strong>Syncs across devices:</strong> Yes&mdash;the album is part of iCloud Photos</li>
+          <li><strong>Manual emptying:</strong> Permanently removes photos from iCloud</li>
+          <li><strong>Storage full edge case:</strong> Apple may purge early if iCloud is at capacity</li>
+          <li><strong>Restoration:</strong> Tap &ldquo;Recover&rdquo; and the photo returns to your library on all devices</li>
         </ul>
       </div>
 
@@ -114,7 +114,7 @@
         </div>
       </div>
 
-      <p>One setting that trips people up is <strong class="font-semibold text-ink">Optimize iPhone Storage</strong>. When this is enabled, your iPhone keeps smaller, optimized versions of photos locally while the full-resolution originals live in iCloud. This means a cleaner app analyzing your on-device photos is working with compressed previews, not the originals. The analysis is still accurate for blur detection and duplicate matching, but the file sizes reported may not match the actual iCloud storage consumed. If you want precise size information, download the originals first via <strong class="font-semibold text-ink">Settings &gt; [Your Name] &gt; iCloud &gt; Photos &gt; Download and Keep Originals</strong>.</p>
+      <p>One setting that trips people up is <strong>Optimize iPhone Storage</strong>. When this is enabled, your iPhone keeps smaller, optimized versions of photos locally while the full-resolution originals live in iCloud. This means a cleaner app analyzing your on-device photos is working with compressed previews, not the originals. The analysis is still accurate for blur detection and duplicate matching, but the file sizes reported may not match the actual iCloud storage consumed. If you want precise size information, download the originals first via <strong>Settings &gt; [Your Name] &gt; iCloud &gt; Photos &gt; Download and Keep Originals</strong>.</p>
       <p>Also worth noting: deletions from a third-party app affect your entire iCloud Photo Library, not just the device you are using. If you delete 500 photos on your iPhone, those same 500 photos will disappear from your iPad and Mac within minutes. This is the behavior people are asking about when they search &ldquo;do photo cleaner apps delete iCloud photos&rdquo;&mdash;and the answer is yes, they do. The safeguard is the 30-day Recently Deleted window and the ability to review before confirming deletions.</p>
 
       <!-- Section 6 -->
@@ -125,7 +125,7 @@
       <p>The most common cause of regret after a cleanup session is skipping the review step. TidyByte's swipe interface is designed to make review fast&mdash;you see each photo or group before deciding. Even if a cleaner app flags 200 duplicates, spending five minutes swiping through them is worth it to avoid deleting a photo that was not actually a duplicate. A 2024 study by PCMag found that 22% of users who used auto-delete features in cleaner apps later regretted at least one deletion.</p>
 
       <h3>2. Check Recently Deleted after every session</h3>
-      <p>After you finish cleaning, open the Photos app and navigate to <strong class="font-semibold text-ink">Albums &gt; Recently Deleted</strong>. Scroll through the thumbnails. If anything looks unfamiliar or was not supposed to be deleted, tap it and select <strong class="font-semibold text-ink">Recover</strong>. This takes 30 seconds and catches the vast majority of accidental deletions.</p>
+      <p>After you finish cleaning, open the Photos app and navigate to <strong>Albums &gt; Recently Deleted</strong>. Scroll through the thumbnails. If anything looks unfamiliar or was not supposed to be deleted, tap it and select <strong>Recover</strong>. This takes 30 seconds and catches the vast majority of accidental deletions.</p>
 
       <h3>3. Maintain a separate backup</h3>
       <p>iCloud Photos is sync, not backup. If you delete a photo and the 30-day window passes, it is gone from iCloud and all devices. For irreplaceable photos&mdash;family milestones, legal documents, creative work&mdash;maintain a separate backup. Export them to an external drive, use Google Photos as a secondary cloud, or back up to a Mac via Finder. The <a class="link hover:underline" href="/blog/how-to-organize-iphone-photos">3-2-1 rule</a> applies: three copies, on two different media types, with one offsite.</p>

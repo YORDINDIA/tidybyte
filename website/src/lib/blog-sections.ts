@@ -61,17 +61,40 @@ function tableOfContents(source: string, list: ElementNode): string {
 function articleTable(source: string, template: ElementNode): string {
   const table = template.children.find((child) => child.type === ELEMENT_NODE && child.name === "table");
   if (table === undefined) throw new Error("An article table template needs a table.");
+  const variant = template.attributes["data-blog-table"];
+  const styled = variant === "standard" || variant === "padded";
   let start = template.loc[0].end;
   let rows = "";
+  if (styled && !Object.hasOwn(table.attributes, "class")) {
+    const insertion = table.loc[0].end - 1;
+    rows = source.slice(start, insertion) + ' class="w-full min-w-[36rem] text-left text-sm"';
+    start = insertion;
+  }
   walkSync(table, (row) => {
     if (row.type !== ELEMENT_NODE || row.name !== "tr") return;
     if (row.parent !== table && row.parent?.parent !== table) return;
+    const header = styled && row.parent?.name === "thead";
+    if (header && !Object.hasOwn(row.attributes, "class")) {
+      const insertion = row.loc[0].end - 1;
+      rows += source.slice(start, insertion) + ' class="border-b border-hairline"';
+      start = insertion;
+    }
     const cells = row.children.filter((child) => child.type === ELEMENT_NODE && (child.name === "td" || child.name === "th"));
     for (const [column, cell] of cells.entries()) {
-      if (cell.type !== ELEMENT_NODE || cell.name !== "td" || Object.hasOwn(cell.attributes, "class")) continue;
-      const padding = column === cells.length - 1 ? "py-3" : "py-3 pr-4";
+      if (cell.type !== ELEMENT_NODE || Object.hasOwn(cell.attributes, "class")) continue;
+      const last = column === cells.length - 1;
+      let style: string;
+      if (cell.name === "td") {
+        const padding = last ? "py-3" : "py-3 pr-4";
+        style = `${padding} border-t border-hairline px-3 py-2.5 align-top`;
+      } else if (header) {
+        const padding = last ? "pb-3" : "pb-3 pr-4";
+        style = variant === "padded" ? "px-3 py-3 font-semibold text-ink" : `${padding} font-semibold text-ink`;
+      } else {
+        continue;
+      }
       const insertion = cell.loc[0].end - 1;
-      rows += source.slice(start, insertion) + ` class="${padding} border-t border-hairline px-3 py-2.5 align-top"`;
+      rows += source.slice(start, insertion) + ` class="${style}"`;
       start = insertion;
     }
   });
@@ -85,32 +108,50 @@ const articleStyles: Record<string, string> = {
   ul: "muted mt-4 space-y-2 text-base sm:text-lg",
 };
 
-// Replace only the marked sections. Slicing the original source preserves
-// authored inline markup, entities and spacing in both HTML and Markdown.
-export function renderBlogSections(source: string): string {
-  const tocMarker = "<!-- BLOG_TOC -->";
-  if (!source.includes("data-blog-") && !source.includes("data-page-faq") && !source.includes(tocMarker)) return source;
-  let faqNumber = 0;
+// Block styles belong to direct children. Emphasis also occurs inside lists,
+// links, comparison tables and callouts. An explicit class always wins.
+function renderBlogProse(source: string): string {
+  if (!source.includes("data-blog-prose")) return source;
   const pieces: string[] = [];
+  let proseEnd = 0;
   let end = 0;
   walkSync(parse(source), (node) => {
-    if (node.type !== ELEMENT_NODE || node.loc[0].start < end) return;
-    // Apply the article's default typography only to direct children. Keep
-    // opt-in classes and markup inside tables, callouts and FAQ answers.
+    if (node.type !== ELEMENT_NODE) return;
     if ((node.name === "article" || node.name === "section") && Object.hasOwn(node.attributes, "data-blog-prose")) {
+      proseEnd = Math.max(proseEnd, node.loc[1].end);
       const opening = source.slice(node.loc[0].start, node.loc[0].end);
       const layout = node.name === "article" ? ' class="container-prose mx-auto max-w-prose"' : "";
       pieces.push(source.slice(end, node.loc[0].start), opening.replace(" data-blog-prose", layout));
       end = node.loc[0].end;
       return;
     }
-    if (node.parent?.type === ELEMENT_NODE && Object.hasOwn(node.parent.attributes, "data-blog-prose") &&
-        Object.hasOwn(articleStyles, node.name) && !Object.hasOwn(node.attributes, "class")) {
-      const insertion = node.loc[0].end - 1;
-      pieces.push(source.slice(end, insertion), ` class="${articleStyles[node.name]}"`);
-      end = insertion;
-      return;
+    let style: string | undefined;
+    if (node.name === "strong" && node.loc[0].start < proseEnd) {
+      style = "font-semibold text-ink";
+    } else if (node.parent?.type === ELEMENT_NODE && Object.hasOwn(node.parent.attributes, "data-blog-prose") &&
+        Object.hasOwn(articleStyles, node.name)) {
+      style = articleStyles[node.name];
     }
+    if (style && !Object.hasOwn(node.attributes, "class")) {
+      const insertion = node.loc[0].end - 1;
+      pieces.push(source.slice(end, insertion), ` class="${style}"`);
+      end = insertion;
+    }
+  });
+  return pieces.join("") + source.slice(end);
+}
+
+// Replace only the marked sections. Slicing the original source preserves
+// authored inline markup, entities and spacing in both HTML and Markdown.
+export function renderBlogSections(source: string): string {
+  const tocMarker = "<!-- BLOG_TOC -->";
+  if (!source.includes("data-blog-") && !source.includes("data-page-faq") && !source.includes(tocMarker)) return source;
+  source = renderBlogProse(source);
+  let faqNumber = 0;
+  const pieces: string[] = [];
+  let end = 0;
+  walkSync(parse(source), (node) => {
+    if (node.type !== ELEMENT_NODE || node.loc[0].start < end) return;
     let rendered: string;
     if (node.name === "section" && Object.hasOwn(node.attributes, "data-blog-download")) {
       rendered = articleDownloadCard(source, node);

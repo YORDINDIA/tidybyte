@@ -19,10 +19,10 @@
 
           <h3>Common iCloud duplicate triggers</h3>
           <ul>
-            <li><strong class="font-semibold text-ink">Disabling and re-enabling iCloud Photos</strong> &mdash; this forces a full re-upload. If the service fails to match incoming files against the existing cloud catalog, duplicates result.</li>
-            <li><strong class="font-semibold text-ink">Restoring from an iCloud backup</strong> &mdash; the backup may contain photos that already live in iCloud Photos, and the restore process does not always deduplicate them.</li>
-            <li><strong class="font-semibold text-ink">Slow or interrupted sync</strong> &mdash; poor Wi-Fi during a large sync can cause partial uploads that later complete as separate entries.</li>
-            <li><strong class="font-semibold text-ink">Multiple Apple IDs</strong> &mdash; switching between accounts on the same device can mix libraries and produce copies.</li>
+            <li><strong>Disabling and re-enabling iCloud Photos</strong> &mdash; this forces a full re-upload. If the service fails to match incoming files against the existing cloud catalog, duplicates result.</li>
+            <li><strong>Restoring from an iCloud backup</strong> &mdash; the backup may contain photos that already live in iCloud Photos, and the restore process does not always deduplicate them.</li>
+            <li><strong>Slow or interrupted sync</strong> &mdash; poor Wi-Fi during a large sync can cause partial uploads that later complete as separate entries.</li>
+            <li><strong>Multiple Apple IDs</strong> &mdash; switching between accounts on the same device can mix libraries and produce copies.</li>
           </ul>
           <p>Apple improved the matching algorithm in iOS 17, but long-time users with libraries accumulated over five or more years often carry hundreds of iCloud-induced duplicates. A dedicated <a class="link hover:underline" href="/blog/duplicate-photo-finder-iphone-free">duplicate photo finder</a> catches them even when the built-in Duplicates album does not.</p>
         </section>
@@ -31,10 +31,10 @@
         <section data-blog-prose>
           <h2 id="why-are-there-duplicate-photos-in-my-iphone-section-2">HDR Mode Double-Saves</h2>
           <p>High Dynamic Range (HDR) photography merges multiple exposures into a single image with better shadow and highlight detail. It is a fantastic feature, but older iPhones handled it in a way that directly created duplicates. On every iPhone before the XS (2018), the Camera app saved two files every time you pressed the shutter with HDR enabled: one standard exposure and one HDR-merged version.</p>
-          <p>The setting responsible is <strong class="font-semibold text-ink">Keep Normal Photo</strong>, found under Settings &rarr; Camera. When enabled, the Camera app writes both images to your library. A single vacation day with 80 shutter presses would produce 160 files &mdash; exactly double what you expected. Over a year, that adds up to thousands of redundant images.</p>
+          <p>The setting responsible is <strong>Keep Normal Photo</strong>, found under Settings &rarr; Camera. When enabled, the Camera app writes both images to your library. A single vacation day with 80 shutter presses would produce 160 files &mdash; exactly double what you expected. Over a year, that adds up to thousands of redundant images.</p>
 
           <h3>How to prevent HDR duplicates</h3>
-          <p>On modern iPhones (XS and later), Apple changed the default behavior. HDR is now the primary capture mode, and the "Keep Normal Photo" option is off by default. However, if you upgraded from an older device and carried your settings forward, the toggle may still be active. Open Settings &rarr; Camera and verify that <strong class="font-semibold text-ink">Keep Normal Photo</strong> is off. This single toggle prevents the most prolific source of duplicate photos on iPhones from the pre-2018 era.</p>
+          <p>On modern iPhones (XS and later), Apple changed the default behavior. HDR is now the primary capture mode, and the "Keep Normal Photo" option is off by default. However, if you upgraded from an older device and carried your settings forward, the toggle may still be active. Open Settings &rarr; Camera and verify that <strong>Keep Normal Photo</strong> is off. This single toggle prevents the most prolific source of duplicate photos on iPhones from the pre-2018 era.</p>
           <p>For the duplicates already in your library, a <a class="link hover:underline" href="/blog/find-delete-duplicate-photos-iphone">duplicate photo cleanup</a> scan will group the HDR and standard versions together so you can delete the redundant copy in one tap.</p>
         </section>
 
@@ -67,10 +67,10 @@
 
           <h3>Apps that are notorious for creating copies</h3>
           <ul>
-            <li><strong class="font-semibold text-ink">Snapseed</strong> &mdash; "Save" creates a copy by default; "Export" creates another.</li>
-            <li><strong class="font-semibold text-ink">VSCO</strong> &mdash; editing and exporting always writes a new file to the Camera Roll.</li>
-            <li><strong class="font-semibold text-ink">Lightroom Mobile</strong> &mdash; exports to Camera Roll as a separate JPEG, independent of the original.</li>
-            <li><strong class="font-semibold text-ink">Instagram</strong> &mdash; saving a post to your library downloads a re-compressed version.</li>
+            <li><strong>Snapseed</strong> &mdash; "Save" creates a copy by default; "Export" creates another.</li>
+            <li><strong>VSCO</strong> &mdash; editing and exporting always writes a new file to the Camera Roll.</li>
+            <li><strong>Lightroom Mobile</strong> &mdash; exports to Camera Roll as a separate JPEG, independent of the original.</li>
+            <li><strong>Instagram</strong> &mdash; saving a post to your library downloads a re-compressed version.</li>
           </ul>
           <p>The best practice is to periodically review your library for original-and-copy pairs. Tools that use visual similarity detection &mdash; rather than just file comparison &mdash; can identify these pairs even when the edited version looks noticeably different from the original.</p>
         </section>
@@ -84,10 +84,10 @@
           <h3>How to minimize duplicates during migration</h3>
           <p>Follow these steps when setting up a new iPhone:</p>
           <ul>
-            <li><strong class="font-semibold text-ink">Let iCloud Photos finish syncing completely</strong> before importing photos from any other source (AirDrop, computer, SD card adapter).</li>
-            <li><strong class="font-semibold text-ink">Use "Transfer from iPhone"</strong> (direct device-to-device) rather than an iCloud backup when possible. Direct transfer preserves the photo database and avoids re-upload conflicts.</li>
-            <li><strong class="font-semibold text-ink">Avoid signing into multiple Apple IDs</strong> during setup. Stick with one account to prevent cross-contamination between libraries.</li>
-            <li><strong class="font-semibold text-ink">Run a duplicate scan after migration.</strong> Even with precautions, some duplicates slip through. A quick scan with TidyByte catches them before they multiply.</li>
+            <li><strong>Let iCloud Photos finish syncing completely</strong> before importing photos from any other source (AirDrop, computer, SD card adapter).</li>
+            <li><strong>Use "Transfer from iPhone"</strong> (direct device-to-device) rather than an iCloud backup when possible. Direct transfer preserves the photo database and avoids re-upload conflicts.</li>
+            <li><strong>Avoid signing into multiple Apple IDs</strong> during setup. Stick with one account to prevent cross-contamination between libraries.</li>
+            <li><strong>Run a duplicate scan after migration.</strong> Even with precautions, some duplicates slip through. A quick scan with TidyByte catches them before they multiply.</li>
           </ul>
           <p>If you have already migrated and suspect duplicates, check our guide on <a class="link hover:underline" href="/blog/how-to-clean-up-iphone-photo-library-fast">how to clean up your iPhone photo library fast</a> for a full walkthrough.</p>
         </section>
@@ -98,12 +98,12 @@
           <p>Here is a summary of every major cause, how each one creates duplicates, and what you can do about it:</p>
           <div class="mt-6 overflow-x-auto">
             <div class="clay-card mt-6 overflow-x-auto p-1">
-<template data-blog-table><table class="w-full min-w-[36rem] text-left text-sm">
+<template data-blog-table="standard"><table>
               <thead>
-                <tr class="border-b border-hairline">
-                  <th class="pb-3 pr-4 font-semibold text-ink">Source</th>
-                  <th class="pb-3 pr-4 font-semibold text-ink">How it creates duplicates</th>
-                  <th class="pb-3 font-semibold text-ink">Prevention</th>
+                <tr>
+                  <th>Source</th>
+                  <th>How it creates duplicates</th>
+                  <th>Prevention</th>
                 </tr>
               </thead>
               <tbody class="muted">

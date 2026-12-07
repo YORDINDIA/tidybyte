@@ -26,13 +26,13 @@
 
           <div class="mt-6 overflow-x-auto">
             <div class="clay-card mt-6 overflow-x-auto p-1">
-<template data-blog-table><table class="w-full min-w-[36rem] text-left text-sm">
+<template data-blog-table="standard"><table>
               <thead>
-                <tr class="border-b border-hairline">
+                <tr>
                   <th class="pb-3 pr-6 font-semibold text-ink">Photo type</th>
                   <th class="pb-3 pr-6 font-semibold text-ink">Still image</th>
                   <th class="pb-3 pr-6 font-semibold text-ink">Video clip</th>
-                  <th class="pb-3 font-semibold text-ink">Total</th>
+                  <th>Total</th>
                 </tr>
               </thead>
               <tbody class="muted">
@@ -78,7 +78,7 @@
           <p class="muted mt-2 text-base leading-relaxed sm:text-lg">Open the Camera app and look for the concentric-circle icon at the top of the screen. If it&rsquo;s yellow, Live Photos is active. Tap it once so it turns white with a diagonal line through it. The icon will read &ldquo;LIVE OFF&rdquo; briefly before collapsing. Every photo you take in this session will be a standard still image.</p>
 
           <h3>Make the change permanent</h3>
-          <p class="muted mt-2 text-base leading-relaxed sm:text-lg">By default, iOS re-enables Live Photos every time you close and reopen the Camera app. To prevent this, go to <strong class="font-semibold text-ink">Settings &gt; Camera &gt; Preserve Settings</strong> and toggle on <strong class="font-semibold text-ink">Live Photo</strong>. This tells iOS to remember your last-used state, so if you turned Live Photos off, it stays off across camera sessions. This single setting is the most important step if you want to manage Live Photos on iPhone without constantly fighting the default.</p>
+          <p class="muted mt-2 text-base leading-relaxed sm:text-lg">By default, iOS re-enables Live Photos every time you close and reopen the Camera app. To prevent this, go to <strong>Settings &gt; Camera &gt; Preserve Settings</strong> and toggle on <strong>Live Photo</strong>. This tells iOS to remember your last-used state, so if you turned Live Photos off, it stays off across camera sessions. This single setting is the most important step if you want to manage Live Photos on iPhone without constantly fighting the default.</p>
 
           <h3>When to leave it on</h3>
           <p class="muted mt-2 text-base leading-relaxed sm:text-lg">There are scenarios where Live Photos earns its keep. If you regularly photograph children, pets, sports, or nature, the motion data can capture moments a still frame misses. The trick is to be deliberate: turn Live Photos on when you know the scene has movement worth capturing, and leave it off for everything else. Toggling manually takes two seconds and saves you from accumulating thousands of useless video clips over time.</p>
@@ -90,7 +90,7 @@
           <p>Turning off capture prevents new Live Photos, but what about the hundreds or thousands already in your library? Converting existing Live Photos to stills is the single most effective way to reclaim storage without deleting any photos. The still image is preserved at full resolution &mdash; you&rsquo;re only removing the video clip.</p>
 
           <h3>Using the Photos app (one at a time)</h3>
-          <p class="muted mt-2 text-base leading-relaxed sm:text-lg">Open any Live Photo in the Photos app and tap <strong class="font-semibold text-ink">Edit</strong>. At the top of the editing screen, tap the <strong class="font-semibold text-ink">Live Photos icon</strong> (concentric circles). You&rsquo;ll see a yellow &ldquo;LIVE&rdquo; badge &mdash; tap it to toggle the effect off, then tap <strong class="font-semibold text-ink">Done</strong>. The photo is now a still. On iOS 17 and later, you can also tap the three-dot menu (&hellip;) and choose <strong class="font-semibold text-ink">Duplicate as Still Photo</strong> to keep both versions until you decide which to delete.</p>
+          <p class="muted mt-2 text-base leading-relaxed sm:text-lg">Open any Live Photo in the Photos app and tap <strong>Edit</strong>. At the top of the editing screen, tap the <strong>Live Photos icon</strong> (concentric circles). You&rsquo;ll see a yellow &ldquo;LIVE&rdquo; badge &mdash; tap it to toggle the effect off, then tap <strong>Done</strong>. The photo is now a still. On iOS 17 and later, you can also tap the three-dot menu (&hellip;) and choose <strong>Duplicate as Still Photo</strong> to keep both versions until you decide which to delete.</p>
 
           <h3>Why manual conversion doesn&rsquo;t scale</h3>
           <p class="muted mt-2 text-base leading-relaxed sm:text-lg">The built-in method works perfectly for a handful of photos. But if you have 500 or 1,000 Live Photos, the one-at-a-time process becomes impractical &mdash; at roughly 5&ndash;7 seconds per photo, converting 1,000 Live Photos manually would take over an hour of uninterrupted tapping. Most people attempt a dozen conversions, get frustrated, and give up. The remaining photos stay untouched, silently consuming gigabytes. This is exactly the scenario where a batch tool like TidyByte becomes essential to manage Live Photos on iPhone at scale.</p>
@@ -100,11 +100,11 @@
 
           <div class="mt-6 overflow-x-auto">
             <div class="clay-card mt-6 overflow-x-auto p-1">
-<template data-blog-table><table class="w-full min-w-[36rem] text-left text-sm">
+<template data-blog-table="standard"><table>
               <thead>
-                <tr class="border-b border-hairline">
+                <tr>
                   <th class="pb-3 pr-6 font-semibold text-ink">Live Photos</th>
-                  <th class="pb-3 font-semibold text-ink">Storage reclaimed</th>
+                  <th>Storage reclaimed</th>
                 </tr>
               </thead>
               <tbody class="muted">
@@ -142,10 +142,10 @@
           <div class="clay-card p-6 sm:p-8">
             <p class="text-base font-semibold text-ink">How TidyByte handles Live Photos</p>
             <ul class="muted mt-4 space-y-2 text-base sm:text-lg">
-              <li><strong class="font-semibold text-ink">Scan</strong> &mdash; TidyByte reads your library&rsquo;s media type metadata to locate every Live Photo. The scan typically completes in 10&ndash;30 seconds because it reads metadata, not pixel data.</li>
-              <li><strong class="font-semibold text-ink">Review</strong> &mdash; Each Live Photo is displayed with its still frame. Swipe left to convert to a still, swipe right to keep it as a Live Photo. You can also use Select All to convert everything at once.</li>
-              <li><strong class="font-semibold text-ink">Convert</strong> &mdash; TidyByte duplicates each selected photo as a still image and removes the original Live Photo, immediately freeing the video clip&rsquo;s storage.</li>
-              <li><strong class="font-semibold text-ink">Track progress</strong> &mdash; The app shows exactly how much storage you&rsquo;re reclaiming in real time, so you know the impact before you confirm.</li>
+              <li><strong>Scan</strong> &mdash; TidyByte reads your library&rsquo;s media type metadata to locate every Live Photo. The scan typically completes in 10&ndash;30 seconds because it reads metadata, not pixel data.</li>
+              <li><strong>Review</strong> &mdash; Each Live Photo is displayed with its still frame. Swipe left to convert to a still, swipe right to keep it as a Live Photo. You can also use Select All to convert everything at once.</li>
+              <li><strong>Convert</strong> &mdash; TidyByte duplicates each selected photo as a still image and removes the original Live Photo, immediately freeing the video clip&rsquo;s storage.</li>
+              <li><strong>Track progress</strong> &mdash; The app shows exactly how much storage you&rsquo;re reclaiming in real time, so you know the impact before you confirm.</li>
             </ul>
           </div>
 
@@ -160,18 +160,18 @@
 
           <h3>Keep the Live Photo when</h3>
           <ul>
-            <li><strong class="font-semibold text-ink">Motion is the memory.</strong> A child blowing out candles, a dog catching a frisbee, fireworks bursting overhead &mdash; these scenes are defined by movement. A still frame captures a fraction of the moment; the Live Photo preserves the full experience.</li>
-            <li><strong class="font-semibold text-ink">The still frame isn&rsquo;t the best shot.</strong> Live Photos let you scrub through the 3-second clip and pick a different key frame. If the default frame caught someone mid-blink or slightly blurred, the video might contain a sharper alternative.</li>
-            <li><strong class="font-semibold text-ink">You use Live Photo effects.</strong> iOS offers Loop, Bounce, and Long Exposure effects that only work with Live Photos. Converting to a still removes access to these creative tools permanently.</li>
-            <li><strong class="font-semibold text-ink">Audio adds context.</strong> Some Live Photos capture ambient sounds &mdash; a concert, a crowded street, waves on a beach &mdash; that are part of the memory. The still image alone can&rsquo;t convey that.</li>
+            <li><strong>Motion is the memory.</strong> A child blowing out candles, a dog catching a frisbee, fireworks bursting overhead &mdash; these scenes are defined by movement. A still frame captures a fraction of the moment; the Live Photo preserves the full experience.</li>
+            <li><strong>The still frame isn&rsquo;t the best shot.</strong> Live Photos let you scrub through the 3-second clip and pick a different key frame. If the default frame caught someone mid-blink or slightly blurred, the video might contain a sharper alternative.</li>
+            <li><strong>You use Live Photo effects.</strong> iOS offers Loop, Bounce, and Long Exposure effects that only work with Live Photos. Converting to a still removes access to these creative tools permanently.</li>
+            <li><strong>Audio adds context.</strong> Some Live Photos capture ambient sounds &mdash; a concert, a crowded street, waves on a beach &mdash; that are part of the memory. The still image alone can&rsquo;t convey that.</li>
           </ul>
 
           <h3>Convert to still when</h3>
           <ul>
-            <li><strong class="font-semibold text-ink">The scene is static.</strong> Documents, receipts, screenshots, posed portraits, food photos, and product shots rarely benefit from 3 seconds of motion. The video clip is dead weight.</li>
-            <li><strong class="font-semibold text-ink">You never watch the animation.</strong> If you can&rsquo;t remember the last time you long-pressed a photo to see it move, the video data is purely wasted space.</li>
-            <li><strong class="font-semibold text-ink">You need storage now.</strong> Converting Live Photos is the fastest way to reclaim gigabytes without deleting a single image. When your iPhone is nearly full, this is the lowest-risk first step.</li>
-            <li><strong class="font-semibold text-ink">You&rsquo;re sharing externally.</strong> AirDrop preserves Live Photos, but uploading to social media, email, or non-Apple cloud services typically strips the video automatically. Converting beforehand ensures consistency.</li>
+            <li><strong>The scene is static.</strong> Documents, receipts, screenshots, posed portraits, food photos, and product shots rarely benefit from 3 seconds of motion. The video clip is dead weight.</li>
+            <li><strong>You never watch the animation.</strong> If you can&rsquo;t remember the last time you long-pressed a photo to see it move, the video data is purely wasted space.</li>
+            <li><strong>You need storage now.</strong> Converting Live Photos is the fastest way to reclaim gigabytes without deleting a single image. When your iPhone is nearly full, this is the lowest-risk first step.</li>
+            <li><strong>You&rsquo;re sharing externally.</strong> AirDrop preserves Live Photos, but uploading to social media, email, or non-Apple cloud services typically strips the video automatically. Converting beforehand ensures consistency.</li>
           </ul>
 
           <p>A practical heuristic: if you scroll past a Live Photo without recognizing what the motion portion shows, it&rsquo;s safe to convert. Most users find that fewer than 15&ndash;20% of their Live Photos are genuinely worth keeping in the animated format. The rest are static scenes where the camera captured motion by default, not by intent. When you manage Live Photos on iPhone with this mindset, you keep the memories that matter and reclaim the storage that doesn&rsquo;t.</p>

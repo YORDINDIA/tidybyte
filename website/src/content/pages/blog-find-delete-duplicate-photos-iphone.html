@@ -14,22 +14,22 @@
           <h2 id="find-delete-duplicate-photos-iphone-section-1">Why duplicate photos accumulate</h2>
           <p>If you've been using an iPhone for more than a year, you almost certainly have duplicate photos. They come from several sources:</p>
           <ul>
-            <li><strong class="font-semibold text-ink">iCloud sync</strong> &mdash; when you restore from a backup or switch devices, iCloud sometimes creates duplicates during the sync process.</li>
-            <li><strong class="font-semibold text-ink">HDR mode</strong> &mdash; older iPhones saved both the HDR and non-HDR version of each shot, doubling your count.</li>
-            <li><strong class="font-semibold text-ink">Burst mode</strong> &mdash; holding the shutter captures 10 frames per second. Most users keep 1-2 and forget to delete the rest.</li>
-            <li><strong class="font-semibold text-ink">Sharing apps</strong> &mdash; WhatsApp, Telegram, and other messaging apps save received photos to your library, often duplicating what you already have.</li>
-            <li><strong class="font-semibold text-ink">Editing apps</strong> &mdash; some apps save a copy when you edit, leaving both the original and the modified version.</li>
+            <li><strong>iCloud sync</strong> &mdash; when you restore from a backup or switch devices, iCloud sometimes creates duplicates during the sync process.</li>
+            <li><strong>HDR mode</strong> &mdash; older iPhones saved both the HDR and non-HDR version of each shot, doubling your count.</li>
+            <li><strong>Burst mode</strong> &mdash; holding the shutter captures 10 frames per second. Most users keep 1-2 and forget to delete the rest.</li>
+            <li><strong>Sharing apps</strong> &mdash; WhatsApp, Telegram, and other messaging apps save received photos to your library, often duplicating what you already have.</li>
+            <li><strong>Editing apps</strong> &mdash; some apps save a copy when you edit, leaving both the original and the modified version.</li>
           </ul>
         </section>
 
         <section data-blog-prose>
           <h2 id="find-delete-duplicate-photos-iphone-section-2">The built-in Duplicates album (and its limits)</h2>
-          <p>Starting with iOS 16, Apple added a <strong class="font-semibold text-ink">Duplicates</strong> album under <em>Photos &rarr; Albums &rarr; Utilities</em>. It automatically merges exact byte-for-byte duplicates.</p>
+          <p>Starting with iOS 16, Apple added a <strong>Duplicates</strong> album under <em>Photos &rarr; Albums &rarr; Utilities</em>. It automatically merges exact byte-for-byte duplicates.</p>
           <p>This is useful, but it has significant limitations:</p>
           <ul>
-            <li>It only finds <strong class="font-semibold text-ink">exact duplicates</strong> &mdash; photos with identical file data.</li>
-            <li>It does <strong class="font-semibold text-ink">not detect near-duplicates</strong> &mdash; photos that look almost identical but differ by a crop, filter, slight recomposition, or re-encoding.</li>
-            <li>It does <strong class="font-semibold text-ink">not group burst sequences</strong> or visually similar shots.</li>
+            <li>It only finds <strong>exact duplicates</strong> &mdash; photos with identical file data.</li>
+            <li>It does <strong>not detect near-duplicates</strong> &mdash; photos that look almost identical but differ by a crop, filter, slight recomposition, or re-encoding.</li>
+            <li>It does <strong>not group burst sequences</strong> or visually similar shots.</li>
             <li>The merge process is slow and doesn't let you choose which version to keep.</li>
           </ul>
           <p>For most users, the built-in tool catches maybe 30% of the actual duplicates. The rest &mdash; the near-duplicates, the similar shots, the burst sequences &mdash; require a more sophisticated approach.</p>
@@ -43,7 +43,7 @@
           <p class="muted mt-2 text-base leading-relaxed sm:text-lg">Every file gets a SHA-256 hash &mdash; a unique fingerprint of its data. Two photos with the same hash are byte-for-byte identical, regardless of filename. This is the same method forensic analysts use for file verification.</p>
 
           <h3>Near-duplicates: Apple Vision feature prints</h3>
-          <p class="muted mt-2 text-base leading-relaxed sm:text-lg">For visually similar photos, TidyByte uses Apple's Vision framework to generate a <strong class="font-semibold text-ink">feature print</strong> &mdash; a mathematical representation of what the image looks like. It then compares feature prints across your library to find photos that look nearly identical, even if they differ by:</p>
+          <p class="muted mt-2 text-base leading-relaxed sm:text-lg">For visually similar photos, TidyByte uses Apple's Vision framework to generate a <strong>feature print</strong> &mdash; a mathematical representation of what the image looks like. It then compares feature prints across your library to find photos that look nearly identical, even if they differ by:</p>
           <ul>
             <li>A crop or slight recomposition</li>
             <li>A filter or brightness adjustment</li>
@@ -57,22 +57,22 @@
           <h2 id="find-delete-duplicate-photos-iphone-section-4">Step-by-step: deleting duplicates with TidyByte</h2>
           <ol class="muted mt-4 space-y-4 text-base sm:text-lg">
             <li>
-              <strong class="font-semibold text-ink">Open TidyByte and tap "Duplicates"</strong> from the cleanup toolkit on the home screen.
+              <strong>Open TidyByte and tap "Duplicates"</strong> from the cleanup toolkit on the home screen.
             </li>
             <li>
-              <strong class="font-semibold text-ink">Wait for the scan to complete.</strong> TidyByte scans your entire library using SHA-256 hashing. The scan typically takes 30-60 seconds for a 10,000-photo library.
+              <strong>Wait for the scan to complete.</strong> TidyByte scans your entire library using SHA-256 hashing. The scan typically takes 30-60 seconds for a 10,000-photo library.
             </li>
             <li>
-              <strong class="font-semibold text-ink">Review each duplicate group.</strong> TidyByte shows you groups of identical photos side by side. The oldest photo in each group is pre-selected to keep; the rest are marked for deletion.
+              <strong>Review each duplicate group.</strong> TidyByte shows you groups of identical photos side by side. The oldest photo in each group is pre-selected to keep; the rest are marked for deletion.
             </li>
             <li>
-              <strong class="font-semibold text-ink">Adjust your selections if needed.</strong> Tap any photo to change which version you want to keep.
+              <strong>Adjust your selections if needed.</strong> Tap any photo to change which version you want to keep.
             </li>
             <li>
-              <strong class="font-semibold text-ink">Confirm the deletion.</strong> Deleted photos go to the iOS Recently Deleted album, where they sit for 30 days before permanent removal.
+              <strong>Confirm the deletion.</strong> Deleted photos go to the iOS Recently Deleted album, where they sit for 30 days before permanent removal.
             </li>
           </ol>
-          <p>For near-duplicates, tap <strong class="font-semibold text-ink">"Similar photos"</strong> instead. The workflow is the same, but TidyByte groups photos by visual similarity rather than exact match.</p>
+          <p>For near-duplicates, tap <strong>"Similar photos"</strong> instead. The workflow is the same, but TidyByte groups photos by visual similarity rather than exact match.</p>
         </section>
 
         <section data-blog-prose>
@@ -80,12 +80,12 @@
           <p>It varies by library, but here are typical results from real users:</p>
           <div class="mt-6 overflow-x-auto">
             <div class="clay-card mt-6 overflow-x-auto p-1">
-<template data-blog-table><table class="w-full min-w-[36rem] text-left text-sm">
+<template data-blog-table="standard"><table>
               <thead>
-                <tr class="border-b border-hairline">
-                  <th class="pb-3 pr-4 font-semibold text-ink">Library size</th>
-                  <th class="pb-3 pr-4 font-semibold text-ink">Typical duplicates found</th>
-                  <th class="pb-3 font-semibold text-ink">Space reclaimed</th>
+                <tr>
+                  <th>Library size</th>
+                  <th>Typical duplicates found</th>
+                  <th>Space reclaimed</th>
                 </tr>
               </thead>
               <tbody class="muted">
@@ -119,10 +119,10 @@
         <section data-blog-prose>
           <h2 id="find-delete-duplicate-photos-iphone-section-6">Tips to prevent duplicates in the future</h2>
           <ul>
-            <li><strong class="font-semibold text-ink">Turn off "Keep Normal Photo" in HDR settings</strong> (Settings &rarr; Camera) so only the HDR version is saved.</li>
-            <li><strong class="font-semibold text-ink">Review burst photos immediately</strong> after taking them. Pick the best and delete the rest while you still remember which one you liked.</li>
-            <li><strong class="font-semibold text-ink">Disable auto-save in messaging apps.</strong> In WhatsApp, go to Settings &rarr; Chats &rarr; Save to Camera Album and turn it off.</li>
-            <li><strong class="font-semibold text-ink">Run a duplicate scan monthly.</strong> TidyByte is free and takes under a minute. A quick monthly cleanup prevents accumulation.</li>
+            <li><strong>Turn off "Keep Normal Photo" in HDR settings</strong> (Settings &rarr; Camera) so only the HDR version is saved.</li>
+            <li><strong>Review burst photos immediately</strong> after taking them. Pick the best and delete the rest while you still remember which one you liked.</li>
+            <li><strong>Disable auto-save in messaging apps.</strong> In WhatsApp, go to Settings &rarr; Chats &rarr; Save to Camera Album and turn it off.</li>
+            <li><strong>Run a duplicate scan monthly.</strong> TidyByte is free and takes under a minute. A quick monthly cleanup prevents accumulation.</li>
           </ul>
         </section>
 

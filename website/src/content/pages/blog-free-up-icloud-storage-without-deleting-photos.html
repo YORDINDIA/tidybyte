@@ -26,7 +26,7 @@
       <!-- Section 1 -->
       <h2 id="free-up-icloud-storage-without-deleting-photos-section-1">Understanding iCloud Storage Tiers</h2>
       <p>Apple offers four iCloud+ tiers: 5 GB (free), 50 GB ($0.99/mo), 200 GB ($2.99/mo), and 2 TB ($9.99/mo). The free 5 GB tier is shared across iCloud backups, mail, documents, and Photos, which means your photo library is competing with your device backups for the same limited pool. Even the paid tiers fill up faster than most people expect. Apple reported in 2024 that the average iPhone user stores over 30 GB of photos and videos, and libraries with years of history routinely exceed 100 GB.</p>
-      <p>Before you upgrade to the next tier, it is worth understanding what is actually consuming your space. Go to <strong class="font-semibold text-ink">Settings &gt; [Your Name] &gt; iCloud &gt; Manage Account Storage</strong> to see a breakdown. In most libraries, videos account for the majority of storage despite being a small fraction of the total item count. A single minute of 4K 60fps video records at roughly 400 MB. Meanwhile, Live Photos each store a 3-second video clip alongside the still image, effectively doubling the storage cost of a regular photo.</p>
+      <p>Before you upgrade to the next tier, it is worth understanding what is actually consuming your space. Go to <strong>Settings &gt; [Your Name] &gt; iCloud &gt; Manage Account Storage</strong> to see a breakdown. In most libraries, videos account for the majority of storage despite being a small fraction of the total item count. A single minute of 4K 60fps video records at roughly 400 MB. Meanwhile, Live Photos each store a 3-second video clip alongside the still image, effectively doubling the storage cost of a regular photo.</p>
       <p>Understanding this breakdown is the first step. Once you know what is eating your storage, you can apply targeted strategies rather than blindly deleting photos and hoping for the best. The goal is to free up iCloud storage by converting large files into smaller equivalents and removing content that adds no value&mdash;all without losing a single photo you want to keep.</p>
 
       <!-- Section 2 -->
@@ -86,7 +86,7 @@
       <p>The good news is that most Live Photos do not benefit from being animated. Group shots, documents, screenshots taken accidentally in Live mode, and landscape photos are perfectly fine as stills. Converting them frees up space immediately because the video component is stripped out and only the best-quality frame is kept.</p>
 
       <h3>How to convert Live Photos manually</h3>
-      <p>Open a Live Photo, tap the <strong class="font-semibold text-ink">Live</strong> button in the top-left corner, and select <strong class="font-semibold text-ink">Live Off</strong>. This converts the photo to a still while keeping the original in your Recently Deleted for 30 days. The problem is doing this one photo at a time across a library of hundreds or thousands of Live Photos is impractical.</p>
+      <p>Open a Live Photo, tap the <strong>Live</strong> button in the top-left corner, and select <strong>Live Off</strong>. This converts the photo to a still while keeping the original in your Recently Deleted for 30 days. The problem is doing this one photo at a time across a library of hundreds or thousands of Live Photos is impractical.</p>
 
       <h3>Automating with TidyByte</h3>
       <p>TidyByte includes a dedicated Live Photo conversion tool that scans your library, groups Live Photos by date and context, and lets you batch-convert them to stills with a single tap. You can review each group before converting and skip any Live Photos you want to keep animated. A typical library of 500 Live Photos frees up 1-2 GB of space after conversion&mdash;space that immediately reflects in your iCloud storage because iCloud Photos syncs the smaller replacement file.</p>
@@ -99,10 +99,10 @@
       <div class="clay-card p-6 sm:p-8">
         <p class="text-base font-semibold text-ink">Typical Video Compression Savings</p>
         <ul class="muted mt-4 space-y-2 text-base sm:text-lg">
-          <li><strong class="font-semibold text-ink">4K 60fps to 1080p 30fps:</strong> ~75% smaller (400 MB becomes ~100 MB)</li>
-          <li><strong class="font-semibold text-ink">4K 30fps to 1080p 30fps:</strong> ~65% smaller (200 MB becomes ~70 MB)</li>
-          <li><strong class="font-semibold text-ink">1080p at reduced bitrate:</strong> ~40% smaller with near-identical quality</li>
-          <li><strong class="font-semibold text-ink">Slow-motion 1080p 240fps to 1080p 120fps:</strong> ~50% smaller</li>
+          <li><strong>4K 60fps to 1080p 30fps:</strong> ~75% smaller (400 MB becomes ~100 MB)</li>
+          <li><strong>4K 30fps to 1080p 30fps:</strong> ~65% smaller (200 MB becomes ~70 MB)</li>
+          <li><strong>1080p at reduced bitrate:</strong> ~40% smaller with near-identical quality</li>
+          <li><strong>Slow-motion 1080p 240fps to 1080p 120fps:</strong> ~50% smaller</li>
         </ul>
       </div>
 
@@ -125,10 +125,10 @@
       <div class="clay-card p-6 sm:p-8">
         <p class="text-base font-semibold text-ink">How TidyByte Works With iCloud</p>
         <ul class="muted mt-4 space-y-2 text-base sm:text-lg">
-          <li><strong class="font-semibold text-ink">Compression:</strong> Replaces large files in-place via PhotoKit. iCloud syncs the smaller version automatically.</li>
-          <li><strong class="font-semibold text-ink">Duplicate removal:</strong> Moves duplicates to the system Recently Deleted album. After 30 days, they are purged from iCloud permanently.</li>
-          <li><strong class="font-semibold text-ink">Live Photo conversion:</strong> Strips the video component and writes the still back to the same asset. No re-upload of the still image; iCloud just removes the video portion.</li>
-          <li><strong class="font-semibold text-ink">Blurry photo detection:</strong> Uses Apple's Vision framework to score sharpness locally. No images leave your device for analysis.</li>
+          <li><strong>Compression:</strong> Replaces large files in-place via PhotoKit. iCloud syncs the smaller version automatically.</li>
+          <li><strong>Duplicate removal:</strong> Moves duplicates to the system Recently Deleted album. After 30 days, they are purged from iCloud permanently.</li>
+          <li><strong>Live Photo conversion:</strong> Strips the video component and writes the still back to the same asset. No re-upload of the still image; iCloud just removes the video portion.</li>
+          <li><strong>Blurry photo detection:</strong> Uses Apple's Vision framework to score sharpness locally. No images leave your device for analysis.</li>
         </ul>
       </div>
 

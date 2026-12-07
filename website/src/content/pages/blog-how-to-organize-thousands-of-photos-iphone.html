@@ -36,12 +36,12 @@
           <p>Before you start swiping through your entire library, you can eliminate a significant chunk of it with zero emotional effort. Smart categories group photos by type so you can batch-review each group with a single, consistent rule. This is the highest-leverage phase of the entire cleanup because the decisions are mechanical, not personal.</p>
           <p>TidyByte detects several categories automatically:</p>
           <ul>
-            <li><strong class="font-semibold text-ink">Exact duplicates</strong> &mdash; identified by SHA-256 file hash. These are byte-for-byte identical copies. Safe to delete in one tap with zero false positives.</li>
-            <li><strong class="font-semibold text-ink">Near-duplicates</strong> &mdash; detected using Apple's Vision framework feature prints. Three nearly identical shots of the same sunset? Keep the sharpest, delete the rest.</li>
-            <li><strong class="font-semibold text-ink">Blurry photos</strong> &mdash; flagged by on-device sharpness analysis. Blurry shots are almost never worth keeping, so this category can clear hundreds of photos in minutes.</li>
-            <li><strong class="font-semibold text-ink">Screenshots</strong> &mdash; automatically identified and grouped. Most screenshots are ephemeral reference material that loses relevance within days.</li>
-            <li><strong class="font-semibold text-ink">Live Photos</strong> &mdash; surfaced so you can convert them to stills or delete the video component to reclaim 2&ndash;5 MB per photo.</li>
-            <li><strong class="font-semibold text-ink">Large files</strong> &mdash; sorted by file size so you can target the biggest storage consumers first.</li>
+            <li><strong>Exact duplicates</strong> &mdash; identified by SHA-256 file hash. These are byte-for-byte identical copies. Safe to delete in one tap with zero false positives.</li>
+            <li><strong>Near-duplicates</strong> &mdash; detected using Apple's Vision framework feature prints. Three nearly identical shots of the same sunset? Keep the sharpest, delete the rest.</li>
+            <li><strong>Blurry photos</strong> &mdash; flagged by on-device sharpness analysis. Blurry shots are almost never worth keeping, so this category can clear hundreds of photos in minutes.</li>
+            <li><strong>Screenshots</strong> &mdash; automatically identified and grouped. Most screenshots are ephemeral reference material that loses relevance within days.</li>
+            <li><strong>Live Photos</strong> &mdash; surfaced so you can convert them to stills or delete the video component to reclaim 2&ndash;5 MB per photo.</li>
+            <li><strong>Large files</strong> &mdash; sorted by file size so you can target the biggest storage consumers first.</li>
           </ul>
           <p>In a typical library of 10,000 photos, smart categories surface 2,000&ndash;3,000 items for batch review. At the batch-delete pace of 30&ndash;50 photos per minute, this phase takes 1&ndash;2 hours and removes roughly 20&ndash;30% of your library. That means you enter the general swipe phase with 7,000 photos instead of 10,000 &mdash; a meaningful reduction in both time and mental effort.</p>
           <div class="clay-card p-6 sm:p-8 mt-6">
@@ -58,11 +58,11 @@
           <h3>Albums that actually work</h3>
           <p>You do not need a complex folder hierarchy. Most people are well served by five to ten albums. Here is a structure that covers the majority of use cases:</p>
           <ul>
-            <li><strong class="font-semibold text-ink">People</strong> &mdash; portraits, family gatherings, friends. The photos you come back to most often.</li>
-            <li><strong class="font-semibold text-ink">Travel</strong> &mdash; one album per trip or one per year, depending on how much you travel.</li>
-            <li><strong class="font-semibold text-ink">Documents</strong> &mdash; IDs, receipts, contracts, whiteboards. Keeps them searchable and separate from personal photos.</li>
-            <li><strong class="font-semibold text-ink">Favorites</strong> &mdash; the 50&ndash;100 photos you would show someone or use as wallpaper.</li>
-            <li><strong class="font-semibold text-ink">Projects</strong> &mdash; home renovation progress, cooking experiments, hobby documentation, anything with a specific purpose.</li>
+            <li><strong>People</strong> &mdash; portraits, family gatherings, friends. The photos you come back to most often.</li>
+            <li><strong>Travel</strong> &mdash; one album per trip or one per year, depending on how much you travel.</li>
+            <li><strong>Documents</strong> &mdash; IDs, receipts, contracts, whiteboards. Keeps them searchable and separate from personal photos.</li>
+            <li><strong>Favorites</strong> &mdash; the 50&ndash;100 photos you would show someone or use as wallpaper.</li>
+            <li><strong>Projects</strong> &mdash; home renovation progress, cooking experiments, hobby documentation, anything with a specific purpose.</li>
           </ul>
           <p>Photos that do not fit a named album can stay in your camera roll. The goal is not to categorize every photo &mdash; it is to make your best photos findable in under five seconds. If you create too many albums, you just move the organizational problem from one place to another. Keep it simple, and you will actually maintain it. For more on organizing the keepers, see our full guide on <a href="/blog/how-to-organize-iphone-photos" class="link hover:underline">how to organize iPhone photos</a>.</p>
         </section>
@@ -73,13 +73,13 @@
           <p>One of the most common questions about how to organize thousands of photos on iPhone is simply: how long will this take? The answer depends on your library size, your review method, and whether you use smart categories to pre-sort. Here are realistic time estimates based on actual usage patterns:</p>
           <div class="mt-6 overflow-x-auto">
             <div class="clay-card mt-6 overflow-x-auto p-1">
-<template data-blog-table><table class="w-full min-w-[36rem] text-left text-sm">
+<template data-blog-table="standard"><table>
               <thead>
-                <tr class="border-b border-hairline">
-                  <th class="pb-3 pr-4 font-semibold text-ink">Library Size</th>
-                  <th class="pb-3 pr-4 font-semibold text-ink">Smart Categories Phase</th>
-                  <th class="pb-3 pr-4 font-semibold text-ink">General Swipe Phase</th>
-                  <th class="pb-3 font-semibold text-ink">Total Time</th>
+                <tr>
+                  <th>Library Size</th>
+                  <th>Smart Categories Phase</th>
+                  <th>General Swipe Phase</th>
+                  <th>Total Time</th>
                 </tr>
               </thead>
               <tbody class="muted">
@@ -134,10 +134,10 @@
           <div class="clay-card p-6 sm:p-8 mt-6">
             <p class="text-base font-semibold text-ink">Maintenance schedule</p>
             <ul class="muted mt-3 space-y-2 text-base sm:text-lg">
-              <li><strong class="font-semibold text-ink">Weekly:</strong> Review new photos, delete junk, add keepers to albums. 5 minutes.</li>
-              <li><strong class="font-semibold text-ink">Monthly:</strong> Run duplicate and blurry photo detection. 10&ndash;15 minutes.</li>
-              <li><strong class="font-semibold text-ink">Quarterly:</strong> Deep review of the past three months, prune albums, check storage. 20&ndash;30 minutes.</li>
-              <li><strong class="font-semibold text-ink">Annually:</strong> Review older years for photos you no longer need. Free up storage for the year ahead.</li>
+              <li><strong>Weekly:</strong> Review new photos, delete junk, add keepers to albums. 5 minutes.</li>
+              <li><strong>Monthly:</strong> Run duplicate and blurry photo detection. 10&ndash;15 minutes.</li>
+              <li><strong>Quarterly:</strong> Deep review of the past three months, prune albums, check storage. 20&ndash;30 minutes.</li>
+              <li><strong>Annually:</strong> Review older years for photos you no longer need. Free up storage for the year ahead.</li>
             </ul>
           </div>
         </section>

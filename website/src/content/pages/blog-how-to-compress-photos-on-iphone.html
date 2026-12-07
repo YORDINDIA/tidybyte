@@ -37,12 +37,12 @@
 
       <div class="mt-6 overflow-x-auto">
         <div class="clay-card mt-6 overflow-x-auto p-1">
-<template data-blog-table><table class="w-full min-w-[36rem] text-left text-sm">
+<template data-blog-table="standard"><table>
           <thead>
-            <tr class="border-b border-hairline">
-              <th class="pb-3 pr-4 font-semibold text-ink">Feature</th>
-              <th class="pb-3 pr-4 font-semibold text-ink">JPEG</th>
-              <th class="pb-3 font-semibold text-ink">HEIF (.HEIC)</th>
+            <tr>
+              <th>Feature</th>
+              <th>JPEG</th>
+              <th>HEIF (.HEIC)</th>
             </tr>
           </thead>
           <tbody class="muted">
@@ -109,11 +109,11 @@
       <p>Compressing photos one at a time is impractical when you have thousands of images. TidyByte's batch compression workflow lets you process your entire library &mdash; or a filtered subset &mdash; in a single session. Here is the step-by-step process.</p>
 
       <ul>
-        <li><strong class="font-semibold text-ink">Grant photo access.</strong> When you first open TidyByte, it requests access to your photo library. You can grant full access or limit it to selected photos. The app never uploads anything &mdash; all processing happens locally.</li>
-        <li><strong class="font-semibold text-ink">Select photos to compress.</strong> Browse your library by date, album, or media type. TidyByte can auto-detect large files, JPEG photos that would benefit from HEIF conversion, and screenshots that are taking up disproportionate space. Use the <a class="link hover:underline" href="/blog/how-to-organize-thousands-of-photos-iphone">swipe interface</a> to quickly review and select images.</li>
-        <li><strong class="font-semibold text-ink">Choose a compression preset.</strong> Pick from High Quality, Balanced, or Aggressive based on your storage goals. The app shows an estimated space savings preview before you commit.</li>
-        <li><strong class="font-semibold text-ink">Start compression.</strong> TidyByte processes photos in batches, yielding periodically to keep the UI responsive. A progress bar shows the current status, estimated time remaining, and cumulative space saved.</li>
-        <li><strong class="font-semibold text-ink">Review results.</strong> After compression completes, TidyByte shows a before-and-after comparison of file sizes and lets you keep or revert individual photos. The original is preserved in your Recently Deleted album for 30 days, giving you a safety net.</li>
+        <li><strong>Grant photo access.</strong> When you first open TidyByte, it requests access to your photo library. You can grant full access or limit it to selected photos. The app never uploads anything &mdash; all processing happens locally.</li>
+        <li><strong>Select photos to compress.</strong> Browse your library by date, album, or media type. TidyByte can auto-detect large files, JPEG photos that would benefit from HEIF conversion, and screenshots that are taking up disproportionate space. Use the <a class="link hover:underline" href="/blog/how-to-organize-thousands-of-photos-iphone">swipe interface</a> to quickly review and select images.</li>
+        <li><strong>Choose a compression preset.</strong> Pick from High Quality, Balanced, or Aggressive based on your storage goals. The app shows an estimated space savings preview before you commit.</li>
+        <li><strong>Start compression.</strong> TidyByte processes photos in batches, yielding periodically to keep the UI responsive. A progress bar shows the current status, estimated time remaining, and cumulative space saved.</li>
+        <li><strong>Review results.</strong> After compression completes, TidyByte shows a before-and-after comparison of file sizes and lets you keep or revert individual photos. The original is preserved in your Recently Deleted album for 30 days, giving you a safety net.</li>
       </ul>
 
       <p>For a typical library of 5,000 photos using the Balanced preset, batch compression takes 5–15 minutes depending on your iPhone model and frees up 10–20 GB of storage. On an iPhone 15 Pro, processing roughly 8–10 photos per second is common. The workflow is designed to be a one-time cleanup you can repeat periodically as new photos accumulate.</p>
@@ -126,10 +126,10 @@
       <div class="clay-card p-6 sm:p-8 mt-6">
         <h3 class="mt-8 text-lg font-semibold text-ink">Practical Guidelines</h3>
         <ul class="muted mt-3 space-y-2 text-base sm:text-lg">
-          <li><strong class="font-semibold text-ink">Photos you print or edit:</strong> Keep quality at 90% or above.</li>
-          <li><strong class="font-semibold text-ink">Everyday memories and social media:</strong> 70–85% is the sweet spot.</li>
-          <li><strong class="font-semibold text-ink">Screenshots and reference images:</strong> 50–65% saves the most space with acceptable readability.</li>
-          <li><strong class="font-semibold text-ink">Already-compressed HEIF photos:</strong> Re-encoding offers smaller gains (10–20%) but is still worthwhile at scale.</li>
+          <li><strong>Photos you print or edit:</strong> Keep quality at 90% or above.</li>
+          <li><strong>Everyday memories and social media:</strong> 70–85% is the sweet spot.</li>
+          <li><strong>Screenshots and reference images:</strong> 50–65% saves the most space with acceptable readability.</li>
+          <li><strong>Already-compressed HEIF photos:</strong> Re-encoding offers smaller gains (10–20%) but is still worthwhile at scale.</li>
         </ul>
       </div>
 
@@ -140,9 +140,9 @@
       <p>Compression is powerful, but it is not always the right answer. Some photos genuinely should be deleted rather than compressed, and knowing the difference saves both storage and time.</p>
 
       <ul>
-        <li><strong class="font-semibold text-ink">Compress</strong> when the photo has value &mdash; memories, reference material, documents &mdash; but does not need maximum fidelity. Family snapshots, travel photos, and social media images are perfect compression candidates.</li>
-        <li><strong class="font-semibold text-ink">Delete</strong> when the photo is a duplicate, accidental capture, blurry beyond use, or a screenshot you have already acted on. Compressing a photo you will never look at still leaves it in your library taking up space, just less space.</li>
-        <li><strong class="font-semibold text-ink">Delete first, compress second.</strong> The most efficient workflow is to remove unwanted photos before compressing the rest. Deleting 500 blurry duplicates saves more time than compressing them, and you avoid processing images you do not want.</li>
+        <li><strong>Compress</strong> when the photo has value &mdash; memories, reference material, documents &mdash; but does not need maximum fidelity. Family snapshots, travel photos, and social media images are perfect compression candidates.</li>
+        <li><strong>Delete</strong> when the photo is a duplicate, accidental capture, blurry beyond use, or a screenshot you have already acted on. Compressing a photo you will never look at still leaves it in your library taking up space, just less space.</li>
+        <li><strong>Delete first, compress second.</strong> The most efficient workflow is to remove unwanted photos before compressing the rest. Deleting 500 blurry duplicates saves more time than compressing them, and you avoid processing images you do not want.</li>
       </ul>
 
       <p>TidyByte is designed for this two-step approach. Its <a class="link hover:underline" href="/blog/find-delete-duplicate-photos-iphone">duplicate detection</a> finds exact and near-duplicate photos using SHA-256 hashing and Vision feature prints. Its <a class="link hover:underline" href="/blog/find-blurry-photos-iphone">blur detection</a> identifies out-of-focus images automatically. Once you have cleaned out the obvious waste, the compression tool handles everything that remains. This combination &mdash; delete the worst, compress the rest &mdash; consistently frees up more space than either strategy alone. For a complete walkthrough, see our guide on <a class="link hover:underline" href="/blog/how-to-clean-iphone-storage-without-deleting-photos">how to free up iPhone storage without deleting photos</a>.</p>
