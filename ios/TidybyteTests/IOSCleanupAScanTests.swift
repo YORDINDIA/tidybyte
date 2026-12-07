@@ -421,7 +421,8 @@ final class IOSCleanupAScanTests: XCTestCase {
     func testCancellingDeletionRetriesReportsOnlyCompletedMutations() async {
         enum Retry: CaseIterable, Sendable { case deleted, disappeared, failed }
         let ids = ["a", "b", "untouched"]
-        defer { CleanupLedger.shared.dismissDeletionNotice() }
+        CleanupLedger.shared.detach()
+        defer { CleanupLedger.shared.detach() }
         for first in Retry.allCases {
             for second in Retry.allCases {
                 let actions = ["a": first, "b": second]
