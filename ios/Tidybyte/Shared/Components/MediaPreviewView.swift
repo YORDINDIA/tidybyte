@@ -397,29 +397,29 @@ struct ZoomableImageView: UIViewRepresentable {
     func makeUIView(context: Context) -> CenteringScrollView {
         let scrollView = CenteringScrollView()
         scrollView.configure()
-        context.coordinator.scrollView = scrollView
         return scrollView
     }
 
     func updateUIView(_ scrollView: CenteringScrollView, context: Context) {
-        guard context.coordinator.loadedAssetId != assetId else { return }
-        context.coordinator.loadedAssetId = assetId
-        scrollView.setImage(nil)
+        update(scrollView, coordinator: context.coordinator) { id, size in
+            await photoService.loadImage(for: id, targetSize: size, contentMode: .aspectFit)
+        }
+    }
 
-        let coordinator = context.coordinator
-        let service = photoService
-        let size = targetSize
-        let id = assetId
+    func update(
+        _ scrollView: CenteringScrollView, coordinator: Coordinator,
+        load: @escaping @MainActor (String, CGSize) async -> UIImage?
+    ) {
+        guard coordinator.loadedAssetId != assetId else { return }
+        coordinator.loadedAssetId = assetId
+        scrollView.setImage(nil)
         coordinator.loadTask?.cancel()
         coordinator.loadTask = Task { @MainActor in
-            let image = await service.loadImage(for: id, targetSize: size, contentMode: .aspectFit)
-            guard !Task.isCancelled, coordinator.loadedAssetId == id else { return }
+            let image = await load(assetId, targetSize)
+            guard !Task.isCancelled, coordinator.loadedAssetId == assetId else { return }
             scrollView.setImage(image)
-            if image == nil {
-                // SHARED-06: a failed load clears the "loaded" marker so the
-                // next render retries instead of showing a blank page forever.
-                coordinator.loadedAssetId = nil
-            }
+            // A failed load can retry on the next render.
+            if image == nil { coordinator.loadedAssetId = nil }
         }
     }
 
@@ -430,9 +430,8 @@ struct ZoomableImageView: UIViewRepresentable {
 
     @MainActor
     final class Coordinator {
-        weak var scrollView: CenteringScrollView?
-        var loadedAssetId: String?
-        var loadTask: Task<Void, Never>?
+        fileprivate var loadedAssetId: String?
+        fileprivate(set) var loadTask: Task<Void, Never>?
     }
 }
 
