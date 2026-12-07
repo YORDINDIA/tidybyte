@@ -834,24 +834,37 @@ actor PhotoLibraryService {
         userAlbumIdentifiers(for: [assetId])[assetId] ?? []
     }
 
+    typealias AlbumMembers = (PHFetchOptions, @escaping (String) -> Void) -> Void
+    typealias UserAlbums = (@escaping (String, AlbumMembers) -> Void) -> Void
+
+    nonisolated private static func enumerateUserAlbums(_ visit: @escaping (String, AlbumMembers) -> Void) {
+        let albums = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .any, options: nil)
+        albums.enumerateObjects { collection, _, _ in
+            visit(collection.localIdentifier) { options, member in
+                PHAsset.fetchAssets(in: collection, options: options).enumerateObjects { asset, _, _ in
+                    member(asset.localIdentifier)
+                }
+            }
+        }
+    }
+
     /// Album membership for a batch of assets in a single pass over user
     /// albums (one fetch per album instead of one predicate fetch per
     /// album per item). Batch loops should call this once before iterating.
-    func userAlbumIdentifiers(for assetIds: Set<String>) -> [String: [String]] {
+    func userAlbumIdentifiers(
+        for assetIds: Set<String>,
+        in albums: UserAlbums = PhotoLibraryService.enumerateUserAlbums
+    ) -> [String: [String]] {
         guard !assetIds.isEmpty else { return [:] }
-        var result: [String: [String]] = Dictionary(uniqueKeysWithValues: assetIds.map { ($0, [String]()) })
-        let userAlbums = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .any, options: nil)
+        var result = Dictionary(uniqueKeysWithValues: assetIds.lazy.map { ($0, [String]()) })
         let options = allAssetsFetchOptions()
-        userAlbums.enumerateObjects { collection, _, _ in
-            let fetched = PHAsset.fetchAssets(in: collection, options: options)
-            var memberIds = Set<String>()
-            fetched.enumerateObjects { asset, _, _ in
-                if assetIds.contains(asset.localIdentifier) {
-                    memberIds.insert(asset.localIdentifier)
+        albums { albumId, readMembers in
+            readMembers(options) { id in
+                // Each album's members arrive together, so a repeated frame
+                // needs no second append or temporary set per album.
+                if assetIds.contains(id), result[id]?.last != albumId {
+                    result[id, default: []].append(albumId)
                 }
-            }
-            for id in memberIds {
-                result[id, default: []].append(collection.localIdentifier)
             }
         }
         return result
@@ -1405,15 +1418,13 @@ actor PhotoLibraryService {
         return summaries
     }
 
-    nonisolated private func collectAssetsInUserAlbums() -> Set<String> {
+    nonisolated func collectAssetsInUserAlbums(
+        in albums: UserAlbums = PhotoLibraryService.enumerateUserAlbums
+    ) -> Set<String> {
         var inAlbum = Set<String>()
-        let userAlbums = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .any, options: nil)
         let options = allAssetsFetchOptions()
-        userAlbums.enumerateObjects { collection, _, _ in
-            let assets = PHAsset.fetchAssets(in: collection, options: options)
-            assets.enumerateObjects { asset, _, _ in
-                inAlbum.insert(asset.localIdentifier)
-            }
+        albums { _, readMembers in
+            readMembers(options) { inAlbum.insert($0) }
         }
         return inAlbum
     }
