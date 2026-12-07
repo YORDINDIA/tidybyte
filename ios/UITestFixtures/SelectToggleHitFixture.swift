@@ -14,13 +14,17 @@ struct SelectToggleHitFixture: View {
         let overPhoto: Bool
         @State private var selections = 0
         @State private var previews = 0
+        @State private var lastPreviewPoint: CGPoint?
 
         private var name: String { overPhoto ? "grid" : "list" }
 
         var body: some View {
             VStack {
                 ZStack {
-                    Color.gray.contentShape(Rectangle()).onTapGesture { previews += 1 }
+                    Color.gray.contentShape(Rectangle()).onTapGesture(coordinateSpace: .global) { point in
+                        lastPreviewPoint = point
+                        previews += 1
+                    }
                     SelectToggle(isSelected: !selections.isMultiple(of: 2), itemName: overPhoto ? "photo" : "file", overPhoto: overPhoto) {
                         selections += 1
                     }
@@ -28,6 +32,7 @@ struct SelectToggleHitFixture: View {
                 .frame(width: 160, height: 76)
                 Text(verbatim: "\(selections)/\(previews)")
                     .accessibilityIdentifier("counts-\(name)")
+                    .accessibilityValue(Text(verbatim: lastPreviewPoint.map { "Preview at \($0)" } ?? "No preview"))
             }
         }
     }

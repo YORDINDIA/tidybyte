@@ -42,33 +42,26 @@ struct SelectToggle: View {
     let action: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.locale) private var locale
+    @ScaledMetric(relativeTo: .title3) private var symbolSize: CGFloat = 20
 
     var body: some View {
-        Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-            .font(.title3)
-            .foregroundStyle(isSelected ? .blue : (overPhoto ? .white : .secondary))
-            .shadow(color: .black.opacity(overPhoto ? 0.4 : 0), radius: 3)
-            .padding(overPhoto ? Spacing.sm : 0)
-            .scaleEffect(isSelected ? 1.0 : 0.9)
-            .animation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.7), value: isSelected)
-            .frame(minWidth: 44, minHeight: 44)
-            .fixedSize()
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-            .overlay {
-                HitTarget(isSelected: isSelected, label: isSelected
-                          ? String(localized: "Deselect \(itemName)", locale: locale)
-                          : String(localized: "Select \(itemName)", locale: locale)) {
-                    HapticHelper.selection()
-                    action()
-                }
-            }
+        let side = max(44, symbolSize + (overPhoto ? 2 * Spacing.sm : 0))
+        HitTarget(isSelected: isSelected, overPhoto: overPhoto, reduceMotion: reduceMotion, symbolSize: symbolSize,
+                  label: isSelected ? String(localized: "Deselect \(itemName)", locale: locale)
+                                    : String(localized: "Select \(itemName)", locale: locale)) {
+            HapticHelper.selection()
+            action()
+        }
+        .frame(width: side, height: side)
+        .contentShape(Rectangle())
     }
 
-    // A standard UIButton receives taps throughout its bounds and exposes one
-    // primary action for touch, keyboard and VoiceOver over the preview.
+    // One view owns the symbol, rectangular touch surface, keyboard and VoiceOver action.
     private struct HitTarget: UIViewRepresentable {
         let isSelected: Bool
+        let overPhoto: Bool
+        let reduceMotion: Bool
+        let symbolSize: CGFloat
         let label: String
         let action: () -> Void
 
@@ -78,21 +71,31 @@ struct SelectToggle: View {
             @objc func activate() { action() }
         }
 
+        final class Button: UIButton {
+            override func point(inside point: CGPoint, with event: UIEvent?) -> Bool { bounds.contains(point) }
+        }
+
         func makeCoordinator() -> Coordinator { Coordinator(action: action) }
 
-        func makeUIView(context: Context) -> UIButton {
-            let button = UIButton(type: .custom)
+        func makeUIView(context: Context) -> Button {
+            let button = Button(type: .custom)
+            button.setImage(UIImage(systemName: "circle"), for: .normal)
+            button.setImage(UIImage(systemName: "checkmark.circle.fill"), for: .selected)
+            button.imageView?.clipsToBounds = false
+            button.imageView?.layer.shadowRadius = 3
+            button.imageView?.layer.shadowColor = UIColor.black.cgColor
+            button.imageView?.layer.shadowOffset = .zero
             button.addTarget(context.coordinator, action: #selector(Coordinator.activate), for: .primaryActionTriggered)
             return button
         }
 
-        func sizeThatFits(_ proposal: ProposedViewSize, uiView: UIButton, context: Context) -> CGSize? {
-            // The transparent button has no intrinsic content. Fill the symbol's padded frame.
+        func sizeThatFits(_ proposal: ProposedViewSize, uiView: Button, context: Context) -> CGSize? {
             proposal.replacingUnspecifiedDimensions(by: CGSize(width: 44, height: 44))
         }
 
-        func updateUIView(_ button: UIButton, context: Context) {
+        func updateUIView(_ button: Button, context: Context) {
             context.coordinator.action = action
+            let changed = button.isSelected != isSelected
             button.isEnabled = context.environment.isEnabled
             button.isSelected = isSelected
             button.accessibilityLabel = label
@@ -100,6 +103,19 @@ struct SelectToggle: View {
                 button.accessibilityTraits.insert(.selected)
             } else {
                 button.accessibilityTraits.remove(.selected)
+            }
+            let symbol = UIImage.SymbolConfiguration(pointSize: symbolSize)
+            button.setPreferredSymbolConfiguration(symbol, forImageIn: .normal)
+            button.setPreferredSymbolConfiguration(symbol, forImageIn: .selected)
+            button.tintColor = isSelected ? .systemBlue : (overPhoto ? .white : .secondaryLabel)
+            button.imageView?.layer.shadowOpacity = overPhoto ? 0.4 : 0
+            let scale: CGFloat = isSelected ? 1 : 0.9
+            let updateScale = { button.imageView?.transform = CGAffineTransform(scaleX: scale, y: scale) }
+            if changed && !reduceMotion && button.window != nil {
+                UIView.animate(withDuration: 0.25, delay: 0, usingSpringWithDamping: 0.7, initialSpringVelocity: 0,
+                               options: [.beginFromCurrentState, .allowUserInteraction], animations: { updateScale() })
+            } else {
+                updateScale()
             }
         }
     }

@@ -6,7 +6,7 @@ final class SelectToggleHitTests: XCTestCase {
                               file: StaticString = #filePath, line: UInt = #line) {
         let updated = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", value), object: counts)
         XCTAssertEqual(XCTWaiter.wait(for: [updated], timeout: 3), .completed,
-                       "\(point): expected \(value), observed \(counts.label)", file: file, line: line)
+                       "\(point): expected \(value), observed \(counts.label); \(counts.value as? String ?? "")", file: file, line: line)
     }
 
     func testSelectionWinsAtTheCenterAndFourCornersOfBothHitTargets() {
@@ -29,10 +29,19 @@ final class SelectToggleHitTests: XCTestCase {
             var total = 0
             for offset in offsets {
                 // Tap the same point in both selection states.
-                for _ in 0..<2 {
-                    center.withOffset(offset).tap()
+                for useWindow in [false, true] {
+                    let frame = toggle.frame
+                    let expected = CGPoint(x: frame.midX + offset.dx, y: frame.midY + offset.dy)
+                    let point = useWindow ? app.coordinate(withNormalizedOffset: .zero).withOffset(
+                        CGVector(dx: expected.x - app.frame.minX, dy: expected.y - app.frame.minY)
+                    ) : center.withOffset(offset)
+                    let actual = point.screenPoint
+                    XCTAssertEqual(actual.x, expected.x, accuracy: 0.5)
+                    XCTAssertEqual(actual.y, expected.y, accuracy: 0.5)
+                    point.tap()
                     total += 1
-                    expectCounts("\(total)/0", in: counts, at: "\(name), offset \(offset)")
+                    expectCounts("\(total)/0", in: counts,
+                                 at: "\(name), window=\(useWindow), frame=\(frame), expected=\(expected), tap=\(actual)")
                 }
             }
             // Prove misses do reach the preview behind this control.
