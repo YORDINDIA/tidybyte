@@ -4,24 +4,51 @@ import XCTest
 @MainActor
 final class AlbumSheetStateTests: XCTestCase {
     func testOlderLoadCannotReplaceNewerAlbums() async {
-        let state = AlbumSheetState()
-        let started = expectation(description: "first load started")
-        var resumeFirst: CheckedContinuation<(albums: [AlbumInfo], emptyReason: AlbumListEmptyReason?), Never>?
-        let first = Task {
-            await state.load {
-                await withCheckedContinuation { continuation in
-                    resumeFirst = continuation
-                    started.fulfill()
+        let album = AlbumInfo(id: "new", title: "New", count: 1, type: .userAlbum)
+        typealias Result = (albums: [AlbumInfo], emptyReason: AlbumListEmptyReason?)
+        let results: [Result] = [([], .limitedNoSelection), ([], .accessReturnedNothing), ([album], nil)]
+        // Cold presentation, an already-empty sheet, and an already-populated sheet.
+        let initial: [Result?] = [nil, results[0], results[2]]
+        for previous in initial {
+            for latest in results {
+                let replies = [results[1], results[0], latest]
+                for first in replies.indices {
+                    for second in replies.indices where second != first {
+                        let third = 3 - first - second
+                        let state = AlbumSheetState()
+                        if let previous { await state.load { previous } }
+                        let releases = replies.map { _ in AsyncStream<Void>.makeStream() }
+                        var tasks: [Task<Void, Never>] = []
+                        for i in replies.indices {
+                            let started = AsyncStream<Bool>.makeStream()
+                            tasks.append(Task {
+                                defer { started.continuation.finish() }
+                                await state.load {
+                                    started.continuation.yield(true)
+                                    var gate = releases[i].stream.makeAsyncIterator()
+                                    _ = await gate.next()
+                                    return replies[i]
+                                }
+                            })
+                            var starts = started.stream.makeAsyncIterator()
+                            let began = await starts.next()
+                            XCTAssertEqual(began, true)
+                            XCTAssertEqual(state.isLoading, previous == nil)
+                            XCTAssertEqual(state.albums, previous?.albums ?? [])
+                            XCTAssertEqual(state.emptyReason, previous?.emptyReason)
+                        }
+                        var visible = previous
+                        for i in [first, second, third] {
+                            releases[i].continuation.finish()
+                            await tasks[i].value
+                            if i == replies.count - 1 { visible = latest }
+                            XCTAssertEqual(state.albums, visible?.albums ?? [])
+                            XCTAssertEqual(state.emptyReason, visible?.emptyReason)
+                            XCTAssertEqual(state.isLoading, visible == nil)
+                        }
+                    }
                 }
             }
         }
-        await fulfillment(of: [started], timeout: 5)
-        let album = AlbumInfo(id: "new", title: "New", count: 1, type: .userAlbum)
-        await state.load { ([album], nil) }
-        resumeFirst?.resume(returning: ([], .limitedNoSelection))
-        await first.value
-        XCTAssertEqual(state.albums, [album])
-        XCTAssertNil(state.emptyReason)
-        XCTAssertFalse(state.isLoading)
     }
 }
