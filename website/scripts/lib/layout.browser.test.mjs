@@ -437,7 +437,7 @@ async function themedHome(t, theme, anchor = "") {
   return page;
 }
 
-// The two components have opaque, solid foregrounds and backgrounds. Use
+// The tested components have opaque, solid foregrounds and backgrounds. Use
 // Chromium's computed sRGB colors and WCAG's relative-luminance formula.
 function assertTextContrast({ foreground, background }, description) {
   function luminance(color) {
@@ -477,5 +477,30 @@ test("primary button labels meet text contrast on their fills in both themes", a
     })));
     assert.ok(colors.length > 0, theme);
     for (const color of colors) assertTextContrast(color, `${theme} button ${color.label}`);
+  }
+});
+
+// PR 48, r4726418071. The mobile and desktop comparison share the same table.
+test("the Activity Monitor comparison headers stay legible in both themes", async (t) => {
+  for (const theme of ["light", "dark"]) {
+    const page = await openPage(t, { reducedMotion: "reduce" });
+    await page.addInitScript(choice => localStorage.setItem("tidybyte-theme", choice), theme);
+    await page.goto("http://site.test/activity-monitor-alternative.html");
+    assert.equal(await page.locator("html").evaluate(el => el.classList.contains("dark")), theme === "dark");
+    const product = page.getByRole("columnheader", { name: "TidyByte Monitor", exact: true });
+    const headers = page.getByRole("table").filter({ has: product }).getByRole("columnheader");
+    for (const width of [375, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      const colors = await headers.evaluateAll(cells => cells.map(cell => {
+        let painted = cell;
+        while (painted.parentElement && getComputedStyle(painted).backgroundColor === "rgba(0, 0, 0, 0)") {
+          painted = painted.parentElement;
+        }
+        return { foreground: getComputedStyle(cell).color, background: getComputedStyle(painted).backgroundColor,
+          label: cell.textContent.trim() };
+      }));
+      assert.ok(colors.length >= 2, "both products must have a heading");
+      for (const color of colors) assertTextContrast(color, `${theme}, ${width}px, ${color.label}`);
+    }
   }
 });
