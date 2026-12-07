@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { fileURLToPath } from "node:url";
+import { createServer } from "vite";
 import { inspectHtml, parseRobots } from "../aeo-audit.mjs";
 
 // Regression 289b68c. Generate the input and its oracle from groups,
@@ -43,4 +45,109 @@ test("inspectHtml reads raw answer-engine signals", () => {
   assert.equal(signals.hasNoindex, false);
   assert.equal(signals.canonicalOriginMatches, true);
   assert.equal(signals.jsonLd.length, 1);
+});
+
+// Exercise the same source modules Astro renders, including their raw HTML imports.
+test("machine-readable website routes", async (t) => {
+  const server = await createServer({
+    root: fileURLToPath(new URL("../../", import.meta.url)),
+    configFile: false,
+    appType: "custom",
+    server: { middlewareMode: true, hmr: false, watch: null },
+    optimizeDeps: { noDiscovery: true, include: [] },
+  });
+  t.after(() => server.close());
+  const { contentFor, htmlToMarkdown } = await server.ssrLoadModule("/src/lib/llms.ts");
+
+  await t.test("blog sections preserve inline markup, literal placeholders and ordinary disclosures", async () => {
+    const { renderBlogSections } = await server.ssrLoadModule("/src/lib/blog-sections.ts");
+    const ordinary = "<details><summary>Other</summary>Additional text</details>";
+    const comment = '<!-- <a href="#untouched">example</a> -->';
+    for (const label of ["A &amp; B", "<em>$&amp;</em>", "{{ANSWER}}", "{{ITEMS}}"]) {
+      const toc = `<ol data-blog-toc><li><a href='#item'>${label}</a>${comment}</li></ol>`;
+      const question = `<details data-blog-faq><summary>${label}</summary>${ordinary}${toc}</details>`;
+      const rendered = renderBlogSections(question);
+      assert.ok(rendered.includes(`<summary class="faq-summary">${label}\n`));
+      assert.ok(rendered.includes(`<a href='#item' class="link decoration-1">${label}</a>${comment}`));
+      assert.ok(rendered.includes(ordinary));
+      assert.equal(renderBlogSections(rendered), rendered);
+    }
+  });
+
+  await t.test("article table defaults follow the column and preserve explicit or nested markup", async () => {
+    const { renderBlogSections } = await server.ssrLoadModule("/src/lib/blog-sections.ts");
+    const inner = '<!-- example: <td> --><table><tr><td>Nested</td></tr></table>';
+    for (let width = 1; width <= 5; width++) {
+      for (let overridden = 0; overridden < 2 ** width; overridden++) {
+        const row = Array.from({ length: width }, (_, i) => {
+          const attributes = overridden & (1 << i) ? ' class="custom"' : "";
+          return `<td headers="c${i}"${attributes}>${i === 0 ? inner : i}</td>`;
+        });
+        const table = (cells) => `<table aria-label='Comparison'><tbody><tr>${cells.join("")}</tr></tbody></table>`;
+        const styled = row.map((cell, i) => {
+          if (overridden & (1 << i)) return cell;
+          const padding = i === width - 1 ? "py-3" : "py-3 pr-4";
+          return cell.replace(">", ` class="${padding} border-t border-hairline px-3 py-2.5 align-top">`);
+        });
+        assert.equal(renderBlogSections(table(row)), table(row));
+        assert.equal(renderBlogSections(`<template data-blog-table>${table(row)}</template>`), table(styled));
+      }
+    }
+  });
+
+  // PR #30, discussions 4605609350 and 4605609421.
+  const attributes = ['aria-hidden="true"', "ARIA-HIDDEN='TRUE'", 'title="1 > 0" aria-hidden=true'];
+  await t.test("removing decorative subtrees preserves word and punctuation boundaries", () => {
+    for (const attrs of attributes) {
+      const hidden = [`<img ${attrs}>`, `<i ${attrs}/>`];
+      for (const tag of ["span", "em", "i"]) {
+        for (let depth = 0; depth <= 3; depth++) {
+          const child = `<${tag}>`.repeat(depth) + "decoration" + `</${tag}>`.repeat(depth);
+          hidden.push(`<${tag} ${attrs}>${child}</${tag}>`);
+        }
+      }
+      for (const subtree of hidden) {
+        for (const [before, after, expected] of [
+          ["keep", "reading", "keep reading"], ["keep ", "reading", "keep reading"],
+          ["keep", " reading", "keep reading"], ["read", ".", "read."],
+          ["(", "read", "(read"], ["read", ")", "read)"], ["", "read", "read"],
+        ]) {
+          const input = before + subtree + after;
+          assert.equal(htmlToMarkdown(input), expected, input);
+        }
+      }
+    }
+  });
+
+  await t.test("incomplete hidden subtrees fail before they can truncate the exported page", () => {
+    for (const attrs of attributes) {
+      for (const tag of ["span", "em", "i"]) {
+        for (let depth = 0; depth <= 3; depth++) {
+          const opening = `<${tag} ${attrs}>` + `<${tag}>`.repeat(depth);
+          for (let closed = 0; closed <= depth; closed++) {
+            const input = "visible intro " + opening + "hidden" + `</${tag}>`.repeat(closed) + " visible ending";
+            assert.throws(() => htmlToMarkdown(input), /unclosed/i, input);
+          }
+        }
+      }
+    }
+  });
+
+  // PR #30, discussion 4605609357. Parenthesized details can contain commas.
+  await t.test("the cleanup tool inventory matches its count and includes the tools announced in the changelog", async () => {
+    const { GET } = await server.ssrLoadModule("/src/pages/llms.txt.ts");
+    const index = await GET().text();
+    const match = index.match(/(\w+) focused tools\s*—\s*([^—]+?)\s*—/);
+    assert.ok(match, "expected the cleanup tool inventory in /llms.txt");
+    const [, count, description] = match;
+    const listed = description.replace(/\([^()]*\)/g, "").split(/,\s*(?:and\s+)?/).map((name) => name.trim());
+    assert.equal(new Set(listed).size, listed.length, "tool names must be unique");
+    const countWords = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(" ");
+    assert.ok([String(listed.length), countWords[listed.length]].includes(count),
+      `/llms.txt claims ${count} tools but lists ${listed.length}: ${listed.join(", ")}`);
+    const changelog = htmlToMarkdown(contentFor("/changelog")).toLowerCase();
+    for (const name of ["screen recordings", "chat media", "text photos"]) {
+      if (changelog.includes(name)) assert.ok(listed.includes(name), `missing announced tool: ${name}`);
+    }
+  });
 });

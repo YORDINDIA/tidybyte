@@ -12,6 +12,7 @@ import type { PageMeta } from "../data/page-meta";
 import { PAGES } from "../data/pages";
 import { IOS_VERSION, MAC_DOWNLOAD_URL, MAC_VERSION } from "../data/releases";
 import { blogCards, blogFilters, blogPosts, categoryLabel, dateLabel, relatedPosts } from "./blog-index";
+import { renderBlogSections } from "./blog-sections";
 import { escapeHtml } from "./escape-html.mjs";
 import { sanitizeEvidenceHtml } from "./evidence-claims.mjs";
 
@@ -21,11 +22,17 @@ const contentFiles = import.meta.glob("../content/pages/*.html", {
   eager: true,
 }) as Record<string, string>;
 
+const authoredPages = new Map<string, string>();
+
 export function authoredBody(contentFile: string): string {
+  const cached = authoredPages.get(contentFile);
+  if (cached !== undefined) return cached;
   const key = `../content/pages/${contentFile}.html`;
   const raw = contentFile === "index" ? homeSource.replace(/^---[\s\S]*?---\s*\n/, "") : contentFiles[key];
   if (!raw) throw new Error(`missing content file ${key}`);
-  return raw.replaceAll("<!-- FAQ_CHEVRON -->", () => faqChevron.trimEnd());
+  const body = renderBlogSections(raw).replaceAll("<!-- FAQ_CHEVRON -->", () => faqChevron.trimEnd());
+  authoredPages.set(contentFile, body);
+  return body;
 }
 
 /**

@@ -4,18 +4,15 @@
 
   <!-- BLOG_HERO -->
 
-  <nav aria-labelledby="toc-h" class="clay-card mt-10 p-5 sm:p-6">
-    <h2 id="toc-h" class="font-display text-sm font-semibold uppercase tracking-[0.12em] text-muted">On this page</h2>
-    <ol class="mt-3 space-y-2 text-[15px]">
-      <li><a href="#how-to-compress-photos-on-iphone-section-1" class="link decoration-1">Why iPhone Photos Are So Large</a></li>
-      <li><a href="#how-to-compress-photos-on-iphone-section-2" class="link decoration-1">HEIF vs. JPEG: Understanding Formats</a></li>
-      <li><a href="#how-to-compress-photos-on-iphone-section-3" class="link decoration-1">TidyByte&#x27;s Photo Compression Presets</a></li>
-      <li><a href="#how-to-compress-photos-on-iphone-section-4" class="link decoration-1">Batch Compression Workflow</a></li>
-      <li><a href="#how-to-compress-photos-on-iphone-section-5" class="link decoration-1">Quality vs. Size Tradeoffs</a></li>
-      <li><a href="#how-to-compress-photos-on-iphone-section-6" class="link decoration-1">When to Compress vs. When to Delete</a></li>
-      <li><a href="#faq" class="link decoration-1">Frequently Asked Questions</a></li>
+  <ol data-blog-toc>
+      <li><a href="#how-to-compress-photos-on-iphone-section-1">Why iPhone Photos Are So Large</a></li>
+      <li><a href="#how-to-compress-photos-on-iphone-section-2">HEIF vs. JPEG: Understanding Formats</a></li>
+      <li><a href="#how-to-compress-photos-on-iphone-section-3">TidyByte&#x27;s Photo Compression Presets</a></li>
+      <li><a href="#how-to-compress-photos-on-iphone-section-4">Batch Compression Workflow</a></li>
+      <li><a href="#how-to-compress-photos-on-iphone-section-5">Quality vs. Size Tradeoffs</a></li>
+      <li><a href="#how-to-compress-photos-on-iphone-section-6">When to Compress vs. When to Delete</a></li>
+      <li><a href="#faq">Frequently Asked Questions</a></li>
     </ol>
-  </nav>
 
 
     <!-- Breadcrumb -->
@@ -48,7 +45,7 @@
 
       <div class="mt-6 overflow-x-auto">
         <div class="clay-card mt-6 overflow-x-auto p-1">
-<table class="w-full min-w-[36rem] text-left text-sm">
+<template data-blog-table><table class="w-full min-w-[36rem] text-left text-sm">
           <thead>
             <tr class="border-b border-hairline">
               <th class="pb-3 pr-4 font-semibold text-ink">Feature</th>
@@ -58,37 +55,37 @@
           </thead>
           <tbody class="muted">
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Typical file size (12 MP)</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">3–5 MB</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">1.5–3 MB</td>
+              <td>Typical file size (12 MP)</td>
+              <td>3–5 MB</td>
+              <td>1.5–3 MB</td>
             </tr>
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Max color depth</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">8-bit (16.7M colors)</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">16-bit (281 trillion colors)</td>
+              <td>Max color depth</td>
+              <td>8-bit (16.7M colors)</td>
+              <td>16-bit (281 trillion colors)</td>
             </tr>
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Transparency</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">No</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Yes</td>
+              <td>Transparency</td>
+              <td>No</td>
+              <td>Yes</td>
             </tr>
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Live Photo support</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">No</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Yes (embedded video)</td>
+              <td>Live Photo support</td>
+              <td>No</td>
+              <td>Yes (embedded video)</td>
             </tr>
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Universal compatibility</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Every device since 1992</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">iOS 11+, macOS High Sierra+, Windows 10+</td>
+              <td>Universal compatibility</td>
+              <td>Every device since 1992</td>
+              <td>iOS 11+, macOS High Sierra+, Windows 10+</td>
             </tr>
             <tr>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Compression type</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Lossy only</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Lossy and lossless</td>
+              <td>Compression type</td>
+              <td>Lossy only</td>
+              <td>Lossy and lossless</td>
             </tr>
           </tbody>
-        </table>
+        </table></template>
     </div>
       </div>
 
@@ -162,39 +159,29 @@
       <h2 id="faq" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">Frequently Asked Questions</h2>
 
       <div class="mt-6 space-y-3 [&_summary::-webkit-details-marker]:hidden group">
-            <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">Can I compress photos on my iPhone?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted px-5 pb-4 text-base leading-relaxed">Yes. iOS natively supports HEIF compression, and free apps like TidyByte let you batch-compress existing JPEG and PNG photos directly on your device. No computer or cloud service is needed &mdash; everything runs locally on your iPhone.</p></div>
+            <details data-blog-faq>
+      <summary>Can I compress photos on my iPhone?</summary>
+      <p class="muted px-5 pb-4 text-base leading-relaxed">Yes. iOS natively supports HEIF compression, and free apps like TidyByte let you batch-compress existing JPEG and PNG photos directly on your device. No computer or cloud service is needed &mdash; everything runs locally on your iPhone.</p>
     </details>
 
-            <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">Does compressing photos reduce quality?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted px-5 pb-4 text-base leading-relaxed">Lossy compression does reduce quality slightly, but modern codecs like HEIF preserve visual detail at much smaller file sizes than JPEG. At high quality presets (80–95%), the difference is imperceptible to the human eye in normal viewing conditions. TidyByte's Balanced preset is specifically tuned to deliver maximum savings with no visible degradation.</p></div>
+            <details data-blog-faq>
+      <summary>Does compressing photos reduce quality?</summary>
+      <p class="muted px-5 pb-4 text-base leading-relaxed">Lossy compression does reduce quality slightly, but modern codecs like HEIF preserve visual detail at much smaller file sizes than JPEG. At high quality presets (80–95%), the difference is imperceptible to the human eye in normal viewing conditions. TidyByte's Balanced preset is specifically tuned to deliver maximum savings with no visible degradation.</p>
     </details>
 
-            <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">What format are iPhone photos?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted px-5 pb-4 text-base leading-relaxed">Since iOS 11, iPhones save photos in HEIF (High Efficiency Image Format) by default, using the .HEIC file extension. Older iPhones and some settings use JPEG instead. You can check or change this in Settings > Camera > Formats by selecting "Most Compatible" for JPEG output.</p></div>
+            <details data-blog-faq>
+      <summary>What format are iPhone photos?</summary>
+      <p class="muted px-5 pb-4 text-base leading-relaxed">Since iOS 11, iPhones save photos in HEIF (High Efficiency Image Format) by default, using the .HEIC file extension. Older iPhones and some settings use JPEG instead. You can check or change this in Settings > Camera > Formats by selecting "Most Compatible" for JPEG output.</p>
     </details>
 
-            <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">How much space does photo compression save?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted px-5 pb-4 text-base leading-relaxed">Converting JPEG photos to HEIF typically reduces file size by 40–50% with no visible quality loss. Re-encoding JPEG at a lower quality setting (around 80%) can save 30–60% per photo. A library of 5,000 photos can free up 10–20 GB through compression alone.</p></div>
+            <details data-blog-faq>
+      <summary>How much space does photo compression save?</summary>
+      <p class="muted px-5 pb-4 text-base leading-relaxed">Converting JPEG photos to HEIF typically reduces file size by 40–50% with no visible quality loss. Re-encoding JPEG at a lower quality setting (around 80%) can save 30–60% per photo. A library of 5,000 photos can free up 10–20 GB through compression alone.</p>
     </details>
 
-            <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">Is there a free app to compress iPhone photos?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted px-5 pb-4 text-base leading-relaxed">TidyByte is a free, open-source iPhone app that includes batch photo compression with multiple quality presets. It runs entirely on-device with no ads, no subscriptions, and no account required. You can download it and start compressing in under a minute.</p></div>
+            <details data-blog-faq>
+      <summary>Is there a free app to compress iPhone photos?</summary>
+      <p class="muted px-5 pb-4 text-base leading-relaxed">TidyByte is a free, open-source iPhone app that includes batch photo compression with multiple quality presets. It runs entirely on-device with no ads, no subscriptions, and no account required. You can download it and start compressing in under a minute.</p>
     </details>
       </div>
 

@@ -4,18 +4,15 @@
 
   <!-- BLOG_HERO -->
 
-  <nav aria-labelledby="toc-h" class="clay-card mt-10 p-5 sm:p-6">
-    <h2 id="toc-h" class="font-display text-sm font-semibold uppercase tracking-[0.12em] text-muted">On this page</h2>
-    <ol class="mt-3 space-y-2 text-[15px]">
-      <li><a href="#are-photo-cleaner-apps-safe-section-1" class="link decoration-1">What Permissions Photo Cleaner Apps Request</a></li>
-      <li><a href="#are-photo-cleaner-apps-safe-section-2" class="link decoration-1">The Risk: Apps That Upload to Cloud Servers</a></li>
-      <li><a href="#are-photo-cleaner-apps-safe-section-3" class="link decoration-1">How to Verify an App Is Truly On-Device</a></li>
-      <li><a href="#are-photo-cleaner-apps-safe-section-4" class="link decoration-1">TidyByte&#x27;s Approach: On-Device Cleanup, No Photo Server</a></li>
-      <li><a href="#are-photo-cleaner-apps-safe-section-5" class="link decoration-1">Checklist for Evaluating Any Photo App&#x27;s Privacy</a></li>
-      <li><a href="#are-photo-cleaner-apps-safe-section-6" class="link decoration-1">App Store Privacy Labels Explained</a></li>
-      <li><a href="#faq" class="link decoration-1">Frequently Asked Questions</a></li>
+  <ol data-blog-toc>
+      <li><a href="#are-photo-cleaner-apps-safe-section-1">What Permissions Photo Cleaner Apps Request</a></li>
+      <li><a href="#are-photo-cleaner-apps-safe-section-2">The Risk: Apps That Upload to Cloud Servers</a></li>
+      <li><a href="#are-photo-cleaner-apps-safe-section-3">How to Verify an App Is Truly On-Device</a></li>
+      <li><a href="#are-photo-cleaner-apps-safe-section-4">TidyByte&#x27;s Approach: On-Device Cleanup, No Photo Server</a></li>
+      <li><a href="#are-photo-cleaner-apps-safe-section-5">Checklist for Evaluating Any Photo App&#x27;s Privacy</a></li>
+      <li><a href="#are-photo-cleaner-apps-safe-section-6">App Store Privacy Labels Explained</a></li>
+      <li><a href="#faq">Frequently Asked Questions</a></li>
     </ol>
-  </nav>
 
 
     <!-- Breadcrumb -->
@@ -82,7 +79,7 @@
 
       <div class="mt-6 overflow-x-auto">
         <div class="clay-card mt-6 overflow-x-auto p-1">
-<table class="w-full min-w-[36rem] text-left text-sm">
+<template data-blog-table><table class="w-full min-w-[36rem] text-left text-sm">
           <thead>
             <tr class="border-b border-hairline">
               <th class="px-3 py-3 font-semibold text-ink">Check</th>
@@ -93,36 +90,36 @@
           <tbody class="muted">
             <tr class="border-b border-hairline">
               <td class="py-3 pr-4 text-ink border-t border-hairline px-3 py-2.5 align-top">Privacy Label</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Photos not listed under collected data</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Photos or Videos in "Data Linked to You"</td>
+              <td>Photos not listed under collected data</td>
+              <td>Photos or Videos in "Data Linked to You"</td>
             </tr>
             <tr class="border-b border-hairline">
               <td class="py-3 pr-4 text-ink border-t border-hairline px-3 py-2.5 align-top">Network Access</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">No internet connection required</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">App fails or shows errors when offline</td>
+              <td>No internet connection required</td>
+              <td>App fails or shows errors when offline</td>
             </tr>
             <tr class="border-b border-hairline">
               <td class="py-3 pr-4 text-ink border-t border-hairline px-3 py-2.5 align-top">Source Code</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Public repository on GitHub or similar</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Closed source with no audit reports</td>
+              <td>Public repository on GitHub or similar</td>
+              <td>Closed source with no audit reports</td>
             </tr>
             <tr class="border-b border-hairline">
               <td class="py-3 pr-4 text-ink border-t border-hairline px-3 py-2.5 align-top">Account Requirement</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Works without creating an account</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Requires email, phone, or social login</td>
+              <td>Works without creating an account</td>
+              <td>Requires email, phone, or social login</td>
             </tr>
             <tr class="border-b border-hairline">
               <td class="py-3 pr-4 text-ink border-t border-hairline px-3 py-2.5 align-top">Permissions</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Only requests photo library access</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Requests contacts, location, microphone</td>
+              <td>Only requests photo library access</td>
+              <td>Requests contacts, location, microphone</td>
             </tr>
             <tr>
               <td class="py-3 pr-4 text-ink border-t border-hairline px-3 py-2.5 align-top">Third-Party SDKs</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">No ads, analytics, or tracking frameworks</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Facebook SDK, Google Analytics, Firebase</td>
+              <td>No ads, analytics, or tracking frameworks</td>
+              <td>Facebook SDK, Google Analytics, Firebase</td>
             </tr>
           </tbody>
-        </table>
+        </table></template>
     </div>
       </div>
 
@@ -145,39 +142,29 @@
         <h2 id="faq" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">Frequently Asked Questions</h2>
 
         <div class="mt-8 space-y-4">
-              <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">Are photo cleaner apps safe to use?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">Photo cleaner apps can be safe, but it depends entirely on how they handle your data. Apps that process photos locally on your device without uploading them to remote servers are the safest option. Always check the app's privacy policy, App Store privacy label, and whether the source code is publicly available before granting access to your photo library.</p></div>
+              <details data-blog-faq>
+      <summary>Are photo cleaner apps safe to use?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">Photo cleaner apps can be safe, but it depends entirely on how they handle your data. Apps that process photos locally on your device without uploading them to remote servers are the safest option. Always check the app's privacy policy, App Store privacy label, and whether the source code is publicly available before granting access to your photo library.</p>
     </details>
 
-              <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">Do photo cleaner apps access all my photos?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">Most photo cleaner apps request full access to your photo library because they need to scan and analyze your images to identify duplicates, screenshots, and other cleanup candidates. On iOS, you can grant limited access to selected photos instead, though this may reduce the app's effectiveness. Apps like TidyByte respect whichever permission level you choose and never request access beyond what is needed.</p></div>
+              <details data-blog-faq>
+      <summary>Do photo cleaner apps access all my photos?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">Most photo cleaner apps request full access to your photo library because they need to scan and analyze your images to identify duplicates, screenshots, and other cleanup candidates. On iOS, you can grant limited access to selected photos instead, though this may reduce the app's effectiveness. Apps like TidyByte respect whichever permission level you choose and never request access beyond what is needed.</p>
     </details>
 
-              <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">How do I know if an app uploads my photos?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">You can check an app's App Store privacy label under the "Data Linked to You" section &mdash; if it lists Photos or Videos as data collected and transmitted, the app likely uploads your images. You can also monitor network activity using tools like Charles Proxy or Little Snitch. Open-source apps are the most transparent because their code can be independently audited for any network calls.</p></div>
+              <details data-blog-faq>
+      <summary>How do I know if an app uploads my photos?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">You can check an app's App Store privacy label under the "Data Linked to You" section &mdash; if it lists Photos or Videos as data collected and transmitted, the app likely uploads your images. You can also monitor network activity using tools like Charles Proxy or Little Snitch. Open-source apps are the most transparent because their code can be independently audited for any network calls.</p>
     </details>
 
-              <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">Is TidyByte safe for my private photos?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">TidyByte's iPhone-library cleanup runs on-device, and the app operates no server that receives photos. In builds with Google Photos enabled, it connects directly to Google for sign-in and selected items; previews are scanned on your device. No TidyByte account is required for local cleanup, and the source is open under the MIT license.</p></div>
+              <details data-blog-faq>
+      <summary>Is TidyByte safe for my private photos?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">TidyByte's iPhone-library cleanup runs on-device, and the app operates no server that receives photos. In builds with Google Photos enabled, it connects directly to Google for sign-in and selected items; previews are scanned on your device. No TidyByte account is required for local cleanup, and the source is open under the MIT license.</p>
     </details>
 
-              <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">What should I look for in a privacy-focused photo app?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">Look for on-device processing, a clear privacy label, and source code that can be audited. TidyByte's local cleanup needs no TidyByte account and sends no photos to a TidyByte server. In builds with Google Photos enabled, connecting that optional source sends requests directly to Google.</p></div>
+              <details data-blog-faq>
+      <summary>What should I look for in a privacy-focused photo app?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">Look for on-device processing, a clear privacy label, and source code that can be audited. TidyByte's local cleanup needs no TidyByte account and sends no photos to a TidyByte server. In builds with Google Photos enabled, connecting that optional source sends requests directly to Google.</p>
     </details>
         </div>
       </section>

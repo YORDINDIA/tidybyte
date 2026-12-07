@@ -4,19 +4,16 @@
 
   <!-- BLOG_HERO -->
 
-  <nav aria-labelledby="toc-h" class="clay-card mt-10 p-5 sm:p-6">
-    <h2 id="toc-h" class="font-display text-sm font-semibold uppercase tracking-[0.12em] text-muted">On this page</h2>
-    <ol class="mt-3 space-y-2 text-[15px]">
-      <li><a href="#why-are-there-duplicate-photos-in-my-iphone-section-1" class="link decoration-1">iCloud Sync Issues</a></li>
-      <li><a href="#why-are-there-duplicate-photos-in-my-iphone-section-2" class="link decoration-1">HDR Mode Double-Saves</a></li>
-      <li><a href="#why-are-there-duplicate-photos-in-my-iphone-section-3" class="link decoration-1">Burst Mode Sequences</a></li>
-      <li><a href="#why-are-there-duplicate-photos-in-my-iphone-section-4" class="link decoration-1">Messaging App Auto-Saves</a></li>
-      <li><a href="#why-are-there-duplicate-photos-in-my-iphone-section-5" class="link decoration-1">Editing App Copies</a></li>
-      <li><a href="#why-are-there-duplicate-photos-in-my-iphone-section-6" class="link decoration-1">Backup Restores and Migrations</a></li>
-      <li><a href="#why-are-there-duplicate-photos-in-my-iphone-section-7" class="link decoration-1">Duplicate sources at a glance</a></li>
-      <li><a href="#faq" class="link decoration-1">Frequently asked questions</a></li>
+  <ol data-blog-toc>
+      <li><a href="#why-are-there-duplicate-photos-in-my-iphone-section-1">iCloud Sync Issues</a></li>
+      <li><a href="#why-are-there-duplicate-photos-in-my-iphone-section-2">HDR Mode Double-Saves</a></li>
+      <li><a href="#why-are-there-duplicate-photos-in-my-iphone-section-3">Burst Mode Sequences</a></li>
+      <li><a href="#why-are-there-duplicate-photos-in-my-iphone-section-4">Messaging App Auto-Saves</a></li>
+      <li><a href="#why-are-there-duplicate-photos-in-my-iphone-section-5">Editing App Copies</a></li>
+      <li><a href="#why-are-there-duplicate-photos-in-my-iphone-section-6">Backup Restores and Migrations</a></li>
+      <li><a href="#why-are-there-duplicate-photos-in-my-iphone-section-7">Duplicate sources at a glance</a></li>
+      <li><a href="#faq">Frequently asked questions</a></li>
     </ol>
-  </nav>
 
     <article class="container-prose mx-auto max-w-prose">
       
@@ -110,7 +107,7 @@
           <p class="muted mt-4 text-base leading-relaxed sm:text-lg">Here is a summary of every major cause, how each one creates duplicates, and what you can do about it:</p>
           <div class="mt-6 overflow-x-auto">
             <div class="clay-card mt-6 overflow-x-auto p-1">
-<table class="w-full min-w-[36rem] text-left text-sm">
+<template data-blog-table><table class="w-full min-w-[36rem] text-left text-sm">
               <thead>
                 <tr class="border-b border-hairline">
                   <th class="pb-3 pr-4 font-semibold text-ink">Source</th>
@@ -121,36 +118,36 @@
               <tbody class="muted">
                 <tr class="border-b border-hairline">
                   <td class="py-3 pr-4 font-semibold text-ink border-t border-hairline px-3 py-2.5 align-top">iCloud sync</td>
-                  <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Sync conflicts, backup restores, re-uploads</td>
-                  <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Let sync finish before importing; use one Apple ID</td>
+                  <td>Sync conflicts, backup restores, re-uploads</td>
+                  <td>Let sync finish before importing; use one Apple ID</td>
                 </tr>
                 <tr class="border-b border-hairline">
                   <td class="py-3 pr-4 font-semibold text-ink border-t border-hairline px-3 py-2.5 align-top">HDR mode</td>
-                  <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Saves standard + HDR version of each shot</td>
-                  <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Disable "Keep Normal Photo" in Camera settings</td>
+                  <td>Saves standard + HDR version of each shot</td>
+                  <td>Disable "Keep Normal Photo" in Camera settings</td>
                 </tr>
                 <tr class="border-b border-hairline">
                   <td class="py-3 pr-4 font-semibold text-ink border-t border-hairline px-3 py-2.5 align-top">Burst mode</td>
-                  <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">10 frames/sec; unsorted sequences stay in library</td>
-                  <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Review bursts immediately after shooting</td>
+                  <td>10 frames/sec; unsorted sequences stay in library</td>
+                  <td>Review bursts immediately after shooting</td>
                 </tr>
                 <tr class="border-b border-hairline">
                   <td class="py-3 pr-4 font-semibold text-ink border-t border-hairline px-3 py-2.5 align-top">Messaging apps</td>
-                  <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Auto-saves received photos to Camera Roll</td>
-                  <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Disable auto-save in WhatsApp, Telegram, Messenger</td>
+                  <td>Auto-saves received photos to Camera Roll</td>
+                  <td>Disable auto-save in WhatsApp, Telegram, Messenger</td>
                 </tr>
                 <tr class="border-b border-hairline">
                   <td class="py-3 pr-4 font-semibold text-ink border-t border-hairline px-3 py-2.5 align-top">Editing apps</td>
-                  <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">"Save as Copy" creates a new file alongside the original</td>
-                  <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Use "Save" when you do not need the original</td>
+                  <td>"Save as Copy" creates a new file alongside the original</td>
+                  <td>Use "Save" when you do not need the original</td>
                 </tr>
                 <tr>
                   <td class="py-3 pr-4 font-semibold text-ink border-t border-hairline px-3 py-2.5 align-top">Backup restores</td>
-                  <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Restored photos conflict with iCloud Photos sync</td>
-                  <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Use direct device-to-device transfer; run a scan after</td>
+                  <td>Restored photos conflict with iCloud Photos sync</td>
+                  <td>Use direct device-to-device transfer; run a scan after</td>
                 </tr>
               </tbody>
-            </table>
+            </table></template>
     </div>
           </div>
         </section>
@@ -159,39 +156,29 @@
         <section>
           <h2 id="faq" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">Frequently asked questions</h2>
 
-              <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">Why do I have duplicate photos on my iPhone?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">Duplicates appear because of iCloud sync conflicts, HDR mode saving two versions, burst mode leaving unedited sequences, messaging apps auto-saving received images, editing apps creating copies, and backup restores re-importing photos. Each source stacks on top of the others over time, which is why long-time iPhone users often find hundreds or thousands of duplicates. A library that is five years old almost certainly contains duplicates from at least three of these sources.</p></div>
+              <details data-blog-faq>
+      <summary>Why do I have duplicate photos on my iPhone?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">Duplicates appear because of iCloud sync conflicts, HDR mode saving two versions, burst mode leaving unedited sequences, messaging apps auto-saving received images, editing apps creating copies, and backup restores re-importing photos. Each source stacks on top of the others over time, which is why long-time iPhone users often find hundreds or thousands of duplicates. A library that is five years old almost certainly contains duplicates from at least three of these sources.</p>
     </details>
 
-              <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">Does iCloud create duplicate photos?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">Yes. iCloud Photo Library can create duplicates during sync conflicts, when switching between devices, or when a backup restore re-uploads photos that already exist in the cloud. Disabling and re-enabling iCloud Photos is a common trigger, as the service sometimes fails to match existing photos with their cloud copies and imports them as new entries. Apple has improved the matching algorithm in recent iOS versions, but older libraries still carry the accumulated duplicates from earlier sync bugs.</p></div>
+              <details data-blog-faq>
+      <summary>Does iCloud create duplicate photos?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">Yes. iCloud Photo Library can create duplicates during sync conflicts, when switching between devices, or when a backup restore re-uploads photos that already exist in the cloud. Disabling and re-enabling iCloud Photos is a common trigger, as the service sometimes fails to match existing photos with their cloud copies and imports them as new entries. Apple has improved the matching algorithm in recent iOS versions, but older libraries still carry the accumulated duplicates from earlier sync bugs.</p>
     </details>
 
-              <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">Why does my iPhone save two copies of photos?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">The most common cause is HDR mode. On iPhones before the XS, the Camera app saved both a standard exposure and an HDR-merged version of every shot. If "Keep Normal Photo" was enabled in Settings, each shutter press produced two files. Other causes include Live Photos (which save a still plus a short video), editing workflows that preserve the original, and messaging apps that download and re-save photos you already took.</p></div>
+              <details data-blog-faq>
+      <summary>Why does my iPhone save two copies of photos?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">The most common cause is HDR mode. On iPhones before the XS, the Camera app saved both a standard exposure and an HDR-merged version of every shot. If "Keep Normal Photo" was enabled in Settings, each shutter press produced two files. Other causes include Live Photos (which save a still plus a short video), editing workflows that preserve the original, and messaging apps that download and re-save photos you already took.</p>
     </details>
 
-              <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">How do I stop getting duplicate photos?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">Disable "Keep Normal Photo" under Settings &rarr; Camera to stop HDR double-saves. Turn off auto-save in WhatsApp and other messaging apps. After restoring from a backup, wait for iCloud Photos to finish syncing before importing photos from other sources. Finally, run a monthly duplicate scan with a free tool like <a class="link hover:underline" href="/">TidyByte</a> to catch anything that slips through. Prevention plus periodic cleanup is the most effective combination.</p></div>
+              <details data-blog-faq>
+      <summary>How do I stop getting duplicate photos?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">Disable "Keep Normal Photo" under Settings &rarr; Camera to stop HDR double-saves. Turn off auto-save in WhatsApp and other messaging apps. After restoring from a backup, wait for iCloud Photos to finish syncing before importing photos from other sources. Finally, run a monthly duplicate scan with a free tool like <a class="link hover:underline" href="/">TidyByte</a> to catch anything that slips through. Prevention plus periodic cleanup is the most effective combination.</p>
     </details>
 
-              <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">Is it safe to delete duplicate photos?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">Yes. When you delete photos on iPhone, they move to the Recently Deleted album where they stay for 30 days before permanent removal. This gives you a full month to recover anything deleted by mistake. Using a dedicated duplicate finder like TidyByte is safer than manual deletion because it groups duplicates together and pre-selects the oldest copy to keep, reducing the chance of accidentally deleting the wrong version.</p></div>
+              <details data-blog-faq>
+      <summary>Is it safe to delete duplicate photos?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">Yes. When you delete photos on iPhone, they move to the Recently Deleted album where they stay for 30 days before permanent removal. This gives you a full month to recover anything deleted by mistake. Using a dedicated duplicate finder like TidyByte is safer than manual deletion because it groups duplicates together and pre-selects the oldest copy to keep, reducing the chance of accidentally deleting the wrong version.</p>
     </details>
         </section>
 

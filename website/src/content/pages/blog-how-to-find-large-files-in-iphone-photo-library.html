@@ -4,18 +4,15 @@
 
   <!-- BLOG_HERO -->
 
-  <nav aria-labelledby="toc-h" class="clay-card mt-10 p-5 sm:p-6">
-    <h2 id="toc-h" class="font-display text-sm font-semibold uppercase tracking-[0.12em] text-muted">On this page</h2>
-    <ol class="mt-3 space-y-2 text-[15px]">
-      <li><a href="#how-to-find-large-files-in-iphone-photo-library-section-1" class="link decoration-1">What Counts as a Large File</a></li>
-      <li><a href="#how-to-find-large-files-in-iphone-photo-library-section-2" class="link decoration-1">Why Large Files Accumulate</a></li>
-      <li><a href="#how-to-find-large-files-in-iphone-photo-library-section-3" class="link decoration-1">Finding Large Files with TidyByte</a></li>
-      <li><a href="#how-to-find-large-files-in-iphone-photo-library-section-4" class="link decoration-1">Types of Large Files: Video, Panorama, Slow-Mo</a></li>
-      <li><a href="#how-to-find-large-files-in-iphone-photo-library-section-5" class="link decoration-1">Prioritizing What to Delete</a></li>
-      <li><a href="#how-to-find-large-files-in-iphone-photo-library-section-6" class="link decoration-1">How Much Space Large File Cleanup Saves</a></li>
-      <li><a href="#faq" class="link decoration-1">Frequently Asked Questions</a></li>
+  <ol data-blog-toc>
+      <li><a href="#how-to-find-large-files-in-iphone-photo-library-section-1">What Counts as a Large File</a></li>
+      <li><a href="#how-to-find-large-files-in-iphone-photo-library-section-2">Why Large Files Accumulate</a></li>
+      <li><a href="#how-to-find-large-files-in-iphone-photo-library-section-3">Finding Large Files with TidyByte</a></li>
+      <li><a href="#how-to-find-large-files-in-iphone-photo-library-section-4">Types of Large Files: Video, Panorama, Slow-Mo</a></li>
+      <li><a href="#how-to-find-large-files-in-iphone-photo-library-section-5">Prioritizing What to Delete</a></li>
+      <li><a href="#how-to-find-large-files-in-iphone-photo-library-section-6">How Much Space Large File Cleanup Saves</a></li>
+      <li><a href="#faq">Frequently Asked Questions</a></li>
     </ol>
-  </nav>
 
     <!-- Breadcrumb -->
     <nav aria-label="Breadcrumb" class="container-prose mx-auto max-w-prose pt-6">
@@ -46,7 +43,7 @@
         <h3 class="mt-8 text-lg font-semibold text-ink">Typical iPhone File Sizes</h3>
         <div class="mt-6 overflow-x-auto">
           <div class="clay-card mt-6 overflow-x-auto p-1">
-<table class="w-full min-w-[36rem] text-left text-sm">
+<template data-blog-table><table class="w-full min-w-[36rem] text-left text-sm">
             <thead>
               <tr class="border-b border-hairline">
                 <th class="pb-3 pr-4 font-semibold text-ink">File Type</th>
@@ -56,37 +53,37 @@
             </thead>
             <tbody class="divide-y divide-hairline">
               <tr>
-                <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Video (4K 30fps)</td>
-                <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">3840 x 2160</td>
-                <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">~175 MB</td>
+                <td>Video (4K 30fps)</td>
+                <td>3840 x 2160</td>
+                <td>~175 MB</td>
               </tr>
               <tr>
-                <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Video (4K 60fps)</td>
-                <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">3840 x 2160</td>
-                <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">~400 MB</td>
+                <td>Video (4K 60fps)</td>
+                <td>3840 x 2160</td>
+                <td>~400 MB</td>
               </tr>
               <tr>
-                <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">ProRes 422 HQ</td>
-                <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">3840 x 2160</td>
-                <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">~6 GB</td>
+                <td>ProRes 422 HQ</td>
+                <td>3840 x 2160</td>
+                <td>~6 GB</td>
               </tr>
               <tr>
-                <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Slow-Motion</td>
-                <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">1080p 240fps</td>
-                <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">~375 MB</td>
+                <td>Slow-Motion</td>
+                <td>1080p 240fps</td>
+                <td>~375 MB</td>
               </tr>
               <tr>
-                <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Panorama</td>
-                <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">up to 15,000 px wide</td>
-                <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">10–30 MB each</td>
+                <td>Panorama</td>
+                <td>up to 15,000 px wide</td>
+                <td>10–30 MB each</td>
               </tr>
               <tr>
-                <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">HEIF Photo</td>
-                <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">12 MP</td>
-                <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">1.5–3 MB each</td>
+                <td>HEIF Photo</td>
+                <td>12 MP</td>
+                <td>1.5–3 MB each</td>
               </tr>
             </tbody>
-          </table>
+          </table></template>
     </div>
         </div>
       </div>
@@ -145,39 +142,29 @@
       <!-- FAQ Section -->
       <h2 id="faq" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">Frequently Asked Questions</h2>
 
-          <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">How do I find the largest files on my iPhone?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">Go to Settings > General > iPhone Storage to see a breakdown by app and file category. For a more detailed view of your photo library specifically, use TidyByte's large file scanner, which sorts every photo and video by size and surfaces the biggest space hogs so you can review and delete them individually.</p></div>
+          <details data-blog-faq>
+      <summary>How do I find the largest files on my iPhone?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">Go to Settings > General > iPhone Storage to see a breakdown by app and file category. For a more detailed view of your photo library specifically, use TidyByte's large file scanner, which sorts every photo and video by size and surfaces the biggest space hogs so you can review and delete them individually.</p>
     </details>
 
-          <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">What takes up the most space in my photo library?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">Videos are the biggest space consumers by far. A single minute of 4K video at 60 fps uses about 400 MB, while one minute of ProRes footage can exceed 6 GB. Slow-motion recordings, panoramas, and burst photos also accumulate quickly. Still photos in HEIF format are relatively small at 1 to 3 MB each, but thousands of them still add up.</p></div>
+          <details data-blog-faq>
+      <summary>What takes up the most space in my photo library?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">Videos are the biggest space consumers by far. A single minute of 4K video at 60 fps uses about 400 MB, while one minute of ProRes footage can exceed 6 GB. Slow-motion recordings, panoramas, and burst photos also accumulate quickly. Still photos in HEIF format are relatively small at 1 to 3 MB each, but thousands of them still add up.</p>
     </details>
 
-          <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">Can I sort photos by file size?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">The native Photos app does not offer a file-size sort option. TidyByte fills this gap by letting you sort and filter your entire library by file size, so the largest files appear first. You can then swipe through them and decide what to keep or delete.</p></div>
+          <details data-blog-faq>
+      <summary>Can I sort photos by file size?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">The native Photos app does not offer a file-size sort option. TidyByte fills this gap by letting you sort and filter your entire library by file size, so the largest files appear first. You can then swipe through them and decide what to keep or delete.</p>
     </details>
 
-          <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">How does TidyByte's large file finder work?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">TidyByte scans your photo library metadata on-device and ranks every asset by its file size. It groups files into categories like videos, panoramas, and slow-motion clips, and highlights anything over a configurable size threshold. All processing happens locally &mdash; nothing leaves your device.</p></div>
+          <details data-blog-faq>
+      <summary>How does TidyByte's large file finder work?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">TidyByte scans your photo library metadata on-device and ranks every asset by its file size. It groups files into categories like videos, panoramas, and slow-motion clips, and highlights anything over a configurable size threshold. All processing happens locally &mdash; nothing leaves your device.</p>
     </details>
 
-          <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">Should I delete large video files?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">Review large videos before deleting. Screen recordings, accidental long clips, and duplicate takes are usually safe to remove. Keep meaningful moments and back up anything important to iCloud or a computer first. Deleting a handful of unwanted 4K videos can easily free up 10 to 20 GB.</p></div>
+          <details data-blog-faq>
+      <summary>Should I delete large video files?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">Review large videos before deleting. Screen recordings, accidental long clips, and duplicate takes are usually safe to remove. Keep meaningful moments and back up anything important to iCloud or a computer first. Deleting a handful of unwanted 4K videos can easily free up 10 to 20 GB.</p>
     </details>
 
       <!-- CTA Card -->

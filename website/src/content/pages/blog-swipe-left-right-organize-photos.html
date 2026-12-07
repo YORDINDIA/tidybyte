@@ -4,18 +4,15 @@
 
   <!-- BLOG_HERO -->
 
-  <nav aria-labelledby="toc-h" class="clay-card mt-10 p-5 sm:p-6">
-    <h2 id="toc-h" class="font-display text-sm font-semibold uppercase tracking-[0.12em] text-muted">On this page</h2>
-    <ol class="mt-3 space-y-2 text-[15px]">
-      <li><a href="#swipe-left-right-organize-photos-section-1" class="link decoration-1">How the Swipe Gesture Works</a></li>
-      <li><a href="#swipe-left-right-organize-photos-section-2" class="link decoration-1">Left Swipe: Delete with Confidence</a></li>
-      <li><a href="#swipe-left-right-organize-photos-section-3" class="link decoration-1">Right Swipe: Keep and Organize</a></li>
-      <li><a href="#swipe-left-right-organize-photos-section-4" class="link decoration-1">Customizing Swipe Behavior</a></li>
-      <li><a href="#swipe-left-right-organize-photos-section-5" class="link decoration-1">Undoing Accidental Swipes</a></li>
-      <li><a href="#swipe-left-right-organize-photos-section-6" class="link decoration-1">Assigning Albums on Keep</a></li>
-      <li><a href="#faq" class="link decoration-1">Frequently Asked Questions</a></li>
+  <ol data-blog-toc>
+      <li><a href="#swipe-left-right-organize-photos-section-1">How the Swipe Gesture Works</a></li>
+      <li><a href="#swipe-left-right-organize-photos-section-2">Left Swipe: Delete with Confidence</a></li>
+      <li><a href="#swipe-left-right-organize-photos-section-3">Right Swipe: Keep and Organize</a></li>
+      <li><a href="#swipe-left-right-organize-photos-section-4">Customizing Swipe Behavior</a></li>
+      <li><a href="#swipe-left-right-organize-photos-section-5">Undoing Accidental Swipes</a></li>
+      <li><a href="#swipe-left-right-organize-photos-section-6">Assigning Albums on Keep</a></li>
+      <li><a href="#faq">Frequently Asked Questions</a></li>
     </ol>
-  </nav>
 
 
   <nav aria-label="Breadcrumb" class="container-prose mx-auto max-w-prose pt-6 text-sm">
@@ -68,7 +65,7 @@
 
     <div class="mt-6 overflow-x-auto">
       <div class="clay-card mt-6 overflow-x-auto p-1">
-<table class="w-full min-w-[36rem] text-left text-sm">
+<template data-blog-table><table class="w-full min-w-[36rem] text-left text-sm">
         <thead>
           <tr class="border-b border-hairline text-ink">
             <th class="py-3 pr-4 font-semibold">Setting</th>
@@ -79,31 +76,31 @@
         <tbody class="muted">
           <tr class="border-b border-hairline">
             <td class="py-3 pr-4 text-ink border-t border-hairline px-3 py-2.5 align-top">Swipe sensitivity</td>
-            <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Medium</td>
-            <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Adjusts the distance threshold before a swipe registers</td>
+            <td>Medium</td>
+            <td>Adjusts the distance threshold before a swipe registers</td>
           </tr>
           <tr class="border-b border-hairline">
             <td class="py-3 pr-4 text-ink border-t border-hairline px-3 py-2.5 align-top">Reverse swipe directions</td>
-            <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Off</td>
-            <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Swaps left/right so left keeps and right deletes</td>
+            <td>Off</td>
+            <td>Swaps left/right so left keeps and right deletes</td>
           </tr>
           <tr class="border-b border-hairline">
             <td class="py-3 pr-4 text-ink border-t border-hairline px-3 py-2.5 align-top">Haptic feedback</td>
-            <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">On</td>
-            <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Pulses the Taptic Engine when a swipe completes</td>
+            <td>On</td>
+            <td>Pulses the Taptic Engine when a swipe completes</td>
           </tr>
           <tr class="border-b border-hairline">
             <td class="py-3 pr-4 text-ink border-t border-hairline px-3 py-2.5 align-top">Album prompt on keep</td>
-            <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Off</td>
-            <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Shows an album picker after each right swipe</td>
+            <td>Off</td>
+            <td>Shows an album picker after each right swipe</td>
           </tr>
           <tr>
             <td class="py-3 pr-4 text-ink border-t border-hairline px-3 py-2.5 align-top">Quick mode</td>
-            <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Off</td>
-            <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Hides undo and album prompt for maximum speed</td>
+            <td>Off</td>
+            <td>Hides undo and album prompt for maximum speed</td>
           </tr>
         </tbody>
-      </table>
+      </table></template>
     </div>
     </div>
 
@@ -131,39 +128,29 @@
     <section class="mt-12">
       <h2 id="faq" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">Frequently Asked Questions</h2>
 
-          <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">How do I swipe to organize photos?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed sm:text-lg">Open TidyByte's swipe view, which loads your camera roll by default. Each photo fills the screen. Swipe right to keep a photo, swipe left to mark it for deletion. The app immediately shows the next image so you can move through hundreds of photos in minutes without tapping menus or checkboxes.</p></div>
+          <details data-blog-faq>
+      <summary>How do I swipe to organize photos?</summary>
+      <p class="muted mt-3 text-base leading-relaxed sm:text-lg">Open TidyByte's swipe view, which loads your camera roll by default. Each photo fills the screen. Swipe right to keep a photo, swipe left to mark it for deletion. The app immediately shows the next image so you can move through hundreds of photos in minutes without tapping menus or checkboxes.</p>
     </details>
 
-          <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">What happens when I swipe left on a photo?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed sm:text-lg">A left swipe moves the photo to the Recently Deleted album inside iOS Photos. It is not permanently removed right away. iOS holds deleted photos for 30 days, giving you a safety window to recover anything removed by accident. TidyByte never bypasses this Apple-native trash flow.</p></div>
+          <details data-blog-faq>
+      <summary>What happens when I swipe left on a photo?</summary>
+      <p class="muted mt-3 text-base leading-relaxed sm:text-lg">A left swipe moves the photo to the Recently Deleted album inside iOS Photos. It is not permanently removed right away. iOS holds deleted photos for 30 days, giving you a safety window to recover anything removed by accident. TidyByte never bypasses this Apple-native trash flow.</p>
     </details>
 
-          <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">Can I undo a swipe decision?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed sm:text-lg">Yes. TidyByte provides an undo button that reverts the most recent swipe action. You can also tap the photo to bring it back into full-screen view and reverse your choice. Since deleted photos go to the iOS Recently Deleted album, you can always recover them from within the Photos app during the 30-day window.</p></div>
+          <details data-blog-faq>
+      <summary>Can I undo a swipe decision?</summary>
+      <p class="muted mt-3 text-base leading-relaxed sm:text-lg">Yes. TidyByte provides an undo button that reverts the most recent swipe action. You can also tap the photo to bring it back into full-screen view and reverse your choice. Since deleted photos go to the iOS Recently Deleted album, you can always recover them from within the Photos app during the 30-day window.</p>
     </details>
 
-          <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">Can I choose which album to save to?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed sm:text-lg">When you swipe right to keep a photo, TidyByte can prompt you to assign it to a specific album. If you skip the prompt, the photo stays in your camera roll. Album assignment is optional, so power users who want full control can use it while anyone who prefers speed can skip it entirely.</p></div>
+          <details data-blog-faq>
+      <summary>Can I choose which album to save to?</summary>
+      <p class="muted mt-3 text-base leading-relaxed sm:text-lg">When you swipe right to keep a photo, TidyByte can prompt you to assign it to a specific album. If you skip the prompt, the photo stays in your camera roll. Album assignment is optional, so power users who want full control can use it while anyone who prefers speed can skip it entirely.</p>
     </details>
 
-          <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">Is there a swipe-based photo organizer?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed sm:text-lg">Yes. TidyByte is a free, open-source iOS app built around a swipe-based photo organizer interface. Core iPhone-library cleanup runs on-device, and photos are not sent to TidyByte. No TidyByte account is required; Google Photos is optional and connects directly to Google in enabled builds. The swipe gesture maps to keep or delete, and you can process thousands of photos in a single session.</p></div>
+          <details data-blog-faq>
+      <summary>Is there a swipe-based photo organizer?</summary>
+      <p class="muted mt-3 text-base leading-relaxed sm:text-lg">Yes. TidyByte is a free, open-source iOS app built around a swipe-based photo organizer interface. Core iPhone-library cleanup runs on-device, and photos are not sent to TidyByte. No TidyByte account is required; Google Photos is optional and connects directly to Google in enabled builds. The swipe gesture maps to keep or delete, and you can process thousands of photos in a single session.</p>
     </details>
     </section>
 

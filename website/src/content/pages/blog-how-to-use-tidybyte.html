@@ -4,18 +4,15 @@
 
   <!-- BLOG_HERO -->
 
-  <nav aria-labelledby="toc-h" class="clay-card mt-10 p-5 sm:p-6">
-    <h2 id="toc-h" class="font-display text-sm font-semibold uppercase tracking-[0.12em] text-muted">On this page</h2>
-    <ol class="mt-3 space-y-2 text-[15px]">
-      <li><a href="#how-to-use-tidybyte-section-1" class="link decoration-1">Downloading and Installing</a></li>
-      <li><a href="#how-to-use-tidybyte-section-2" class="link decoration-1">Granting Photo Library Permissions</a></li>
-      <li><a href="#how-to-use-tidybyte-section-3" class="link decoration-1">Your First Swipe Session</a></li>
-      <li><a href="#how-to-use-tidybyte-section-4" class="link decoration-1">Exploring the Cleanup Toolkit</a></li>
-      <li><a href="#how-to-use-tidybyte-section-5" class="link decoration-1">Using the Storage Dashboard</a></li>
-      <li><a href="#how-to-use-tidybyte-section-6" class="link decoration-1">Settings and Customization</a></li>
-      <li><a href="#faq" class="link decoration-1">Frequently Asked Questions</a></li>
+  <ol data-blog-toc>
+      <li><a href="#how-to-use-tidybyte-section-1">Downloading and Installing</a></li>
+      <li><a href="#how-to-use-tidybyte-section-2">Granting Photo Library Permissions</a></li>
+      <li><a href="#how-to-use-tidybyte-section-3">Your First Swipe Session</a></li>
+      <li><a href="#how-to-use-tidybyte-section-4">Exploring the Cleanup Toolkit</a></li>
+      <li><a href="#how-to-use-tidybyte-section-5">Using the Storage Dashboard</a></li>
+      <li><a href="#how-to-use-tidybyte-section-6">Settings and Customization</a></li>
+      <li><a href="#faq">Frequently Asked Questions</a></li>
     </ol>
-  </nav>
 
 
     <!-- Breadcrumb -->
@@ -82,7 +79,7 @@
 
       <div class="mt-6 overflow-x-auto">
         <div class="clay-card mt-6 overflow-x-auto p-1">
-<table class="w-full min-w-[36rem] text-left text-sm">
+<template data-blog-table><table class="w-full min-w-[36rem] text-left text-sm">
           <thead>
             <tr class="border-b border-hairline">
               <th class="px-3 py-3 font-semibold text-ink">Tool</th>
@@ -92,32 +89,32 @@
           </thead>
           <tbody class="muted">
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Swipe Review</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">1–3 GB</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">5–15 min</td>
+              <td>Swipe Review</td>
+              <td>1–3 GB</td>
+              <td>5–15 min</td>
             </tr>
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Duplicate Detection</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">2–5 GB</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">3–10 min</td>
+              <td>Duplicate Detection</td>
+              <td>2–5 GB</td>
+              <td>3–10 min</td>
             </tr>
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Screenshot Cleanup</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">500 MB–2 GB</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">2–5 min</td>
+              <td>Screenshot Cleanup</td>
+              <td>500 MB–2 GB</td>
+              <td>2–5 min</td>
             </tr>
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Blur Detection</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">500 MB–1 GB</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">3–8 min</td>
+              <td>Blur Detection</td>
+              <td>500 MB–1 GB</td>
+              <td>3–8 min</td>
             </tr>
             <tr>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Video Compression</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">3–10 GB</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">5–20 min</td>
+              <td>Video Compression</td>
+              <td>3–10 GB</td>
+              <td>5–20 min</td>
             </tr>
           </tbody>
-        </table>
+        </table></template>
     </div>
       </div>
 
@@ -139,39 +136,29 @@
       <!-- FAQ Section -->
       <h2 id="faq" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">Frequently Asked Questions</h2>
 
-          <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">How do I get started with TidyByte?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">Download TidyByte from the App Store for free, open the app, and grant photo library access when prompted. The home screen presents all cleanup tools in a clear grid &mdash; tap any tool to begin, or head straight to the swipe interface to start reviewing photos immediately. There is no account to create and no onboarding to sit through.</p></div>
+          <details data-blog-faq>
+      <summary>How do I get started with TidyByte?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">Download TidyByte from the App Store for free, open the app, and grant photo library access when prompted. The home screen presents all cleanup tools in a clear grid &mdash; tap any tool to begin, or head straight to the swipe interface to start reviewing photos immediately. There is no account to create and no onboarding to sit through.</p>
     </details>
 
-          <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">What permissions does TidyByte need?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">TidyByte requires access to your photo library to scan, sort, and manage your media. It does not request camera, microphone, location, or network permissions. All analysis &mdash; blur detection, duplicate matching, screenshot identification &mdash; happens entirely on your device. You can revoke photo access at any time in iOS Settings.</p></div>
+          <details data-blog-faq>
+      <summary>What permissions does TidyByte need?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">TidyByte requires access to your photo library to scan, sort, and manage your media. It does not request camera, microphone, location, or network permissions. All analysis &mdash; blur detection, duplicate matching, screenshot identification &mdash; happens entirely on your device. You can revoke photo access at any time in iOS Settings.</p>
     </details>
 
-          <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">How do I use the swipe feature?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">Open the Swipe tab and TidyByte presents one photo at a time. Swipe left to mark a photo for deletion, swipe right to keep it, and swipe up to skip. Each decision is recorded so you can review everything before confirming the final delete. The gesture mirrors what you already know from popular dating apps, so there is virtually no learning curve.</p></div>
+          <details data-blog-faq>
+      <summary>How do I use the swipe feature?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">Open the Swipe tab and TidyByte presents one photo at a time. Swipe left to mark a photo for deletion, swipe right to keep it, and swipe up to skip. Each decision is recorded so you can review everything before confirming the final delete. The gesture mirrors what you already know from popular dating apps, so there is virtually no learning curve.</p>
     </details>
 
-          <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">What cleanup tools does TidyByte have?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">TidyByte includes a swipe-based photo reviewer, exact and near-duplicate detection, a blur and low-quality finder, screenshot cleanup, large video identification with optional compression, and a full storage dashboard that breaks down space by media type. Each tool runs independently, so you can use them in any order based on what matters most to you.</p></div>
+          <details data-blog-faq>
+      <summary>What cleanup tools does TidyByte have?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">TidyByte includes a swipe-based photo reviewer, exact and near-duplicate detection, a blur and low-quality finder, screenshot cleanup, large video identification with optional compression, and a full storage dashboard that breaks down space by media type. Each tool runs independently, so you can use them in any order based on what matters most to you.</p>
     </details>
 
-          <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">Is TidyByte easy to use?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">Yes. TidyByte was designed around the same swipe gesture millions of people already know from dating apps. No tutorials, no accounts, no cloud uploads &mdash; just open the app and start swiping. Most users reclaim gigabytes of storage within their first five-minute session. If you want to learn how to use TidyByte's more advanced features, each tool has a brief inline explanation when you open it for the first time.</p></div>
+          <details data-blog-faq>
+      <summary>Is TidyByte easy to use?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">Yes. TidyByte was designed around the same swipe gesture millions of people already know from dating apps. No tutorials, no accounts, no cloud uploads &mdash; just open the app and start swiping. Most users reclaim gigabytes of storage within their first five-minute session. If you want to learn how to use TidyByte's more advanced features, each tool has a brief inline explanation when you open it for the first time.</p>
     </details>
 
       <!-- CTA Card -->

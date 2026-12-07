@@ -4,18 +4,15 @@
 
   <!-- BLOG_HERO -->
 
-  <nav aria-labelledby="toc-h" class="clay-card mt-10 p-5 sm:p-6">
-    <h2 id="toc-h" class="font-display text-sm font-semibold uppercase tracking-[0.12em] text-muted">On this page</h2>
-    <ol class="mt-3 space-y-2 text-[15px]">
-      <li><a href="#iphone-storage-full-but-no-photos-section-1" class="link decoration-1">Understanding &#x27;Other&#x27; Storage</a></li>
-      <li><a href="#iphone-storage-full-but-no-photos-section-2" class="link decoration-1">System Files and iOS Updates</a></li>
-      <li><a href="#iphone-storage-full-but-no-photos-section-3" class="link decoration-1">App Caches and Temporary Files</a></li>
-      <li><a href="#iphone-storage-full-but-no-photos-section-4" class="link decoration-1">Messages and Attachment Storage</a></li>
-      <li><a href="#iphone-storage-full-but-no-photos-section-5" class="link decoration-1">How TidyByte&#x27;s Storage Dashboard Reveals Hidden Space</a></li>
-      <li><a href="#iphone-storage-full-but-no-photos-section-6" class="link decoration-1">Step-by-Step Storage Investigation</a></li>
-      <li><a href="#faq" class="link decoration-1">Frequently Asked Questions</a></li>
+  <ol data-blog-toc>
+      <li><a href="#iphone-storage-full-but-no-photos-section-1">Understanding &#x27;Other&#x27; Storage</a></li>
+      <li><a href="#iphone-storage-full-but-no-photos-section-2">System Files and iOS Updates</a></li>
+      <li><a href="#iphone-storage-full-but-no-photos-section-3">App Caches and Temporary Files</a></li>
+      <li><a href="#iphone-storage-full-but-no-photos-section-4">Messages and Attachment Storage</a></li>
+      <li><a href="#iphone-storage-full-but-no-photos-section-5">How TidyByte&#x27;s Storage Dashboard Reveals Hidden Space</a></li>
+      <li><a href="#iphone-storage-full-but-no-photos-section-6">Step-by-Step Storage Investigation</a></li>
+      <li><a href="#faq">Frequently Asked Questions</a></li>
     </ol>
-  </nav>
 
 
     <!-- Breadcrumb -->
@@ -81,7 +78,7 @@
 
       <div class="mt-6 overflow-x-auto">
         <div class="clay-card mt-6 overflow-x-auto p-1">
-<table class="w-full min-w-[36rem] text-left text-sm">
+<template data-blog-table><table class="w-full min-w-[36rem] text-left text-sm">
           <thead>
             <tr class="border-b border-hairline">
               <th class="px-3 py-3 font-semibold text-ink">Step</th>
@@ -92,46 +89,46 @@
           <tbody class="muted">
             <tr class="border-b border-hairline">
               <td class="py-3 pr-4 text-body border-t border-hairline px-3 py-2.5 align-top">1</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Restart your iPhone (clears temporary caches)</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">1 - 5 GB</td>
+              <td>Restart your iPhone (clears temporary caches)</td>
+              <td>1 - 5 GB</td>
             </tr>
             <tr class="border-b border-hairline">
               <td class="py-3 pr-4 text-body border-t border-hairline px-3 py-2.5 align-top">2</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Delete pending iOS updates in iPhone Storage</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">3 - 6 GB</td>
+              <td>Delete pending iOS updates in iPhone Storage</td>
+              <td>3 - 6 GB</td>
             </tr>
             <tr class="border-b border-hairline">
               <td class="py-3 pr-4 text-body border-t border-hairline px-3 py-2.5 align-top">3</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Clear Safari cache (Settings &gt; Safari &gt; Clear History)</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">0.5 - 3 GB</td>
+              <td>Clear Safari cache (Settings &gt; Safari &gt; Clear History)</td>
+              <td>0.5 - 3 GB</td>
             </tr>
             <tr class="border-b border-hairline">
               <td class="py-3 pr-4 text-body border-t border-hairline px-3 py-2.5 align-top">4</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Review large Messages attachments</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">2 - 20 GB</td>
+              <td>Review large Messages attachments</td>
+              <td>2 - 20 GB</td>
             </tr>
             <tr class="border-b border-hairline">
               <td class="py-3 pr-4 text-body border-t border-hairline px-3 py-2.5 align-top">5</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Delete and reinstall the 5 largest apps</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">2 - 10 GB</td>
+              <td>Delete and reinstall the 5 largest apps</td>
+              <td>2 - 10 GB</td>
             </tr>
             <tr class="border-b border-hairline">
               <td class="py-3 pr-4 text-body border-t border-hairline px-3 py-2.5 align-top">6</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Offload unused apps (Settings &gt; App Store &gt; Offload Unused Apps)</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">1 - 5 GB</td>
+              <td>Offload unused apps (Settings &gt; App Store &gt; Offload Unused Apps)</td>
+              <td>1 - 5 GB</td>
             </tr>
             <tr class="border-b border-hairline">
               <td class="py-3 pr-4 text-body border-t border-hairline px-3 py-2.5 align-top">7</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Set Messages to auto-delete after 1 year</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">3 - 15 GB</td>
+              <td>Set Messages to auto-delete after 1 year</td>
+              <td>3 - 15 GB</td>
             </tr>
             <tr>
               <td class="py-3 pr-4 text-body border-t border-hairline px-3 py-2.5 align-top">8</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Run TidyByte to find duplicate and blurry photos you missed</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">1 - 5 GB</td>
+              <td>Run TidyByte to find duplicate and blurry photos you missed</td>
+              <td>1 - 5 GB</td>
             </tr>
           </tbody>
-        </table>
+        </table></template>
     </div>
       </div>
 
@@ -141,39 +138,29 @@
       <h2 id="faq" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">Frequently Asked Questions</h2>
 
       <div class="mt-6 space-y-4">
-            <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">Why is my iPhone storage full when I have no photos?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">When your iPhone reports storage is full but you have no photos, the culprit is usually "Other" storage, system files, iOS updates, app caches, or Messages attachments. These hidden categories can consume 10 to 30 GB or more without appearing in your photo library. Check Settings > General > iPhone Storage to see a breakdown of what's using space, and work through the step-by-step guide above to recover it.</p></div>
+            <details data-blog-faq>
+      <summary>Why is my iPhone storage full when I have no photos?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">When your iPhone reports storage is full but you have no photos, the culprit is usually "Other" storage, system files, iOS updates, app caches, or Messages attachments. These hidden categories can consume 10 to 30 GB or more without appearing in your photo library. Check Settings > General > iPhone Storage to see a breakdown of what's using space, and work through the step-by-step guide above to recover it.</p>
     </details>
 
-            <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">What is 'Other' storage on iPhone?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">Other storage is a catch-all category that includes system caches, Safari data, Siri voices, fonts, logs, and temporary files that iOS hasn't classified elsewhere. It typically ranges from 5 to 15 GB on a healthy device but can balloon to 20+ GB when caches aren't cleared. Restarting your iPhone and clearing Safari data are the simplest ways to reduce it.</p></div>
+            <details data-blog-faq>
+      <summary>What is 'Other' storage on iPhone?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">Other storage is a catch-all category that includes system caches, Safari data, Siri voices, fonts, logs, and temporary files that iOS hasn't classified elsewhere. It typically ranges from 5 to 15 GB on a healthy device but can balloon to 20+ GB when caches aren't cleared. Restarting your iPhone and clearing Safari data are the simplest ways to reduce it.</p>
     </details>
 
-            <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">How do I check what's using my storage?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">Go to Settings > General > iPhone Storage to see a color-coded bar chart showing how much space each category uses. The list below shows every app sorted by storage consumption. Tap any app to see its documents and data size separately from the app itself. For a more detailed view of photo and video storage specifically, <a href="/" class="link hover:underline">TidyByte's storage dashboard</a> breaks down media by type, size, and age.</p></div>
+            <details data-blog-faq>
+      <summary>How do I check what's using my storage?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">Go to Settings > General > iPhone Storage to see a color-coded bar chart showing how much space each category uses. The list below shows every app sorted by storage consumption. Tap any app to see its documents and data size separately from the app itself. For a more detailed view of photo and video storage specifically, <a href="/" class="link hover:underline">TidyByte's storage dashboard</a> breaks down media by type, size, and age.</p>
     </details>
 
-            <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">Can TidyByte help find hidden storage usage?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">Yes. TidyByte's storage dashboard analyzes your entire photo and video library to show exactly where space is going &mdash; by media type, resolution, duration, and age. It identifies large videos, duplicate photos, blurry shots, and screenshots that are easy targets for cleanup. Since TidyByte runs entirely on-device with no account required, you can scan your library in minutes and reclaim significant storage.</p></div>
+            <details data-blog-faq>
+      <summary>Can TidyByte help find hidden storage usage?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">Yes. TidyByte's storage dashboard analyzes your entire photo and video library to show exactly where space is going &mdash; by media type, resolution, duration, and age. It identifies large videos, duplicate photos, blurry shots, and screenshots that are easy targets for cleanup. Since TidyByte runs entirely on-device with no account required, you can scan your library in minutes and reclaim significant storage.</p>
     </details>
 
-            <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">How do I clear system storage on iPhone?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">There is no direct button to clear system storage, but you can reduce it by restarting your iPhone (clears temporary files), offloading unused apps (Settings > General > iPhone Storage > select app > Offload App), clearing Safari cache (Settings > Safari > Clear History and Website Data), and deleting old iOS update files. If system storage exceeds 15 GB consistently, a full backup-and-restore cycle can reset it to normal levels.</p></div>
+            <details data-blog-faq>
+      <summary>How do I clear system storage on iPhone?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">There is no direct button to clear system storage, but you can reduce it by restarting your iPhone (clears temporary files), offloading unused apps (Settings > General > iPhone Storage > select app > Offload App), clearing Safari cache (Settings > Safari > Clear History and Website Data), and deleting old iOS update files. If system storage exceeds 15 GB consistently, a full backup-and-restore cycle can reset it to normal levels.</p>
     </details>
       </div>
 

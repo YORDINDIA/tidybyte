@@ -4,18 +4,15 @@
 
   <!-- BLOG_HERO -->
 
-  <nav aria-labelledby="toc-h" class="clay-card mt-10 p-5 sm:p-6">
-    <h2 id="toc-h" class="font-display text-sm font-semibold uppercase tracking-[0.12em] text-muted">On this page</h2>
-    <ol class="mt-3 space-y-2 text-[15px]">
-      <li><a href="#tinder-for-photos-app-section-1" class="link decoration-1">Why Traditional Photo Cleanup Fails</a></li>
-      <li><a href="#tinder-for-photos-app-section-2" class="link decoration-1">The Psychology of Binary Choices</a></li>
-      <li><a href="#tinder-for-photos-app-section-3" class="link decoration-1">How the Swipe Mechanism Works</a></li>
-      <li><a href="#tinder-for-photos-app-section-4" class="link decoration-1">Real Speed Benchmarks</a></li>
-      <li><a href="#tinder-for-photos-app-section-5" class="link decoration-1">TidyByte&#x27;s Implementation</a></li>
-      <li><a href="#tinder-for-photos-app-section-6" class="link decoration-1">Tips for an Effective Swipe Session</a></li>
-      <li><a href="#faq" class="link decoration-1">Frequently Asked Questions</a></li>
+  <ol data-blog-toc>
+      <li><a href="#tinder-for-photos-app-section-1">Why Traditional Photo Cleanup Fails</a></li>
+      <li><a href="#tinder-for-photos-app-section-2">The Psychology of Binary Choices</a></li>
+      <li><a href="#tinder-for-photos-app-section-3">How the Swipe Mechanism Works</a></li>
+      <li><a href="#tinder-for-photos-app-section-4">Real Speed Benchmarks</a></li>
+      <li><a href="#tinder-for-photos-app-section-5">TidyByte&#x27;s Implementation</a></li>
+      <li><a href="#tinder-for-photos-app-section-6">Tips for an Effective Swipe Session</a></li>
+      <li><a href="#faq">Frequently Asked Questions</a></li>
     </ol>
-  </nav>
 
     <!-- Breadcrumb -->
     <nav aria-label="Breadcrumb" class="container-prose mx-auto max-w-prose mt-6 text-sm">
@@ -65,7 +62,7 @@
 
       <div class="mt-6 overflow-x-auto">
         <div class="clay-card mt-6 overflow-x-auto p-1">
-<table class="w-full min-w-[36rem] text-left text-sm">
+<template data-blog-table><table class="w-full min-w-[36rem] text-left text-sm">
           <thead>
             <tr class="border-b border-hairline">
               <th class="px-3 py-3 font-semibold text-ink">Method</th>
@@ -76,16 +73,16 @@
           </thead>
           <tbody class="muted">
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">iOS Photos app (grid + select)</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">20&ndash;35</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">30&ndash;50 min</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">5&ndash;8 min</td>
+              <td>iOS Photos app (grid + select)</td>
+              <td>20&ndash;35</td>
+              <td>30&ndash;50 min</td>
+              <td>5&ndash;8 min</td>
             </tr>
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Third-party grid cleaners</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">30&ndash;50</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">20&ndash;33 min</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">8&ndash;12 min</td>
+              <td>Third-party grid cleaners</td>
+              <td>30&ndash;50</td>
+              <td>20&ndash;33 min</td>
+              <td>8&ndash;12 min</td>
             </tr>
             <tr class="border-b border-hairline">
               <td class="py-3 pr-4 text-ink font-medium border-t border-hairline px-3 py-2.5 align-top">Swipe-based cleanup</td>
@@ -94,7 +91,7 @@
               <td class="py-3 text-ink font-medium border-t border-hairline px-3 py-2.5 align-top">15&ndash;25 min</td>
             </tr>
           </tbody>
-        </table>
+        </table></template>
     </div>
       </div>
 
@@ -131,39 +128,29 @@
       <h2 id="faq" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">Frequently Asked Questions</h2>
 
       <div class="mt-6 space-y-3">
-            <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">What is the Tinder for Photos method?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">The Tinder for Photos method applies a binary swipe interface to photo cleanup. Instead of browsing albums and manually selecting photos, you see one photo at a time and make a single decision: keep or delete. This mimics the fast decision loop made popular by dating apps, and it dramatically reduces the mental effort required to sort through thousands of images.</p></div>
+            <details data-blog-faq>
+      <summary>What is the Tinder for Photos method?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">The Tinder for Photos method applies a binary swipe interface to photo cleanup. Instead of browsing albums and manually selecting photos, you see one photo at a time and make a single decision: keep or delete. This mimics the fast decision loop made popular by dating apps, and it dramatically reduces the mental effort required to sort through thousands of images.</p>
     </details>
 
-            <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">Why does swiping work for photo cleanup?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">Swiping works because it reduces complex multi-choice decisions into simple binary ones. Cognitive psychology research shows that binary choices require significantly less mental energy than evaluating multiple options. When you see one photo at a time, your brain can make a gut keep-or-delete call in under two seconds, compared to 5&ndash;10 seconds per photo when scrolling through a grid.</p></div>
+            <details data-blog-faq>
+      <summary>Why does swiping work for photo cleanup?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">Swiping works because it reduces complex multi-choice decisions into simple binary ones. Cognitive psychology research shows that binary choices require significantly less mental energy than evaluating multiple options. When you see one photo at a time, your brain can make a gut keep-or-delete call in under two seconds, compared to 5&ndash;10 seconds per photo when scrolling through a grid.</p>
     </details>
 
-            <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">How fast can I clean photos by swiping?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">Most users can process 60 to 100 photos per minute using a swipe-based interface. In a typical 10-minute session, that translates to 600&ndash;1,000 photos reviewed. By comparison, traditional grid-based cleanup in the Photos app averages around 200&ndash;300 photos in the same timeframe. The swipe method is roughly three times faster because each decision is atomic and requires no navigation between screens.</p></div>
+            <details data-blog-faq>
+      <summary>How fast can I clean photos by swiping?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">Most users can process 60 to 100 photos per minute using a swipe-based interface. In a typical 10-minute session, that translates to 600&ndash;1,000 photos reviewed. By comparison, traditional grid-based cleanup in the Photos app averages around 200&ndash;300 photos in the same timeframe. The swipe method is roughly three times faster because each decision is atomic and requires no navigation between screens.</p>
     </details>
 
-            <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">Is there an app like Tinder for photos?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">Yes, TidyByte is a free iPhone app that uses exactly this swipe mechanic for photo cleanup. It is open-source, runs entirely on your device with no account or cloud upload required, and supports swipe-to-delete alongside other cleanup tools like duplicate detection, blurry photo removal, and video compression.</p></div>
+            <details data-blog-faq>
+      <summary>Is there an app like Tinder for photos?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">Yes, TidyByte is a free iPhone app that uses exactly this swipe mechanic for photo cleanup. It is open-source, runs entirely on your device with no account or cloud upload required, and supports swipe-to-delete alongside other cleanup tools like duplicate detection, blurry photo removal, and video compression.</p>
     </details>
 
-            <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">How does TidyByte use the swipe mechanic?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-3 text-base leading-relaxed">TidyByte presents your photos one at a time in a fullscreen swipe session. Swipe left to mark a photo for deletion, swipe right to keep it. You can undo any decision instantly and review your delete pile before confirming. The app also lets you filter by album, date range, or media type before starting a session, so you can target specific areas of your library.</p></div>
+            <details data-blog-faq>
+      <summary>How does TidyByte use the swipe mechanic?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">TidyByte presents your photos one at a time in a fullscreen swipe session. Swipe left to mark a photo for deletion, swipe right to keep it. You can undo any decision instantly and review your delete pile before confirming. The app also lets you filter by album, date range, or media type before starting a session, so you can target specific areas of your library.</p>
     </details>
       </div>
 

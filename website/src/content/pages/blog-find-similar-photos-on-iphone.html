@@ -4,18 +4,15 @@
 
   <!-- BLOG_HERO -->
 
-  <nav aria-labelledby="toc-h" class="clay-card mt-10 p-5 sm:p-6">
-    <h2 id="toc-h" class="font-display text-sm font-semibold uppercase tracking-[0.12em] text-muted">On this page</h2>
-    <ol class="mt-3 space-y-2 text-[15px]">
-      <li><a href="#find-similar-photos-on-iphone-section-1" class="link decoration-1">What Are Similar Photos?</a></li>
-      <li><a href="#find-similar-photos-on-iphone-section-2" class="link decoration-1">How TidyByte Detects Visual Similarity</a></li>
-      <li><a href="#find-similar-photos-on-iphone-section-3" class="link decoration-1">Apple Vision Feature Prints Explained</a></li>
-      <li><a href="#find-similar-photos-on-iphone-section-4" class="link decoration-1">Reviewing Similar Photo Groups</a></li>
-      <li><a href="#find-similar-photos-on-iphone-section-5" class="link decoration-1">Choosing the Best Shot</a></li>
-      <li><a href="#find-similar-photos-on-iphone-section-6" class="link decoration-1">Space Savings from Similar Photo Cleanup</a></li>
-      <li><a href="#faq" class="link decoration-1">Frequently Asked Questions</a></li>
+  <ol data-blog-toc>
+      <li><a href="#find-similar-photos-on-iphone-section-1">What Are Similar Photos?</a></li>
+      <li><a href="#find-similar-photos-on-iphone-section-2">How TidyByte Detects Visual Similarity</a></li>
+      <li><a href="#find-similar-photos-on-iphone-section-3">Apple Vision Feature Prints Explained</a></li>
+      <li><a href="#find-similar-photos-on-iphone-section-4">Reviewing Similar Photo Groups</a></li>
+      <li><a href="#find-similar-photos-on-iphone-section-5">Choosing the Best Shot</a></li>
+      <li><a href="#find-similar-photos-on-iphone-section-6">Space Savings from Similar Photo Cleanup</a></li>
+      <li><a href="#faq">Frequently Asked Questions</a></li>
     </ol>
-  </nav>
 
     <article class="container-prose mx-auto max-w-prose">
       <nav aria-label="Breadcrumb" class="mt-6 text-sm text-muted">
@@ -75,7 +72,7 @@
 
       <div class="mt-6 overflow-x-auto">
         <div class="clay-card mt-6 overflow-x-auto p-1">
-<table class="w-full min-w-[36rem] text-left text-sm">
+<template data-blog-table><table class="w-full min-w-[36rem] text-left text-sm">
           <thead>
             <tr class="border-b border-hairline">
               <th class="px-3 py-3 font-semibold text-ink">Detection Stage</th>
@@ -85,22 +82,22 @@
           </thead>
           <tbody class="muted">
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Exact duplicates</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">SHA-256 hash comparison</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Binary-identical files, re-saves, backup restores</td>
+              <td>Exact duplicates</td>
+              <td>SHA-256 hash comparison</td>
+              <td>Binary-identical files, re-saves, backup restores</td>
             </tr>
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Near-duplicates</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Vision feature print distance</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Burst shots, HDR variants, retakes, similar crops</td>
+              <td>Near-duplicates</td>
+              <td>Vision feature print distance</td>
+              <td>Burst shots, HDR variants, retakes, similar crops</td>
             </tr>
             <tr>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Configurable threshold</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">User-adjustable similarity slider</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">Fine-tune from strict (very similar only) to loose (similar scenes)</td>
+              <td>Configurable threshold</td>
+              <td>User-adjustable similarity slider</td>
+              <td>Fine-tune from strict (very similar only) to loose (similar scenes)</td>
             </tr>
           </tbody>
-        </table>
+        </table></template>
     </div>
       </div>
 
@@ -158,7 +155,7 @@
         <h3 class="mt-8 text-lg font-semibold text-ink">Real-world storage impact</h3>
         <div class="mt-4 overflow-x-auto">
           <div class="clay-card mt-6 overflow-x-auto p-1">
-<table class="w-full min-w-[36rem] text-left text-sm">
+<template data-blog-table><table class="w-full min-w-[36rem] text-left text-sm">
             <thead>
               <tr class="border-b border-hairline">
                 <th class="px-3 py-3 font-semibold text-ink">Library Size</th>
@@ -168,27 +165,27 @@
             </thead>
             <tbody class="muted">
               <tr class="border-b border-hairline">
-                <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">2,000 photos</td>
-                <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">~300 (15%)</td>
-                <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">0.6–1.2 GB</td>
+                <td>2,000 photos</td>
+                <td>~300 (15%)</td>
+                <td>0.6–1.2 GB</td>
               </tr>
               <tr class="border-b border-hairline">
-                <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">5,000 photos</td>
-                <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">~850 (17%)</td>
-                <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">1.7–3.4 GB</td>
+                <td>5,000 photos</td>
+                <td>~850 (17%)</td>
+                <td>1.7–3.4 GB</td>
               </tr>
               <tr class="border-b border-hairline">
-                <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">10,000 photos</td>
-                <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">~1,800 (18%)</td>
-                <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">3.6–7.2 GB</td>
+                <td>10,000 photos</td>
+                <td>~1,800 (18%)</td>
+                <td>3.6–7.2 GB</td>
               </tr>
               <tr>
-                <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">20,000+ photos</td>
-                <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">~4,000 (20%)</td>
-                <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">8–16 GB</td>
+                <td>20,000+ photos</td>
+                <td>~4,000 (20%)</td>
+                <td>8–16 GB</td>
               </tr>
             </tbody>
-          </table>
+          </table></template>
     </div>
         </div>
       </div>
@@ -201,39 +198,29 @@
       <h2 id="faq" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">Frequently Asked Questions</h2>
 
       <div class="mt-6 space-y-4">
-            <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">How do I find similar photos on my iPhone?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-4 text-base leading-relaxed sm:text-lg">Open the Photos app and go to Albums &gt; Duplicates to see exact duplicates Apple has identified. For near-duplicates and visually similar photos that differ slightly in framing or exposure, use a dedicated app like TidyByte that analyzes your entire library and groups photos that look alike &mdash; even if they are not byte-for-byte identical.</p></div>
+            <details data-blog-faq>
+      <summary>How do I find similar photos on my iPhone?</summary>
+      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">Open the Photos app and go to Albums &gt; Duplicates to see exact duplicates Apple has identified. For near-duplicates and visually similar photos that differ slightly in framing or exposure, use a dedicated app like TidyByte that analyzes your entire library and groups photos that look alike &mdash; even if they are not byte-for-byte identical.</p>
     </details>
 
-            <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">What is the difference between duplicate and similar photos?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-4 text-base leading-relaxed sm:text-lg">Duplicate photos are exact copies with identical file content, often caused by saving the same image twice or restoring from a backup. Similar photos look nearly the same but differ in subtle ways &mdash; a slightly different angle, timing, exposure, or crop. They typically come from burst shots, HDR brackets, or taking multiple photos of the same scene.</p></div>
+            <details data-blog-faq>
+      <summary>What is the difference between duplicate and similar photos?</summary>
+      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">Duplicate photos are exact copies with identical file content, often caused by saving the same image twice or restoring from a backup. Similar photos look nearly the same but differ in subtle ways &mdash; a slightly different angle, timing, exposure, or crop. They typically come from burst shots, HDR brackets, or taking multiple photos of the same scene.</p>
     </details>
 
-            <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">Can iPhone find photos that look alike?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-4 text-base leading-relaxed sm:text-lg">The built-in Photos app only detects exact duplicates, not visually similar photos. Apple's on-device intelligence can identify faces and scenes for search, but it does not surface groups of look-alike shots for you to review. A third-party app to find similar photos on iPhone, such as TidyByte, fills this gap by comparing visual features across your entire library.</p></div>
+            <details data-blog-faq>
+      <summary>Can iPhone find photos that look alike?</summary>
+      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">The built-in Photos app only detects exact duplicates, not visually similar photos. Apple's on-device intelligence can identify faces and scenes for search, but it does not surface groups of look-alike shots for you to review. A third-party app to find similar photos on iPhone, such as TidyByte, fills this gap by comparing visual features across your entire library.</p>
     </details>
 
-            <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">How does TidyByte detect similar photos?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-4 text-base leading-relaxed sm:text-lg">TidyByte uses Apple's Vision framework to generate a feature print &mdash; a mathematical representation of each photo's visual content. It then compares these feature prints to calculate a similarity score between every pair of images. Photos that exceed a configurable similarity threshold are grouped together, letting you review them side by side and keep only your favorites.</p></div>
+            <details data-blog-faq>
+      <summary>How does TidyByte detect similar photos?</summary>
+      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">TidyByte uses Apple's Vision framework to generate a feature print &mdash; a mathematical representation of each photo's visual content. It then compares these feature prints to calculate a similarity score between every pair of images. Photos that exceed a configurable similarity threshold are grouped together, letting you review them side by side and keep only your favorites.</p>
     </details>
 
-            <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">How much space do similar photos waste?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-4 text-base leading-relaxed sm:text-lg">A single iPhone photo averages 2–5 MB. If you take three or four similar shots of every scene, as most people do, you can easily accumulate 10–20 GB of near-duplicates over a year. TidyByte users typically reclaim 15–30% of their photo library storage by reviewing and removing similar photos they no longer need.</p></div>
+            <details data-blog-faq>
+      <summary>How much space do similar photos waste?</summary>
+      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">A single iPhone photo averages 2–5 MB. If you take three or four similar shots of every scene, as most people do, you can easily accumulate 10–20 GB of near-duplicates over a year. TidyByte users typically reclaim 15–30% of their photo library storage by reviewing and removing similar photos they no longer need.</p>
     </details>
       </div>
 

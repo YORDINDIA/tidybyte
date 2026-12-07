@@ -4,18 +4,15 @@
 
   <!-- BLOG_HERO -->
 
-  <nav aria-labelledby="toc-h" class="clay-card mt-10 p-5 sm:p-6">
-    <h2 id="toc-h" class="font-display text-sm font-semibold uppercase tracking-[0.12em] text-muted">On this page</h2>
-    <ol class="mt-3 space-y-2 text-[15px]">
-      <li><a href="#how-much-space-do-live-photos-take-section-1" class="link decoration-1">Live Photo File Structure</a></li>
-      <li><a href="#how-much-space-do-live-photos-take-section-2" class="link decoration-1">File Size Comparison: Live vs. Still</a></li>
-      <li><a href="#how-much-space-do-live-photos-take-section-3" class="link decoration-1">Resolution Impact on File Size</a></li>
-      <li><a href="#how-much-space-do-live-photos-take-section-4" class="link decoration-1">How Many Live Photos Fill 64GB?</a></li>
-      <li><a href="#how-much-space-do-live-photos-take-section-5" class="link decoration-1">Converting to Save Space</a></li>
-      <li><a href="#how-much-space-do-live-photos-take-section-6" class="link decoration-1">Real-World Storage Impact</a></li>
-      <li><a href="#faq" class="link decoration-1">Frequently Asked Questions</a></li>
+  <ol data-blog-toc>
+      <li><a href="#how-much-space-do-live-photos-take-section-1">Live Photo File Structure</a></li>
+      <li><a href="#how-much-space-do-live-photos-take-section-2">File Size Comparison: Live vs. Still</a></li>
+      <li><a href="#how-much-space-do-live-photos-take-section-3">Resolution Impact on File Size</a></li>
+      <li><a href="#how-much-space-do-live-photos-take-section-4">How Many Live Photos Fill 64GB?</a></li>
+      <li><a href="#how-much-space-do-live-photos-take-section-5">Converting to Save Space</a></li>
+      <li><a href="#how-much-space-do-live-photos-take-section-6">Real-World Storage Impact</a></li>
+      <li><a href="#faq">Frequently Asked Questions</a></li>
     </ol>
-  </nav>
 
     <article class="container-prose mx-auto max-w-prose">
 
@@ -49,7 +46,7 @@
 
       <div class="mt-6 overflow-x-auto">
         <div class="clay-card mt-6 overflow-x-auto p-1">
-<table class="w-full min-w-[36rem] text-left text-sm">
+<template data-blog-table><table class="w-full min-w-[36rem] text-left text-sm">
           <thead>
             <tr class="border-b border-hairline">
               <th class="px-3 py-3 font-semibold text-ink">Capture Type</th>
@@ -60,31 +57,31 @@
           </thead>
           <tbody class="muted">
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Still only</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">HEIC</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">~2.0 MB</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">&mdash;</td>
+              <td>Still only</td>
+              <td>HEIC</td>
+              <td>~2.0 MB</td>
+              <td>&mdash;</td>
             </tr>
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Live Photo</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">HEIC + MOV</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">~4.5 MB</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">+125%</td>
+              <td>Live Photo</td>
+              <td>HEIC + MOV</td>
+              <td>~4.5 MB</td>
+              <td>+125%</td>
             </tr>
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Still only</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">JPEG</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">~3.2 MB</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">&mdash;</td>
+              <td>Still only</td>
+              <td>JPEG</td>
+              <td>~3.2 MB</td>
+              <td>&mdash;</td>
             </tr>
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">Live Photo</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">JPEG + MOV</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">~5.8 MB</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">+81%</td>
+              <td>Live Photo</td>
+              <td>JPEG + MOV</td>
+              <td>~5.8 MB</td>
+              <td>+81%</td>
             </tr>
           </tbody>
-        </table>
+        </table></template>
     </div>
       </div>
 
@@ -99,7 +96,7 @@
 
       <div class="mt-6 overflow-x-auto">
         <div class="clay-card mt-6 overflow-x-auto p-1">
-<table class="w-full min-w-[36rem] text-left text-sm">
+<template data-blog-table><table class="w-full min-w-[36rem] text-left text-sm">
           <thead>
             <tr class="border-b border-hairline">
               <th class="px-3 py-3 font-semibold text-ink">Resolution</th>
@@ -110,31 +107,31 @@
           </thead>
           <tbody class="muted">
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">12 MP</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">~2.0 MB</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">~2.5 MB</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">~4.5 MB</td>
+              <td>12 MP</td>
+              <td>~2.0 MB</td>
+              <td>~2.5 MB</td>
+              <td>~4.5 MB</td>
             </tr>
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">24 MP</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">~3.5 MB</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">~2.5 MB</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">~6.0 MB</td>
+              <td>24 MP</td>
+              <td>~3.5 MB</td>
+              <td>~2.5 MB</td>
+              <td>~6.0 MB</td>
             </tr>
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">48 MP</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">~5.5 MB</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">~2.5 MB</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">~8.0 MB</td>
+              <td>48 MP</td>
+              <td>~5.5 MB</td>
+              <td>~2.5 MB</td>
+              <td>~8.0 MB</td>
             </tr>
             <tr class="border-b border-hairline">
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">48 MP ProRAW</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">~12.0 MB</td>
-              <td class="py-3 pr-4 border-t border-hairline px-3 py-2.5 align-top">~2.5 MB</td>
-              <td class="py-3 border-t border-hairline px-3 py-2.5 align-top">~14.5 MB</td>
+              <td>48 MP ProRAW</td>
+              <td>~12.0 MB</td>
+              <td>~2.5 MB</td>
+              <td>~14.5 MB</td>
             </tr>
           </tbody>
-        </table>
+        </table></template>
     </div>
       </div>
 
@@ -190,39 +187,29 @@
         <h2 id="faq" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">Frequently Asked Questions</h2>
 
         <div class="mt-6 space-y-4">
-              <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">How big is a Live Photo file?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-4 text-base leading-relaxed sm:text-lg">A typical Live Photo file ranges from 3.5 MB to 8 MB depending on resolution. A 12 MP Live Photo averages around 4.5 MB total, while a 48 MP ProRAW Live Photo can exceed 15 MB. The 1.5-second video portion alone accounts for roughly 50 to 60 percent of the total file size, which is why converting Live Photos to stills is such an effective way to free up space.</p></div>
+              <details data-blog-faq>
+      <summary>How big is a Live Photo file?</summary>
+      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">A typical Live Photo file ranges from 3.5 MB to 8 MB depending on resolution. A 12 MP Live Photo averages around 4.5 MB total, while a 48 MP ProRAW Live Photo can exceed 15 MB. The 1.5-second video portion alone accounts for roughly 50 to 60 percent of the total file size, which is why converting Live Photos to stills is such an effective way to free up space.</p>
     </details>
 
-              <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">Do Live Photos use more storage than regular photos?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-4 text-base leading-relaxed sm:text-lg">Yes. Live Photos use approximately 50 to 80 percent more storage than a standard still photo taken with the same camera settings. This is because each Live Photo bundles a JPEG or HEIC still image together with a 1.5-second MOV video clip. The two files share the same capture moment but are stored as a paired asset, and the video component is the primary driver of the extra storage consumption.</p></div>
+              <details data-blog-faq>
+      <summary>Do Live Photos use more storage than regular photos?</summary>
+      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">Yes. Live Photos use approximately 50 to 80 percent more storage than a standard still photo taken with the same camera settings. This is because each Live Photo bundles a JPEG or HEIC still image together with a 1.5-second MOV video clip. The two files share the same capture moment but are stored as a paired asset, and the video component is the primary driver of the extra storage consumption.</p>
     </details>
 
-              <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">How much space do 1,000 Live Photos take?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-4 text-base leading-relaxed sm:text-lg">One thousand Live Photos captured on a modern iPhone at 12 MP in HEIC format will consume roughly 4.5 GB of storage. At 24 MP resolution on iPhone 15 Pro or newer, the same number of photos takes closer to 7 GB. If you shoot in JPEG instead of HEIC, expect around 6 GB for 1,000 Live Photos. Over a year of regular shooting, these numbers add up quickly.</p></div>
+              <details data-blog-faq>
+      <summary>How much space do 1,000 Live Photos take?</summary>
+      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">One thousand Live Photos captured on a modern iPhone at 12 MP in HEIC format will consume roughly 4.5 GB of storage. At 24 MP resolution on iPhone 15 Pro or newer, the same number of photos takes closer to 7 GB. If you shoot in JPEG instead of HEIC, expect around 6 GB for 1,000 Live Photos. Over a year of regular shooting, these numbers add up quickly.</p>
     </details>
 
-              <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">Is it worth converting Live Photos to stills?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-4 text-base leading-relaxed sm:text-lg">It depends on how much you value the motion and audio. Converting a Live Photo to a still saves roughly 50 to 60 percent of its file size. If you have hundreds or thousands of Live Photos that you rarely play back, converting them to stills is one of the fastest ways to reclaim storage. Apps like <a class="link hover:underline" href="/">TidyByte</a> can help you identify and batch-convert Live Photos you no longer need in motion form, making the process take minutes instead of hours.</p></div>
+              <details data-blog-faq>
+      <summary>Is it worth converting Live Photos to stills?</summary>
+      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">It depends on how much you value the motion and audio. Converting a Live Photo to a still saves roughly 50 to 60 percent of its file size. If you have hundreds or thousands of Live Photos that you rarely play back, converting them to stills is one of the fastest ways to reclaim storage. Apps like <a class="link hover:underline" href="/">TidyByte</a> can help you identify and batch-convert Live Photos you no longer need in motion form, making the process take minutes instead of hours.</p>
     </details>
 
-              <details class="clay-card group p-5 sm:p-6">
-      <summary class="faq-summary">How do I check Live Photo file sizes?
-        <!-- FAQ_CHEVRON -->
-      </summary>
-      <div class="muted mt-4 leading-relaxed"><p class="muted mt-4 text-base leading-relaxed sm:text-lg">Open the Photos app, select a Live Photo, tap the info button (i), and you will see the file size listed. Alternatively, connect your iPhone to a Mac, open Image Capture, and view sizes in list mode. For a bulk overview of how much storage your photos are consuming, go to Settings > General > iPhone Storage > Photos. For a detailed breakdown sorted by file type and size, <a class="link hover:underline" href="/">TidyByte's storage analysis</a> gives you the full picture in seconds.</p></div>
+              <details data-blog-faq>
+      <summary>How do I check Live Photo file sizes?</summary>
+      <p class="muted mt-4 text-base leading-relaxed sm:text-lg">Open the Photos app, select a Live Photo, tap the info button (i), and you will see the file size listed. Alternatively, connect your iPhone to a Mac, open Image Capture, and view sizes in list mode. For a bulk overview of how much storage your photos are consuming, go to Settings > General > iPhone Storage > Photos. For a detailed breakdown sorted by file type and size, <a class="link hover:underline" href="/">TidyByte's storage analysis</a> gives you the full picture in seconds.</p>
     </details>
         </div>
       </section>

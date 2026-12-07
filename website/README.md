@@ -17,7 +17,7 @@ src/
 ├── content/pages/    # Page bodies as HTML for every page except home
 │                     # (support, privacy, changelog, 404, tool-<slug>.html
 │                     # per tool page, one blog-<slug>.html per post).
-├── content/blog/     # Shared article header, byline and hero image
+├── content/blog/     # Shared article header, hero, contents list and FAQ
 ├── generated/home/   # Localized components generated automatically by Astro
 ├── layouts/SiteLayout.astro  # The <html>/<head> assembly (SEO/OG/hreflang/
 │                     # JSON-LD) + chrome; every page renders through it
@@ -55,8 +55,11 @@ The blog post HTML uses the `BLOG_HEADER`, `BLOG_HERO` and `BLOG_RELATED`
 comment markers for shared markup. Each post selects its related articles in
 `src/data/pages.ts`. Cards use the linked post's image, date and reading time
 and accept a per-link heading when the editor chooses a shorter label. The
-build reads article FAQ structured data from the same `details > summary.faq-summary`
-questions and answers that readers see.
+build renders a shared contents list for `<ol data-blog-toc>`. Each
+`<details data-blog-faq>` contains a summary and its answer, used for both
+the visible disclosure and FAQ structured data. Wrap a comparison table in
+`<template data-blog-table>` for default cell spacing. An explicit cell
+class takes precedence.
 
 ## Tool landing pages (SEO / GEO / AEO)
 
