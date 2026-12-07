@@ -28,7 +28,12 @@ final class CleanupReviewPresentationTests: XCTestCase {
         }
     }
 
-    func testDefaultGridLabelsIdentifyPhotosAndVideosInEveryAppLanguage() {
+    func testDefaultGridLabelsIdentifyPhotosAndVideosInEveryAppLanguage() throws {
+        func rendered(_ key: LocalizedStringKey, language: AppLanguage) throws -> Data {
+            let content = Text(key).environment(\.locale, Locale(identifier: language.rawValue)).fixedSize()
+            return try XCTUnwrap(ImageRenderer(content: content).uiImage?.pngData())
+        }
+
         let previous = LanguagePreferenceStore.stored()
         defer { LanguagePreferenceStore.save(previous) }
         for language in AppLanguage.concreteLanguages {
@@ -42,7 +47,9 @@ final class CleanupReviewPresentationTests: XCTestCase {
                     let cell = SelectableMediaGridCell<EmptyView>(asset: asset, isSelected: false,
                                                                  onPreview: {}, onToggleSelection: {})
                     let expected: LocalizedStringKey = kind == .video ? "Preview video, \(asset.displaySize)" : "Preview photo, \(asset.displaySize)"
-                    XCTAssertEqual(cell.previewAccessibilityLabel, expected)
+                    XCTAssertEqual(try rendered(cell.previewAccessibilityLabel, language: language),
+                                   try rendered(expected, language: language),
+                                   "\(language.rawValue), \(kind), \(bytes) bytes")
                     XCTAssertEqual(cell.itemName, L10n.string(kind == .video ? "Video" : "Photo", language: language))
                 }
             }
