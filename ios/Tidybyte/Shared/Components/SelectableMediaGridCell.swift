@@ -83,17 +83,7 @@ struct SelectableMediaGridCell<MenuContent: View>: View {
                 VStack {
                     Spacer()
                     HStack {
-                        Text(verbatim: bottomBadgeText)
-                            .font(.caption2.monospacedDigit())
-                            // One line: at large text sizes a wrapped badge
-                            // covered half the photo.
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.5)
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, Spacing.xs + 2)
-                            .padding(.vertical, 2)
-                            .background(.black.opacity(0.68), in: Capsule())
-                            .padding(Spacing.xs)
+                        MediaGridBadge(text: bottomBadgeText)
                         Spacer()
                     }
                 }
@@ -148,3 +138,20 @@ struct SelectableMediaGridCell<MenuContent: View>: View {
     }
 }
 
+struct MediaGridBadge: View {
+    let text: String
+
+    var body: some View {
+        Text(verbatim: text)
+            .font(.caption2.monospacedDigit())
+            // One line: at large text sizes a wrapped badge
+            // covered half the photo.
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .foregroundStyle(.white)
+            .padding(.horizontal, Spacing.xs + 2)
+            .padding(.vertical, 2)
+            .background(.black.opacity(0.68), in: Capsule())
+            .padding(Spacing.xs)
+    }
+}
