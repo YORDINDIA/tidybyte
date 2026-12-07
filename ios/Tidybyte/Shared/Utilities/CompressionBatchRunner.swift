@@ -74,6 +74,7 @@ final class CompressionSession {
     /// stored property needs no availability check.
     private var continuedTask: AnyObject?
     private var ended = false
+    private var resourceReads: [CancelRelay] = []
     /// iOS ended this session's background time. It asks again on return.
     private var lostBackgroundTime = false {
         didSet {
@@ -216,6 +217,7 @@ final class CompressionSession {
         guard !ended else { return }
         ended = true
         lostBackgroundTime = false
+        cancelResourceReads()
         Self.active -= 1
         if Self.active == 0 {
             UIApplication.shared.isIdleTimerDisabled = Self.idleTimerWasDisabled
@@ -237,8 +239,27 @@ final class CompressionSession {
     func backgroundTimeEnded() {
         guard !ended else { return }
         lostBackgroundTime = true
+        cancelResourceReads()
         stopBackgroundTime()
         finishContinuedTask(success: false)
+    }
+
+    /// Expiry ends a PhotoKit read immediately. The owning batch stays alive
+    /// and retries that item after obtaining fresh background time.
+    func beginResourceRead() -> CancelRelay {
+        let relay = CancelRelay()
+        if ended || lostBackgroundTime { relay.cancel() } else { resourceReads.append(relay) }
+        return relay
+    }
+
+    func finishResourceRead(_ relay: CancelRelay) {
+        resourceReads.removeAll { $0 === relay }
+    }
+
+    private func cancelResourceReads() {
+        let reads = resourceReads
+        resourceReads.removeAll()
+        for read in reads { read.cancel() }
     }
 
     private func stopBackgroundTime() {
