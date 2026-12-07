@@ -4,8 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    # Run the same checks on the follow-up while its base PR is under review.
-    branches: [main, codex/performance-and-regression-properties]
+    branches: [main]
 
 # A new push to a pull request cancels that PR's older run, which no one will
 # read. Each commit on main gets its own group, so main runs neither wait for
