@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 import SwiftData
 @testable import Tidybyte
@@ -29,6 +30,68 @@ final class SwipeFlowRegressionTests: XCTestCase {
         )
         viewModel.assets = (0..<assetCount).map { makeAsset(id: "asset-\($0)") }
         return viewModel
+    }
+
+    @Observable private final class DisplayInput { var scale: CGFloat = 1 }
+
+    private struct ScaledDeck: View {
+        let model: SwipeSessionViewModel
+        let input: DisplayInput
+        var body: some View {
+            SwipeCardDeck(viewModel: model, onUndoHint: { _ in })
+                .frame(width: 320, height: 480)
+                .environment(\.dynamicTypeSize, .accessibility1)
+                .environment(\.displayScale, input.scale)
+        }
+    }
+
+    func testScaleOnlyChangesRepublishTheDeckTargetAndReplaceTheCacheAtThoseExactSizes() async throws {
+        let deck = try makeViewModel(assetCount: 0)
+        let input = DisplayInput()
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIHostingController(rootView: ScaledDeck(model: deck, input: input))
+        window.isHidden = false
+        defer { window.isHidden = true }
+        func waitFor(_ condition: () -> Bool) async -> Bool {
+            let deadline = ContinuousClock.now.advanced(by: .seconds(3))
+            while !condition(), ContinuousClock.now < deadline { try? await Task.sleep(for: .milliseconds(10)) }
+            return condition()
+        }
+        let measured = await waitFor { deck.renderTarget != .zero }
+        guard measured else { return XCTFail("The mounted deck did not publish its initial target") }
+        let points = deck.renderTarget
+        var observedTargets = [points]
+        for scale: CGFloat in [2, 3, 1, 3, 2] {
+            input.scale = scale
+            let expected = CGSize(width: points.width * scale, height: points.height * scale)
+            let updated = await waitFor { deck.renderTarget == expected }
+            guard updated else { return XCTFail("Scale \(scale) did not republish the unchanged point-size deck") }
+            observedTargets.append(deck.renderTarget)
+        }
+
+        // Replay the mounted deck's targets through a populated session; only the PhotoKit I/O is replaced.
+        for count in [1, 9, 12] {
+            let session = try makeViewModel(assetCount: count)
+            let windowIDs = Set(session.assets.prefix(10).map(\.id))
+            var starts = [CGSize](), stops = [CGSize]()
+            session.startImageCache = { ids, target in
+                XCTAssertEqual(Set(ids), windowIDs)
+                starts.append(target)
+            }
+            session.stopImageCache = { ids, target in
+                XCTAssertEqual(Set(ids), windowIDs)
+                stops.append(target)
+            }
+            for (index, target) in observedTargets.enumerated() {
+                session.updateRenderTarget(target)
+                session.updateRenderTarget(target)
+                let delivered = await waitFor { starts.count >= index + 1 && stops.count >= index }
+                XCTAssertTrue(delivered)
+                XCTAssertEqual(starts, Array(observedTargets.prefix(index + 1)))
+                XCTAssertEqual(stops, Array(observedTargets.prefix(index)))
+            }
+        }
     }
 
     // MARK: - SWIPE-05: back-to-back swipes

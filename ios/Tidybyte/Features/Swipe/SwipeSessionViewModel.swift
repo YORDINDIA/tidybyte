@@ -186,6 +186,8 @@ final class SwipeSessionViewModel {
     private static let detailWindow = 40
     /// Complete summaries for deck ids. Reads PhotoKit; replaced in tests.
     var loadDetails: @Sendable ([String]) -> [String: AssetSummary]
+    @ObservationIgnored var startImageCache: @MainActor ([String], CGSize) async -> Void
+    @ObservationIgnored var stopImageCache: @MainActor ([String], CGSize) async -> Void
     let filter: SwipeFilter
     /// The saved deck this session reads and writes. Nil: memory only.
     let deckKey: String?
@@ -214,6 +216,8 @@ final class SwipeSessionViewModel {
         self.photoService = photoService
         self.modelContext = modelContext
         self.loadDetails = { [photoService] ids in photoService.fetchSummaries(for: ids) }
+        self.startImageCache = { ids, target in await photoService.startCaching(assetIds: ids, targetSize: target) }
+        self.stopImageCache = { ids, target in await photoService.stopCaching(assetIds: ids, targetSize: target) }
     }
 
     func loadAssetsIfNeeded() async {
@@ -864,7 +868,7 @@ final class SwipeSessionViewModel {
             let releasing = Array(cachedAssetIDs)
             cachedAssetIDs.removeAll()
             Task {
-                await photoService.stopCaching(assetIds: releasing, targetSize: previous)
+                await stopImageCache(releasing, previous)
             }
         }
         prefetchUpcoming(includingCurrent: true)
@@ -954,7 +958,7 @@ final class SwipeSessionViewModel {
         cachedAssetIDs.formUnion(ids)
         let target = renderTarget
         Task {
-            await photoService.startCaching(assetIds: ids, targetSize: target)
+            await startImageCache(ids, target)
         }
     }
 
@@ -971,7 +975,7 @@ final class SwipeSessionViewModel {
         cachedAssetIDs.subtract(stale)
         let target = renderTarget
         Task {
-            await photoService.stopCaching(assetIds: Array(stale), targetSize: target)
+            await stopImageCache(Array(stale), target)
         }
     }
 

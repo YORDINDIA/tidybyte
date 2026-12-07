@@ -184,6 +184,34 @@ final class IOSCleanupAScanTests: XCTestCase {
 
     // MARK: - Duplicates and Similar: items vanish during review
 
+    func testOnlyCurrentLibraryEpochCanFinishSimilarOrDuplicateScans() {
+        defer { ScanResults.resetForTesting() }
+        let assets = [makeAsset(id: "a"), makeAsset(id: "b")]
+        for count in 0...3 {
+            for changes in 0...3 {
+                let epoch = ScanResults.epoch
+                let similar = SimilarPhotosViewModel()
+                let duplicate = DuplicateFinderViewModel()
+                similar.scanState = .scanning(0.9)
+                duplicate.scanState = .scanning(0.9)
+                let ids = (0..<count).map { String($0) }
+                let found = ids.map { SimilarGroup(id: $0, assets: assets, bestAssetId: "a") }
+                similar.groups = found
+                duplicate.exactGroups = ids.map { DuplicateGroup(id: $0, assets: assets, bestAssetId: "a", type: .exact) }
+                duplicate.visualGroups = ids.map { DuplicateGroup(id: $0, assets: assets, bestAssetId: "a", type: .visual) }
+                for _ in 0..<changes { ScanResults.invalidate() }
+                let current = changes == 0
+                XCTAssertEqual(similar.finishScan(groups: found, epoch: epoch, restoringSelection: nil), current)
+                XCTAssertEqual(duplicate.finishScan(epoch: epoch), current)
+                XCTAssertEqual(similar.scanState, current ? .completed : .idle)
+                XCTAssertEqual(duplicate.scanState, current ? .completed : .idle)
+                XCTAssertEqual(similar.groups.map(\.id), current ? ids : [])
+                XCTAssertEqual(duplicate.exactGroups.map(\.id), current ? ids : [])
+                XCTAssertEqual(duplicate.visualGroups.map(\.id), current ? ids : [])
+            }
+        }
+    }
+
     func testDuplicatePruneRemovesGoneItemsAndDropsSmallGroups() {
         let viewModel = DuplicateFinderViewModel()
         viewModel.scanState = .completed

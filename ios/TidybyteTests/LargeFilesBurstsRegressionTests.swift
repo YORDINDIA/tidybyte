@@ -347,6 +347,27 @@ final class LargeFilesBurstsRegressionTests: XCTestCase {
 
     // MARK: - LF: dropped-pick notice states the limit as a file size
 
+    func testRepeatedBelowThresholdSelectionsPublishDistinctEventsForIdenticalMessages() async throws {
+        let model = LargeFilesViewModel()
+        let limit = model.thresholdBytes
+        let usable = makeAsset(id: "at-limit", fileSize: limit, filename: "kept.jpg")
+        let below = (0..<5).map { makeAsset(id: "small-\($0)", fileSize: limit - 1, filename: "small.jpg") }
+        await model.load(fetchAssets: { below + [usable] }, readSelection: { _ in [] })
+        for count in 1...below.count {
+            var events = [LargeFilesViewModel.DroppedSelectionNotice]()
+            for _ in 0..<4 {
+                model.selectedIds = Set(below.prefix(count).map(\.id) + [usable.id, "gone"])
+                await model.load(fetchAssets: { below + [usable] })
+                events.append(try XCTUnwrap(model.droppedSelectionNotice))
+                XCTAssertEqual(model.selectedIds, [usable.id])
+            }
+            XCTAssertEqual(Set(events.map(\.id)).count, events.count)
+            XCTAssertEqual(Set(events.map(\.text)).count, 1)
+            await model.load(fetchAssets: { below + [usable] })
+            XCTAssertNil(model.droppedSelectionNotice)
+        }
+    }
+
     func testDroppedSelectionNoticeFormatsTheThresholdAsBytes() {
         // `thresholdMB` is a Double in megabytes. Formatting it without scaling
         // rendered a 10 MB slider as "10 bytes"; the notice must name the limit
