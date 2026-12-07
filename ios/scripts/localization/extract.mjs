@@ -33,7 +33,7 @@
 
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { generateCatalogs } from './build-catalog.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -294,7 +294,7 @@ function placeholder(expr) {
 }
 
 /** Finds every localizable literal in one file. */
-function scanFile(path) {
+export function scanFile(path) {
   const raw = readFileSync(path, 'utf8');
   const source = stripComments(raw);
   const found = [];
@@ -338,13 +338,13 @@ function scanFile(path) {
     if (!key.trim()) continue;
     // The English plural form, when the call supplies one. The catalog needs
     // it as the base-language `other` variation.
-    const rest = source.slice(literal.end, literal.end + 120);
-    const fallbackMatch = /^\s*,\s*fallback:\s*"/.exec(rest);
-    let fallback;
-    if (fallbackMatch) {
-      const fallbackLiteral = readLiteral(source, literal.end + fallbackMatch[0].length - 1);
-      fallback = fallbackMatch ? toKey(fallbackLiteral?.body ?? '') : undefined;
-    }
+    const languageArg = /\s*,\s*language\s*:/y;
+    languageArg.lastIndex = literal.end;
+    const afterKey = languageArg.test(source) ? argumentEnd(source, languageArg.lastIndex) : literal.end;
+    const fallbackArg = /\s*,\s*fallback\s*:\s*"/y;
+    fallbackArg.lastIndex = afterKey;
+    const fallbackLiteral = fallbackArg.test(source) ? readLiteral(source, fallbackArg.lastIndex - 1) : null;
+    const fallback = fallbackLiteral ? toKey(fallbackLiteral.body) : undefined;
     found.push({ key, fallback, file: relative(ROOT, path) });
   }
 
@@ -874,26 +874,24 @@ function calleeName(expr) {
   return parts.length ? parts[parts.length - 1] : '';
 }
 
-/** The first argument of a call, brace/bracket/paren balanced and string-aware. */
-function firstArgument(source, openParen) {
-  let i = openParen + 1;
+/** End of a Swift argument, respecting nested expressions and quoted commas. */
+function argumentEnd(source, start) {
+  let i = start;
   let depth = 0;
-  let arg = '';
   while (i < source.length) {
     const ch = source[i];
     if (ch === '"') {
       const literal = readLiteral(source, i);
-      if (literal) { arg += source.slice(i, literal.end); i = literal.end; continue; }
+      if (literal) { i = literal.end; continue; }
     }
     if (ch === '(' || ch === '[' || ch === '{') depth += 1;
     else if (ch === ')' || ch === ']' || ch === '}') {
       if (depth === 0) break;
       depth -= 1;
     } else if (ch === ',' && depth === 0) break;
-    arg += ch;
     i += 1;
   }
-  return arg.trim();
+  return i;
 }
 
 /** Values that are numeric, formatted, or otherwise never prose. */
@@ -922,7 +920,7 @@ function scanVerbatimTextCalls() {
     while ((match = callPattern.exec(source)) !== null) {
       const callLine = source.slice(0, match.index).split('\n').length;
       const open = match.index + match[0].length - 1;
-      const arg = firstArgument(source, open);
+      const arg = source.slice(open + 1, argumentEnd(source, open + 1)).trim();
       if (!arg) continue;
       // A string literal is the localized form; nothing to do.
       if (/^"/.test(arg)) continue;
@@ -1375,4 +1373,4 @@ function main() {
   }
 }
 
-main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
