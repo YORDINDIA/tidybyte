@@ -6,15 +6,15 @@ The baseline for all comparisons is `80c9db9582027c9842c0a65bb4597dc54c59e225`.
 
 | Workload | Before | After | Speedup |
 |---|---:|---:|---:|
-| iOS swipe review, keep 13,500 of 27,000 marked photos | 17,754.4 ms | 18.0 ms | 985× |
+| iOS swipe review, keep 13,500 of 27,000 marked photos | 16,939.4 ms | 18.6 ms | 912× |
 | iOS visual duplicate candidate generation, 27,000 dispersed hashes | 888.1 ms | 320.8 ms | 2.77× |
 | iOS visual duplicate candidate generation, 27,000 clustered hashes | 18,339.0 ms | 1,865.4 ms | 9.83× |
-| Mobile homepage, cold largest contentful paint | 952 ms | 656 ms | 1.45× |
-| Mobile homepage, browser layout CPU time | 639.4 ms | 207.3 ms | 3.08× |
+| Mobile homepage, cold largest contentful paint | 900 ms | 612 ms | 1.47× |
+| Mobile homepage, browser layout CPU time | 536.5 ms | 184.6 ms | 2.91× |
 
-The iOS figures are medians of five alternating optimized Swift runs on Linux. The harness compiles the production methods for each revision and compares results. Review includes list, size and undo updates. Asset fetching, Vision, disk, rendering and simulator startup fall outside these timings.
+The iOS figures are medians of five alternating optimized Swift runs on Linux. The harness compiles the production methods for each revision and compares results. Review includes list, size and undo updates. Asset fetching, Vision, disk, rendering and simulator startup fall outside these timings. An earlier five-pair review run on the same kernel measured 17,754.4 ms versus 18.0 ms (985×). A separate differential check compared 8,192 resulting states, including repeated reviews, absent size records and unrelated undo entries.
 
-The website figures are medians of nine paired cold Chromium loads per version with a 390 × 844 viewport, 2× device pixel density, 4× CPU slowdown, 40 ms latency, 4 Mbps bandwidth, Brotli and the default motion preference. With reduced motion, cold LCP fell from 928 ms to 668 ms. On the homepage cleanup demo, 16 clicks triggered 32 synchronous layouts before and 16 after. Website latency varies with network, device and content. A 100× cold-load improvement on this profile would require LCP within 9.52 ms. The configured 40 ms request latency alone exceeds that budget on a fresh navigation.
+The website figures are medians of nine paired cold Chromium loads per version with a 390 × 844 viewport, 2× device pixel density, 4× CPU slowdown, 40 ms latency, 4 Mbps bandwidth, Brotli and the default motion preference. With reduced motion, cold LCP fell from 996 ms to 672 ms. The new build had the lower LCP in seven of nine default-motion pairs and eight of nine reduced-motion pairs. On the homepage cleanup demo, 16 clicks triggered 32 synchronous layouts before and 16 after. Website latency varies with network, device and content. A 100× cold-load improvement on this profile would require LCP within 9 ms. The configured 40 ms request latency alone exceeds that budget on a fresh navigation.
 
 Run these commands from the repository root with Git and Swift available.
 
@@ -38,11 +38,11 @@ Run `python3 scripts/measure-codebase.py 80c9db9 HEAD` to compare committed tree
 
 ## Localization parity
 
-The generated iOS app/widget, Siri, Mac Core and Mac AppKit String Catalogs each matched their Git baseline byte for byte across all 21 languages. This covers the complete key sets, translated and fallback values, plural forms, extraction metadata and symbol settings. The table records the SHA-256 digests.
+When generation replaced the tracked catalogs, all four outputs matched the Git baseline byte for byte across 21 languages. The subsequent terminology regression checks identified 23 stale translations in five iOS recovery messages across ten languages. Those messages now use the reviewed names for Photos and Full Access. Comparing the generated JSON with the baseline found exactly those 23 changed values. All 910 keys, plural forms, extraction metadata and other values matched. Siri and both Mac catalogs remain byte-identical to the baseline. The table records the current SHA-256 digests.
 
 | Catalog | Keys | SHA-256 |
 |---|---:|---|
-| iOS app/widget | 910 | `1793e22c9016655b22388cccfcd12fbfa7f999cfbc13265622ab5d7f04f5e768` |
+| iOS app/widget | 910 | `66996b9a9cbc27c41979578d12e3ab1e626c59207189ad9c74e1eec5989ca701` |
 | iOS Siri | 5 phrase sets | `93bccf09ed4e4d386b63d7e6c64d6d81c3dde2d1d63252fadf76983cf2511701` |
 | Mac Core | 648 | `51fed1336bb3ede3a67b31ae6adda834f978f58fed5d4f809d597ca77ddd9838` |
 | Mac AppKit | 1,430 | `a1d27560cadb5ee3ff554928a18779f0430c48e243dbba7f59b34f9f055ccc98` |
