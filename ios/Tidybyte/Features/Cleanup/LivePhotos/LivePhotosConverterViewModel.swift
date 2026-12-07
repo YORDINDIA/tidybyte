@@ -176,13 +176,19 @@ final class LivePhotosConverterViewModel {
 
     /// "Try Again" on the Originals Kept alert. Clears `keptOriginals`
     /// synchronously so the alert does not re-present.
-    func retryRemovingOriginals() {
+    @discardableResult
+    func retryRemovingOriginals(
+        commit: @escaping @MainActor ([PendingOriginal], (ReplacePhase) -> Void) async -> OriginalsCommit.Outcome =
+            OriginalsCommit.commit(_:setPhase:)
+    ) -> Task<Void, Never>? {
         let pending = keptOriginals
         keptOriginals = []
-        guard !pending.isEmpty else { return }
+        guard !pending.isEmpty else { return nil }
         isBusy = true
-        Task {
-            await commitOriginals(pending)
+        return Task {
+            let outcome = await commit(pending) { phase = $0 }
+            _ = applyOriginalCommit(outcome)
+            outcome.updateRetryError(&errorMessage, missingMessage: OriginalsCommit.missingStillMessage)
             isBusy = false
         }
     }

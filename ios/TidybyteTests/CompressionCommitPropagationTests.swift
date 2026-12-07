@@ -11,8 +11,11 @@ final class CompressionCommitPropagationTests: XCTestCase {
         return try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
     }
 
-    private static func saved(_ id: String, in context: ModelContext) throws -> PendingOriginal {
-        let swap = try CompressionSwap(mediaType: .video, assetId: id, originalSize: 100, exportPreset: "720p", modelContext: context)
+    private static func saved(
+        _ id: String, in context: ModelContext, mediaType: CompressionMediaType = .video
+    ) throws -> PendingOriginal {
+        let swap = try CompressionSwap(mediaType: mediaType, assetId: id, originalSize: 100,
+                                       exportPreset: "720p", modelContext: context)
         swap.recordReplacement(id: id + "-copy", size: 60)
         return PendingOriginal(assetId: id, originalSize: 100, compressedSize: 60, swap: swap)
     }
@@ -196,6 +199,55 @@ final class CompressionCommitPropagationTests: XCTestCase {
                     XCTAssertTrue(CompressionSwap.isLive(assetId: id))
                     swaps[sibling].finalizeCompleted(compressedSize: 60)
                     XCTAssertFalse(CompressionSwap.isLive(assetId: id))
+                }
+            }
+        }
+    }
+
+    func testLiveOriginalRetryPublishesOnlyItsCurrentFailureAndSettlesTheJournal() async throws {
+        for first in Disposition.allCases {
+            for second in Disposition.allCases {
+                for previous: String? in [nil, OriginalsCommit.copiesKeptMessage, "Unrelated error"] {
+                    let store = try container()
+                    let ids = ["a", "b"]
+                    let dispositions = [first, second]
+                    let kept = Set(ids.indices.filter { dispositions[$0] == .kept }.map { ids[$0] })
+                    let missing = Set(ids.indices.filter { dispositions[$0] == .missing }.map { ids[$0] })
+                    let model = LivePhotosConverterViewModel()
+                    model.items = ids.map { LivePhotoItem(id: $0, asset: asset($0), conversionState: .copySaved) }
+                    model.keptOriginals = try ids.map { try Self.saved($0, in: store.mainContext, mediaType: .livePhoto) }
+                    for row in model.keptOriginals { row.swap.finalizeKeptBoth() }
+                    model.errorMessage = previous
+
+                    // The committed originals have disappeared on another device. No write is submitted to Photos.
+                    let library = kept.union(ids.filter { !missing.contains($0) }.map { $0 + "-copy" }).union(missing)
+                    let retry = try XCTUnwrap(model.retryRemovingOriginals { pending, _ in
+                        await OriginalsCommit.commit(pending, existingIds: { library.intersection($0) }, deleteOriginals: { requested in
+                            XCTAssertEqual(Set(requested), Set(ids).subtracting(missing))
+                            return []
+                        })
+                    })
+                    XCTAssertTrue(model.isBusy)
+                    XCTAssertTrue(model.keptOriginals.isEmpty)
+                    await retry.value
+                    XCTAssertFalse(model.isBusy)
+                    XCTAssertEqual(Set(model.keptOriginals.map(\.assetId)), kept)
+                    let expected = previous == OriginalsCommit.copiesKeptMessage && kept.isEmpty ? nil : previous
+                    XCTAssertEqual(model.errorMessage, missing.isEmpty ? expected : OriginalsCommit.missingStillMessage)
+
+                    let persisted = try ModelContext(store).fetch(FetchDescriptor<CompressionRecord>())
+                    for (id, disposition) in zip(ids, dispositions) {
+                        let row = try XCTUnwrap(persisted.first { $0.assetLocalIdentifier == id })
+                        let item = try XCTUnwrap(model.items.first { $0.id == id })
+                        switch (disposition, item.conversionState) {
+                        case (.committed, .completed): XCTAssertEqual(row.outcome, "completed")
+                        case (.kept, .copySaved): XCTAssertEqual(row.outcome, "kept")
+                        case (.missing, .failed(let message)):
+                            XCTAssertEqual(row.outcome, "failed")
+                            XCTAssertEqual(message, OriginalsCommit.missingStillMessage)
+                        default: XCTFail("Unexpected state for \(id)")
+                        }
+                    }
                 }
             }
         }

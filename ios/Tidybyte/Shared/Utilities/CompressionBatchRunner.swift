@@ -758,12 +758,17 @@ enum OriginalsCommit {
             for index in rows.indices where missing.contains(rows[index].id) {
                 rows[index][keyPath: state] = .waiting
             }
-            if !missing.isEmpty {
-                error = OriginalsCommit.missingReplacementMessage
+            updateRetryError(&error, missingMessage: OriginalsCommit.missingReplacementMessage)
+            return !committed.isEmpty && missing.isEmpty && kept.isEmpty
+        }
+
+        @MainActor
+        func updateRetryError(_ error: inout String?, missingMessage: String) {
+            if !failed.isEmpty {
+                error = missingMessage
             } else if kept.isEmpty, error == OriginalsCommit.copiesKeptMessage {
                 error = nil
             }
-            return !committed.isEmpty && missing.isEmpty && kept.isEmpty
         }
     }
 
