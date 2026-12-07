@@ -115,7 +115,7 @@ jobs:
           python3 - <<'PYTHON'
           import pathlib, plistlib, subprocess
           app = pathlib.Path(".build/Tidybyte.app")
-          entitlements = subprocess.check_output(["codesign", "-d", "--entitlements", "-", str(app)])
+          entitlements = subprocess.check_output(["codesign", "-d", "--xml", "--entitlements", "-", str(app)])
           assert plistlib.loads(entitlements)["com.apple.security.cs.disable-library-validation"] is True
           PYTHON
           python3 Scripts/localization/check-compiled-catalogs.py .build/Tidybyte.app
