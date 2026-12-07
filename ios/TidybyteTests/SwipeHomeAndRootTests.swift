@@ -115,12 +115,14 @@ final class SwipeHomeAndRootTests: XCTestCase {
         let child = ReviewProbe(context: container.mainContext) { code, session in
             guard let event = rendered[code], seen[code] == nil else { return }
             seen[code] = session
-            event.fulfill()
+            // Resume the driver after UIKit has finished this render.
+            DispatchQueue.main.async { event.fulfill() }
         }
         let window = try show(child.modifier(RootLanguageEnvironment(languageStore: store)))
         defer { window.isHidden = true }
         for language in languages {
             store.setLanguage(language)
+            window.layoutIfNeeded()
             let observed = await XCTWaiter.fulfillment(of: [try XCTUnwrap(rendered[language.rawValue])], timeout: 5)
             guard observed == .completed else { return XCTFail("No render for \(language.rawValue)") }
             let session = try XCTUnwrap(seen[language.rawValue])
@@ -134,7 +136,7 @@ final class SwipeHomeAndRootTests: XCTestCase {
         }
     }
 
-    private struct ReviewProbe: View {
+    private struct ReviewProbe: UIViewRepresentable {
         @Environment(\.locale) private var locale
         @State private var session: SwipeSessionViewModel
         let rendered: (String, SwipeSessionViewModel) -> Void
@@ -145,10 +147,10 @@ final class SwipeHomeAndRootTests: XCTestCase {
             self.rendered = rendered
         }
 
-        var body: some View {
-            Color.clear.onChange(of: locale.language.languageCode?.identifier, initial: true) { _, code in
-                if let code { rendered(code, session) }
-            }
+        func makeUIView(context: Context) -> UIView { UIView() }
+
+        func updateUIView(_ view: UIView, context: Context) {
+            if let code = locale.language.languageCode?.identifier { rendered(code, session) }
         }
     }
 
