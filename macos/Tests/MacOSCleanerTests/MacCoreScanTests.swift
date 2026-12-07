@@ -82,6 +82,25 @@ final class MacCoreScanTests: XCTestCase {
         }
     }
 
+    func testFolderAuditRefusesAnIncompleteFileInspectionAtTheByteLimit() async throws {
+        let maxBytes = 4 * 1024 * 1024
+        for name in ["mock.pem", "mock.key"] {
+            for size in [maxBytes - 1, maxBytes, maxBytes + 1] {
+                let folder = try makeFolder("sample-\(name)-\(size)")
+                let file = folder.appendingPathComponent(name)
+                try Data(repeating: 0x20, count: size).write(to: file)
+                let item = try await record(for: folder)
+                do {
+                    _ = try await SafetyAuditor().audit(action: trashAction(for: item), filesByID: [item.id: item])
+                    XCTAssertLessThanOrEqual(size, maxBytes)
+                } catch SafetyAuditError.containsProtectedContent(_, let child) {
+                    XCTAssertGreaterThan(size, maxBytes)
+                    XCTAssertEqual(child.standardizedFileURL, file.standardizedFileURL)
+                }
+            }
+        }
+    }
+
     func testAuditAllowsFolderWithOnlySourceAndManifestFiles() async throws {
         let project = try root.appendingPathComponent("build-output", isDirectory: true)
         let sources = project.appendingPathComponent("src", isDirectory: true)
@@ -601,12 +620,32 @@ final class MacCoreScanTests: XCTestCase {
     }
 
     func testInboxRefusesToCreateInsideProtectedFolder() async throws {
-        let protected = try root.appendingPathComponent(".ssh/Inbox", isDirectory: true)
-        do {
-            _ = try await InboxManager().ensureInboxExists(at: protected)
-            XCTFail("The inbox must not be created inside ~/.ssh")
-        } catch {}
-        XCTAssertFalse(FileManager.default.fileExists(atPath: protected.path))
+        let policy = PathSafetyPolicy()
+        let fixture = try root
+        let manager = InboxManager(homeDirectoryOverride: fixture, policy: policy)
+        for folder in ["drafts", "Mail", ".git", ".ssh"] {
+            for suffix in ["Inbox", "Archive/Inbox"] {
+                let destination = fixture.appendingPathComponent(folder).appendingPathComponent(suffix)
+                if folder == "drafts" {
+                    let created = try await manager.ensureInboxExists(at: destination)
+                    let repeated = try await manager.ensureInboxExists(at: destination)
+                    XCTAssertEqual(created, destination)
+                    XCTAssertEqual(created, repeated)
+                    XCTAssertTrue(FileManager.default.fileExists(atPath: created.path))
+                    continue
+                }
+                guard case .deny(let reason) = policy.decide(target: destination, isDirectory: true) else {
+                    return XCTFail("Expected fixture destination to be refused: \(folder)")
+                }
+                do {
+                    _ = try await manager.ensureInboxExists(at: destination)
+                    XCTFail("The refused destination was created")
+                } catch InboxManagerError.unsafeDestination(let detail) {
+                    XCTAssertEqual(detail, reason, destination.path)
+                }
+                XCTAssertFalse(FileManager.default.fileExists(atPath: destination.path))
+            }
+        }
     }
 
     // MARK: - Round 3: packages, cache sections, snapshots, faults

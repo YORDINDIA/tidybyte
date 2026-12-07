@@ -2,6 +2,7 @@ import AppKit
 import Observation
 import SwiftUI
 @testable import MacOSCleanerAppKit
+@testable import MacOSCleanerCore
 import XCTest
 
 @MainActor
@@ -51,6 +52,29 @@ final class MacPresentationRegressionTests: XCTestCase {
                 }
                 XCTAssertEqual(rendered, revision)
                 XCTAssertEqual(announced, expected)
+            }
+        }
+    }
+
+    func testInspectorAndConfirmationOnlyOfferQuitForAnIdentifiedProcess() {
+        let unknown = String(localized: "The start time of this process is unavailable, so it cannot be quit safely.")
+        for pid: pid_t in [14, 519] {
+            for seconds: TimeInterval? in [nil, 0, 0.125, 1_700_000_000] {
+                let start = seconds.map(Date.init(timeIntervalSince1970:))
+                let sample = ProcessSample(pid: pid, name: "Fixture", startedAt: start)
+                let inspection = ProcessInspection(
+                    pid: pid, parentPID: 1, children: [], commandLine: ["Fixture"], startedAt: start,
+                    cpuTimeSeconds: 0, residentBytes: 0, footprintBytes: 0, diskReadBytes: 0, diskWrittenBytes: 0,
+                    openFiles: [], listeningPorts: [])
+                let inspector = ProcessInspectorView(inspection: inspection) { _, _ in XCTFail("Unexpected quit") }
+                let expected = start == nil ? unknown : nil
+                XCTAssertEqual(inspector.unavailableReason, expected)
+                for force in [false, true] {
+                    let sheet = QuitConfirmView(sample: sample, showsForceQuit: force,
+                                                onQuit: { XCTFail("Unexpected quit") },
+                                                onForceQuit: { XCTFail("Unexpected force quit") })
+                    XCTAssertEqual(sheet.unavailableReason, expected)
+                }
             }
         }
     }

@@ -44,6 +44,19 @@ final class MacCoreReviewFixTests: XCTestCase {
         XCTAssertEqual(PathSafetyPolicy().firstProtectedDescendant(of: folder)?.lastPathComponent, "id.pem")
     }
 
+    func testDescendantInspectionDistinguishesMissingRootsFromReadableEmptyResults() throws {
+        let policy = PathSafetyPolicy()
+        let parent = try makeFolder("inspection")
+        for suffix in ["draft", "two levels/pages", "three/album/notes"] {
+            let folder = parent.appendingPathComponent(suffix, isDirectory: true)
+            XCTAssertEqual(policy.firstProtectedDescendant(of: folder), folder)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            XCTAssertNil(policy.firstProtectedDescendant(of: folder))
+            try Data("test fixture".utf8).write(to: folder.appendingPathComponent("notes.txt"))
+            XCTAssertNil(policy.firstProtectedDescendant(of: folder))
+        }
+    }
+
     func testUnreadableChildFolderBlocksFolderTrash() throws {
         let folder = try makeFolder("locked")
         let inner = folder.appendingPathComponent("inner", isDirectory: true)
@@ -153,16 +166,31 @@ final class MacCoreReviewFixTests: XCTestCase {
     }
 
     func testCredentialNamesAndFoldersAreRecognised() {
-        XCTAssertTrue(ContentExtractor.isCredentialLike(URL(fileURLWithPath: "/x/my-api-key.txt")))
-        XCTAssertTrue(ContentExtractor.isCredentialLike(URL(fileURLWithPath: "/x/private_key.txt")))
-        XCTAssertTrue(ContentExtractor.isCredentialLike(URL(fileURLWithPath: "/x/secrets/notes.txt")))
-        XCTAssertFalse(ContentExtractor.isCredentialLike(URL(fileURLWithPath: "/x/notes.txt")))
+        let root = URL(fileURLWithPath: "/Fixture/Example Project", isDirectory: true)
+        for folder in ["notes", "secret", "Credentials", "SECRETS", "credentials/sample"] {
+            for separator in ["", "-", "_", " "] {
+                for (left, right, sensitive) in [("API", "KEY", true), ("private", "key", true), ("book", "title", false)] {
+                    let name = "mock-" + left + separator + right + ".txt"
+                    let path = root.appendingPathComponent(folder).appendingPathComponent(name)
+                    XCTAssertEqual(ContentExtractor.isCredentialLike(path), sensitive || folder != "notes", path.path)
+                }
+            }
+        }
     }
 
     func testClosedFolderMatchIgnoresCase() {
-        let closed: Set<String> = ["/Users/tester/Library/Containers"]
-        XCTAssertTrue(FullDiskAccess.isClosed("/Users/tester/library/containers/app", in: closed))
-        XCTAssertFalse(FullDiskAccess.isClosed("/Users/tester/Library/ContainersX", in: closed))
+        for folder in ["Containers", "Group Containers"] {
+            let root = "/Fixture/Example/Library/" + folder
+            for declared in [root, root.uppercased(), root.lowercased()] {
+                for requested in [root, root.lowercased(), root.uppercased()] {
+                    for (tail, inside) in [("", true), ("/demo", true), ("/demo/records", true), (" Copy", false)] {
+                        let path = requested + tail
+                        XCTAssertEqual(FullDiskAccess.isClosed(path, in: [declared]), inside, path)
+                        XCTAssertFalse(FullDiskAccess.isClosed(path, in: []))
+                    }
+                }
+            }
+        }
     }
 
     // MARK: - Process output and descendants
