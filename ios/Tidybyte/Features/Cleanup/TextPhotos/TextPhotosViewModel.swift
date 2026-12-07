@@ -232,7 +232,9 @@ final class TextPhotosViewModel {
     /// Shows the last saved scan when nothing is on screen. Photos deleted or
     /// edited since drop out, and so do photos the tool now excludes (a new
     /// favorite) and picks that are no longer listed.
-    func restoreSavedScan() async {
+    func restoreSavedScan(
+        loadSummaries: @MainActor ([String]) async -> [String: AssetSummary] = SavedScanStore.summaries(for:)
+    ) async {
         guard scanState == .idle, photos.isEmpty else { return }
         if await SavedScanStore.loadCheckpoint(
             CheckpointPayload.self, name: Self.savedName, stamp: age.rawValue
@@ -244,7 +246,7 @@ final class TextPhotosViewModel {
         guard scanState == .idle, photos.isEmpty, SavedScanStore.canTrustLibrary(),
               let saved = await SavedScanStore.load(SavedScan.self, name: Self.savedName) else { return }
         let epoch = ScanResults.epoch
-        let summaries = await SavedScanStore.summaries(for: Array(saved.payload.photos.keys))
+        let summaries = await loadSummaries(Array(saved.payload.photos.keys))
         let picks = await SavedScanStore.selection(name: Self.savedName)
         // The user left, or started a scan meanwhile: that wins.
         guard !Task.isCancelled, scanState == .idle, photos.isEmpty else { return }

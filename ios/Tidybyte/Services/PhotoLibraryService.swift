@@ -445,6 +445,11 @@ actor PhotoLibraryService {
     /// favorites: the Text Photos scan. PhotoKit applies the predicate, so
     /// resources are read only for these photos, not the whole library.
     func fetchTextPhotoCandidates(takenOnOrBefore cutoff: Date) async -> [AssetSummary] {
+        let options = textPhotoFetchOptions(takenOnOrBefore: cutoff)
+        return await extractSummaries(from: PHAsset.fetchAssets(with: options))
+    }
+
+    nonisolated func textPhotoFetchOptions(takenOnOrBefore cutoff: Date) -> PHFetchOptions {
         let options = allAssetsFetchOptions()
         options.predicate = NSPredicate(
             format: "mediaType = %d AND creationDate <= %@ AND favorite == NO AND (mediaSubtypes & %d) == 0",
@@ -452,7 +457,7 @@ actor PhotoLibraryService {
             cutoff as NSDate,
             PHAssetMediaSubtype.photoScreenshot.rawValue
         )
-        return await extractSummaries(from: PHAsset.fetchAssets(with: options))
+        return options
     }
 
     /// `sortByCreationDate: false` keeps PhotoKit's fetch order, which is the
