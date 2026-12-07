@@ -340,8 +340,7 @@ struct LargeFileRow: View {
                 sizeLabel
             }
         }
-        .contentShape(Rectangle())
-        .onTapGesture(perform: onPreview)
+        .onSelectionOrPreviewTap(preview: onPreview)
     }
 
     @ViewBuilder

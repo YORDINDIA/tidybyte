@@ -42,18 +42,23 @@ struct SelectToggle: View {
     let action: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.locale) private var locale
+    @Environment(\.isEnabled) private var isEnabled
     @ScaledMetric(relativeTo: .title3) private var symbolSize: CGFloat = 20
 
     var body: some View {
         let side = max(44, symbolSize + (overPhoto ? 2 * Spacing.sm : 0))
         HitTarget(isSelected: isSelected, overPhoto: overPhoto, reduceMotion: reduceMotion, symbolSize: symbolSize,
                   label: isSelected ? String(localized: "Deselect \(itemName)", locale: locale)
-                                    : String(localized: "Select \(itemName)", locale: locale)) {
-            HapticHelper.selection()
-            action()
-        }
+                                    : String(localized: "Select \(itemName)", locale: locale), action: select)
         .frame(width: side, height: side)
-        .contentShape(Rectangle())
+        .anchorPreference(key: SelectionTargetKey.self, value: .bounds) {
+            SelectionTarget(bounds: $0, select: isEnabled ? select : nil)
+        }
+    }
+
+    private func select() {
+        HapticHelper.selection()
+        action()
     }
 
     // One view owns the symbol, rectangular touch surface, keyboard and VoiceOver action.
@@ -117,6 +122,37 @@ struct SelectToggle: View {
             } else {
                 updateScale()
             }
+        }
+    }
+}
+
+private struct SelectionTarget {
+    let bounds: Anchor<CGRect>
+    let select: (() -> Void)?
+}
+
+private enum SelectionTargetKey: PreferenceKey {
+    static var defaultValue: SelectionTarget? { nil }
+    static func reduce(value: inout SelectionTarget?, nextValue: () -> SelectionTarget?) {
+        value = nextValue() ?? value
+    }
+}
+
+extension View {
+    /// A row or cell has one physical tap handler. The button remains independently
+    /// accessible, while a touch anywhere in its rendered rectangle selects it.
+    func onSelectionOrPreviewTap(preview: @escaping () -> Void) -> some View {
+        overlayPreferenceValue(SelectionTargetKey.self) { target in
+            GeometryReader { geometry in
+                Color.clear.contentShape(Rectangle()).onTapGesture(coordinateSpace: .local) { point in
+                    if let target, geometry[target.bounds].contains(point) {
+                        target.select?()
+                    } else {
+                        preview()
+                    }
+                }
+            }
+            .accessibilityHidden(true)
         }
     }
 }

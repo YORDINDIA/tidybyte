@@ -48,5 +48,22 @@ final class SelectToggleHitTests: XCTestCase {
             center.withOffset(CGVector(dx: 55, dy: 0)).tap()
             expectCounts("\(total)/1", in: counts, at: "\(name), outside target")
         }
+
+        app.buttons["change-selection-availability"].tap()
+        for (name, noun) in [("list", "file"), ("grid", "photo")] {
+            let toggle = app.buttons["Select " + noun]
+            XCTAssertFalse(toggle.isEnabled)
+            let center = toggle.frame
+            let origin = app.coordinate(withNormalizedOffset: .zero)
+            let counts = app.staticTexts["counts-" + name]
+            for dx in [0, 20] {
+                origin.withOffset(CGVector(dx: center.midX + CGFloat(dx) - app.frame.minX,
+                                           dy: center.midY + CGFloat(dx) - app.frame.minY)).tap()
+                expectCounts("10/1", in: counts, at: "disabled \(name), offset \(dx)")
+            }
+            origin.withOffset(CGVector(dx: center.midX + 55 - app.frame.minX,
+                                       dy: center.midY - app.frame.minY)).tap()
+            expectCounts("10/2", in: counts, at: "outside disabled \(name) toggle")
+        }
     }
 }

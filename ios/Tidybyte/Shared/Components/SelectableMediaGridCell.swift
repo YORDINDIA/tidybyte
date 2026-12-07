@@ -126,12 +126,10 @@ struct SelectableMediaGridCell<MenuContent: View>: View {
             if isSelected {
                 RoundedRectangle(cornerRadius: Spacing.xs)
                     .strokeBorder(selectionColor, lineWidth: 2)
+                    .allowsHitTesting(false)
             }
         }
-        .contentShape(Rectangle())
-        .onTapGesture {
-            onPreview()
-        }
+        .onSelectionOrPreviewTap(preview: onPreview)
         .contextMenu {
             menuContent()
         }

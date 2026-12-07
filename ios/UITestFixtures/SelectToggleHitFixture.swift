@@ -3,15 +3,20 @@ import SwiftUI
 
 /// Places the real grid and list controls over a preview that receives misses.
 struct SelectToggleHitFixture: View {
+    @State private var selectionEnabled = true
+
     var body: some View {
         VStack(spacing: 32) {
-            Row(overPhoto: false)
-            Row(overPhoto: true)
+            Row(overPhoto: false, selectionEnabled: selectionEnabled)
+            Row(overPhoto: true, selectionEnabled: selectionEnabled)
+            Button { selectionEnabled.toggle() } label: { Text(verbatim: "Change selection availability") }
+                .accessibilityIdentifier("change-selection-availability")
         }
     }
 
     private struct Row: View {
         let overPhoto: Bool
+        let selectionEnabled: Bool
         @State private var selections = 0
         @State private var previews = 0
         @State private var lastPreviewPoint: CGPoint?
@@ -21,18 +26,18 @@ struct SelectToggleHitFixture: View {
         var body: some View {
             VStack {
                 ZStack {
-                    Color.gray.contentShape(Rectangle()).onTapGesture(coordinateSpace: .global) { point in
-                        lastPreviewPoint = point
-                        previews += 1
-                    }
+                    Color.gray
                     SelectToggle(isSelected: !selections.isMultiple(of: 2), itemName: overPhoto ? "photo" : "file", overPhoto: overPhoto) {
                         selections += 1
                     }
+                    .disabled(!selectionEnabled)
                 }
-                .frame(width: 160, height: 76)
+                .frame(width: overPhoto ? 160 : 220, height: 76)
+                .onSelectionOrPreviewTap { previews += 1 }
+                .simultaneousGesture(SpatialTapGesture(coordinateSpace: .global).onEnded { lastPreviewPoint = $0.location })
                 Text(verbatim: "\(selections)/\(previews)")
                     .accessibilityIdentifier("counts-\(name)")
-                    .accessibilityValue(Text(verbatim: lastPreviewPoint.map { "Preview at \($0)" } ?? "No preview"))
+                    .accessibilityValue(Text(verbatim: lastPreviewPoint.map { "Touch at \($0)" } ?? "No touch"))
             }
         }
     }
