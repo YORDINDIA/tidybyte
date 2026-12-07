@@ -16,9 +16,23 @@ const siteBlock = languagesSource.slice(languagesSource.indexOf('export const SI
 const siteCodes = [...siteBlock.slice(0, siteBlock.indexOf('];')).matchAll(/code: "([^"]+)"/g)].map((m) => m[1]);
 const fileCodes = langFiles.map((f) => f.slice(0, -'.chrome.json'.length));
 
+function assertPublishedChrome(published, files) {
+  assert.ok(published.length > 0, 'found the SITE_LANGUAGES codes');
+  assert.deepEqual([...files].sort(), [...published].sort(), 'file stems equal SITE_LANGUAGES codes');
+}
+
 test('there is one chrome file per published language, with matching names', () => {
-  assert.ok(siteCodes.length > 0, 'found the SITE_LANGUAGES codes');
-  assert.deepEqual([...fileCodes].sort(), [...siteCodes].sort(), 'file stems equal SITE_LANGUAGES codes');
+  assertPublishedChrome(siteCodes, fileCodes);
+});
+
+test('replacing any published language file fails the check even when the total stays constant', () => {
+  for (const code of siteCodes) {
+    const others = fileCodes.filter((file) => file !== code);
+    assertPublishedChrome(siteCodes, [code, ...others].reverse());
+    assert.throws(() => assertPublishedChrome(siteCodes, [...others, 'unpublished']), /file stems/);
+    const changedLanguages = siteCodes.map((language) => language === code ? 'new-locale' : language);
+    assert.throws(() => assertPublishedChrome(changedLanguages, fileCodes), /file stems/);
+  }
 });
 
 test('every language file has exactly the English chrome keys, each non-empty', () => {
