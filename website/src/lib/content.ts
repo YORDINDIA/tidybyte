@@ -10,6 +10,7 @@ import blogHero from "../content/blog/hero.html?raw";
 import homeSource from "../components/HomeMain.astro?raw";
 import type { PageMeta } from "../data/page-meta";
 import { PAGES } from "../data/pages";
+import appStore from "../data/app-store-releases.json";
 import { IOS_VERSION, MAC_DOWNLOAD_URL, MAC_VERSION } from "../data/releases";
 import { blogCards, blogFilters, blogPosts, categoryLabel, dateLabel, relatedPosts } from "./blog-index";
 import { renderBlogSections } from "./blog-sections";
@@ -43,6 +44,20 @@ export function bodyFor(contentFile: string): string {
   const raw = authoredBody(contentFile);
   let body = raw.replaceAll("{{MAC_DOWNLOAD_URL}}", MAC_DOWNLOAD_URL).replaceAll("{{MAC_VERSION}}", MAC_VERSION)
     .replaceAll("{iosVersion}", IOS_VERSION);
+  if (contentFile === "changelog") {
+    const entries = appStore.releases.map(({ version, date, notes }, index) => `
+        <article>
+          <header class="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 class="h-section text-2xl sm:text-3xl">iPhone v${escapeHtml(version)}</h2>
+            <time class="muted text-sm" datetime="${escapeHtml(date)}">${dateLabel(date)}</time>
+          </header>
+          ${index === 0 ? '<p class="mt-2"><span class="badge">Latest iPhone release</span></p>' : ""}
+          <p class="muted mt-3 text-base leading-relaxed">${escapeHtml(notes)}</p>
+          ${index === 0 ? `<p class="mt-3"><a class="link" href="${escapeHtml(appStore.source)}">App Store version history</a></p>` : ""}
+        </article>
+        <hr class="my-12 border-hairline">`);
+    body = body.replace("<!-- APP_STORE_RELEASES -->", () => entries.join("\n"));
+  }
   const meta = PAGES.find((page) => page.contentFile === contentFile);
   if (meta?.blog) {
     if (!meta.datePublished) throw new Error(`missing publication date for ${meta.route}`);

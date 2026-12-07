@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
@@ -120,4 +121,258 @@ test("direct links reveal offscreen home sections and the print view lays them a
       sections.length > 0 && sections.every((section) => getComputedStyle(section).contentVisibility === "visible"),
     ));
   }
+});
+
+async function publishedHomes(page) {
+  await page.goto("http://site.test/index.html");
+  return page.locator('link[rel="alternate"][hreflang]:not([hreflang="x-default"])').evaluateAll((links) =>
+    links.map((link) => {
+      const path = new URL(link.href).pathname;
+      return { code: link.hreflang, path, file: path === "/" ? "index" : path.slice(1) };
+    }),
+  );
+}
+
+// PR 25, threads 4590583505 and 4590583802. Each published locale is a case.
+// Section destinations and the translated Mac product label survive rendering.
+test("footer section links stay on the reader's home and product labels agree", async (t) => {
+  const page = await openPage(t, { javaScriptEnabled: false });
+  const errors = [];
+  for (const { code, file, path } of await publishedHomes(page)) {
+    await page.goto(`http://site.test/${file}.html`);
+    const dictionary = JSON.parse(readFileSync(new URL(`../localization/site/site-translations/${code}.chrome.json`, import.meta.url), "utf8"));
+    const { sections, mac } = await page.evaluate(() => ({
+      sections: [...document.querySelectorAll('footer a[href*="#"]')].map((a) =>
+        [a.pathname, a.hash, Boolean(document.getElementById(a.hash.slice(1)))]),
+      mac: document.querySelector('footer a[href="/mac"]')?.textContent.trim(),
+    }));
+    for (const id of ["#features", "#how-it-works", "#faq", "#open-source"]) {
+      if (!sections.some(([p, hash, exists]) => p === path && hash === id && exists)) errors.push(`${code} ${id}`);
+    }
+    if (mac !== dictionary["TidyByte for Mac"]) errors.push(`${code}: ${mac}`);
+  }
+  assert.deepEqual(errors, []);
+});
+
+// Publicly reviewed terms and link order from PR 25. Check the corrected
+// words in context so changes elsewhere in a sentence do not invalidate it.
+test("localized chrome renders reviewed labels and preserves author-name placement", async (t) => {
+  const page = await openPage(t, { viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  const author = "Saksham Mittal";
+  const credits = {
+    pa: `${author} ਵੱਲੋਂ ਬਣਾਇਆ ਗਿਆ`, gu: `${author} દ્વારા બનાવેલ`,
+    mr: `${author} यांनी बनवलेले`, hi: `${author} द्वारा बनाया गया`, ko: `제작자: ${author}`,
+  };
+  const menus = { ar: "القائمة", "zh-Hans": "菜单", hi: "मेनू", es: "Menú", he: "תפריט", fr: "Menu", "pt-BR": "Menu" };
+  const footer = "footer";
+  const monitor = 'footer a[href="/activity-monitor-alternative"]';
+  const terms = 'footer a[href="/terms"]';
+  const theme = "[data-theme-toggle]";
+  const mobileNav = "[data-mobile-menu] nav";
+  const phrases = {
+    ja: [[footer, "アクセス解析なし"], ['footer div:has(> ul a[href*="apps.apple.com"]) > p', "アプリ"]],
+    te: [['a[href="#main"]', "కంటెంట్‌కు వెళ్లండి"]],
+    "zh-Hans": [[footer, "滑动清理照片"], [monitor, "Mac 活动监视器替代方案"]],
+    it: [[footer, "Niente analytics"], [theme, "Cambia il tema colore", "aria-label"]],
+    "pt-BR": [[mobileNav, "Navegação móvel", "aria-label"]],
+    fr: [[footer, "Sans suivi analytique"], [monitor, "Alternative au Moniteur d’activité pour Mac"]],
+    ru: [[mobileNav, "Мобильная навигация", "aria-label"], ['[data-theme-option="dark"]', "Тёмная"],
+      ['[data-theme-option="light"]', "Светлая"]],
+    de: [[footer, "Fotos durch Wischen aufräumen"], [footer, "Kein Tracking"], [monitor, "Alternative zur Aktivitätsanzeige auf dem Mac"]],
+    mr: [[monitor, "Mac साठी अ‍ॅक्टिव्हिटी मॉनिटरचा पर्याय"]],
+    es: [[terms, "Términos de servicio"]], he: [[terms, "תנאי שימוש"]],
+  };
+  const errors = [];
+  const homes = await publishedHomes(page);
+  for (const code of new Set([...Object.keys(phrases), ...Object.keys(credits), ...Object.keys(menus)])) {
+    assert.ok(homes.some((home) => home.code === code), `reviewed locale ${code} is missing`);
+  }
+  for (const { code, file } of homes) {
+    await page.goto(`http://site.test/${file}.html`);
+    if (credits[code]) {
+      const creditLink = page.locator('footer a[href="https://sakshammittal.com/"]');
+      const text = await creditLink.evaluate((a) => a.parentElement.textContent.replace(/\s+/g, " ").trim());
+      if ((await creditLink.textContent()) !== author || !text.includes(credits[code])) errors.push(`${code}: ${credits[code]}`);
+    }
+    for (const [selector, expected, attribute] of phrases[code] ?? []) {
+      const target = page.locator(selector).first();
+      const text = attribute ? await target.getAttribute(attribute) : await target.textContent();
+      if (!text?.includes(expected)) errors.push(`${code} ${selector}: ${expected}`);
+    }
+    if (menus[code]) {
+      const toggle = page.locator("[data-menu-toggle]");
+      for (const expanded of ["false", "true"]) {
+        if (await toggle.getAttribute("aria-expanded") !== expanded ||
+            await toggle.getAttribute("aria-label") !== menus[code]) errors.push(`${code} menu, expanded=${expanded}`);
+        if (expanded === "false") await toggle.click();
+      }
+    }
+  }
+  assert.deepEqual(errors, []);
+});
+
+// PR 30, threads 4605609448 and 4605609457. A glossary term can appear
+// more than once, and the German subordinate clause crosses an inline link.
+test("localized home paragraphs retain album terminology and inline-link punctuation", async (t) => {
+  const page = await openPage(t, { javaScriptEnabled: false });
+  await page.goto("http://site.test/index.html");
+  const count = (text, term) => text.split(term).length - 1;
+  const occurrences = count(await page.locator("main").textContent(), "Recently Deleted");
+  assert.ok(occurrences > 1);
+  await page.goto("http://site.test/hi.html");
+  const hindi = await page.locator("main").textContent();
+  const untranslated = count(hindi, "Recently Deleted");
+  const translated = count(hindi, "हाल ही में हटाए गए");
+  await page.goto("http://site.test/de.html");
+  const prefixes = await page.locator("main a").evaluateAll((links) =>
+    links.map((a) => a.previousSibling?.textContent.trimEnd()).filter((s) => /\bSiehe,?$/.test(s)));
+  assert.deepEqual({ untranslated, translated, punctuation: prefixes.length > 0 && prefixes.every((s) => s.endsWith("Siehe,")) },
+    { untranslated: 0, translated: occurrences, punctuation: true });
+});
+
+// PR 30, thread 4605609341. An abandoned pointer must not consume the
+// first swipe from the next pointer, independently of direction and pointer ID.
+test("a swipe remains usable after a pointer ends away from the deck", async (t) => {
+  const page = await openPage(t, { reducedMotion: "reduce" });
+  await page.goto("http://site.test/index.html");
+  for (const action of ["pointerup", "pointercancel", "blur"]) {
+    for (const dx of [-90, 90]) {
+      const result = await page.evaluate(({ action, dx }) => {
+        const deck = document.querySelector("[data-ios-deck]");
+        const active = () => [...deck.querySelectorAll("[data-deck-card]")].findIndex((card) => card.dataset.pos === "0");
+        const send = (target, type, id, x) => target.dispatchEvent(new PointerEvent(type, {
+          bubbles: true, isPrimary: true, pointerId: id, button: 0, clientX: x, clientY: 50,
+        }));
+        const before = active();
+        send(deck, "pointerdown", 17, 100);
+        if (action === "blur") window.dispatchEvent(new Event("blur"));
+        else send(document.body, action, 17, 102);
+        send(deck, "pointerdown", 23, 100);
+        send(deck, "pointermove", 23, 100 + dx);
+        send(deck, "pointerup", 23, 100 + dx);
+        const after = active();
+        document.querySelector("[data-deck-undo]").click();
+        return [before, after, active(), deck.querySelectorAll("[data-deck-card]").length];
+      }, { action, dx });
+      const [before, after, restored, cards] = result;
+      assert.ok(before >= 0 && cards > 1);
+      assert.equal(after, (before + 1) % cards, `${action}, dx ${dx}`);
+      assert.equal(restored, before);
+    }
+  }
+});
+
+// PR 25 discussion 4590583751 and PR 30 discussion 4605609395.
+// The menu may replace desktop links. Every visible control must still fit.
+test("published languages keep their header controls reachable at navigation breakpoints", async (t) => {
+  const page = await openPage(t, { javaScriptEnabled: false });
+  const errors = [];
+  for (const { code, file } of await publishedHomes(page)) {
+    await page.goto(`http://site.test/${file}.html`);
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 360, 375, 399, 400, 640, 1024, 1279, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 844 });
+      const outside = await page.locator("header").first().evaluate((header) => {
+        const controls = [...header.querySelectorAll('nav > a, a[href*="apps.apple.com"], [data-menu-toggle], [data-theme-toggle], details > summary')];
+        return controls.filter((el) => {
+          const rect = el.getBoundingClientRect();
+          if (rect.width === 0) return false;
+          const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+          return rect.left < -1 || rect.right > innerWidth + 1 || !el.contains(hit);
+        }).map((el) => el.textContent.trim() || el.getAttribute("aria-label"));
+      });
+      if (outside.length) errors.push(`${code} ${width}px: ${outside.join(", ")}`);
+    }
+  }
+  assert.deepEqual(errors, []);
+});
+
+// PR 30 discussions 4605665249 and 4605779901. An already-ended pointer is
+// routine. Other platform failures must be visible in the default console,
+// and neither kind of failure may discard or strand the user's next swipe.
+test("pointer capture errors preserve swipes and warn only for unexpected failures", async (t) => {
+  const page = await openPage(t, { reducedMotion: "reduce" });
+  await page.goto("http://site.test/index.html");
+  const diagnostics = [];
+  page.on("console", (event) => {
+    if (event.text().includes("capture-case-")) diagnostics.push([event.type(), event.text()]);
+  });
+  for (const method of ["setPointerCapture", "releasePointerCapture"]) {
+    for (const name of ["NotFoundError", "InvalidStateError"]) {
+      const marker = `capture-case-${method}-${name}`;
+      const advanced = await page.evaluate(({ method, name, marker }) => {
+        const deck = document.querySelector("[data-ios-deck]");
+        const card = deck.querySelector('[data-pos="0"]');
+        const overrides = { setPointerCapture() {}, hasPointerCapture() { return true; }, releasePointerCapture() {} };
+        overrides[method] = () => { throw new DOMException(marker, name); };
+        Object.assign(card, overrides);
+        try {
+          for (const [type, x] of [["pointerdown", 100], ["pointermove", 190], ["pointerup", 190]]) {
+            deck.dispatchEvent(new PointerEvent(type, { bubbles: true, isPrimary: true, button: 0, pointerId: 33, clientX: x }));
+          }
+          return card !== deck.querySelector('[data-pos="0"]');
+        } finally {
+          for (const key of Object.keys(overrides)) delete card[key];
+        }
+      }, { method, name, marker });
+      assert.equal(advanced, true, marker);
+      assert.deepEqual(diagnostics.filter(([, message]) => message.includes(marker)).map(([type]) => type),
+        name === "NotFoundError" ? [] : ["warning"], marker);
+    }
+  }
+});
+
+// PR 34 published a pending version, and PR 35 kept an older version live.
+// Check each built surface against a dated public App Store record, offline.
+test("published iPhone versions and changelog notes match the App Store release history", async (t) => {
+  const record = JSON.parse(readFileSync(new URL("../../src/data/app-store-releases.json", import.meta.url), "utf8"));
+  assert.equal(new URL(record.source).hostname, "apps.apple.com");
+  assert.ok(record.source.endsWith("/id6775769763"));
+  assert.match(record.verifiedOn, /^\d{4}-\d{2}-\d{2}$/);
+  const dates = record.releases.map(({ date }) => date);
+  assert.deepEqual(dates, [...dates].sort().reverse(), "App Store entries must be newest first");
+  assert.equal(new Set(record.releases.map(({ version }) => version)).size, dates.length);
+  for (const release of record.releases) {
+    assert.match(release.date, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(release.date <= record.verifiedOn);
+    assert.match(release.version, /^\d+\.\d+\.\d+$/);
+    assert.ok(release.notes.trim());
+  }
+  const latest = record.releases[0];
+  assert.ok(latest);
+  const page = await openPage(t, { javaScriptEnabled: false });
+  const published = [];
+  for (const { file } of await publishedHomes(page)) {
+    await page.goto(`http://site.test/${file}.html`);
+    const versions = await page.locator('script[type="application/ld+json"]').evaluateAll((scripts) =>
+      scripts.map((s) => JSON.parse(s.textContent))
+        .filter((schema) => ["MobileApplication", "SoftwareApplication"].includes(schema["@type"]) && String(schema.operatingSystem).includes("iOS"))
+        .map((schema) => schema.softwareVersion));
+    assert.ok(versions.length, file);
+    for (const version of versions) published.push({ surface: file, version });
+  }
+  const summary = readFileSync(new URL("../../dist/llms.txt", import.meta.url), "utf8")
+    .match(/^- Current version: (\d+\.\d+\.\d+)(.*)$/m);
+  assert.ok(summary, "llms.txt must identify the published iPhone version");
+  published.push({ surface: "llms.txt", version: summary[1] });
+  await page.goto("http://site.test/changelog.html");
+  const entries = await page.locator("main article").evaluateAll((articles) => articles.map((article) => ({
+    version: article.querySelector("h2").textContent.match(/\bv(\d+\.\d+\.\d+)\b/)?.[1],
+    date: article.querySelector("time")?.dateTime,
+    paragraphs: [...article.querySelectorAll("p")].map((p) => p.textContent.trim()),
+    latest: [...article.querySelectorAll(".badge")].some((b) => b.textContent.trim() === "Latest iPhone release"),
+  })));
+  const marked = entries.filter((entry) => entry.latest);
+  assert.equal(marked.length, 1);
+  published.push({ surface: "latest changelog badge", version: marked[0].version });
+  assert.deepEqual(published.filter(({ version }) => version !== latest.version), [],
+    `Apple lists ${latest.version}, released ${latest.date}`);
+  assert.equal(summary[2], ` (released ${latest.date})`);
+  for (const release of record.releases) {
+    const matches = entries.filter((entry) => entry.version === release.version && entry.date === release.date);
+    assert.equal(matches.length, 1, release.version);
+    assert.ok(matches[0].paragraphs.includes(release.notes), release.version);
+  }
+  assert.ok(await page.locator("main article a").evaluateAll((links, source) =>
+    links.some((a) => a.href === source), record.source));
 });

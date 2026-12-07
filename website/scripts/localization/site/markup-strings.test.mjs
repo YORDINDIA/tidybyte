@@ -1,5 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
 import { isTranslatable, mapMarkupStrings } from "./markup-strings.mjs";
 
 test("visits visible text and accessible attributes without changing code or comments", () => {
@@ -50,4 +54,62 @@ test("visits text containing a greater-than sign as one string", () => {
   const seen = [];
   mapMarkupStrings("<p>More > less</p>", (value) => { seen.push(value); return value; });
   assert.deepEqual(seen, ["More > less"]);
+});
+
+function translationProject(t, template) {
+  const root = mkdtempSync(join(tmpdir(), "site-translation-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const scripts = join(root, "scripts/localization/site");
+  const dictionaries = join(scripts, "site-translations");
+  mkdirSync(dictionaries, { recursive: true });
+  for (const name of ["build-site-translations.mjs", "keep-literal.mjs", "markup-strings.mjs"]) {
+    cpSync(new URL(name, import.meta.url), join(scripts, name));
+  }
+  mkdirSync(join(root, "src/components"), { recursive: true });
+  writeFileSync(join(root, "src/components/HomeMain.astro"), template);
+  return {
+    output: join(root, "src/generated/home"),
+    dictionary(code, strings) {
+      writeFileSync(join(dictionaries, code + ".json"), JSON.stringify(strings));
+    },
+    build() {
+      return spawnSync(process.execPath, [join(scripts, "build-site-translations.mjs")], { encoding: "utf8" });
+    },
+  };
+}
+
+// PR 5, discussion 4307208649. Exercise the actual build exit status. Each
+// accessible attribute gets a separate key so a successful text-node lookup
+// cannot mask a missing attribute translation.
+test("every missing accessible or visible string fails the translation build", (t) => {
+  const keys = ["Picture", "More information", "Open navigation", "Enter a name", "Continue"];
+  const project = translationProject(t,
+    '<main><img alt="Picture" title="More information"><input aria-label="Open navigation" placeholder="Enter a name"><p>Continue</p></main>');
+  const complete = Object.fromEntries(keys.map((key, i) => [key, "Traduit " + i]));
+  project.dictionary("fr", complete);
+  const success = project.build();
+  assert.equal(success.status, 0, success.stderr);
+  for (const key of keys) {
+    const partial = { ...complete };
+    delete partial[key];
+    project.dictionary("fr", partial);
+    const run = project.build();
+    assert.notEqual(run.status, 0, `accepted untranslated ${key}`);
+    assert.ok((run.stdout + run.stderr).includes(key), `missing diagnostic for ${key}`);
+  }
+});
+
+// PR 5, discussion 4307208660. Model language, language-region and
+// language-script filenames on a case-sensitive checkout.
+test("dictionary casing selects the input while generated route slugs are lowercase", (t) => {
+  const project = translationProject(t, "<main><p>Welcome</p></main>");
+  const codes = ["fr", "pt-BR", "zh-Hans", "sr-Latn", "es-MX"];
+  for (const code of codes) project.dictionary(code, { Welcome: "Welcome for " + code });
+  const run = project.build();
+  assert.equal(run.status, 0, run.stderr);
+  assert.deepEqual(readdirSync(project.output).sort(), codes.map((c) => `index.${c.toLowerCase()}.astro`).sort());
+  for (const code of codes) {
+    assert.equal(readFileSync(join(project.output, `index.${code.toLowerCase()}.astro`), "utf8"),
+      `<main><p>Welcome for ${code}</p></main>`);
+  }
 });

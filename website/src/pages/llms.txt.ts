@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { PAGES } from "../data/pages";
-import { IOS_BUILD, IOS_VERSION, MAC_DOWNLOAD_URL, MAC_VERSION } from "../data/releases";
+import appStore from "../data/app-store-releases.json";
+import { IOS_VERSION, MAC_DOWNLOAD_URL, MAC_VERSION } from "../data/releases";
 import { TOOLS, plain } from "../data/tools";
 import { blogPosts, plainDescription, plainTitle, urlFor } from "../lib/llms";
 
@@ -70,7 +71,7 @@ export const GET: APIRoute = () => {
     "- Compression: video re-encoding with presets and post-export size verification; photo re-encoding with metadata preserved",
     "- Open source: MIT licensed at https://github.com/YORDINDIA/tidybyte",
     "- Platform: iPhone, iPad and iPhone Duo, iOS 17 or later",
-    `- Current version: ${IOS_VERSION} (build ${IOS_BUILD})`,
+    `- Current version: ${IOS_VERSION} (released ${appStore.releases[0].date})`,
     `- This file last updated: ${new Date().toISOString().slice(0, 10)}`,
     "",
     "## TidyByte for Mac",
