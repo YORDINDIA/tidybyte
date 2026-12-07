@@ -292,16 +292,23 @@ final class MacMonitorRound2Tests: XCTestCase {
         return data
     }
 
-    /// An empty argv[0] sits on the aligned boundary; it must not be skipped as padding.
-    func testArgumentParserKeepsEmptyFirstArgument() {
-        let data = kernelArgv(path: "/bin/cat", arguments: ["", "-", "last"])
-        XCTAssertEqual(ProcessProbe.parseArguments(data), ["", "-", "last"])
-    }
-
-    /// An empty argument after the first must keep its place too.
-    func testArgumentParserKeepsEmptyMiddleArgument() {
-        let data = kernelArgv(path: "/bin/sleep", arguments: ["sleep", "", "5"])
-        XCTAssertEqual(ProcessProbe.parseArguments(data), ["sleep", "", "5"])
+    /// Cover every alignment of the executable's terminating NUL, including an
+    /// empty argv[0]. Environment strings after argc must never become arguments.
+    func testArgumentVectorsRoundTripAtEveryKernelAlignment() {
+        let values = ["", "x", "猫📄"]
+        for length in 0..<8 {
+            let path = "/bin/" + String(repeating: "p", count: length)
+            for first in values {
+                for second in values {
+                    for third in values {
+                        let arguments = [first, second, third]
+                        var data = kernelArgv(path: path, arguments: arguments)
+                        data.append(contentsOf: "PATH=/bin\0".utf8)
+                        XCTAssertEqual(ProcessProbe.parseArguments(data), arguments)
+                    }
+                }
+            }
+        }
     }
 
     /// A quoted nettop process field keeps its PID, and its name keeps the comma.

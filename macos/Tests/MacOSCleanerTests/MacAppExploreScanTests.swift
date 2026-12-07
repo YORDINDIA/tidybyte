@@ -207,27 +207,44 @@ final class MacAppExploreScanTests: XCTestCase {
         }
     }
 
-    /// Root-level scans have "/" as the common path. Folder ids must not start with "//", and must resolve.
-    func testRootLevelFolderIDsHaveNoDoubleSlashAndResolve() {
-        let files = [
-            TestFixtures.makeFileRecord(id: "a", path: "/Alpha/one.bin", sizeBytes: 100),
-            TestFixtures.makeFileRecord(id: "b", path: "/Beta/two.bin", sizeBytes: 200)
+    /// The visible groups partition the byte and item totals at every cap. Every
+    /// named folder resolves exactly its members, including from a filesystem-root scan.
+    func testFolderGroupsConserveEverySubsetAndResolveVisiblePaths() {
+        func record(_ path: String, bytes: Int64, rolledUp: Int? = nil) -> FileRecord {
+            var file = TestFixtures.makeFileRecord(id: path, path: path, sizeBytes: bytes)
+            if let rolledUp {
+                file.kind = .directory
+                file.rolledUpItemCount = rolledUp
+            }
+            return file
+        }
+        let allFiles = [
+            record("/alpha/deep/a", bytes: 3), record("/alpha/sibling", bytes: 0),
+            record("/alphabet/b", bytes: 2), record("/猫/packed", bytes: 11, rolledUp: 5), record("/loose", bytes: 0)
         ]
-        let groups = ExploreTreeBuilder.build(files: files, grouping: .byFolder, maxDepth: 3)
-        XCTAssertFalse(groups.isEmpty)
-        for group in groups {
-            XCTAssertFalse(group.id.hasPrefix("//"), "Folder id \(group.id) has a double slash")
-            XCTAssertFalse(ExploreTreeBuilder.members(of: group, in: files).isEmpty, "\(group.id) must resolve its members")
+        for mask in 0..<(1 << allFiles.count) {
+            let files = allFiles.enumerated().compactMap { mask & (1 << $0.offset) == 0 ? nil : $0.element }
+            for depth in 1...3 {
+                for cap in 1...3 {
+                    let groups = ExploreTreeBuilder.build(files: files, grouping: .byFolder, maxDepth: depth, maxChildren: cap)
+                    XCTAssertEqual(groups.reduce(0) { $0 + $1.bytes }, files.reduce(0) { $0 + $1.sizeBytes })
+                    XCTAssertEqual(groups.reduce(0) { $0 + $1.fileCount }, files.reduce(0) { $0 + ($1.rolledUpItemCount ?? 1) })
+                    assertMembership(of: groups, in: files)
+                }
+            }
         }
     }
 
-    /// A zero-byte file beside a subfolder still gets an "Other" row, because it counts as an item.
-    func testZeroByteLooseFileBesideSubfolderGetsAnOtherRow() {
-        let files = [
-            TestFixtures.makeFileRecord(id: "a", path: "/fx/sub/a.bin", sizeBytes: 100),
-            TestFixtures.makeFileRecord(id: "z", path: "/fx/zero.txt", sizeBytes: 0)
-        ]
-        let groups = ExploreTreeBuilder.build(files: files, grouping: .byFolder, maxDepth: 3)
-        XCTAssertEqual(groups.first { $0.id == "__other__" }?.fileCount, 1)
+    private func assertMembership(of groups: [ExploreGroup], in files: [FileRecord]) {
+        for group in groups where group.id != "__other__" {
+            let folder = URL(fileURLWithPath: group.id).standardizedFileURL
+            XCTAssertEqual(group.id, folder.path)
+            let underFolder = files.filter { $0.url.standardizedFileURL.pathComponents.starts(with: folder.pathComponents) }
+            let members = ExploreTreeBuilder.members(of: group, in: files)
+            XCTAssertEqual(Set(members.map(\.id)), Set(underFolder.map(\.id)))
+            XCTAssertEqual(group.fileCount, underFolder.reduce(0) { $0 + ($1.rolledUpItemCount ?? 1) })
+            XCTAssertEqual(group.bytes, underFolder.reduce(0) { $0 + $1.sizeBytes })
+            assertMembership(of: group.children, in: files)
+        }
     }
 }

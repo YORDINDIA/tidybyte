@@ -115,14 +115,20 @@ final class MacCoreReviewFixTests: XCTestCase {
 
     // MARK: - Log roots match the folder exactly
 
-    func testLogRootMatchesOnlyTheLogFolderItself() {
+    func testLogRootMatchesOnlyTheLogFolderItselfAndItsDescendants() {
         let home = "/Users/tester"
-        XCTAssertTrue(CleanerRuleEngine.isMacOSLogPath("/Library/Logs", home: home))
-        XCTAssertTrue(CleanerRuleEngine.isMacOSLogPath("/Users/tester/Library/Logs", home: home))
-        XCTAssertTrue(CleanerRuleEngine.isMacOSLogPath("/Users/tester/Library/Logs/app/run.txt", home: home))
-        XCTAssertFalse(CleanerRuleEngine.isMacOSLogPath("/Users/tester/Library/Logs-backup/run.txt", home: home))
-        XCTAssertFalse(CleanerRuleEngine.isMacOSLogPath("/Users/tester/Library/Logsx", home: home))
-        XCTAssertFalse(CleanerRuleEngine.isMacOSLogPath("/Users/other/Library/Logs/run.txt", home: home))
+        let roots = ["", home, home + "2", home + "/project", "/Volumes/work"]
+        for root in roots {
+            for library in ["Library", "library", "Library-copy"] {
+                for folder in ["Logs", "logs", "Logs-backup", "Logsx"] {
+                    for suffix in ["", "/entry", "/a/b/測試"] {
+                        let path = "\(root)/\(library)/\(folder)\(suffix)"
+                        let expected = (root.isEmpty || root == home) && library == "Library" && folder == "Logs"
+                        XCTAssertEqual(CleanerRuleEngine.isMacOSLogPath(path, home: home), expected, path)
+                    }
+                }
+            }
+        }
     }
 
     // MARK: - Docker, credential names and permission paths
