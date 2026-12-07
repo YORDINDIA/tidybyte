@@ -2,6 +2,13 @@ import XCTest
 
 @MainActor
 final class SelectToggleHitTests: XCTestCase {
+    private func expectCounts(_ value: String, in counts: XCUIElement, at point: String,
+                              file: StaticString = #filePath, line: UInt = #line) {
+        let updated = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", value), object: counts)
+        XCTAssertEqual(XCTWaiter.wait(for: [updated], timeout: 3), .completed,
+                       "\(point): expected \(value), observed \(counts.label)", file: file, line: line)
+    }
+
     func testSelectionWinsAtTheCenterAndFourCornersOfBothHitTargets() {
         let app = XCUIApplication()
         app.launchArguments = ["-uitest-delete-hit-target"]
@@ -22,12 +29,12 @@ final class SelectToggleHitTests: XCTestCase {
                 for _ in 0..<2 {
                     center.withOffset(offset).tap()
                     total += 1
-                    XCTAssertEqual(counts.label, "\(total)/0", "\(name), offset \(offset)")
+                    expectCounts("\(total)/0", in: counts, at: "\(name), offset \(offset)")
                 }
             }
             // Prove misses do reach the preview behind this control.
             center.withOffset(CGVector(dx: 55, dy: 0)).tap()
-            XCTAssertEqual(counts.label, "\(total)/1")
+            expectCounts("\(total)/1", in: counts, at: "\(name), outside target")
         }
     }
 }

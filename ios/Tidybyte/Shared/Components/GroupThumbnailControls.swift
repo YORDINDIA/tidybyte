@@ -40,12 +40,15 @@ struct SelectToggle: View {
     var overPhoto = true
     let action: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isEnabled) private var isEnabled
+
+    private func toggle() {
+        HapticHelper.selection()
+        action()
+    }
 
     var body: some View {
-        Button {
-            HapticHelper.selection()
-            action()
-        } label: {
+        Button(action: toggle) {
             Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                 .font(.title3)
                 .foregroundStyle(isSelected ? .blue : (overPhoto ? .white : .secondary))
@@ -60,6 +63,16 @@ struct SelectToggle: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .background {
+            // The plain symbol button can pass corner taps through its 44-point frame.
+            // Catch those taps before they reach the thumbnail's preview gesture.
+            Rectangle()
+                .fill(.clear)
+                .contentShape(Rectangle())
+                .onTapGesture(perform: toggle)
+                .allowsHitTesting(isEnabled)
+                .accessibilityHidden(true)
+        }
         .accessibilityLabel(isSelected ? "Deselect \(itemName)" : "Select \(itemName)")
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
