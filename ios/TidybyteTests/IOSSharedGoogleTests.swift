@@ -131,29 +131,34 @@ final class GoogleKeychainTests: XCTestCase {
 
 final class GooglePhotosPaginationTests: XCTestCase {
 
-    func testLastPageEndsTheListing() throws {
-        var seen = Set<String>()
-        XCTAssertNil(try GooglePhotosAPI.pageStep(returned: nil, seen: &seen))
-        XCTAssertNil(try GooglePhotosAPI.pageStep(returned: "", seen: &seen))
-    }
-
-    func testNewTokensAreFollowed() throws {
-        var seen = Set<String>()
-        XCTAssertEqual(try GooglePhotosAPI.pageStep(returned: "a", seen: &seen), "a")
-        XCTAssertEqual(try GooglePhotosAPI.pageStep(returned: "b", seen: &seen), "b")
-    }
-
-    /// A token that returns after a longer cycle must throw. It must not loop, and
-    /// it must not end the listing quietly with a shorter result.
-    func testRepeatedTokenThrowsInsteadOfEndingQuietly() throws {
-        var seen = Set<String>()
-        _ = try GooglePhotosAPI.pageStep(returned: "a", seen: &seen)
-        _ = try GooglePhotosAPI.pageStep(returned: "b", seen: &seen)
-        XCTAssertThrowsError(try GooglePhotosAPI.pageStep(returned: "a", seen: &seen)) { error in
-            guard case GoogleAuthError.failed = error else {
-                return XCTFail("expected a failed error, got \(error)")
+    func testEveryTokenPrefixSeparatesCompletionContinuationAndCycles() throws {
+        let tokens = ["first", "p/2", "α=3"]
+        func check(_ prefix: [String]) throws {
+            var seen = Set<String>()
+            for token in prefix {
+                XCTAssertEqual(try GooglePhotosAPI.pageStep(returned: token, seen: &seen), token)
             }
+            for returned in [nil, ""] + tokens.map(Optional.some) {
+                var next = seen
+                if let token = returned, prefix.contains(token) {
+                    XCTAssertThrowsError(try GooglePhotosAPI.pageStep(returned: returned, seen: &next)) { error in
+                        guard case GoogleAuthError.failed = error else { return XCTFail("Unexpected error: \(error)") }
+                    }
+                    XCTAssertEqual(next, seen)
+                } else {
+                    let step = try GooglePhotosAPI.pageStep(returned: returned, seen: &next)
+                    if let token = returned, !token.isEmpty {
+                        XCTAssertEqual(step, token)
+                        XCTAssertEqual(next, seen.union([token]))
+                    } else {
+                        XCTAssertNil(step)
+                        XCTAssertEqual(next, seen)
+                    }
+                }
+            }
+            for token in tokens where !seen.contains(token) { try check(prefix + [token]) }
         }
+        try check([])
     }
 }
 

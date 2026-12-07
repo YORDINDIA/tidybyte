@@ -88,6 +88,50 @@ final class UtilityAndStorageTests: XCTestCase {
         XCTAssertFalse(stored)
     }
 
+    func testThumbnailWritesFollowInvalidationsSinceEachLoadsOwnStamp() async {
+        enum Change: CaseIterable {
+            case unrelated, editA, editB, flush
+
+            func apply(to cache: ImageCache) async {
+                switch self {
+                case .unrelated: await cache.removeAllVariants(of: "other")
+                case .editA: await cache.removeAllVariants(of: "a")
+                case .editB: await cache.removeAllVariants(of: "b")
+                case .flush: await cache.removeAll()
+                }
+            }
+
+            func invalidates(_ id: String) -> Bool {
+                self == .flush || (self == .editA && id == "a") || (self == .editB && id == "b")
+            }
+        }
+        let image = makeTestImage()
+        for first in Change.allCases {
+            for second in Change.allCases {
+                for last in Change.allCases {
+                    let cache = ImageCache()
+                    let a = await cache.stamp(for: "a")
+                    await first.apply(to: cache)
+                    let b = await cache.stamp(for: "b")
+                    await second.apply(to: cache)
+                    for (id, stamp, valid) in [("a", a, !first.invalidates("a") && !second.invalidates("a")),
+                                               ("b", b, !second.invalidates("b"))] {
+                        let wrote = await cache.setImage(image, for: id, assetId: id, ifStamp: stamp)
+                        XCTAssertEqual(wrote, valid)
+                    }
+                    await last.apply(to: cache)
+                    for (id, stamp, changes) in [("a", a, [first, second, last]), ("b", b, [second, last])] {
+                        let wrote = await cache.setImage(image, for: id, assetId: id, ifStamp: stamp)
+                        XCTAssertEqual(wrote, !changes.contains { $0.invalidates(id) })
+                        let fresh = await cache.stamp(for: id)
+                        let reloaded = await cache.setImage(image, for: id, assetId: id, ifStamp: fresh)
+                        XCTAssertTrue(reloaded)
+                    }
+                }
+            }
+        }
+    }
+
     // MARK: - Resource cache
 
     func testResourceCacheReusesAnUnchangedAsset() {
@@ -305,14 +349,30 @@ final class UtilityAndStorageTests: XCTestCase {
 
     /// A new or edited asset is always read, whatever the budget.
     func testBudgetNeverHoldsBackAMissingRead() {
-        let cache = ResourceCache()
-        var budget = ResourceCache.StaleRefreshBudget(remaining: 0, readAtOrBefore: .distantPast)
-        var reads = 0
-        _ = cache.resources(id: "new", modifiedAt: nil, stamp: cache.stamp(), staleRefreshes: &budget) { reads += 1; return facts() }
-        XCTAssertEqual(reads, 1)
-        let edited = Date(timeIntervalSince1970: 1)
-        _ = cache.resources(id: "new", modifiedAt: edited, stamp: cache.stamp(), staleRefreshes: &budget) { reads += 1; return facts() }
-        XCTAssertEqual(reads, 2)
+        let dates: [Date?] = [nil, Date(timeIntervalSince1970: 0), Date(timeIntervalSince1970: 1)]
+        for limit in 0...2 {
+            for original in dates {
+                for latest in dates {
+                    let cache = ResourceCache()
+                    let stamp = cache.stamp()
+                    var budget = ResourceCache.StaleRefreshBudget(remaining: limit, readAtOrBefore: .distantPast)
+                    var reads = 0
+                    func get(_ modificationDate: Date?) -> Int64 {
+                        cache.resources(id: "photo", modifiedAt: modificationDate, stamp: stamp, staleRefreshes: &budget) {
+                            reads += 1
+                            return facts(size: Int64(reads))
+                        }.fileSize
+                    }
+                    XCTAssertEqual(get(original), 1)
+                    let expectedReads = original == latest ? 1 : 2
+                    XCTAssertEqual(get(latest), Int64(expectedReads))
+                    XCTAssertEqual(get(latest), Int64(expectedReads))
+                    XCTAssertEqual(reads, expectedReads)
+                    XCTAssertEqual(budget.remaining, limit)
+                    cache.release(stamp)
+                }
+            }
+        }
     }
 
     /// Pull-to-refresh makes entries due, without a full re-read, and each
@@ -333,15 +393,25 @@ final class UtilityAndStorageTests: XCTestCase {
     /// baseline. With a narrow one (the first fetch was the screenshots), an
     /// edit elsewhere also gives nil, and its old thumbnail must go.
     func testNilDetailsAreUnaffectedOnlyForAWholeLibraryBaseline() {
-        XCTAssertEqual(LibraryChangeEffect(baselineIsFullLibrary: true, details: nil), .unaffected)
-        XCTAssertEqual(LibraryChangeEffect(baselineIsFullLibrary: false, details: nil), .unknown)
-        XCTAssertEqual(LibraryChangeEffect(baselineIsFullLibrary: nil, details: nil), .unknown)
-        let incremental = LibraryChangeEffect.Details(isIncremental: true, removedOrChanged: ["a"])
-        XCTAssertEqual(LibraryChangeEffect(baselineIsFullLibrary: true, details: incremental), .assets(removedOrChanged: ["a"]))
-        // A narrow baseline's details list only its own assets: no complete diff.
-        XCTAssertEqual(LibraryChangeEffect(baselineIsFullLibrary: false, details: incremental), .unknown)
-        let whole = LibraryChangeEffect.Details(isIncremental: false, removedOrChanged: [])
-        XCTAssertEqual(LibraryChangeEffect(baselineIsFullLibrary: true, details: whole), .unknown)
+        let ids = ["a", "b", "c"]
+        for full in [nil, false, true] {
+            let noDetails = LibraryChangeEffect(baselineIsFullLibrary: full, details: nil)
+            XCTAssertEqual(noDetails, full == true ? .unaffected : .unknown)
+            for incremental in [true, false] {
+                for mask in 0..<8 {
+                    let changed = ids.indices.filter { mask & (1 << $0) != 0 }.map { ids[$0] }
+                    let details = LibraryChangeEffect.Details(isIncremental: incremental, removedOrChanged: changed)
+                    let effect = LibraryChangeEffect(baselineIsFullLibrary: full, details: details)
+                    let completeDiff = full == true && incremental
+                    XCTAssertEqual(effect, completeDiff ? .assets(removedOrChanged: changed) : .unknown)
+                    let cache = ResourceCache()
+                    _ = readAll(cache, ids)
+                    cache.apply(noDetails)
+                    cache.apply(effect)
+                    XCTAssertEqual(readAll(cache, ids), completeDiff ? changed : [])
+                }
+            }
+        }
     }
 
     /// A build that saw as many ids as the cache holds can still leave an

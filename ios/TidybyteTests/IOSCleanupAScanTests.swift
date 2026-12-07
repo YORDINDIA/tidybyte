@@ -180,26 +180,29 @@ final class IOSCleanupAScanTests: XCTestCase {
         XCTAssertTrue(viewModel.selectedForDeletion.isEmpty)
     }
 
-    func testSimilarResumeRestoresExplicitDeletionMarksButFreshScanStartsEmpty() {
-        let group = SimilarGroup(
-            id: "g",
-            assets: [makeAsset(id: "a"), makeAsset(id: "b"), makeAsset(id: "c")],
-            bestAssetId: "a",
-            qualityScores: [:],
-            bestReason: .bestOverall
-        )
-
-        let resumed = SimilarPhotosViewModel.selectionAfterScan(
-            resumeSelection: ["a", "b", "gone"],
-            groups: [group]
-        )
-        XCTAssertEqual(resumed, ["b"])
-
-        let fresh = SimilarPhotosViewModel.selectionAfterScan(
-            resumeSelection: nil,
-            groups: [group]
-        )
-        XCTAssertTrue(fresh.isEmpty)
+    func testSimilarResumeKeepsOnlyVisibleExplicitMarksThatAreStillSafe() {
+        let ids = ["a", "b", "c", "d"]
+        let assets = ids.map { makeAsset(id: $0) }
+        for leftKeeper in 0..<2 {
+            for rightKeeper in 2..<4 {
+                let groups = [
+                    SimilarGroup(id: "left", assets: Array(assets[0..<2]), bestAssetId: ids[leftKeeper]),
+                    SimilarGroup(id: "right", assets: Array(assets[2..<4]), bestAssetId: ids[rightKeeper])
+                ]
+                for mask in 0..<16 {
+                    var marked = Set(ids.indices.filter { mask & (1 << $0) != 0 }.map { ids[$0] })
+                    marked.insert("no-longer-visible")
+                    for visible in [groups, [groups[0]], [groups[1]], []] {
+                        let restored = SimilarPhotosViewModel.selectionAfterScan(resumeSelection: marked, groups: visible)
+                        let expected = Set(visible.flatMap { group in
+                            group.assets.map(\.id).filter { $0 != group.bestAssetId && marked.contains($0) }
+                        })
+                        XCTAssertEqual(restored, expected)
+                        XCTAssertEqual(SimilarPhotosViewModel.selectionAfterScan(resumeSelection: nil, groups: visible), [])
+                    }
+                }
+            }
+        }
     }
 
     func testSmartCategoriesMergePreservesCheckpointAssetOrder() {

@@ -6,7 +6,7 @@ import UIKit
 
 enum SwipeFilter: Sendable, Hashable {
     case allMedia
-    case allMediaBefore(date: Date)
+    case allMediaBefore(date: Date, includingWholeDay: Bool = false)
     case notInAnyAlbum
     case specificAlbum(id: String)
     case notSwipedYet
@@ -17,6 +17,16 @@ enum SwipeFilter: Sendable, Hashable {
     case largestFirst
     /// An explicit list, in the order the deck shows it (a tool's sort).
     case customAssetIds([String])
+
+    /// A date-picker deck includes the whole local day, down to fractional
+    /// seconds. An explicit timestamp keeps its inclusive cutoff.
+    func creationDatePredicate(calendar: Calendar = .current) -> NSPredicate? {
+        guard case let .allMediaBefore(date, includingWholeDay) = self else { return nil }
+        if includingWholeDay, let day = calendar.dateInterval(of: .day, for: date) {
+            return NSPredicate(format: "creationDate < %@", day.end as NSDate)
+        }
+        return NSPredicate(format: "creationDate <= %@", date as NSDate)
+    }
 }
 
 actor PhotoLibraryService {
@@ -277,11 +287,9 @@ actor PhotoLibraryService {
         case .allMedia, .largestFirst:
             return (PHAsset.fetchAssets(with: allAssetsFetchOptions()), [])
 
-        case .allMediaBefore(let cutoffDate):
-            // Same options (and therefore ordering) as All Media, narrowed to
-            // media created on or before the user's chosen starting position.
+        case .allMediaBefore:
             let options = allAssetsFetchOptions()
-            options.predicate = NSPredicate(format: "creationDate <= %@", cutoffDate as NSDate)
+            options.predicate = filter.creationDatePredicate()
             return (PHAsset.fetchAssets(with: options), [])
 
         case .notInAnyAlbum:

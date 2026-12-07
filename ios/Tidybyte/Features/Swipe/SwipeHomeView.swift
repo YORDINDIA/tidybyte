@@ -83,7 +83,7 @@ struct SwipeHomeView: View {
             }
         }) {
             SwipeDateCutoffSheet { cutoff in
-                pendingDateFilter = .allMediaBefore(date: cutoff)
+                pendingDateFilter = .allMediaBefore(date: cutoff, includingWholeDay: true)
             }
         }
     }
@@ -446,9 +446,7 @@ struct SwipeDateCutoffSheet: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Start") {
-                        // The whole chosen day: "on or before this date", and one
-                        // saved deck per day whatever time the picker held.
-                        onStart(Calendar.current.date(bySettingHour: 23, minute: 59, second: 59, of: cutoff) ?? cutoff)
+                        onStart(cutoff)
                         dismiss()
                     }
                     .font(.headline)
