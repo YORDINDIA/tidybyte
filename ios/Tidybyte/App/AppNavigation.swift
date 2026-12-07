@@ -4,7 +4,12 @@ import Observation
 @MainActor
 @Observable
 final class AppNavigation {
+    #if TIDYBYTE_STORAGE_BENCHMARK && targetEnvironment(simulator)
+    // Start on the actual Storage tab without SpringBoard's first-URL confirmation.
+    var selectedTab: AppTab = .storage
+    #else
     var selectedTab: AppTab = .swipe
+    #endif
     var cleanupPath: [CleanupTool] = []
     /// Push stack for the Storage tab. Storage previously had no stack; the
     /// Activity & Savings screen is its first push destination.

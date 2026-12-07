@@ -1644,6 +1644,14 @@ private actor SummaryBuilder {
         let milliseconds = elapsed.components.seconds * 1000 + elapsed.components.attoseconds / 1_000_000_000_000_000
         let level: OSLogType = reads >= Self.readsWorthASave || elapsed > .seconds(2) ? .default : .info
         AppLog.photo.log(level: level, "Summary build: \(summaries.count, privacy: .public) assets, \(reads, privacy: .public) resource reads, \(milliseconds, privacy: .public) ms")
+        #if TIDYBYTE_STORAGE_BENCHMARK && targetEnvironment(simulator)
+        if isFullLibrary && excluding.isEmpty {
+            // One atomic sample per completed full-library build, after the timer stops.
+            let filename = "summary-\(ProcessInfo.processInfo.processIdentifier)-\(DispatchTime.now().uptimeNanoseconds).tsv"
+            let file = FileManager.default.temporaryDirectory.appendingPathComponent(filename)
+            try? "\(summaries.count)\t\(reads)\t\(milliseconds)".write(to: file, atomically: true, encoding: .utf8)
+        }
+        #endif
         return summaries
     }
 }

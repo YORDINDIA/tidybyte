@@ -4,15 +4,12 @@ import json
 import os
 from pathlib import Path
 import plistlib
-import re
 import subprocess
 import tempfile
 import time
 
 APP = "com.sakshammittal.tidybyte"
 COUNT = 27_000
-SUMMARY = re.compile(r"Summary build: (\d+) assets, (\d+) resource reads, (\d+) ms")
-PREDICATE = f'subsystem == "{APP}" AND category == "PhotoLibrary" AND (eventMessage BEGINSWITH "Summary build:" OR eventMessage BEGINSWITH "Library change:")'
 
 
 def run(*args, capture=False, timeout=1800):
@@ -28,19 +25,15 @@ def measure(udid, pid, label, out, expected=None):
     # The disposable simulator has no previous benchmark. PID identifies the launch;
     # the changed-library phase also requires a count impossible before the import.
     deadline = time.monotonic() + 600
+    container = Path(sim("get_app_container", udid, APP, "data", capture=True).strip())
     stable_since, largest = 0, -1
     while time.monotonic() < deadline:
-        raw = sim("spawn", udid, "log", "show", "--info", "--style", "ndjson",
-                  "--last", "20m", "--predicate", PREDICATE, capture=True, timeout=90)
-        (out / f"{label}.ndjson").write_text(raw)
-        rows = []
-        for line in raw.splitlines():
-            if not line.startswith("{"):
-                continue
-            event = json.loads(line)
-            match = SUMMARY.fullmatch(event.get("eventMessage", ""))
-            if event.get("processID") == pid and match:
-                rows.append(tuple(map(int, match.groups())))
+        samples = sorted((container / "tmp").glob(f"summary-{pid}-*.tsv"),
+                         key=lambda p: int(p.stem.rsplit("-", 1)[-1]))
+        rows = [tuple(map(int, sample.read_text().split())) for sample in samples]
+        if rows:
+            (out / f"{label}.tsv").write_text("".join(
+                "\t".join(map(str, row)) + "\n" for row in rows))
         if expected is not None:
             for row in rows:
                 if row[0] == expected:
@@ -53,6 +46,7 @@ def measure(udid, pid, label, out, expected=None):
             if time.monotonic() - stable_since >= 8:
                 return next(row for row in rows if row[0] == largest)
         time.sleep(3)
+    sim("io", udid, "screenshot", str(out / f"{label}.png"))
     raise RuntimeError(f"No fresh {label} summary for PID {pid}, expected {expected} assets; see {out}")
 
 
@@ -81,10 +75,10 @@ def main():
         build = out.parent / f"photokit-build-{udid}"
         run("xcodebuild", "-project", "Tidybyte.xcodeproj", "-scheme", "Tidybyte", "-configuration", "Release",
             "-destination", f"platform=iOS Simulator,id={udid}", "-derivedDataPath", str(build),
+            "SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) TIDYBYTE_STORAGE_BENCHMARK",
             "CODE_SIGNING_ALLOWED=NO", "build")
         app = build / "Build/Products/Release-iphonesimulator/Tidybyte.app"
         sim("bootstatus", udid, "-b")
-        sim("spawn", udid, "log", "config", "--subsystem", APP, "--mode", "level:info,persist:info")
 
         def install():
             sim("install", udid, str(app))
@@ -93,7 +87,6 @@ def main():
         def launch():
             line = sim("launch", udid, APP, "-hasCompletedOnboarding", "YES", capture=True)
             pid = int(line.strip().rsplit(":", 1)[1])
-            sim("openurl", udid, "tidybyte://storage")
             return pid
 
         report(f"### PhotoKit Release benchmark\n\n{phone['name']} · {runtime.rsplit('.', 1)[-1]} · `{udid}`\n")
