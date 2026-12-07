@@ -68,19 +68,24 @@ function loadAndSeedTranslations(allMacKeys, entries, plurals, prompts, previous
     return positionalize(englishOverride('MacOSCleanerAppKit', key) ?? englishOverride('MacOSCleanerCore', key) ?? key, value);
   }
 
-  const findingsPath = join(TRANSLATIONS_DIR, '_scan-findings.json');
-  const findings = JSON.parse(readFileSync(findingsPath, 'utf8'));
-  let findingsChanged = false;
-  for (const [key, values] of Object.entries(findings)) {
-    for (const [language, value] of Object.entries(values)) {
-      const text = normalized(key, value);
-      if (text !== value) {
-        values[language] = text;
-        findingsChanged = true;
+  const grouped = new Map();
+  for (const name of ['_scan-findings.json', '_media-cleanup.json']) {
+    const path = join(TRANSLATIONS_DIR, name);
+    const group = JSON.parse(readFileSync(path, 'utf8'));
+    let changed = false;
+    for (const [key, values] of Object.entries(group)) {
+      if (grouped.has(key)) throw new Error(`Repeated translation key in ${name}: ${key}`);
+      grouped.set(key, values);
+      for (const [language, value] of Object.entries(values)) {
+        const text = normalized(key, value);
+        if (text !== value) {
+          values[language] = text;
+          changed = true;
+        }
       }
     }
+    if (changed) writeFileSync(path, JSON.stringify(group, null, 2) + '\n');
   }
-  if (findingsChanged) writeFileSync(findingsPath, JSON.stringify(findings, null, 2) + '\n');
 
   for (const language of LANGUAGES) {
     if (language === 'en') continue;
@@ -96,7 +101,7 @@ function loadAndSeedTranslations(allMacKeys, entries, plurals, prompts, previous
       const iosPlurals = iosFile.plurals ?? {};
 
       for (const key of allMacKeys) {
-        const macTranslation = macStrings[key] ?? findings[key]?.[language];
+        const macTranslation = macStrings[key] ?? grouped.get(key)?.[language];
         if (!macTranslation && typeof iosStrings[key] === 'string' && iosStrings[key].length > 0) {
           macStrings[key] = iosStrings[key];
           seededCount += 1;
@@ -126,7 +131,7 @@ function loadAndSeedTranslations(allMacKeys, entries, plurals, prompts, previous
     for (const { key, english } of prompts) {
       const localizations = previous[key]?.localizations;
       const prior = localizations?.en?.stringUnit?.value === english ? localizations[language]?.stringUnit : null;
-      const translation = macStrings[english] || macFile.infoPlist?.[english] || findings[english]?.[language];
+      const translation = macStrings[english] || macFile.infoPlist?.[english] || grouped.get(english)?.[language];
       if (typeof translation === 'string' && translation.length > 0) {
         approved[english] = translation;
       } else if (prior?.state === 'translated' && prior.value) {

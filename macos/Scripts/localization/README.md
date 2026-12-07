@@ -48,9 +48,12 @@ The native app-bundle smoke check compares every packaged module table with a fr
 | `format-placeholders.mjs` | Positional placeholder validator and rewriter |
 | `translations/<lang>.json` | Per-language translation dictionaries (`strings`, `infoPlist` and `plurals`) |
 | `translations/_scan-findings.json` | Scan findings and explanations from the cleanup rules, system scanner, package-manager scanner and application footprint scanner. Each English key has an editable language-to-translation map. An entry in `<lang>.json` overrides that language’s wording. |
+| `translations/_media-cleanup.json` | Labels, instructions and notices for media cleanup tools, review, compression controls, settings and activity. Each English key lists its translations. |
 | `translations/_glossary.json` | Terminology rules and keep-literal tokens |
 | `translations/_plural-keys.json` | English `one`/`other` pairs for counted plural keys |
 
 In `catalog-entries.json`, a target key may name an `entryTemplates` record when it shares Xcode metadata with other keys. Use an inline object for a key with its own comment, English override or symbol settings.
+
+Each English key belongs to one grouped table. Edit the language beside the key, or override it in the ordinary per-language `strings` dictionary. Both tables are explicit SwiftPM build inputs.
 
 The `InfoPlist` entries record the English prompts and Xcode comments independently of `build-app.sh`. Each locale’s `infoPlist` dictionary holds approved translations keyed by the full English prompt. These values are also available to Core and AppKit. An ordinary `strings` translation wins immediately and refresh records it as the approval. Refresh can recover a missing approval from a previously exported catalog when the English matches and Xcode marks that value translated. New English wording needs its own translation.

@@ -24,7 +24,9 @@ class CompilerTests(unittest.TestCase):
             formatted = "%@ contains %lld records."
             keys = ["GPU 1", "Kqueue", "Ordinary English", finding, formatted]
             findings = translations / "_scan-findings.json"
-            findings.write_text(json.dumps({finding: {"de": "Original", "fr": "Avis"}, formatted: {"de": "%lld aus %@"}}))
+            findings.write_text(json.dumps({finding: {"de": "Original", "fr": "Avis"}}))
+            cleanup = translations / "_media-cleanup.json"
+            cleanup.write_text(json.dumps({formatted: {"de": "%lld aus %@"}}))
             target = "MacOSCleanerCore"
             entries = {target: dict.fromkeys(keys, {}), "MacOSCleanerAppKit": {}, "literalKeys": keys[:2]}
             entries["entryTemplates"] = {"hardware": {"extractionState": "manual", "generatesSymbol": False}}
@@ -59,11 +61,18 @@ class CompilerTests(unittest.TestCase):
             self.assertEqual(json.loads(first)["strings"], {
                 "Kqueue": "Mac override", "Ordinary English": "Deutsch", finding: "Local override",
             })
-            normalized = findings.read_bytes()
+            normalized = cleanup.read_bytes()
             self.assertEqual(json.loads(normalized)[formatted]["de"], "%2$lld aus %1$@")
             refresh()
             self.assertEqual(german.read_bytes(), first)
-            self.assertEqual(findings.read_bytes(), normalized)
+            self.assertEqual(cleanup.read_bytes(), normalized)
+
+            cleanup.write_text(json.dumps({finding: {"fr": "Conflicting definition"}}))
+            for command in [[sys.executable, scripts / "render-catalog.py", target, "-"],
+                            ["node", scripts / "build-catalog.mjs"]]:
+                result = subprocess.run(command, capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(f"Repeated translation key in {cleanup.name}: {finding}", result.stderr)
 
     def test_permission_approvals_follow_the_english_and_remain_available_to_both_targets(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -74,6 +83,7 @@ class CompilerTests(unittest.TestCase):
             for name in ["render-catalog.py", "build-catalog.mjs", "plural-categories.mjs", "format-placeholders.mjs"]:
                 shutil.copy(SCRIPTS / name, scripts / name)
             (translations / "_scan-findings.json").write_text("{}")
+            (translations / "_media-cleanup.json").write_text("{}")
             locales = ["en", "de", "fr", "hi", "es"]
             english = "Review local photos."
             key = "NSPhotoLibraryUsageDescription"
@@ -133,6 +143,7 @@ class CompilerTests(unittest.TestCase):
             translations = root / "translations"
             translations.mkdir()
             (translations / "_scan-findings.json").write_text("{}")
+            (translations / "_media-cleanup.json").write_text("{}")
             for name in ["compile-catalog.sh", "render-catalog.py"]:
                 shutil.copy(SCRIPTS / name, root / name)
             locales = {"en": ["one", "other"], "de": ["one", "other"]}
