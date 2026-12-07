@@ -665,6 +665,30 @@ final class SwipeSessionViewModel {
         advance()
     }
 
+    enum MarkedPhotoUndo {
+        case undone, unavailable, newerAction, busy
+    }
+
+    /// Toast Undo names one photo. Check and remove its mark in the same
+    /// main-actor turn so a newer swipe cannot become the action being undone.
+    func undoMark(for id: String) -> MarkedPhotoUndo {
+        guard isPendingDeletion(id),
+              undoStack.contains(where: { $0.asset.id == id && $0.decision == .deleted }) else { return .unavailable }
+        guard let last = undoStack.last, last.decision == .deleted, last.asset.id == id else { return .newerAction }
+        guard !isPerformingMutation, !showAlbumPicker, !isDeletingBatch else { return .busy }
+        undoDeletion(last.asset)
+        return .undone
+    }
+
+    private func undoDeletion(_ asset: AssetSummary) {
+        undoStack.removeLast()
+        // A partial commit may already have deleted this card.
+        guard isPendingDeletion(asset.id) else { return }
+        unmarkPendingDeletion(asset)
+        currentIndex = max(0, currentIndex - 1)
+        forget([asset.id])
+    }
+
     func undo() async {
         // The album picker is presented on top of the deck — rewinding the deck
         // underneath the sheet would desync the card the user is choosing an
@@ -678,14 +702,7 @@ final class SwipeSessionViewModel {
 
         switch entry.decision {
         case .deleted:
-            undoStack.removeLast()
-            // Not pending any more (a partial commit already deleted it):
-            // drop the stale entry without rewinding to a deleted photo.
-            guard pendingDeletionSizeById[entry.asset.id] != nil else { return }
-            unmarkPendingDeletion(entry.asset)
-            currentIndex = max(0, currentIndex - 1)
-            // No SwipeRecord was written for a pending deletion, so nothing to remove.
-            forget([entry.asset.id])
+            undoDeletion(entry.asset)
         case .addedToAlbum:
             guard let albumId = entry.albumId else { return }
             isPerformingMutation = true
