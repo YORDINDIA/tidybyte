@@ -34,8 +34,8 @@ final class LivePhotoReviewAndSortTests: XCTestCase {
 
     func testDecisionsUndoAndToggle() {
         var deck = LivePhotoReviewDeck(ids: ["a", "b", "c"])
-        deck.decide(convert: true)
-        deck.decide(convert: false)
+        deck.decide(convert: true, shownIds: ["a", "b", "c"])
+        deck.decide(convert: false, shownIds: [])
         XCTAssertEqual(deck.markedIds, ["a"])
         XCTAssertEqual(deck.current, "c")
 
@@ -43,13 +43,13 @@ final class LivePhotoReviewAndSortTests: XCTestCase {
         XCTAssertEqual(deck.current, "b")
         XCTAssertNil(deck.decisions["b"], "Undo forgets the decision it takes back")
 
-        deck.decide(convert: true)
-        deck.decide(convert: true)
+        deck.decide(convert: true, shownIds: ["a", "b", "c"])
+        deck.decide(convert: true, shownIds: ["a", "b", "c"])
         XCTAssertTrue(deck.isFinished)
         XCTAssertNil(deck.current)
         XCTAssertEqual(deck.markedIds, ["a", "b", "c"])
 
-        deck.decide(convert: false) // finished: no-op
+        deck.decide(convert: false, shownIds: []) // finished: no-op
         XCTAssertEqual(deck.markedIds, ["a", "b", "c"])
 
         deck.toggle("b")

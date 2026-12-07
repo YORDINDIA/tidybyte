@@ -249,16 +249,12 @@ struct TextPhotosView: View {
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
 
-            if viewModel.skippedAnalysisCount > 0 {
-                Text(L10n.format("%lld photo had no local analysis image.",
-                                 fallback: "%lld photos had no local analysis image.",
-                                 viewModel.skippedAnalysisCount))
+            if let note = viewModel.missingImageNote {
+                Text(note)
                     .font(.caption).foregroundStyle(.secondary).padding(.horizontal, Spacing.lg)
             }
-            if viewModel.failedAnalysisCount > 0 {
-                Text(L10n.format("%lld photo could not be analyzed.",
-                                 fallback: "%lld photos could not be analyzed.",
-                                 viewModel.failedAnalysisCount))
+            if let note = viewModel.failedRecognitionNote {
+                Text(note)
                     .font(.caption).foregroundStyle(.secondary).padding(.horizontal, Spacing.lg)
             }
         }

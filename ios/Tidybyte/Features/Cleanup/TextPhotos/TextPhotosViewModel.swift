@@ -78,6 +78,16 @@ final class TextPhotosViewModel {
     private(set) var skippedAnalysisCount = 0
     /// Photos whose text recognition failed, so they could not be judged.
     private(set) var failedAnalysisCount = 0
+    var missingImageNote: String? {
+        guard skippedAnalysisCount > 0 else { return nil }
+        return L10n.format("%lld photo had no local analysis image.", fallback: "%lld photos had no local analysis image.", skippedAnalysisCount)
+    }
+
+    var failedRecognitionNote: String? {
+        guard failedAnalysisCount > 0 else { return nil }
+        return L10n.format("%lld photo could not be analyzed.", fallback: "%lld photos could not be analyzed.", failedAnalysisCount)
+    }
+
     /// The results for the chosen age, in the chosen order.
     private(set) var visiblePhotos: [TextPhoto] = []
 
@@ -249,11 +259,7 @@ final class TextPhotosViewModel {
         }
     }
 
-    func scan(token: Int) async {
-        guard scanRunner.isCurrent(token) else { return }
-        // Captured before any await, so a library change during the scan drops
-        // this run's count instead of publishing a pre-change one.
-        let scanEpoch = ScanResults.epoch
+    func beginScan() {
         scanDate = Date()
         errorMessage = nil
         scanState = .scanning(0)
@@ -263,6 +269,29 @@ final class TextPhotosViewModel {
         failedAnalysisCount = 0
         deletedCount = 0
         pendingPrune = false
+    }
+
+    /// Update the two independent result notes; only successfully recognized,
+    /// text-heavy photos belong in the result list.
+    func recordAnalysis(_ amount: TextAmount?, for asset: AssetSummary) -> TextPhoto? {
+        guard let amount else {
+            skippedAnalysisCount += 1
+            return nil
+        }
+        guard amount.succeeded else {
+            failedAnalysisCount += 1
+            return nil
+        }
+        guard TextPhotoPolicy.isTextHeavy(amount) else { return nil }
+        return TextPhoto(id: asset.id, asset: asset, characterCount: amount.characterCount)
+    }
+
+    func scan(token: Int) async {
+        guard scanRunner.isCurrent(token) else { return }
+        // Captured before any await, so a library change during the scan drops
+        // this run's count instead of publishing a pre-change one.
+        let scanEpoch = ScanResults.epoch
+        beginScan()
 
         let cutoff = TextPhotoPolicy.scanAge.cutoff(from: scanDate)
         // PhotoKit narrows the fetch; the policy check is the same rule, kept as a guard.
@@ -311,28 +340,13 @@ final class TextPhotosViewModel {
             if index % 20 == 0 { await Task.yield() }
 
             // 1024 pt: small print on a page or a ticket is unreadable at 512.
-            guard let phAsset = phById[photo.id],
-                  let image = await photoService.loadAnalysisImage(for: phAsset, targetSize: CGSize(width: 1024, height: 1024))?.cgImage else {
-                if scanRunner.isCurrent(token) { skippedAnalysisCount += 1 }
-                checkpointCursor = index + 1
-                let progress = Float(index + 1) / Float(max(total, 1))
-                if (index + 1) % Self.progressUpdateInterval == 0 {
-                    scanRunner.update(token, progress: progress) {
-                        self.scanState = .scanning(progress)
-                        self.photos = found
-                    }
-                }
-                if (index + 1) % Self.checkpointBatchSize == 0 {
-                    saveCheckpoint(token: token, progress: progress)
-                }
-                continue
+            var amount: TextAmount?
+            if let phAsset = phById[photo.id],
+               let image = await photoService.loadAnalysisImage(for: phAsset, targetSize: CGSize(width: 1024, height: 1024))?.cgImage {
+                amount = await visionService.analyzeText(image: image)
             }
-            let amount = await visionService.analyzeText(image: image)
             guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
-            if !amount.succeeded { failedAnalysisCount += 1 }
-            if TextPhotoPolicy.isTextHeavy(amount) {
-                found.append(TextPhoto(id: photo.id, asset: photo, characterCount: amount.characterCount))
-            }
+            if let match = recordAnalysis(amount, for: photo) { found.append(match) }
             checkpointCursor = index + 1
             let progress = Float(index + 1) / Float(max(total, 1))
             if (index + 1) % Self.progressUpdateInterval == 0 {
