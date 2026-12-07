@@ -7,7 +7,7 @@ import XCTest
 @MainActor
 final class MacPresentationRegressionTests: XCTestCase {
     @Observable
-    private final class ErrorInput {
+    fileprivate final class ErrorInput {
         var message: String?
         var revision = 0
     }
