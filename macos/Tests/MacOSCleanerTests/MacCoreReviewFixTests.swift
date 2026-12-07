@@ -218,7 +218,62 @@ final class MacCoreReviewFixTests: XCTestCase {
         XCTAssertFalse(children.contains(shell.processIdentifier))
     }
 
+    func testTimeoutClosesPipesInheritedByEveryOwnedSleepingWorker() async throws {
+        // Each wrapper reports its own finite sleep child. Both inherit the runner's pipes.
+        // A surviving sleep keeps its pipe open; a naturally completed one prints a second line.
+        let fixture = #"""
+        for worker do
+            (
+                /bin/sleep 12 &
+                child=$!
+                printf '%s %s\n' "$worker" "$child"
+                if wait "$child"; then printf 'finished %s\n' "$worker"; fi
+            ) &
+        done
+        wait
+        """#
+        for count in 1...3 {
+            let workers = (1...count).map { "worker-\($0)" }
+            let result = await ProcessRunner.run(
+                URL(fileURLWithPath: "/bin/sh"), arguments: ["-c", fixture, "fixture"] + workers, timeout: 2
+            )
+            XCTAssertEqual(result.exitCode, 124)
+            XCTAssertFalse(result.truncated, "All inherited pipes should reach EOF")
+            let lines = result.stdout.split(separator: "\n").map { $0.split(separator: " ") }
+            XCTAssertEqual(lines.compactMap(\.first).map(String.init).sorted(), workers)
+            let children = try lines.map { line -> pid_t in
+                XCTAssertEqual(line.count, 2)
+                return try XCTUnwrap(line.last.flatMap { pid_t($0) })
+            }
+            XCTAssertTrue(children.allSatisfy { $0 > 0 })
+            XCTAssertEqual(Set(children).count, count)
+        }
+    }
+
     // MARK: - Finder tags and owner identity
+
+    func testFinderTagRewritesPreserveLabelsAndContentsOfIndependentFiles() throws {
+        let files = try ["one", "two", "three"].map { folder in
+            let url = try makeFolder(folder).resolvingSymlinksInPath().appendingPathComponent("item.txt")
+            try Data(folder.utf8).write(to: url)
+            return url
+        }
+        let contents = try files.map { try Data(contentsOf: $0) }
+        let labels = [[], ["Blue\n4", "Été"], ["Été", "Blue\n4"], ["Needs review"], []]
+        var expected = Array(repeating: [String](), count: files.count)
+        for file in files {
+            XCTAssertEqual(try FinderTagHelper.read(from: file), [])
+        }
+        for (round, tags) in labels.enumerated() {
+            for offset in files.indices {
+                let selected = (offset + round) % files.count
+                try FinderTagHelper.write(tags, to: files[selected])
+                expected[selected] = tags
+                XCTAssertEqual(try files.map { try FinderTagHelper.read(from: $0) }, expected)
+                XCTAssertEqual(try files.map { try Data(contentsOf: $0) }, contents)
+            }
+        }
+    }
 
     func testFinderTagWriteRefusesSymlinkedAncestor() throws {
         let real = try makeFolder("real")
