@@ -1,8 +1,36 @@
 import XCTest
+import SwiftUI
+import UIKit
 @testable import Tidybyte
 
 @MainActor
 final class AlbumSheetStateTests: XCTestCase {
+    func testAnOpenAlbumSheetReloadsOnEveryPublishedLibraryGeneration() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        for reason: AlbumListEmptyReason? in [nil, .limitedNoSelection, .limitedCannotUseAlbums] {
+            let monitor = LibraryChangeMonitor()
+            let loads = (0...3).map { XCTestExpectation(description: "album reload at generation \($0)") }
+            var seen = Set<Int>()
+            let content = Color.clear.modifier(AlbumSheetReload(emptyReason: reason) {
+                let generation = monitor.generation
+                if loads.indices.contains(generation), seen.insert(generation).inserted { loads[generation].fulfill() }
+            }).environment(monitor)
+            let window = UIWindow(windowScene: scene)
+            window.rootViewController = UIHostingController(rootView: content)
+            window.isHidden = false
+            defer { window.isHidden = true }
+            for index in loads.indices {
+                if index > 0 { monitor.publishLibraryChange() }
+                let result = await XCTWaiter.fulfillment(of: [loads[index]], timeout: 5)
+                guard result == .completed else {
+                    XCTFail("Sheet did not reload at generation \(index), empty reason \(String(describing: reason))")
+                    return
+                }
+            }
+            XCTAssertEqual(seen, Set(loads.indices))
+        }
+    }
+
     func testOlderLoadCannotReplaceNewerAlbums() async {
         let album = AlbumInfo(id: "new", title: "New", count: 1, type: .userAlbum)
         typealias Result = (albums: [AlbumInfo], emptyReason: AlbumListEmptyReason?)
