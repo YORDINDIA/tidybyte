@@ -391,16 +391,13 @@ struct SwipeCardDeck: View {
                             if !shownAssetIds.contains(asset.id) {
                                 Button("Try Loading Again") { retryRequest += 1 }
                             }
-                            if asset.mediaType == .video {
-                                Button("Play Video") { playRequest += 1 }
-                            } else {
-                                if asset.isLivePhoto {
-                                    Button("Live Photo") { playRequest += 1 }
-                                }
-                                Button(isTopCardZoomed ? "Zoom Out" : "Zoom In") {
-                                    zoomToggleRequest += 1
-                                }
-                            }
+                        }
+                        if let playback = Self.playbackAction(isTop: isTop, mediaType: asset.mediaType,
+                                                              isLivePhoto: asset.isLivePhoto, perform: { playRequest += 1 }) {
+                            playback
+                        }
+                        if isTop && asset.mediaType != .video {
+                            Button(isTopCardZoomed ? "Zoom Out" : "Zoom In") { zoomToggleRequest += 1 }
                         }
                     }
                 }
@@ -531,6 +528,13 @@ struct SwipeCardDeck: View {
     }
 
     // MARK: - Accessibility
+
+    static func playbackAction(isTop: Bool, mediaType: MediaType, isLivePhoto: Bool, perform: @escaping () -> Void) -> Button<Text>? {
+        guard isTop else { return nil }
+        if mediaType == .video { return Button("Play Video", action: perform) }
+        if isLivePhoto { return Button("Live Photo", action: perform) }
+        return nil
+    }
 
     private func accessibilityLabel(for asset: AssetSummary) -> Text {
         var parts: [String] = [asset.mediaType == .video ? L10n.string("Video") : L10n.string("Photo")]
