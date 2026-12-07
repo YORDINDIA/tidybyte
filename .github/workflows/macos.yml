@@ -75,7 +75,11 @@ jobs:
           ! otool -L .build/app-store-scratch/debug/tidybyte-mcp | grep -i sparkle
 
       - name: Test (App Store channel)
-        run: APP_STORE=1 swift test -Xswiftc -DAPP_STORE --scratch-path .build/app-store-scratch --filter DistributionChannel
+        run: |
+          APP_STORE=1 swift test -Xswiftc -DAPP_STORE --scratch-path .build/app-store-scratch --filter DistributionChannelTests \
+            2>&1 | tee "$RUNNER_TEMP/app-store-channel-tests.log"
+          # SwiftPM exits successfully when a filter matches zero tests.
+          grep -Eq 'Executed [1-9][0-9]* tests?, with' "$RUNNER_TEMP/app-store-channel-tests.log"
 
       - name: Test
         # xcodebuild, not `swift test`: the swift-testing/XCTest interop
