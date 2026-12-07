@@ -6,13 +6,13 @@ The baseline for all comparisons is `80c9db9582027c9842c0a65bb4597dc54c59e225`.
 
 | Workload | Before | After | Speedup |
 |---|---:|---:|---:|
-| iOS swipe review, keep 13,500 of 27,000 marked photos | 16,939.4 ms | 18.6 ms | 912× |
+| iOS swipe review, keep 13,500 of 27,000 marked photos | 17,626.5 ms | 25.5 ms | 692× |
 | iOS visual duplicate candidate generation, 27,000 dispersed hashes | 888.1 ms | 320.8 ms | 2.77× |
 | iOS visual duplicate candidate generation, 27,000 clustered hashes | 18,339.0 ms | 1,865.4 ms | 9.83× |
 | Mobile homepage, cold largest contentful paint | 900 ms | 612 ms | 1.47× |
 | Mobile homepage, browser layout CPU time | 536.5 ms | 184.6 ms | 2.91× |
 
-The iOS figures are medians of five alternating optimized Swift runs on Linux. The harness compiles the production methods for each revision and compares results. Review includes list, size and undo updates. Asset fetching, Vision, disk, rendering and simulator startup fall outside these timings. An earlier five-pair review run on the same kernel measured 17,754.4 ms versus 18.0 ms (985×). A separate differential check compared 8,192 resulting states, including repeated reviews, absent size records and unrelated undo entries.
+The iOS figures are medians of five alternating optimized Swift runs on Linux. The harness compiles the production methods for each revision and compares results. Review includes list, size and undo updates. Asset fetching, Vision, disk, rendering and simulator startup fall outside these timings. Earlier five-pair runs on the same kernel measured 16,939.4 ms versus 18.6 ms (912×) and 17,754.4 ms versus 18.0 ms (985×). The table uses the latest run, including its slower revised time. A separate differential check compared 8,192 resulting states, including repeated reviews, absent size records and unrelated undo entries.
 
 The website figures are medians of nine paired cold Chromium loads per version with a 390 × 844 viewport, 2× device pixel density, 4× CPU slowdown, 40 ms latency, 4 Mbps bandwidth, Brotli and the default motion preference. With reduced motion, cold LCP fell from 996 ms to 672 ms. The new build had the lower LCP in seven of nine default-motion pairs and eight of nine reduced-motion pairs. On the homepage cleanup demo, 16 clicks triggered 32 synchronous layouts before and 16 after. Website latency varies with network, device and content. A 100× cold-load improvement on this profile would require LCP within 9 ms. The configured 40 ms request latency alone exceeds that budget on a fresh navigation.
 
