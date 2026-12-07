@@ -382,23 +382,27 @@ final class CleanupFeaturesTests: XCTestCase {
 
     func testSnapshotRetriesAreBoundedAndDateFollowsStatistics() async {
         defer { ScanResults.resetForTesting() }
-        var calls = 0
-        let changing = WidgetSnapshotCoordinator(statistics: {
-            calls += 1
-            ScanResults.invalidate()
-            return MediaLibraryStats()
-        }, photoAuthorization: { .authorized })
-        let unavailable = await changing.currentSnapshot()
-        XCTAssertNil(unavailable)
-        XCTAssertEqual(calls, 2)
-        var measuredAt = Date.distantFuture
-        let stable = WidgetSnapshotCoordinator(statistics: {
-            measuredAt = .now
-            return MediaLibraryStats()
-        }, photoAuthorization: { .limited })
-        let snapshot = await stable.currentSnapshot()
-        XCTAssertGreaterThanOrEqual(snapshot?.date ?? .distantPast, measuredAt)
-        XCTAssertTrue(snapshot?.isLimited == true)
+        for limited in [false, true] {
+            for invalidated in 0..<4 {
+                ScanResults.resetForTesting()
+                var calls = 0
+                var finished = Date.distantFuture
+                let coordinator = WidgetSnapshotCoordinator(statistics: {
+                    if invalidated & (1 << calls) != 0 { ScanResults.invalidate() }
+                    calls += 1
+                    finished = .now
+                    return MediaLibraryStats()
+                }, photoAuthorization: { limited ? .limited : .authorized })
+                let snapshot = await coordinator.currentSnapshot()
+                XCTAssertEqual(calls, invalidated & 1 == 0 ? 1 : 2)
+                if invalidated == 3 {
+                    XCTAssertNil(snapshot)
+                } else {
+                    XCTAssertEqual(snapshot?.isLimited, limited)
+                    XCTAssertGreaterThanOrEqual(snapshot?.date ?? .distantPast, finished)
+                }
+            }
+        }
     }
 
     func testConcurrentSnapshotRequestsShareEnumeration() async {
