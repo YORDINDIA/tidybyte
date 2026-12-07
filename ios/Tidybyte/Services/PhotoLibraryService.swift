@@ -1,5 +1,6 @@
 import AVFoundation
 import CryptoKit
+import Darwin
 import os
 import Photos
 import UIKit
@@ -1830,16 +1831,20 @@ final class ResourceCache: @unchecked Sendable {
     }
 
     func remove(_ ids: [String]) {
-        lock.withLock {
-            tick += 1
-            for id in ids {
-                entries[id] = nil
-                removedAt[id] = tick
-                if !isLoaded { removedBeforeLoad.insert(id) }
-            }
-            isDirty = true
-            pruneRemovals()
+        lock.withLock { removeLocked(ids) }
+    }
+
+    /// Invalidate open fetches and disk snapshots in the same critical section.
+    private func removeLocked(_ ids: [String]) {
+        guard !ids.isEmpty else { return }
+        tick += 1
+        for id in ids {
+            entries[id] = nil
+            removedAt[id] = tick
+            if !isLoaded { removedBeforeLoad.insert(id) }
         }
+        isDirty = true
+        pruneRemovals()
     }
 
     /// Drops every entry, and the file, so a later launch cannot load them.
@@ -1883,10 +1888,8 @@ final class ResourceCache: @unchecked Sendable {
     /// the whole library calls it with the ids it saw.
     func retainOnly(_ ids: Set<String>) {
         lock.withLock {
-            // Usually nothing is gone: skip the 27,000-entry copy then.
-            guard entries.keys.contains(where: { !ids.contains($0) }) else { return }
-            entries = entries.filter { ids.contains($0.key) }
-            isDirty = true
+            let removed = entries.keys.filter { !ids.contains($0) }
+            removeLocked(removed)
         }
     }
 
@@ -1935,35 +1938,25 @@ final class ResourceCache: @unchecked Sendable {
         }
     }
 
-    /// Writes the entries when anything changed since the last write.
-    func saveIfDirty() {
+    /// The data write can be slow, so stage it outside the cache lock. Only
+    /// the atomic rename shares a critical section with an asset eviction.
+    func saveIfDirty(stagingWith write: (Data, URL) throws -> Void = { try $0.write(to: $1) }) {
         guard let fileURL else { return }
-        fileLock.withLock { save(to: fileURL) }
-    }
-
-    /// Call with `fileLock` held. A removal or clear while the entries are
-    /// encoded would be undone by writing them, so the save takes a new
-    /// snapshot and tries again; after three tries it leaves the cache dirty
-    /// for the next save.
-    private func save(to fileURL: URL) {
-        for _ in 0..<3 {
-            switch saveOnce(to: fileURL) {
-            case .done: return
-            case .changedDuringEncode: continue
+        fileLock.withLock {
+            for _ in 0..<3 {
+                if saveOnce(to: fileURL, stagingWith: write) { return }
             }
         }
-        lock.withLock { isDirty = true }
     }
 
-    private enum SaveOutcome { case done, changedDuringEncode }
-
-    private func saveOnce(to fileURL: URL) -> SaveOutcome {
+    /// Called with fileLock held. Returns false to retry an invalidated snapshot.
+    private func saveOnce(to fileURL: URL, stagingWith write: (Data, URL) throws -> Void) -> Bool {
         let taken: (entries: [String: Entry], tick: Int)? = lock.withLock {
             guard isDirty, isLoaded else { return nil }
             isDirty = false
             return (entries, tick)
         }
-        guard let (snapshot, snapshotTick) = taken else { return .done }
+        guard let (snapshot, snapshotTick) = taken else { return true }
         let items = snapshot.map { id, entry in
             Stored.Item(
                 id: id,
@@ -1980,22 +1973,24 @@ final class ResourceCache: @unchecked Sendable {
         encoder.outputFormat = .binary
         do {
             let data = try encoder.encode(Stored(version: Self.fileVersion, items: items))
-            // `tick` moves on every removal and clear. Entries added during the
-            // encode are not lost: they set `isDirty` again for the next save.
-            let unchanged = lock.withLock {
+            let staging = fileURL.deletingLastPathComponent().appendingPathComponent(".resource-\(UUID().uuidString).tmp")
+            defer { try? FileManager.default.removeItem(at: staging) }
+            try write(data, staging)
+            return try lock.withLock {
                 guard tick == snapshotTick else {
                     isDirty = true
                     return false
                 }
+                guard rename(staging.path, fileURL.path) == 0 else {
+                    throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno))
+                }
                 return true
             }
-            guard unchanged else { return .changedDuringEncode }
-            try data.write(to: fileURL, options: .atomic)
         } catch {
             lock.withLock { isDirty = true }
             AppLog.photo.error("Resource cache save failed: \(error.localizedDescription, privacy: .public)")
+            return true
         }
-        return .done
     }
 
     /// Call with `lock` held.

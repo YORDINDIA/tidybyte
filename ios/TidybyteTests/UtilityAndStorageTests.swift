@@ -488,32 +488,133 @@ final class UtilityAndStorageTests: XCTestCase {
         XCTAssertEqual(readAll(next, ["a", "b"]), ["a"])
     }
 
-    /// A file from another format version has valid items; only the version
-    /// keeps them out.
     func testFileWithAnotherVersionIsIgnored() throws {
-        let url = temporaryCacheURL()
-        let first = ResourceCache(fileURL: url)
-        first.loadIfNeeded()
-        _ = readAll(first, ["a"])
-        first.saveIfDirty()
-        let data = try Data(contentsOf: url)
-        var stored = try XCTUnwrap(PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
-        XCTAssertEqual(stored["version"] as? Int, ResourceCache.fileVersion)
-        stored["version"] = ResourceCache.fileVersion + 1
-        try PropertyListSerialization.data(fromPropertyList: stored, format: .binary, options: 0).write(to: url)
+        let ids = ["a", "b", "c"]
+        for mask in 0..<8 {
+            let present = ids.indices.filter { mask & (1 << $0) != 0 }.map { ids[$0] }
+            let url = temporaryCacheURL()
+            let first = ResourceCache(fileURL: url)
+            first.loadIfNeeded()
+            _ = readAll(first, present)
+            first.markAllStale() // Also persist the empty fixture.
+            first.saveIfDirty()
+            let data = try Data(contentsOf: url)
+            var stored = try XCTUnwrap(PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
+            XCTAssertEqual(stored["version"] as? Int, ResourceCache.fileVersion)
+            for version in [ResourceCache.fileVersion - 1, ResourceCache.fileVersion, ResourceCache.fileVersion + 1] {
+                for format in [PropertyListSerialization.PropertyListFormat.xml, .binary] {
+                    stored["version"] = version
+                    try PropertyListSerialization.data(fromPropertyList: stored, format: format, options: 0).write(to: url)
+                    let next = ResourceCache(fileURL: url)
+                    next.loadIfNeeded()
+                    XCTAssertEqual(next.count, version == ResourceCache.fileVersion ? present.count : 0)
+                }
+            }
+        }
+    }
 
-        let next = ResourceCache(fileURL: url)
-        next.loadIfNeeded()
-        XCTAssertEqual(next.count, 0)
+    func testEvictedResourcesCannotBePublishedByAnInFlightSave() throws {
+        let ids = ["a", "b", "c"]
+        for mask in 1..<8 {
+            let removed = ids.indices.filter { mask & (1 << $0) != 0 }.map { ids[$0] }
+            let survivors = Set(ids).subtracting(removed)
+            for pruneFromLibrary in [false, true] {
+                let url = temporaryCacheURL()
+                let cache = ResourceCache(fileURL: url)
+                cache.loadIfNeeded()
+                _ = readAll(cache, ids)
+                let oldStamp = cache.stamp()
+                defer { cache.release(oldStamp) }
+                var stages = 0
+                cache.saveIfDirty { data, staging in
+                    stages += 1
+                    if stages == 1 {
+                        if pruneFromLibrary { cache.retainOnly(survivors) } else { cache.remove(removed) }
+                        // An old fetch can still finish after the removal.
+                        for id in removed {
+                            _ = cache.resources(id: id, modifiedAt: nil, stamp: oldStamp) { self.facts() }
+                        }
+                    }
+                    try data.write(to: staging)
+                }
+                XCTAssertEqual(stages, 2)
+                XCTAssertEqual(cache.count, survivors.count)
+                let next = ResourceCache(fileURL: url)
+                next.loadIfNeeded()
+                XCTAssertEqual(readAll(next, ids), removed)
+            }
+        }
+    }
+
+    func testInterruptedResourceSavesLeaveAPreviousFileAndCanRetry() throws {
+        let ids = ["a", "b", "c", "d"]
+        for failedStage in 0...3 {
+            let url = temporaryCacheURL()
+            let cache = ResourceCache(fileURL: url)
+            cache.loadIfNeeded()
+            _ = readAll(cache, ids)
+            cache.saveIfDirty()
+            let previous = try Data(contentsOf: url)
+            cache.remove(["a"])
+            var stages = 0
+            cache.saveIfDirty { data, staging in
+                try data.write(to: staging)
+                stages += 1
+                if stages == failedStage { throw CocoaError(.fileWriteUnknown) }
+                cache.remove([ids[stages]])
+            }
+            XCTAssertEqual(stages, failedStage == 0 ? 3 : failedStage)
+            XCTAssertEqual(try Data(contentsOf: url), previous)
+            cache.saveIfDirty()
+            let next = ResourceCache(fileURL: url)
+            next.loadIfNeeded()
+            let missing = failedStage == 0 ? ids : Array(ids.prefix(failedStage))
+            XCTAssertEqual(readAll(next, ids), missing)
+        }
     }
 
     func testUnreadableFileIsIgnored() throws {
         let url = temporaryCacheURL()
-        try Data("not a property list".utf8).write(to: url)
-        let cache = ResourceCache(fileURL: url)
-        cache.loadIfNeeded()
-        XCTAssertEqual(cache.count, 0)
-        XCTAssertEqual(readAll(cache, ["a"]), ["a"])
+        let original = ResourceCache(fileURL: url)
+        original.loadIfNeeded()
+        _ = readAll(original, ["a", "b", "c"])
+        original.saveIfDirty()
+        let complete = try Data(contentsOf: url)
+        // A binary plist needs its trailer. Even a nearly complete file must
+        // recover on the next successful read and save.
+        for length in [0, 1, complete.count / 2, complete.count - 1] {
+            try complete.prefix(length).write(to: url)
+            let cache = ResourceCache(fileURL: url)
+            cache.loadIfNeeded()
+            XCTAssertEqual(cache.count, 0)
+            XCTAssertEqual(readAll(cache, ["a"]), ["a"])
+            cache.saveIfDirty()
+            let reopened = ResourceCache(fileURL: url)
+            reopened.loadIfNeeded()
+            XCTAssertEqual(readAll(reopened, ["a", "b", "c"]), ["b", "c"])
+        }
+    }
+
+    func testReadsArrivingDuringASaveRemainDirtyForTheNextCheckpoint() {
+        let ids = ["a", "b", "c"]
+        for mask in 0..<8 {
+            let late = ids.indices.filter { mask & (1 << $0) != 0 }.map { ids[$0] }
+            let url = temporaryCacheURL()
+            let cache = ResourceCache(fileURL: url)
+            cache.loadIfNeeded()
+            _ = readAll(cache, ["original"])
+            cache.saveIfDirty { data, staging in
+                _ = self.readAll(cache, late)
+                try data.write(to: staging)
+            }
+            let first = ResourceCache(fileURL: url)
+            first.loadIfNeeded()
+            XCTAssertEqual(readAll(first, ["original"] + late), late)
+            cache.saveIfDirty()
+            let next = ResourceCache(fileURL: url)
+            next.loadIfNeeded()
+            XCTAssertEqual(readAll(next, ["original"] + late), [])
+        }
     }
 
     private final class TestClock: @unchecked Sendable {
