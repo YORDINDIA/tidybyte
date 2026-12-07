@@ -454,7 +454,6 @@
     "Create Inbox Folder": "ഇൻബോക്സ് ഫോൾഡർ സൃഷ്ടിക്കുക",
     "Create symbolic link for %@": "%@-നായി സിംബോളിക് ലിങ്ക് സൃഷ്ടിക്കുക",
     "Create Symlink": "സിംലിങ്ക് സൃഷ്ടിക്കുക",
-    "Create verified replacement photos and videos before removing originals.": "യഥാർത്ഥ ഫയലുകൾ നീക്കം ചെയ്യുന്നതിന് മുമ്പ് പരിശോധിച്ച പകരമുള്ള ഫോട്ടോകളും വീഡിയോകളും സൃഷ്ടിക്കുക.",
     "Create ZIP archive of %@, then trash originals": "%@-ന്റെ ZIP ആർക്കൈവ് സൃഷ്ടിച്ച് യഥാർത്ഥ ഫയലുകൾ ട്രാഷിലേക്ക് അയയ്ക്കുക",
     "Created": "സൃഷ്ടിച്ചു",
     "Critical": "ഗുരുതരം",
@@ -608,10 +607,7 @@
     "Filtered to safe-only (low risk) actions.": "സുരക്ഷിതമായ (കുറഞ്ഞ അപകടസാധ്യത) പ്രവൃത്തികളിലേക്ക് മാത്രം ഫിൽട്ടർ ചെയ്തു.",
     "Finalizing scan": "സ്കാൻ പൂർത്തിയാക്കുന്നു",
     "Find": "കണ്ടെത്തുക",
-    "Find large, old, and duplicate files in Documents. Nothing changes until you approve it.": "ഡോക്യുമെന്റുകളിലെ വലിയതും പഴയതും ഡ്യൂപ്ലിക്കേറ്റുമായ ഫയലുകൾ കണ്ടെത്തുക. നിങ്ങൾ അംഗീകരിക്കാതെ ഒന്നും മാറില്ല.",
-    "Find large, old, and duplicate files on your Desktop. Nothing changes until you approve it.": "നിങ്ങളുടെ ഡെസ്ക്‌ടോപ്പിലെ വലിയതും പഴയതും ഡ്യൂപ്ലിക്കേറ്റുമായ ഫയലുകൾ കണ്ടെത്തുക. നിങ്ങൾ അംഗീകരിക്കാതെ ഒന്നും മാറില്ല.",
     "Find more old downloads": "കൂടുതൽ പഴയ ഡൗൺലോഡുകൾ കണ്ടെത്തുക",
-    "Find old installers, large files, and duplicates in Downloads. Nothing changes until you approve it.": "ഡൗൺലോഡുകളിൽ പഴയ ഇൻസ്റ്റാളറുകൾ, വലിയ ഫയലുകൾ, ഡ്യൂപ്ലിക്കേറ്റുകൾ എന്നിവ കണ്ടെത്തുക. നിങ്ങൾ അംഗീകരിക്കാതെ ഒന്നും മാറില്ല.",
     "Find what you can clean": "എന്തൊക്കെ വൃത്തിയാക്കാം എന്ന് കണ്ടെത്തുക",
     "Finder metadata": "Finder മെറ്റാഡാറ്റ",
     "Finder Metadata": "Finder മെറ്റാഡാറ്റ",
@@ -1243,7 +1239,6 @@
     "Review cleanup suggestions for %@.": "%@-നുള്ള വൃത്തിയാക്കൽ നിർദ്ദേശങ്ങൾ അവലോകനം ചെയ്യുക.",
     "Review cloud files carefully": "ക്ലൗഡ് ഫയലുകൾ ശ്രദ്ധാപൂർവ്വം അവലോകനം ചെയ്യുക",
     "Review Later": "പിന്നീട് അവലോകനം ചെയ്യുക",
-    "Review local photos and videos. Confirmed Photos changes can sync to iCloud and are recoverable in Recently Deleted.": "പ്രാദേശിക ഫോട്ടോകളും വീഡിയോകളും അവലോകനം ചെയ്യുക. സ്ഥിരീകരിച്ച Photos മാറ്റങ്ങൾ iCloud-ലേക്ക് സിങ്ക് ചെയ്യപ്പെടാം കൂടാതെ അടുത്തിടെ ഇല്ലാതാക്കിയവയിൽ നിന്ന് വീണ്ടെടുക്കാം.",
     "Review now": "ഇപ്പോൾ പരിശോധിക്കുക",
     "Review one file at a time": "ഒരു സമയം ഒരു ഫയൽ അവലോകനം ചെയ്യുക",
     "Review only": "അവലോകനം മാത്രം",
@@ -1302,7 +1297,6 @@
     "Scan Complete": "സ്കാൻ പൂർത്തിയായി",
     "Scan complete. Review every action before execution.": "സ്കാൻ പൂർത്തിയായി. നടപ്പാക്കുന്നതിന് മുമ്പ് ഓരോ പ്രവൃത്തിയും അവലോകനം ചെയ്യുക.",
     "Scan completed: %@": "സ്കാൻ പൂർത്തിയായി: %@",
-    "Scan external drives that you choose. Nothing changes until you approve it.": "നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന ബാഹ്യ ഡ്രൈവുകൾ സ്കാൻ ചെയ്യുക. നിങ്ങൾ അംഗീകരിക്കാതെ ഒന്നും മാറില്ല.",
     "Scan failed.": "സ്കാൻ പരാജയപ്പെട്ടു.",
     "Scan folders to compare files.": "ഫയലുകൾ താരതമ്യം ചെയ്യാൻ ഫോൾഡറുകൾ സ്കാൻ ചെയ്യുക.",
     "Scan for cleanup opportunities": "വൃത്തിയാക്കൽ അവസരങ്ങൾക്കായി സ്കാൻ ചെയ്യുക",
@@ -1744,6 +1738,14 @@
     "Zoom In": "സൂം ഇൻ",
     "Zoom out": "സൂം ഔട്ട്",
     "Zoomed into %@": "%@-ലേക്ക് സൂം ചെയ്തു"
+  },
+  "infoPlist": {
+    "Review local photos and videos. Confirmed Photos changes can sync to iCloud and are recoverable in Recently Deleted.": "പ്രാദേശിക ഫോട്ടോകളും വീഡിയോകളും അവലോകനം ചെയ്യുക. സ്ഥിരീകരിച്ച Photos മാറ്റങ്ങൾ iCloud-ലേക്ക് സിങ്ക് ചെയ്യപ്പെടാം കൂടാതെ അടുത്തിടെ ഇല്ലാതാക്കിയവയിൽ നിന്ന് വീണ്ടെടുക്കാം.",
+    "Find large, old, and duplicate files on your Desktop. Nothing changes until you approve it.": "നിങ്ങളുടെ ഡെസ്ക്‌ടോപ്പിലെ വലിയതും പഴയതും ഡ്യൂപ്ലിക്കേറ്റുമായ ഫയലുകൾ കണ്ടെത്തുക. നിങ്ങൾ അംഗീകരിക്കാതെ ഒന്നും മാറില്ല.",
+    "Find large, old, and duplicate files in Documents. Nothing changes until you approve it.": "ഡോക്യുമെന്റുകളിലെ വലിയതും പഴയതും ഡ്യൂപ്ലിക്കേറ്റുമായ ഫയലുകൾ കണ്ടെത്തുക. നിങ്ങൾ അംഗീകരിക്കാതെ ഒന്നും മാറില്ല.",
+    "Find old installers, large files, and duplicates in Downloads. Nothing changes until you approve it.": "ഡൗൺലോഡുകളിൽ പഴയ ഇൻസ്റ്റാളറുകൾ, വലിയ ഫയലുകൾ, ഡ്യൂപ്ലിക്കേറ്റുകൾ എന്നിവ കണ്ടെത്തുക. നിങ്ങൾ അംഗീകരിക്കാതെ ഒന്നും മാറില്ല.",
+    "Scan external drives that you choose. Nothing changes until you approve it.": "നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന ബാഹ്യ ഡ്രൈവുകൾ സ്കാൻ ചെയ്യുക. നിങ്ങൾ അംഗീകരിക്കാതെ ഒന്നും മാറില്ല.",
+    "Create verified replacement photos and videos before removing originals.": "യഥാർത്ഥ ഫയലുകൾ നീക്കം ചെയ്യുന്നതിന് മുമ്പ് പരിശോധിച്ച പകരമുള്ള ഫോട്ടോകളും വീഡിയോകളും സൃഷ്ടിക്കുക."
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {

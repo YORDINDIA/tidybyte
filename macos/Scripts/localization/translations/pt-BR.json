@@ -454,7 +454,6 @@
     "Create Inbox Folder": "Criar pasta de entrada",
     "Create symbolic link for %@": "Criar link simbólico para %@",
     "Create Symlink": "Criar link simbólico",
-    "Create verified replacement photos and videos before removing originals.": "Crie fotos e vídeos substitutos verificados antes de remover os originais.",
     "Create ZIP archive of %@, then trash originals": "Criar arquivo ZIP de %@ e depois mover originais para o Lixo",
     "Created": "Criado",
     "Critical": "Crítica",
@@ -608,10 +607,7 @@
     "Filtered to safe-only (low risk) actions.": "Filtrado apenas para ações seguras (baixo risco).",
     "Finalizing scan": "Finalizando análise",
     "Find": "Buscar",
-    "Find large, old, and duplicate files in Documents. Nothing changes until you approve it.": "Encontre arquivos grandes, antigos e duplicados em Documentos. Nada muda até você aprovar.",
-    "Find large, old, and duplicate files on your Desktop. Nothing changes until you approve it.": "Encontre arquivos grandes, antigos e duplicados na sua Mesa. Nada muda até você aprovar.",
     "Find more old downloads": "Encontrar mais downloads antigos",
-    "Find old installers, large files, and duplicates in Downloads. Nothing changes until you approve it.": "Encontre instaladores antigos, arquivos grandes e duplicatas em Transferências. Nada muda até você aprovar.",
     "Find what you can clean": "Encontre o que você pode limpar",
     "Finder metadata": "Metadados do Finder",
     "Finder Metadata": "Metadados do Finder",
@@ -1243,7 +1239,6 @@
     "Review cleanup suggestions for %@.": "Revise as sugestões de limpeza para %@.",
     "Review cloud files carefully": "Revise arquivos da nuvem com cuidado",
     "Review Later": "Revisar depois",
-    "Review local photos and videos. Confirmed Photos changes can sync to iCloud and are recoverable in Recently Deleted.": "Revise fotos e vídeos locais. As alterações confirmadas no Fotos podem ser sincronizadas com o iCloud e recuperadas em Excluídos recentemente.",
     "Review now": "Revisar agora",
     "Review one file at a time": "Revisar um arquivo por vez",
     "Review only": "Somente revisão",
@@ -1302,7 +1297,6 @@
     "Scan Complete": "Análise concluída",
     "Scan complete. Review every action before execution.": "Análise concluída. Revise cada ação antes de executar.",
     "Scan completed: %@": "Análise concluída: %@",
-    "Scan external drives that you choose. Nothing changes until you approve it.": "Analise as unidades externas que você escolher. Nada muda até você aprovar.",
     "Scan failed.": "Falha na análise.",
     "Scan folders to compare files.": "Analise pastas para comparar arquivos.",
     "Scan for cleanup opportunities": "Procurar oportunidades de limpeza",
@@ -1744,6 +1738,14 @@
     "Zoom In": "Ampliar",
     "Zoom out": "Reduzir zoom",
     "Zoomed into %@": "Aproximado em %@"
+  },
+  "infoPlist": {
+    "Review local photos and videos. Confirmed Photos changes can sync to iCloud and are recoverable in Recently Deleted.": "Revise fotos e vídeos locais. As alterações confirmadas no Fotos podem ser sincronizadas com o iCloud e recuperadas em Excluídos recentemente.",
+    "Find large, old, and duplicate files on your Desktop. Nothing changes until you approve it.": "Encontre arquivos grandes, antigos e duplicados na sua Mesa. Nada muda até você aprovar.",
+    "Find large, old, and duplicate files in Documents. Nothing changes until you approve it.": "Encontre arquivos grandes, antigos e duplicados em Documentos. Nada muda até você aprovar.",
+    "Find old installers, large files, and duplicates in Downloads. Nothing changes until you approve it.": "Encontre instaladores antigos, arquivos grandes e duplicatas em Transferências. Nada muda até você aprovar.",
+    "Scan external drives that you choose. Nothing changes until you approve it.": "Analise as unidades externas que você escolher. Nada muda até você aprovar.",
+    "Create verified replacement photos and videos before removing originals.": "Crie fotos e vídeos substitutos verificados antes de remover os originais."
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {

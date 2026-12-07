@@ -52,6 +52,67 @@ class CompilerTests(unittest.TestCase):
             refresh()
             self.assertEqual(german.read_bytes(), first)
 
+    def test_permission_approvals_follow_the_english_and_remain_available_to_both_targets(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "macos"
+            scripts = root / "Scripts/localization"
+            translations = scripts / "translations"
+            translations.mkdir(parents=True)
+            for name in ["render-catalog.py", "build-catalog.mjs", "plural-categories.mjs", "format-placeholders.mjs"]:
+                shutil.copy(SCRIPTS / name, scripts / name)
+            locales = ["en", "de", "fr", "hi", "es"]
+            english = "Review local photos."
+            key = "NSPhotoLibraryUsageDescription"
+            targets = ["MacOSCleanerCore", "MacOSCleanerAppKit"]
+            (scripts / "catalog-entries.json").write_text(json.dumps({target: {english: {}} for target in targets}))
+            (scripts / "plural-categories.json").write_text(json.dumps(dict.fromkeys(locales, ["other"])))
+            (translations / "_plural-keys.json").write_text("{}")
+            (translations / "de.json").write_text(json.dumps({"strings": {english: "Override"}}))
+            ios = Path(temp) / "ios/scripts/localization/translations"
+            ios.mkdir(parents=True)
+            (ios / "es.json").write_text(json.dumps({"strings": {english: "Seeded"}}))
+            export = root / "Configuration/InfoPlist.xcstrings"
+            export.parent.mkdir()
+            units = {lang: {"stringUnit": {"state": "translated", "value": lang}} for lang in locales}
+            units["en"]["stringUnit"]["value"] = english
+            units["hi"]["stringUnit"]["state"] = "needs_review"
+            export.write_text(json.dumps({"strings": {key: {"comment": "Translator note", "localizations": units}}}))
+
+            def refresh(prompt):
+                found = {"coreKeys": [english], "appKitKeys": [english], "infoPlist": [{"key": key, "english": prompt}]}
+                (scripts / "strings.found.json").write_text(json.dumps(found))
+                subprocess.run(["node", scripts / "build-catalog.mjs"], check=True, stdout=subprocess.DEVNULL)
+                return export.read_bytes()
+
+            def render(target):
+                return json.loads(subprocess.check_output([sys.executable, scripts / "render-catalog.py", target, "-"]))["strings"]
+
+            first = refresh(english)
+            info = json.loads(first)["strings"]
+            self.assertEqual(info[key]["comment"], "Translator note")
+            for lang, state, value in [("de", "translated", "Override"), ("es", "translated", "Seeded"),
+                                       ("fr", "translated", "fr"), ("hi", "needs_review", english)]:
+                self.assertEqual(info[key]["localizations"][lang]["stringUnit"], {"state": state, "value": value})
+            export.unlink()
+            self.assertEqual(render("InfoPlist"), info)
+            self.assertEqual(refresh(english), first)
+
+            german = translations / "de.json"
+            source = json.loads(german.read_text())
+            source["strings"][english] = "New override"
+            german.write_text(json.dumps(source))
+            for target, lookup in [("InfoPlist", key)] + [(target, english) for target in targets]:
+                self.assertEqual(render(target)[lookup]["localizations"]["de"]["stringUnit"]["value"], "New override")
+            refresh(english)
+            for target in targets:
+                self.assertEqual(render(target)[english]["localizations"]["de"]["stringUnit"]["value"], "New override")
+
+            changed = "Review selected files."
+            updated = json.loads(refresh(changed))["strings"][key]["localizations"]
+            for lang in locales[1:]:
+                self.assertEqual(updated[lang]["stringUnit"], {"state": "needs_review", "value": changed})
+            self.assertEqual(json.loads(german.read_text())["strings"][english], "New override")
+
     def test_adding_and_removing_the_last_plural_replaces_every_locales_table(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

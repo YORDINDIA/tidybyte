@@ -43,4 +43,15 @@ for (lang, table), expected in merged.items():
     path = resources / f"{lang}.lproj" / table
     if load(path) != expected:
         sys.exit(f"{path}: merged app lookup differs from module catalogs")
-print(f"Verified both module bundles and the merged app tables for {len(languages)} locales")
+catalog = json.loads(subprocess.check_output([sys.executable, scripts / "render-catalog.py", "InfoPlist", "-"]))
+bundle_info = load(resources.parent / "Info.plist")
+base_prompts = {key: value for key, value in bundle_info.items() if key.endswith("UsageDescription") or key == "CFBundleDisplayName"}
+english = {key: entry["localizations"]["en"]["stringUnit"]["value"] for key, entry in catalog["strings"].items()}
+if english != base_prompts:
+    sys.exit("Packaged Info.plist permissions and display name differ from the English catalog")
+for language in languages:
+    expected = {key: entry["localizations"][language]["stringUnit"]["value"] for key, entry in catalog["strings"].items()}
+    path = resources / f"{language}.lproj" / "InfoPlist.strings"
+    if load(path) != expected:
+        sys.exit(f"{path}: packaged permission prompts or display name differ from the catalog")
+print(f"Verified both module bundles, merged app tables and InfoPlist.strings for {len(languages)} locales")

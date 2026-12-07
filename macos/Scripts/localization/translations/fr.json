@@ -454,7 +454,6 @@
     "Create Inbox Folder": "Créer un dossier Boîte de réception",
     "Create symbolic link for %@": "Créer un lien symbolique pour %@",
     "Create Symlink": "Créer un lien symbolique",
-    "Create verified replacement photos and videos before removing originals.": "Créez des photos et vidéos de remplacement vérifiées avant de supprimer les originaux.",
     "Create ZIP archive of %@, then trash originals": "Créer une archive ZIP de %@, puis placer les originaux dans la Corbeille",
     "Created": "Créé",
     "Critical": "Critique",
@@ -608,10 +607,7 @@
     "Filtered to safe-only (low risk) actions.": "Filtré uniquement sur les actions sûres (risque faible).",
     "Finalizing scan": "Finalisation de l'analyse",
     "Find": "Rechercher",
-    "Find large, old, and duplicate files in Documents. Nothing changes until you approve it.": "Recherchez les fichiers volumineux, anciens et en double dans Documents. Rien ne change sans votre approbation.",
-    "Find large, old, and duplicate files on your Desktop. Nothing changes until you approve it.": "Recherchez les fichiers volumineux, anciens et en double sur votre Bureau. Rien ne change sans votre approbation.",
     "Find more old downloads": "Trouver d'autres anciens téléchargements",
-    "Find old installers, large files, and duplicates in Downloads. Nothing changes until you approve it.": "Recherchez les anciens programmes d'installation, fichiers volumineux et doublons dans Téléchargements. Rien ne change sans votre approbation.",
     "Find what you can clean": "Trouvez ce que vous pouvez nettoyer",
     "Finder metadata": "Métadonnées Finder",
     "Finder Metadata": "Métadonnées Finder",
@@ -1243,7 +1239,6 @@
     "Review cleanup suggestions for %@.": "Examinez les suggestions de nettoyage pour %@.",
     "Review cloud files carefully": "Examinez attentivement les fichiers dans le nuage",
     "Review Later": "Examiner plus tard",
-    "Review local photos and videos. Confirmed Photos changes can sync to iCloud and are recoverable in Recently Deleted.": "Passez en revue vos photos et vidéos locales. Les modifications confirmées dans Photos peuvent être synchronisées avec iCloud et sont récupérables dans Récemment supprimés.",
     "Review now": "Examiner maintenant",
     "Review one file at a time": "Examiner un fichier à la fois",
     "Review only": "Examen uniquement",
@@ -1302,7 +1297,6 @@
     "Scan Complete": "Analyse terminée",
     "Scan complete. Review every action before execution.": "Analyse terminée. Examinez chaque action avant exécution.",
     "Scan completed: %@": "Analyse terminée : %@",
-    "Scan external drives that you choose. Nothing changes until you approve it.": "Analysez les disques externes que vous choisissez. Rien ne change sans votre approbation.",
     "Scan failed.": "Échec de l'analyse.",
     "Scan folders to compare files.": "Analysez des dossiers pour comparer les fichiers.",
     "Scan for cleanup opportunities": "Rechercher des opportunités de nettoyage",
@@ -1744,6 +1738,14 @@
     "Zoom In": "Zoom avant",
     "Zoom out": "Dézoomer",
     "Zoomed into %@": "Zoom sur %@"
+  },
+  "infoPlist": {
+    "Review local photos and videos. Confirmed Photos changes can sync to iCloud and are recoverable in Recently Deleted.": "Passez en revue vos photos et vidéos locales. Les modifications confirmées dans Photos peuvent être synchronisées avec iCloud et sont récupérables dans Récemment supprimés.",
+    "Find large, old, and duplicate files on your Desktop. Nothing changes until you approve it.": "Recherchez les fichiers volumineux, anciens et en double sur votre Bureau. Rien ne change sans votre approbation.",
+    "Find large, old, and duplicate files in Documents. Nothing changes until you approve it.": "Recherchez les fichiers volumineux, anciens et en double dans Documents. Rien ne change sans votre approbation.",
+    "Find old installers, large files, and duplicates in Downloads. Nothing changes until you approve it.": "Recherchez les anciens programmes d'installation, fichiers volumineux et doublons dans Téléchargements. Rien ne change sans votre approbation.",
+    "Scan external drives that you choose. Nothing changes until you approve it.": "Analysez les disques externes que vous choisissez. Rien ne change sans votre approbation.",
+    "Create verified replacement photos and videos before removing originals.": "Créez des photos et vidéos de remplacement vérifiées avant de supprimer les originaux."
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {

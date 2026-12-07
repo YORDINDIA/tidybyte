@@ -454,7 +454,6 @@
     "Create Inbox Folder": "צור תיקיית דואר נכנס",
     "Create symbolic link for %@": "צור קישור סימבולי עבור %@",
     "Create Symlink": "צור קישור סימבולי",
-    "Create verified replacement photos and videos before removing originals.": "צרו תמונות וסרטונים חלופיים מאומתים לפני הסרת המקור.",
     "Create ZIP archive of %@, then trash originals": "צור ארכיון ZIP של %@ ואז העבר מקורות לפח",
     "Created": "נוצר",
     "Critical": "קריטי",
@@ -608,10 +607,7 @@
     "Filtered to safe-only (low risk) actions.": "מסונן לפעולות בטוחות בלבד (סיכון נמוך).",
     "Finalizing scan": "מסיים סריקה",
     "Find": "חיפוש",
-    "Find large, old, and duplicate files in Documents. Nothing changes until you approve it.": "מצאו קבצים גדולים, ישנים וכפולים במסמכים. דבר אינו משתנה עד שתאשרו.",
-    "Find large, old, and duplicate files on your Desktop. Nothing changes until you approve it.": "מצאו קבצים גדולים, ישנים וכפולים בשולחן העבודה. דבר אינו משתנה עד שתאשרו.",
     "Find more old downloads": "מצא הורדות ישנות נוספות",
-    "Find old installers, large files, and duplicates in Downloads. Nothing changes until you approve it.": "מצאו קובצי התקנה ישנים, קבצים גדולים וכפילויות בהורדות. דבר אינו משתנה עד שתאשרו.",
     "Find what you can clean": "גלו מה ניתן לנקות",
     "Finder metadata": "מטא-נתוני Finder",
     "Finder Metadata": "מטא-נתוני Finder",
@@ -1243,7 +1239,6 @@
     "Review cleanup suggestions for %@.": "בדקו הצעות ניקוי עבור %@.",
     "Review cloud files carefully": "בדקו קבצי ענן בקפידה",
     "Review Later": "בדוק מאוחר יותר",
-    "Review local photos and videos. Confirmed Photos changes can sync to iCloud and are recoverable in Recently Deleted.": "בחנו תמונות וסרטונים מקומיים. שינויים שאושרו בתמונות עשויים להסתנכרן עם iCloud וניתנים לשחזור באלבום נמחקו לאחרונה.",
     "Review now": "סקור כעת",
     "Review one file at a time": "בדוק קובץ אחד בכל פעם",
     "Review only": "לבדיקה בלבד",
@@ -1302,7 +1297,6 @@
     "Scan Complete": "הסריקה הושלמה",
     "Scan complete. Review every action before execution.": "הסריקה הושלמה. בדקו כל פעולה לפני ביצוע.",
     "Scan completed: %@": "הסריקה הושלמה: %@",
-    "Scan external drives that you choose. Nothing changes until you approve it.": "סרקו כוננים חיצוניים שתבחרו. דבר אינו משתנה עד שתאשרו.",
     "Scan failed.": "הסריקה נכשלה.",
     "Scan folders to compare files.": "סרקו תיקיות כדי להשוות קבצים.",
     "Scan for cleanup opportunities": "חפש הזדמנויות לניקוי",
@@ -1744,6 +1738,14 @@
     "Zoom In": "הגדל",
     "Zoom out": "הקטן תצוגה",
     "Zoomed into %@": "מיקוד על %@"
+  },
+  "infoPlist": {
+    "Review local photos and videos. Confirmed Photos changes can sync to iCloud and are recoverable in Recently Deleted.": "בחנו תמונות וסרטונים מקומיים. שינויים שאושרו בתמונות עשויים להסתנכרן עם iCloud וניתנים לשחזור באלבום נמחקו לאחרונה.",
+    "Find large, old, and duplicate files on your Desktop. Nothing changes until you approve it.": "מצאו קבצים גדולים, ישנים וכפולים בשולחן העבודה. דבר אינו משתנה עד שתאשרו.",
+    "Find large, old, and duplicate files in Documents. Nothing changes until you approve it.": "מצאו קבצים גדולים, ישנים וכפולים במסמכים. דבר אינו משתנה עד שתאשרו.",
+    "Find old installers, large files, and duplicates in Downloads. Nothing changes until you approve it.": "מצאו קובצי התקנה ישנים, קבצים גדולים וכפילויות בהורדות. דבר אינו משתנה עד שתאשרו.",
+    "Scan external drives that you choose. Nothing changes until you approve it.": "סרקו כוננים חיצוניים שתבחרו. דבר אינו משתנה עד שתאשרו.",
+    "Create verified replacement photos and videos before removing originals.": "צרו תמונות וסרטונים חלופיים מאומתים לפני הסרת המקור."
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {

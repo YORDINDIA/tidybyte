@@ -29,9 +29,22 @@ def catalog(target):
         if language != "en":
             path = HERE / "translations" / f"{language}.json"
             data = read(path) if path.exists() else {}
-            if "strings" in data:
-                data["strings"] = {**literals, **data["strings"]}
+            if "strings" in data or "infoPlist" in data:
+                data["strings"] = {**literals, **data.get("infoPlist", {}), **data.get("strings", {})}
             translations[language] = data
+    if target == "InfoPlist":
+        strings = {}
+        for key, metadata in entries.items():
+            english = metadata["english"]
+            localizations = {"en": unit(english)}
+            for language, data in translations.items():
+                text = english if key == "CFBundleDisplayName" else (
+                    data.get("strings", {}).get(english) or data.get("infoPlist", {}).get(english)
+                )
+                localizations[language] = unit(text) if text else unit(english, "needs_review")
+            strings[key] = {"comment": metadata["comment"], "extractionState": "manual", "localizations": localizations}
+        return {"sourceLanguage": "en", "strings": strings, "version": "1.0"}
+
     plurals = read(HERE / "translations" / "_plural-keys.json")
 
     strings = {}

@@ -454,7 +454,6 @@
     "Create Inbox Folder": "ਇਨਬਾਕਸ ਫੋਲਡਰ ਬਣਾਓ",
     "Create symbolic link for %@": "%@ ਲਈ ਸਿਮਬੌਲਿਕ ਲਿੰਕ ਬਣਾਓ",
     "Create Symlink": "ਸਿਮਲਿੰਕ ਬਣਾਓ",
-    "Create verified replacement photos and videos before removing originals.": "ਮੂਲ ਫ਼ਾਈਲਾਂ ਹਟਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਤਸਦੀਕਸ਼ੁਦਾ ਬਦਲਵੀਆਂ ਫ਼ੋਟੋਆਂ ਅਤੇ ਵੀਡੀਓ ਬਣਾਓ।",
     "Create ZIP archive of %@, then trash originals": "%@ ਦਾ ZIP ਆਰਕਾਈਵ ਬਣਾਓ, ਫਿਰ ਮੂਲ ਫਾਈਲਾਂ ਟਰੈਸ਼ ਵਿੱਚ ਭੇਜੋ",
     "Created": "ਬਣਾਇਆ ਗਿਆ",
     "Critical": "ਗੰਭੀਰ",
@@ -608,10 +607,7 @@
     "Filtered to safe-only (low risk) actions.": "ਕੇਵਲ ਸੁਰੱਖਿਅਤ (ਘੱਟ ਜੋਖਮ) ਕਾਰਵਾਈਆਂ ਤੱਕ ਫਿਲਟਰ ਕੀਤਾ ਗਿਆ।",
     "Finalizing scan": "ਸਕੈਨ ਅੰਤਿਮ ਰੂਪ ਵਿੱਚ ਪੂਰਾ ਹੋ ਰਿਹਾ ਹੈ",
     "Find": "ਲੱਭੋ",
-    "Find large, old, and duplicate files in Documents. Nothing changes until you approve it.": "ਦਸਤਾਵੇਜ਼ਾਂ ਵਿੱਚ ਵੱਡੀਆਂ, ਪੁਰਾਣੀਆਂ ਅਤੇ ਡੁਪਲੀਕੇਟ ਫ਼ਾਈਲਾਂ ਲੱਭੋ। ਤੁਹਾਡੀ ਮਨਜ਼ੂਰੀ ਤੋਂ ਬਿਨਾਂ ਕੁਝ ਨਹੀਂ ਬਦਲਦਾ।",
-    "Find large, old, and duplicate files on your Desktop. Nothing changes until you approve it.": "ਆਪਣੇ ਡੈਸਕਟਾਪ ਉੱਤੇ ਵੱਡੀਆਂ, ਪੁਰਾਣੀਆਂ ਅਤੇ ਡੁਪਲੀਕੇਟ ਫ਼ਾਈਲਾਂ ਲੱਭੋ। ਤੁਹਾਡੀ ਮਨਜ਼ੂਰੀ ਤੋਂ ਬਿਨਾਂ ਕੁਝ ਨਹੀਂ ਬਦਲਦਾ।",
     "Find more old downloads": "ਹੋਰ ਪੁਰਾਣੇ ਡਾਊਨਲੋਡਸ ਲੱਭੋ",
-    "Find old installers, large files, and duplicates in Downloads. Nothing changes until you approve it.": "ਡਾਊਨਲੋਡਸ ਵਿੱਚ ਪੁਰਾਣੇ ਇੰਸਟਾਲਰ, ਵੱਡੀਆਂ ਫ਼ਾਈਲਾਂ ਅਤੇ ਡੁਪਲੀਕੇਟ ਲੱਭੋ। ਤੁਹਾਡੀ ਮਨਜ਼ੂਰੀ ਤੋਂ ਬਿਨਾਂ ਕੁਝ ਨਹੀਂ ਬਦਲਦਾ।",
     "Find what you can clean": "ਪਤਾ ਕਰੋ ਕਿ ਕੀ ਸਾਫ਼ ਕੀਤਾ ਜਾ ਸਕਦਾ ਹੈ",
     "Finder metadata": "Finder ਮੈਟਾਡੇਟਾ",
     "Finder Metadata": "Finder ਮੈਟਾਡੇਟਾ",
@@ -1243,7 +1239,6 @@
     "Review cleanup suggestions for %@.": "%@ ਲਈ ਸਫਾਈ ਸੁਝਾਵਾਂ ਦੀ ਸਮੀਖਿਆ ਕਰੋ।",
     "Review cloud files carefully": "ਕਲਾਊਡ ਫਾਈਲਾਂ ਦੀ ਧਿਆਨ ਨਾਲ ਸਮੀਖਿਆ ਕਰੋ",
     "Review Later": "ਬਾਅਦ ਵਿੱਚ ਸਮੀਖਿਆ ਕਰੋ",
-    "Review local photos and videos. Confirmed Photos changes can sync to iCloud and are recoverable in Recently Deleted.": "ਸਥਾਨਕ ਫ਼ੋਟੋਆਂ ਅਤੇ ਵੀਡੀਓਆਂ ਦੀ ਸਮੀਖਿਆ ਕਰੋ। ਪੁਸ਼ਟੀ ਕੀਤੇ Photos ਬਦਲਾਅ iCloud ਨਾਲ ਸਿੰਕ ਹੋ ਸਕਦੇ ਹਨ ਅਤੇ ਹਾਲ ਹੀ ਵਿੱਚ ਮਿਟਾਏ ਵਿੱਚੋਂ ਮੁੜ ਪ੍ਰਾਪਤ ਕੀਤੇ ਜਾ ਸਕਦੇ ਹਨ।",
     "Review now": "ਹੁਣ ਸਮੀਖਿਆ ਕਰੋ",
     "Review one file at a time": "ਇੱਕ ਵੇਲੇ ਇੱਕ ਫਾਈਲ ਦੀ ਸਮੀਖਿਆ ਕਰੋ",
     "Review only": "ਕੇਵਲ ਸਮੀਖਿਆ",
@@ -1302,7 +1297,6 @@
     "Scan Complete": "ਸਕੈਨ ਪੂਰਾ",
     "Scan complete. Review every action before execution.": "ਸਕੈਨ ਪੂਰਾ ਹੋਇਆ। ਚਲਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਹਰ ਕਾਰਵਾਈ ਦੀ ਸਮੀਖਿਆ ਕਰੋ।",
     "Scan completed: %@": "ਸਕੈਨ ਪੂਰਾ: %@",
-    "Scan external drives that you choose. Nothing changes until you approve it.": "ਤੁਹਾਡੇ ਵੱਲੋਂ ਚੁਣੀਆਂ ਬਾਹਰੀ ਡਰਾਈਵਾਂ ਸਕੈਨ ਕਰੋ। ਤੁਹਾਡੀ ਮਨਜ਼ੂਰੀ ਤੋਂ ਬਿਨਾਂ ਕੁਝ ਨਹੀਂ ਬਦਲਦਾ।",
     "Scan failed.": "ਸਕੈਨ ਅਸਫਲ ਰਿਹਾ।",
     "Scan folders to compare files.": "ਫਾਈਲਾਂ ਦੀ ਤੁਲਨਾ ਕਰਨ ਲਈ ਫੋਲਡਰ ਸਕੈਨ ਕਰੋ।",
     "Scan for cleanup opportunities": "ਸਫਾਈ ਦੇ ਮੌਕਿਆਂ ਲਈ ਸਕੈਨ ਕਰੋ",
@@ -1744,6 +1738,14 @@
     "Zoom In": "ਜ਼ੂਮ ਇਨ",
     "Zoom out": "ਜ਼ੂਮ ਆਊਟ",
     "Zoomed into %@": "%@ ਵਿੱਚ ਜ਼ੂਮ ਕੀਤਾ"
+  },
+  "infoPlist": {
+    "Review local photos and videos. Confirmed Photos changes can sync to iCloud and are recoverable in Recently Deleted.": "ਸਥਾਨਕ ਫ਼ੋਟੋਆਂ ਅਤੇ ਵੀਡੀਓਆਂ ਦੀ ਸਮੀਖਿਆ ਕਰੋ। ਪੁਸ਼ਟੀ ਕੀਤੇ Photos ਬਦਲਾਅ iCloud ਨਾਲ ਸਿੰਕ ਹੋ ਸਕਦੇ ਹਨ ਅਤੇ ਹਾਲ ਹੀ ਵਿੱਚ ਮਿਟਾਏ ਵਿੱਚੋਂ ਮੁੜ ਪ੍ਰਾਪਤ ਕੀਤੇ ਜਾ ਸਕਦੇ ਹਨ।",
+    "Find large, old, and duplicate files on your Desktop. Nothing changes until you approve it.": "ਆਪਣੇ ਡੈਸਕਟਾਪ ਉੱਤੇ ਵੱਡੀਆਂ, ਪੁਰਾਣੀਆਂ ਅਤੇ ਡੁਪਲੀਕੇਟ ਫ਼ਾਈਲਾਂ ਲੱਭੋ। ਤੁਹਾਡੀ ਮਨਜ਼ੂਰੀ ਤੋਂ ਬਿਨਾਂ ਕੁਝ ਨਹੀਂ ਬਦਲਦਾ।",
+    "Find large, old, and duplicate files in Documents. Nothing changes until you approve it.": "ਦਸਤਾਵੇਜ਼ਾਂ ਵਿੱਚ ਵੱਡੀਆਂ, ਪੁਰਾਣੀਆਂ ਅਤੇ ਡੁਪਲੀਕੇਟ ਫ਼ਾਈਲਾਂ ਲੱਭੋ। ਤੁਹਾਡੀ ਮਨਜ਼ੂਰੀ ਤੋਂ ਬਿਨਾਂ ਕੁਝ ਨਹੀਂ ਬਦਲਦਾ।",
+    "Find old installers, large files, and duplicates in Downloads. Nothing changes until you approve it.": "ਡਾਊਨਲੋਡਸ ਵਿੱਚ ਪੁਰਾਣੇ ਇੰਸਟਾਲਰ, ਵੱਡੀਆਂ ਫ਼ਾਈਲਾਂ ਅਤੇ ਡੁਪਲੀਕੇਟ ਲੱਭੋ। ਤੁਹਾਡੀ ਮਨਜ਼ੂਰੀ ਤੋਂ ਬਿਨਾਂ ਕੁਝ ਨਹੀਂ ਬਦਲਦਾ।",
+    "Scan external drives that you choose. Nothing changes until you approve it.": "ਤੁਹਾਡੇ ਵੱਲੋਂ ਚੁਣੀਆਂ ਬਾਹਰੀ ਡਰਾਈਵਾਂ ਸਕੈਨ ਕਰੋ। ਤੁਹਾਡੀ ਮਨਜ਼ੂਰੀ ਤੋਂ ਬਿਨਾਂ ਕੁਝ ਨਹੀਂ ਬਦਲਦਾ।",
+    "Create verified replacement photos and videos before removing originals.": "ਮੂਲ ਫ਼ਾਈਲਾਂ ਹਟਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਤਸਦੀਕਸ਼ੁਦਾ ਬਦਲਵੀਆਂ ਫ਼ੋਟੋਆਂ ਅਤੇ ਵੀਡੀਓ ਬਣਾਓ।"
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {

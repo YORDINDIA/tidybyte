@@ -32,3 +32,4 @@ todo.md
 
 # Local extraction report; catalog-entries.json is the portable build input.
 Scripts/localization/strings.found.json
+Configuration/InfoPlist.xcstrings

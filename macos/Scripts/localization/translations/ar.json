@@ -454,7 +454,6 @@
     "Create Inbox Folder": "إنشاء مجلد الوارد",
     "Create symbolic link for %@": "إنشاء رابط رمزي لـ %@",
     "Create Symlink": "إنشاء رابط رمزي",
-    "Create verified replacement photos and videos before removing originals.": "أنشئ صورًا ومقاطع فيديو بديلة تم التحقق منها قبل إزالة الأصل.",
     "Create ZIP archive of %@, then trash originals": "إنشاء أرشيف ZIP لـ %@ ثم نقل الأصول إلى سلة المهملات",
     "Created": "تاريخ الإنشاء",
     "Critical": "حرج",
@@ -608,10 +607,7 @@
     "Filtered to safe-only (low risk) actions.": "تمت التصفية إلى الإجراءات الآمنة فقط (منخفضة الخطورة).",
     "Finalizing scan": "إنهاء الفحص",
     "Find": "بحث",
-    "Find large, old, and duplicate files in Documents. Nothing changes until you approve it.": "اعثر على الملفات الكبيرة والقديمة والمكررة في المستندات. لا يتغير شيء حتى توافق عليه.",
-    "Find large, old, and duplicate files on your Desktop. Nothing changes until you approve it.": "اعثر على الملفات الكبيرة والقديمة والمكررة على سطح المكتب. لا يتغير شيء حتى توافق عليه.",
     "Find more old downloads": "العثور على المزيد من التنزيلات القديمة",
-    "Find old installers, large files, and duplicates in Downloads. Nothing changes until you approve it.": "اعثر على برامج التثبيت القديمة والملفات الكبيرة والمكررات في التنزيلات. لا يتغير شيء حتى توافق عليه.",
     "Find what you can clean": "اكتشف ما يمكنك تنظيفه",
     "Finder metadata": "بيانات Finder الوصفية",
     "Finder Metadata": "بيانات Finder الوصفية",
@@ -1243,7 +1239,6 @@
     "Review cleanup suggestions for %@.": "راجع اقتراحات التنظيف لـ %@.",
     "Review cloud files carefully": "راجع الملفات السحابية بعناية",
     "Review Later": "المراجعة لاحقًا",
-    "Review local photos and videos. Confirmed Photos changes can sync to iCloud and are recoverable in Recently Deleted.": "راجع الصور ومقاطع الفيديو المحلية. يمكن أن تتزامن تغييرات الصور المؤكدة مع iCloud ويمكن استردادها من المحذوفة مؤخرًا.",
     "Review now": "المراجعة الآن",
     "Review one file at a time": "مراجعة ملف واحد في كل مرة",
     "Review only": "للمراجعة فقط",
@@ -1302,7 +1297,6 @@
     "Scan Complete": "اكتمل الفحص",
     "Scan complete. Review every action before execution.": "اكتمل الفحص. راجع كل إجراء قبل التنفيذ.",
     "Scan completed: %@": "اكتمل الفحص: %@",
-    "Scan external drives that you choose. Nothing changes until you approve it.": "افحص محركات الأقراص الخارجية التي تختارها. لا يتغير شيء حتى توافق عليه.",
     "Scan failed.": "فشل الفحص.",
     "Scan folders to compare files.": "افحص المجلدات لمقارنة الملفات.",
     "Scan for cleanup opportunities": "البحث عن فرص التنظيف",
@@ -1744,6 +1738,14 @@
     "Zoom In": "تكبير",
     "Zoom out": "تصغير",
     "Zoomed into %@": "تم التكبير على %@"
+  },
+  "infoPlist": {
+    "Review local photos and videos. Confirmed Photos changes can sync to iCloud and are recoverable in Recently Deleted.": "راجع الصور ومقاطع الفيديو المحلية. يمكن أن تتزامن تغييرات الصور المؤكدة مع iCloud ويمكن استردادها من المحذوفة مؤخرًا.",
+    "Find large, old, and duplicate files on your Desktop. Nothing changes until you approve it.": "اعثر على الملفات الكبيرة والقديمة والمكررة على سطح المكتب. لا يتغير شيء حتى توافق عليه.",
+    "Find large, old, and duplicate files in Documents. Nothing changes until you approve it.": "اعثر على الملفات الكبيرة والقديمة والمكررة في المستندات. لا يتغير شيء حتى توافق عليه.",
+    "Find old installers, large files, and duplicates in Downloads. Nothing changes until you approve it.": "اعثر على برامج التثبيت القديمة والملفات الكبيرة والمكررات في التنزيلات. لا يتغير شيء حتى توافق عليه.",
+    "Scan external drives that you choose. Nothing changes until you approve it.": "افحص محركات الأقراص الخارجية التي تختارها. لا يتغير شيء حتى توافق عليه.",
+    "Create verified replacement photos and videos before removing originals.": "أنشئ صورًا ومقاطع فيديو بديلة تم التحقق منها قبل إزالة الأصل."
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {

@@ -454,7 +454,6 @@
     "Create Inbox Folder": "இன்பாக்ஸ் கோப்புறையை உருவாக்கு",
     "Create symbolic link for %@": "%@ க்கு குறியீட்டு இணைப்பை உருவாக்கு",
     "Create Symlink": "சிம்லிங்க் உருவாக்கு",
-    "Create verified replacement photos and videos before removing originals.": "அசல்களை அகற்றுவதற்கு முன் சரிபார்க்கப்பட்ட மாற்றுப் புகைப்படங்களையும் வீடியோக்களையும் உருவாக்குங்கள்.",
     "Create ZIP archive of %@, then trash originals": "%@ இன் ZIP காப்பகத்தை உருவாக்கி, அசல்களைக் குப்பைத் தொட்டிக்கு அனுப்பு",
     "Created": "உருவாக்கப்பட்டது",
     "Critical": "அபாயகரமானது",
@@ -608,10 +607,7 @@
     "Filtered to safe-only (low risk) actions.": "பாதுகாப்பான (குறைந்த ஆபத்து) செயல்களுக்கு மட்டும் வடிகட்டப்பட்டது.",
     "Finalizing scan": "ஸ்கேன் நிறைவு செய்யப்படுகிறது",
     "Find": "கண்டுபிடி",
-    "Find large, old, and duplicate files in Documents. Nothing changes until you approve it.": "ஆவணங்களில் பெரிய, பழைய மற்றும் நகல் கோப்புகளைக் கண்டறியுங்கள். நீங்கள் அனுமதிக்கும் வரை எதுவும் மாறாது.",
-    "Find large, old, and duplicate files on your Desktop. Nothing changes until you approve it.": "உங்கள் டெஸ்க்டாப்பில் பெரிய, பழைய மற்றும் நகல் கோப்புகளைக் கண்டறியுங்கள். நீங்கள் அனுமதிக்கும் வரை எதுவும் மாறாது.",
     "Find more old downloads": "மேலும் பழைய பதிவிறக்கங்களைக் கண்டறி",
-    "Find old installers, large files, and duplicates in Downloads. Nothing changes until you approve it.": "பதிவிறக்கங்களில் பழைய நிறுவிகள், பெரிய கோப்புகள் மற்றும் நகல்களைக் கண்டறியுங்கள். நீங்கள் அனுமதிக்கும் வரை எதுவும் மாறாது.",
     "Find what you can clean": "எதைச் சுத்தம் செய்யலாம் எனக் கண்டறி",
     "Finder metadata": "Finder மெட்டாடேட்டா",
     "Finder Metadata": "Finder மெட்டாடேட்டா",
@@ -1243,7 +1239,6 @@
     "Review cleanup suggestions for %@.": "%@ க்கான சுத்திகரிப்புப் பரிந்துரைகளை மதிப்பாய்வு செய்யவும்.",
     "Review cloud files carefully": "கிளவுட் கோப்புகளைக் கவனமாக மதிப்பாய்வு செய்யவும்",
     "Review Later": "பின்னர் மதிப்பாய்வு செய்",
-    "Review local photos and videos. Confirmed Photos changes can sync to iCloud and are recoverable in Recently Deleted.": "உள்ளூர் புகைப்படங்கள் மற்றும் வீடியோக்களை மதிப்பாய்வு செய்யுங்கள். உறுதிப்படுத்திய Photos மாற்றங்கள் iCloud உடன் ஒத்திசைக்கப்படலாம் மற்றும் சமீபத்தில் நீக்கியவையில் மீட்டெடுக்கப்படலாம்.",
     "Review now": "இப்போது மதிப்பாய்வு செய்",
     "Review one file at a time": "ஒரு நேரத்தில் ஒரு கோப்பை மதிப்பாய்வு செய்யவும்",
     "Review only": "மதிப்பாய்வு மட்டும்",
@@ -1302,7 +1297,6 @@
     "Scan Complete": "ஸ்கேன் முடிந்தது",
     "Scan complete. Review every action before execution.": "ஸ்கேன் முடிந்தது. செயல்படுத்துவதற்கு முன் ஒவ்வொரு செயலையும் மதிப்பாய்வு செய்யவும்.",
     "Scan completed: %@": "ஸ்கேன் முடிந்தது: %@",
-    "Scan external drives that you choose. Nothing changes until you approve it.": "நீங்கள் தேர்ந்தெடுக்கும் வெளிப்புற இயக்கிகளை ஸ்கேன் செய்யுங்கள். நீங்கள் அனுமதிக்கும் வரை எதுவும் மாறாது.",
     "Scan failed.": "ஸ்கேன் தோல்வியடைந்தது.",
     "Scan folders to compare files.": "கோப்புகளை ஒப்பிட கோப்புறைகளை ஸ்கேன் செய்யவும்.",
     "Scan for cleanup opportunities": "சுத்திகரிப்பு வாய்ப்புகளுக்கு ஸ்கேன் செய்",
@@ -1744,6 +1738,14 @@
     "Zoom In": "பெரிதாக்கு",
     "Zoom out": "சிறிதாக்கு",
     "Zoomed into %@": "%@ க்குள் பெரிதாக்கப்பட்டது"
+  },
+  "infoPlist": {
+    "Review local photos and videos. Confirmed Photos changes can sync to iCloud and are recoverable in Recently Deleted.": "உள்ளூர் புகைப்படங்கள் மற்றும் வீடியோக்களை மதிப்பாய்வு செய்யுங்கள். உறுதிப்படுத்திய Photos மாற்றங்கள் iCloud உடன் ஒத்திசைக்கப்படலாம் மற்றும் சமீபத்தில் நீக்கியவையில் மீட்டெடுக்கப்படலாம்.",
+    "Find large, old, and duplicate files on your Desktop. Nothing changes until you approve it.": "உங்கள் டெஸ்க்டாப்பில் பெரிய, பழைய மற்றும் நகல் கோப்புகளைக் கண்டறியுங்கள். நீங்கள் அனுமதிக்கும் வரை எதுவும் மாறாது.",
+    "Find large, old, and duplicate files in Documents. Nothing changes until you approve it.": "ஆவணங்களில் பெரிய, பழைய மற்றும் நகல் கோப்புகளைக் கண்டறியுங்கள். நீங்கள் அனுமதிக்கும் வரை எதுவும் மாறாது.",
+    "Find old installers, large files, and duplicates in Downloads. Nothing changes until you approve it.": "பதிவிறக்கங்களில் பழைய நிறுவிகள், பெரிய கோப்புகள் மற்றும் நகல்களைக் கண்டறியுங்கள். நீங்கள் அனுமதிக்கும் வரை எதுவும் மாறாது.",
+    "Scan external drives that you choose. Nothing changes until you approve it.": "நீங்கள் தேர்ந்தெடுக்கும் வெளிப்புற இயக்கிகளை ஸ்கேன் செய்யுங்கள். நீங்கள் அனுமதிக்கும் வரை எதுவும் மாறாது.",
+    "Create verified replacement photos and videos before removing originals.": "அசல்களை அகற்றுவதற்கு முன் சரிபார்க்கப்பட்ட மாற்றுப் புகைப்படங்களையும் வீடியோக்களையும் உருவாக்குங்கள்."
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {

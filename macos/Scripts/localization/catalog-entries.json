@@ -2276,5 +2276,35 @@
     "withoutSymbol": {
       "generatesSymbol": false
     }
+  },
+  "InfoPlist": {
+    "CFBundleDisplayName": {
+      "english": "Tidybyte",
+      "comment": "CFBundleDisplayName. Kept as the brand name in every language."
+    },
+    "NSPhotoLibraryUsageDescription": {
+      "english": "Review local photos and videos. Confirmed Photos changes can sync to iCloud and are recoverable in Recently Deleted.",
+      "comment": "NSPhotoLibraryUsageDescription — macOS permission prompt."
+    },
+    "NSDesktopFolderUsageDescription": {
+      "english": "Find large, old, and duplicate files on your Desktop. Nothing changes until you approve it.",
+      "comment": "NSDesktopFolderUsageDescription — macOS permission prompt."
+    },
+    "NSDocumentsFolderUsageDescription": {
+      "english": "Find large, old, and duplicate files in Documents. Nothing changes until you approve it.",
+      "comment": "NSDocumentsFolderUsageDescription — macOS permission prompt."
+    },
+    "NSDownloadsFolderUsageDescription": {
+      "english": "Find old installers, large files, and duplicates in Downloads. Nothing changes until you approve it.",
+      "comment": "NSDownloadsFolderUsageDescription — macOS permission prompt."
+    },
+    "NSRemovableVolumesUsageDescription": {
+      "english": "Scan external drives that you choose. Nothing changes until you approve it.",
+      "comment": "NSRemovableVolumesUsageDescription — macOS permission prompt."
+    },
+    "NSPhotoLibraryAddUsageDescription": {
+      "english": "Create verified replacement photos and videos before removing originals.",
+      "comment": "NSPhotoLibraryAddUsageDescription — macOS permission prompt."
+    }
   }
 }

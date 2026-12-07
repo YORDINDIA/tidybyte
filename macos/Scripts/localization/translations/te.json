@@ -454,7 +454,6 @@
     "Create Inbox Folder": "ఇన్‌బాక్స్ ఫోల్డర్ సృష్టించండి",
     "Create symbolic link for %@": "%@ కోసం సింబాలిక్ లింక్ సృష్టించండి",
     "Create Symlink": "సిమ్‌లింక్ సృష్టించండి",
-    "Create verified replacement photos and videos before removing originals.": "అసలు ఫైళ్లను తొలగించే ముందు ధృవీకరించిన ప్రత్యామ్నాయ ఫోటోలు మరియు వీడియోలను సృష్టించండి.",
     "Create ZIP archive of %@, then trash originals": "%@ యొక్క ZIP ఆర్కైవ్ సృష్టించి, అసలు ఫైళ్లను ట్రాష్‌లోకి పంపండి",
     "Created": "సృష్టించబడింది",
     "Critical": "క్లిష్టమైన",
@@ -608,10 +607,7 @@
     "Filtered to safe-only (low risk) actions.": "సురక్షితమైన (తక్కువ ప్రమాదం) చర్యలకు మాత్రమే ఫిల్టర్ చేయబడింది.",
     "Finalizing scan": "స్కాన్ పూర్తి అవుతోంది",
     "Find": "కనుగొనండి",
-    "Find large, old, and duplicate files in Documents. Nothing changes until you approve it.": "డాక్యుమెంట్స్‌లో పెద్ద, పాత మరియు నకిలీ ఫైళ్లను కనుగొనండి. మీరు ఆమోదించే వరకు ఏదీ మారదు.",
-    "Find large, old, and duplicate files on your Desktop. Nothing changes until you approve it.": "మీ డెస్క్‌టాప్‌లో పెద్ద, పాత మరియు నకిలీ ఫైళ్లను కనుగొనండి. మీరు ఆమోదించే వరకు ఏదీ మారదు.",
     "Find more old downloads": "మరిన్ని పాత డౌన్‌లోడ్‌లను కనుగొనండి",
-    "Find old installers, large files, and duplicates in Downloads. Nothing changes until you approve it.": "డౌన్‌లోడ్స్‌లో పాత ఇన్‌స్టాలర్లు, పెద్ద ఫైళ్లు మరియు నకిలీలను కనుగొనండి. మీరు ఆమోదించే వరకు ఏదీ మారదు.",
     "Find what you can clean": "ఏమి శుభ్రం చేయవచ్చో కనుగొనండి",
     "Finder metadata": "Finder మెటాడేటా",
     "Finder Metadata": "Finder మెటాడేటా",
@@ -1243,7 +1239,6 @@
     "Review cleanup suggestions for %@.": "%@ కోసం శుభ్రత సూచనలను సమీక్షించండి.",
     "Review cloud files carefully": "క్లౌడ్ ఫైళ్లను జాగ్రత్తగా సమీక్షించండి",
     "Review Later": "తర్వాత సమీక్షించండి",
-    "Review local photos and videos. Confirmed Photos changes can sync to iCloud and are recoverable in Recently Deleted.": "స్థానిక ఫోటోలు మరియు వీడియోలను సమీక్షించండి. నిర్ధారించిన Photos మార్పులు iCloud తో సింక్ కాగలవు మరియు ఇటీవల తొలగించినవిలో పునరుద్ధరించవచ్చు.",
     "Review now": "ఇప్పుడే సమీక్షించండి",
     "Review one file at a time": "ఒకసారి ఒక ఫైల్‌ను సమీక్షించండి",
     "Review only": "సమీక్ష మాత్రమే",
@@ -1302,7 +1297,6 @@
     "Scan Complete": "స్కాన్ పూర్తయింది",
     "Scan complete. Review every action before execution.": "స్కాన్ పూర్తయింది. అమలు చేసే ముందు ప్రతి చర్యను సమీక్షించండి.",
     "Scan completed: %@": "స్కాన్ పూర్తయింది: %@",
-    "Scan external drives that you choose. Nothing changes until you approve it.": "మీరు ఎంచుకున్న బాహ్య డ్రైవ్‌లను స్కాన్ చేయండి. మీరు ఆమోదించే వరకు ఏదీ మారదు.",
     "Scan failed.": "స్కాన్ విఫలమైంది.",
     "Scan folders to compare files.": "ఫైళ్లను సరిపోల్చడానికి ఫోల్డర్లను స్కాన్ చేయండి.",
     "Scan for cleanup opportunities": "శుభ్రత అవకాశాల కోసం స్కాన్ చేయండి",
@@ -1744,6 +1738,14 @@
     "Zoom In": "జూమ్ ఇన్",
     "Zoom out": "జూమ్ అవుట్",
     "Zoomed into %@": "%@ లోకి జూమ్ చేయబడింది"
+  },
+  "infoPlist": {
+    "Review local photos and videos. Confirmed Photos changes can sync to iCloud and are recoverable in Recently Deleted.": "స్థానిక ఫోటోలు మరియు వీడియోలను సమీక్షించండి. నిర్ధారించిన Photos మార్పులు iCloud తో సింక్ కాగలవు మరియు ఇటీవల తొలగించినవిలో పునరుద్ధరించవచ్చు.",
+    "Find large, old, and duplicate files on your Desktop. Nothing changes until you approve it.": "మీ డెస్క్‌టాప్‌లో పెద్ద, పాత మరియు నకిలీ ఫైళ్లను కనుగొనండి. మీరు ఆమోదించే వరకు ఏదీ మారదు.",
+    "Find large, old, and duplicate files in Documents. Nothing changes until you approve it.": "డాక్యుమెంట్స్‌లో పెద్ద, పాత మరియు నకిలీ ఫైళ్లను కనుగొనండి. మీరు ఆమోదించే వరకు ఏదీ మారదు.",
+    "Find old installers, large files, and duplicates in Downloads. Nothing changes until you approve it.": "డౌన్‌లోడ్స్‌లో పాత ఇన్‌స్టాలర్లు, పెద్ద ఫైళ్లు మరియు నకిలీలను కనుగొనండి. మీరు ఆమోదించే వరకు ఏదీ మారదు.",
+    "Scan external drives that you choose. Nothing changes until you approve it.": "మీరు ఎంచుకున్న బాహ్య డ్రైవ్‌లను స్కాన్ చేయండి. మీరు ఆమోదించే వరకు ఏదీ మారదు.",
+    "Create verified replacement photos and videos before removing originals.": "అసలు ఫైళ్లను తొలగించే ముందు ధృవీకరించిన ప్రత్యామ్నాయ ఫోటోలు మరియు వీడియోలను సృష్టించండి."
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {

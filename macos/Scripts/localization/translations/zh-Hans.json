@@ -454,7 +454,6 @@
     "Create Inbox Folder": "创建收件箱文件夹",
     "Create symbolic link for %@": "为 %@ 创建符号链接",
     "Create Symlink": "创建符号链接",
-    "Create verified replacement photos and videos before removing originals.": "在移除原件之前创建经过验证的替换照片和视频。",
     "Create ZIP archive of %@, then trash originals": "为 %@ 创建 ZIP 归档，然后将原文件移至废纸篓",
     "Created": "创建时间",
     "Critical": "严重",
@@ -608,10 +607,7 @@
     "Filtered to safe-only (low risk) actions.": "已筛选为仅显示安全操作（低风险）。",
     "Finalizing scan": "正在完成扫描",
     "Find": "查找",
-    "Find large, old, and duplicate files in Documents. Nothing changes until you approve it.": "在“文稿”中查找大型、旧版和重复文件。在您批准之前不会更改任何内容。",
-    "Find large, old, and duplicate files on your Desktop. Nothing changes until you approve it.": "在桌面上查找大型、旧版和重复文件。在您批准之前不会更改任何内容。",
     "Find more old downloads": "查找更多旧下载文件",
-    "Find old installers, large files, and duplicates in Downloads. Nothing changes until you approve it.": "在“下载”中查找旧安装程序、大型文件和重复项。在您批准之前不会更改任何内容。",
     "Find what you can clean": "查找可清理的内容",
     "Finder metadata": "Finder 元数据",
     "Finder Metadata": "Finder 元数据",
@@ -1243,7 +1239,6 @@
     "Review cleanup suggestions for %@.": "审阅针对 %@ 的清理建议。",
     "Review cloud files carefully": "请仔细检查云端文件",
     "Review Later": "稍后审阅",
-    "Review local photos and videos. Confirmed Photos changes can sync to iCloud and are recoverable in Recently Deleted.": "检查本地照片和视频。确认的“照片”更改可能会同步到 iCloud，并可在“最近删除”中恢复。",
     "Review now": "立即查看",
     "Review one file at a time": "逐个文件审阅",
     "Review only": "仅审阅",
@@ -1302,7 +1297,6 @@
     "Scan Complete": "扫描完成",
     "Scan complete. Review every action before execution.": "扫描完成。执行前请审阅每项操作。",
     "Scan completed: %@": "扫描已完成：%@",
-    "Scan external drives that you choose. Nothing changes until you approve it.": "扫描您选择的外置磁盘。在您批准之前不会更改任何内容。",
     "Scan failed.": "扫描失败。",
     "Scan folders to compare files.": "扫描文件夹以对比文件。",
     "Scan for cleanup opportunities": "扫描可清理空间",
@@ -1744,6 +1738,14 @@
     "Zoom In": "放大",
     "Zoom out": "缩小",
     "Zoomed into %@": "已缩放至 %@"
+  },
+  "infoPlist": {
+    "Review local photos and videos. Confirmed Photos changes can sync to iCloud and are recoverable in Recently Deleted.": "检查本地照片和视频。确认的“照片”更改可能会同步到 iCloud，并可在“最近删除”中恢复。",
+    "Find large, old, and duplicate files on your Desktop. Nothing changes until you approve it.": "在桌面上查找大型、旧版和重复文件。在您批准之前不会更改任何内容。",
+    "Find large, old, and duplicate files in Documents. Nothing changes until you approve it.": "在“文稿”中查找大型、旧版和重复文件。在您批准之前不会更改任何内容。",
+    "Find old installers, large files, and duplicates in Downloads. Nothing changes until you approve it.": "在“下载”中查找旧安装程序、大型文件和重复项。在您批准之前不会更改任何内容。",
+    "Scan external drives that you choose. Nothing changes until you approve it.": "扫描您选择的外置磁盘。在您批准之前不会更改任何内容。",
+    "Create verified replacement photos and videos before removing originals.": "在移除原件之前创建经过验证的替换照片和视频。"
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {

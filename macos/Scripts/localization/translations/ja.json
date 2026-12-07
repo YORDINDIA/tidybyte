@@ -454,7 +454,6 @@
     "Create Inbox Folder": "受信トレイフォルダを作成",
     "Create symbolic link for %@": "%@ のシンボリックリンクを作成",
     "Create Symlink": "シンボリックリンクを作成",
-    "Create verified replacement photos and videos before removing originals.": "元のファイルを削除する前に、検証済みの置き換え用写真とビデオを作成します。",
     "Create ZIP archive of %@, then trash originals": "%@ の ZIP アーカイブを作成して元のファイルをゴミ箱へ移動",
     "Created": "作成済み",
     "Critical": "重大",
@@ -608,10 +607,7 @@
     "Filtered to safe-only (low risk) actions.": "安全なアクション（低リスク）のみに絞り込み済み。",
     "Finalizing scan": "スキャンを完了中",
     "Find": "検索",
-    "Find large, old, and duplicate files in Documents. Nothing changes until you approve it.": "「書類」内の大きいファイル、古いファイル、重複ファイルを見つけます。承認するまで何も変更されません。",
-    "Find large, old, and duplicate files on your Desktop. Nothing changes until you approve it.": "デスクトップ上の大きいファイル、古いファイル、重複ファイルを見つけます。承認するまで何も変更されません。",
     "Find more old downloads": "さらに古いダウンロードを探す",
-    "Find old installers, large files, and duplicates in Downloads. Nothing changes until you approve it.": "「ダウンロード」内の古いインストーラ、大きいファイル、重複ファイルを見つけます。承認するまで何も変更されません。",
     "Find what you can clean": "クリーンアップできる項目を探す",
     "Finder metadata": "Finder メタデータ",
     "Finder Metadata": "Finder メタデータ",
@@ -1243,7 +1239,6 @@
     "Review cleanup suggestions for %@.": "%@ のクリーンアップ提案を確認します。",
     "Review cloud files carefully": "クラウドファイルを慎重に確認",
     "Review Later": "あとで確認",
-    "Review local photos and videos. Confirmed Photos changes can sync to iCloud and are recoverable in Recently Deleted.": "ローカルの写真とビデオを確認します。確定した「写真」の変更は iCloud に同期される場合があり、「最近削除した項目」から復元できます。",
     "Review now": "今すぐ確認",
     "Review one file at a time": "ファイルを 1 つずつ確認",
     "Review only": "確認のみ",
@@ -1302,7 +1297,6 @@
     "Scan Complete": "スキャン完了",
     "Scan complete. Review every action before execution.": "スキャンが完了しました。実行前にすべてのアクションを確認してください。",
     "Scan completed: %@": "スキャン完了: %@",
-    "Scan external drives that you choose. Nothing changes until you approve it.": "選択した外部ドライブをスキャンします。承認するまで何も変更されません。",
     "Scan failed.": "スキャンに失敗しました。",
     "Scan folders to compare files.": "ファイルを比較するにはフォルダをスキャンしてください。",
     "Scan for cleanup opportunities": "クリーンアップ対象をスキャン",
@@ -1744,6 +1738,14 @@
     "Zoom In": "拡大",
     "Zoom out": "縮小",
     "Zoomed into %@": "%@ を拡大表示"
+  },
+  "infoPlist": {
+    "Review local photos and videos. Confirmed Photos changes can sync to iCloud and are recoverable in Recently Deleted.": "ローカルの写真とビデオを確認します。確定した「写真」の変更は iCloud に同期される場合があり、「最近削除した項目」から復元できます。",
+    "Find large, old, and duplicate files on your Desktop. Nothing changes until you approve it.": "デスクトップ上の大きいファイル、古いファイル、重複ファイルを見つけます。承認するまで何も変更されません。",
+    "Find large, old, and duplicate files in Documents. Nothing changes until you approve it.": "「書類」内の大きいファイル、古いファイル、重複ファイルを見つけます。承認するまで何も変更されません。",
+    "Find old installers, large files, and duplicates in Downloads. Nothing changes until you approve it.": "「ダウンロード」内の古いインストーラ、大きいファイル、重複ファイルを見つけます。承認するまで何も変更されません。",
+    "Scan external drives that you choose. Nothing changes until you approve it.": "選択した外部ドライブをスキャンします。承認するまで何も変更されません。",
+    "Create verified replacement photos and videos before removing originals.": "元のファイルを削除する前に、検証済みの置き換え用写真とビデオを作成します。"
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {

@@ -454,7 +454,6 @@
     "Create Inbox Folder": "ইনবক্স ফোল্ডার তৈরি করুন",
     "Create symbolic link for %@": "%@-এর জন্য সিম্বলিক লিংক তৈরি করুন",
     "Create Symlink": "সিমলিংক তৈরি করুন",
-    "Create verified replacement photos and videos before removing originals.": "মূল ফাইলগুলো সরানোর আগে যাচাইকৃত প্রতিস্থাপন ছবি এবং ভিডিও তৈরি করুন।",
     "Create ZIP archive of %@, then trash originals": "%@-এর ZIP আর্কাইভ তৈরি করুন, তারপর মূল ফাইল ট্র্যাশে পাঠান",
     "Created": "তৈরি হয়েছে",
     "Critical": "গুরুতর",
@@ -608,10 +607,7 @@
     "Filtered to safe-only (low risk) actions.": "শুধুমাত্র নিরাপদ (কম ঝুঁকি) কাজে ফিল্টার করা হয়েছে।",
     "Finalizing scan": "স্ক্যান চূড়ান্ত করা হচ্ছে",
     "Find": "খুঁজুন",
-    "Find large, old, and duplicate files in Documents. Nothing changes until you approve it.": "ডকুমেন্টসে বড়, পুরনো এবং ডুপ্লিকেট ফাইল খুঁজুন। আপনি অনুমোদন না করা পর্যন্ত কিছুই পরিবর্তন হয় না।",
-    "Find large, old, and duplicate files on your Desktop. Nothing changes until you approve it.": "আপনার ডেস্কটপে বড়, পুরনো এবং ডুপ্লিকেট ফাইল খুঁজুন। আপনি অনুমোদন না করা পর্যন্ত কিছুই পরিবর্তন হয় না।",
     "Find more old downloads": "আরও পুরনো ডাউনলোড খুঁজুন",
-    "Find old installers, large files, and duplicates in Downloads. Nothing changes until you approve it.": "ডাউনলোডসে পুরনো ইনস্টলার, বড় ফাইল এবং ডুপ্লিকেট খুঁজুন। আপনি অনুমোদন না করা পর্যন্ত কিছুই পরিবর্তন হয় না।",
     "Find what you can clean": "কী পরিষ্কার করা যাবে তা খুঁজুন",
     "Finder metadata": "Finder মেটাডেটা",
     "Finder Metadata": "Finder মেটাডেটা",
@@ -1243,7 +1239,6 @@
     "Review cleanup suggestions for %@.": "%@-এর জন্য ক্লিনআপ পরামর্শ পর্যালোচনা করুন।",
     "Review cloud files carefully": "ক্লাউড ফাইল সাবধানে পর্যালোচনা করুন",
     "Review Later": "পরে পর্যালোচনা করুন",
-    "Review local photos and videos. Confirmed Photos changes can sync to iCloud and are recoverable in Recently Deleted.": "স্থানীয় ছবি এবং ভিডিও পর্যালোচনা করুন। নিশ্চিত করা Photos-এর পরিবর্তন iCloud-এ সিঙ্ক হতে পারে এবং সম্প্রতি মোছা থেকে পুনরুদ্ধার করা যায়।",
     "Review now": "এখনই পর্যালোচনা করুন",
     "Review one file at a time": "একবারে একটি করে ফাইল পর্যালোচনা করুন",
     "Review only": "শুধুমাত্র পর্যালোচনা",
@@ -1302,7 +1297,6 @@
     "Scan Complete": "স্ক্যান সম্পন্ন",
     "Scan complete. Review every action before execution.": "স্ক্যান সম্পন্ন হয়েছে। কার্যকর করার আগে প্রতিটি কাজ পর্যালোচনা করুন।",
     "Scan completed: %@": "স্ক্যান সম্পন্ন: %@",
-    "Scan external drives that you choose. Nothing changes until you approve it.": "আপনার বেছে নেওয়া বাহ্যিক ড্রাইভগুলো স্ক্যান করুন। আপনি অনুমোদন না করা পর্যন্ত কিছুই পরিবর্তন হয় না।",
     "Scan failed.": "স্ক্যান ব্যর্থ হয়েছে।",
     "Scan folders to compare files.": "ফাইল তুলনা করতে ফোল্ডার স্ক্যান করুন।",
     "Scan for cleanup opportunities": "ক্লিনআপের সুযোগ খুঁজতে স্ক্যান করুন",
@@ -1744,6 +1738,14 @@
     "Zoom In": "জুম ইন",
     "Zoom out": "জুম আউট",
     "Zoomed into %@": "%@-এ জুম করা হয়েছে"
+  },
+  "infoPlist": {
+    "Review local photos and videos. Confirmed Photos changes can sync to iCloud and are recoverable in Recently Deleted.": "স্থানীয় ছবি এবং ভিডিও পর্যালোচনা করুন। নিশ্চিত করা Photos-এর পরিবর্তন iCloud-এ সিঙ্ক হতে পারে এবং সম্প্রতি মোছা থেকে পুনরুদ্ধার করা যায়।",
+    "Find large, old, and duplicate files on your Desktop. Nothing changes until you approve it.": "আপনার ডেস্কটপে বড়, পুরনো এবং ডুপ্লিকেট ফাইল খুঁজুন। আপনি অনুমোদন না করা পর্যন্ত কিছুই পরিবর্তন হয় না।",
+    "Find large, old, and duplicate files in Documents. Nothing changes until you approve it.": "ডকুমেন্টসে বড়, পুরনো এবং ডুপ্লিকেট ফাইল খুঁজুন। আপনি অনুমোদন না করা পর্যন্ত কিছুই পরিবর্তন হয় না।",
+    "Find old installers, large files, and duplicates in Downloads. Nothing changes until you approve it.": "ডাউনলোডসে পুরনো ইনস্টলার, বড় ফাইল এবং ডুপ্লিকেট খুঁজুন। আপনি অনুমোদন না করা পর্যন্ত কিছুই পরিবর্তন হয় না।",
+    "Scan external drives that you choose. Nothing changes until you approve it.": "আপনার বেছে নেওয়া বাহ্যিক ড্রাইভগুলো স্ক্যান করুন। আপনি অনুমোদন না করা পর্যন্ত কিছুই পরিবর্তন হয় না।",
+    "Create verified replacement photos and videos before removing originals.": "মূল ফাইলগুলো সরানোর আগে যাচাইকৃত প্রতিস্থাপন ছবি এবং ভিডিও তৈরি করুন।"
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {

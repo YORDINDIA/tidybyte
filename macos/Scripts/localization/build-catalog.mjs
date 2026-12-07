@@ -55,9 +55,8 @@ function readInfoPlistDescriptions() {
  * for any key present in Mac sources/catalogs, without overwriting existing
  * Mac translations.
  */
-function loadAndSeedTranslations(allMacKeys, entries, plurals) {
+function loadAndSeedTranslations(allMacKeys, entries, plurals, prompts, previous) {
   mkdirSync(TRANSLATIONS_DIR, { recursive: true });
-  const byLanguage = new Map();
   const literals = Object.fromEntries((entries.literalKeys ?? []).map(key => [key, key]));
   function englishOverride(target, key) {
     const entry = entries[target][key];
@@ -68,7 +67,7 @@ function loadAndSeedTranslations(allMacKeys, entries, plurals) {
   for (const language of LANGUAGES) {
     if (language === 'en') continue;
     const macFile = translationFile(TRANSLATIONS_DIR, language);
-    const macStrings = { ...literals, ...macFile.strings };
+    const macStrings = { ...literals, ...macFile.infoPlist, ...macFile.strings };
     const macPlurals = { ...(macFile.plurals ?? {}) };
 
     let seededCount = 0;
@@ -103,9 +102,23 @@ function loadAndSeedTranslations(allMacKeys, entries, plurals) {
       }
     }
 
+    // Permission approvals are keyed by the exact English text. A refreshed
+    // Xcode catalog can supply a missing approval for that same prompt only.
+    const approved = {};
+    for (const { key, english } of prompts) {
+      const localizations = previous[key]?.localizations;
+      const prior = localizations?.en?.stringUnit?.value === english ? localizations[language]?.stringUnit : null;
+      const translation = macStrings[english] || macFile.infoPlist?.[english];
+      if (typeof translation === 'string' && translation.length > 0) {
+        approved[english] = translation;
+      } else if (prior?.state === 'translated' && prior.value) {
+        approved[english] = prior.value;
+      }
+    }
+
     const sortedStrings = Object.fromEntries(
       Object.entries(macStrings)
-        .filter(([key, value]) => !Object.hasOwn(literals, key) || value !== key)
+        .filter(([key, value]) => !Object.hasOwn(approved, key) && (!Object.hasOwn(literals, key) || value !== key))
         .sort(([a], [b]) => a.localeCompare(b)),
     );
     const sortedPlurals = Object.fromEntries(
@@ -113,6 +126,7 @@ function loadAndSeedTranslations(allMacKeys, entries, plurals) {
     );
 
     const nextFile = { strings: sortedStrings };
+    if (Object.keys(approved).length) nextFile.infoPlist = approved;
     if (Object.keys(sortedPlurals).length > 0) {
       nextFile.plurals = sortedPlurals;
     }
@@ -123,70 +137,17 @@ function loadAndSeedTranslations(allMacKeys, entries, plurals) {
     if (prevJSON !== nextJSON || seededCount > 0) {
       writeFileSync(outPath, nextJSON);
     }
-
-    byLanguage.set(language, {
-      strings: macStrings,
-      plurals: sortedPlurals,
-    });
   }
-
-  return byLanguage;
 }
 
-function stringUnit(value, state = 'translated') {
-  return { stringUnit: { state, value } };
-}
-
-function buildInfoPlistCatalog(infoPlistItems, translations) {
-  const existing = readJSON(INFO_PLIST_CATALOG_PATH, { sourceLanguage: 'en', strings: {}, version: '1.0' });
-  const existingStrings = existing.strings ?? {};
-  const strings = {};
-
-  // Keep CFBundleDisplayName as literal brand name across all 21 languages.
-  const displayNameLocalizations = {};
-  for (const language of LANGUAGES) {
-    displayNameLocalizations[language] = stringUnit('Tidybyte');
+function infoPlistEntries(prompts, previous, entries) {
+  function metadata(key, english, comment) {
+    return [key, { english, comment: previous[key]?.comment ?? entries[key]?.comment ?? comment }];
   }
-  strings.CFBundleDisplayName = {
-    comment: existingStrings.CFBundleDisplayName?.comment ?? 'CFBundleDisplayName. Kept as the brand name in every language.',
-    extractionState: 'manual',
-    localizations: displayNameLocalizations,
-  };
-
-  for (const item of infoPlistItems) {
-    const existingEntry = existingStrings[item.key];
-    const existingEn = existingEntry?.localizations?.en?.stringUnit?.value;
-    const englishUnchanged = existingEn === item.english;
-    const localizations = {
-      en: stringUnit(item.english),
-    };
-
-    for (const language of LANGUAGES) {
-      if (language === 'en') continue;
-      const translation = translations.get(language)?.strings?.[item.english];
-      const existingLang = englishUnchanged ? existingEntry?.localizations?.[language] : null;
-      if (typeof translation === 'string' && translation.length > 0) {
-        localizations[language] = stringUnit(translation);
-      } else if (existingLang?.stringUnit?.state === 'translated' && existingLang.stringUnit.value) {
-        localizations[language] = stringUnit(existingLang.stringUnit.value);
-      } else {
-        localizations[language] = stringUnit(item.english, 'needs_review');
-      }
-    }
-
-    strings[item.key] = {
-      comment: existingEntry?.comment ?? `${item.key} — macOS permission prompt.`,
-      extractionState: 'manual',
-      localizations,
-    };
-  }
-
-  mkdirSync(dirname(INFO_PLIST_CATALOG_PATH), { recursive: true });
-  writeFileSync(
-    INFO_PLIST_CATALOG_PATH,
-    JSON.stringify({ sourceLanguage: 'en', strings, version: '1.0' }, null, 2) + '\n',
-  );
-  console.log(`InfoPlist catalog written: ${Object.keys(strings).length} keys`);
+  return Object.fromEntries([
+    metadata('CFBundleDisplayName', 'Tidybyte', 'CFBundleDisplayName. Kept as the brand name in every language.'),
+    ...prompts.map(({ key, english }) => metadata(key, english, `${key} — macOS permission prompt.`)),
+  ]);
 }
 
 function main() {
@@ -207,9 +168,12 @@ function main() {
     entries[target] = Object.fromEntries([...live].sort().map(key => [key, previous[key] ?? {}]));
   }
   const keys = new Set([...core, ...appKit, ...infoPlist.map(item => item.english)]);
-  const translations = loadAndSeedTranslations(keys, entries, plurals);
+  const previous = readJSON(INFO_PLIST_CATALOG_PATH, {})?.strings ?? {};
+  loadAndSeedTranslations(keys, entries, plurals, infoPlist, previous);
+  entries.InfoPlist = infoPlistEntries(infoPlist, previous, entries.InfoPlist ?? {});
   writeFileSync(ENTRIES_PATH, JSON.stringify(entries, null, 2) + '\n');
-  buildInfoPlistCatalog(infoPlist, translations);
+  execFileSync('python3', [join(HERE, 'render-catalog.py'), 'InfoPlist', INFO_PLIST_CATALOG_PATH]);
+  console.log(`InfoPlist catalog written: ${Object.keys(entries.InfoPlist).length} keys`);
 }
 
 main();

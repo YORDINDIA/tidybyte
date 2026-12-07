@@ -454,7 +454,6 @@
     "Create Inbox Folder": "ಇನ್‌ಬಾಕ್ಸ್ ಫೋಲ್ಡರ್ ರಚಿಸಿ",
     "Create symbolic link for %@": "%@ ಗಾಗಿ ಸಿಂಬಾಲಿಕ್ ಲಿಂಕ್ ರಚಿಸಿ",
     "Create Symlink": "ಸಿಮ್‌ಲಿಂಕ್ ರಚಿಸಿ",
-    "Create verified replacement photos and videos before removing originals.": "ಮೂಲಗಳನ್ನು ತೆಗೆದುಹಾಕುವ ಮೊದಲು ಪರಿಶೀಲಿಸಿದ ಪರ್ಯಾಯ ಫೋಟೋಗಳು ಮತ್ತು ವೀಡಿಯೊಗಳನ್ನು ರಚಿಸಿ.",
     "Create ZIP archive of %@, then trash originals": "%@ ನ ZIP ಆರ್ಕೈವ್ ರಚಿಸಿ, ನಂತರ ಮೂಲಗಳನ್ನು ಟ್ರ್ಯಾಶ್‌ಗೆ ಕಳುಹಿಸಿ",
     "Created": "ರಚಿಸಲಾಗಿದೆ",
     "Critical": "ಗಂಭೀರ",
@@ -608,10 +607,7 @@
     "Filtered to safe-only (low risk) actions.": "ಸುರಕ್ಷಿತ (ಕಡಿಮೆ ಅಪಾಯ) ಕ್ರಿಯೆಗಳಿಗೆ ಮಾತ್ರ ಫಿಲ್ಟರ್ ಮಾಡಲಾಗಿದೆ.",
     "Finalizing scan": "ಸ್ಕ್ಯಾನ್ ಅಂತಿಮಗೊಳಿಸಲಾಗುತ್ತಿದೆ",
     "Find": "ಹುಡುಕಿ",
-    "Find large, old, and duplicate files in Documents. Nothing changes until you approve it.": "ದಾಖಲೆಗಳಲ್ಲಿ ದೊಡ್ಡ, ಹಳೆಯ ಮತ್ತು ನಕಲಿ ಫೈಲ್‌ಗಳನ್ನು ಹುಡುಕಿ. ನೀವು ಅನುಮೋದಿಸುವವರೆಗೆ ಏನೂ ಬದಲಾಗುವುದಿಲ್ಲ.",
-    "Find large, old, and duplicate files on your Desktop. Nothing changes until you approve it.": "ನಿಮ್ಮ ಡೆಸ್ಕ್‌ಟಾಪ್‌ನಲ್ಲಿ ದೊಡ್ಡ, ಹಳೆಯ ಮತ್ತು ನಕಲಿ ಫೈಲ್‌ಗಳನ್ನು ಹುಡುಕಿ. ನೀವು ಅನುಮೋದಿಸುವವರೆಗೆ ಏನೂ ಬದಲಾಗುವುದಿಲ್ಲ.",
     "Find more old downloads": "ಹೆಚ್ಚು ಹಳೆಯ ಡೌನ್‌ಲೋಡ್‌ಗಳನ್ನು ಹುಡುಕಿ",
-    "Find old installers, large files, and duplicates in Downloads. Nothing changes until you approve it.": "ಡೌನ್‌ಲೋಡ್‌ಗಳಲ್ಲಿ ಹಳೆಯ ಇನ್‌ಸ್ಟಾಲರ್‌ಗಳು, ದೊಡ್ಡ ಫೈಲ್‌ಗಳು ಮತ್ತು ನಕಲಿಗಳನ್ನು ಹುಡುಕಿ. ನೀವು ಅನುಮೋದಿಸುವವರೆಗೆ ಏನೂ ಬದಲಾಗುವುದಿಲ್ಲ.",
     "Find what you can clean": "ಏನು ಸ್ವಚ್ಛಗೊಳಿಸಬಹುದು ಎಂದು ಕಂಡುಹಿಡಿಯಿರಿ",
     "Finder metadata": "Finder ಮೆಟಾಡೇಟಾ",
     "Finder Metadata": "Finder ಮೆಟಾಡೇಟಾ",
@@ -1243,7 +1239,6 @@
     "Review cleanup suggestions for %@.": "%@ ಗಾಗಿ ಸ್ವಚ್ಛತಾ ಸಲಹೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.",
     "Review cloud files carefully": "ಕ್ಲೌಡ್ ಫೈಲ್‌ಗಳನ್ನು ಎಚ್ಚರಿಕೆಯಿಂದ ಪರಿಶೀಲಿಸಿ",
     "Review Later": "ನಂತರ ಪರಿಶೀಲಿಸಿ",
-    "Review local photos and videos. Confirmed Photos changes can sync to iCloud and are recoverable in Recently Deleted.": "ಸ್ಥಳೀಯ ಫೋಟೋಗಳು ಮತ್ತು ವೀಡಿಯೊಗಳನ್ನು ಪರಿಶೀಲಿಸಿ. ದೃಢೀಕರಿಸಿದ Photos ಬದಲಾವಣೆಗಳು iCloud ಗೆ ಸಿಂಕ್ ಆಗಬಹುದು ಮತ್ತು ಇತ್ತೀಚೆಗೆ ಅಳಿಸಿದವುಗಳಲ್ಲಿ ಮರಳಿ ಪಡೆಯಬಹುದು.",
     "Review now": "ಈಗಲೇ ಪರಿಶೀಲಿಸಿ",
     "Review one file at a time": "ಒಂದು ಬಾರಿಗೆ ಒಂದು ಫೈಲ್ ಪರಿಶೀಲಿಸಿ",
     "Review only": "ಪರಿಶೀಲನೆ ಮಾತ್ರ",
@@ -1302,7 +1297,6 @@
     "Scan Complete": "ಸ್ಕ್ಯಾನ್ ಪೂರ್ಣ",
     "Scan complete. Review every action before execution.": "ಸ್ಕ್ಯಾನ್ ಪೂರ್ಣಗೊಂಡಿದೆ. ಕಾರ್ಯಗತಗೊಳಿಸುವ ಮೊದಲು ಪ್ರತಿ ಕ್ರಿಯೆಯನ್ನು ಪರಿಶೀಲಿಸಿ.",
     "Scan completed: %@": "ಸ್ಕ್ಯಾನ್ ಪೂರ್ಣಗೊಂಡಿದೆ: %@",
-    "Scan external drives that you choose. Nothing changes until you approve it.": "ನೀವು ಆಯ್ಕೆ ಮಾಡುವ ಬಾಹ್ಯ ಡ್ರೈವ್‌ಗಳನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ. ನೀವು ಅನುಮೋದಿಸುವವರೆಗೆ ಏನೂ ಬದಲಾಗುವುದಿಲ್ಲ.",
     "Scan failed.": "ಸ್ಕ್ಯಾನ್ ವಿಫಲವಾಗಿದೆ.",
     "Scan folders to compare files.": "ಫೈಲ್‌ಗಳನ್ನು ಹೋಲಿಸಲು ಫೋಲ್ಡರ್‌ಗಳನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ.",
     "Scan for cleanup opportunities": "ಸ್ವಚ್ಛತಾ ಅವಕಾಶಗಳಿಗಾಗಿ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ",
@@ -1744,6 +1738,14 @@
     "Zoom In": "ಝೂಮ್ ಇನ್",
     "Zoom out": "ಜೂಮ್ ಔಟ್",
     "Zoomed into %@": "%@ ಒಳಗೆ ಜೂಮ್ ಮಾಡಲಾಗಿದೆ"
+  },
+  "infoPlist": {
+    "Review local photos and videos. Confirmed Photos changes can sync to iCloud and are recoverable in Recently Deleted.": "ಸ್ಥಳೀಯ ಫೋಟೋಗಳು ಮತ್ತು ವೀಡಿಯೊಗಳನ್ನು ಪರಿಶೀಲಿಸಿ. ದೃಢೀಕರಿಸಿದ Photos ಬದಲಾವಣೆಗಳು iCloud ಗೆ ಸಿಂಕ್ ಆಗಬಹುದು ಮತ್ತು ಇತ್ತೀಚೆಗೆ ಅಳಿಸಿದವುಗಳಲ್ಲಿ ಮರಳಿ ಪಡೆಯಬಹುದು.",
+    "Find large, old, and duplicate files on your Desktop. Nothing changes until you approve it.": "ನಿಮ್ಮ ಡೆಸ್ಕ್‌ಟಾಪ್‌ನಲ್ಲಿ ದೊಡ್ಡ, ಹಳೆಯ ಮತ್ತು ನಕಲಿ ಫೈಲ್‌ಗಳನ್ನು ಹುಡುಕಿ. ನೀವು ಅನುಮೋದಿಸುವವರೆಗೆ ಏನೂ ಬದಲಾಗುವುದಿಲ್ಲ.",
+    "Find large, old, and duplicate files in Documents. Nothing changes until you approve it.": "ದಾಖಲೆಗಳಲ್ಲಿ ದೊಡ್ಡ, ಹಳೆಯ ಮತ್ತು ನಕಲಿ ಫೈಲ್‌ಗಳನ್ನು ಹುಡುಕಿ. ನೀವು ಅನುಮೋದಿಸುವವರೆಗೆ ಏನೂ ಬದಲಾಗುವುದಿಲ್ಲ.",
+    "Find old installers, large files, and duplicates in Downloads. Nothing changes until you approve it.": "ಡೌನ್‌ಲೋಡ್‌ಗಳಲ್ಲಿ ಹಳೆಯ ಇನ್‌ಸ್ಟಾಲರ್‌ಗಳು, ದೊಡ್ಡ ಫೈಲ್‌ಗಳು ಮತ್ತು ನಕಲಿಗಳನ್ನು ಹುಡುಕಿ. ನೀವು ಅನುಮೋದಿಸುವವರೆಗೆ ಏನೂ ಬದಲಾಗುವುದಿಲ್ಲ.",
+    "Scan external drives that you choose. Nothing changes until you approve it.": "ನೀವು ಆಯ್ಕೆ ಮಾಡುವ ಬಾಹ್ಯ ಡ್ರೈವ್‌ಗಳನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ. ನೀವು ಅನುಮೋದಿಸುವವರೆಗೆ ಏನೂ ಬದಲಾಗುವುದಿಲ್ಲ.",
+    "Create verified replacement photos and videos before removing originals.": "ಮೂಲಗಳನ್ನು ತೆಗೆದುಹಾಕುವ ಮೊದಲು ಪರಿಶೀಲಿಸಿದ ಪರ್ಯಾಯ ಫೋಟೋಗಳು ಮತ್ತು ವೀಡಿಯೊಗಳನ್ನು ರಚಿಸಿ."
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {

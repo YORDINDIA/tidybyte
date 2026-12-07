@@ -454,7 +454,6 @@
     "Create Inbox Folder": "Создать входящую папку",
     "Create symbolic link for %@": "Создать символьную ссылку для %@",
     "Create Symlink": "Создать символьную ссылку",
-    "Create verified replacement photos and videos before removing originals.": "Создавайте проверенные заменяющие фото и видео перед удалением оригиналов.",
     "Create ZIP archive of %@, then trash originals": "Создать ZIP-архив %@, затем переместить оригиналы в Корзину",
     "Created": "Создан",
     "Critical": "Критическое",
@@ -608,10 +607,7 @@
     "Filtered to safe-only (low risk) actions.": "Отфильтровано только до безопасных действий (низкий риск).",
     "Finalizing scan": "Завершение сканирования",
     "Find": "Найти",
-    "Find large, old, and duplicate files in Documents. Nothing changes until you approve it.": "Находите крупные, старые и дубликаты файлов в «Документах». Ничего не изменится без вашего подтверждения.",
-    "Find large, old, and duplicate files on your Desktop. Nothing changes until you approve it.": "Находите крупные, старые и дубликаты файлов на Рабочем столе. Ничего не изменится без вашего подтверждения.",
     "Find more old downloads": "Найти еще старые загрузки",
-    "Find old installers, large files, and duplicates in Downloads. Nothing changes until you approve it.": "Находите старые установщики, крупные файлы и дубликаты в «Загрузках». Ничего не изменится без вашего подтверждения.",
     "Find what you can clean": "Найдите, что можно очистить",
     "Finder metadata": "Метаданные Finder",
     "Finder Metadata": "Метаданные Finder",
@@ -1243,7 +1239,6 @@
     "Review cleanup suggestions for %@.": "Проверьте предложения очистки для %@.",
     "Review cloud files carefully": "Внимательно проверяйте облачные файлы",
     "Review Later": "Проверить позже",
-    "Review local photos and videos. Confirmed Photos changes can sync to iCloud and are recoverable in Recently Deleted.": "Просматривайте локальные фото и видео. Подтвержденные изменения в «Фото» могут синхронизироваться с iCloud и восстанавливаются из альбома «Недавно удаленные».",
     "Review now": "Просмотреть сейчас",
     "Review one file at a time": "Проверять по одному файлу",
     "Review only": "Только проверка",
@@ -1302,7 +1297,6 @@
     "Scan Complete": "Сканирование завершено",
     "Scan complete. Review every action before execution.": "Сканирование завершено. Проверьте каждое действие перед выполнением.",
     "Scan completed: %@": "Сканирование завершено: %@",
-    "Scan external drives that you choose. Nothing changes until you approve it.": "Сканируйте выбранные внешние диски. Ничего не изменится без вашего подтверждения.",
     "Scan failed.": "Сбой сканирования.",
     "Scan folders to compare files.": "Просканируйте папки для сравнения файлов.",
     "Scan for cleanup opportunities": "Поиск объектов для очистки",
@@ -1744,6 +1738,14 @@
     "Zoom In": "Увеличить",
     "Zoom out": "Уменьшить",
     "Zoomed into %@": "Увеличено: %@"
+  },
+  "infoPlist": {
+    "Review local photos and videos. Confirmed Photos changes can sync to iCloud and are recoverable in Recently Deleted.": "Просматривайте локальные фото и видео. Подтвержденные изменения в «Фото» могут синхронизироваться с iCloud и восстанавливаются из альбома «Недавно удаленные».",
+    "Find large, old, and duplicate files on your Desktop. Nothing changes until you approve it.": "Находите крупные, старые и дубликаты файлов на Рабочем столе. Ничего не изменится без вашего подтверждения.",
+    "Find large, old, and duplicate files in Documents. Nothing changes until you approve it.": "Находите крупные, старые и дубликаты файлов в «Документах». Ничего не изменится без вашего подтверждения.",
+    "Find old installers, large files, and duplicates in Downloads. Nothing changes until you approve it.": "Находите старые установщики, крупные файлы и дубликаты в «Загрузках». Ничего не изменится без вашего подтверждения.",
+    "Scan external drives that you choose. Nothing changes until you approve it.": "Сканируйте выбранные внешние диски. Ничего не изменится без вашего подтверждения.",
+    "Create verified replacement photos and videos before removing originals.": "Создавайте проверенные заменяющие фото и видео перед удалением оригиналов."
   },
   "plurals": {
     " %lld items live in system-wide locations shared with the OS or other users. Review those paths carefully.": {

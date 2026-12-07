@@ -16,13 +16,13 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { infoPlistCatalogs } from './info-plist-catalogs.mjs';
 import { EXPECTED_CATEGORIES, LANGUAGES, pluralCategories, pluralCategoriesDisagree } from './plural-categories.mjs';
 import { argumentsMatch } from './format-placeholders.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
 const PLURAL_KEYS_PATH = join(HERE, 'translations/_plural-keys.json');
-const INFO_PLIST_CATALOG_PATH = join(ROOT, 'Configuration/InfoPlist.xcstrings');
 const BUILD_APP_PATH = join(ROOT, 'Scripts/build-app.sh');
 
 const PLURAL_CATEGORIES = pluralCategories();
@@ -130,19 +130,12 @@ function checkCatalog(target, label) {
   }
 }
 
-function checkInfoPlistCatalog() {
-  const label = 'Info.plist';
-
-  if (!existsSync(INFO_PLIST_CATALOG_PATH)) {
-    fail(`${label} catalog not found at ${INFO_PLIST_CATALOG_PATH}`);
-    return;
-  }
+function checkInfoPlistCatalog(catalog, label) {
   if (!existsSync(BUILD_APP_PATH)) {
     fail(`${label}: Scripts/build-app.sh not found at ${BUILD_APP_PATH}`);
     return;
   }
 
-  const catalog = JSON.parse(readFileSync(INFO_PLIST_CATALOG_PATH, 'utf8'));
   const strings = catalog.strings ?? {};
   const keys = Object.keys(strings);
 
@@ -230,7 +223,9 @@ function checkPluralRulesMatchICU() {
 checkPluralRulesMatchICU();
 checkCatalog('MacOSCleanerCore', 'Core');
 checkCatalog('MacOSCleanerAppKit', 'AppKit');
-checkInfoPlistCatalog();
+for (const [index, catalog] of infoPlistCatalogs().entries()) {
+  checkInfoPlistCatalog(catalog, index === 0 ? 'Info.plist' : 'Configuration/InfoPlist.xcstrings');
+}
 
 console.log('');
 if (failures > 0) {
