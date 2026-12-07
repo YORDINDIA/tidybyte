@@ -1866,11 +1866,11 @@ final class ResourceCache: @unchecked Sendable {
         tick += 1
         for id in ids {
             entries[id] = nil
-            removedAt[id] = tick
+            // Only releasing a stamp can advance the oldest open fetch.
+            if !openStamps.isEmpty { removedAt[id] = tick }
             if !isLoaded { removedBeforeLoad.insert(id) }
         }
         isDirty = true
-        pruneRemovals()
     }
 
     /// Invalidates earlier reads immediately, even if a writer is staging a file.

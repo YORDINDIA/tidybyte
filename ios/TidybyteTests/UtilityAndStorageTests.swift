@@ -217,15 +217,25 @@ final class UtilityAndStorageTests: XCTestCase {
     /// Duplicate scans and exports drop one asset at a time, thousands of
     /// times: that must never wipe the rest of the cache.
     func testResourceCacheKeepsOtherAssetsThroughManyRemovals() {
-        let cache = ResourceCache()
-        _ = cache.resources(id: "a", modifiedAt: nil, stamp: cache.stamp()) { facts() }
-        for index in 0..<20_000 { cache.remove(["removed-\(index)"]) }
-        var reads = 0
-        _ = cache.resources(id: "a", modifiedAt: nil, stamp: cache.stamp()) { reads += 1; return facts() }
-        XCTAssertEqual(reads, 0)
+        for count in [9_999, 10_000, 10_001, 20_000] {
+            for keepsStampOpen in [false, true] {
+                let cache = ResourceCache()
+                let ids = ["retained-a", "retained-b"]
+                XCTAssertEqual(readAll(cache, ids), ids)
+                let stamp = cache.stamp()
+                if !keepsStampOpen { cache.release(stamp) }
+                for index in 0..<count { cache.remove(["removed-\(index)"]) }
+                XCTAssertEqual(readAll(cache, ids), [])
+                if keepsStampOpen {
+                    _ = cache.resources(id: "removed-0", modifiedAt: nil, stamp: stamp) { facts() }
+                    cache.release(stamp)
+                    XCTAssertEqual(readAll(cache, ["removed-0"]), ["removed-0"])
+                }
+            }
+        }
     }
 
-    /// Pruning removals (on later removals and on releases) must keep the
+    /// Pruning removals when fetches release their stamps must keep the
     /// ones a still-open fetch needs: its stale read of "a" is not kept.
     func testResourceCachePruningKeepsRemovalsAnOpenFetchNeeds() {
         let cache = ResourceCache()
