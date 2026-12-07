@@ -12,7 +12,7 @@ The baseline for all comparisons is `80c9db9582027c9842c0a65bb4597dc54c59e225`.
 | Mobile homepage, cold largest contentful paint | 900 ms | 612 ms | 1.47× |
 | Mobile homepage, browser layout CPU time | 536.5 ms | 184.6 ms | 2.91× |
 
-The iOS figures are medians of five alternating optimized Swift runs on Linux. The harness compiles the production methods for each revision and compares results. Review includes list, size and undo updates. Asset fetching, Vision, disk, rendering and simulator startup fall outside these timings. Earlier five-pair runs of the same kernel measured 692× (17,626.5 ms versus 25.5 ms), 912× and 985×. The table uses the latest run. A separate differential check compared 8,192 resulting states, including repeated reviews, absent size records and unrelated undo entries.
+The iOS figures are medians of five alternating optimized Swift runs on Linux. The harness compiles the production methods for each revision and compares results. Review includes list, size and undo updates. Asset fetching, Vision, disk, rendering and simulator startup fall outside these timings. Earlier five-pair runs of the same kernel measured 692× (17,626.5 ms versus 25.5 ms), 912× and 985×. The table uses the five-pair run for PR #65. A separate differential check compared 8,192 resulting states, including repeated reviews, absent size records and unrelated undo entries. After the follow-up protected saved decisions during a stale review, the same state comparison passed and a new five-pair run measured 18,074.9 ms versus 25.0 ms (722×). A local compiler check overlapped the start of that run.
 
 The website figures are medians of nine paired cold Chromium loads per version with a 390 × 844 viewport, 2× device pixel density, 4× CPU slowdown, 40 ms latency, 4 Mbps bandwidth, Brotli and the default motion preference. With reduced motion, cold LCP fell from 996 ms to 672 ms. The new build had the lower LCP in seven of nine default-motion pairs and eight of nine reduced-motion pairs. On the homepage cleanup demo, 16 clicks triggered 32 synchronous layouts before and 16 after. Website latency varies with network, device and content. A 100× cold-load improvement on this profile would require LCP within 9 ms. The configured 40 ms request latency alone exceeds that budget on a fresh navigation.
 
@@ -65,6 +65,8 @@ The Mac app workflow also accepts the `photokit_benchmark` dispatch input. It bu
 ## Repository size
 
 Run `python3 scripts/measure-codebase.py 80c9db9 HEAD` to compare committed trees. The total counts physical lines and bytes in regular UTF-8 text files, including generated text, tests, and documentation. Binary files and symlinks are excluded. A second count isolates authored product code and markup under the Apple app source directories, `website/src` and the browser scripts. It excludes the generated landing-page copies and the iOS developer scripts. Most of the overall reduction comes from generating identical catalogs and shared markup once per build.
+
+The follow-up shares 182 repeated English keys from five homepage sections across the 20 non-English translation dictionaries. All 5,220 resolved values, 20 generated homepage components and 458 production website files remained byte-identical. This saves 106,516 net tracked bytes. Seven alternating runs of clean homepage generation measured 146.3 ms before and 165.4 ms afterwards. A translation edited in the shared source appeared in the running German page after reload.
 
 ## Localization parity
 

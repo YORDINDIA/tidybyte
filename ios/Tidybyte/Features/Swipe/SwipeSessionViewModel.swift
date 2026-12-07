@@ -316,7 +316,7 @@ final class SwipeSessionViewModel {
         if let deckKey {
             let saved = SwipeDeckStore.decisions(deckKey: deckKey, context: modelContext)
             if !restoredSavedMarks {
-                await restoreSavedMarks(saved)
+                await restoreSavedMarks(saved, generation: token)
                 guard !Task.isCancelled, token == loadGeneration else { return }
             }
             undecided = Self.undecidedDeck(deck, decided: Set(saved.map(\.assetLocalIdentifier)))
@@ -381,16 +381,15 @@ final class SwipeSessionViewModel {
 
     /// Puts the deck's saved delete marks back on the pending list and rebuilds
     /// the tally. A marked photo that is gone from the library is dropped.
-    private func restoreSavedMarks(_ saved: [SwipeDeckEntry]) async {
-        restoredSavedMarks = true
+    private func restoreSavedMarks(_ saved: [SwipeDeckEntry], generation: Int) async {
         guard deckKey != nil else { return }
         let markedIds = saved.filter { $0.deckDecision == .marked }.map(\.assetLocalIdentifier)
+        let hadFullAccess = SavedScanStore.canTrustLibrary()
         let summaries = markedIds.isEmpty ? [:] : await fetchDetails(for: markedIds)
-        // A missing summary means deleted only when the whole library is
-        // readable: limited access hides photos that still exist.
-        if CompressionJournal.canReadLibrary(PHPhotoLibrary.authorizationStatus(for: .readWrite)) {
-            SwipeDeckStore.removeEverywhere(assetIds: Set(markedIds).subtracting(summaries.keys), context: modelContext)
-        }
+        guard !Task.isCancelled, generation == loadGeneration else { return }
+        restoredSavedMarks = true
+        SwipeDeckStore.pruneMissingMarks(requested: Set(markedIds), found: Set(summaries.keys),
+                                         hadFullAccess: hadFullAccess, context: modelContext)
         var pending = Set(pendingDeletionIds)
         for id in markedIds {
             guard let summary = summaries[id], pending.insert(id).inserted else { continue }

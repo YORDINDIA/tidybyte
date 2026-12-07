@@ -122,6 +122,71 @@ final class SavedSwipeSessionTests: XCTestCase {
         XCTAssertEqual(decisions("d2"), ["b": .keep])
     }
 
+    func testLibraryVisibilityAndPermissionChangesControlCrossDeckPruning() async {
+        let originalAccess = SavedScanStore.canTrustLibrary
+        defer { SavedScanStore.canTrustLibrary = originalAccess }
+        let ids = ["a", "b", "c"]
+        for before in [false, true] {
+            for after in [false, true] {
+                for mask in 0..<8 {
+                    var full = before
+                    SavedScanStore.canTrustLibrary = { full }
+                    let live = Set(ids.indices.filter { mask & (1 << $0) != 0 }.map { ids[$0] })
+                    SwipeDeckStore.removeEverywhere(assetIds: Set(ids + ["untargeted"]), context: context)
+                    for id in ids {
+                        SwipeDeckStore.record(.album, assetId: id, deckKey: "archive", context: context)
+                        SwipeDeckStore.record(.marked, assetId: id, deckKey: "home", context: context)
+                    }
+                    SwipeDeckStore.record(.marked, assetId: "b", deckKey: "second", context: context)
+                    SwipeDeckStore.record(.keep, assetId: "untargeted", deckKey: "archive", context: context)
+                    let counts = await SwipeHomeView.liveMarkedCounts(context: context) { requested in
+                        XCTAssertEqual(Set(requested), Set(ids))
+                        full = after
+                        return live
+                    }
+                    XCTAssertEqual(counts["home"] ?? 0, live.count)
+                    XCTAssertEqual(counts["second"] ?? 0, live.contains("b") ? 1 : 0)
+                    let surviving = before && after ? live : Set(ids)
+                    let expected = Dictionary(uniqueKeysWithValues: surviving.map { ($0, SwipeDeckDecision.marked) })
+                    XCTAssertEqual(decisions("home"), expected)
+                    XCTAssertEqual(decisions("second"), expected.filter { $0.key == "b" })
+                    let archived = surviving.reduce(into: ["untargeted": SwipeDeckDecision.keep]) { $0[$1] = .album }
+                    XCTAssertEqual(decisions("archive"), archived)
+                }
+            }
+        }
+    }
+
+    func testLivePhotoResumeKeepsSavedDecisionsBelowTheUndoFloor() {
+        let ids = ["a", "b", "c"]
+        for state in 0..<27 {
+            let saved = ids.indices.reduce(into: ["gone": true]) { result, index in
+                let digit = state / [1, 3, 9][index] % 3
+                if digit != 0 { result[ids[index]] = digit == 2 }
+            }
+            let restored = saved.filter { ids.contains($0.key) }
+            for start in ids + ["gone"] {
+                var deck = LivePhotoReviewDeck(ids: ids, startingAt: start, saved: saved)
+                let offset = ids.firstIndex(of: start) ?? 0
+                let rotated = ids.indices.map { ids[($0 + offset) % ids.count] }
+                let pending = rotated.filter { restored[$0] == nil }
+                XCTAssertEqual(deck.ids, ids.filter { restored[$0] != nil } + pending)
+                XCTAssertEqual(deck.decisions, restored)
+                for id in pending {
+                    XCTAssertEqual(deck.current, id)
+                    deck.decide(convert: true, shownIds: Set(ids))
+                }
+                XCTAssertTrue(deck.isFinished)
+                for _ in pending { deck.undo() }
+                XCTAssertFalse(deck.canUndo)
+                let reopened = deck
+                deck.undo()
+                XCTAssertEqual(deck, reopened)
+                XCTAssertEqual(deck.decisions, restored)
+            }
+        }
+    }
+
     func testRemoveByKindKeepsTheOtherKinds() {
         SwipeDeckStore.record(.keep, assetId: "a", deckKey: "d", context: context)
         SwipeDeckStore.record(.marked, assetId: "b", deckKey: "d", context: context)

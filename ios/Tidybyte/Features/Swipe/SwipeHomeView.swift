@@ -340,13 +340,11 @@ struct SwipeHomeView: View {
     private func refreshHomeCounts() async {
         // Count only marked photos still in the library. With the whole library
         // readable, a missing one was deleted elsewhere: drop it from every deck.
-        let marked = SwipeDeckStore.markedByDeck(context: modelContext)
-        let markedIds = Set(marked.values.joined())
-        let live = markedIds.isEmpty ? [] : await photoService.existingIds(Array(markedIds))
-        if CompressionJournal.canReadLibrary(PHPhotoLibrary.authorizationStatus(for: .readWrite)) {
-            SwipeDeckStore.removeEverywhere(assetIds: markedIds.subtracting(live), context: modelContext)
+        let counts = await Self.liveMarkedCounts(context: modelContext) { ids in
+            await photoService.existingIds(ids)
         }
-        markedCounts = marked.mapValues { $0.intersection(live).count }.filter { $0.value > 0 }
+        guard !Task.isCancelled else { return }
+        markedCounts = counts
         let total = await photoService.totalAssetCount()
         let records = (try? modelContext.fetch(FetchDescriptor<SwipeRecord>())) ?? []
         let reviewed = await Self.reviewedCount(records: records, total: total) { ids in
@@ -355,6 +353,19 @@ struct SwipeHomeView: View {
         guard !Task.isCancelled else { return }
         libraryTotalCount = total
         swipedRecordCount = reviewed
+    }
+
+    static func liveMarkedCounts(
+        context: ModelContext, existingIds: @MainActor ([String]) async -> Set<String>
+    ) async -> [String: Int] {
+        let marked = SwipeDeckStore.markedByDeck(context: context)
+        let requested = Set(marked.values.joined())
+        guard !requested.isEmpty else { return [:] }
+        let hadFullAccess = SavedScanStore.canTrustLibrary()
+        let live = await existingIds(Array(requested))
+        guard !Task.isCancelled else { return [:] }
+        SwipeDeckStore.pruneMissingMarks(requested: requested, found: live, hadFullAccess: hadFullAccess, context: context)
+        return marked.mapValues { $0.intersection(live).count }.filter { $0.value > 0 }
     }
 
     static func reviewedCount(

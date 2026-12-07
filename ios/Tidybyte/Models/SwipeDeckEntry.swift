@@ -93,6 +93,13 @@ enum SwipeDeckStore {
         return save(context)
     }
 
+    /// A partial lookup can be followed by a permission upgrade before its
+    /// result reaches the main actor. Only a full-access lookup can prove loss.
+    static func pruneMissingMarks(requested: Set<String>, found: Set<String>, hadFullAccess: Bool, context: ModelContext) {
+        guard hadFullAccess, SavedScanStore.canTrustLibrary() else { return }
+        removeEverywhere(assetIds: requested.subtracting(found), context: context)
+    }
+
     /// Removes the photos from every deck: they left the library.
     @discardableResult
     static func removeEverywhere(assetIds: Set<String>, context: ModelContext) -> Bool {
