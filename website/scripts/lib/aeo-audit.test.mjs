@@ -115,13 +115,16 @@ test("machine-readable website routes", async (t) => {
       const body = children.join("") + nested;
       const ordinary = `<article>${body}</article>`;
       assert.equal(renderBlogSections(ordinary), ordinary);
-      const rendered = renderBlogSections(`<article data-blog-prose>${body}</article>`);
-      assert.ok(rendered.includes(nested));
-      for (const [i, tag] of tags.entries()) {
-        const classes = rendered.match(new RegExp(`<${tag} id="item-${i}" class="([^"]+)"`))[1];
-        assert.equal(classes === "custom", Boolean(mask & (1 << i)));
+      for (const [tag, spacing] of [["article", ""], ["section", ""], ["section", ' class="mt-12"']]) {
+        const rendered = renderBlogSections(`<${tag}${spacing} data-blog-prose>${body}</${tag}>`);
+        assert.ok(rendered.startsWith(tag === "article" ? '<article class="container-prose mx-auto max-w-prose">' : `<section${spacing}>`));
+        assert.ok(rendered.includes(nested));
+        for (const [i, tag] of tags.entries()) {
+          const classes = rendered.match(new RegExp(`<${tag} id="item-${i}" class="([^"]+)"`))[1];
+          assert.equal(classes === "custom", Boolean(mask & (1 << i)));
+        }
+        assert.equal(renderBlogSections(rendered), rendered);
       }
-      assert.equal(renderBlogSections(rendered), rendered);
     }
   });
 

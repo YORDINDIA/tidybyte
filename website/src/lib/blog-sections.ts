@@ -95,10 +95,10 @@ export function renderBlogSections(source: string): string {
     if (node.type !== ELEMENT_NODE || node.loc[0].start < end) return;
     // Apply the article's default typography only to direct children. Keep
     // opt-in classes and markup inside tables, callouts and FAQ answers.
-    if (node.name === "article" && Object.hasOwn(node.attributes, "data-blog-prose")) {
+    if ((node.name === "article" || node.name === "section") && Object.hasOwn(node.attributes, "data-blog-prose")) {
       const opening = source.slice(node.loc[0].start, node.loc[0].end);
-      pieces.push(source.slice(end, node.loc[0].start),
-        opening.replace("data-blog-prose", 'class="container-prose mx-auto max-w-prose"'));
+      const layout = node.name === "article" ? ' class="container-prose mx-auto max-w-prose"' : "";
+      pieces.push(source.slice(end, node.loc[0].start), opening.replace(" data-blog-prose", layout));
       end = node.loc[0].end;
       return;
     }

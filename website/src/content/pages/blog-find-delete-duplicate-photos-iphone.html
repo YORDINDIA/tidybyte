@@ -18,10 +18,10 @@
       
 
       <div class="prose-section mt-12 space-y-8">
-        <section>
-          <h2 id="find-delete-duplicate-photos-iphone-section-1" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">Why duplicate photos accumulate</h2>
-          <p class="muted mt-4 text-base leading-relaxed sm:text-lg">If you've been using an iPhone for more than a year, you almost certainly have duplicate photos. They come from several sources:</p>
-          <ul class="muted mt-4 space-y-2 text-base sm:text-lg">
+        <section data-blog-prose>
+          <h2 id="find-delete-duplicate-photos-iphone-section-1">Why duplicate photos accumulate</h2>
+          <p>If you've been using an iPhone for more than a year, you almost certainly have duplicate photos. They come from several sources:</p>
+          <ul>
             <li><strong class="font-semibold text-ink">iCloud sync</strong> &mdash; when you restore from a backup or switch devices, iCloud sometimes creates duplicates during the sync process.</li>
             <li><strong class="font-semibold text-ink">HDR mode</strong> &mdash; older iPhones saved both the HDR and non-HDR version of each shot, doubling your count.</li>
             <li><strong class="font-semibold text-ink">Burst mode</strong> &mdash; holding the shutter captures 10 frames per second. Most users keep 1-2 and forget to delete the rest.</li>
@@ -30,39 +30,39 @@
           </ul>
         </section>
 
-        <section>
-          <h2 id="find-delete-duplicate-photos-iphone-section-2" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">The built-in Duplicates album (and its limits)</h2>
-          <p class="muted mt-4 text-base leading-relaxed sm:text-lg">Starting with iOS 16, Apple added a <strong class="font-semibold text-ink">Duplicates</strong> album under <em>Photos &rarr; Albums &rarr; Utilities</em>. It automatically merges exact byte-for-byte duplicates.</p>
-          <p class="muted mt-4 text-base leading-relaxed sm:text-lg">This is useful, but it has significant limitations:</p>
-          <ul class="muted mt-4 space-y-2 text-base sm:text-lg">
+        <section data-blog-prose>
+          <h2 id="find-delete-duplicate-photos-iphone-section-2">The built-in Duplicates album (and its limits)</h2>
+          <p>Starting with iOS 16, Apple added a <strong class="font-semibold text-ink">Duplicates</strong> album under <em>Photos &rarr; Albums &rarr; Utilities</em>. It automatically merges exact byte-for-byte duplicates.</p>
+          <p>This is useful, but it has significant limitations:</p>
+          <ul>
             <li>It only finds <strong class="font-semibold text-ink">exact duplicates</strong> &mdash; photos with identical file data.</li>
             <li>It does <strong class="font-semibold text-ink">not detect near-duplicates</strong> &mdash; photos that look almost identical but differ by a crop, filter, slight recomposition, or re-encoding.</li>
             <li>It does <strong class="font-semibold text-ink">not group burst sequences</strong> or visually similar shots.</li>
             <li>The merge process is slow and doesn't let you choose which version to keep.</li>
           </ul>
-          <p class="muted mt-4 text-base leading-relaxed sm:text-lg">For most users, the built-in tool catches maybe 30% of the actual duplicates. The rest &mdash; the near-duplicates, the similar shots, the burst sequences &mdash; require a more sophisticated approach.</p>
+          <p>For most users, the built-in tool catches maybe 30% of the actual duplicates. The rest &mdash; the near-duplicates, the similar shots, the burst sequences &mdash; require a more sophisticated approach.</p>
         </section>
 
-        <section>
-          <h2 id="find-delete-duplicate-photos-iphone-section-3" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">How TidyByte finds duplicates</h2>
-          <p class="muted mt-4 text-base leading-relaxed sm:text-lg">TidyByte uses two complementary methods to catch every type of duplicate:</p>
+        <section data-blog-prose>
+          <h2 id="find-delete-duplicate-photos-iphone-section-3">How TidyByte finds duplicates</h2>
+          <p>TidyByte uses two complementary methods to catch every type of duplicate:</p>
 
-          <h3 class="mt-8 text-lg font-semibold text-ink">Exact duplicates: SHA-256 hashing</h3>
+          <h3>Exact duplicates: SHA-256 hashing</h3>
           <p class="muted mt-2 text-base leading-relaxed sm:text-lg">Every file gets a SHA-256 hash &mdash; a unique fingerprint of its data. Two photos with the same hash are byte-for-byte identical, regardless of filename. This is the same method forensic analysts use for file verification.</p>
 
-          <h3 class="mt-8 text-lg font-semibold text-ink">Near-duplicates: Apple Vision feature prints</h3>
+          <h3>Near-duplicates: Apple Vision feature prints</h3>
           <p class="muted mt-2 text-base leading-relaxed sm:text-lg">For visually similar photos, TidyByte uses Apple's Vision framework to generate a <strong class="font-semibold text-ink">feature print</strong> &mdash; a mathematical representation of what the image looks like. It then compares feature prints across your library to find photos that look nearly identical, even if they differ by:</p>
-          <ul class="muted mt-4 space-y-2 text-base sm:text-lg">
+          <ul>
             <li>A crop or slight recomposition</li>
             <li>A filter or brightness adjustment</li>
             <li>Different file formats (HEIF vs JPEG)</li>
             <li>Slight differences in resolution</li>
           </ul>
-          <p class="muted mt-4 text-base leading-relaxed sm:text-lg">This catches the duplicates that iOS's built-in tool misses entirely.</p>
+          <p>This catches the duplicates that iOS's built-in tool misses entirely.</p>
         </section>
 
-        <section>
-          <h2 id="find-delete-duplicate-photos-iphone-section-4" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">Step-by-step: deleting duplicates with TidyByte</h2>
+        <section data-blog-prose>
+          <h2 id="find-delete-duplicate-photos-iphone-section-4">Step-by-step: deleting duplicates with TidyByte</h2>
           <ol class="muted mt-4 space-y-4 text-base sm:text-lg">
             <li>
               <strong class="font-semibold text-ink">Open TidyByte and tap "Duplicates"</strong> from the cleanup toolkit on the home screen.
@@ -80,12 +80,12 @@
               <strong class="font-semibold text-ink">Confirm the deletion.</strong> Deleted photos go to the iOS Recently Deleted album, where they sit for 30 days before permanent removal.
             </li>
           </ol>
-          <p class="muted mt-4 text-base leading-relaxed sm:text-lg">For near-duplicates, tap <strong class="font-semibold text-ink">"Similar photos"</strong> instead. The workflow is the same, but TidyByte groups photos by visual similarity rather than exact match.</p>
+          <p>For near-duplicates, tap <strong class="font-semibold text-ink">"Similar photos"</strong> instead. The workflow is the same, but TidyByte groups photos by visual similarity rather than exact match.</p>
         </section>
 
-        <section>
-          <h2 id="find-delete-duplicate-photos-iphone-section-5" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">How much space can you reclaim?</h2>
-          <p class="muted mt-4 text-base leading-relaxed sm:text-lg">It varies by library, but here are typical results from real users:</p>
+        <section data-blog-prose>
+          <h2 id="find-delete-duplicate-photos-iphone-section-5">How much space can you reclaim?</h2>
+          <p>It varies by library, but here are typical results from real users:</p>
           <div class="mt-6 overflow-x-auto">
             <div class="clay-card mt-6 overflow-x-auto p-1">
 <template data-blog-table><table class="w-full min-w-[36rem] text-left text-sm">
@@ -121,12 +121,12 @@
             </table></template>
     </div>
           </div>
-          <p class="muted mt-4 text-base leading-relaxed sm:text-lg">These numbers include both exact duplicates and near-duplicates found by the Vision-based similarity scan.</p>
+          <p>These numbers include both exact duplicates and near-duplicates found by the Vision-based similarity scan.</p>
         </section>
 
-        <section>
-          <h2 id="find-delete-duplicate-photos-iphone-section-6" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">Tips to prevent duplicates in the future</h2>
-          <ul class="muted mt-4 space-y-2 text-base sm:text-lg">
+        <section data-blog-prose>
+          <h2 id="find-delete-duplicate-photos-iphone-section-6">Tips to prevent duplicates in the future</h2>
+          <ul>
             <li><strong class="font-semibold text-ink">Turn off "Keep Normal Photo" in HDR settings</strong> (Settings &rarr; Camera) so only the HDR version is saved.</li>
             <li><strong class="font-semibold text-ink">Review burst photos immediately</strong> after taking them. Pick the best and delete the rest while you still remember which one you liked.</li>
             <li><strong class="font-semibold text-ink">Disable auto-save in messaging apps.</strong> In WhatsApp, go to Settings &rarr; Chats &rarr; Save to Camera Album and turn it off.</li>
@@ -134,22 +134,22 @@
           </ul>
         </section>
 
-        <section>
-          <h2 id="faq" class="h-section mt-12 scroll-mt-24 text-2xl sm:text-3xl">Frequently asked questions</h2>
+        <section data-blog-prose>
+          <h2 id="faq">Frequently asked questions</h2>
 
-          <h3 class="mt-8 text-lg font-semibold text-ink">Why do I have so many duplicate photos on my iPhone?</h3>
+          <h3>Why do I have so many duplicate photos on my iPhone?</h3>
           <p class="muted mt-2 text-base leading-relaxed sm:text-lg">Duplicates accumulate from iCloud sync across devices, HDR mode saving both versions, sharing photos via messaging apps, burst mode, and editing apps that save copies. Each mechanism creates slightly different versions of the same photo.</p>
 
-          <h3 class="mt-8 text-lg font-semibold text-ink">Doesn't the iPhone already have a built-in Duplicates album?</h3>
+          <h3>Doesn't the iPhone already have a built-in Duplicates album?</h3>
           <p class="muted mt-2 text-base leading-relaxed sm:text-lg">Yes, iOS 16+ has a Duplicates album in the Photos app. It merges exact duplicates automatically. However, it only finds exact byte-for-byte matches &mdash; it does not detect near-duplicates, similar shots from burst mode, or photos that differ by a crop or filter.</p>
 
-          <h3 class="mt-8 text-lg font-semibold text-ink">Is it safe to delete duplicate photos?</h3>
+          <h3>Is it safe to delete duplicate photos?</h3>
           <p class="muted mt-2 text-base leading-relaxed sm:text-lg">Yes. Deleted photos go to the iOS Recently Deleted album, where they sit for 30 days before permanent removal. You can always recover them within that window.</p>
 
-          <h3 class="mt-8 text-lg font-semibold text-ink">How does TidyByte find near-duplicate photos?</h3>
+          <h3>How does TidyByte find near-duplicate photos?</h3>
           <p class="muted mt-2 text-base leading-relaxed sm:text-lg">TidyByte uses Apple's Vision framework to generate feature prints &mdash; mathematical representations of each image. It then compares these prints to find visually similar photos, even if they differ by a crop, filter, or slight recomposition.</p>
 
-          <h3 class="mt-8 text-lg font-semibold text-ink">How much space can I reclaim by deleting duplicates?</h3>
+          <h3>How much space can I reclaim by deleting duplicates?</h3>
           <p class="muted mt-2 text-base leading-relaxed sm:text-lg">It varies by library, but most users find 5-15% of their photo library consists of duplicates or near-duplicates. For a 10,000-photo library, that's 500-1,500 photos &mdash; often 2-5 GB of storage.</p>
         </section>
 
