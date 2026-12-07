@@ -4,6 +4,12 @@ import SwiftData
 struct CompressionHistoryView: View {
     @Query(sort: \CompressionRecord.compressedAt, order: .reverse) private var records: [CompressionRecord]
 
+    private let displayPreset: @MainActor (String) -> String
+
+    init(displayPreset: @escaping @MainActor (String) -> String = { CompressionHistoryView.presetLabel($0) }) {
+        self.displayPreset = displayPreset
+    }
+
     /// COMP-01: failed records carry `compressedSizeBytes == 0`; summing them
     /// would inflate the total with fake savings. Only completed rows count.
     var totalSaved: Int64 {
@@ -90,6 +96,7 @@ struct CompressionHistoryView: View {
     }
 
     var body: some View {
+        let rowLocale = locale
         let history = mediaFilter.presentation(for: records)
         Group {
             if records.isEmpty {
@@ -148,10 +155,10 @@ struct CompressionHistoryView: View {
                             }
 
                             VStack(alignment: .leading, spacing: Spacing.xs) {
-                                Text(record.compressedAt, format: .dateTime.day().month(.abbreviated).year().hour().minute().locale(locale))
+                                Text(record.compressedAt, format: .dateTime.day().month(.abbreviated).year().hour().minute().locale(rowLocale))
                                     .font(.subheadline)
 
-                                Text(Self.presetLabel(record.exportPreset))
+                                Text(displayPreset(record.exportPreset))
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
 

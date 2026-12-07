@@ -563,6 +563,9 @@ enum CompressionBatchRunner {
         /// Sets the row state at an index into the VM's list.
         var setState: @MainActor @Sendable (Int, CompressionState) -> Void
         var setPhase: @MainActor @Sendable (ReplacePhase) -> Void
+        var reportFailure: @MainActor @Sendable (String, Error) -> Void = { id, error in
+            AppLog.compression.error("Compression failed for \(id, privacy: .public): \(String(describing: error), privacy: .public)")
+        }
     }
 
     /// The batch's failure line, or nil when none is due.
@@ -645,9 +648,7 @@ enum CompressionBatchRunner {
                 case .later, .fail:
                     break
                 }
-                // The full error, for the journal, load and save steps. The
-                // export step logs its NSError where it throws.
-                AppLog.compression.error("Compression failed for \(id, privacy: .public): \(String(describing: error), privacy: .public)")
+                handlers.reportFailure(id, error)
                 failed += 1
                 handlers.setState(index, .failed(error.localizedDescription))
                 return .done
