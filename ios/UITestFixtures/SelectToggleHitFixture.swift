@@ -21,10 +21,9 @@ struct SelectToggleHitFixture: View {
             VStack {
                 ZStack {
                     Color.gray.contentShape(Rectangle()).onTapGesture { previews += 1 }
-                    SelectToggle(isSelected: !selections.isMultiple(of: 2), itemName: "photo", overPhoto: overPhoto) {
+                    SelectToggle(isSelected: !selections.isMultiple(of: 2), itemName: overPhoto ? "photo" : "file", overPhoto: overPhoto) {
                         selections += 1
                     }
-                    .accessibilityIdentifier("select-\(name)")
                 }
                 .frame(width: 160, height: 76)
                 Text(verbatim: "\(selections)/\(previews)")

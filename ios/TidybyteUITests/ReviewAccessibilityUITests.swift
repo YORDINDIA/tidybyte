@@ -80,8 +80,9 @@ final class ReviewAccessibilityUITests: XCTestCase {
         for name in ["first.jpg", "second.jpg"] {
             let preview = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Preview photo")).firstMatch
             XCTAssertTrue(preview.waitForExistence(timeout: 5))
-            let select = app.buttons["Select photo"]
-            XCTAssertTrue(select.exists)
+            let selectButtons = app.buttons.matching(identifier: "Select photo")
+            XCTAssertEqual(selectButtons.count, 1)
+            let select = selectButtons.element
             app.buttons["Probe accessibility"].tap()
             expectResult("Opened " + name, in: app)
             XCTAssertTrue(select.exists)

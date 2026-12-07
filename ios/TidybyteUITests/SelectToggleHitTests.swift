@@ -14,8 +14,11 @@ final class SelectToggleHitTests: XCTestCase {
         app.launchArguments = ["-uitest-delete-hit-target"]
         app.launch()
         for name in ["list", "grid"] {
-            let toggle = app.buttons["select-\(name)"]
+            let noun = name == "grid" ? "photo" : "file"
+            let matches = app.buttons.matching(NSPredicate(format: "label IN %@", ["Select " + noun, "Deselect " + noun]))
+            let toggle = matches.element
             guard toggle.waitForExistence(timeout: 10) else { return XCTFail("Missing \(name) toggle") }
+            XCTAssertEqual(matches.count, 1, "Each layout must expose exactly one selection button")
             XCTAssertGreaterThanOrEqual(toggle.frame.width, 44)
             XCTAssertGreaterThanOrEqual(toggle.frame.height, 44)
             let counts = app.staticTexts["counts-\(name)"]

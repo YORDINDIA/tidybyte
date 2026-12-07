@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // Shared controls for the group tools (Duplicates, Similar Photos, Bursts), so
 // all three behave the same: tap a thumbnail to preview it, tap the circle to
@@ -40,41 +41,67 @@ struct SelectToggle: View {
     var overPhoto = true
     let action: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.isEnabled) private var isEnabled
-
-    private func toggle() {
-        HapticHelper.selection()
-        action()
-    }
+    @Environment(\.locale) private var locale
 
     var body: some View {
-        Button(action: toggle) {
-            Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                .font(.title3)
-                .foregroundStyle(isSelected ? .blue : (overPhoto ? .white : .secondary))
-                .shadow(color: .black.opacity(overPhoto ? 0.4 : 0), radius: 3)
-                .padding(overPhoto ? Spacing.sm : 0)
-                .scaleEffect(isSelected ? 1.0 : 0.9)
-                .animation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.7), value: isSelected)
-                // 44-pt target, matching `DeleteToggle`: without it the list
-                // variant is only the intrinsic symbol size, so a miss lands on
-                // the row preview instead of toggling the selection.
-                .frame(minWidth: 44, minHeight: 44)
-                .contentShape(Rectangle())
+        Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+            .font(.title3)
+            .foregroundStyle(isSelected ? .blue : (overPhoto ? .white : .secondary))
+            .shadow(color: .black.opacity(overPhoto ? 0.4 : 0), radius: 3)
+            .padding(overPhoto ? Spacing.sm : 0)
+            .scaleEffect(isSelected ? 1.0 : 0.9)
+            .animation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.7), value: isSelected)
+            .frame(minWidth: 44, minHeight: 44)
+            .fixedSize()
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .overlay {
+                HitTarget(isSelected: isSelected, label: isSelected
+                          ? String(localized: "Deselect \(itemName)", locale: locale)
+                          : String(localized: "Select \(itemName)", locale: locale)) {
+                    HapticHelper.selection()
+                    action()
+                }
+            }
+    }
+
+    // A standard UIButton receives taps throughout its bounds and exposes one
+    // primary action for touch, keyboard and VoiceOver over the preview.
+    private struct HitTarget: UIViewRepresentable {
+        let isSelected: Bool
+        let label: String
+        let action: () -> Void
+
+        final class Coordinator: NSObject {
+            var action: () -> Void
+            init(action: @escaping () -> Void) { self.action = action }
+            @objc func activate() { action() }
         }
-        .buttonStyle(.plain)
-        .background {
-            // The plain symbol button can pass corner taps through its 44-point frame.
-            // Catch those taps before they reach the thumbnail's preview gesture.
-            Rectangle()
-                .fill(.clear)
-                .contentShape(Rectangle())
-                .onTapGesture(perform: toggle)
-                .allowsHitTesting(isEnabled)
-                .accessibilityHidden(true)
+
+        func makeCoordinator() -> Coordinator { Coordinator(action: action) }
+
+        func makeUIView(context: Context) -> UIButton {
+            let button = UIButton(type: .custom)
+            button.addTarget(context.coordinator, action: #selector(Coordinator.activate), for: .primaryActionTriggered)
+            return button
         }
-        .accessibilityLabel(isSelected ? "Deselect \(itemName)" : "Select \(itemName)")
-        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+
+        func sizeThatFits(_ proposal: ProposedViewSize, uiView: UIButton, context: Context) -> CGSize? {
+            // The transparent button has no intrinsic content. Fill the symbol's padded frame.
+            proposal.replacingUnspecifiedDimensions(by: CGSize(width: 44, height: 44))
+        }
+
+        func updateUIView(_ button: UIButton, context: Context) {
+            context.coordinator.action = action
+            button.isEnabled = context.environment.isEnabled
+            button.isSelected = isSelected
+            button.accessibilityLabel = label
+            if isSelected {
+                button.accessibilityTraits.insert(.selected)
+            } else {
+                button.accessibilityTraits.remove(.selected)
+            }
+        }
     }
 }
 
