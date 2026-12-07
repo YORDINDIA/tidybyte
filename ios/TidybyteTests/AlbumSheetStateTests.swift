@@ -5,6 +5,68 @@ import UIKit
 
 @MainActor
 final class AlbumSheetStateTests: XCTestCase {
+    func testAnAlbumEditExcludesEveryOtherTapUntilItFinishes() async throws {
+        for initial in AlbumSheetState.Edit.allCases {
+            for mask in 0..<8 {
+                let state = AlbumSheetState()
+                let started = AsyncStream<Void>.makeStream()
+                let release = AsyncStream<Void>.makeStream()
+                var completed: [AlbumSheetState.Edit] = []
+                let pending = try XCTUnwrap(state.perform(initial) {
+                    started.continuation.yield(())
+                    started.continuation.finish()
+                    for await _ in release.stream { break }
+                    completed.append(initial)
+                })
+                let taps: [AlbumSheetState.Edit] = (0..<3).map { mask & (1 << $0) == 0 ? .add : .create }
+                func tryOtherTaps() {
+                    XCTAssertEqual(state.edit, initial)
+                    for tap in taps {
+                        XCTAssertNil(state.perform(tap) { completed.append(tap) })
+                    }
+                }
+                tryOtherTaps() // The original button's queued task has not started.
+                for await _ in started.stream { break }
+                tryOtherTaps()
+                release.continuation.finish()
+                await pending.value
+                XCTAssertNil(state.edit)
+                XCTAssertEqual(completed, [initial])
+                for tap in taps {
+                    let accepted = try XCTUnwrap(state.perform(tap) { completed.append(tap) })
+                    await accepted.value
+                }
+                XCTAssertEqual(completed, [initial] + taps)
+            }
+        }
+    }
+
+    func testAlbumTileOnlyEnablesTapsWhenThePickerIsIdle() async throws {
+        struct TileLabel: View {
+            @Environment(\.isEnabled) var isEnabled
+            let record: (Bool) -> Void
+            var body: some View {
+                let _ = record(isEnabled)
+                Color.blue.frame(width: 32, height: 32)
+            }
+        }
+        for edit: AlbumSheetState.Edit? in [nil, .create, .add] {
+            let state = AlbumSheetState()
+            let release = AsyncStream<Void>.makeStream()
+            let work = edit.flatMap { value in
+                state.perform(value) { for await _ in release.stream { break } }
+            }
+            var observed: [Bool] = []
+            let button = AlbumChoiceButton(state: state, action: {}) {
+                TileLabel { observed.append($0) }
+            }
+            XCTAssertNotNil(ImageRenderer(content: button.buttonStyle(.plain)).uiImage)
+            XCTAssertEqual(Set(observed), Set([edit == nil]))
+            release.continuation.finish()
+            await work?.value
+        }
+    }
+
     func testAnOpenAlbumSheetReloadsOnEveryPublishedLibraryGeneration() async throws {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         for reason: AlbumListEmptyReason? in [nil, .limitedNoSelection, .limitedCannotUseAlbums] {
