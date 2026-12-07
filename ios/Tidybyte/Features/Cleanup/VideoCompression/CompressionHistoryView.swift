@@ -80,10 +80,14 @@ struct CompressionHistoryView: View {
         case .video: records.filter { $0.mediaType != "photo" && $0.mediaType != "livePhoto" }
         case .livePhoto: records.filter { $0.mediaType == "livePhoto" }
         }
-        return switch sortOrder {
-        case .oldest: filtered.reversed()
-        case .largest: filtered.sorted { $0.originalSizeBytes > $1.originalSizeBytes }
-        default: filtered
+        return Self.sortedRecords(filtered, by: sortOrder)
+    }
+
+    static func sortedRecords(_ newestFirst: [CompressionRecord], by order: MediaSortOrder) -> [CompressionRecord] {
+        switch order {
+        case .oldest: newestFirst.reversed()
+        case .largest: newestFirst.sorted { $0.originalSizeBytes > $1.originalSizeBytes }
+        default: newestFirst
         }
     }
 

@@ -141,6 +141,14 @@ final class SmartCategoriesViewModel {
         cachedFilteredPhotos
     }
 
+    /// A content search spans categories and its decisions stay in memory.
+    var swipeReviewRoute: SwipeSessionRoute {
+        SwipeSessionRoute(
+            filter: .customAssetIds(filteredPhotos.map(\.id)),
+            deckKey: isSearchActive ? nil : "smartCategory.\(activeCategory.rawValue)"
+        )
+    }
+
     /// Categories that actually have matches, in canonical order — drives the
     /// chip selector so empty buckets aren't shown.
     var nonEmptyCategories: [PhotoCategory] {

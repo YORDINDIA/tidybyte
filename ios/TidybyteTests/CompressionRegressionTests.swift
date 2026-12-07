@@ -21,22 +21,24 @@ final class CompressionRegressionTests: XCTestCase {
         id: String,
         pixelWidth: Int,
         pixelHeight: Int,
-        fileSize: Int64 = 100_000_000
+        fileSize: Int64 = 100_000_000,
+        mediaType: MediaType = .video,
+        isLivePhoto: Bool = false
     ) -> AssetSummary {
         AssetSummary(
             id: id,
-            mediaType: .video,
+            mediaType: mediaType,
             creationDate: nil,
             modificationDate: nil,
             pixelWidth: pixelWidth,
             pixelHeight: pixelHeight,
-            duration: 10,
+            duration: mediaType == .video ? 10 : 0,
             fileSize: fileSize,
             filename: nil,
             isFavorite: false,
             isBurst: false,
             burstIdentifier: nil,
-            isLivePhoto: false,
+            isLivePhoto: isLivePhoto,
             isScreenshot: false,
             isLocallyAvailable: true
         )
@@ -91,6 +93,49 @@ final class CompressionRegressionTests: XCTestCase {
                 XCTAssertEqual(outcome.completed.map(\.assetId), settled.map { rows[$0].assetId })
                 XCTAssertEqual(outcome.kept.map(\.assetId), kept.map { rows[$0].assetId })
                 XCTAssertEqual(outcome.allCopiesRemoved, kept.isEmpty)
+                let live = LivePhotosConverterViewModel()
+                let untouched = prefix + "unrelated"
+                live.items = (rows.map(\.assetId) + [untouched]).map { id in
+                    LivePhotoItem(id: id, asset: makeAsset(id: id, pixelWidth: 100, pixelHeight: 100, mediaType: .photo, isLivePhoto: true),
+                                  conversionState: .copySaved, replacementId: id + "-copy")
+                }
+                live.applyRemovedCopies(outcome, to: rows)
+                XCTAssertEqual(live.items.map(\.id), active.map { rows[$0].assetId } + [untouched])
+                XCTAssertEqual(live.keptOriginals.map(\.assetId), kept.map { rows[$0].assetId })
+                let available = active.filter { !kept.contains($0) }.map { rows[$0].assetId }
+                XCTAssertEqual(LivePhotosConverterViewModel.eligibleIds(items: live.items, accepted: nil), available)
+                for item in live.items {
+                    XCTAssertEqual(item.replacementId, available.contains(item.id) ? nil : item.id + "-copy")
+                }
+                let photo = PhotoCompressionViewModel()
+                let video = VideoCompressionViewModel()
+                let ids = rows.map(\.assetId) + [untouched]
+                let photos = ids.map { makeAsset(id: $0, pixelWidth: 100, pixelHeight: 100, mediaType: .photo) }
+                let videos = ids.map { makeAsset(id: $0, pixelWidth: 100, pixelHeight: 100) }
+                photo.photos = photos.map { PhotoItem(id: $0.id, asset: $0, compressionState: .copySaved) }
+                video.videos = videos.map { VideoItem(id: $0.id, asset: $0, compressionState: .copySaved) }
+                photo.selectedIds = Set(ids)
+                video.selectedIds = Set(ids)
+                photo.applyRemovedCopies(outcome, to: rows)
+                video.applyRemovedCopies(outcome, to: rows)
+                let visible = active.map { rows[$0].assetId } + [untouched]
+                XCTAssertEqual(photo.photos.map(\.id), visible)
+                XCTAssertEqual(video.videos.map(\.id), visible)
+                for selected in [photo.selectedIds, video.selectedIds] { XCTAssertEqual(selected, Set(visible)) }
+                for pending in [photo.keptOriginals, video.keptOriginals] {
+                    XCTAssertEqual(pending.map(\.assetId), kept.map { rows[$0].assetId })
+                }
+                for states in [photo.photos.map(\.compressionState), video.videos.map(\.compressionState)] {
+                    let labels = states.map { state in
+                        switch state {
+                        case .keptOriginal: "kept"
+                        case .waiting: "waiting"
+                        case .copySaved: "untouched"
+                        default: "unexpected"
+                        }
+                    }
+                    XCTAssertEqual(labels, active.map { kept.contains($0) ? "kept" : "waiting" } + ["untouched"])
+                }
                 let records = try context.fetch(FetchDescriptor<CompressionRecord>())
                 for (index, row) in rows.enumerated() {
                     let record = try XCTUnwrap(records.first { $0.assetLocalIdentifier == row.assetId })
@@ -318,6 +363,33 @@ final class CompressionRegressionTests: XCTestCase {
         let sizes: [String: Int64] = ["a": 10, "b": 0, "c": 0]
         let ids = sortedBatchIds(selected: Set(sizes.keys), fileSizes: sizes)
         XCTAssertEqual(ids, ["a", "b", "c"])
+    }
+
+    func testHistorySortOrdersEverySubsetByOriginalSizeOrQueryDate() {
+        // Largest refers to the original size shown in each row. Savings and outcome
+        // deliberately disagree with that order, including within equal-size pairs.
+        let samples: [(original: Int64, compressed: Int64, outcome: CompressionOutcome)] = [
+            (80, 10, .completed), (300, 299, .completed), (80, 0, .failed),
+            (0, 0, .skipped), (200, 0, .pending), (300, 180, .completed)
+        ]
+        let newestFirst = samples.enumerated().map { index, sample in
+            CompressionRecord(
+                assetLocalIdentifier: String(index), originalSizeBytes: sample.original,
+                compressedSizeBytes: sample.compressed, compressedAt: Date(timeIntervalSince1970: Double(100 - index)),
+                exportPreset: "720p", outcome: sample.outcome.rawValue
+            )
+        }
+        for mask in 0..<(1 << samples.count) {
+            let records = newestFirst.enumerated().compactMap { mask & (1 << $0.offset) != 0 ? $0.element : nil }
+            func ids(_ order: MediaSortOrder) -> [String] {
+                CompressionHistoryView.sortedRecords(records, by: order).map(\.assetLocalIdentifier)
+            }
+            let largest = [300, 200, 80, 0] as [Int64]
+            let expected = largest.flatMap { size in records.filter { $0.originalSizeBytes == size } }
+            XCTAssertEqual(ids(.largest), expected.map(\.assetLocalIdentifier), "mask \(mask)")
+            XCTAssertEqual(ids(.newest), records.map(\.assetLocalIdentifier))
+            XCTAssertEqual(ids(.oldest), records.reversed().map(\.assetLocalIdentifier))
+        }
     }
 
     // MARK: - COMP-01: history totals exclude failed records

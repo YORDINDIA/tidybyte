@@ -129,8 +129,7 @@ struct SmartCategoriesView: View {
                         if !viewModel.filteredPhotos.isEmpty {
                             Button {
                                 HapticHelper.impact(.light)
-                                let ids = viewModel.filteredPhotos.map(\.id)
-                                startSwipeReview(with: .customAssetIds(ids))
+                                selectedSwipeRoute = viewModel.swipeReviewRoute
                             } label: {
                                 Label("Review with Swipe", systemImage: "hand.draw")
                             }
@@ -192,8 +191,7 @@ struct SmartCategoriesView: View {
         .fullScreenCover(item: $previewPhoto, onDismiss: {
             if pendingSwipeReview {
                 pendingSwipeReview = false
-                let ids = viewModel.filteredPhotos.map(\.id)
-                startSwipeReview(with: .customAssetIds(ids))
+                selectedSwipeRoute = viewModel.swipeReviewRoute
             }
         }) { photo in
             MediaPreviewView(
@@ -206,15 +204,6 @@ struct SmartCategoriesView: View {
                 }
             )
         }
-    }
-
-    private func startSwipeReview(with filter: SwipeFilter) {
-        // Search results span categories, so a search review is not saved under
-        // the active category's deck.
-        selectedSwipeRoute = SwipeSessionRoute(
-            filter: filter,
-            deckKey: viewModel.isSearchActive ? nil : "smartCategory.\(viewModel.activeCategory.rawValue)"
-        )
     }
 
     // MARK: - Idle View

@@ -68,7 +68,7 @@ final class CompressionSession {
 
     private let title: String
     private var total: Int
-    private var done = 0
+    private(set) var done = 0
     private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
     /// The running `BGContinuedProcessingTask` (iOS 26+). `AnyObject` so the
     /// stored property needs no availability check.
@@ -138,8 +138,50 @@ final class CompressionSession {
         }
     }
 
+    /// The first pass parks off-screen failures. Only a settled row advances
+    /// the system progress and the progress shown in the app.
+    func processItems(
+        _ ids: [String],
+        isCancelled: @MainActor () -> Bool,
+        setPhase: @MainActor (ReplacePhase) -> Void,
+        attempt: @MainActor (String, Bool) async -> AttemptResult
+    ) async {
+        var deferred: [String] = []
+        func process(_ id: String, lastTry: Bool) async -> Bool {
+            while true {
+                switch await attempt(id, lastTry) {
+                case .waitAndRetry:
+                    await waitToRetry()
+                    if isCancelled() { return false }
+                case .stop:
+                    return false
+                case .later where !lastTry:
+                    deferred.append(id)
+                    return true
+                case .done, .later:
+                    report(done: done + 1)
+                    setPhase(.savingCopies(done: done, total: ids.count))
+                    return true
+                }
+            }
+        }
+        for (offset, id) in ids.enumerated() {
+            if offset.isMultiple(of: 20) { await Task.yield() }
+            await waitWhilePaused()
+            guard !isCancelled() else { break }
+            if offset == 0 { setPhase(.savingCopies(done: 0, total: ids.count)) }
+            guard await process(id, lastTry: false) else { break }
+        }
+        guard !deferred.isEmpty, !isCancelled() else { return }
+        await waitForForeground()
+        await waitWhilePaused()
+        for id in deferred {
+            guard !isCancelled(), await process(id, lastTry: true) else { break }
+        }
+    }
+
     /// Records finished items for the system progress view.
-    func report(done: Int) {
+    private func report(done: Int) {
         self.done = done
         if #available(iOS 26.0, *), let task = continuedTask as? BGContinuedProcessingTask {
             task.progress.completedUnitCount = Int64(done)
@@ -524,7 +566,6 @@ enum CompressionBatchRunner {
         var saved: [PendingOriginal] = []
         var failed = 0, skipped = 0
         var idsWithoutRow: Set<String> = []
-        var deferred: [(id: String, index: Int)] = []
 
         /// One try at one item. `lastTry`: an off-screen failure now counts.
         func attempt(_ id: String, _ index: Int, lastTry: Bool) async -> AttemptResult {
@@ -568,70 +609,20 @@ enum CompressionBatchRunner {
             }
         }
 
-        itemLoop: for (offset, id) in orderedIds.enumerated() {
-            if offset % 20 == 0 { await Task.yield() }
-            await session.waitWhilePaused()
-            if isCancelled() { break }
-            handlers.setPhase(.savingCopies(done: offset, total: orderedIds.count))
-            // A deferred item is not done yet: its final pass reports it.
-            defer { session.report(done: offset + 1 - deferred.count) }
-            // A selected id with no row index cannot be reported through
-            // `setState`, but it must still land in the tally. Skipping it
-            // outright left completed + failed + skipped short of `selected`,
-            // so the run summary under-reported what actually happened. It is
-            // also reported back so the caller can drop it from the selection.
+        await session.processItems(orderedIds, isCancelled: isCancelled, setPhase: handlers.setPhase) { id, lastTry in
+            // A selected row can disappear. Count it as skipped so the caller
+            // can clear the selection and the summary still covers the batch.
             guard let index = indexById[id] else {
                 skipped += 1
                 idsWithoutRow.insert(id)
-                continue
+                return .done
             }
             if alreadyCompletedIds.contains(id) {
                 handlers.setState(index, .keptOriginal(reason: L10n.string("Already compressed")))
                 skipped += 1
-                continue
+                return .done
             }
-            // Repeats only when the background time ended mid-item.
-            while true {
-                switch await attempt(id, index, lastTry: false) {
-                case .done:
-                    break
-                case .stop:
-                    break itemLoop
-                case .waitAndRetry:
-                    await session.waitToRetry()
-                    if isCancelled() { break itemLoop }
-                    continue
-                case .later:
-                    deferred.append((id, index))
-                }
-                break
-            }
-        }
-
-        // Items that failed while the app was off screen get one more try,
-        // after every other item, once the app is back.
-        if !deferred.isEmpty, !isCancelled() {
-            await session.waitForForeground()
-            // Clears a pause that ended while waiting, so a failure in this
-            // pass counts instead of waiting again.
-            await session.waitWhilePaused()
-            retryLoop: for (done, item) in deferred.enumerated() {
-                if isCancelled() { break }
-                defer { session.report(done: orderedIds.count - deferred.count + done + 1) }
-                while true {
-                    switch await attempt(item.id, item.index, lastTry: true) {
-                    case .done, .later:
-                        break
-                    case .stop:
-                        break retryLoop
-                    case .waitAndRetry:
-                        await session.waitToRetry()
-                        if isCancelled() { break retryLoop }
-                        continue
-                    }
-                    break
-                }
-            }
+            return await attempt(id, index, lastTry: lastTry)
         }
 
         // Step 2: every copy is saved. Delete all originals at once — one iOS
@@ -725,6 +716,21 @@ enum OriginalsCommit {
         var kept: [PendingOriginal] = []
         /// True when every copy this call targeted is gone.
         var allCopiesRemoved: Bool = false
+
+        /// Completed originals have already left the list. Only rows from
+        /// this operation can become eligible again or retain an outstanding choice.
+        @MainActor
+        func updateRemainingRows<Row: Identifiable>(
+            _ rows: inout [Row], attempted: [PendingOriginal], state: WritableKeyPath<Row, CompressionState>
+        ) where Row.ID == String {
+            let attemptedIds = Set(attempted.map(\.assetId))
+            let keptIds = Set(kept.map(\.assetId))
+            for index in rows.indices where attemptedIds.contains(rows[index].id) {
+                rows[index][keyPath: state] = keptIds.contains(rows[index].id)
+                    ? .keptOriginal(reason: L10n.string("Original kept — both versions in your library"))
+                    : .waiting
+            }
+        }
     }
 
     /// Splits items by whether their original is still in the library. The

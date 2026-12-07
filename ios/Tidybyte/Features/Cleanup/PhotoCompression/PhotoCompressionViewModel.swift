@@ -436,36 +436,18 @@ final class PhotoCompressionViewModel {
         isCompressing = true
         Task {
             let outcome = await OriginalsCommit.removeCopies(items)
-            // A decline leaves both versions: say so instead of going quiet.
-            if !outcome.allCopiesRemoved {
-                errorMessage = OriginalsCommit.copiesKeptMessage
-            }
-            // An original that vanished outside the app is already replaced, so
-            // its saved copy is the library's asset now — stop listing the row
-            // instead of claiming both versions are present.
-            let doneIds = Set(outcome.completed.map(\.assetId))
-            removePhotos(doneIds)
-            selectedIds.subtract(doneIds)
-            // Declined rows stay non-eligible: their copies are still in the
-            // library (journaled as kept), so offering Compress again would
-            // strand another duplicate. Rows whose copies went back to waiting
-            // are the ones the journal nilled a `replacementId` for.
-            let keptIds = Set(outcome.kept.map(\.assetId))
-            let remaining = Set(items.map(\.assetId)).subtracting(doneIds)
-            for index in photos.indices where remaining.contains(photos[index].id) {
-                if keptIds.contains(photos[index].id) {
-                    photos[index].compressionState = .keptOriginal(reason: L10n.string("Original kept — both versions in your library"))
-                } else {
-                    photos[index].compressionState = .waiting
-                }
-            }
-            // A decline leaves the decision open, so the Originals Kept alert
-            // (and the preview cover, which reads the same state) keeps
-            // offering Try Again and Remove Copies for the rows whose copies
-            // are still in the library.
-            keptOriginals = outcome.kept
+            applyRemovedCopies(outcome, to: items)
             isCompressing = false
         }
+    }
+
+    func applyRemovedCopies(_ outcome: OriginalsCommit.CopiesOutcome, to attempted: [PendingOriginal]) {
+        if !outcome.allCopiesRemoved { errorMessage = OriginalsCommit.copiesKeptMessage }
+        let completed = Set(outcome.completed.map(\.assetId))
+        removePhotos(completed)
+        selectedIds.subtract(completed)
+        outcome.updateRemainingRows(&photos, attempted: attempted, state: \.compressionState)
+        keptOriginals = outcome.kept
     }
 
     func compressSelected(modelContext: ModelContext) async {

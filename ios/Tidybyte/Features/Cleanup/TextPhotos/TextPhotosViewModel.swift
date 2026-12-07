@@ -95,6 +95,10 @@ final class TextPhotosViewModel {
     private static let progressUpdateInterval = 10
     private static let checkpointBatchSize = 100
 
+    var swipeReviewRoute: SwipeSessionRoute {
+        SwipeSessionRoute(filter: .customAssetIds(visiblePhotos.map(\.id)), deckKey: "textPhotos.\(age.rawValue)")
+    }
+
     var selectedSize: Int64 {
         visiblePhotos.totalFileSize(selectedIds: selectedIds, idOf: \.id, sizeOf: { $0.asset.fileSize })
     }

@@ -176,21 +176,24 @@ final class LivePhotosConverterViewModel {
         isBusy = true
         Task {
             let outcome = await OriginalsCommit.removeCopies(pending)
-            // A decline leaves both versions: say so instead of going quiet.
-            if !outcome.allCopiesRemoved {
-                errorMessage = OriginalsCommit.copiesKeptMessage
-            }
-            // A Live Photo that vanished outside the app is already replaced by
-            // its still, so stop listing it instead of offering another convert.
-            let doneIds = Set(outcome.completed.map(\.assetId))
-            items.removeAll { doneIds.contains($0.id) }
-            // Rows that still hold both versions stay `.copySaved`. Resetting them
-            // to `.idle` would let Convert save a second still beside the first.
-            // Keep the decision open, so the alert offers Try Again and Remove
-            // Copies again instead of leaving those rows with no action.
-            keptOriginals = outcome.kept
+            applyRemovedCopies(outcome, to: pending)
             isBusy = false
         }
+    }
+
+    func applyRemovedCopies(_ outcome: OriginalsCommit.CopiesOutcome, to pending: [PendingOriginal]) {
+        if !outcome.allCopiesRemoved { errorMessage = OriginalsCommit.copiesKeptMessage }
+        let completed = Set(outcome.completed.map(\.assetId))
+        let retained = Set(outcome.kept.map(\.assetId))
+        let removedCopies = Set(pending.map(\.assetId)).subtracting(completed).subtracting(retained)
+        items.removeAll { completed.contains($0.id) }
+        for index in items.indices where removedCopies.contains(items[index].id) {
+            // The original is available for conversion again after its still is removed.
+            items[index].conversionState = .idle
+            items[index].replacementId = nil
+            items[index].savedBytes = 0
+        }
+        keptOriginals = outcome.kept
     }
 
     private func setState(_ state: ConversionState, for itemId: String) {
@@ -233,7 +236,6 @@ final class LivePhotosConverterViewModel {
         let albumMap = await photoService.userAlbumIdentifiers(for: Set(pendingIds))
         var saved: [PendingOriginal] = []
         var failed = 0
-        var deferred: [String] = []
 
         /// One try at one conversion. `lastTry`: an off-screen failure now counts.
         func attempt(_ itemId: String, lastTry: Bool) async -> AttemptResult {
@@ -265,55 +267,9 @@ final class LivePhotosConverterViewModel {
             }
         }
 
-        itemLoop: for (offset, itemId) in pendingIds.enumerated() {
-            await session.waitWhilePaused()
-            // D2: cancellation checked at the top of every iteration.
-            if isCancelled { break }
-            phase = .savingCopies(done: offset, total: pendingIds.count)
-            // A deferred photo is not done yet: its final pass reports it.
-            defer { session.report(done: offset + 1 - deferred.count) }
-            guard items.contains(where: { $0.id == itemId }) else { continue }
-            // Repeats only when the background time ended mid-conversion.
-            while true {
-                switch await attempt(itemId, lastTry: false) {
-                case .done:
-                    break
-                case .stop:
-                    break itemLoop
-                case .waitAndRetry:
-                    await session.waitToRetry()
-                    if isCancelled { break itemLoop }
-                    continue
-                case .later:
-                    deferred.append(itemId)
-                }
-                break
-            }
-        }
-        // Conversions that failed while the app was off screen get one more
-        // try, after every other photo, once the app is back.
-        if !deferred.isEmpty, !isCancelled {
-            await session.waitForForeground()
-            // Clears a pause that ended while waiting, so a failure in this
-            // pass counts instead of waiting again.
-            await session.waitWhilePaused()
-            retryLoop: for (done, itemId) in deferred.enumerated() where items.contains(where: { $0.id == itemId }) {
-                if isCancelled { break }
-                defer { session.report(done: pendingIds.count - deferred.count + done + 1) }
-                while true {
-                    switch await attempt(itemId, lastTry: true) {
-                    case .done, .later:
-                        break
-                    case .stop:
-                        break retryLoop
-                    case .waitAndRetry:
-                        await session.waitToRetry()
-                        if isCancelled { break retryLoop }
-                        continue
-                    }
-                    break
-                }
-            }
+        await session.processItems(pendingIds, isCancelled: { isCancelled }, setPhase: { phase = $0 }) { id, lastTry in
+            guard items.contains(where: { $0.id == id }) else { return .done }
+            return await attempt(id, lastTry: lastTry)
         }
         // Step 2: one delete for every saved still — one iOS prompt. Also runs
         // after a Stop, so finished items finish. The prompt needs the app on screen.

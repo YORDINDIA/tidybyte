@@ -76,7 +76,7 @@ struct TextPhotosView: View {
                         if !viewModel.visiblePhotos.isEmpty {
                             Button {
                                 HapticHelper.impact(.light)
-                                startSwipeReview()
+                                selectedSwipeRoute = viewModel.swipeReviewRoute
                             } label: {
                                 Label("Review with Swipe", systemImage: "hand.draw")
                             }
@@ -131,7 +131,7 @@ struct TextPhotosView: View {
         .fullScreenCover(item: $previewPhoto, onDismiss: {
             if pendingSwipeReview {
                 pendingSwipeReview = false
-                startSwipeReview()
+                selectedSwipeRoute = viewModel.swipeReviewRoute
             }
         }) { photo in
             MediaPreviewView(
@@ -144,10 +144,6 @@ struct TextPhotosView: View {
                 }
             )
         }
-    }
-
-    private func startSwipeReview() {
-        selectedSwipeRoute = SwipeSessionRoute(filter: .customAssetIds(viewModel.visiblePhotos.map(\.id)), deckKey: "textPhotos.\(viewModel.age.rawValue)")
     }
 
     // MARK: - Idle

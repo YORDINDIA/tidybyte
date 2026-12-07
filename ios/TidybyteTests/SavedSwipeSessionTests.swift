@@ -85,6 +85,143 @@ final class SavedSwipeSessionTests: XCTestCase {
         XCTAssertEqual(SwipeSessionRoute(filter: .screenshots).deckKey, "screenshots")
     }
 
+    /// Feed the first visible card through the normal swipe action. Supplying
+    /// its summary keeps this routing/persistence test independent of PhotoKit.
+    private func markFirst(_ route: SwipeSessionRoute, expected: String) throws {
+        guard case .customAssetIds(let ids) = route.filter else { return XCTFail("Expected a tool's asset list") }
+        let id = try XCTUnwrap(ids.first)
+        XCTAssertEqual(id, expected)
+        let session = SwipeSessionViewModel(filter: route.filter, deckKey: route.deckKey,
+                                           photoService: PhotoLibraryService(), modelContext: context)
+        session.assets = [makeAsset(id: id)]
+        session.swipeLeft()
+        XCTAssertEqual(session.pendingDeletionIds, [id])
+    }
+
+    private func restoredMarks(_ route: SwipeSessionRoute) throws -> Set<String> {
+        let key = try XCTUnwrap(route.deckKey)
+        return SwipeDeckStore.markedIds(deckKey: key, context: ModelContext(container))
+    }
+
+    func testSearchingFromEveryCategoryLeavesOnlyCategoryReviewsSaved() async throws {
+        let vm = SmartCategoriesViewModel(search: { _, _ in
+            PhotoSearchResult(query: .init(requiredGroups: [["ticket"]], excludedLabels: []), message: nil)
+        })
+        for (index, category) in PhotoCategory.allCases.enumerated() {
+            let other = PhotoCategory.allCases[(index + 1) % PhotoCategory.allCases.count]
+            let own = makeAsset(id: "own-\(category.rawValue)")
+            let hit = makeAsset(id: "hit-\(other.rawValue)")
+            vm.categorizedPhotos = [
+                CategorizedPhoto(id: own.id, asset: own, categories: [category]),
+                CategorizedPhoto(id: hit.id, asset: hit, categories: [other], contentLabels: ["ticket": 1], wasAnalyzed: true)
+            ]
+            vm.activeCategory = category
+            vm.searchText = " \n"
+            let categoryRoute = vm.swipeReviewRoute
+            XCTAssertEqual(categoryRoute.deckKey, "smartCategory.\(category.rawValue)")
+            try markFirst(categoryRoute, expected: own.id)
+
+            vm.searchText = " ticket "
+            await vm.submitSearch()?.value
+            let searchRoute = vm.swipeReviewRoute
+            XCTAssertNil(searchRoute.deckKey)
+            try markFirst(searchRoute, expected: hit.id)
+            vm.searchText = ""
+            XCTAssertEqual(try restoredMarks(vm.swipeReviewRoute), [own.id])
+            let allMarks = SwipeDeckStore.markedByDeck(context: ModelContext(container))
+            XCTAssertFalse(allMarks.values.contains { $0.contains(hit.id) })
+        }
+    }
+
+    func testEveryTextPhotoAgeRestoresOnlyItsOwnMarksAfterChangingSort() throws {
+        let vm = TextPhotosViewModel()
+        let cases: [(TextPhotoAge, Int)] = [(.twoWeeks, 20), (.oneMonth, 45), (.threeMonths, 150), (.oneYear, 500)]
+        XCTAssertEqual(Set(cases.map(\.0)), Set(TextPhotoAge.allCases))
+        vm.photos = cases.map { _, days in
+            let id = "\(days)d"
+            let asset = makeAsset(id: id, taken: Date().addingTimeInterval(-Double(days) * 86_400))
+            return TextPhoto(id: id, asset: asset, characterCount: 100)
+        }
+        vm.sortOrder = .newest
+        for (age, days) in cases {
+            vm.age = age
+            let route = vm.swipeReviewRoute
+            XCTAssertEqual(route.deckKey, "textPhotos.\(age.rawValue)")
+            XCTAssertEqual(try restoredMarks(route), [])
+            try markFirst(route, expected: "\(days)d")
+        }
+        for order in TextPhotosViewModel.sortOptions {
+            vm.sortOrder = order
+            for (age, days) in cases {
+                vm.age = age
+                XCTAssertEqual(try restoredMarks(vm.swipeReviewRoute), ["\(days)d"])
+            }
+        }
+    }
+
+    private func storageRoute(_ action: StorageAction) throws -> SwipeSessionRoute {
+        let navigation = AppNavigation()
+        action.open(in: navigation)
+        let key = navigation.pendingSwipeDeckKey
+        return SwipeSessionRoute(filter: try XCTUnwrap(navigation.consumePendingSwipeFilter()), deckKey: key)
+    }
+
+    func testSavedFromAppsResumesAcrossBothStorageEntryPoints() throws {
+        for count in 1...3 {
+            for fromReclaim in [true, false] {
+                var assets = (0..<count).map { index in
+                    var asset = makeAsset(id: "\(count)-\(fromReclaim)-\(index)")
+                    asset.assetOrigin = .savedFromApp
+                    return asset
+                }
+                let localIds = assets.map(\.id)
+                let first = try XCTUnwrap(localIds.first)
+                if count > 1 {
+                    // The source breakdown also includes items stored only in iCloud.
+                    var cloudAsset = makeAsset(id: "cloud", taken: .now, locallyAvailable: false)
+                    cloudAsset.assetOrigin = .savedFromApp
+                    assets.append(cloudAsset)
+                }
+                let sourceIds = assets.map(\.id)
+                assets.insert(makeAsset(id: "unrelated"), at: 0)
+                let groups = StorageDashboardViewModel.breakdowns(from: assets)
+                let source = try XCTUnwrap(groups.bySource.first { $0.id == AssetOrigin.savedFromApp.rawValue })
+                let wins = StorageDashboardViewModel.makeWins(buckets: ReclaimBucketer.buckets(from: assets, largeFileThresholdBytes: .max))
+                let win = try XCTUnwrap(wins.first { $0.id == "savedFromApps" })
+                let reclaim = try storageRoute(win.action)
+                let breakdown = try storageRoute(source.swipeAction)
+                XCTAssertEqual(reclaim.filter, .customAssetIds(localIds))
+                XCTAssertEqual(breakdown.filter, .customAssetIds(sourceIds))
+                XCTAssertEqual(reclaim.deckKey, "storage.savedFromApp")
+                XCTAssertEqual(breakdown.deckKey, reclaim.deckKey)
+                let (writer, reader) = fromReclaim ? (reclaim, breakdown) : (breakdown, reclaim)
+                XCTAssertFalse(try restoredMarks(reader).contains(first))
+                try markFirst(writer, expected: first)
+                XCTAssertTrue(try restoredMarks(reader).contains(first))
+            }
+        }
+    }
+
+    func testUnknownYearMarksSurviveLanguageChangesWithoutEnteringTheUnknownSourceDeck() throws {
+        let original = LanguagePreferenceStore.stored()
+        defer { LanguagePreferenceStore.save(original) }
+        let undated = makeAsset(id: "undated", taken: nil)
+        var labels = Set<String>()
+        for language in [AppLanguage.english, .german, .french] {
+            LanguagePreferenceStore.save(language)
+            let groups = StorageDashboardViewModel.breakdowns(from: [undated])
+            let year = try XCTUnwrap(groups.byYear.first)
+            let source = try XCTUnwrap(groups.bySource.first)
+            labels.insert(year.label)
+            let route = try storageRoute(year.swipeAction)
+            XCTAssertEqual(route.deckKey, "storage.year.0")
+            if language == .english { try markFirst(route, expected: undated.id) }
+            XCTAssertEqual(try restoredMarks(route), [undated.id])
+            XCTAssertEqual(try restoredMarks(storageRoute(source.swipeAction)), [])
+        }
+        XCTAssertGreaterThan(labels.count, 1, "The displayed year label must actually change in this fixture")
+    }
+
     // MARK: - Session
 
     private func makeSession(deckKey: String? = "allMedia", assetCount: Int = 3) -> SwipeSessionViewModel {
@@ -215,10 +352,14 @@ final class SavedSwipeSessionTests: XCTestCase {
     }
 
     private func makeAsset(id: String) -> AssetSummary {
+        makeAsset(id: id, taken: .now)
+    }
+
+    private func makeAsset(id: String, taken: Date?, locallyAvailable: Bool = true) -> AssetSummary {
         AssetSummary(
             id: id,
             mediaType: .photo,
-            creationDate: .now,
+            creationDate: taken,
             modificationDate: .now,
             pixelWidth: 4032,
             pixelHeight: 3024,
@@ -230,7 +371,7 @@ final class SavedSwipeSessionTests: XCTestCase {
             burstIdentifier: nil,
             isLivePhoto: false,
             isScreenshot: false,
-            isLocallyAvailable: true
+            isLocallyAvailable: locallyAvailable
         )
     }
 }
