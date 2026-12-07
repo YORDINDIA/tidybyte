@@ -50,6 +50,59 @@ final class CompressionRegressionTests: XCTestCase {
         XCTAssertEqual(split.kept, ["b"])
     }
 
+    func testRemovingCopiesOnlyTouchesRowsWhoseOriginalStillExists() async throws {
+        let schema = Schema([CompressionRecord.self])
+        let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+        container = try ModelContainer(for: schema, configurations: [configuration])
+        let context = container.mainContext
+        // Each bit selects one of two rows. Vary which originals still exist
+        // and which copy deletions the library confirms after the prompt.
+        for originals in 0..<4 {
+            for remainingCopies in 0..<4 {
+                let prefix = "copies-\(originals)-\(remainingCopies)-"
+                let rows = try (0..<2).map { index -> PendingOriginal in
+                    let id = prefix + String(index)
+                    let swap = try CompressionSwap(mediaType: .video, assetId: id, originalSize: 100,
+                                                   exportPreset: "720p", modelContext: context)
+                    swap.recordReplacement(id: id + "-copy", size: 60)
+                    swap.finalizeKeptBoth()
+                    return PendingOriginal(assetId: id, originalSize: 100, compressedSize: 60, swap: swap)
+                }
+                var library = Set(rows.map { $0.assetId + "-copy" })
+                var requested: [[String]] = []
+                for (index, row) in rows.enumerated() where originals & (1 << index) != 0 {
+                    library.insert(row.assetId)
+                }
+                let outcome = await OriginalsCommit.removeCopies(rows, existingIds: { ids in
+                    Set(ids).intersection(library)
+                }, deleteCopies: { ids in
+                    requested.append(ids)
+                    for (index, row) in rows.enumerated() where remainingCopies & (1 << index) == 0 {
+                        let copy = row.assetId + "-copy"
+                        if ids.contains(copy) { library.remove(copy) }
+                    }
+                })
+
+                let active = rows.indices.filter { originals & (1 << $0) != 0 }
+                let kept = active.filter { remainingCopies & (1 << $0) != 0 }
+                let settled = rows.indices.filter { !active.contains($0) }
+                let deleteIds = active.map { rows[$0].assetId + "-copy" }
+                XCTAssertEqual(requested, deleteIds.isEmpty ? [] : [deleteIds])
+                XCTAssertEqual(outcome.completed.map(\.assetId), settled.map { rows[$0].assetId })
+                XCTAssertEqual(outcome.kept.map(\.assetId), kept.map { rows[$0].assetId })
+                XCTAssertEqual(outcome.allCopiesRemoved, kept.isEmpty)
+                let records = try context.fetch(FetchDescriptor<CompressionRecord>())
+                for (index, row) in rows.enumerated() {
+                    let record = try XCTUnwrap(records.first { $0.assetLocalIdentifier == row.assetId })
+                    let expected: CompressionOutcome = settled.contains(index) ? .completed :
+                        (kept.contains(index) ? .kept : .skipped)
+                    XCTAssertEqual(record.outcome, expected.rawValue)
+                    if settled.contains(index) { XCTAssertTrue(library.contains(row.assetId + "-copy")) }
+                }
+            }
+        }
+    }
+
     func testPartitionKeepsEverythingWhenUserDeclines() {
         let split = OriginalsCommit.partition(["a", "b"], id: { $0 }, stillPresent: ["a", "b"])
         XCTAssertTrue(split.committed.isEmpty)

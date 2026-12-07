@@ -818,9 +818,18 @@ enum OriginalsCommit {
         _ kept: [PendingOriginal],
         photoService: PhotoLibraryService = .shared
     ) async -> CopiesOutcome {
+        await removeCopies(kept, existingIds: { await photoService.existingIds($0) },
+                           deleteCopies: { _ = try? await photoService.deleteAssets(identifiers: $0) })
+    }
+
+    static func removeCopies(
+        _ kept: [PendingOriginal],
+        existingIds: ([String]) async -> Set<String>,
+        deleteCopies: ([String]) async -> Void
+    ) async -> CopiesOutcome {
         // An original that vanished outside the app is already replaced: the
         // end state holds, so complete those rows and never touch their copies.
-        let existingOriginals = await photoService.existingIds(kept.map(\.assetId))
+        let existingOriginals = await existingIds(kept.map(\.assetId))
         var active: [PendingOriginal] = []
         var completed: [PendingOriginal] = []
         active.reserveCapacity(kept.count)
@@ -834,9 +843,9 @@ enum OriginalsCommit {
         }
         let copyIds = active.compactMap(\.swap.replacementId)
         if !copyIds.isEmpty {
-            _ = try? await photoService.deleteAssets(identifiers: copyIds)
+            await deleteCopies(copyIds)
         }
-        let stillPresent = await photoService.existingIds(copyIds)
+        let stillPresent = await existingIds(copyIds)
         var keptRows: [PendingOriginal] = []
         for item in active {
             let copyGone = item.swap.replacementId.map { !stillPresent.contains($0) } ?? true
