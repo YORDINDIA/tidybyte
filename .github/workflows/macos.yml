@@ -66,6 +66,9 @@ jobs:
           node Scripts/localization/check.mjs
           python3 Scripts/localization/test-compiler.py
 
+      - name: Test Instruments trace analysis
+        run: python3 -B Scripts/test-instruments-traces.py
+
       - name: Build (direct)
         run: swift build
 
