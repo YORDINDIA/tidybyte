@@ -35,8 +35,7 @@ struct LivePhotosConverterView: View {
                     actionTitle: "Refresh"
                 ) {
                     Task {
-                        await viewModel.refresh()
-                        await viewModel.markAlreadyConverted(modelContext: modelContext)
+                        await viewModel.refresh(modelContext: modelContext)
                         refreshSavedMarks()
                     }
                 }
@@ -205,8 +204,7 @@ struct LivePhotosConverterView: View {
             }
             .listStyle(.plain)
             .pullToRefresh {
-                await viewModel.refresh()
-                await viewModel.markAlreadyConverted(modelContext: modelContext)
+                await viewModel.refresh(modelContext: modelContext)
                 refreshSavedMarks()
             }
 
@@ -319,6 +317,10 @@ struct LivePhotosConverterView: View {
 
     // MARK: - Live Photo Row
 
+    static func thumbnail(for item: LivePhotoItem, photoService: PhotoLibraryService) -> AsyncThumbnailView {
+        AsyncThumbnailView(assetId: item.replacementId ?? item.id, photoService: photoService)
+    }
+
     private func livePhotoRow(_ item: LivePhotoItem) -> some View {
         // Accessibility sizes stack the Convert control under the item, so the
         // date and size get the full width instead of a squeezed column.
@@ -331,7 +333,7 @@ struct LivePhotosConverterView: View {
                 review = ReviewStart(itemId: item.id, saved: savedReviewDecisions())
             } label: {
                 HStack(spacing: Spacing.md) {
-                    AsyncThumbnailView(assetId: item.id, photoService: photoService)
+                    Self.thumbnail(for: item, photoService: photoService)
                         .frame(width: 60, height: 60)
                         .clipShape(RoundedRectangle(cornerRadius: CornerRadius.small))
                         .overlay(alignment: .bottomLeading) {

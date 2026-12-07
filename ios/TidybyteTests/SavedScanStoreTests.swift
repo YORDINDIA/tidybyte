@@ -351,7 +351,7 @@ final class SavedScanStoreTests: XCTestCase {
 
     private func frame(_ id: String) -> AssetSummary {
         AssetSummary(id: id, mediaType: .photo, creationDate: nil, modificationDate: nil,
-                     pixelWidth: 640, pixelHeight: 480, duration: 0, fileSize: 100, filename: nil,
+                     pixelWidth: 640, pixelHeight: 480, duration: 0, fileSize: 100_000_000, filename: nil,
                      isFavorite: false, isBurst: true, burstIdentifier: nil, isLivePhoto: false,
                      isScreenshot: false, isLocallyAvailable: true)
     }
@@ -449,6 +449,217 @@ final class SavedScanStoreTests: XCTestCase {
                     let automaticPicks = other.filter { $0 != otherKeeper }
                     XCTAssertEqual(model.selectedForDeletion, Set(explicitPicks + automaticPicks))
                 }
+            }
+        }
+    }
+
+    /// An encode already queued before a screenshot edit can be held while the
+    /// main actor accepts more edits. A synchronous encoder would block the UI.
+    private struct HeldWrite: Codable, Sendable {
+        let started: @Sendable () -> Void
+        let release: DispatchSemaphore
+        init(started: @escaping @Sendable () -> Void, release: DispatchSemaphore) {
+            self.started = started
+            self.release = release
+        }
+        init(from decoder: Decoder) throws {
+            XCTAssertFalse(Thread.isMainThread)
+            let container = try decoder.singleValueContainer()
+            XCTAssertEqual(try container.decode(Int.self), 1)
+            self.init(started: {}, release: DispatchSemaphore(value: 0))
+        }
+        func encode(to encoder: Encoder) throws {
+            XCTAssertFalse(Thread.isMainThread)
+            started()
+            if !Thread.isMainThread { XCTAssertEqual(release.wait(timeout: .now() + 10), .success) }
+            var container = encoder.singleValueContainer()
+            try container.encode(1)
+        }
+    }
+
+    func testScreenshotEditsStayResponsiveBehindAnOrderedScanWriteAndFlushToDisk() async throws {
+        defer { ScanResults.resetForTesting() }
+        let ids = ["a", "b", "c"]
+        let name = ScreenshotCleanerViewModel.savedName
+        let blurryFile = SavedScanStore.directory.appending(path: "\(BlurryPhotosViewModel.savedName).json")
+        for existing in subsets(of: ids) {
+            let photos = existing.map(frame)
+            for saved in subsets(of: ids) {
+                let blurry = BlurryPhotosViewModel()
+                blurry.scanState = .completed
+                blurry.analyzedPhotos = []
+                SavedScanStore.saveSelection(Set(saved + ["gone"]), name: name)
+                let model = ScreenshotCleanerViewModel(loadScreenshots: { photos })
+                await model.refresh()
+                let expected = Set(saved).intersection(existing)
+                let normalized = await SavedScanStore.selection(name: name)
+                XCTAssertEqual(model.selectedIds, expected)
+                XCTAssertEqual(normalized, expected)
+
+                let file = SavedScanStore.directory.appending(path: "\(name).selection.json")
+                let before = try Data(contentsOf: file)
+                let previousScan = try Data(contentsOf: blurryFile)
+                let entered = XCTestExpectation(description: "store is encoding")
+                let release = DispatchSemaphore(value: 0)
+                SavedScanStore.save(HeldWrite(started: { entered.fulfill() }, release: release), name: "scan")
+                let wait = await XCTWaiter.fulfillment(of: [entered], timeout: 5)
+                XCTAssertEqual(wait, .completed)
+                for id in existing { model.toggleSelection(id) }
+                blurry.analyzedPhotos = photos.map { .init(id: $0.id, asset: $0, blurScore: 1, luminance: 0.5, categories: [.blurry]) }
+                XCTAssertEqual(try Data(contentsOf: blurryFile), previousScan)
+                XCTAssertEqual(try Data(contentsOf: file), before, "all toggles return before the queued disk updates")
+                let flushing = XCTestExpectation(description: "background assertion entered the scan-write barrier")
+                var ended = false
+                let work = try XCTUnwrap(RootView.saveCachedLibraryReads(on: .background, begin: { _ in .init(rawValue: 42) },
+                    end: { _ in ended = true }, save: {}, flush: {
+                        flushing.fulfill()
+                        await SavedScanStore.flush()
+                    }))
+                let awaitingWrites = await XCTWaiter.fulfillment(of: [flushing], timeout: 5)
+                XCTAssertEqual(awaitingWrites, .completed)
+                XCTAssertFalse(ended)
+                release.signal()
+                await work.value
+                XCTAssertTrue(ended)
+                // Read the file directly: a second queued read could hide an early flush.
+                let envelope = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
+                let persisted = try XCTUnwrap(envelope["payload"] as? [String])
+                XCTAssertEqual(Set(persisted), Set(existing).subtracting(expected))
+                let scan = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: blurryFile)) as? [String: Any])
+                let payload = try XCTUnwrap(scan["payload"] as? [String: Any])
+                let rows = try XCTUnwrap(payload["photos"] as? [[String: Any]])
+                XCTAssertEqual(rows.compactMap { $0["id"] as? String }, existing)
+                let decoded = await SavedScanStore.load(HeldWrite.self, name: "scan")
+                XCTAssertNotNil(decoded)
+            }
+        }
+    }
+
+    func testSmartCategoryPruningKeepsTheSensitivityThatProducedTheScan() async {
+        let key = AppPreferences.Key.smartCategorySensitivity
+        let previous = UserDefaults.standard.object(forKey: key)
+        defer {
+            UserDefaults.standard.set(previous, forKey: key)
+            ScanResults.resetForTesting()
+        }
+        let name = SmartCategoriesViewModel.savedName
+        let ids = ["a", "b"]
+        let photos = Dictionary(uniqueKeysWithValues: ids.map { ($0, frame($0)) })
+        let scan = SmartCategoriesViewModel.SavedScan(scannedAt: .now, photos: ids.map {
+            .init(id: $0, categories: [.memes], contentLabels: [:], wasAnalyzed: true, modified: nil)
+        }, skippedAnalysisCount: 0, analyzedPhotoCount: ids.count)
+        for original in CategorySensitivity.allCases {
+            for next in CategorySensitivity.allCases where next != original {
+                for kept in subsets(of: ids) where kept.count < ids.count {
+                    SavedScanStore.removeAll()
+                    UserDefaults.standard.set(original.rawValue, forKey: key)
+                    SavedScanStore.save(scan, name: name, stamp: original.rawValue)
+                    let model = SmartCategoriesViewModel()
+                    await model.restoreSavedScan { _ in photos }
+                    XCTAssertEqual(model.categorizedPhotos.map(\.id), ids)
+                    UserDefaults.standard.set(next.rawValue, forKey: key)
+                    await model.pruneDeleted { _ in Set(kept) }
+                    let fromScan = await SavedScanStore.load(SmartCategoriesViewModel.SavedScan.self, name: name, stamp: original.rawValue)
+                    let fromPreference = await SavedScanStore.load(SmartCategoriesViewModel.SavedScan.self, name: name, stamp: next.rawValue)
+                    XCTAssertEqual(fromScan?.payload.photos.map(\.id), kept)
+                    XCTAssertNil(fromPreference)
+                }
+            }
+        }
+    }
+
+    func testPartialTextScanNeverReplacesFullLibraryResultsOnDisk() async {
+        defer { ScanResults.resetForTesting() }
+        let ids = ["a", "b", "c"]
+        let name = TextPhotosViewModel.savedName
+        let model = TextPhotosViewModel()
+        model.scanState = .completed
+        for full in subsets(of: ids) {
+            for partial in subsets(of: ids) {
+                SavedScanStore.canTrustLibrary = { true }
+                model.photos = full.map { .init(id: $0, asset: frame($0), characterCount: 90) }
+                SavedScanStore.canTrustLibrary = { false }
+                model.photos = partial.map { .init(id: $0, asset: frame($0), characterCount: 120) }
+                SavedScanStore.canTrustLibrary = { true }
+                let saved = await SavedScanStore.load(TextPhotosViewModel.SavedScan.self, name: name)
+                XCTAssertEqual(saved?.payload.photos.mapValues(\.characterCount),
+                               Dictionary(uniqueKeysWithValues: full.map { ($0, 90) }))
+            }
+        }
+    }
+
+    func testOnlyTheWinningCompressionLoadRestoresPicksAndCancellationRemainsRetryable() async {
+        enum Outcome: CaseIterable { case owns, cancelled, replaced }
+        for name in [PhotoCompressionViewModel.savedName, VideoCompressionViewModel.savedName] {
+            for listed in subsets(of: ["a", "b"]) {
+                for marked in subsets(of: ["a", "b"]) {
+                    for outcome in Outcome.allCases {
+                        SavedScanStore.saveSelection(Set(marked + ["gone"]), name: name)
+                        let videos = VideoCompressionViewModel(), photos = PhotoCompressionViewModel()
+                        let isVideo = name == VideoCompressionViewModel.savedName
+                        func setListed(_ ids: [String]) {
+                            videos.videos = ids.map { VideoItem(id: $0, asset: frame($0)) }
+                            photos.photos = ids.map { PhotoItem(id: $0, asset: frame($0)) }
+                        }
+                        func restore(_ read: @escaping @MainActor (String) async -> Set<String>) async {
+                            if isVideo { await videos.restoreSelectionAfterFetch(read: read) }
+                            else { await photos.restoreSelectionAfterFetch(read: read) }
+                        }
+                        setListed(listed)
+                        let pending = Task { @MainActor in
+                            await restore { key in
+                                let stale = await SavedScanStore.selection(name: key)
+                                if outcome == .cancelled {
+                                    withUnsafeCurrentTask { $0?.cancel() }
+                                } else if outcome == .replaced {
+                                    setListed(["newer"])
+                                    await restore { _ in ["newer"] }
+                                }
+                                return stale
+                            }
+                        }
+                        await pending.value
+                        if outcome == .cancelled {
+                            XCTAssertFalse(isVideo ? videos.hasLoadedVideos : photos.hasLoadedPhotos)
+                            XCTAssertTrue((isVideo ? videos.selectedIds : photos.selectedIds).isEmpty)
+                            let untouched = await SavedScanStore.selection(name: name)
+                            XCTAssertEqual(untouched, Set(marked + ["gone"]))
+                        }
+                        await restore(SavedScanStore.selection(name:))
+                        let expected: Set<String> = outcome == .replaced ? ["newer"] : Set(marked).intersection(listed)
+                        let disk = await SavedScanStore.selection(name: name)
+                        XCTAssertTrue(isVideo ? videos.hasLoadedVideos : photos.hasLoadedPhotos)
+                        XCTAssertEqual(isVideo ? videos.selectedIds : photos.selectedIds, expected)
+                        XCTAssertEqual(disk, expected)
+                    }
+                }
+            }
+        }
+    }
+
+    func testOlderLargeFilesFirstLoadCannotPruneTheNewerLoadsSavedPicks() async {
+        let name = LargeFilesViewModel.savedName
+        let ids = ["a", "b", "c"]
+        let key = AppPreferences.Key.largeFileThresholdMB
+        let previous = UserDefaults.standard.object(forKey: key)
+        defer { UserDefaults.standard.set(previous, forKey: key) }
+        AppPreferences.saveLargeFileThresholdMB(50)
+        for newer in subsets(of: ids) {
+            let newFiles = newer.map(frame)
+            let oldFiles = ids.filter { !newer.contains($0) }.map(frame)
+            for marks in subsets(of: ids) {
+                SavedScanStore.saveSelection(Set(marks + ["gone"]), name: name)
+                let model = LargeFilesViewModel()
+                await model.load(fetchAssets: { oldFiles }, readSelection: { _ in
+                    let stale = await SavedScanStore.selection(name: name)
+                    await model.load(fetchAssets: { newFiles })
+                    return stale
+                })
+                let expected = Set(marks).intersection(newer)
+                XCTAssertEqual(Set(model.assets.map(\.id)), Set(newer))
+                XCTAssertEqual(model.selectedIds, expected)
+                let disk = await SavedScanStore.selection(name: name)
+                XCTAssertEqual(disk, expected)
             }
         }
     }

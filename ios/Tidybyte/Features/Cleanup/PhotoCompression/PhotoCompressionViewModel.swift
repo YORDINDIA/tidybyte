@@ -165,18 +165,17 @@ final class PhotoCompressionViewModel {
         allPhotoAssets = await photoService.fetchAllPhotos(sortByCreationDate: false)
         eligibleCount = PhotoCompressionPolicy.candidates(from: allPhotoAssets, excluding: compressedCopyIds, showAll: true).count
         applyFilter()
-        // The first load after a launch brings back the saved picks still listed,
-        // and saves them back pruned.
-        if !hasLoadedPhotos {
-            let saved = await SavedScanStore.selection(name: Self.savedName)
-            // A cancelled load, or one another load finished first, leaves the picks alone.
-            if !Task.isCancelled, !hasLoadedPhotos {
-                selectedIds = saved.intersection(photos.map(\.id))
-                hasLoadedPhotos = true
-                SavedScanStore.saveSelection(selectedIds, name: Self.savedName)
-            }
+        await restoreSelectionAfterFetch()
+    }
+
+    func restoreSelectionAfterFetch(
+        read: @MainActor (String) async -> Set<String> = SavedScanStore.selection(name:)
+    ) async {
+        await SavedScanStore.restoreFirstSelection(name: Self.savedName, pending: { !hasLoadedPhotos },
+                                                   listed: { photos.map(\.id) }, read: read) { picks in
+            selectedIds = picks
+            hasLoadedPhotos = true
         }
-        hasLoadedPhotos = true
     }
 
     /// Drops photos that left the library (deleted, or replaced by a copy)
@@ -386,34 +385,20 @@ final class PhotoCompressionViewModel {
         isCompressing = true
         Task {
             let outcome = await OriginalsCommit.commit(items) { phase = $0 }
-            let done = Set(outcome.committed.map(\.assetId))
-            removePhotos(done)
-            selectedIds.subtract(done)
-            // A copy that vanished since the decline leaves its item failed:
-            // the original was never deleted, so it goes back to waiting for
-            // another Compress instead of staying on a kept state that no
-            // alert offers to act on.
-            let missingIds = Set(outcome.failed.map(\.assetId))
-            for index in photos.indices where missingIds.contains(photos[index].id) {
-                photos[index].compressionState = .waiting
-            }
-            isCompressing = false
-            keptOriginals = outcome.kept
-            if !outcome.failed.isEmpty {
-                errorMessage = OriginalsCommit.missingReplacementMessage
-            } else if outcome.kept.isEmpty, errorMessage == OriginalsCommit.copiesKeptMessage {
-                // A retry that finishes the delete clears only the stale "Copies kept"
-                // banner that a declined Remove Copies left. Any other error stays.
-                errorMessage = nil
-            }
-            // A retry that completes the delete IS a clean batch success, but
-            // `batchSummary` is unchanged so the view's `.onChange` never
-            // re-fires and the success haptic is lost. Play it here, matching
-            // the other cleanup tools.
-            if !done.isEmpty, outcome.failed.isEmpty, outcome.kept.isEmpty {
-                HapticHelper.notification(.success)
-            }
+            applyOriginalRetry(outcome)
         }
+    }
+
+    func applyOriginalRetry(
+        _ outcome: OriginalsCommit.Outcome,
+        success: () -> Void = { HapticHelper.notification(.success) }
+    ) {
+        let done = Set(outcome.committed.map(\.assetId))
+        removePhotos(done)
+        selectedIds.subtract(done)
+        isCompressing = false
+        keptOriginals = outcome.kept
+        if outcome.updateRetryFeedback(in: &photos, state: \.compressionState, error: &errorMessage) { success() }
     }
 
     /// "Keep Both" on the Originals Kept alert. `OriginalsCommit.commit`
@@ -470,21 +455,9 @@ final class PhotoCompressionViewModel {
         isCompressing = true
         isCancelled = false
 
-        // D1: resolve leftovers from any interrupted swap BEFORE the batch.
-        // Before the "already done" set below: finishing an interrupted swap
-        // settles its row, and that original must not be compressed again.
-        await CompressionJournal.reconcile(modelContext: modelContext)
-
-        // COMP-16: skip assets that already have a usable copy — completed
-        // swaps, no-savings skips, and kept-both declines — so they are never
-        // re-encoded (quality degradation, duplicate copies).
-        //
-        // The copy must still be in the library: a kept-both row whose copy the
-        // user deleted in Photos would otherwise block its original from ever
-        // being compressed again ("Already compressed" forever).
-        let settled = CompressionJournal.settledReplacements(modelContext: modelContext)
-        let liveReplacements = await photoService.existingIds(Array(settled.values))
-        let previouslyCompletedIds = CompressionJournal.idsWithLiveCopy(settled: settled, liveCopies: liveReplacements)
+        let previouslyCompletedIds = await CompressionBatchRunner.previouslyCompletedIDs(modelContext: modelContext) {
+            await photoService.existingIds($0)
+        }
 
         // COMP-12: deterministic batch order (descending file size, id tiebreak)
         // matching the on-screen list instead of nondeterministic Set iteration.

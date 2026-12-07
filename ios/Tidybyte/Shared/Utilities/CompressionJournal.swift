@@ -149,81 +149,14 @@ enum CompressionJournal {
         try? modelContext.save()
     }
 
-    /// Marks a still-pending journal row for this asset as failed (the swap
-    /// attempt threw before or during completion), after removing any
-    /// replacement that attempt stranded. No-op when no pending row exists.
-    /// Shared by the photo/video batch loops (previously verbatim private copies
-    /// in both view models).
-    /// Pass `replacementAbsent: true` when the caller has already proven the
-    /// journaled copy is gone (the batch commit verifies replacements against
-    /// the library before touching originals). Asking PhotoKit to delete an
-    /// asset we know is absent reports not-gone, which would leave the row
-    /// PENDING forever — every later `reconcile` would retry the same
-    /// impossible delete. With the flag set the row settles immediately.
-    static func markPendingFailed(
-        assetId: String,
-        replacementAbsent: Bool = false,
-        modelContext: ModelContext
-    ) async {
-        await resolvePending(
-            assetId: assetId,
-            outcome: .failed,
-            replacementAbsent: replacementAbsent,
-            modelContext: modelContext
-        )
-    }
-
-    /// Marks a still-pending row for an attempt that legitimately did not swap:
-    /// an intentional skip (no savings), an iCloud-only size we refused to touch,
-    /// or a user cancel. `CompressionRecord.isFailed` renders a red badge, so
-    /// these must not be recorded as failures.
+    /// Skips a pending asset looked up without a live swap handle.
     static func markPendingSkipped(assetId: String, modelContext: ModelContext) async {
-        await resolvePending(
-            assetId: assetId,
-            outcome: .skipped,
-            replacementAbsent: false,
-            modelContext: modelContext
-        )
-    }
-
-    private static func resolvePending(
-        assetId: String,
-        outcome: CompressionOutcome,
-        replacementAbsent: Bool,
-        modelContext: ModelContext
-    ) async {
         var descriptor = FetchDescriptor<CompressionRecord>(
             predicate: #Predicate { $0.outcome == "pending" && $0.assetLocalIdentifier == assetId }
         )
         descriptor.fetchLimit = 1
-        if let record = try? modelContext.fetch(descriptor).first {
-            await resolveStrandedReplacement(
-                of: record,
-                outcome: outcome,
-                replacementAbsent: replacementAbsent,
-                modelContext: modelContext
-            )
-            return
-        }
-        // A row this swap already settled as kept-both can still reach a
-        // failure: the user taps Try Again, and the copy they once declined to
-        // remove has since been deleted in Photos. The pending-only fetch above
-        // misses it, and without this fallback the row would keep naming an
-        // absent copy in `savedCopyIds` forever while the UI reports the item
-        // as failed.
-        guard replacementAbsent, outcome == .failed,
-              let kept = try? modelContext.fetch(FetchDescriptor<CompressionRecord>(
-                  predicate: #Predicate { $0.outcome == "kept" && $0.assetLocalIdentifier == assetId }
-              )).first else { return }
-        AppLog.compression.info(
-            "Settling a kept-both row whose copy is gone (\(assetId, privacy: .public))"
-        )
-        await resolveStrandedReplacement(
-            of: kept,
-            outcome: .failed,
-            replacementAbsent: true,
-            modelContext: modelContext
-        )
+        guard let record = try? modelContext.fetch(descriptor).first else { return }
+        await resolveStrandedReplacement(of: record, outcome: .skipped, replacementAbsent: false, modelContext: modelContext)
     }
 
     /// Finalizes a pending row for an attempt that ended without a swap, first
@@ -231,12 +164,18 @@ enum CompressionJournal {
     /// once the stranded copy is really gone: `reconcile` only looks at PENDING
     /// rows, so finalizing while a duplicate still exists would hide that
     /// duplicate from the cleanup permanently.
-    private static func resolveStrandedReplacement(
+    static func resolveStrandedReplacement(
         of record: CompressionRecord,
         outcome: CompressionOutcome,
         replacementAbsent: Bool,
         modelContext: ModelContext
     ) async {
+        // A retry may fail its own kept row after its copy has disappeared.
+        // Other terminal outcomes and independent attempts are left alone.
+        func maySettle() -> Bool {
+            record.outcome == "pending" || (replacementAbsent && outcome == .failed && record.outcome == "kept")
+        }
+        guard maySettle() else { return }
         guard let orphanId = record.replacementAssetLocalIdentifier else {
             // Nothing durable was ever saved (or a rollback already removed it).
             finalize(record, outcome: outcome, modelContext: modelContext)
@@ -252,6 +191,7 @@ enum CompressionJournal {
                 return
             }
         }
+        guard maySettle(), record.replacementAssetLocalIdentifier == orphanId else { return }
         // The copy this row described is gone — zero its size so History doesn't
         // advertise a compression that no longer exists (the same invariant
         // COMP-01 relies on: non-completed rows carry compressedSizeBytes == 0).
@@ -310,35 +250,20 @@ enum CompressionJournal {
         }
     }
 
-    /// Resolves every leftover pending row against the live library (see the
-    /// type doc). Called on tool load; failures are logged, never fatal.
-    /// Rows with the kept-both outcome are terminal and never reach this
-    /// method: the fetch below is pending-only, so a decline settled durably
-    /// by `CompressionSwap.finalizeKeptBoth` can never resolve to
-    /// `deleteOrphanThenFail` and lose the user's saved copy.
-    /// Original id → the replacement copy that row settled on. Rows that never
-    /// journaled a copy (failures, copy-removed skips) are absent.
-    ///
-    /// Callers verify the replacement is still in the library before treating
-    /// the original as done: a kept-both row whose copy the user later deleted
-    /// must become compressible again, and this mapping is what makes that
-    /// check possible.
-    static func settledReplacements(modelContext: ModelContext) -> [String: String] {
+    /// Each settled original and its copy, including later attempts for the
+    /// same original. Photos can restore a copy from an earlier attempt.
+    static func settledReplacements(modelContext: ModelContext) -> [(original: String, copy: String)] {
         let records = (try? modelContext.fetch(FetchDescriptor<CompressionRecord>(
             predicate: #Predicate { $0.outcome != "pending" && $0.outcome != "failed" }
         ))) ?? []
-        return records.reduce(into: [String: String]()) { result, record in
-            if let replacement = record.replacementAssetLocalIdentifier {
-                result[record.assetLocalIdentifier] = replacement
-            }
+        return records.compactMap { record in
+            record.replacementAssetLocalIdentifier.map { (record.assetLocalIdentifier, $0) }
         }
     }
 
-    /// Originals whose settled copy is still in the library (`liveCopies`):
-    /// these must not be compressed or converted again. A copy the user later
-    /// deleted in Photos frees its original for a new run.
-    nonisolated static func idsWithLiveCopy(settled: [String: String], liveCopies: Set<String>) -> Set<String> {
-        Set(settled.filter { liveCopies.contains($0.value) }.keys)
+    /// An original becomes eligible again when all its settled copies are gone.
+    nonisolated static func idsWithLiveCopy(settled: [(original: String, copy: String)], liveCopies: Set<String>) -> Set<String> {
+        Set(settled.compactMap { liveCopies.contains($0.copy) ? $0.original : nil })
     }
 
     /// Copies this app made that are still named on a settled row: completed

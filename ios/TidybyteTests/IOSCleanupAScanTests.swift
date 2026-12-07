@@ -136,6 +136,35 @@ final class IOSCleanupAScanTests: XCTestCase {
 
     // MARK: - Bursts: one fetch at a time
 
+    func testSharedFetchCounterCountsEveryIndependentBurstLoadAcrossConcurrentWaves() async {
+        for width in [1, 8, 32, 64] {
+            let counter = FetchCounter()
+            let asset = makeAsset(id: "fixture")
+            let models = (0..<width).map { index in
+                BurstCleanerViewModel(fetchBursts: {
+                    await counter.increment()
+                    return ["burst-\(index)": [asset]]
+                })
+            }
+            // Every independent model fetches once. Revisiting a loaded model
+            // does no work, and each subsequent explicit refresh fetches again.
+            for wave in 0..<4 {
+                await withTaskGroup(of: Void.self) { tasks in
+                    for model in models {
+                        tasks.addTask {
+                            if wave < 2 { await model.loadIfNeeded() } else { await model.refresh() }
+                        }
+                    }
+                }
+                let actual = await counter.count
+                XCTAssertEqual(actual, width * max(1, wave))
+                for (index, model) in models.enumerated() {
+                    XCTAssertEqual(model.groups.map(\.id), ["burst-\(index)"])
+                }
+            }
+        }
+    }
+
     func testOverlappingLoadAndRefreshRunOneFetch() async {
         let counter = FetchCounter()
         let assets = [makeAsset(id: "a"), makeAsset(id: "b")]

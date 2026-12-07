@@ -29,6 +29,64 @@ final class SavedSwipeSessionTests: XCTestCase {
 
     // MARK: - Store
 
+    func testUndoFetchMaterializesOnlyTheRequestedRowsInTheSelectedDeck() throws {
+        let ids = ["one", "two", "three"]
+        for mask in 0..<8 {
+            let remove = Set(ids.enumerated().compactMap { mask & (1 << $0.offset) == 0 ? nil : $0.element })
+            for deck in ["left", "right"] {
+                let prefix = "\(mask)-\(deck)-"
+                let target = prefix + deck, other = prefix + "other"
+                for name in [target, other] {
+                    for id in ids { SwipeDeckStore.record(.marked, assetId: id, deckKey: name, context: context) }
+                }
+                var fetches = 0
+                let ok = SwipeDeckStore.remove(assetIds: remove, deckKey: target, context: context) { context, descriptor in
+                    fetches += 1
+                    let fetched = try context.fetch(descriptor)
+                    XCTAssertEqual(Set(fetched.map(\.deckKey)), [target])
+                    XCTAssertEqual(Set(fetched.map(\.assetLocalIdentifier)), remove)
+                    XCTAssertEqual(fetched.count, remove.count)
+                    return fetched
+                }
+                XCTAssertTrue(ok)
+                XCTAssertEqual(fetches, remove.isEmpty ? 0 : 1)
+                XCTAssertEqual(Set(decisions(target).keys), Set(ids).subtracting(remove))
+                XCTAssertEqual(Set(decisions(other).keys), Set(ids))
+            }
+        }
+    }
+
+    func testSavedDeckWriteErrorsReachTheSessionForMarksAndUnmarks() throws {
+        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appending(path: "swipes.store")
+        let schema = Schema([SwipeRecord.self, SwipeDeckEntry.self])
+        let ids = ["a", "b", "c"]
+        let writable = ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none)
+        do {
+            let seed = try ModelContainer(for: schema, configurations: [writable])
+            for id in ids { XCTAssertTrue(SwipeDeckStore.record(.marked, assetId: id, deckKey: "test", context: seed.mainContext)) }
+        }
+        for canSave in [false, true] {
+            let configuration = ModelConfiguration(schema: schema, url: url, allowsSave: canSave, cloudKitDatabase: .none)
+            let disk = try ModelContainer(for: schema, configurations: [configuration])
+            for id in ids {
+                let context = ModelContext(disk)
+                context.autosaveEnabled = false
+                let session = SwipeSessionViewModel(filter: .allMedia, deckKey: "test", photoService: .shared, modelContext: context)
+                session.assets = [makeAsset(id: id)]
+                session.swipeLeft()
+                XCTAssertEqual(session.errorMessage, canSave ? nil : L10n.string("Couldn't save your changes. Please try again."))
+                context.rollback()
+                session.errorMessage = nil
+                session.applyDeletionReview(keeping: [id])
+                XCTAssertEqual(session.errorMessage, canSave ? nil : L10n.string("Couldn't save your changes. Please try again."))
+                context.rollback()
+            }
+        }
+    }
+
     func testRecordReplacesTheEarlierDecisionInTheSameDeck() {
         SwipeDeckStore.record(.skip, assetId: "a", deckKey: "allMedia", context: context)
         SwipeDeckStore.record(.keep, assetId: "a", deckKey: "allMedia", context: context)

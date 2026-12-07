@@ -1,7 +1,32 @@
+import SwiftUI
 import XCTest
 @testable import Tidybyte
 
 final class GooglePhotosTests: XCTestCase {
+
+    @MainActor
+    func testCloudMediaDatesRenderUsingTheSystemDateOnlyStyle() throws {
+        func render(_ text: Text, locale: Locale, zone: TimeZone) throws -> Data {
+            let content = text.environment(\.locale, locale).environment(\.timeZone, zone).fixedSize()
+            return try XCTUnwrap(ImageRenderer(content: content).uiImage?.pngData())
+        }
+
+        for timestamp: TimeInterval in [0, 1_709_251_200, 1_735_689_599] {
+            let date = Date(timeIntervalSince1970: timestamp)
+            let label = GooglePhotosHomeView.dateLabel(date)
+            let system = Text(date, style: .date)
+            XCTAssertEqual(label, system)
+            for language in ["en_US", "de_DE", "ja_JP"] {
+                let locale = Locale(identifier: language)
+                for offset in [-8, 0, 9] {
+                    let zone = try XCTUnwrap(TimeZone(secondsFromGMT: offset * 3600))
+                    XCTAssertEqual(try render(label, locale: locale, zone: zone),
+                                   try render(system, locale: locale, zone: zone),
+                                   "\(date) \(language) GMT\(offset)")
+                }
+            }
+        }
+    }
 
     private func item(_ id: String = "x", kind: CloudMediaItem.Kind = .photo, name: String = "IMG_1.JPG",
                       mime: String = "image/jpeg", w: Int = 4032, h: Int = 3024, size: Int64? = nil) -> CloudMediaItem {

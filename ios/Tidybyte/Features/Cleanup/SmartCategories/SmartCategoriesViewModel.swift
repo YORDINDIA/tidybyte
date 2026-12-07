@@ -429,7 +429,9 @@ final class SmartCategoriesViewModel {
 
     /// Shows the last saved scan when nothing is on screen. Photos deleted or
     /// edited since drop out, and so do picks that are no longer listed.
-    func restoreSavedScan() async {
+    func restoreSavedScan(
+        loadSummaries: @MainActor ([String]) async -> [String: AssetSummary] = SavedScanStore.summaries(for:)
+    ) async {
         guard scanState == .idle, categorizedPhotos.isEmpty else { return }
         if await SavedScanStore.loadCheckpoint(
             CheckpointPayload.self, name: Self.savedName, stamp: sensitivity.rawValue
@@ -442,7 +444,7 @@ final class SmartCategoriesViewModel {
         let stamp = sensitivity.rawValue
         guard let saved = await SavedScanStore.load(SavedScan.self, name: Self.savedName, stamp: stamp) else { return }
         let epoch = ScanResults.epoch
-        let summaries = await SavedScanStore.summaries(for: saved.payload.photos.map(\.id))
+        let summaries = await loadSummaries(saved.payload.photos.map(\.id))
         let picks = await SavedScanStore.selection(name: Self.savedName)
         // The user left, or started a scan meanwhile: that wins.
         guard !Task.isCancelled, scanState == .idle, categorizedPhotos.isEmpty else { return }
