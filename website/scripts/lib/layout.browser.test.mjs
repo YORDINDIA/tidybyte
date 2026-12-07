@@ -43,6 +43,48 @@ test("the header and changelog fit their viewport, and reveal sections are visib
   }
 });
 
+test("reveal sections stay visible when the theme loads but site.js does not initialize", async (t) => {
+  const page = await openPage(t, { reducedMotion: "no-preference" });
+  let response;
+  let requests = 0;
+  await page.route(/\/assets\/js\/site(?:\.[0-9a-f]{8})?\.js$/, (route) => {
+    requests++;
+    if (response === "blocked") return route.abort();
+    if (response === "empty") return route.fulfill({ status: 200, contentType: "application/javascript", body: "" });
+    return route.fallback();
+  });
+
+  for (const file of ["index", "de", "ar"]) {
+    for (const outcome of ["blocked", "empty", "loaded"]) {
+      await t.test(`${file} with ${outcome} site.js`, async () => {
+        response = outcome;
+        const before = requests;
+        await page.goto(`http://site.test/${file}.html`);
+        const state = await page.evaluate(() => {
+          const sections = [...document.querySelectorAll("[data-reveal]")];
+          return {
+            themeRan: document.documentElement.classList.contains("js"),
+            sections: sections.length,
+            hidden: sections.filter(node => getComputedStyle(node).opacity === "0").length,
+          };
+        });
+        assert.equal(requests, before + 1);
+        assert.equal(state.themeRan, true);
+        assert.ok(state.sections > 0);
+        if (outcome === "loaded") {
+          await page.locator("[data-reveal]").first().scrollIntoViewIfNeeded();
+          await page.waitForFunction(() => {
+            const section = document.querySelector("[data-reveal]");
+            return section.classList.contains("is-revealed") && getComputedStyle(section).opacity === "1";
+          });
+        } else {
+          assert.equal(state.hidden, 0);
+        }
+      });
+    }
+  }
+});
+
 // d2b41a4. Every historical #cat-* bookmark still selects the same cards
 // as the current query-string URL, including when it is revisited.
 test("legacy blog bookmarks, category changes and pagination select the right posts", async (t) => {
