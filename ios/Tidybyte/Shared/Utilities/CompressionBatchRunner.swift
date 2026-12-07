@@ -170,7 +170,7 @@ final class CompressionSession {
             await waitWhilePaused()
             guard !isCancelled() else { break }
             if offset == 0 { setPhase(.savingCopies(done: 0, total: ids.count)) }
-            guard await process(id, lastTry: false) else { break }
+            guard await process(id, lastTry: false) else { return }
         }
         guard !deferred.isEmpty, !isCancelled() else { return }
         await waitForForeground()

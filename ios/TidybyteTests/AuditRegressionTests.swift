@@ -219,11 +219,12 @@ final class AuditRegressionTests: XCTestCase {
             let deferred = ids.enumerated().filter { mask & (1 << $0.offset) != 0 }.map(\.element)
             let passes = ids + deferred
             // Stop can arrive before any first-pass or final-pass attempt.
-            for stopAt in 0...passes.count {
+            let stops = (0...passes.count).flatMap { position in [(position, false), (position, true)] }
+            for (stopAt, userRequestedStop) in stops {
                 let session = CompressionSession.begin(title: "Test batch", total: ids.count)
-                var stopped = false, waited = false, settled: Set<String> = []
+                var issuedStop = false, waited = false, settled: Set<String> = []
                 var attempts: [String] = [], progress: [Int] = []
-                await session.processItems(ids, isCancelled: { stopped }, setPhase: { phase in
+                await session.processItems(ids, isCancelled: { issuedStop && userRequestedStop }, setPhase: { phase in
                     guard case let .savingCopies(done, total) = phase else {
                         return XCTFail("Unexpected phase during the copy pass")
                     }
@@ -235,7 +236,12 @@ final class AuditRegressionTests: XCTestCase {
                     XCTAssertEqual(session.done, settled.count)
                     // A suspended operation retries immediately without advancing progress.
                     if !waited { waited = true; return .waitAndRetry }
-                    if attempts.count == stopAt { stopped = true; return .stop }
+                    if !issuedStop, attempts.count == stopAt {
+                        issuedStop = true
+                        // A foreground CancellationError stops an item even when the caller did not request it.
+                        XCTAssertEqual(session.afterFailure(userStopped: userRequestedStop, error: CancellationError()), .stop)
+                        return .stop
+                    }
                     attempts.append(id)
                     if !lastTry && deferred.contains(id) { return .later }
                     XCTAssertTrue(settled.insert(id).inserted)
