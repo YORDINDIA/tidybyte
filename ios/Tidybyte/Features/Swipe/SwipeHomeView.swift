@@ -5,7 +5,6 @@ import SwiftData
 struct SwipeHomeView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(AppNavigation.self) private var appNavigation
-    @Environment(LibraryChangeMonitor.self) private var libraryMonitor
     @State private var selectedRoute: SwipeSessionRoute?
     @State private var showAlbumSelection = false
     @State private var pendingAlbumFilter: SwipeFilter?
@@ -50,17 +49,8 @@ struct SwipeHomeView: View {
         .onChange(of: appNavigation.pendingSwipeFilter) { _, _ in
             consumePendingFilter()
         }
-        .onAppear {
-            consumePendingFilter()
-        }
-        .onChange(of: selectedRoute) { oldRoute, newRoute in
-            if oldRoute != nil, newRoute == nil {
-                Task { await refreshHomeCounts() }
-            }
-        }
-        .task(id: libraryMonitor.generation) {
-            await refreshHomeCounts()
-        }
+        .modifier(SwipeHomeRefresh(selectedRoute: selectedRoute, consumePendingFilter: consumePendingFilter,
+                                   refreshHomeCounts: refreshHomeCounts))
         .sheet(isPresented: $showAlbumSelection, onDismiss: {
             // Start the session only after the sheet has fully dismissed —
             // pushing a navigationDestination while a sheet is dismissing in the
@@ -358,15 +348,21 @@ struct SwipeHomeView: View {
         }
         markedCounts = marked.mapValues { $0.intersection(live).count }.filter { $0.value > 0 }
         let total = await photoService.totalAssetCount()
-        libraryTotalCount = total
         let records = (try? modelContext.fetch(FetchDescriptor<SwipeRecord>())) ?? []
-        if records.isEmpty {
-            swipedRecordCount = 0
-        } else {
-            let ids = records.map(\.assetLocalIdentifier)
-            let liveCount = await photoService.existingIds(ids).count
-            swipedRecordCount = min(total, liveCount)
+        let reviewed = await Self.reviewedCount(records: records, total: total) { ids in
+            await photoService.existingIds(ids)
         }
+        guard !Task.isCancelled else { return }
+        libraryTotalCount = total
+        swipedRecordCount = reviewed
+    }
+
+    static func reviewedCount(
+        records: [SwipeRecord], total: Int, existingIds: @MainActor ([String]) async -> Set<String>
+    ) async -> Int {
+        guard !records.isEmpty else { return 0 }
+        let live = await existingIds(records.map(\.assetLocalIdentifier))
+        return min(total, live.count)
     }
 
     private func startSwipeSession(with filter: SwipeFilter, deckKey: String? = nil) {
@@ -472,5 +468,27 @@ struct SwipeDateCutoffSheet: View {
                 .foregroundStyle(isSelected ? .white : .primary)
         }
         .buttonStyle(.plain)
+    }
+}
+
+struct SwipeHomeRefresh: ViewModifier {
+    @Environment(LibraryChangeMonitor.self) private var libraryMonitor
+    let selectedRoute: SwipeSessionRoute?
+    let consumePendingFilter: () -> Void
+    let refreshHomeCounts: @MainActor () async -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear {
+                consumePendingFilter()
+            }
+            .onChange(of: selectedRoute) { oldRoute, newRoute in
+                if oldRoute != nil, newRoute == nil {
+                    Task { await refreshHomeCounts() }
+                }
+            }
+            .task(id: libraryMonitor.generation) {
+                await refreshHomeCounts()
+            }
     }
 }

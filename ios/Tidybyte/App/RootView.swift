@@ -47,7 +47,7 @@ struct RootView: View {
     /// Its own property: inside `body`, the tabs plus the long modifier chain
     /// were too slow for the type checker on CI.
     private var tabs: some View {
-        TabView(selection: tabSelectionBinding) {
+        TabView(selection: navigationTransitions.tabSelectionBinding) {
             NavigationStack {
                 permissionGatedView { SwipeHomeView() }
                     .recentlyDeletedNoticeInset()
@@ -57,7 +57,7 @@ struct RootView: View {
             }
             .tag(AppTab.swipe)
 
-            NavigationStack(path: cleanupPathBinding) {
+            NavigationStack(path: navigationTransitions.cleanupPathBinding) {
                 MediaSourceGate(mode: .cleanup) { permissionGatedView { CleanupHomeView() } }
                     .recentlyDeletedNoticeInset()
                     .navigationDestination(for: CleanupTool.self) { tool in
@@ -106,9 +106,7 @@ struct RootView: View {
             .environment(libraryMonitor)
             .environment(scanSessionCoordinator)
             .environment(permissionHandler)
-            .environment(languageStore)
-            .environment(\.locale, languageStore.locale)
-            .environment(\.layoutDirection, languageStore.layoutDirection)
+            .modifier(RootLanguageEnvironment(languageStore: languageStore))
             .environment(\.reduceSwipeMotion, reduceSwipeMotion)
             .preferredColorScheme(languageStore.appearance.colorScheme?.swiftUI)
             .tint(.blue)
@@ -178,23 +176,7 @@ struct RootView: View {
                 appNavigation.handle(link)
             }
         }
-        .onChange(of: appNavigation.cleanupPath) { oldPath, newPath in
-            scanSessionCoordinator.prepareForNavigation(from: oldPath, to: newPath)
-            // The Cleanup stack can host a swipe session (Screenshots, Blurry,
-            // Smart Categories). A navigation request parked behind that
-            // session's pending deletions replays only once the stack is no
-            // longer holding it — leaving the stack by any route (a commit, a
-            // discard, the back button) is the signal. The replayed link is
-            // itself guarded, so an early call is a no-op.
-            appNavigation.applyDeferredLinkIfPossible()
-        }
-        .onChange(of: appNavigation.selectedTab) { oldTab, newTab in
-            scanSessionCoordinator.prepareForTabChange(
-                from: oldTab,
-                to: newTab,
-                path: appNavigation.cleanupPath
-            )
-        }
+        .modifier(navigationTransitions)
         .task {
             // Cold launch where the intent's perform() ran before the view
             // appeared (so .onChange never fired): drain any pending route.
@@ -369,27 +351,8 @@ struct RootView: View {
     /// Custom binding whose setter is only invoked by user taps on a tab, so
     /// programmatic switches (deep links / App Intents) don't fire the
     /// selection haptic (APP-05).
-    private var tabSelectionBinding: Binding<AppTab> {
-        Binding(
-            get: { appNavigation.selectedTab },
-            set: { newTab in
-                // A tap on a tab is the user naming a destination, so it also
-                // retires any request parked behind a session's pending
-                // deletions — otherwise that older request could replay much
-                // later and undo the choice they just made.
-                appNavigation.selectTabManually(newTab)
-                HapticHelper.selection()
-            }
-        )
-    }
-
-    private var cleanupPathBinding: Binding<[CleanupTool]> {
-        Binding(
-            get: { appNavigation.cleanupPath },
-            set: { newPath in
-                appNavigation.cleanupPath = newPath
-            }
-        )
+    private var navigationTransitions: RootNavigationTransitions {
+        RootNavigationTransitions(appNavigation: appNavigation, scanSessionCoordinator: scanSessionCoordinator)
     }
 
     private var storagePathBinding: Binding<[StorageRoute]> {
@@ -442,5 +405,67 @@ private extension View {
         } else {
             self
         }
+    }
+}
+
+struct RootLanguageEnvironment: ViewModifier {
+    let languageStore: LanguageStore
+
+    func body(content: Content) -> some View {
+        content
+            .environment(languageStore)
+            .environment(\.locale, languageStore.locale)
+            .environment(\.layoutDirection, languageStore.layoutDirection)
+    }
+}
+
+/// Both user actions and programmatic routes notify the scan coordinator after
+/// SwiftUI has applied the change. A binding setter only updates navigation.
+struct RootNavigationTransitions: ViewModifier {
+    let appNavigation: AppNavigation
+    let scanSessionCoordinator: ScanSessionCoordinator
+
+    var tabSelectionBinding: Binding<AppTab> {
+        Binding(
+            get: { appNavigation.selectedTab },
+            set: { newTab in
+                // A tap on a tab is the user naming a destination, so it also
+                // retires any request parked behind a session's pending
+                // deletions — otherwise that older request could replay much
+                // later and undo the choice they just made.
+                appNavigation.selectTabManually(newTab)
+                HapticHelper.selection()
+            }
+        )
+    }
+
+    var cleanupPathBinding: Binding<[CleanupTool]> {
+        Binding(
+            get: { appNavigation.cleanupPath },
+            set: { newPath in
+                appNavigation.cleanupPath = newPath
+            }
+        )
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: appNavigation.cleanupPath) { oldPath, newPath in
+                scanSessionCoordinator.prepareForNavigation(from: oldPath, to: newPath)
+                // The Cleanup stack can host a swipe session (Screenshots, Blurry,
+                // Smart Categories). A navigation request parked behind that
+                // session's pending deletions replays only once the stack is no
+                // longer holding it — leaving the stack by any route (a commit, a
+                // discard, the back button) is the signal. The replayed link is
+                // itself guarded, so an early call is a no-op.
+                appNavigation.applyDeferredLinkIfPossible()
+            }
+            .onChange(of: appNavigation.selectedTab) { oldTab, newTab in
+                scanSessionCoordinator.prepareForTabChange(
+                    from: oldTab,
+                    to: newTab,
+                    path: appNavigation.cleanupPath
+                )
+            }
     }
 }
