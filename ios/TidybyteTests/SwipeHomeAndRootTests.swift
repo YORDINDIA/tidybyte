@@ -52,7 +52,7 @@ final class SwipeHomeAndRootTests: XCTestCase {
         let window = try show(view)
         defer { window.isHidden = true }
         for generation in refreshed.indices {
-            if generation > 0 { monitor.publishLibraryChange() }
+            if generation > 0 { monitor.scheduleGenerationBump() }
             let result = await XCTWaiter.fulfillment(of: [refreshed[generation]], timeout: 5)
             guard result == .completed else { return XCTFail("No refresh for generation \(generation)") }
         }
