@@ -45,10 +45,11 @@ test('article metadata round-trips as JSON with no literal markup delimiters', (
 test('article FAQ schema preserves disclosure order, punctuation and inline text', () => {
   const ordinary = '<details><summary>Other details</summary>Other answer</details>';
   assert.equal(blogFaqScript(ordinary).trim(), '');
+  assert.throws(() => blogFaqScript('<details><summary class="faq-summary">Q?</summary></details>'));
   for (const tag of ['em', 'strong', 'a']) {
     for (const [encoded, decoded] of [['&amp;', '&'], ['&#x2665;', '♥'], ['&lt;', '<']]) {
       const disclosures = Array.from({ length: 3 }, (_, i) =>
-        `<details><summary class="faq-summary">Question ${i}?` +
+        `<details><summary class="faq-summary">Question ${i}?<!-- decorative icon -->` +
         '<svg aria-hidden="true"><title>Toggle</title></svg></summary>' +
         `<div><p>A <${tag}>${encoded}</${tag}> B.</p><p>Another<br>line.</p></div></details>`,
       );

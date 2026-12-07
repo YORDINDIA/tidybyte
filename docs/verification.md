@@ -9,12 +9,12 @@ The baseline for all comparisons is `80c9db9582027c9842c0a65bb4597dc54c59e225`.
 | iOS swipe review, keep 13,500 of 27,000 marked photos | 17,754.4 ms | 18.0 ms | 985× |
 | iOS visual duplicate candidate generation, 27,000 dispersed hashes | 888.1 ms | 320.8 ms | 2.77× |
 | iOS visual duplicate candidate generation, 27,000 clustered hashes | 18,339.0 ms | 1,865.4 ms | 9.83× |
-| Mobile homepage, cold largest contentful paint | 1,104 ms | 744 ms | 1.48× |
-| Mobile homepage, browser layout CPU time | 498.7 ms | 227.4 ms | 2.19× |
+| Mobile homepage, cold largest contentful paint | 952 ms | 656 ms | 1.45× |
+| Mobile homepage, browser layout CPU time | 639.4 ms | 207.3 ms | 3.08× |
 
 The iOS figures are medians of five alternating optimized Swift runs on Linux. The harness compiles the production methods for each revision and compares results. Review includes list, size and undo updates. Asset fetching, Vision, disk, rendering and simulator startup fall outside these timings.
 
-The website figures are medians of nine paired cold Chromium loads per version with a 390 × 844 viewport, 2× device pixel density, 4× CPU slowdown, 40 ms latency, 4 Mbps bandwidth, Brotli and reduced motion. On the homepage cleanup demo, 16 clicks triggered 32 synchronous layouts before and 16 after. Website latency varies with network, device and content.
+The website figures are medians of nine paired cold Chromium loads per version with a 390 × 844 viewport, 2× device pixel density, 4× CPU slowdown, 40 ms latency, 4 Mbps bandwidth, Brotli and the default motion preference. With reduced motion, cold LCP fell from 1,072 ms to 740 ms. On the homepage cleanup demo, 16 clicks triggered 32 synchronous layouts before and 16 after. Website latency varies with network, device and content.
 
 Run these commands from the repository root with Git and Swift available.
 
@@ -24,13 +24,17 @@ python3 ios/scripts/perf/benchmark-core.py hashes
 python3 ios/scripts/perf/benchmark-core.py clustered
 ```
 
-For the website, build separate checkouts of the baseline and the edited tree with `npm ci && npm run build` in each `website/` directory. Run the harnesses from the edited checkout against the two production output directories. For example, with the baseline build at `/tmp/base/dist`:
+For the website, build separate checkouts of the baseline and the edited tree with `npm ci && npm run build` in each `website/` directory. Run the harnesses from the edited checkout against the two production output directories. The following commands assume the baseline build is at `/tmp/base/dist`.
 
 ```sh
 cd website
 node scripts/bench-home-load.mjs /tmp/base/dist dist
 node scripts/benchmark-interactions.mjs /tmp/base/dist dist
 ```
+
+## Repository size
+
+Run `python3 scripts/measure-codebase.py 80c9db9 HEAD` to compare committed trees. The total counts physical lines and bytes in regular UTF-8 text files, including generated text, tests, and documentation. Binary files and symlinks are excluded. A second count isolates authored product code and markup under the Apple app source directories, `website/src` and the browser scripts. It excludes the generated landing-page copies and the iOS developer scripts. Most of the overall reduction comes from generating identical catalogs and shared markup once per build.
 
 ## Localization parity
 

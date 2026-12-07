@@ -4,6 +4,36 @@ import SQLite3
 import XCTest
 
 extension SQLiteStoreWave2Tests {
+    func testFingerprintBackfillUsesAtMostOneFullScanAcrossLibrarySizes() {
+        for size: Int32 in [1, 17, 129, 513] {
+            var handle: OpaquePointer?
+            XCTAssertEqual(sqlite3_open(":memory:", &handle), SQLITE_OK)
+            defer { sqlite3_close(handle) }
+            let schema = """
+            CREATE TABLE file_records (id TEXT PRIMARY KEY, scan_session_id TEXT);
+            CREATE TABLE fingerprints (id TEXT PRIMARY KEY, scan_session_id TEXT);
+            """
+            XCTAssertEqual(sqlite3_exec(handle, schema, nil, nil, nil), SQLITE_OK)
+            let fill = """
+            WITH RECURSIVE rows(i) AS (VALUES(1) UNION ALL SELECT i + 1 FROM rows WHERE i < ?)
+            INSERT INTO fingerprints SELECT 'file-' || i, NULL FROM rows
+            """
+            var insert: OpaquePointer?
+            XCTAssertEqual(sqlite3_prepare_v2(handle, fill, -1, &insert, nil), SQLITE_OK)
+            defer { sqlite3_finalize(insert) }
+            sqlite3_bind_int(insert, 1, size)
+            XCTAssertEqual(sqlite3_step(insert), SQLITE_DONE)
+            let scoped = "INSERT INTO file_records SELECT id || '::s', 's' FROM fingerprints"
+            XCTAssertEqual(sqlite3_exec(handle, scoped, nil, nil, nil), SQLITE_OK)
+            var query: OpaquePointer?
+            XCTAssertEqual(sqlite3_prepare_v2(handle, SQLiteStore.fingerprintBackfillSQL, -1, &query, nil), SQLITE_OK)
+            defer { sqlite3_finalize(query) }
+            XCTAssertEqual(sqlite3_step(query), SQLITE_DONE)
+            XCTAssertEqual(sqlite3_changes(handle), size)
+            XCTAssertLessThanOrEqual(sqlite3_stmt_status(query, SQLITE_STMTSTATUS_FULLSCAN_STEP, 0), size)
+        }
+    }
+
     func testV7MigrationScopesOnlyLiteralSessionAndFileIDs() throws {
         let root = try TestFixtures.makeTemporaryDirectory(named: "V7-IDs-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }

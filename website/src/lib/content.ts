@@ -4,6 +4,7 @@
 // component) live in src/content/pages/*.html. This module is the one
 // loader for them; routes import it and inject the result with
 // <Fragment set:html> inside src/layouts/SiteLayout.astro.
+import faqChevron from "../content/faq-chevron.svg?raw";
 import blogHeader from "../content/blog/header.html?raw";
 import blogHero from "../content/blog/hero.html?raw";
 import homeSource from "../components/HomeMain.astro?raw";
@@ -24,7 +25,7 @@ export function authoredBody(contentFile: string): string {
   const key = `../content/pages/${contentFile}.html`;
   const raw = contentFile === "index" ? homeSource.replace(/^---[\s\S]*?---\s*\n/, "") : contentFiles[key];
   if (!raw) throw new Error(`missing content file ${key}`);
-  return raw;
+  return raw.replaceAll("<!-- FAQ_CHEVRON -->", () => faqChevron.trimEnd());
 }
 
 /**

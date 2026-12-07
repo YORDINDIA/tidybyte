@@ -38,13 +38,19 @@ function textContent(node) {
 }
 
 export function blogFaqScript(body) {
-  const summaries = querySelectorAll(parse(body), "details > summary.faq-summary");
+  // ultrahtml discards a text node immediately preceding a comment. Comments
+  // have no visible text and can be removed before reading the disclosure.
+  const visibleMarkup = body.replace(/<!--[\s\S]*?-->/g, "");
+  const summaries = querySelectorAll(parse(visibleMarkup), "details > summary.faq-summary");
   if (!summaries.length) return "\n";
   const mainEntity = summaries.map((summary) => {
     const answer = summary.parent.children.filter((node) => node !== summary).map(textContent).join("");
+    const name = plainText(textContent(summary));
+    const text = plainText(answer);
+    if (!name || !text) throw new Error("An article FAQ needs a question and an answer.");
     return {
-      "@type": "Question", name: plainText(textContent(summary)),
-      acceptedAnswer: { "@type": "Answer", text: plainText(answer) },
+      "@type": "Question", name,
+      acceptedAnswer: { "@type": "Answer", text },
     };
   });
   const faq = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity };

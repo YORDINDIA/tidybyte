@@ -58,6 +58,7 @@ jobs:
         run: |
           node --test Scripts/localization/format-placeholders.test.mjs
           node Scripts/localization/check.mjs
+          python3 Scripts/localization/test-compiler.py
 
       - name: Build (direct)
         run: swift build

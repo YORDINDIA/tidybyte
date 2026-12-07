@@ -125,12 +125,18 @@ final class DuplicatesRegressionTests: XCTestCase {
         let boundary = (0..<6).reduce(UInt64(0)) { $0 | (3 << ($1 * 9)) }
         hashes.insert(contentsOf: [UInt64.max, UInt64.max ^ boundary], at: 0)
         let index = VisualPreFilter.CandidateIndex(hashes: hashes)
+        var expectedPairs = Set<PairKey>()
         for i in hashes.indices {
             let expected = ((i + 1)..<hashes.count).filter { j in
                 hashes[i] == 0 || hashes[j] == 0 || (hashes[i] ^ hashes[j]).nonzeroBitCount <= 12
             }
             XCTAssertEqual(index.laterNeighbors(of: i), expected, "anchor " + String(i))
+            expectedPairs.formUnion(expected.map { PairKey(String(i), String($0)) })
         }
+        let byID = Dictionary(uniqueKeysWithValues: hashes.indices.map { (String($0), hashes[$0]) })
+        let streamed = Array(VisualPreFilter.candidatePairs(byID))
+        XCTAssertEqual(Set(streamed), expectedPairs)
+        XCTAssertEqual(streamed.count, expectedPairs.count)
         XCTAssertEqual(index.laterNeighbors(of: -1), [])
         XCTAssertEqual(index.laterNeighbors(of: hashes.count), [])
     }

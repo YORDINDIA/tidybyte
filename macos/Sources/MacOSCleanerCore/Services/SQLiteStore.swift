@@ -1078,18 +1078,17 @@ public actor SQLiteStore {
         .relationshipEdges, .findings, .recommendations
     ]
 
+    // Prefer the exact legacy file ID, then seek directly to any pre-scoped rows.
+    static let fingerprintBackfillSQL = """
+        UPDATE fingerprints SET scan_session_id = COALESCE(
+            (SELECT fr.scan_session_id FROM file_records fr WHERE fr.id = fingerprints.id LIMIT 1),
+            (SELECT fr.scan_session_id FROM file_records fr
+             WHERE fr.id >= fingerprints.id || '::' AND fr.id < fingerprints.id || ':;' LIMIT 1)
+        ) WHERE scan_session_id IS NULL
+        """
+
     private static func migrateV7(database: OpaquePointer) throws {
-        // Backfill legacy fingerprints that lacked scan_session_id before scoping IDs.
-        try executeMigration(
-            """
-            UPDATE fingerprints SET scan_session_id = COALESCE(
-                (SELECT fr.scan_session_id FROM file_records fr WHERE fr.id = fingerprints.id LIMIT 1),
-                (SELECT fr.scan_session_id FROM file_records fr
-                 WHERE fr.id >= fingerprints.id || '::' AND fr.id < fingerprints.id || ':;' LIMIT 1)
-            ) WHERE scan_session_id IS NULL
-            """,
-            database: database
-        )
+        try executeMigration(fingerprintBackfillSQL, database: database)
         // Composite row keys prevent rescans from stealing unchanged StableFileID rows from prior sessions.
         for table in sessionScopedTables {
             try executeMigration(
