@@ -48,7 +48,7 @@ struct CompressionHistoryView: View {
     /// Newest first is the query order, so it is the default.
     @State private var sortOrder: MediaSortOrder = .newest
 
-    private enum HistoryFilter: String, CaseIterable {
+    enum HistoryFilter: String, CaseIterable {
         case all
         case photo
         case video
@@ -62,25 +62,23 @@ struct CompressionHistoryView: View {
             case .livePhoto: "Live Photos"
             }
         }
-    }
 
-    private var availableFilters: [HistoryFilter] {
-        var filters: [HistoryFilter] = [.all]
-        let types = Set(records.map(\.mediaType))
-        if types.contains("photo") { filters.append(.photo) }
-        if types.contains(where: { $0 != "photo" && $0 != "livePhoto" }) { filters.append(.video) }
-        if types.contains("livePhoto") { filters.append(.livePhoto) }
-        return filters
-    }
-
-    private var filteredRecords: [CompressionRecord] {
-        let filtered = switch mediaFilter {
-        case .all: records
-        case .photo: records.filter { $0.mediaType == "photo" }
-        case .video: records.filter { $0.mediaType != "photo" && $0.mediaType != "livePhoto" }
-        case .livePhoto: records.filter { $0.mediaType == "livePhoto" }
+        private static func category(of record: CompressionRecord) -> Self {
+            switch record.mediaType {
+            case "photo": .photo
+            case "livePhoto": .livePhoto
+            default: .video
+            }
         }
-        return Self.sortedRecords(filtered, by: sortOrder)
+
+        func presentation(for records: [CompressionRecord]) -> (options: [Self], selection: Self, rows: [CompressionRecord]) {
+            let present = Set(records.map(Self.category))
+            let options = Self.allCases.filter { $0 == .all || present.contains($0) }
+            // SwiftData can remove the last record for the selected category while the screen is open.
+            let selection: Self = present.contains(self) ? self : .all
+            let rows = selection == .all ? records : records.filter { Self.category(of: $0) == selection }
+            return (options, selection, rows)
+        }
     }
 
     static func sortedRecords(_ newestFirst: [CompressionRecord], by order: MediaSortOrder) -> [CompressionRecord] {
@@ -92,6 +90,7 @@ struct CompressionHistoryView: View {
     }
 
     var body: some View {
+        let history = mediaFilter.presentation(for: records)
         Group {
             if records.isEmpty {
                 EmptyStateView(
@@ -115,10 +114,10 @@ struct CompressionHistoryView: View {
                         .listRowBackground(Color.clear)
                     }
 
-                    if availableFilters.count > 2 {
+                    if history.options.count > 2 {
                         Section {
-                            Picker("Filter", selection: $mediaFilter) {
-                                ForEach(availableFilters, id: \.self) { filter in
+                            Picker("Filter", selection: Binding(get: { history.selection }, set: { mediaFilter = $0 })) {
+                                ForEach(history.options, id: \.self) { filter in
                                     Text(filter.title).tag(filter)
                                 }
                             }
@@ -130,7 +129,7 @@ struct CompressionHistoryView: View {
                     }
 
                     // Records
-                    ForEach(filteredRecords) { record in
+                    ForEach(Self.sortedRecords(history.rows, by: sortOrder)) { record in
                         HStack(spacing: Spacing.md) {
                             if let replacementId = record.replacementAssetLocalIdentifier {
                                 AsyncThumbnailView(

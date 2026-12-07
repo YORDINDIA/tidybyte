@@ -13,6 +13,12 @@ struct MediaCleanerView: View {
         _viewModel = State(initialValue: MediaCleanerViewModel(tool: tool))
     }
 
+    static func deletionMessage(count: Int) -> String {
+        CleanupDeletion.confirmMessage(count == 1
+            ? L10n.string("This item will be deleted from Photos.")
+            : L10n.string("The selected items will be deleted from Photos."))
+    }
+
     var body: some View {
         VStack(spacing: Spacing.sm) {
             ScrollView {
@@ -130,11 +136,7 @@ struct MediaCleanerView: View {
                 Task { _ = await viewModel.delete(ids: ids) }
             }
         } message: {
-            Text(CleanupDeletion.confirmMessage(
-                pendingDeletion.count == 1
-                    ? L10n.string("This item will be deleted from Photos.")
-                    : L10n.string("The selected items will be deleted from Photos.")
-            ))
+            Text(Self.deletionMessage(count: pendingDeletion.count))
         }
         .fullScreenCover(item: $previewAsset) { asset in
             MediaPreviewView(assets: viewModel.filteredAssets,
