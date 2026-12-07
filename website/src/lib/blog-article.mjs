@@ -45,7 +45,7 @@ export function faqEntities(body, selector) {
   return summaries.map((summary) => {
     const answer = summary.parent.children.filter((node) => node !== summary).map(textContent).join("");
     const name = plainText(textContent(summary));
-    const text = plainText(summary.parent.attributes["data-schema-answer"] ?? answer);
+    const text = plainText(answer);
     if (!name || !text) throw new Error("A FAQ entry needs a question and an answer.");
     return {
       "@type": "Question", name,

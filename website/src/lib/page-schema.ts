@@ -22,8 +22,14 @@ export function breadcrumbScript(route: string, name: string, parent?: { name: s
 }
 
 export function pageFaqScript(body: string, options: { id?: string; label?: string } = {}): string {
+  const mainEntity = faqEntities(body, "details[data-page-faq] > summary");
+  // These pages publish straight apostrophes in schema answers, even when
+  // the visible text uses a typographic apostrophe or its HTML entity.
+  for (const { acceptedAnswer } of mainEntity) {
+    acceptedAnswer.text = acceptedAnswer.text.replaceAll("’", "'");
+  }
   return schemaScript("FAQPage", {
     ...(options.id ? { "@id": options.id } : {}),
-    mainEntity: faqEntities(body, "details[data-page-faq] > summary"),
+    mainEntity,
   }, options.label);
 }

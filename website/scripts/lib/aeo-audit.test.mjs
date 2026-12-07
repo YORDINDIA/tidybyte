@@ -74,6 +74,19 @@ test("machine-readable website routes", async (t) => {
     }
   });
 
+  await t.test("standalone FAQ answers normalize apostrophes from the visible wording", async () => {
+    const { pageFaqScript } = await server.ssrLoadModule("/src/lib/page-schema.ts");
+    for (const apostrophe of ["'", "’", "&rsquo;", "&#8217;"]) {
+      for (const term of ["iPad", "<em>Mac</em>"]) {
+        const body = `<details data-page-faq><summary>What’s new?</summary><p>${term}${apostrophe}s features.</p></details>`;
+        const script = pageFaqScript(body).match(/<script[^>]*>([\s\S]*?)<\/script>/)[1];
+        const [item] = JSON.parse(script).mainEntity;
+        assert.equal(item.name, "What’s new?");
+        assert.equal(item.acceptedAnswer.text, term.replace(/<[^>]+>/g, "") + "'s features.");
+      }
+    }
+  });
+
   await t.test("article typography follows direct children and preserves explicit styles", async () => {
     const { renderBlogSections } = await server.ssrLoadModule("/src/lib/blog-sections.ts");
     const tags = ["h2", "p", "h3", "ul"];
