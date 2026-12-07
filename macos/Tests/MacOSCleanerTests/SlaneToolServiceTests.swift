@@ -64,9 +64,10 @@ final class SlaneToolServiceTests: XCTestCase {
         for folder in folders { subsets += subsets.map { $0 + [folder] } }
         for subset in subsets {
             for selection in [subset, Array(subset.reversed())] {
-                let recorder = RecordingFileManager()
-                _ = await SlaneToolService(fileManager: recorder, home: root).removePermanently(urls: selection)
-                XCTAssertEqual(recorder.removals.withLock { $0 }, selection.filter(allowed.contains))
+                let recorder = RemovalRequests()
+                let service = SlaneToolService(fileManager: RecordingFileManager(recorder: recorder), home: root)
+                _ = await service.removePermanently(urls: selection)
+                XCTAssertEqual(recorder.urls.withLock { $0 }, selection.filter(allowed.contains))
             }
         }
     }
@@ -102,10 +103,19 @@ final class SlaneToolServiceTests: XCTestCase {
 }
 
 /// Records the policy-approved requests without removing the fixture folders.
-private final class RecordingFileManager: FileManager, @unchecked Sendable {
-    let removals = Mutex<[URL]>([])
+private final class RemovalRequests: Sendable {
+    let urls = Mutex<[URL]>([])
+}
+
+private final class RecordingFileManager: FileManager {
+    private let recorder: RemovalRequests
+
+    init(recorder: RemovalRequests) {
+        self.recorder = recorder
+        super.init()
+    }
 
     override func removeItem(at url: URL) throws {
-        removals.withLock { $0.append(url) }
+        recorder.urls.withLock { $0.append(url) }
     }
 }
