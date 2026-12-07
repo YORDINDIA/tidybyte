@@ -37,6 +37,25 @@ node scripts/benchmark-interactions.mjs /tmp/base/dist dist
 node scripts/benchmark-theme.mjs dist
 ```
 
+### Reading an article from the blog index
+
+A reader tapped the visible “Are Photo Cleaner Apps Safe?” card on `/blog`, followed its contents link to the FAQ and expanded the first answer. Nine alternating pairs on the mobile profile above produced these medians. Each visit began in a fresh browser context and reused the assets fetched by the index during article navigation.
+
+| Elapsed time from the tap | Baseline | Follow-up |
+|---|---:|---:|
+| Article card to the article’s largest contentful paint | 367.5 ms | 385.8 ms |
+| Contents link to the end of the native scroll to the FAQ | 1,537.1 ms | 1,535.0 ms |
+| First question to the next-frame task with its answer visible | 32.6 ms | 30.8 ms |
+
+A 100× improvement on article navigation would require 3.7 ms on this workload. Neither build approached it. With the operating system’s reduced-motion preference enabled, five follow-up visits reached the FAQ in a median 8.5 ms. The default-motion interval includes the browser’s smooth scroll.
+
+The harness checks both builds before timing them. Across all 45 article routes, the title, canonical URL and whitespace-normalized main text matched, as did 921 headings, 321 contents links, 205 FAQ question-and-answer groups, 180 images (source, description and dimensions), and 964 links. From the edited checkout’s `website/` directory, run against the two production builds described above. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` when using a system Chromium installation.
+
+```sh
+node scripts/benchmark-article.mjs /tmp/base/dist dist
+BENCH_REDUCED_MOTION=1 BENCH_PAIRS=5 node scripts/benchmark-article.mjs /tmp/base/dist dist
+```
+
 ## Persisted photo resources
 
 An optimized Linux replay used the production Swift resource cache with a deterministic reader for 27,000 IDs. The initial fill made 27,000 reads. After saving and relaunching, all entries were cache hits. Evicting one ID, either directly or by trimming a full-library result, produced exactly one miss on reopening. All 26,999 unaffected IDs were hits. Saving that read and reopening again produced zero misses. These counts isolate cache behavior from PhotoKit and storage-device latency.
