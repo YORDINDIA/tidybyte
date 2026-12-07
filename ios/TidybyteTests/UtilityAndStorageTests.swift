@@ -223,6 +223,30 @@ final class UtilityAndStorageTests: XCTestCase {
         XCTAssertEqual(readAll(cache, ["a", "b", "c"]), ["b"])
     }
 
+    func testStaleFetchCannotRepopulateRemovedResourcesForAnyChangeSubsets() {
+        let ids = ["a", "b", "c"]
+        for first in 0..<8 {
+            for second in 0..<8 {
+                let cache = ResourceCache()
+                _ = readAll(cache, ids)
+                let stamp = cache.stamp()
+                for mask in [first, second] {
+                    let changed = ids.indices.filter { mask & (1 << $0) != 0 }.map { ids[$0] }
+                    cache.apply(.assets(removedOrChanged: changed))
+                    cache.apply(.unknown)
+                    cache.apply(.unaffected)
+                }
+                for id in ids {
+                    _ = cache.resources(id: id, modifiedAt: nil, stamp: stamp) { facts() }
+                }
+                cache.release(stamp)
+                let invalidated = ids.indices.filter { (first | second) & (1 << $0) != 0 }.map { ids[$0] }
+                XCTAssertEqual(readAll(cache, ids), invalidated)
+                XCTAssertEqual(readAll(cache, ids), [])
+            }
+        }
+    }
+
     /// One build with a stale-refresh budget of `limit`. Returns the ids read.
     private func refreshBuild(_ cache: ResourceCache, _ ids: [String], limit: Int) -> [String] {
         var budget = cache.staleRefreshBudget(limit)
@@ -237,6 +261,24 @@ final class UtilityAndStorageTests: XCTestCase {
 
     /// A launch the next day finds every entry past `maxAge`. A build reuses
     /// them and re-reads only as many as its budget allows.
+    func testRefreshBudgetCapsStaleReadsAndAlwaysAdmitsAMissingAsset() {
+        for count in 0...8 {
+            let ids = (0..<count).map { "cached-" + String($0) }
+            for limit in 0...(count + 1) {
+                let clock = TestClock()
+                let cache = ResourceCache(now: { clock.now })
+                _ = readAll(cache, ids)
+                clock.now += ResourceCache.maxAge + 1
+                let order = Array(ids.reversed())
+                let first = refreshBuild(cache, ["missing"] + order, limit: limit)
+                XCTAssertEqual(first, ["missing"] + order.prefix(limit))
+                let second = refreshBuild(cache, order + ["missing"], limit: count)
+                XCTAssertEqual(second, Array(order.dropFirst(limit)))
+                XCTAssertEqual(refreshBuild(cache, ids + ["missing"], limit: count), [])
+            }
+        }
+    }
+
     func testStaleEntriesAreRefreshedWithinTheBudgetOnly() {
         let clock = TestClock()
         let cache = ResourceCache(now: { clock.now })

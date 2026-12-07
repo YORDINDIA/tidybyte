@@ -1,37 +1,8 @@
-  <main id="main">
-<nav aria-label="Breadcrumb" class="container-prose mx-auto max-w-prose px-4 pt-6">
-  <ol class="flex items-center gap-1.5 text-sm text-muted">
-    <li><a href="/" class="text-muted hover:text-ink hover:underline">Home</a></li>
-    <li aria-hidden="true">/</li>
-    <li><a href="/blog" class="text-muted hover:text-ink hover:underline">Blog</a></li>
-  </ol>
-</nav>
-
-<article class="container-prose mx-auto max-w-prose px-4 pb-16 pt-8 sm:pt-10">
-  <div class="flex flex-wrap items-center gap-2">
-    <a href="/blog#cat-{{BLOG_PRIMARY_CATEGORY}}" class="badge">{{BLOG_PRIMARY_LABEL}}</a>
-  </div>
-
-  <h1 class="h-display mt-4">{{BLOG_HEADING}}</h1>
-
-<!-- quick-answer -->
+  <!-- BLOG_HEADER -->
 
   <p class="lede mt-5">That &ldquo;iCloud Storage Full&rdquo; notification does not mean you have to start deleting memories. There are proven strategies to reclaim gigabytes of space&mdash;compressing videos, converting Live Photos, and removing duplicates&mdash;while keeping every photo you care about. Here is how to do it, and how TidyByte can automate the heavy lifting.</p>
 
-  <div class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-    <time datetime="{{BLOG_DATE}}">{{BLOG_DATE_LABEL}}</time>
-    <span aria-hidden="true">&middot;</span>
-    <span>{{BLOG_READING_MINUTES}} min read</span>
-  </div>
-
-  <figure class="mt-8">
-    <picture>
-      <source srcset="/assets/img/blog/free-up-icloud-storage-without-deleting-photos.avif" type="image/avif">
-      <img src="/assets/img/blog/free-up-icloud-storage-without-deleting-photos.webp" alt="{{BLOG_IMAGE_ALT}}" width="1400" height="933"
-           loading="eager" fetchpriority="high" decoding="async"
-           class="block h-auto w-full rounded-2xl border border-hairline">
-    </picture>
-  </figure>
+  <!-- BLOG_HERO -->
 
   <nav aria-labelledby="toc-h" class="clay-card mt-10 p-5 sm:p-6">
     <h2 id="toc-h" class="font-display text-sm font-semibold uppercase tracking-[0.12em] text-muted">On this page</h2>
@@ -226,34 +197,6 @@
 
     </article>
   
-  <section aria-labelledby="related-h" class="mt-14">
-    <h2 id="related-h" class="h-section text-2xl sm:text-3xl">Keep reading</h2>
-    <div class="mt-6 grid gap-4 sm:grid-cols-3">
-      <a href="/blog/do-photo-cleaner-apps-delete-icloud-photos" class="clay-card group overflow-hidden transition hover:-translate-y-0.5 hover:shadow-pop">
-        <img src="/assets/img/blog/do-photo-cleaner-apps-delete-icloud-photos-card.webp" alt="Clay illustration: a chubby clay cloud floating safely above a clay smartphone" width="640" height="427"
-             loading="lazy" decoding="async" class="block aspect-[3/2] h-auto w-full object-cover">
-        <div class="p-4">
-          <h3 class="font-display text-base font-medium leading-snug text-ink group-hover:underline">Do Photo Cleaner Apps Delete iCloud Photos Too?</h3>
-          <p class="muted mt-2 text-xs">June 13, 2026 &middot; 11 min read</p>
-        </div>
-      </a>
-      <a href="/blog/how-to-check-iphone-storage-breakdown" class="clay-card group overflow-hidden transition hover:-translate-y-0.5 hover:shadow-pop">
-        <img src="/assets/img/blog/how-to-check-iphone-storage-breakdown-card.webp" alt="Clay illustration: a clay smartphone whose screen is a colorful round donut chart with chunky segments" width="640" height="427"
-             loading="lazy" decoding="async" class="block aspect-[3/2] h-auto w-full object-cover">
-        <div class="p-4">
-          <h3 class="font-display text-base font-medium leading-snug text-ink group-hover:underline">How to Check Your iPhone Storage Breakdown</h3>
-          <p class="muted mt-2 text-xs">June 13, 2026 &middot; 9 min read</p>
-        </div>
-      </a>
-      <a href="/blog/how-to-clean-iphone-storage-without-deleting-photos" class="clay-card group overflow-hidden transition hover:-translate-y-0.5 hover:shadow-pop">
-        <img src="/assets/img/blog/how-to-clean-iphone-storage-without-deleting-photos-card.webp" alt="Clay illustration: a balanced clay scale: a smartphone on one side and a glass jar full of tiny photographs on the other" width="640" height="427"
-             loading="lazy" decoding="async" class="block aspect-[3/2] h-auto w-full object-cover">
-        <div class="p-4">
-          <h3 class="font-display text-base font-medium leading-snug text-ink group-hover:underline">How to Clean iPhone Storage Without Deleting a Single Photo</h3>
-          <p class="muted mt-2 text-xs">June 13, 2026 &middot; 8 min read</p>
-        </div>
-      </a>
-    </div>
-  </section>
+  <!-- BLOG_RELATED -->
 </article>
   </main>

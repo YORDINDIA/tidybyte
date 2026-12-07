@@ -525,7 +525,7 @@ export function orderSequence(placements, lookups) {
       const name = asset?.attributes?.fileName ?? null;
       const position = lookups.byHash.get(hash)
         ?? (name != null ? lookups.byName.get(name) : null)
-        ?? 99;
+        ?? Number.POSITIVE_INFINITY;
       return { id: placement.id, position, name: name ?? hash ?? '' };
     })
     .sort((a, b) => a.position - b.position

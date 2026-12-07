@@ -53,6 +53,25 @@ final class MonitorAndAppStateTests: XCTestCase {
         XCTAssertEqual(sampledTuples.map(\.1).max() ?? 0, 100.0, accuracy: 0.001)
     }
 
+    func testDownsampledChartsAreOrderedFiniteSubsequencesAtEverySupportedWidth() {
+        for count in 0...40 {
+            let points = (0..<count).map { index in
+                MetricsHistoryStore.SeriesPoint(
+                    timestamp: Date(timeIntervalSince1970: Double(index)),
+                    average: index.isMultiple(of: 7) ? .nan : Double(index % 11))
+            }
+            let valid = points.filter { $0.average.isFinite }
+            for width in 3...16 {
+                let sampled = ChartDownsampler.downsample(points, targetCount: width)
+                XCTAssertEqual(sampled.count, min(width, valid.count))
+                XCTAssertEqual(sampled.first, valid.first)
+                XCTAssertEqual(sampled.last, valid.last)
+                XCTAssertTrue(sampled.allSatisfy { valid.contains($0) })
+                XCTAssertTrue(zip(sampled, sampled.dropFirst()).allSatisfy { $0.timestamp < $1.timestamp })
+            }
+        }
+    }
+
     // MARK: - MonitorModel polling lifecycle & chartPoints
 
     @MainActor

@@ -195,12 +195,13 @@ final class DuplicateFinderViewModel {
             }
         }
 
+        var completedVisualCheckpoint: VisualDuplicateCheckpoint?
         let savedExactCheckpoint = exactCheckpointForVisual
 
         if currentScanType == .visual || currentScanType == .all {
             let startProgress: Float = currentScanType == .all ? 0.5 : 0
             let scale: Float = currentScanType == .all ? 0.5 : 1.0
-            let foundVisualGroups = await duplicateService.findVisualDuplicates(
+            let visual = await duplicateService.findVisualDuplicates(
                 assets: assets,
                 resume: resumePayload?.visual,
                 progress: { [weak self] progress in
@@ -230,7 +231,8 @@ final class DuplicateFinderViewModel {
                 }
             )
             guard !Task.isCancelled else { return }
-            visualGroups = foundVisualGroups
+            visualGroups = visual.groups
+            completedVisualCheckpoint = visual.checkpoint
         }
 
         // DUP-07: exact groups are authoritative — an asset already claimed by an
@@ -273,16 +275,8 @@ final class DuplicateFinderViewModel {
                     hashGroups: Dictionary(uniqueKeysWithValues: exactGroups.map { ($0.id, $0.assets.map(\.id)) }),
                     skippedCount: skippedICloudCount
                 )
-                let visualCheckpoint = VisualDuplicateCheckpoint(
-                    generationCursor: Int.max,
-                    anchorCursor: Int.max,
-                    attemptedPairs: 0,
-                    groups: visualGroups.map { group in
-                        DuplicateGroupCheckpoint(id: group.id, assetIds: group.assets.map(\.id), bestAssetId: group.bestAssetId)
-                    }
-                )
                 SavedScanStore.saveCheckpoint(
-                    CheckpointPayload(assetIds: assetIds, exact: exactCheckpoint, visual: visualCheckpoint,
+                    CheckpointPayload(assetIds: assetIds, exact: exactCheckpoint, visual: completedVisualCheckpoint,
                                      selectedForDeletion: selectedForDeletion.sorted()),
                     name: Self.savedName, stamp: currentScanType.rawValue, phase: "complete",
                     cursor: assetIds.count, processedCount: assetIds.count, totalCount: assetIds.count,

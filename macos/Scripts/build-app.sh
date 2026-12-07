@@ -145,13 +145,23 @@ with open(dst, "wb") as f:
 PYEOF
 }
 
+# SwiftPM lowercases language tags in its bundles. Keep the canonical tags
+# alongside InfoPlist.strings on case-sensitive filesystems too.
+locale_names="$(python3 - <<'PYTHON'
+import json
+from pathlib import Path
+for language in json.loads(Path("Scripts/localization/plural-categories.json").read_text()):
+    print(language.lower() + ".lproj", language + ".lproj")
+PYTHON
+)"
 for bundle in "$BIN_DIR"/"${APP_NAME}"_*.bundle; do
     if [ -e "$bundle" ]; then
         cp -R "$bundle" "$RESOURCES_DIR/"
         for locale in "$bundle"/Contents/Resources/*.lproj "$bundle"/*.lproj; do
             if [ -d "$locale" ]; then
                 locale_name="$(basename "$locale")"
-                dest_locale="$RESOURCES_DIR/$locale_name"
+                canonical_name="$(awk -v name="$locale_name" '$1 == tolower(name) { print $2 }' <<< "$locale_names")"
+                dest_locale="$RESOURCES_DIR/${canonical_name:-$locale_name}"
                 mkdir -p "$dest_locale"
                 for item in "$locale"/*; do
                     [ -e "$item" ] || continue

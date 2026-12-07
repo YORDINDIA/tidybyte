@@ -1,37 +1,8 @@
-  <main id="main">
-<nav aria-label="Breadcrumb" class="container-prose mx-auto max-w-prose px-4 pt-6">
-  <ol class="flex items-center gap-1.5 text-sm text-muted">
-    <li><a href="/" class="text-muted hover:text-ink hover:underline">Home</a></li>
-    <li aria-hidden="true">/</li>
-    <li><a href="/blog" class="text-muted hover:text-ink hover:underline">Blog</a></li>
-  </ol>
-</nav>
-
-<article class="container-prose mx-auto max-w-prose px-4 pb-16 pt-8 sm:pt-10">
-  <div class="flex flex-wrap items-center gap-2">
-    <a href="/blog#cat-{{BLOG_PRIMARY_CATEGORY}}" class="badge">{{BLOG_PRIMARY_LABEL}}</a>
-  </div>
-
-  <h1 class="h-display mt-4">{{BLOG_HEADING}}</h1>
-
-<!-- quick-answer -->
+  <!-- BLOG_HEADER -->
 
   <p class="lede mt-5">Your iPhone is full of photos you have already seen &mdash; exact copies, near-identical shots, and burst sequences you never sorted. TidyByte is a free, open-source duplicate photo finder for iPhone that uses cryptographic hashing and machine vision to find every duplicate in your library, then lets you remove them in seconds.</p>
 
-  <div class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-    <time datetime="{{BLOG_DATE}}">{{BLOG_DATE_LABEL}}</time>
-    <span aria-hidden="true">&middot;</span>
-    <span>{{BLOG_READING_MINUTES}} min read</span>
-  </div>
-
-  <figure class="mt-8">
-    <picture>
-      <source srcset="/assets/img/blog/duplicate-photo-finder-iphone-free.avif" type="image/avif">
-      <img src="/assets/img/blog/duplicate-photo-finder-iphone-free.webp" alt="{{BLOG_IMAGE_ALT}}" width="1400" height="933"
-           loading="eager" fetchpriority="high" decoding="async"
-           class="block h-auto w-full rounded-2xl border border-hairline">
-    </picture>
-  </figure>
+  <!-- BLOG_HERO -->
 
   <nav aria-labelledby="toc-h" class="clay-card mt-10 p-5 sm:p-6">
     <h2 id="toc-h" class="font-display text-sm font-semibold uppercase tracking-[0.12em] text-muted">On this page</h2>
@@ -218,34 +189,6 @@
       </div>
     </article>
   
-  <section aria-labelledby="related-h" class="mt-14">
-    <h2 id="related-h" class="h-section text-2xl sm:text-3xl">Keep reading</h2>
-    <div class="mt-6 grid gap-4 sm:grid-cols-3">
-      <a href="/blog/best-duplicate-photo-finder-free-iphone-2026" class="clay-card group overflow-hidden transition hover:-translate-y-0.5 hover:shadow-pop">
-        <img src="/assets/img/blog/best-duplicate-photo-finder-free-iphone-2026-card.webp" alt="Clay illustration: an oversized clay magnifying glass hovering over two identical clay photographs" width="640" height="427"
-             loading="lazy" decoding="async" class="block aspect-[3/2] h-auto w-full object-cover">
-        <div class="p-4">
-          <h3 class="font-display text-base font-medium leading-snug text-ink group-hover:underline">Best Duplicate Photo Finder for iPhone &mdash; Free, 2026</h3>
-          <p class="muted mt-2 text-xs">June 13, 2026 &middot; 8 min read</p>
-        </div>
-      </a>
-      <a href="/blog/how-to-use-tidybyte" class="clay-card group overflow-hidden transition hover:-translate-y-0.5 hover:shadow-pop">
-        <img src="/assets/img/blog/how-to-use-tidybyte-card.webp" alt="Clay illustration: a chunky clay hand flicking a photograph card off a smartphone screen" width="640" height="427"
-             loading="lazy" decoding="async" class="block aspect-[3/2] h-auto w-full object-cover">
-        <div class="p-4">
-          <h3 class="font-display text-base font-medium leading-snug text-ink group-hover:underline">How to Use TidyByte: Complete Beginner&#x27;s Guide</h3>
-          <p class="muted mt-2 text-xs">June 13, 2026 &middot; 8 min read</p>
-        </div>
-      </a>
-      <a href="/blog/swipe-left-right-organize-photos" class="clay-card group overflow-hidden transition hover:-translate-y-0.5 hover:shadow-pop">
-        <img src="/assets/img/blog/swipe-left-right-organize-photos-card.webp" alt="Clay illustration: a large arrow pointing left and a large arrow pointing right with a single photograph card caught mid-swipe between them" width="640" height="427"
-             loading="lazy" decoding="async" class="block aspect-[3/2] h-auto w-full object-cover">
-        <div class="p-4">
-          <h3 class="font-display text-base font-medium leading-snug text-ink group-hover:underline">Swipe Left to Delete, Right to Keep: Organize Photos Fast</h3>
-          <p class="muted mt-2 text-xs">June 13, 2026 &middot; 8 min read</p>
-        </div>
-      </a>
-    </div>
-  </section>
+  <!-- BLOG_RELATED -->
 </article>
   </main>

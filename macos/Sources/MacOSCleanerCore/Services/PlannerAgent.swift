@@ -250,33 +250,19 @@ public actor PlannerAgent {
         let targetIDs = Set(
             actions.filter { !zeroReclaimActions.contains($0.actionType) }.flatMap(\.targets)
         )
-        let records = targetIDs.compactMap { filesByID[$0] }.sorted { lhs, rhs in
-            let lp = lhs.url.standardizedFileURL.path
-            let rp = rhs.url.standardizedFileURL.path
-            if lp.count != rp.count { return lp.count < rp.count }
-            return lp < rp
-        }
+        let records = targetIDs.compactMap { filesByID[$0] }
         let needsSubtreeLookup = records.contains {
             ($0.kind == .directory || $0.kind == .package) && $0.sizeBytes == 0
         }
         let subtreeSizes = needsSubtreeLookup
             ? zeroSizedDirectoryTotals(for: records, filesByID: filesByID)
             : [:]
-        var coveredFolders: [String] = []
-        var total: Int64 = 0
-        for record in records {
-            let path = record.url.standardizedFileURL.path
-            if coveredFolders.contains(where: { path.hasPrefix($0) }) {
-                continue
-            }
+        return ReclaimableBytes.total(for: records) { record, path in
             if record.kind == .directory || record.kind == .package {
-                coveredFolders.append(path + "/")
-                total += record.sizeBytes > 0 ? record.sizeBytes : (subtreeSizes[path] ?? 0)
-            } else {
-                total += max(0, record.sizeBytes)
+                return record.sizeBytes > 0 ? record.sizeBytes : (subtreeSizes[path] ?? 0)
             }
+            return max(0, record.sizeBytes)
         }
-        return total
     }
 
     private static func zeroSizedDirectoryTotals(
@@ -290,7 +276,7 @@ public actor PlannerAgent {
         var totals: [String: Int64] = [:]
         for dir in records where (dir.kind == .directory || dir.kind == .package) && dir.sizeBytes == 0 {
             let dirPath = dir.url.standardizedFileURL.path
-            let prefix = dirPath + "/"
+            let prefix = dirPath == "/" ? "/" : dirPath + "/"
             let start = SortedPathSearch.lowerBound(sortedPaths, prefix)
             let end = SortedPathSearch.upperBound(sortedPaths, prefix)
             var sum: Int64 = 0

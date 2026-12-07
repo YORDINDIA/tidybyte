@@ -79,7 +79,7 @@ export function sanitizeJsonLdTail(tail) {
         if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, sanitize(item)]));
         return value;
       };
-      return `${open}\n${JSON.stringify(sanitize(parsed), null, 2)}\n  ${close}`;
+      return `${open}\n${JSON.stringify(sanitize(parsed), null, 2).replaceAll("<", "\\u003c")}\n  ${close}`;
     } catch {
       return _match;
     }

@@ -519,9 +519,13 @@ final class BurstCleanerViewModel {
         oldGroups: [BurstGroup],
         manuallySetBest: Set<String>
     ) -> [BurstGroup] {
-        newGroups.map { group in
-            guard manuallySetBest.contains(group.id),
-                  let oldBest = oldGroups.first(where: { $0.id == group.id })?.bestAssetId,
+        guard !manuallySetBest.isEmpty else { return newGroups }
+        var keepers: [String: String] = [:]
+        for group in oldGroups where manuallySetBest.contains(group.id) && keepers[group.id] == nil {
+            keepers[group.id] = group.bestAssetId
+        }
+        return newGroups.map { group in
+            guard let oldBest = keepers[group.id],
                   group.assets.contains(where: { $0.id == oldBest })
             else { return group }
             return BurstGroup(id: group.id, assets: group.assets, bestAssetId: oldBest)

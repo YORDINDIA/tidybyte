@@ -1,36 +1,21 @@
 #!/usr/bin/env node
-/**
- * Builds:
- *   - `Sources/MacOSCleanerCore/Resources/Localizable.xcstrings`
- *   - `Sources/MacOSCleanerAppKit/Resources/Localizable.xcstrings`
- *   - `Configuration/InfoPlist.xcstrings`
- *
- * Also seeds any matching keys from `../ios/scripts/localization/translations/<lang>.json`
- * into `scripts/localization/translations/<lang>.json` without overwriting existing
- * Mac translations.
- *
- * Preserves existing English `stringUnit.value` (e.g. Xcode's positionalized
- * `%1$@ and %2$lld more`), `comment`, and `extractionState` metadata.
- *
- * Run: node scripts/localization/build-catalog.mjs [--prune]
- */
+/** Refresh the per-target catalog keys, normalized translations and Info.plist. */
 
+import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LANGUAGES, pluralCategories } from './plural-categories.mjs';
+import { LANGUAGES } from './plural-categories.mjs';
 import { positionalize } from './format-placeholders.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
-const CORE_CATALOG_PATH = join(ROOT, 'Sources/MacOSCleanerCore/Resources/Localizable.xcstrings');
-const APPKIT_CATALOG_PATH = join(ROOT, 'Sources/MacOSCleanerAppKit/Resources/Localizable.xcstrings');
+const ENTRIES_PATH = join(HERE, 'catalog-entries.json');
 const INFO_PLIST_CATALOG_PATH = join(ROOT, 'Configuration/InfoPlist.xcstrings');
 const BUILD_APP_PATH = join(ROOT, 'Scripts/build-app.sh');
 const TRANSLATIONS_DIR = join(HERE, 'translations');
 const IOS_TRANSLATIONS_DIR = join(ROOT, '..', 'ios/scripts/localization/translations');
 
-const PLURAL_CATEGORIES = pluralCategories();
 const prune = process.argv.includes('--prune');
 
 function readJSON(path, fallback) {
@@ -53,10 +38,6 @@ function translationFile(dir, language) {
   return file;
 }
 
-function loadPlurals() {
-  return readJSON(join(TRANSLATIONS_DIR, '_plural-keys.json'), {});
-}
-
 function readInfoPlistDescriptions() {
   if (!existsSync(BUILD_APP_PATH)) return [];
   const script = readFileSync(BUILD_APP_PATH, 'utf8');
@@ -74,7 +55,7 @@ function readInfoPlistDescriptions() {
  * for any key present in Mac sources/catalogs, without overwriting existing
  * Mac translations.
  */
-function loadAndSeedTranslations(allMacKeys, pluralKeys) {
+function loadAndSeedTranslations(allMacKeys, entries, plurals) {
   mkdirSync(TRANSLATIONS_DIR, { recursive: true });
   const byLanguage = new Map();
 
@@ -96,10 +77,24 @@ function loadAndSeedTranslations(allMacKeys, pluralKeys) {
           macStrings[key] = iosStrings[key];
           seededCount += 1;
         }
-        if (pluralKeys.has(key) && !macPlurals[key] && iosPlurals[key]) {
+        if (Object.hasOwn(plurals, key) && !macPlurals[key] && iosPlurals[key]) {
           macPlurals[key] = iosPlurals[key];
           seededCount += 1;
         }
+      }
+    }
+
+    // Keep the argument positions in the translation source so the SwiftPM
+    // renderer can use it directly in a clean, offline build.
+    for (const [key, translation] of Object.entries(macStrings)) {
+      const english = entries.MacOSCleanerAppKit[key]?.english?.value
+        ?? entries.MacOSCleanerCore[key]?.english?.value ?? key;
+      macStrings[key] = positionalize(english, translation);
+    }
+    for (const [key, forms] of Object.entries(macPlurals)) {
+      if (!Object.hasOwn(plurals, key)) continue;
+      for (const [category, translation] of Object.entries(forms)) {
+        forms[category] = positionalize(plurals[key][category] ?? plurals[key].other, translation);
       }
     }
 
@@ -133,113 +128,6 @@ function loadAndSeedTranslations(allMacKeys, pluralKeys) {
 
 function stringUnit(value, state = 'translated') {
   return { stringUnit: { state, value } };
-}
-
-function localizationsFor(key, existingEntry, pluralForms, translations) {
-  const localizations = {};
-  const englishPlural = pluralForms?.[key];
-  const isPlural = Boolean(englishPlural);
-
-  const existingEnglishValue = existingEntry?.localizations?.en?.stringUnit?.value;
-  const englishSource = isPlural ? key : (existingEnglishValue || key);
-
-  for (const language of LANGUAGES) {
-    if (language === 'en') {
-      if (isPlural) {
-        const categories = {};
-        for (const category of PLURAL_CATEGORIES.en) {
-          const value = englishPlural[category] ?? englishPlural.other;
-          if (value) categories[category] = stringUnit(value);
-        }
-        localizations.en = { variations: { plural: categories } };
-      } else {
-        const enState = existingEntry?.localizations?.en?.stringUnit?.state ?? 'translated';
-        localizations.en = stringUnit(englishSource, enState);
-      }
-      continue;
-    }
-
-    const translation = translations.get(language) ?? { strings: {}, plurals: {} };
-
-    if (isPlural) {
-      const forms = translation.plurals?.[key];
-      const categories = {};
-      for (const category of PLURAL_CATEGORIES[language]) {
-        const value = forms?.[category];
-        if (value) {
-          const englishForm = englishPlural[category] ?? englishPlural.other ?? key;
-          categories[category] = stringUnit(positionalize(englishForm, value));
-        }
-      }
-      if (Object.keys(categories).length > 0) {
-        localizations[language] = { variations: { plural: categories } };
-        continue;
-      }
-    }
-
-    const translated = translation.strings?.[key];
-    if (typeof translated === 'string' && translated.length > 0) {
-      localizations[language] = isPlural
-        ? { variations: { plural: { other: stringUnit(positionalize(key, translated)) } } }
-        : stringUnit(positionalize(englishSource, translated));
-    } else {
-      // Preserve an existing already-translated entry in the catalog if present
-      // and not marked needs_review.
-      const existingLang = existingEntry?.localizations?.[language];
-      if (!isPlural && existingLang?.stringUnit?.state === 'translated' && existingLang.stringUnit.value) {
-        localizations[language] = stringUnit(positionalize(englishSource, existingLang.stringUnit.value));
-      } else {
-        localizations[language] = stringUnit(englishSource, 'needs_review');
-      }
-    }
-  }
-
-  return localizations;
-}
-
-function buildTargetCatalog(catalogPath, label, targetKeys, plurals, translations) {
-  const existing = readJSON(catalogPath, { sourceLanguage: 'en', strings: {}, version: '1.0' });
-  const existingStrings = existing.strings ?? {};
-
-  const live = new Set(targetKeys);
-  const keys = new Set();
-  const pruned = [];
-
-  for (const key of Object.keys(existingStrings)) {
-    if (!key.trim()) continue;
-    if (prune && !live.has(key)) {
-      pruned.push(key);
-      continue;
-    }
-    keys.add(key);
-  }
-  for (const key of targetKeys) {
-    if (key.trim()) keys.add(key);
-  }
-
-  const strings = {};
-  for (const key of [...keys].sort()) {
-    const existingEntry = existingStrings[key];
-    const entry = {};
-    if (existingEntry?.comment) entry.comment = existingEntry.comment;
-    if (existingEntry?.extractionState) entry.extractionState = existingEntry.extractionState;
-    if (typeof existingEntry?.generatesSymbol === 'boolean') entry.generatesSymbol = existingEntry.generatesSymbol;
-    entry.localizations = localizationsFor(key, existingEntry, plurals, translations);
-    strings[key] = entry;
-  }
-
-  mkdirSync(dirname(catalogPath), { recursive: true });
-  writeFileSync(
-    catalogPath,
-    JSON.stringify({ sourceLanguage: 'en', strings, version: '1.0' }, null, 2) + '\n',
-  );
-
-  const totalKeys = Object.keys(strings).length;
-  console.log(`${label} catalog written: ${totalKeys} keys`);
-  if (pruned.length > 0) {
-    console.log(`  Pruned ${pruned.length} unused key(s) from ${label}`);
-  }
-  return strings;
 }
 
 function buildInfoPlistCatalog(infoPlistItems, translations) {
@@ -295,42 +183,26 @@ function buildInfoPlistCatalog(infoPlistItems, translations) {
 }
 
 function main() {
-  const found = readJSON(join(HERE, 'strings.found.json'), {
-    keys: [],
-    coreKeys: [],
-    appKitKeys: [],
-    infoPlist: [],
-  });
-  const plurals = loadPlurals();
-  const pluralKeys = new Set(Object.keys(plurals));
-
-  const coreExisting = readJSON(CORE_CATALOG_PATH, { strings: {} });
-  const appKitExisting = readJSON(APPKIT_CATALOG_PATH, { strings: {} });
-  const infoPlistItems = found.infoPlist?.length ? found.infoPlist : readInfoPlistDescriptions();
-
-  const allMacKeys = new Set([
-    ...(found.coreKeys ?? []),
-    ...(found.appKitKeys ?? []),
-    ...Object.keys(coreExisting.strings ?? {}),
-    ...Object.keys(appKitExisting.strings ?? {}),
-    ...Object.keys(plurals),
-    ...infoPlistItems.map((item) => item.english),
-  ]);
-
-  const translations = loadAndSeedTranslations(allMacKeys, pluralKeys);
-
-  const coreTargetKeys = new Set(found.coreKeys ?? []);
-  const appKitTargetKeys = new Set(found.appKitKeys ?? []);
-  // Ensure plural keys land in the catalog(s) that reference them (defaulting to AppKit if unreferenced yet).
-  for (const pKey of pluralKeys) {
-    if (!coreTargetKeys.has(pKey) && !appKitTargetKeys.has(pKey)) {
-      appKitTargetKeys.add(pKey);
-    }
+  const foundPath = join(HERE, 'strings.found.json');
+  if (!existsSync(foundPath)) execFileSync(process.execPath, [join(HERE, 'extract.mjs')], { stdio: 'inherit' });
+  const found = JSON.parse(readFileSync(foundPath, 'utf8'));
+  const entries = JSON.parse(readFileSync(ENTRIES_PATH, 'utf8'));
+  const plurals = JSON.parse(readFileSync(join(TRANSLATIONS_DIR, '_plural-keys.json'), 'utf8'));
+  const infoPlist = found.infoPlist?.length ? found.infoPlist : readInfoPlistDescriptions();
+  const core = new Set(found.coreKeys);
+  const appKit = new Set(found.appKitKeys);
+  for (const key of Object.keys(plurals)) {
+    if (!core.has(key)) appKit.add(key);
   }
-
-  buildTargetCatalog(CORE_CATALOG_PATH, 'Core', coreTargetKeys, plurals, translations);
-  buildTargetCatalog(APPKIT_CATALOG_PATH, 'AppKit', appKitTargetKeys, plurals, translations);
-  buildInfoPlistCatalog(infoPlistItems, translations);
+  for (const [target, live] of [['MacOSCleanerCore', core], ['MacOSCleanerAppKit', appKit]]) {
+    const previous = entries[target];
+    if (!prune) for (const key of Object.keys(previous)) live.add(key);
+    entries[target] = Object.fromEntries([...live].sort().map(key => [key, previous[key] ?? {}]));
+  }
+  const keys = new Set([...core, ...appKit, ...infoPlist.map(item => item.english)]);
+  const translations = loadAndSeedTranslations(keys, entries, plurals);
+  writeFileSync(ENTRIES_PATH, JSON.stringify(entries, null, 2) + '\n');
+  buildInfoPlistCatalog(infoPlist, translations);
 }
 
 main();

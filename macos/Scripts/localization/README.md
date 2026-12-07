@@ -4,12 +4,12 @@ Tidybyte for Mac ships 21 languages (`en` plus 20 localized languages matching i
 
 ## Catalogs
 
-Because Tidybyte for Mac is a multi-target SwiftPM package, localization spans three catalogs:
+The SwiftPM build plugin expands the Core and AppKit catalogs and compiles them with Xcode’s `xcstringstool`. On a clean or incremental build, the plugin writes both table types for every language. A table type with no compiler output becomes an empty property list, so removing a plural also removes its old translations.
 
 | Catalog | Source | Output |
 |---|---|---|
-| Core | `Sources/MacOSCleanerCore` (+ MCP targets) | `Sources/MacOSCleanerCore/Resources/Localizable.xcstrings` |
-| AppKit | `Sources/MacOSCleanerAppKit` (+ `MacOSCleaner`) | `Sources/MacOSCleanerAppKit/Resources/Localizable.xcstrings` |
+| Core | `Sources/MacOSCleanerCore` (+ MCP targets) | Core bundle’s `<language>.lproj` tables |
+| AppKit | `Sources/MacOSCleanerAppKit` (+ `MacOSCleaner`) | AppKit bundle’s `<language>.lproj` tables |
 | Info.plist | `Scripts/build-app.sh` usage descriptions | `Configuration/InfoPlist.xcstrings` |
 
 Both SPM resource bundles (`Tidybyte_MacOSCleanerCore.bundle` and `Tidybyte_MacOSCleanerAppKit.bundle`) are embedded in `Tidybyte.app/Contents/Resources/` by `Scripts/build-app.sh`, and their `.lproj` tables are also merged into `Contents/Resources/<lang>.lproj/` alongside compiled `InfoPlist.strings`.
@@ -18,7 +18,7 @@ At runtime, `L10n` (`Sources/MacOSCleanerCore/Localization/MacL10n.swift`) searc
 
 ## Commands
 
-Run from `macos/`:
+Run from `macos/`. After editing Swift strings or translation JSON, refresh and commit the catalog entries, translations and Info.plist changes together.
 
 ```sh
 # Regenerate catalogs, seed shared translations from ios/, and validate
@@ -32,12 +32,17 @@ node Scripts/localization/check.mjs --strict
 ./Scripts/localization/refresh.sh --prune
 ```
 
+The native app-bundle smoke check compares every packaged module table with a fresh `xcstringstool` compilation and checks the merged app tables. Run `python3 Scripts/localization/check-compiled-catalogs.py .build/Tidybyte.app` after building the app. A comparison of expanded source JSON or a SwiftPM fixture with a substitute compiler verifies earlier stages only.
+
 ## Files
 
 | Script / File | Purpose |
 |---|---|
 | `extract.mjs` | Scans Swift sources (`String(localized:)`, SwiftUI `Text`/`Label`/`Button`/..., `L10n.*`) and `Scripts/build-app.sh`, flags `(s)`, `L10n.*(rawValue)`, nested literals, and bare display properties |
-| `build-catalog.mjs` | Seeds matching translations from `../ios/scripts/localization/translations/*.json`, builds Core, AppKit, and InfoPlist `.xcstrings` catalogs |
+| `build-catalog.mjs` | Seeds matching translations from `../ios/scripts/localization/translations/*.json`, records target keys and normalizes format arguments, then builds the Info.plist catalog |
+| `catalog-entries.json` | Keys, Xcode comments, symbol settings and English overrides by SwiftPM target |
+| `render-catalog.py` | Expands the same inputs for the build plugin and for the audit. To inspect a catalog, run `python3 Scripts/localization/render-catalog.py MacOSCleanerCore -`. |
+| `plural-categories.json` | Expected ICU categories for each shipped language, in stable output order |
 | `check.mjs` | Verifies 21-language coverage, placeholder parity, ICU CLDR plural rules, and `InfoPlist.xcstrings` parity |
 | `plural-categories.mjs` | Derives CLDR plural categories per language from `Intl.PluralRules` |
 | `format-placeholders.mjs` | Positional placeholder validator and rewriter |

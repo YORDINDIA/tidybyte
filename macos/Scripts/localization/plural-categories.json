@@ -1,0 +1,94 @@
+{
+  "en": [
+    "one",
+    "other"
+  ],
+  "hi": [
+    "one",
+    "other"
+  ],
+  "bn": [
+    "one",
+    "other"
+  ],
+  "ta": [
+    "one",
+    "other"
+  ],
+  "te": [
+    "one",
+    "other"
+  ],
+  "mr": [
+    "one",
+    "other"
+  ],
+  "gu": [
+    "one",
+    "other"
+  ],
+  "kn": [
+    "one",
+    "other"
+  ],
+  "ml": [
+    "one",
+    "other"
+  ],
+  "pa": [
+    "one",
+    "other"
+  ],
+  "es": [
+    "one",
+    "many",
+    "other"
+  ],
+  "fr": [
+    "one",
+    "many",
+    "other"
+  ],
+  "de": [
+    "one",
+    "other"
+  ],
+  "pt-BR": [
+    "one",
+    "many",
+    "other"
+  ],
+  "it": [
+    "one",
+    "many",
+    "other"
+  ],
+  "ja": [
+    "other"
+  ],
+  "ko": [
+    "other"
+  ],
+  "zh-Hans": [
+    "other"
+  ],
+  "ru": [
+    "one",
+    "few",
+    "many",
+    "other"
+  ],
+  "ar": [
+    "zero",
+    "one",
+    "two",
+    "few",
+    "many",
+    "other"
+  ],
+  "he": [
+    "one",
+    "two",
+    "other"
+  ]
+}

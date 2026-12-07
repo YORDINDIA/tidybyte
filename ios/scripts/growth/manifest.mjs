@@ -29,6 +29,7 @@
 
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
+import { generateCatalogs } from '../localization/build-catalog.mjs';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -50,6 +51,9 @@ export const RENDER_SOURCE_PATHS = [
   LISTINGS_PATH,
   SHORTCUTS_PATH,
   fileURLToPath(import.meta.url),
+  fileURLToPath(new URL('./build-assets.mjs', import.meta.url)),
+  join(ROOT, '../website/public/assets/fonts/fredoka-var-latin.woff2'),
+  join(ROOT, '../website/public/assets/fonts/fredoka-var-latin-ext.woff2'),
 ];
 
 /** Must match `scripts/localization/plural-categories.mjs`. */
@@ -174,25 +178,6 @@ export function artSide(art) {
 
 
 /**
- * Where each surface's copy comes from.
- *
- * `catalog` reads a key from the app's String Catalog. `listing` reads a field
- * from the App Store listing data. `literal` is for the app's own name, which is
- * never translated.
- */
-function readCatalog() {
-  return JSON.parse(readFileSync(CATALOG_PATH, 'utf8')).strings ?? {};
-}
-
-function readListings() {
-  return JSON.parse(readFileSync(LISTINGS_PATH, 'utf8'));
-}
-
-function readShortcuts() {
-  return JSON.parse(readFileSync(SHORTCUTS_PATH, 'utf8')).strings ?? {};
-}
-
-/**
  * Resolves one copy reference for one language.
  *
  * Returns the English source when a translation is missing, and records the miss
@@ -247,10 +232,11 @@ export function resolveCopy(ref, language, sources, missing) {
 }
 
 export function loadSources() {
+  const { app, shortcuts } = generateCatalogs();
   return {
-    catalog: readCatalog(),
-    listings: readListings(),
-    shortcuts: readShortcuts(),
+    catalog: app.strings,
+    listings: JSON.parse(readFileSync(LISTINGS_PATH, 'utf8')),
+    shortcuts: shortcuts.strings,
   };
 }
 

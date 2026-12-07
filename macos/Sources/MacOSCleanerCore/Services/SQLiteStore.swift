@@ -478,11 +478,7 @@ public actor SQLiteStore {
     }
 
     public func saveFileHashes(_ entries: [FileHashCacheEntry]) throws {
-        try withTransaction {
-            for entry in entries {
-                try upsert(entry, id: entry.path, table: .fileHashes)
-            }
-        }
+        try saveAll(entries, idKeyPath: \.path, table: .fileHashes)
     }
 
     /// Cached full hash for `path`, valid only when size and mtime both match.
@@ -526,12 +522,19 @@ public actor SQLiteStore {
         return entriesByPath
     }
 
-    /// File records for a path prefix, using the v5 file_path index instead of
-    /// a full-table JSON scan.
+    /// Exact path and its descendants, in creation order. Under SQLite's BINARY
+    /// collation the next byte after "/" is "0", so this indexed half-open range
+    /// contains every descendant even when file names contain LIKE wildcards.
     public func loadFileRecords(matchingPrefix prefix: String) throws -> [FileRecord] {
-        try selectJSON(
-            "SELECT json FROM \(SQLiteTable.fileRecords.rawValue) WHERE file_path = ? OR file_path LIKE ? ORDER BY created_at",
-            values: [.text(prefix), .text(prefix + "/%")],
+        var base = prefix
+        while base.hasSuffix("/") { base.removeLast() }
+        return try selectJSON(
+            """
+            SELECT json FROM file_records
+            WHERE file_path = ? OR (file_path >= ? AND file_path < ?)
+            ORDER BY created_at, rowid
+            """,
+            values: [.text(base), .text(base + "/"), .text(base + "0")],
             as: FileRecord.self
         )
     }
@@ -782,13 +785,7 @@ public actor SQLiteStore {
                 ],
                 as: MemoryRule.self
             )
-            let actionTypeMatches: (MemoryRule) -> Bool = { candidate in
-                candidate.actionType == actionType
-            }
-            let match = existing.first { candidate in
-                actionTypeMatches(candidate)
-                    && (!matchOnRuleText || candidate.rule == rule.rule)
-            }
+            let match = existing.first { !matchOnRuleText || $0.rule == rule.rule }
             guard let match else {
                 try upsert(rule, id: rule.id, table: .memoryRules)
                 return nil
@@ -1100,7 +1097,8 @@ public actor SQLiteStore {
                 UPDATE \(table.rawValue)
                 SET id = id || '::' || scan_session_id
                 WHERE scan_session_id IS NOT NULL
-                  AND id NOT LIKE '%::' || scan_session_id
+                  AND scan_session_id != ''
+                  AND substr(id, -length('::' || scan_session_id)) != '::' || scan_session_id
                 """,
                 database: database
             )

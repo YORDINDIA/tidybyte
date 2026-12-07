@@ -11,15 +11,28 @@ final class AppNavigation {
     var storagePath: [StorageRoute] = []
     private(set) var swipeDismissRequestID = UUID()
 
-    /// One‑shot channel for external tabs (e.g., Storage) to launch a Swipe session
-    /// with a custom filter. SwipeHomeView consumes this via `consumePendingSwipeFilter()`.
-    private(set) var pendingSwipeFilter: SwipeFilter?
-    /// The saved deck of `pendingSwipeFilter`, set with it.
-    private(set) var pendingSwipeDeckKey: String?
+    /// Only the most recent external destination can replay after deletion review.
+    private enum Destination {
+        case link(DeepLink)
+        case session(SwipeFilter, deckKey: String?)
+    }
 
-    /// A navigation request parked because a mounted session still holds
-    /// uncommitted deletions. See `parkIfSessionHasPendingDeletions`.
-    private(set) var deferredLink: DeepLink?
+    private var pending: Destination?
+
+    var pendingSwipeFilter: SwipeFilter? {
+        guard case let .session(filter, _) = pending else { return nil }
+        return filter
+    }
+
+    var pendingSwipeDeckKey: String? {
+        guard case let .session(_, key) = pending else { return nil }
+        return key
+    }
+
+    var deferredLink: DeepLink? {
+        guard case let .link(link) = pending else { return nil }
+        return link
+    }
 
     /// The live swipe session, weakly held through its completion screen.
     /// Lets deep-link launches respect the session's
@@ -86,14 +99,7 @@ final class AppNavigation {
     /// Programmatic switches (deep links, App Intents) go through `handle` or
     /// the `show…` methods instead, where parking is the whole point.
     func selectTabManually(_ tab: AppTab) {
-        // Both parked channels, not just the deep link. `showSwipeSession(filter:)`
-        // parks its filter in its own one-shot channel, and `SwipeHomeView`
-        // consumes that on the next appearance — so leaving it queued means the
-        // user's deliberate tab tap is followed, minutes later, by a session
-        // starting on a filter they never chose.
-        deferredLink = nil
-        pendingSwipeFilter = nil
-        pendingSwipeDeckKey = nil
+        pending = nil
         selectedTab = tab
     }
 
@@ -102,6 +108,7 @@ final class AppNavigation {
     /// Not gated: this replaces the Storage stack, which never hosts a swipe
     /// session, so any session in the Cleanup stack survives untouched.
     func showActivity() {
+        pending = nil
         storagePath = [.activity]
         selectedTab = .storage
     }
@@ -120,7 +127,7 @@ final class AppNavigation {
     /// the old one afterwards would override the choice the user just made.
     private func parkIfSessionHasPendingDeletions(_ link: DeepLink) -> Bool {
         if let session = activeSwipeSession, session.needsDeletionDecision {
-            deferredLink = link
+            pending = .link(link)
             // The review is presented by the session view, and a session started
             // from a cleanup tool lives on the Cleanup tab. Parking without
             // switching left a widget or intent tap on the Storage tab looking
@@ -133,7 +140,7 @@ final class AppNavigation {
             session.requestDeletionReview()
             return true
         }
-        deferredLink = nil
+        pending = nil
         return false
     }
 
@@ -153,7 +160,7 @@ final class AppNavigation {
         guard let link = deferredLink else { return }
         if let session = activeSwipeSession, session.needsDeletionDecision { return }
         guard !isShowingSwipeCompletion else { return }
-        deferredLink = nil
+        pending = nil
         handle(link)
     }
 
@@ -176,26 +183,22 @@ final class AppNavigation {
         // A mounted session with uncommitted deletions must not be torn down
         // blindly — surface its completion review instead; the queued filter
         // replays when the user next lands on the swipe home (A1).
-        pendingSwipeDeckKey = deckKey
+        pending = .session(filter, deckKey: deckKey)
         if let session = activeSwipeSession, session.needsDeletionDecision {
-            pendingSwipeFilter = filter
             // Switch to the tab that hosts the session. The review is requested
             // on that session, so switching to `.swipe` would show nothing.
             selectedTab = activeSwipeSessionTab ?? .swipe
             session.requestDeletionReview()
             return
         }
-        pendingSwipeFilter = filter
         selectedTab = .swipe
     }
 
     /// Consumes the pending filter (called by SwipeHomeView). Returns nil after first call.
     func consumePendingSwipeFilter() -> SwipeFilter? {
-        defer {
-            pendingSwipeFilter = nil
-            pendingSwipeDeckKey = nil
-        }
-        return pendingSwipeFilter
+        guard let filter = pendingSwipeFilter else { return nil }
+        pending = nil
+        return filter
     }
 }
 

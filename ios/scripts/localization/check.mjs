@@ -20,11 +20,10 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LANGUAGES, pluralCategories, pluralCategoriesDisagree } from './plural-categories.mjs';
+import { generateCatalogs } from './build-catalog.mjs';
 import { argumentsMatch } from './format-placeholders.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const CATALOG_PATH = join(ROOT, 'Tidybyte/Resources/Localizable.xcstrings');
-const APP_SHORTCUTS_CATALOG_PATH = join(ROOT, 'Tidybyte/Resources/AppShortcuts.xcstrings');
 const PLURAL_KEYS_PATH = join(ROOT, 'scripts/localization/translations/_plural-keys.json');
 const INFO_PLIST_CATALOG_PATH = join(ROOT, 'Tidybyte/InfoPlist.xcstrings');
 const PROJECT_YML_PATH = join(ROOT, 'project.yml');
@@ -82,12 +81,7 @@ function entryValues(entry, language) {
   return null;
 }
 
-function checkCatalog(path, label) {
-  if (!existsSync(path)) {
-    fail(`${label} catalog not found at ${path}`);
-    return;
-  }
-  const catalog = JSON.parse(readFileSync(path, 'utf8'));
+function checkCatalog(catalog, label) {
   const strings = catalog.strings ?? {};
   const keys = Object.keys(strings);
   const pluralKeys = new Set(
@@ -293,16 +287,8 @@ function checkInfoPlistCatalog() {
  *    Fewer means the user has fewer ways to trigger the shortcut, which is a
  *    real functional loss even though the primary phrase still works.
  */
-function checkAppShortcutsCatalog() {
+function checkAppShortcutsCatalog(catalog) {
   const label = 'App Shortcuts';
-  let catalog;
-  try {
-    catalog = JSON.parse(readFileSync(APP_SHORTCUTS_CATALOG_PATH, 'utf8'));
-  } catch {
-    fail(`${label}: ${APP_SHORTCUTS_CATALOG_PATH} is missing or unreadable`);
-    return;
-  }
-
   const strings = catalog.strings ?? {};
   const keys = Object.keys(strings);
   if (keys.length === 0) {
@@ -390,10 +376,11 @@ function checkPluralRulesMatchICU() {
 }
 
 checkPluralRulesMatchICU();
-checkCatalog(CATALOG_PATH, 'App');
+const { app, shortcuts } = generateCatalogs();
+checkCatalog(app, 'App');
 console.log('');
 console.log('App Shortcuts:');
-checkAppShortcutsCatalog();
+checkAppShortcutsCatalog(shortcuts);
 checkInfoPlistCatalog();
 
 console.log('');

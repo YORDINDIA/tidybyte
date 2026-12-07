@@ -111,7 +111,10 @@ private final class BundleCache: @unchecked Sendable {
         var resolved: [Bundle] = []
         var seenURLs: Set<URL> = []
         for base in discoveredBaseBundlesLocked() {
-            guard let path = base.path(forResource: language.rawValue, ofType: "lproj"),
+            // SwiftPM lowercases regional and script tags in its bundles.
+            let path = base.path(forResource: language.rawValue, ofType: "lproj")
+                ?? base.path(forResource: language.rawValue.lowercased(), ofType: "lproj")
+            guard let path,
                   let localized = Bundle(path: path),
                   seenURLs.insert(localized.bundleURL).inserted else {
                 continue

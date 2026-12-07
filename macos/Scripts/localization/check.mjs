@@ -12,33 +12,20 @@
  *      exists in `Configuration/InfoPlist.xcstrings` with matching English source.
  */
 
+import { execFileSync } from 'node:child_process';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LANGUAGES, pluralCategories, pluralCategoriesDisagree } from './plural-categories.mjs';
+import { EXPECTED_CATEGORIES, LANGUAGES, pluralCategories, pluralCategoriesDisagree } from './plural-categories.mjs';
 import { argumentsMatch } from './format-placeholders.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
-const CORE_CATALOG_PATH = join(ROOT, 'Sources/MacOSCleanerCore/Resources/Localizable.xcstrings');
-const APPKIT_CATALOG_PATH = join(ROOT, 'Sources/MacOSCleanerAppKit/Resources/Localizable.xcstrings');
 const PLURAL_KEYS_PATH = join(HERE, 'translations/_plural-keys.json');
 const INFO_PLIST_CATALOG_PATH = join(ROOT, 'Configuration/InfoPlist.xcstrings');
 const BUILD_APP_PATH = join(ROOT, 'Scripts/build-app.sh');
 
 const PLURAL_CATEGORIES = pluralCategories();
-
-const EXPECTED_CATEGORIES = {
-  en: ['one', 'other'], hi: ['one', 'other'], bn: ['one', 'other'],
-  ta: ['one', 'other'], te: ['one', 'other'], mr: ['one', 'other'],
-  gu: ['one', 'other'], kn: ['one', 'other'], ml: ['one', 'other'],
-  pa: ['one', 'other'], es: ['one', 'many', 'other'], fr: ['one', 'many', 'other'],
-  de: ['one', 'other'], 'pt-BR': ['one', 'many', 'other'], it: ['one', 'many', 'other'],
-  ja: ['other'], ko: ['other'], 'zh-Hans': ['other'],
-  ru: ['one', 'few', 'many', 'other'],
-  ar: ['zero', 'one', 'two', 'few', 'many', 'other'],
-  he: ['one', 'two', 'other'],
-};
 
 const strict = process.argv.includes('--strict');
 let failures = 0;
@@ -56,12 +43,10 @@ function entryValues(entry, language) {
   return null;
 }
 
-function checkCatalog(path, label) {
-  if (!existsSync(path)) {
-    fail(`${label} catalog not found at ${path}`);
-    return;
-  }
-  const catalog = JSON.parse(readFileSync(path, 'utf8'));
+function checkCatalog(target, label) {
+  const catalog = JSON.parse(execFileSync('python3', [join(HERE, 'render-catalog.py'), target, '-'], {
+    encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
+  }));
   const strings = catalog.strings ?? {};
   const keys = Object.keys(strings);
   const pluralKeys = new Set(
@@ -243,8 +228,8 @@ function checkPluralRulesMatchICU() {
 }
 
 checkPluralRulesMatchICU();
-checkCatalog(CORE_CATALOG_PATH, 'Core');
-checkCatalog(APPKIT_CATALOG_PATH, 'AppKit');
+checkCatalog('MacOSCleanerCore', 'Core');
+checkCatalog('MacOSCleanerAppKit', 'AppKit');
 checkInfoPlistCatalog();
 
 console.log('');

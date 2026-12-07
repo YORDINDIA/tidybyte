@@ -97,21 +97,13 @@ struct ExecutionRequest: Identifiable {
         let targetIDs = Set(actions.flatMap(\.targets))
         let targetPaths = Set(files.filter { targetIDs.contains($0.id) }.map { $0.url.standardizedFileURL.path })
         let targets = targetPaths.compactMap { byPath[$0] }
-            .sorted { $0.url.path.count < $1.url.path.count }
         let totals = ExploreSubtreeIndex.totals(files: Array(byPath.values))
-        var coveredFolders: [String] = []
-        var bytes: Int64 = 0
-        for target in targets {
-            let path = target.url.standardizedFileURL.path
-            guard !coveredFolders.contains(where: { path.hasPrefix($0 + "/") }) else { continue }
+        return ReclaimableBytes.total(for: targets) { target, path in
             if target.kind == .directory || target.kind == .package {
-                coveredFolders.append(path)
-                bytes += max(target.sizeBytes, totals[path] ?? 0)
-            } else {
-                bytes += max(0, target.sizeBytes)
+                return max(target.sizeBytes, totals[path] ?? 0)
             }
+            return max(0, target.sizeBytes)
         }
-        return bytes
     }
 
     @MainActor

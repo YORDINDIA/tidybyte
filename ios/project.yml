@@ -4,6 +4,7 @@ options:
   deploymentTarget:
     iOS: "17.0"
   xcodeVersion: "16.0"
+  preGenCommand: node scripts/localization/build-catalog.mjs --project
   createIntermediateGroups: true
   groupSortPosition: top
 
@@ -39,6 +40,34 @@ settings:
     SWIFT_EMIT_LOC_STRINGS: YES
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
 
+# The app and widget compile the same generated catalog. Both depend on its
+# single writer, including when Xcode builds an existing project after a translation edit.
+aggregateTargets:
+  AppCatalog:
+    targets: []
+    buildScripts:
+      - name: Generate app and widget strings
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - "$(SRCROOT)/package.json"
+          - "$(SRCROOT)/scripts/localization"
+        inputFileLists:
+          - "$(SRCROOT)/scripts/localization/.xcode-node.xcfilelist"
+        outputFiles:
+          - "$(SRCROOT)/Tidybyte/Resources/Localizable.xcstrings"
+          - "$(SRCROOT)/Tidybyte/Resources/AppShortcuts.xcstrings"
+          - "$(SRCROOT)/.catalog-stage"
+        script: |
+          set -eu
+          cd "$SRCROOT"
+          export CATALOG_STAGING_DIR="$SCRIPT_OUTPUT_FILE_2"
+          node_path=$(cat "$SCRIPT_INPUT_FILE_LIST_0")
+          if [ ! -x "$node_path" ]; then
+            echo "Run xcodegen generate with Node on PATH to refresh its executable path." >&2
+            exit 1
+          fi
+          exec "$node_path" scripts/localization/build-catalog.mjs
+
 targets:
   Tidybyte:
     type: application
@@ -58,6 +87,8 @@ targets:
       # Listing it again here makes the build fail with "Cannot have multiple
       # InfoPlist.xcstrings files in same target", so it is deliberately absent.
     dependencies:
+      - target: AppCatalog
+        link: false
       - target: TidybyteWidget
         embed: true
     entitlements:
@@ -87,6 +118,9 @@ targets:
 
   TidybyteWidget:
     type: app-extension
+    dependencies:
+      - target: AppCatalog
+        link: false
     platform: iOS
     sources:
       - path: TidybyteWidget

@@ -34,6 +34,7 @@
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { generateCatalogs } from './build-catalog.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -1009,12 +1010,10 @@ function scanAppShortcutPhrases() {
 }
 
 function loadCatalog() {
-  const path = join(ROOT, 'Tidybyte/Resources/Localizable.xcstrings');
-  try {
-    return JSON.parse(readFileSync(path, 'utf8'));
-  } catch {
-    return { strings: {} };
+  if (process.argv.includes('--synced-catalog')) {
+    return JSON.parse(readFileSync(join(ROOT, 'Tidybyte/Resources/Localizable.xcstrings'), 'utf8'));
   }
+  return generateCatalogs().app;
 }
 
 /**
@@ -1245,6 +1244,7 @@ function main() {
   // through `AppShortcuts.xcstrings`, not `Localizable.xcstrings`, so demanding
   // them here would fail the check against the wrong catalog. `scanShortcuts`
   // validates them against their own catalog instead.
+  const catalog = loadCatalog();
   const shortcuts = scanShortcuts();
 
   const unique = new Map();
@@ -1258,7 +1258,6 @@ function main() {
     }
   }
 
-  const catalog = loadCatalog();
   const known = new Set(Object.keys(catalog.strings ?? {}));
   // The catalog's own source-language entry counts as present.
   const missing = [...unique.keys()].filter((key) => !known.has(key));

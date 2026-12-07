@@ -250,63 +250,22 @@ final class MediaLibraryStatsTests: XCTestCase {
     /// a live photo library for the "original still present" branches, so there
     /// the semantics are pinned here instead of going untested.
     func testReconcileResolutionDecisionTable() {
-        // Original gone + replacement journaled → the swap finished.
-        XCTAssertEqual(
-            CompressionJournal.resolution(originalExists: false, replacementId: "r", saveAttempted: true),
-            .completed
-        )
-        // Original gone, nothing journaled → the user deleted it outside the swap.
-        XCTAssertEqual(
-            CompressionJournal.resolution(originalExists: false, replacementId: nil, saveAttempted: true),
-            .failed
-        )
-        // Both copies exist → remove the orphan.
-        XCTAssertEqual(
-            CompressionJournal.resolution(originalExists: true, replacementId: "r", saveAttempted: true),
-            .deleteOrphanThenFail(id: "r")
-        )
-        // Both copies exist, per the record's own replacement id — `saveAttempted`
-        // must not change that (a rollback may have cleared the id, not the flag).
-        XCTAssertEqual(
-            CompressionJournal.resolution(originalExists: true, replacementId: "r", saveAttempted: false),
-            .deleteOrphanThenFail(id: "r")
-        )
-        // Both copies exist and the batch meant to replace the original (an app
-        // kill before the one delete commit) → finish the swap, keep the copy.
-        XCTAssertEqual(
-            CompressionJournal.resolution(originalExists: true, replacementId: "r", saveAttempted: true, deletesOriginal: true),
-            .deleteOriginalThenComplete
-        )
-        // The copy is gone: the original is the only version, so never delete
-        // it. Removing the absent copy settles the row as failed.
-        XCTAssertEqual(
-            CompressionJournal.resolution(originalExists: true, replacementId: "r", saveAttempted: true, deletesOriginal: true, replacementExists: false),
-            .deleteOrphanThenFail(id: "r")
-        )
-        // The intent changes nothing once the original is gone, or with no copy.
-        XCTAssertEqual(
-            CompressionJournal.resolution(originalExists: false, replacementId: "r", saveAttempted: true, deletesOriginal: true),
-            .completed
-        )
-        XCTAssertEqual(
-            CompressionJournal.resolution(originalExists: true, replacementId: nil, saveAttempted: true, deletesOriginal: true),
-            .failedWithPossibleOrphan
-        )
-        XCTAssertEqual(
-            CompressionJournal.resolution(originalExists: true, replacementId: nil, saveAttempted: false, deletesOriginal: true),
-            .dropRow
-        )
-        // Original only, no library write had begun → nothing durable, drop it.
-        XCTAssertEqual(
-            CompressionJournal.resolution(originalExists: true, replacementId: nil, saveAttempted: false),
-            .dropRow
-        )
-        // Original only, but the library write HAD begun → a copy may exist that
-        // the journal cannot name; it must not be dropped silently.
-        XCTAssertEqual(
-            CompressionJournal.resolution(originalExists: true, replacementId: nil, saveAttempted: true),
-            .failedWithPossibleOrphan
-        )
+        // The five flags span the complete input domain modulo the name of the copy.
+        for bits in 0..<32 {
+            let original = bits & 1 != 0, named = bits & 2 != 0, attempted = bits & 4 != 0
+            let replace = bits & 8 != 0, copyExists = bits & 16 != 0
+            let resolution = CompressionJournal.resolution(
+                originalExists: original, replacementId: named ? "copy" : nil,
+                saveAttempted: attempted, deletesOriginal: replace, replacementExists: copyExists
+            )
+            XCTAssertEqual(resolution == .completed, !original && named, "flags=\(bits)")
+            XCTAssertEqual(resolution == .failed, !original && !named, "flags=\(bits)")
+            XCTAssertEqual(resolution == .dropRow, original && !named && !attempted, "flags=\(bits)")
+            XCTAssertEqual(resolution == .failedWithPossibleOrphan, original && !named && attempted, "flags=\(bits)")
+            // Only a verified surviving copy and recorded user intent authorize deleting the original.
+            XCTAssertEqual(resolution == .deleteOriginalThenComplete, original && named && copyExists && replace, "flags=\(bits)")
+            XCTAssertEqual(resolution == .deleteOrphanThenFail(id: "copy"), original && named && !(copyExists && replace), "flags=\(bits)")
+        }
     }
 
     func testMarkSaveAttemptedPersistsOnTheRow() throws {

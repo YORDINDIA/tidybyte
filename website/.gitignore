@@ -15,3 +15,6 @@ dist/
 
 # Landing-page visual QA screenshots (scripts/shoot-landing.mjs)
 .preview-shots/
+
+# Localized components rebuilt from HomeMain and the translation dictionaries
+src/generated/home/

@@ -1,3 +1,7 @@
+import { ELEMENT_NODE, TEXT_NODE, parse } from "ultrahtml";
+import { querySelectorAll } from "ultrahtml/selector";
+import { plainText } from "./plain-text.js";
+
 // Escape '<' in JSON so metadata cannot close the script element.
 export function blogArticleScript(meta) {
   const blog = meta.blog;
@@ -21,4 +25,29 @@ export function blogArticleScript(meta) {
   };
   const json = JSON.stringify(article, null, 2).replaceAll('<', '\\u003c');
   return `\n\n  <!-- Structured Data: Article -->\n  <script type="application/ld+json">\n${json}\n  </script>`;
+}
+
+// Use the article's authored text before the shared evidence-claim rules run on
+// both outputs. Inline emphasis and links contribute their text; icons do not.
+function textContent(node) {
+  if (node.type === TEXT_NODE) return node.value;
+  if (node.type !== ELEMENT_NODE || node.name === "svg" || Object.hasOwn(node.attributes, "hidden")) return "";
+  if (node.attributes["aria-hidden"] === "true" || node.name === "style" || node.name === "script") return "";
+  const content = node.children.map(textContent).join("");
+  return ["br", "p", "div", "li", "blockquote"].includes(node.name) ? ` ${content} ` : content;
+}
+
+export function blogFaqScript(body) {
+  const summaries = querySelectorAll(parse(body), "details > summary.faq-summary");
+  if (!summaries.length) return "\n";
+  const mainEntity = summaries.map((summary) => {
+    const answer = summary.parent.children.filter((node) => node !== summary).map(textContent).join("");
+    return {
+      "@type": "Question", name: plainText(textContent(summary)),
+      acceptedAnswer: { "@type": "Answer", text: plainText(answer) },
+    };
+  });
+  const faq = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity };
+  const json = JSON.stringify(faq, null, 2).replaceAll("<", "\\u003c");
+  return `\n\n  <!-- Structured Data: FAQPage -->\n  <script type="application/ld+json">\n${json}\n  </script>\n`;
 }

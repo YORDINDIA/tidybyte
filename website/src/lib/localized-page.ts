@@ -11,7 +11,7 @@
 // The landing page body is a real Astro component,
 // src/components/HomeMain.astro. build-site-translations.mjs reads that file
 // and writes one translated component per language to
-// src/content/pages/index.<slug>.astro; this module loads those generated
+// src/generated/home/index.<slug>.astro; this module loads those generated
 // components (for rendering) and their raw text (for the FAQ JSON-LD rebuild
 // and the .md alternates).
 import type { PageMeta } from "../data/page-meta";
@@ -29,12 +29,12 @@ const TITLE_MAX = 65;
 const DESCRIPTION_MAX = 165;
 
 /** The generated localized landing components, ready to render. */
-const localizedComponents = import.meta.glob("../content/pages/index.*.astro", {
+const localizedComponents = import.meta.glob("../generated/home/index.*.astro", {
   eager: true,
 }) as Record<string, any>;
 
 /** The same files as raw text, for the FAQ rebuild and .md alternates. */
-const localizedSources = import.meta.glob("../content/pages/index.*.astro", {
+const localizedSources = import.meta.glob("../generated/home/index.*.astro", {
   query: "?raw",
   import: "default",
   eager: true,
@@ -228,11 +228,11 @@ export function localizedHomeMeta(lang: SiteLanguage): PageMeta {
  * build.
  */
 export function localizedHomeContent(lang: SiteLanguage): string {
-  const key = `../content/pages/index.${lang.slug}.astro`;
+  const key = `../generated/home/index.${lang.slug}.astro`;
   const raw = localizedSources[key];
   if (!raw) {
     throw new Error(
-      `missing generated component ${key} — run scripts/localization/site/build-site-translations.mjs`,
+      `missing generated component ${key} for ${lang.code}`,
     );
   }
   return raw.replace(FRONTMATTER, "").replaceAll("{iosVersion}", IOS_VERSION);
@@ -240,11 +240,11 @@ export function localizedHomeContent(lang: SiteLanguage): string {
 
 /** The generated Astro component for a localized landing page. */
 export function localizedHomeComponent(lang: SiteLanguage): any {
-  const key = `../content/pages/index.${lang.slug}.astro`;
+  const key = `../generated/home/index.${lang.slug}.astro`;
   const mod = localizedComponents[key];
   if (!mod) {
     throw new Error(
-      `missing generated component ${key} — run scripts/localization/site/build-site-translations.mjs`,
+      `missing generated component ${key} for ${lang.code}`,
     );
   }
   return mod.default;

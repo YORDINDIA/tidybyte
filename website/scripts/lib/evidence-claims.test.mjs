@@ -17,3 +17,21 @@ test("preserves headings while sanitizing authored HTML", () => {
   assert.match(sanitized, /Results vary by library/);
   assert.doesNotMatch(sanitized, /500 screenshots/);
 });
+
+// 7113987. The same unsupported quantity is neutralized for each supported
+// attribution, while already-neutral product instructions and headings survive.
+test("authored claim amounts and attribution do not leak into rendered body copy", () => {
+  for (const attribution of ["Users reported", "We tested", "A survey found"]) {
+    for (const amount of [0, 1, 500, 999999]) {
+      const claim = `${attribution} ${amount} duplicate photos.`;
+      const instruction = "Choose the items you want to keep.";
+      const title = `<h2>Review ${amount} photos</h2>`;
+      const expected = sanitizeEvidenceText(claim);
+      assert.match(expected, /Results vary by library/);
+      assert.ok(!expected.includes(String(amount)));
+      const body = `<p>${claim} ${instruction}</p>`;
+      assert.equal(sanitizeEvidenceHtml(title + body), `${title}<p>${expected} ${instruction}</p>`);
+      assert.equal(sanitizeEvidenceText(expected), expected);
+    }
+  }
+});

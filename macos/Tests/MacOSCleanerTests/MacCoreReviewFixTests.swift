@@ -79,18 +79,28 @@ final class MacCoreReviewFixTests: XCTestCase {
 
     // MARK: - Duplicate detection: hard links and change stamps
 
-    func testHardLinkedMembersLeaveNoTrashTarget() {
-        let first = fileRecord(id: "a", path: "/tmp/tidybyte-test/a.txt", linkCount: 2)
-        let second = fileRecord(id: "b", path: "/tmp/tidybyte-test/b.txt", linkCount: 2)
-        XCTAssertNil(DuplicateDetector.selectKeeper(sortedNewestFirst: [first, second]))
-    }
-
-    func testHardLinkedKeeperIsKeptAndSeparateCopyIsTheTarget() throws {
-        let linked = fileRecord(id: "linked", path: "/tmp/tidybyte-test/linked.txt", linkCount: 2)
-        let copy = fileRecord(id: "copy", path: "/tmp/tidybyte-test/copy.txt", linkCount: 1)
-        let result = try XCTUnwrap(DuplicateDetector.selectKeeper(sortedNewestFirst: [copy, linked]))
-        XCTAssertEqual(result.keeper.id, "linked")
-        XCTAssertEqual(result.duplicates.map(\.id), ["copy"])
+    func testHardLinksNeverBecomeDuplicateTargets() {
+        // Enumerate every ordered group up to five copies, with both unknown and
+        // single-link metadata and a hard-linked file in every possible position.
+        let linkCounts: [Int?] = [nil, 1, 2]
+        var groups: [[FileRecord]] = [[]]
+        for depth in 1...5 {
+            groups = groups.flatMap { prefix in
+                linkCounts.map { count in
+                    var record = fileRecord(id: String(depth), path: "/tmp/copy-\(depth)", linkCount: 1)
+                    record.linkCount = count
+                    return prefix + [record]
+                }
+            }
+            for group in groups {
+                let linked = group.filter { ($0.linkCount ?? 1) > 1 }
+                let keeperID = (linked.first ?? group[0]).id
+                let targets = group.filter { $0.id != keeperID && !linked.map(\.id).contains($0.id) }
+                let result = DuplicateDetector.selectKeeper(sortedNewestFirst: group)
+                XCTAssertEqual(result?.keeper.id, targets.isEmpty ? nil : keeperID)
+                XCTAssertEqual(result?.duplicates.map(\.id) ?? [], targets.map(\.id))
+            }
+        }
     }
 
     func testChangeStampReportsInodeAndNanosecondChangeTime() throws {

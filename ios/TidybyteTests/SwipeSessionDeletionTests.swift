@@ -133,15 +133,41 @@ final class SwipeSessionDeletionTests: XCTestCase {
         XCTAssertEqual(vm.pendingDeletionBytes, 49 * 8_000_000)
     }
 
-    func testDeckDetailsReplaceOnlyListedCardsInTheWindow() {
-        var deck = ["a", "b", "c"].map(makeAsset(id:))
-        var detailA = makeAsset(id: "a")
-        detailA.assetOrigin = .camera
-        var detailC = makeAsset(id: "c")
-        detailC.assetOrigin = .camera
-        // "b" is missing from the details (deleted elsewhere) and keeps its listing.
-        SwipeSessionViewModel.apply(["a": detailA, "c": detailC], to: &deck, in: 0..<2)
-        XCTAssertEqual(deck.map(\.assetOrigin), [.camera, .unknown, .unknown])
+    func testDetailWindowsAreBoundedAndCoverTheDeckWithoutGaps() {
+        for count in [0, 1, 39, 40, 41, 79, 80, 81, 27_000] {
+            var offset = 0
+            while offset < count {
+                let window = SwipeSessionViewModel.detailRange(startingAt: offset, count: count)
+                XCTAssertEqual(window, offset..<min(offset + 40, count))
+                guard window.upperBound > offset else { return XCTFail("Window did not advance") }
+                offset = window.upperBound
+            }
+            XCTAssertEqual(SwipeSessionViewModel.detailRange(startingAt: count, count: count), count..<count)
+        }
+    }
+
+    func testDeckDetailsReplaceExactlyTheAvailableCardsInEachWindow() {
+        let assets = ["a", "b", "c", "d"].map(makeAsset(id:))
+        for mask in 0..<16 {
+            var available: [String: AssetSummary] = [:]
+            for i in assets.indices where mask & (1 << i) != 0 {
+                var asset = assets[i]
+                asset.assetOrigin = .camera
+                available[asset.id] = asset
+            }
+            for start in 0...assets.count {
+                for end in start...assets.count {
+                    var deck = assets
+                    let range = start..<end
+                    SwipeSessionViewModel.apply(available, to: &deck, in: range)
+                    XCTAssertEqual(deck.map(\.id), assets.map(\.id))
+                    for i in deck.indices {
+                        let replaced = range.contains(i) && available[assets[i].id] != nil
+                        XCTAssertEqual(deck[i].assetOrigin, replaced ? .camera : .unknown)
+                    }
+                }
+            }
+        }
     }
 
     func testSwipeLeftDoesNotDoubleCountAlreadyPendingAsset() throws {

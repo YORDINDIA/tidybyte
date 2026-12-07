@@ -55,17 +55,18 @@
     else window.history.replaceState(state, '', url);
   }
 
-  function filteredPosts() {
-    var list = cards.filter(function (card) {
-      if (state.cat === 'all') return true;
-      return (card.getAttribute('data-cats') || '').split(' ').indexOf(state.cat) !== -1;
+  // The prerendered cards and their categories stay fixed while browsing.
+  var newest = cards.slice().sort(function (a, b) {
+    return (b.getAttribute('data-date') || '').localeCompare(a.getAttribute('data-date') || '');
+  });
+  var byCategory = new Map(CATS.map(function (cat) { return [cat, []]; }));
+  newest.forEach(function (card) {
+    new Set(card.getAttribute('data-cats').split(' ')).forEach(function (cat) {
+      if (byCategory.has(cat)) byCategory.get(cat).push(card);
     });
-    // Newest first (stable for equal dates, which preserves DOM order).
-    list.sort(function (a, b) {
-      return (b.getAttribute('data-date') || '').localeCompare(a.getAttribute('data-date') || '');
-    });
-    return list;
-  }
+  });
+  byCategory.set('all', newest);
+  var visible = new Set(cards.filter(function (card) { return !card.classList.contains('hidden'); }));
 
   function applyChips() {
     chips.forEach(function (chip) {
@@ -81,7 +82,7 @@
   }
 
   function render(focusHeading) {
-    var posts = filteredPosts();
+    var posts = byCategory.get(state.cat);
     var total = posts.length;
     var totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
     if (state.page > totalPages) state.page = totalPages;
@@ -93,17 +94,17 @@
     // that persist across a filter keep the delay they had, because changing
     // animation-delay on a finished animation would push it back into its
     // delay phase and flash the card out again.
-    var wasVisible = [];
-    cards.forEach(function (card) {
-      if (!card.classList.contains('hidden')) wasVisible.push(card);
+    var pageCards = posts.slice(start, end);
+    var nextVisible = new Set(pageCards);
+    visible.forEach(function (card) {
+      if (!nextVisible.has(card)) card.classList.add('hidden');
     });
-    cards.forEach(function (card) { card.classList.add('hidden'); });
-    posts.slice(start, end).forEach(function (card, index) {
-      if (wasVisible.indexOf(card) === -1) {
-        card.style.setProperty('--i', String(Math.min(index, 7)));
-      }
+    pageCards.forEach(function (card, index) {
+      if (visible.has(card)) return;
+      card.style.setProperty('--i', String(Math.min(index, 7)));
       card.classList.remove('hidden');
     });
+    visible = nextVisible;
 
     if (gridHeading) {
       gridHeading.textContent = state.cat === 'all' ? 'All posts' : CAT_LABELS[state.cat];
@@ -191,7 +192,7 @@
 
   if (nextBtn) {
     nextBtn.addEventListener('click', function () {
-      var totalPages = Math.max(1, Math.ceil(filteredPosts().length / PER_PAGE));
+      var totalPages = Math.max(1, Math.ceil(byCategory.get(state.cat).length / PER_PAGE));
       if (state.page < totalPages) {
         state.page += 1;
         syncUrl('push');

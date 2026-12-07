@@ -3,6 +3,7 @@ export interface BlogPostMeta {
   imageAlt: string;
   categories: BlogCategory[];
   readingMinutes: number;
+  related: { slug: string; heading?: string }[];
   summary?: string;
   // Editorial variants where the structured-data copy differs.
   schemaHeadline?: string;

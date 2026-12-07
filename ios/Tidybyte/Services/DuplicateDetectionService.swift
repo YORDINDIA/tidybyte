@@ -1,3 +1,4 @@
+import CryptoKit
 import Photos
 import UIKit
 import Vision
@@ -44,6 +45,30 @@ struct VisualDuplicateCheckpoint: Codable, Sendable, Equatable {
     let anchorCursor: Int
     let attemptedPairs: Int
     let groups: [DuplicateGroupCheckpoint]
+    var candidateSignature: Data? = nil
+
+    /// The anchor indexes successful thumbnail loads, which can differ between
+    /// passes over the same library. Include order, edits, hashes and threshold.
+    static func comparison(
+        for candidates: [(asset: AssetSummary, hash: UInt64)], threshold: Float, resuming checkpoint: Self?
+    ) -> (signature: Data, checkpoint: Self?, anchors: Range<Int>) {
+        var digest = SHA256()
+        func append(_ number: UInt64) {
+            withUnsafeBytes(of: number.bigEndian) { digest.update(bufferPointer: $0) }
+        }
+        append(UInt64(threshold.bitPattern))
+        for (asset, hash) in candidates {
+            let id = Data(asset.id.utf8)
+            append(UInt64(id.count))
+            digest.update(data: id)
+            append(hash)
+            append(asset.modificationDate?.timeIntervalSinceReferenceDate.bitPattern ?? .max)
+        }
+        let signature = Data(digest.finalize())
+        let compatible = checkpoint?.candidateSignature == signature ? checkpoint : nil
+        let start = min(max(compatible?.anchorCursor ?? 0, 0), candidates.count)
+        return (signature, compatible, start..<candidates.count)
+    }
 }
 
 struct DuplicateGroupCheckpoint: Codable, Sendable, Equatable {
@@ -86,68 +111,61 @@ enum VisualPreFilter {
     /// every candidate pair or its adjacency list.
     struct CandidateIndex {
         private let hashes: [UInt64]
-        private let buckets: [Int: [Int]]
-        private let sentinelIndices: [Int]
-        private let neighborhoods: [[Int]]
+        private let buckets: [[Int]]
+        private let sentinels: [Int]
+
+        // Use seven disjoint nine-bit chunks. A missed pair would differ in
+        // at least two bits in each of the first six chunks and at least
+        // one bit in the last, which exceeds the 12-bit bound.
+        private static let chunkCount = 7
+        private static let width = 9
+        private static let values = 1 << width
+        private static let nearby = [0] + (0..<width).map { 1 << $0 }
+
+        private static func key(_ hash: UInt64, chunk: Int) -> Int {
+            let value = Int((hash >> (width * chunk)) & UInt64(values - 1))
+            return chunk * values + value
+        }
 
         init(hashes: [UInt64]) {
             self.hashes = hashes
-
-            let chunkCount = 8
-            let chunkWidth = 8
-            var buckets: [Int: [Int]] = [:]
-            var sentinelIndices: [Int] = []
-            let neighborhoods = (0..<(1 << chunkWidth)).map {
-                nearValues(to: $0, radius: 1, width: chunkWidth)
-            }
+            var buckets = Array(repeating: [Int](), count: Self.chunkCount * Self.values)
+            var sentinels: [Int] = []
             for (index, hash) in hashes.enumerated() {
                 if hash == 0 {
-                    sentinelIndices.append(index)
-                }
-                for chunk in 0..<chunkCount {
-                    let value = Int((hash >> UInt64(chunkWidth * chunk)) & 0xFF)
-                    let baseKey = chunk * (1 << chunkWidth)
-                    buckets[baseKey + value, default: []].append(index)
-                }
-            }
-
-            self.buckets = buckets
-            self.sentinelIndices = sentinelIndices
-            self.neighborhoods = neighborhoods
-        }
-
-        /// Returns later asset indexes that survive the perceptual pre-filter.
-        /// The result is sorted to preserve the visual group's existing order.
-        func laterNeighbors(of index: Int) -> [Int] {
-            guard hashes.indices.contains(index) else { return [] }
-
-            let hash = hashes[index]
-            if hash == 0 {
-                return index + 1 < hashes.count ? Array((index + 1)..<hashes.count) : []
-            }
-            var neighbors = Set<Int>()
-            let chunkCount = 8
-            let chunkWidth = 8
-
-            for chunk in 0..<chunkCount {
-                let value = Int((hash >> UInt64(chunkWidth * chunk)) & 0xFF)
-                let baseKey = chunk * (1 << chunkWidth)
-                let near = neighborhoods[value]
-                for candidate in near {
-                    for other in buckets[baseKey + candidate] ?? [] where other > index {
-                        if shouldCompare(hash, hashes[other]) {
-                            neighbors.insert(other)
-                        }
+                    sentinels.append(index)
+                } else {
+                    for chunk in 0..<Self.chunkCount {
+                        buckets[Self.key(hash, chunk: chunk)].append(index)
                     }
                 }
             }
+            self.buckets = buckets
+            self.sentinels = sentinels
+        }
 
-            // A sentinel hash carries no information, so it pairs with every
-            // later asset regardless of the other asset's hash.
-            for sentinel in sentinelIndices where sentinel > index {
-                neighbors.insert(sentinel)
+        /// Later matches in scan order, including photos whose hash is unavailable.
+        func laterNeighbors(of index: Int) -> [Int] {
+            guard hashes.indices.contains(index) else { return [] }
+            let hash = hashes[index]
+            let later = (index + 1)..<hashes.count
+            if hash == 0 { return Array(later) }
+            var neighbors = Set(sentinels.filter { $0 > index })
+            for chunk in 0..<Self.chunkCount {
+                let key = Self.key(hash, chunk: chunk)
+                // Screenshots often have uniform regions. When a single bucket
+                // is dense, checking the remaining hashes directly costs less
+                // than collecting and sorting the same candidates repeatedly.
+                if buckets[key].count > later.count / 8 {
+                    return later.filter { shouldCompare(hash, hashes[$0]) }
+                }
+                let masks = chunk == Self.chunkCount - 1 ? [0] : Self.nearby
+                for mask in masks {
+                    for other in buckets[key ^ mask] where other > index && shouldCompare(hash, hashes[other]) {
+                        neighbors.insert(other)
+                    }
+                }
             }
-
             return neighbors.sorted()
         }
     }
@@ -190,10 +208,11 @@ enum VisualPreFilter {
     /// A uniform grid hashes to all-ones, so 0 is never produced naturally and
     /// serves as the "no hash available" sentinel in the scan.
     static func hash64(from grid: [UInt8]) -> UInt64 {
-        guard !grid.isEmpty else { return 0 }
-        let mean = UInt64(grid.reduce(0) { $0 + UInt64($1) }) / UInt64(grid.count)
+        let cells = grid.prefix(64)
+        guard !cells.isEmpty else { return 0 }
+        let mean = cells.reduce(UInt64(0)) { $0 + UInt64($1) } / UInt64(cells.count)
         var hash: UInt64 = 0
-        for (index, cell) in grid.prefix(64).enumerated() {
+        for (index, cell) in cells.enumerated() {
             if UInt64(cell) >= mean {
                 hash |= 1 << UInt64(index)
             }
@@ -201,52 +220,13 @@ enum VisualPreFilter {
         return hash
     }
 
-    /// All candidate pairs whose Hamming distance is within the bound, without
-    /// comparing every pair: each hash is split into eight 8-bit chunks. If two
-    /// hashes differ in at most `maxHammingDistance` (12) bits total, at least
-    /// one chunk differs in at most 1 bit, so bucketing each chunk's 1-bit
-    /// neighborhood surfaces every in-bound pair; the Hamming re-check below
-    /// keeps the returned set exact. Assets with the 0 sentinel hash
-    /// (luminance grid failed) are paired with every other asset: no
-    /// information means no pruning.
-    static func candidatePairs(_ hashes: [String: UInt64]) -> Set<PairKey> {
-        guard hashes.count > 1 else { return [] }
+    /// Streams each unordered id pair once, retaining at most one row of neighbors.
+    static func candidatePairs(_ hashes: [String: UInt64]) -> some Sequence<PairKey> {
         let ids = hashes.keys.sorted()
         let index = CandidateIndex(hashes: ids.map { hashes[$0] ?? 0 })
-        var pairs = Set<PairKey>()
-        for (offset, id) in ids.enumerated() {
-            for neighbor in index.laterNeighbors(of: offset) {
-                pairs.insert(PairKey(id, ids[neighbor]))
-            }
+        return ids.enumerated().lazy.flatMap { offset, id in
+            index.laterNeighbors(of: offset).lazy.map { PairKey(id, ids[$0]) }
         }
-        return pairs
-    }
-
-    /// Every `width`-bit value within Hamming distance `radius` (inclusive).
-    static func nearValues(to value: Int, radius: Int, width: Int = 16) -> [Int] {
-        var result: [Int] = [value]
-        if radius >= 1 {
-            for bit in 0..<width {
-                result.append(value ^ (1 << bit))
-            }
-        }
-        if radius >= 2 {
-            for first in 0..<width {
-                for second in (first + 1)..<width {
-                    result.append(value ^ (1 << first) ^ (1 << second))
-                }
-            }
-        }
-        if radius >= 3 {
-            for first in 0..<width {
-                for second in (first + 1)..<width {
-                    for third in (second + 1)..<width {
-                        result.append(value ^ (1 << first) ^ (1 << second) ^ (1 << third))
-                    }
-                }
-            }
-        }
-        return result
     }
 }
 
@@ -434,7 +414,8 @@ actor DuplicateDetectionService {
         threshold: Float = 0.5,
         progress: @Sendable (Float) -> Void
     ) async -> [DuplicateGroup] {
-        await findVisualDuplicates(assets: assets, threshold: threshold, resume: nil, progress: progress) { _, _ in }
+        let result = await findVisualDuplicates(assets: assets, threshold: threshold, resume: nil, progress: progress) { _, _ in }
+        return result.groups
     }
 
     /// Resumable visual scan. Feature prints are process-local, so a resumed
@@ -446,7 +427,7 @@ actor DuplicateDetectionService {
         resume: VisualDuplicateCheckpoint?,
         progress: @Sendable (Float) -> Void,
         checkpoint: @Sendable (VisualDuplicateCheckpoint, Float) -> Void
-    ) async -> [DuplicateGroup] {
+    ) async -> (groups: [DuplicateGroup], checkpoint: VisualDuplicateCheckpoint?) {
         let photoAssets = assets.filter { $0.mediaType == .photo }
         let total = photoAssets.count
         // C3: with the perceptual pre-filter in place the comparison phase is
@@ -466,10 +447,13 @@ actor DuplicateDetectionService {
         var candidates: [(asset: AssetSummary, hash: UInt64)] = []
         var step = ProgressStep()
         let checkpointInterval = max(total / 100, 100)
+        // Keep a completed comparison prefix until the regenerated sequence
+        // confirms whether its anchors are reusable.
+        let previousComparison = resume?.candidateSignature == nil ? nil : resume
         for (index, asset) in photoAssets.enumerated() {
             if Task.isCancelled {
                 checkpoint(
-                    VisualDuplicateCheckpoint(
+                    previousComparison ?? VisualDuplicateCheckpoint(
                         generationCursor: index,
                         anchorCursor: 0,
                         attemptedPairs: 0,
@@ -477,7 +461,7 @@ actor DuplicateDetectionService {
                     ),
                     generationWeight * Float(index) / Float(max(total, 1))
                 )
-                return []
+                return ([], nil)
             }
             if index % 20 == 0 {
                 await Task.yield()
@@ -492,7 +476,7 @@ actor DuplicateDetectionService {
             let value = generationWeight * Float(index + 1) / Float(max(total, 1))
             if (index + 1) % checkpointInterval == 0 || index + 1 == total {
                 checkpoint(
-                    VisualDuplicateCheckpoint(
+                    previousComparison ?? VisualDuplicateCheckpoint(
                         generationCursor: index + 1,
                         anchorCursor: 0,
                         attemptedPairs: 0,
@@ -508,16 +492,15 @@ actor DuplicateDetectionService {
         // keeps the pre-filter memory proportional to the number of photos.
         let candidateIndex = VisualPreFilter.CandidateIndex(hashes: candidates.map(\.hash))
 
+        let comparison = VisualDuplicateCheckpoint.comparison(for: candidates, threshold: threshold, resuming: resume)
         var visited = Set<String>()
         var groups: [DuplicateGroup] = []
-        var attemptedPairs = resume?.attemptedPairs ?? 0
+        var attemptedPairs = comparison.checkpoint?.attemptedPairs ?? 0
 
-        // Restore completed groups by id. A deleted or changed photo simply
-        // drops out of the checkpoint and will be reconsidered by the next
-        // anchor, which keeps the resumed scan safe after library changes.
-        if let resume {
+        // A checkpoint without a matching candidate sequence starts a fresh comparison.
+        if let compatible = comparison.checkpoint {
             let assetsById = Dictionary(candidates.map { ($0.asset.id, $0.asset) }, uniquingKeysWith: { first, _ in first })
-            for saved in resume.groups {
+            for saved in compatible.groups {
                 let restoredAssets = saved.assetIds.compactMap { assetsById[$0] }
                 guard restoredAssets.count > 1 else { continue }
                 let keeper = restoredAssets.contains { $0.id == saved.bestAssetId }
@@ -528,14 +511,21 @@ actor DuplicateDetectionService {
             }
         }
 
-        let startAnchor = min(max(resume?.anchorCursor ?? 0, 0), candidates.count)
-
-        for i in startAnchor..<candidates.count {
+        func snapshot(at anchor: Int) -> VisualDuplicateCheckpoint {
+            VisualDuplicateCheckpoint(
+                generationCursor: 0, anchorCursor: anchor, attemptedPairs: attemptedPairs,
+                groups: groups.map {
+                    DuplicateGroupCheckpoint(id: $0.id, assetIds: $0.assets.map(\.id), bestAssetId: $0.bestAssetId)
+                },
+                candidateSignature: comparison.signature
+            )
+        }
+        for i in comparison.anchors {
             // Preserve groups already found rather than discarding completed work on cancel.
             if Task.isCancelled {
-                checkpoint(Self.visualCheckpoint(anchorCursor: i, attemptedPairs: attemptedPairs, groups: groups),
+                checkpoint(snapshot(at: i),
                            generationWeight + comparisonWeight * Float(i) / Float(max(candidates.count, 1)))
-                return groups.sorted { $0.assets.count > $1.assets.count }
+                return (groups.sorted { $0.assets.count > $1.assets.count }, nil)
             }
 
             if !visited.contains(candidates[i].asset.id) {
@@ -547,9 +537,9 @@ actor DuplicateDetectionService {
                    let anchorPrint = await loadFeaturePrint(for: candidates[i].asset, phById: phById) {
                     for j in neighbors {
                         if Task.isCancelled {
-                            checkpoint(Self.visualCheckpoint(anchorCursor: i, attemptedPairs: attemptedPairs, groups: groups),
+                            checkpoint(snapshot(at: i),
                                        generationWeight + comparisonWeight * Float(i) / Float(max(candidates.count, 1)))
-                            return groups.sorted { $0.assets.count > $1.assets.count }
+                            return (groups.sorted { $0.assets.count > $1.assets.count }, nil)
                         }
                         guard !visited.contains(candidates[j].asset.id) else { continue }
 
@@ -583,29 +573,15 @@ actor DuplicateDetectionService {
 
             let value = generationWeight + comparisonWeight * Float(i + 1) / Float(max(candidates.count, 1))
             if (i + 1) % checkpointInterval == 0 || i + 1 == candidates.count {
-                checkpoint(Self.visualCheckpoint(anchorCursor: i + 1, attemptedPairs: attemptedPairs, groups: groups), value)
+                checkpoint(snapshot(at: i + 1), value)
             }
             if step.advances(to: value) { progress(value) }
         }
 
-        checkpoint(Self.visualCheckpoint(anchorCursor: candidates.count, attemptedPairs: attemptedPairs, groups: groups), 1)
+        let completed = snapshot(at: candidates.count)
+        checkpoint(completed, 1)
         progress(1)
-        return groups.sorted { $0.assets.count > $1.assets.count }
-    }
-
-    private static func visualCheckpoint(
-        anchorCursor: Int,
-        attemptedPairs: Int,
-        groups: [DuplicateGroup]
-    ) -> VisualDuplicateCheckpoint {
-        VisualDuplicateCheckpoint(
-            generationCursor: 0,
-            anchorCursor: anchorCursor,
-            attemptedPairs: attemptedPairs,
-            groups: groups.map {
-                DuplicateGroupCheckpoint(id: $0.id, assetIds: $0.assets.map(\.id), bestAssetId: $0.bestAssetId)
-            }
-        )
+        return (groups.sorted { $0.assets.count > $1.assets.count }, completed)
     }
 
     // MARK: - Helpers

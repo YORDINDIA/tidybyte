@@ -4,10 +4,13 @@
 // component) live in src/content/pages/*.html. This module is the one
 // loader for them; routes import it and inject the result with
 // <Fragment set:html> inside src/layouts/SiteLayout.astro.
+import blogHeader from "../content/blog/header.html?raw";
+import blogHero from "../content/blog/hero.html?raw";
+import homeSource from "../components/HomeMain.astro?raw";
 import type { PageMeta } from "../data/page-meta";
 import { PAGES } from "../data/pages";
 import { IOS_VERSION, MAC_DOWNLOAD_URL, MAC_VERSION } from "../data/releases";
-import { blogCards, blogFilters, blogPosts, categoryLabel, dateLabel } from "./blog-index";
+import { blogCards, blogFilters, blogPosts, categoryLabel, dateLabel, relatedPosts } from "./blog-index";
 import { escapeHtml } from "./escape-html.mjs";
 import { sanitizeEvidenceHtml } from "./evidence-claims.mjs";
 
@@ -17,34 +20,37 @@ const contentFiles = import.meta.glob("../content/pages/*.html", {
   eager: true,
 }) as Record<string, string>;
 
+export function authoredBody(contentFile: string): string {
+  const key = `../content/pages/${contentFile}.html`;
+  const raw = contentFile === "index" ? homeSource.replace(/^---[\s\S]*?---\s*\n/, "") : contentFiles[key];
+  if (!raw) throw new Error(`missing content file ${key}`);
+  return raw;
+}
+
 /**
  * The authored body of a page, with release and blog placeholders filled in
  * from the page metadata before it is returned.
  */
 export function bodyFor(contentFile: string): string {
-  const key = `../content/pages/${contentFile}.html`;
-  const raw = contentFiles[key];
-  if (!raw) throw new Error(`missing content file ${key}`);
+  const raw = authoredBody(contentFile);
   let body = raw.replaceAll("{{MAC_DOWNLOAD_URL}}", MAC_DOWNLOAD_URL).replaceAll("{{MAC_VERSION}}", MAC_VERSION)
     .replaceAll("{iosVersion}", IOS_VERSION);
   const meta = PAGES.find((page) => page.contentFile === contentFile);
   if (meta?.blog) {
     if (!meta.datePublished) throw new Error(`missing publication date for ${meta.route}`);
     const date = meta.datePublished.slice(0, 10);
-    const category = meta.blog.categories[0];
-    // Visible author byline in the hero, after the date. Inserted once
-    // (first match is the hero) so every post gets it from this one place.
-    // The name matches the Article JSON-LD author in blog-article.mjs.
-    body = body.replace(
-      '<time datetime="{{BLOG_DATE}}">{{BLOG_DATE_LABEL}}</time>',
-      () => '<time datetime="{{BLOG_DATE}}">{{BLOG_DATE_LABEL}}</time>\n    <span aria-hidden="true">&middot;</span>\n    <span>By TidyByte</span>',
-    );
+    const { blog } = meta;
+    const category = blog.categories[0];
+    body = body.replace("<!-- BLOG_HEADER -->", () => blogHeader.trimEnd())
+      .replace("<!-- BLOG_HERO -->", () => blogHero.trimEnd())
+      .replace("<!-- BLOG_RELATED -->", () => relatedPosts(blog.related, PAGES));
     // Function replacers keep "$&", "$'" and "$$" in metadata literal.
-    body = body.replaceAll("{{BLOG_HEADING}}", () => escapeHtml(meta.blog.heading))
-      .replaceAll("{{BLOG_IMAGE_ALT}}", () => escapeHtml(meta.blog.imageAlt))
+    body = body.replaceAll("{{BLOG_SLUG}}", () => meta.route.slice("/blog/".length))
+      .replaceAll("{{BLOG_HEADING}}", () => escapeHtml(blog.heading))
+      .replaceAll("{{BLOG_IMAGE_ALT}}", () => escapeHtml(blog.imageAlt))
       .replaceAll("{{BLOG_DATE}}", () => date)
       .replaceAll("{{BLOG_DATE_LABEL}}", () => dateLabel(date))
-      .replaceAll("{{BLOG_READING_MINUTES}}", () => String(meta.blog.readingMinutes))
+      .replaceAll("{{BLOG_READING_MINUTES}}", () => String(blog.readingMinutes))
       .replaceAll("{{BLOG_PRIMARY_CATEGORY}}", () => category)
       .replaceAll("{{BLOG_PRIMARY_LABEL}}", () => categoryLabel(category));
   }

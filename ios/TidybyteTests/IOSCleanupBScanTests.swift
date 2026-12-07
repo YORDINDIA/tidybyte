@@ -179,16 +179,18 @@ final class IOSCleanupBScanTests: XCTestCase {
     /// throws while the app is off screen (no GPU there, a suspended read) runs
     /// again on return instead of landing in History as failed.
     func testAfterFailureDecisionTable() {
-        func decide(stopped: Bool = false, paused: Bool = false, active: Bool = true, cancel: Bool = false) -> CompressionSession.AfterFailure {
-            CompressionSession.afterFailure(userStopped: stopped, paused: paused, appActive: active, isCancellationError: cancel)
+        // #38, #42. Check all 16 combinations against disjoint outcome predicates.
+        for bits in 0..<16 {
+            let stopped = bits & 1 != 0, paused = bits & 2 != 0
+            let active = bits & 4 != 0, cancelled = bits & 8 != 0
+            let decision = CompressionSession.afterFailure(
+                userStopped: stopped, paused: paused, appActive: active, isCancellationError: cancelled
+            )
+            XCTAssertEqual(decision == .retry, !stopped && paused, "flags=\(bits)")
+            XCTAssertEqual(decision == .later, !stopped && !paused && !active, "flags=\(bits)")
+            XCTAssertEqual(decision == .fail, !stopped && !paused && active && !cancelled, "flags=\(bits)")
+            XCTAssertEqual(decision == .stop, stopped || (!paused && active && cancelled), "flags=\(bits)")
         }
-        XCTAssertEqual(decide(), .fail)
-        XCTAssertEqual(decide(stopped: true, paused: true, active: false), .stop, "the user's Stop wins")
-        XCTAssertEqual(decide(paused: true), .retry)
-        XCTAssertEqual(decide(active: false), .later, "off screen: the rest of the batch goes on, this item runs last")
-        XCTAssertEqual(decide(active: false, cancel: true), .later, "a cancel error from suspension is not a Stop")
-        XCTAssertEqual(decide(paused: true, active: false), .retry, "with no background time, the batch waits")
-        XCTAssertEqual(decide(cancel: true), .stop)
     }
 
     /// A copy the user later deleted frees its original for a new run; a live

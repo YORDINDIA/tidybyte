@@ -29,3 +29,6 @@ todo.md
 .zcode/
 .augment/
 .claude/scheduled_tasks.lock
+
+# Local extraction report; catalog-entries.json is the portable build input.
+Scripts/localization/strings.found.json

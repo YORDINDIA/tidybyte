@@ -277,6 +277,55 @@ final class AuditRegressionTests: XCTestCase {
         XCTAssertEqual(navigation.selectedTab, .settings, "the tab the user picked stands")
     }
 
+    /// A widget link, a saved deck and a tab tap all choose a destination.
+    /// Enumerate their order while review holds the session open, then release it.
+    func testOnlyTheMostRecentRequestedDestinationCanReplay() throws {
+        enum Request: CaseIterable { case filter, cleanup, storage, activity, tab }
+        let container = try makeContainer([SwipeRecord.self])
+        let filter = SwipeFilter.customAssetIds(["a", "b"])
+        for first in Request.allCases {
+            for last in Request.allCases {
+                let session = makeSession(in: container)
+                let navigation = AppNavigation()
+                navigation.selectedTab = .cleanup
+                navigation.setActiveSwipeSession(session)
+                session.pendingDeletionIds = ["a"]
+                for request in [first, last] {
+                    switch request {
+                    case .filter: navigation.showSwipeSession(filter: filter, deckKey: "saved")
+                    case .cleanup: navigation.showCleanup(tool: .screenshots)
+                    case .storage: navigation.handle(.storage)
+                    case .activity: navigation.handle(.activity)
+                    case .tab: navigation.selectTabManually(.settings)
+                    }
+                }
+                let trace = "\(first) then \(last)"
+                let expectedLink: DeepLink? = switch last {
+                case .cleanup: .cleanupTool(.screenshots)
+                case .storage: .storage
+                default: nil
+                }
+                XCTAssertEqual(navigation.deferredLink, expectedLink, trace)
+                XCTAssertEqual(navigation.pendingSwipeDeckKey, last == .filter ? "saved" : nil, trace)
+                XCTAssertEqual(navigation.consumePendingSwipeFilter(), last == .filter ? filter : nil, trace)
+                XCTAssertNil(navigation.consumePendingSwipeFilter(), trace)
+                session.pendingDeletionIds = []
+                navigation.setActiveSwipeSession(nil)
+                navigation.applyDeferredLinkIfPossible()
+                switch last {
+                case .cleanup: XCTAssertEqual(navigation.cleanupPath, [.screenshots], trace)
+                case .storage: XCTAssertEqual(navigation.selectedTab, .storage, trace)
+                case .activity:
+                    XCTAssertEqual(navigation.selectedTab, .storage, trace)
+                    XCTAssertEqual(navigation.storagePath, [.activity], trace)
+                case .tab: XCTAssertEqual(navigation.selectedTab, .settings, trace)
+                case .filter: break // The filter was consumed above.
+                }
+                XCTAssertNil(navigation.deferredLink, trace)
+            }
+        }
+    }
+
     // MARK: - F2: declining "Remove Copies" must leave the swap promotable
 
     /// `finalizeOriginalKept(copyRemoved: false)` used to claim `finish()` and

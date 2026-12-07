@@ -58,17 +58,13 @@ final class CategorizationRegressionTests: XCTestCase {
 
     // MARK: - Blurry eligibility (D-04)
 
-    func testShouldAnalyzeExcludesScreenshots() {
-        XCTAssertFalse(BlurryPhotosViewModel.shouldAnalyze(makeAsset(isScreenshot: true)))
-    }
-
-    func testShouldAnalyzeExcludesPortraitModePhotos() {
-        XCTAssertFalse(BlurryPhotosViewModel.shouldAnalyze(makeAsset(isPortraitMode: true)))
-    }
-
-    func testShouldAnalyzeIncludesRegularAndLivePhotos() {
-        XCTAssertTrue(BlurryPhotosViewModel.shouldAnalyze(makeAsset(isScreenshot: false)))
-        XCTAssertTrue(BlurryPhotosViewModel.shouldAnalyze(makeAsset(isScreenshot: false, isLivePhoto: true)))
+    func testQualityEligibilityAcrossPhotoSubtypes() {
+        // 3601038 and 79686cc. Live Photos follow the same exclusion policy.
+        for bits in 0..<8 {
+            let screenshot = bits & 1 != 0, portrait = bits & 2 != 0, live = bits & 4 != 0
+            let asset = makeAsset(isScreenshot: screenshot, isLivePhoto: live, isPortraitMode: portrait)
+            XCTAssertEqual(BlurryPhotosViewModel.shouldAnalyze(asset), !(screenshot || portrait), "flags=\(bits)")
+        }
     }
 
     // MARK: - Helpers

@@ -54,3 +54,26 @@ export function blogCards(pages: PageMeta[]): string {
         </article>`;
   }).join("\n        ");
 }
+
+/** Each article selects the reading order. Card details come from the linked post. */
+export function relatedPosts(links: NonNullable<PageMeta["blog"]>["related"], pages: PageMeta[]): string {
+  const cards = links.map(({ slug, heading }) => {
+    const page = pages.find((item) => item.route === `/blog/${slug}`);
+    if (!page?.blog || !page.datePublished) throw new Error(`missing related post: ${slug}`);
+    const title = escapeHtml(heading ?? page.blog.heading).replaceAll("—", "&mdash;");
+    return `<a href="${page.route}" class="clay-card group overflow-hidden transition hover:-translate-y-0.5 hover:shadow-pop">
+        <img src="/assets/img/blog/${slug}-card.webp" alt="${escapeHtml(page.blog.imageAlt)}" width="640" height="427"
+             loading="lazy" decoding="async" class="block aspect-[3/2] h-auto w-full object-cover">
+        <div class="p-4">
+          <h3 class="font-display text-base font-medium leading-snug text-ink group-hover:underline">${title}</h3>
+          <p class="muted mt-2 text-xs">${dateLabel(page.datePublished.slice(0, 10))} &middot; ${page.blog.readingMinutes} min read</p>
+        </div>
+      </a>`;
+  });
+  return `<section aria-labelledby="related-h" class="mt-14">
+    <h2 id="related-h" class="h-section text-2xl sm:text-3xl">Keep reading</h2>
+    <div class="mt-6 grid gap-4 sm:grid-cols-3">
+      ${cards.join("\n      ")}
+    </div>
+  </section>`;
+}

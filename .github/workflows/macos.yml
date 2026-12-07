@@ -7,10 +7,12 @@ on:
     branches: [main]
     paths:
       - macos/**
+      - ios/scripts/localization/format-placeholders*.mjs
       - .github/workflows/macos.yml
   pull_request:
     paths:
       - macos/**
+      - ios/scripts/localization/format-placeholders*.mjs
       - .github/workflows/macos.yml
   workflow_dispatch:
 
@@ -109,6 +111,13 @@ jobs:
           test ! -e .build/Tidybyte.app/Contents/Frameworks/Sparkle.framework/PrivateHeaders
           test ! -e .build/Tidybyte.app/Contents/Frameworks/Sparkle.framework/Modules
           codesign --verify --strict --deep .build/Tidybyte.app
+          python3 - <<'PYTHON'
+          import pathlib, plistlib, subprocess
+          app = pathlib.Path(".build/Tidybyte.app")
+          entitlements = subprocess.check_output(["codesign", "-d", "--entitlements", "-", str(app)])
+          assert plistlib.loads(entitlements)["com.apple.security.cs.disable-library-validation"] is True
+          PYTHON
+          python3 Scripts/localization/check-compiled-catalogs.py .build/Tidybyte.app
 
       - name: Upload test log
         if: always()

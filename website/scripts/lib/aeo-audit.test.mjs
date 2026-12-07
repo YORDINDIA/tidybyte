@@ -2,16 +2,30 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { inspectHtml, parseRobots } from "../aeo-audit.mjs";
 
-test("parseRobots keeps explicit allow and disallow rules per crawler", () => {
-  const policies = parseRobots("User-agent: GPTBot\nAllow: /\n\nUser-agent: CCBot\nDisallow: /private\n");
-  assert.deepEqual(policies.get("GPTBot"), { allow: ["/"], disallow: [] });
-  assert.deepEqual(policies.get("CCBot"), { allow: [], disallow: ["/private"] });
-});
-
-test("parseRobots applies one group to consecutive user-agent lines", () => {
-  const policies = parseRobots("User-agent: GPTBot\nUser-agent: Google-Extended\nAllow: /\n");
-  assert.deepEqual(policies.get("GPTBot"), { allow: ["/"], disallow: [] });
-  assert.deepEqual(policies.get("Google-Extended"), { allow: ["/"], disallow: [] });
+// Regression 289b68c. Generate the input and its oracle from groups,
+// including shared agents across groups and adjacent groups without a blank.
+test("each agent receives all and only the rules in its groups", () => {
+  for (const first of [["A"], ["A", "B"], ["B", "A", "C"], ["B", "B"]]) {
+    for (const second of [["B"], ["A", "C"], ["C", "A", "B"]]) {
+      for (const separator of ["\n", "\r\n", "\n\n", "\n# comment\n"]) {
+        const expected = new Map();
+        const lines = [];
+        for (const [i, agents] of [first, second].entries()) {
+          for (const agent of agents) {
+            lines.push(`User-agent: ${agent}`);
+          }
+          for (const agent of new Set(agents)) {
+            if (!expected.has(agent)) expected.set(agent, { allow: [], disallow: [] });
+            expected.get(agent).allow.push(`/open${i}`);
+            expected.get(agent).disallow.push(`/closed${i}`);
+          }
+          lines.push(`Allow: /open${i}`, `Disallow: /closed${i}`);
+        }
+        const input = lines.join(separator);
+        assert.deepEqual(parseRobots(input), expected, input);
+      }
+    }
+  }
 });
 
 test("inspectHtml reads raw answer-engine signals", () => {

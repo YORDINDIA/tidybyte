@@ -1206,15 +1206,17 @@ async function cmdOrder() {
 
   let ordered = 0;
   for (const localization of localizations) {
+    const included = [];
     const placements = await client.getAll(
       `/v1/appStoreVersionLocalizations/${localization.id}/placements?limit=200&include=image`,
+      { included },
     );
-    if (placements.data.length < 2) continue;
+    if (placements.length < 2) continue;
 
     // An ordering request accepts one placement type in one group, so the
     // placements are bucketed by both.
     const buckets = new Map();
-    for (const placement of placements.data) {
+    for (const placement of placements) {
       const key = `${placement.attributes.placementType}:${placement.attributes.placementGroup}`;
       if (!buckets.has(key)) {
         buckets.set(key, {
@@ -1229,7 +1231,7 @@ async function cmdOrder() {
     for (const bucket of buckets.values()) {
       if (bucket.placements.length < 2) continue;
       const orderedEntries = orderSequence(
-        { data: bucket.placements, included: placements.included },
+        { data: bucket.placements, included },
         lookups,
       );
       const sequence = orderedEntries.map((entry) => entry.id);

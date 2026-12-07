@@ -34,8 +34,6 @@ const SOURCE_TARGETS = [
   { root: 'Sources/MacOSCleaner', target: 'appkit' },
 ];
 
-const CORE_CATALOG_PATH = 'Sources/MacOSCleanerCore/Resources/Localizable.xcstrings';
-const APPKIT_CATALOG_PATH = 'Sources/MacOSCleanerAppKit/Resources/Localizable.xcstrings';
 const INFO_PLIST_CATALOG_PATH = 'Configuration/InfoPlist.xcstrings';
 const BUILD_APP_PATH = 'Scripts/build-app.sh';
 
@@ -987,17 +985,6 @@ const PROSE_EXCLUDED_FILES = new Set([
   'Sources/MacOSCleanerCore/Services/Monitoring/MetricsHistoryStore.swift',
 ]);
 
-function loadCatalogKeys(relPath) {
-  const full = join(ROOT, relPath);
-  if (!existsSync(full)) return new Set();
-  try {
-    const parsed = JSON.parse(readFileSync(full, 'utf8'));
-    return new Set(Object.keys(parsed.strings ?? {}));
-  } catch {
-    return new Set();
-  }
-}
-
 function main() {
   const check = process.argv.includes('--check');
 
@@ -1035,8 +1022,9 @@ function main() {
     }
   }
 
-  const coreCatalogKeys = loadCatalogKeys(CORE_CATALOG_PATH);
-  const appKitCatalogKeys = loadCatalogKeys(APPKIT_CATALOG_PATH);
+  const entries = JSON.parse(readFileSync(join(HERE, 'catalog-entries.json'), 'utf8'));
+  const coreCatalogKeys = new Set(Object.keys(entries.MacOSCleanerCore));
+  const appKitCatalogKeys = new Set(Object.keys(entries.MacOSCleanerAppKit));
   const known = new Set([...coreCatalogKeys, ...appKitCatalogKeys]);
 
   const missingCore = [...coreKeys].filter((key) => !coreCatalogKeys.has(key));

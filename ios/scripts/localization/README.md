@@ -9,7 +9,7 @@ in `ios/scripts/localization/`, and run from `ios/`. The website pipeline lives 
 |---|---|---|---|
 | iOS app | Swift source | `translations/<code>.json` | `Tidybyte/Resources/Localizable.xcstrings` |
 | App Store listing | `docs/appstore/listings.json` | same file, per-language keys | pasted into App Store Connect |
-| Website | `website/src/content/pages/index.html` + `website/src/data/pages.ts` | `website/scripts/localization/site/site-translations/<slug>.json` | `website/src/content/pages/index.<slug>.html` |
+| Website | `website/src/components/HomeMain.astro` + `website/src/data/home-meta.json` | `website/scripts/localization/site/site-translations/<slug>.json` | `website/src/generated/home/index.<slug>.astro` |
 
 ## Why English text is the key
 
@@ -46,29 +46,11 @@ Individual steps:
 | `build-catalog.mjs` | merges `translations/*.json` into `Localizable.xcstrings`, and prunes keys no call site can reach |
 | `check.mjs` | coverage, placeholder parity, and Info.plist key resolution |
 
-### Why the catalog is pruned
+### App and widget catalog generation
 
-`xcstringstool sync` only ever adds and re-states. A key whose source text was
-deleted, or rewritten into a different shape, stays in the catalog forever —
-carrying 20 translations and reporting 100% coverage for a string nothing looks
-up. That is worse than a missing translation: the denominator grows, every
-language's percentage is flattered, and a genuinely untranslated string hides
-inside the total.
+XcodeGen creates `Localizable.xcstrings` before discovering resources and records the current Node executable for GUI builds. The app and widget both depend on the `AppCatalog` target. Each build reads the current inputs and replaces the generated file only when its bytes change. The growth renderer and CLI audits use the same generator.
 
-`build-catalog.mjs` therefore computes the set of keys something can actually
-look up — Xcode's literals, this repo's `L10n` calls, and the counted strings in
-`_plural-keys.json` — and drops anything else. It prints what it removed.
-
-Pruning needs `strings.xcode.json`, which `collect-xcode-keys.mjs` writes from
-the build output. Without it a live Xcode key is indistinguishable from a stale
-one, so pruning is skipped and the script says so. `refresh.sh` always runs the
-collector first. That file is gitignored on purpose (the reason is written out in
-`.gitignore`): a stale copy would delete live keys.
-
-The collector is strict about what it reads, because a key set that is quietly too
-small is what triggers a wrong prune. A `.stringsdata` that will not parse is
-fatal, and one whose `source` file no longer exists is skipped and recorded — the
-output lists every file it read, so a collection that shrank is visible.
+`catalog-keys.json` lists the live app and widget keys. Run `refresh.sh` after changing user-facing Swift source. It rebuilds the list from compiler strings, `L10n` calls and plural keys. The scanner still writes `strings.found.json` with source locations for diagnosis. Commit the changed key list and translations. The Siri phrase table is generated separately from `translations/_app-shortcuts.json`.
 
 ### Where the build output comes from
 
@@ -76,7 +58,7 @@ output lists every file it read, so a collection that shrank is visible.
 `~/Library/Developer/Xcode/DerivedData`. That shared directory holds build trees
 from every checkout and configuration, so a lookup there can read a
 `.stringsdata` left behind by an unrelated build and merge keys from source that
-no longer exists. The CI gate is `git diff --exit-code` on the catalog, which
+no longer exists. The CI gate diffs the source key lists, which
 only means anything if the catalog is a pure function of the source.
 
 Override with `DERIVED_DATA_PATH` if you like, but the build and the lookup
@@ -161,12 +143,12 @@ From `website/`:
 
 ```sh
 node scripts/localization/site/extract-site-strings.mjs   # English -> JSON
-node scripts/localization/site/build-site-translations.mjs # JSON -> 20 HTML pages
+node scripts/localization/site/build-site-translations.mjs # Also runs automatically in Astro
 ```
 
 The extractor pulls translatable text nodes and `alt`/`title`/`aria-label`
-attributes out of `index.html`, plus the title and description from
-`src/data/pages.ts`. The builder takes the **English HTML as the structural
+attributes out of `src/components/HomeMain.astro`, plus the title and description
+from `src/data/home-meta.json`. The builder takes the **English HTML as the structural
 source of truth** and replaces only the text, so every localized page has the
 same markup as the page the design was reviewed against. Hand-editing 20 copies
 of a 47 KB file is how structural drift happens.

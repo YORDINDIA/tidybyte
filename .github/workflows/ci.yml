@@ -35,16 +35,16 @@ jobs:
           # The files API lists at most 3000 files; a bigger PR counts as unknown.
           # A failed call ends this step (bash -e), and build-and-test then runs.
           count=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .changed_files)
-          if [ "$count" -ge 3000 ]; then echo "ios=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          # Old paths too: a file renamed out of ios/ still changes the iOS app.
-          files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)')
-          echo "$files"
-          # An empty list is treated as unknown, so the iOS job runs.
-          if [ -z "$files" ] || grep -qE '^(ios/|\.github/workflows/ci\.yml$)' <<< "$files"; then
-            echo "ios=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "ios=false" >> "$GITHUB_OUTPUT"
+          if [[ ! "$count" =~ ^[0-9]+$ || "$count" -eq 0 || "$count" -ge 3000 ]]; then
+            echo "ios=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
+          # Count complete file records, including renames. Incomplete pages must run iOS.
+          set -o pipefail
+          ios=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" | jq -s --argjson count "$count" '
+            (add // []) as $files | ($files | length) != $count or
+            any($files[]; (.filename | type) != "string" or
+              any(.filename, .previous_filename | strings; startswith("ios/") or . == ".github/workflows/ci.yml"))')
+          echo "ios=$ios" >> "$GITHUB_OUTPUT"
 
   # The iOS app lives in ios/. Both build-and-test and site are required checks
   # on main. A job skipped by `if` reports success, so a pull request that does
@@ -69,6 +69,10 @@ jobs:
         working-directory: ios
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
 
       - name: Verify Xcode
         run: xcodebuild -version
@@ -124,7 +128,7 @@ jobs:
       # `AppShortcuts.xcstrings` serves the Siri phrases, which App Intents
       # looks up in a table named `AppShortcuts`. A phrase put in the app
       # catalog instead is never read, and the app catalog still reports 100%
-      # coverage — that mistake shipped once, so both files are diffed here.
+      # coverage. Verify the live key list, plus Siri phrase coverage against source.
       #
       # `refresh.sh` also runs `check.mjs`, which enforces language coverage,
       # placeholder parity, CLDR plural categories, the App Shortcuts app-name
@@ -139,8 +143,7 @@ jobs:
         run: |
           ./scripts/localization/refresh.sh
           git diff --exit-code -- \
-            Tidybyte/Resources/Localizable.xcstrings \
-            Tidybyte/Resources/AppShortcuts.xcstrings \
+            scripts/localization/catalog-keys.json \
             Tidybyte/InfoPlist.xcstrings
 
       # Catches the class of bug the catalog sync cannot see: user-facing text
@@ -175,6 +178,9 @@ jobs:
       # limits are hard: App Store Connect truncates a subtitle past 30
       # characters and rejects a description past 4000. A field that overflows
       # is discovered at upload time, which is the worst moment to find it.
+      - name: Test App Store publishing policies
+        run: python3 -B -m unittest discover -s scripts/publish/tests
+
       - name: Validate App Store listings
         run: node scripts/localization/check-listings.mjs --strict
 
@@ -210,29 +216,10 @@ jobs:
 
       - run: npm ci
 
-      # The localized landing pages are generated from the English page, so a
-      # translation edit that nobody rebuilt is a page still showing English
-      # under a `lang` attribute that claims otherwise. Regenerating and
-      # checking git status catches it the same way the iOS catalog gate does.
-      # Status, not diff: diff ignores untracked files, so a page generated
-      # but never committed would pass here, and Netlify builds committed
-      # files only.
-      #
-      # The builder also fails outright when an English string has no
-      # translation, which is the stronger check of the two.
-      - name: Verify localized landing pages are current
+      - name: Verify translation source strings are current
         run: |
           node scripts/localization/site/extract-site-strings.mjs
-          node scripts/localization/site/build-site-translations.mjs
-          drift="$(git status --porcelain --untracked-files=all -- \
-            src/content/pages/ \
-            scripts/localization/site/site-strings.json \
-            scripts/localization/site/site-meta.json)"
-          if [ -n "$drift" ]; then
-            echo "$drift"
-            echo "Generated pages must be regenerated and committed."
-            exit 1
-          fi
+          git diff --exit-code -- scripts/localization/site/site-strings.json scripts/localization/site/site-meta.json
 
       # Builds every page, then audits them: title and description budgets,
       # duplicate titles, hreflang parity, per-page `lang` and `dir`, sitemap
@@ -243,6 +230,14 @@ jobs:
         run: |
           npm run build
           npm run check
+
+      - name: Check responsive layouts in Chromium
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:layout
+
+      - name: Check CI workflow selection and simulator policies
+        run: node --test scripts/ci-workflows.test.mjs
 
       # iPhone Duo (foldable, iOS 27.1) presents the system bars vertically on a
       # side edge and can resize the window at any moment, so code that reads the
