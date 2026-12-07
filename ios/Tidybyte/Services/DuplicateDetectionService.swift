@@ -309,6 +309,21 @@ actor DuplicateDetectionService {
         progress: @Sendable (Float) -> Void,
         checkpoint: @Sendable (ExactDuplicateCheckpoint, Float) -> Void
     ) async -> ExactDuplicateResult {
+        await scanExact(assets: assets, resume: resume,
+                        resolve: { [photoService] in photoService.phAssetsById($0) },
+                        hash: { [photoService] in await photoService.sha256ForPrimaryResource(of: $0) },
+                        isOnDevice: { [photoService] in await photoService.isOnDevice($0) },
+                        progress: progress, checkpoint: checkpoint)
+    }
+
+    func scanExact<Resolved: Sendable>(
+        assets: [AssetSummary], resume: ExactDuplicateCheckpoint?,
+        resolve: @Sendable ([String]) -> [String: Resolved],
+        hash: @Sendable (Resolved) async -> String?,
+        isOnDevice: @Sendable (Resolved) async -> Bool,
+        progress: @Sendable (Float) -> Void,
+        checkpoint: @Sendable (ExactDuplicateCheckpoint, Float) -> Void
+    ) async -> ExactDuplicateResult {
         // Assets that aren't on this device are skipped — hashing them would
         // download the full resource from iCloud (DUP-03) — and counted so the
         // UI can surface "N iCloud-only photos skipped".
@@ -323,7 +338,7 @@ actor DuplicateDetectionService {
         progress(0.1)
         // One batched PhotoKit resolve, for the assets that are hashed only.
         // The hash loop below would otherwise do one identifier lookup per asset.
-        let phById = photoService.phAssetsById(potentialGroups.flatMap { $0.map(\.id) })
+        let resolvedById = resolve(potentialGroups.flatMap { $0.map(\.id) })
         let totalAssets = potentialGroups.reduce(0) { $0 + $1.count }
         AppLog.photo.info("Exact duplicate scan hashes \(totalAssets, privacy: .public) of \(localAssets.count, privacy: .public) local assets")
         let flattened = potentialGroups.flatMap { $0 }
@@ -347,26 +362,20 @@ actor DuplicateDetectionService {
 
         for index in processed..<flattened.count {
             let asset = flattened[index]
-            if Task.isCancelled {
-                let state = Self.exactCheckpoint(cursor: processed, hashGroups: hashGroups, skippedCount: skipped)
-                checkpoint(state, 0.1 + Float(processed) / Float(max(totalAssets, 1)) * 0.9)
-                return Self.exactResult(from: hashGroups, skippedCount: skipped)
-            }
             if processed % 20 == 0 {
                 await Task.yield()
             }
-            // Stream the hash so large videos aren't loaded fully into memory.
-            // `phById` was resolved once up front — no per-asset fetch.
-            // (Missing = deleted externally mid-scan; skip like a nil hash.)
-            if let phAsset = phById[asset.id] {
-                if let hashString = await photoService.sha256ForPrimaryResource(of: phAsset) {
-                    hashGroups[hashString, default: []].append(asset)
-                } else if !Task.isCancelled, await !photoService.isOnDevice(phAsset) {
-                    // The hash runs with the network off. When the original
-                    // left the device after the cached "on device" read,
-                    // count it with the other iCloud-only assets instead of
-                    // dropping it silently. Other failures are not counted.
-                    skipped += 1
+            guard !Task.isCancelled else { break }
+            if let resolved = resolvedById[asset.id] {
+                let digest = await hash(resolved)
+                guard !Task.isCancelled else { break }
+                if let digest {
+                    hashGroups[digest, default: []].append(asset)
+                } else {
+                    // An offline hash can also fail for a local or missing resource.
+                    let local = await isOnDevice(resolved)
+                    guard !Task.isCancelled else { break }
+                    if !local { skipped += 1 }
                 }
             }
             processed = index + 1
@@ -378,6 +387,11 @@ actor DuplicateDetectionService {
             if step.advances(to: value) { progress(value) }
         }
 
+        if processed < flattened.count {
+            // A cancelled resource operation has no final outcome. Resume at that asset.
+            let state = Self.exactCheckpoint(cursor: processed, hashGroups: hashGroups, skippedCount: skipped)
+            checkpoint(state, 0.1 + Float(processed) / Float(max(totalAssets, 1)) * 0.9)
+        }
         return Self.exactResult(from: hashGroups, skippedCount: skipped)
     }
 

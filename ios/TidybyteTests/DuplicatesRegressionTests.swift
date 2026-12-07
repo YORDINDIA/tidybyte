@@ -1,3 +1,4 @@
+import os
 import XCTest
 @testable import Tidybyte
 
@@ -220,6 +221,97 @@ final class DuplicatesRegressionTests: XCTestCase {
         let (candidates, skipped) = DuplicateDetectionService.splitByLocalAvailability(assets)
         XCTAssertEqual(skipped, 0)
         XCTAssertEqual(Set(candidates.map(\.id)), ["a", "b"])
+    }
+
+    private struct HashCalls: Sendable {
+        var batches: [[String]] = []
+        var hashed: [String] = []
+        var checked: [String] = []
+        var checkpoint: ExactDuplicateCheckpoint?
+    }
+
+    func testExactScanCountsOnlyConfirmedOffDeviceHashFailures() async {
+        enum Original: CaseIterable, Sendable {
+            case vanished, missingPrimary, localReadError, offloaded, digestA, digestB
+        }
+        let service = DuplicateDetectionService(photoService: .shared, visionService: VisionAnalysisService())
+        let ids = ["a", "b", "c"]
+        let assets = ids.map { makeAsset(id: $0) } + [makeAsset(id: "known-offline", locallyAvailable: false)]
+        for a in Original.allCases {
+            for b in Original.allCases {
+                for c in Original.allCases {
+                    let originals = Dictionary(uniqueKeysWithValues: zip(ids, [a, b, c]))
+                    let calls = OSAllocatedUnfairLock(initialState: HashCalls())
+                    let result = await service.scanExact(assets: assets, resume: nil, resolve: { requested in
+                        calls.withLock { $0.batches.append(requested) }
+                        let present = requested.filter { originals[$0] != .vanished }
+                        return Dictionary(uniqueKeysWithValues: present.map { ($0, $0) })
+                    }, hash: { id in
+                        calls.withLock { $0.hashed.append(id) }
+                        switch originals[id] {
+                        case .digestA: return "A"
+                        case .digestB: return "B"
+                        default: return nil
+                        }
+                    }, isOnDevice: { id in
+                        calls.withLock { $0.checked.append(id) }
+                        // readResources treats no resources as locally available.
+                        return originals[id] != .offloaded
+                    }, progress: { _ in }, checkpoint: { state, _ in calls.withLock { $0.checkpoint = state } })
+
+                    let observed = calls.withLock { $0 }
+                    XCTAssertEqual(observed.batches, [ids])
+                    XCTAssertEqual(observed.hashed, ids.filter { originals[$0] != .vanished })
+                    XCTAssertEqual(observed.checked, ids.filter { [.missingPrimary, .localReadError, .offloaded].contains(originals[$0]) })
+                    let skipped = 1 + originals.values.filter { $0 == .offloaded }.count
+                    XCTAssertEqual(result.skippedCount, skipped)
+                    var hashes: [String: [String]] = [:]
+                    for id in ids where originals[id] == .digestA { hashes["A", default: []].append(id) }
+                    for id in ids where originals[id] == .digestB { hashes["B", default: []].append(id) }
+                    XCTAssertEqual(observed.checkpoint, .init(cursor: ids.count, hashGroups: hashes, skippedCount: skipped))
+                    let groups = Dictionary(uniqueKeysWithValues: result.groups.map { ($0.id, $0.assets.map(\.id)) })
+                    XCTAssertEqual(groups, hashes.filter { $0.value.count >= 2 })
+                }
+            }
+        }
+    }
+
+    func testCancelledExactHashOrAvailabilityCheckResumesAtTheUnsettledAsset() async throws {
+        let ids = ["a", "b", "c"]
+        let assets = ids.map { makeAsset(id: $0) }
+        let service = DuplicateDetectionService(photoService: .shared, visionService: VisionAnalysisService())
+        let resolve: @Sendable ([String]) -> [String: String] = { Dictionary(uniqueKeysWithValues: $0.map { ($0, $0) }) }
+        for (index, interrupted) in ids.enumerated() {
+            for cancelDuringHash in [false, true] {
+                let calls = OSAllocatedUnfairLock(initialState: HashCalls())
+                let partial = await Task {
+                    await service.scanExact(assets: assets, resume: nil, resolve: resolve, hash: { id in
+                        calls.withLock { $0.hashed.append(id) }
+                        guard id == interrupted else { return "same" }
+                        if cancelDuringHash { withUnsafeCurrentTask { $0?.cancel() } }
+                        return nil
+                    }, isOnDevice: { id in
+                        calls.withLock { $0.checked.append(id) }
+                        withUnsafeCurrentTask { $0?.cancel() }
+                        return false
+                    }, progress: { _ in }, checkpoint: { state, _ in calls.withLock { $0.checkpoint = state } })
+                }.value
+                let first = calls.withLock { $0 }
+                XCTAssertEqual(first.hashed, Array(ids.prefix(index + 1)))
+                XCTAssertEqual(first.checked, cancelDuringHash ? [] : [interrupted])
+                XCTAssertEqual(partial.skippedCount, 0)
+                let saved = try XCTUnwrap(first.checkpoint)
+                XCTAssertEqual(saved, .init(cursor: index, hashGroups: index == 0 ? [:] : ["same": Array(ids.prefix(index))], skippedCount: 0))
+                let resumed = await service.scanExact(assets: assets, resume: saved, resolve: resolve, hash: { id in
+                    calls.withLock { $0.hashed.append(id) }
+                    return "same"
+                }, isOnDevice: { _ in XCTFail("a completed digest needs no availability check"); return true },
+                   progress: { _ in }, checkpoint: { _, _ in })
+                XCTAssertEqual(calls.withLock { Array($0.hashed.dropFirst(index + 1)) }, Array(ids.dropFirst(index)))
+                XCTAssertEqual(resumed.groups.map { $0.assets.map(\.id) }, [ids])
+                XCTAssertEqual(resumed.skippedCount, 0)
+            }
+        }
     }
 
     // MARK: Resumable scanner state
