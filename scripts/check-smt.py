@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 EXPECTED = {
     "ios/scripts/perf/batch-progress.smt2": "unsat unsat unsat sat sat",
     "ios/scripts/perf/compression-ownership.smt2": "unsat unsat unsat sat unsat unsat sat unsat sat",
+    "ios/scripts/perf/deletion-retry.smt2": "unsat unsat unsat unsat unsat unsat sat",
     "ios/scripts/perf/oauth-grant.smt2": "unsat unsat unsat unsat unsat unsat sat sat sat sat",
     "ios/scripts/perf/resource-clear.smt2": "unsat unsat unsat sat sat",
     "ios/scripts/perf/resource-file.smt2": "unsat unsat unsat unsat unsat sat sat",
