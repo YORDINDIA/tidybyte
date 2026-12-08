@@ -26,6 +26,25 @@ struct TextPhotosView: View {
     private let photoService = PhotoLibraryService.shared
     private let columns = ResponsiveGrid.photo()
 
+    private enum Screen {
+        case idle
+        /// A scan with nothing to show yet: the full-screen progress.
+        case scanning(Float)
+        /// A finished scan, or a running one that already has results.
+        case results
+    }
+
+    private var screen: Screen {
+        switch viewModel.scanState {
+        case .idle:
+            return Screen.idle
+        case .scanning(let progress):
+            return viewModel.livePhotos.isEmpty ? Screen.scanning(progress) : Screen.results
+        case .completed:
+            return Screen.results
+        }
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             if let message = viewModel.errorMessage {
@@ -38,19 +57,17 @@ struct TextPhotosView: View {
                 .padding(.top, Spacing.sm)
             }
 
+            // One results branch for a scan with results and a finished one, so the
+            // grid keeps its scroll position when the next window starts and ends.
             Group {
-                switch viewModel.scanState {
+                switch screen {
                 case .idle:
                     idleView
                         .transition(.stateTransition)
                 case .scanning(let progress):
-                    if viewModel.livePhotos.isEmpty {
-                        scanningView(progress: progress)
-                            .transition(.stateTransition)
-                    } else {
-                        liveResultsView(progress: progress)
-                    }
-                case .completed:
+                    scanningView(progress: progress)
+                        .transition(.stateTransition)
+                case .results:
                     resultsView
                         .transition(.stateTransition)
                 }
@@ -96,7 +113,7 @@ struct TextPhotosView: View {
                         }
                         Button {
                             HapticHelper.impact(.light)
-                            viewModel.scanState = .idle
+                            viewModel.discardForNewScan()
                         } label: {
                             Label("New Scan", systemImage: "arrow.counterclockwise")
                         }
@@ -196,124 +213,155 @@ struct TextPhotosView: View {
         )
     }
 
-    // MARK: - Live results
+    // MARK: - Results
 
-    /// The results found so far, with the scan's status above them. Read-only:
-    /// the list is still growing, so selecting and deleting wait for the end.
-    private func liveResultsView(progress: Float) -> some View {
-        let photos = viewModel.liveVisiblePhotos()
+    /// The results, whether the scan is running or finished. A running scan
+    /// shows its status above them and is read-only: the list is still growing,
+    /// so selecting and deleting wait for the end.
+    private var resultsView: some View {
+        // The scan's snapshot while it runs, so matches found between two
+        // snapshots do not re-render the grid.
+        let photos = viewModel.isScanning ? viewModel.liveVisiblePhotos() : viewModel.visiblePhotos
         return VStack(spacing: 0) {
-            ToolScanningBanner(
-                tint: CleanupTool.textPhotos.color,
-                progress: progress,
-                detail: L10n.format("%lld text photo", fallback: "%lld text photos", photos.count),
-                isPaused: viewModel.isScanPaused,
-                onTogglePause: { viewModel.toggleScanPause() },
-                onCancel: {
-                    HapticHelper.impact(.light)
-                    viewModel.cancelScan()
-                },
-                onStartOver: {
-                    SavedScanStore.removeCheckpoint(name: TextPhotosViewModel.savedName)
-                    viewModel.cancelScan(persistCheckpoint: false)
+            if let progress = viewModel.scanProgress {
+                ToolScanningBanner(
+                    tint: CleanupTool.textPhotos.color,
+                    progress: progress,
+                    detail: L10n.format("%lld text photo", fallback: "%lld text photos", photos.count),
+                    isPaused: viewModel.isScanPaused,
+                    onTogglePause: { viewModel.toggleScanPause() },
+                    onCancel: {
+                        HapticHelper.impact(.light)
+                        viewModel.cancelScan()
+                    },
+                    onStartOver: {
+                        SavedScanStore.removeCheckpoint(name: TextPhotosViewModel.savedName)
+                        viewModel.cancelScan(persistCheckpoint: false)
+                    }
+                )
+            } else {
+                LimitedLibraryBanner()
+                    .padding(.horizontal, Spacing.lg)
+                    .padding(.top, Spacing.sm)
+
+                if let date = viewModel.savedScanDate {
+                    SavedScanNote(date: date)
                 }
-            )
+            }
 
             AdaptiveRow(spacing: Spacing.sm) {
                 ageMenu
                 AdaptiveSpacer()
+                if !viewModel.isScanning {
+                    Text(L10n.format("%lld text photo", fallback: "%lld text photos", photos.count))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
             .padding(.horizontal, Spacing.lg)
             .padding(.vertical, Spacing.sm)
 
             if photos.isEmpty {
                 Spacer()
-                ProgressView()
-                    .accessibilityLabel("Analyzing photos...")
+                if viewModel.isScanning {
+                    ProgressView()
+                        .accessibilityLabel("Analyzing photos...")
+                } else if viewModel.hasMore {
+                    // No Scan Again here: the footer's button scans the next window
+                    // and keeps what was scanned, where Scan Again would start over.
+                    EmptyStateView(
+                        icon: "checkmark.circle",
+                        title: "All Clear",
+                        message: "No photos full of text are this old.",
+                        iconColor: .green
+                    )
+                    scanMoreFooter
+                } else {
+                    EmptyStateView(
+                        icon: "checkmark.circle",
+                        title: "All Clear",
+                        message: "No photos full of text are this old.",
+                        iconColor: .green,
+                        actionTitle: "Scan Again"
+                    ) {
+                        viewModel.startScan()
+                    }
+                }
                 Spacer()
             } else {
                 ScrollView {
-                    LazyVGrid(columns: columns, spacing: Spacing.xs) {
-                        ForEach(photos) { photo in
-                            photoCell(photo)
+                    // Lazy, so the footer is built only once the user scrolls near
+                    // the end of the grid: that is when it asks for the next window.
+                    // Directly in the ScrollView it would appear at once.
+                    LazyVStack(spacing: 0) {
+                        LazyVGrid(columns: columns, spacing: Spacing.xs) {
+                            ForEach(photos) { photo in
+                                photoCell(photo)
+                            }
+                        }
+                        if viewModel.hasMore {
+                            scanMoreFooter
                         }
                     }
+                }
+            }
+
+            if !viewModel.isScanning {
+                if !viewModel.selectedIds.isEmpty {
+                    CleanupActionBar {
+                        Text("\(viewModel.selectedIds.count) selected \u{00B7} \(viewModel.selectedSize.formattedFileSize)")
+                            .font(.caption)
+                        if viewModel.isDeleting {
+                            ProgressView()
+                                .controlSize(.small)
+                        }
+                        AdaptiveSpacer()
+                        Button(role: .destructive) { showDeleteConfirm = true } label: {
+                            Label("Delete", systemImage: "trash")
+                                .font(.headline)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .disabled(viewModel.isDeleting)
+                    }
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+
+                if let note = viewModel.missingImageNote {
+                    Text(note)
+                        .font(.caption).foregroundStyle(.secondary).padding(.horizontal, Spacing.lg)
+                }
+                if let note = viewModel.failedRecognitionNote {
+                    Text(note)
+                        .font(.caption).foregroundStyle(.secondary).padding(.horizontal, Spacing.lg)
                 }
             }
         }
     }
 
-    // MARK: - Results
-
-    private var resultsView: some View {
-        VStack(spacing: 0) {
-            LimitedLibraryBanner()
-                .padding(.horizontal, Spacing.lg)
-                .padding(.top, Spacing.sm)
-
-            if let date = viewModel.savedScanDate {
-                SavedScanNote(date: date)
+    /// The end of a partial scan's results. The footer starts the next window
+    /// when it appears, so an app that keeps getting ended by the system shows a
+    /// plain button instead, which scans only when tapped.
+    @ViewBuilder
+    private var scanMoreFooter: some View {
+        if viewModel.allowsAutomaticScanMore {
+            ScanMoreFooter(scanned: viewModel.scannedCount, total: viewModel.libraryTotal) {
+                viewModel.scanMore()
             }
-
-            AdaptiveRow(spacing: Spacing.sm) {
-                ageMenu
-                AdaptiveSpacer()
-                Text(L10n.format("%lld text photo", fallback: "%lld text photos", viewModel.visiblePhotos.count))
+        } else {
+            VStack(spacing: Spacing.sm) {
+                Text(verbatim: L10n.format("Photos scanned: %lld of %lld", viewModel.scannedCount, viewModel.libraryTotal))
                     .font(.caption)
                     .foregroundStyle(.secondary)
-            }
-            .padding(.horizontal, Spacing.lg)
-            .padding(.vertical, Spacing.sm)
-
-            if viewModel.visiblePhotos.isEmpty {
-                Spacer()
-                EmptyStateView(
-                    icon: "checkmark.circle",
-                    title: "All Clear",
-                    message: "No photos full of text are this old.",
-                    iconColor: .green,
-                    actionTitle: "Scan Again"
-                ) {
-                    viewModel.startScan()
+                Button {
+                    viewModel.scanMore()
+                } label: {
+                    Text("Scan More")
+                        .font(.subheadline.weight(.semibold))
                 }
-                Spacer()
-            } else {
-                ScrollView {
-                    LazyVGrid(columns: columns, spacing: Spacing.xs) {
-                        ForEach(viewModel.visiblePhotos) { photo in
-                            photoCell(photo)
-                        }
-                    }
-                }
+                .buttonStyle(.bordered)
             }
-
-            if !viewModel.selectedIds.isEmpty {
-                CleanupActionBar {
-                    Text("\(viewModel.selectedIds.count) selected \u{00B7} \(viewModel.selectedSize.formattedFileSize)")
-                        .font(.caption)
-                    if viewModel.isDeleting {
-                        ProgressView()
-                            .controlSize(.small)
-                    }
-                    AdaptiveSpacer()
-                    Button(role: .destructive) { showDeleteConfirm = true } label: {
-                        Label("Delete", systemImage: "trash")
-                            .font(.headline)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .disabled(viewModel.isDeleting)
-                }
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-            }
-
-            if let note = viewModel.missingImageNote {
-                Text(note)
-                    .font(.caption).foregroundStyle(.secondary).padding(.horizontal, Spacing.lg)
-            }
-            if let note = viewModel.failedRecognitionNote {
-                Text(note)
-                    .font(.caption).foregroundStyle(.secondary).padding(.horizontal, Spacing.lg)
-            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, Spacing.lg)
         }
     }
 

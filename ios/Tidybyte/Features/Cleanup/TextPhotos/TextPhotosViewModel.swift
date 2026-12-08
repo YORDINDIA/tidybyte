@@ -46,6 +46,90 @@ enum TextPhotoPolicy {
     }
 }
 
+/// What one Text Photos run does: where it stops, and whether it leaves
+/// candidates for Scan More.
+struct TextScanWindow: Equatable, Sendable {
+    /// Candidates the run still has to analyze, after the ones an earlier run finished.
+    let remaining: Int
+    /// The index in the scan order at which the run stops: the whole list for a
+    /// run that scans everything that is left.
+    let stopIndex: Int
+    /// True when the run ends as a partial scan and more candidates wait.
+    let isPartial: Bool
+}
+
+/// The order and the windows of a Text Photos scan, kept pure so they can be
+/// tested.
+///
+/// Candidates are scanned newest first, so a window is the part of the library
+/// the user is most likely to care about. A checkpoint is tolerant of the order:
+/// `ScanResume` reads the finished photos as a set (the first `cursor` ids of
+/// the list the checkpoint saved), so a checkpoint saved in id order, or in a
+/// list that has since gained and lost photos, still skips exactly the photos
+/// it finished. Every run saves the list it scans with a cursor over that same
+/// list, so "every id before the cursor is finished" holds for the order that
+/// run used.
+enum TextPhotoScan {
+    nonisolated static let analyzePhase = "analyze"
+    /// A finished window of a scan with more to scan. Restore shows it and
+    /// Scan More continues it, where it resumes an `analyzePhase` checkpoint.
+    nonisolated static let partialPhase = "partial"
+    /// The age menu only filters the results. The scan always reads every photo
+    /// at least `TextPhotoPolicy.scanAge` old, so its checkpoint does not depend
+    /// on the age chosen: a stamp that did would be missed after the menu moved.
+    nonisolated static let checkpointStamp = "scan"
+
+    /// Newest first. The id settles equal dates, so every run scans the same list
+    /// in the same order.
+    nonisolated static func scanOrder(_ assets: [AssetSummary]) -> [AssetSummary] {
+        assets.sorted { lhs, rhs in
+            let left = lhs.creationDate ?? .distantPast
+            let right = rhs.creationDate ?? .distantPast
+            return left == right ? lhs.id < rhs.id : left > right
+        }
+    }
+
+    /// Where a run over `candidateIds` stops, given the ids earlier runs finished.
+    nonisolated static func window(candidateIds: [String], processed: Set<String>) -> TextScanWindow {
+        let remaining = candidateIds.reduce(0) { processed.contains($1) ? $0 : $0 + 1 }
+        let budget = ScanWindow.budget(remaining: remaining)
+        return TextScanWindow(
+            remaining: remaining,
+            stopIndex: ScanWindow.cutIndex(in: candidateIds, skipping: processed, budget: budget),
+            isPartial: budget != nil
+        )
+    }
+
+    /// The ids a run analyzes, in order: every unfinished id before `stopIndex`.
+    nonisolated static func windowIds(in candidateIds: [String], processed: Set<String>, stopIndex: Int) -> [String] {
+        candidateIds.prefix(stopIndex).filter { !processed.contains($0) }
+    }
+
+    /// Progress through a windowed run, 0 to 1. A window of a large library
+    /// would otherwise creep from 0 to a few percent of the whole.
+    nonisolated static func windowProgress(cursor: Int, from start: Int, to stop: Int) -> Float {
+        guard stop > start else { return 1 }
+        return min(max(Float(cursor - start) / Float(stop - start), 0), 1)
+    }
+
+    /// A saved checkpoint that restore shows as a finished, partial scan and Scan
+    /// More continues, not the run a killed app left behind. `scopeMatches`: it
+    /// was saved under the full access its saved scan needs.
+    nonisolated static func isContinuableWindow(phase: String, cursor: Int, listCount: Int, scopeMatches: Bool) -> Bool {
+        phase == partialPhase && scopeMatches
+            && ScanResume.isUsable(cursor: cursor, listCount: listCount) && cursor < listCount
+    }
+
+    /// Scan More starts only from a finished partial scan, with nothing running
+    /// and nothing being deleted. The footer calls it every time it appears, so
+    /// every other state ignores it.
+    nonisolated static func canScanMore(
+        hasMore: Bool, state: ScanState, isDeleting: Bool, isRunning: Bool, hasWindow: Bool
+    ) -> Bool {
+        hasMore && state == .completed && !isDeleting && !isRunning && hasWindow
+    }
+}
+
 struct TextPhoto: Identifiable, Sendable {
     let id: String
     let asset: AssetSummary
@@ -60,6 +144,14 @@ final class TextPhotosViewModel {
         didSet { refreshVisible() }
     }
     var scanState: ScanState = .idle
+    /// True when the scan on screen stopped at a window, with more of the library
+    /// left to scan (`scanMore()`). The results are real, but partial. Only ever
+    /// true while the scan is `.completed`.
+    private(set) var hasMore = false
+    /// Candidates the scan has covered, of `libraryTotal`. Meaningful while `hasMore`.
+    private(set) var scannedCount = 0
+    /// Every photo the scan reads: old enough, not a screenshot, not a favorite.
+    private(set) var libraryTotal = 0
     /// Narrows the results without a new scan.
     var age: TextPhotoAge = .oneMonth {
         didSet { refreshVisible() }
@@ -128,7 +220,9 @@ final class TextPhotosViewModel {
         // A pick the age filter hides must not be deleted unseen.
         selectedIds.formIntersection(visiblePhotos.map(\.id))
         if scanState == .completed {
-            ScanResults.record(.textPhotos, count: visiblePhotos.count)
+            // A partial scan has not seen the whole library: its count would read
+            // as a complete one. The scan that finishes the library records it.
+            if !hasMore { ScanResults.record(.textPhotos, count: visiblePhotos.count) }
             saveScan()
         }
     }
@@ -148,6 +242,12 @@ final class TextPhotosViewModel {
     var isScanning: Bool {
         if case .scanning = scanState { return true }
         return false
+    }
+
+    /// The running scan's progress, or nil when none runs.
+    var scanProgress: Float? {
+        if case .scanning(let progress) = scanState { return progress }
+        return nil
     }
 
     /// Publishes the results found so far. Throttled unless `force`, and
@@ -209,9 +309,9 @@ final class TextPhotosViewModel {
     private var checkpointRunID: UUID?
     private var checkpointStartedAt: Date?
     private var checkpointScope: SavedScanStore.ScanScope?
-    /// The age the scan started with. The age menu works during a scan now, and
-    /// a checkpoint is found again only under the stamp it was saved with.
-    private var checkpointStamp = ""
+    /// The list the last run scanned, in its order, and how many of its leading
+    /// ids are finished. They stay after the run ends: while `hasMore`, they are
+    /// what Scan More continues from, so it needs no disk.
     private var checkpointCandidateIds: [String] = []
     private var checkpointCursor = 0
     @ObservationIgnored private var checkpointThrottle = CheckpointThrottle()
@@ -256,16 +356,15 @@ final class TextPhotosViewModel {
         checkpointRunID = UUID()
         checkpointStartedAt = .now
         checkpointScope = SavedScanStore.currentScanScope()
-        checkpointStamp = age.rawValue
     }
 
-    private func saveCheckpoint(token: Int, progress: Float? = nil) {
+    private func saveCheckpoint(token: Int, progress: Float? = nil, phase: String = TextPhotoScan.analyzePhase) {
         guard !suppressCheckpointSaves, !Task.isCancelled, scanRunner.isCurrent(token), SavedScanStore.canPersistScan(), let runID = checkpointRunID,
               let startedAt = checkpointStartedAt, let scope = checkpointScope,
               SavedScanStore.currentScanScope() == scope else { return }
         SavedScanStore.saveCheckpoint(
-            checkpointPayload(), name: Self.savedName, stamp: checkpointStamp,
-            phase: "analyze", cursor: checkpointCursor,
+            checkpointPayload(), name: Self.savedName, stamp: TextPhotoScan.checkpointStamp,
+            phase: phase, cursor: checkpointCursor,
             processedCount: checkpointCursor, totalCount: checkpointCandidateIds.count,
             progress: progress ?? Float(checkpointCursor) / Float(max(checkpointCandidateIds.count, 1)),
             libraryEpoch: ScanResults.epoch, scope: scope, runID: runID, startedAt: startedAt
@@ -280,6 +379,20 @@ final class TextPhotosViewModel {
             uniquingKeysWith: { first, _ in first }
         )
         SavedScanStore.save(SavedScan(scannedAt: scannedAt, age: age, photos: saved), name: Self.savedName)
+        savedScanIsPartial = hasMore
+    }
+
+    /// True when the saved scan on disk is a partial one, whose checkpoint is
+    /// what continues it. Discarding that checkpoint must empty the saved scan
+    /// too: without the checkpoint, the next launch would show a partial scan as
+    /// if it were the whole library.
+    @ObservationIgnored private var savedScanIsPartial = false
+
+    private func discardSavedPartialScan() {
+        guard savedScanIsPartial else { return }
+        savedScanIsPartial = false
+        guard SavedScanStore.canTrustLibrary() else { return }
+        SavedScanStore.save(SavedScan(scannedAt: scannedAt, age: age, photos: [:]), name: Self.savedName)
     }
 
     /// Shows the last saved scan when nothing is on screen. Photos deleted or
@@ -289,12 +402,25 @@ final class TextPhotosViewModel {
         loadSummaries: @MainActor ([String]) async -> [String: AssetSummary] = SavedScanStore.summaries(for:)
     ) async {
         guard scanState == .idle, photos.isEmpty else { return }
-        if scanRunner.mayAutoResume, await SavedScanStore.loadCheckpoint(
-            CheckpointPayload.self, name: Self.savedName, stamp: age.rawValue
-        ) != nil {
+        // The window a finished partial scan stopped at, when that is the checkpoint.
+        var window: CheckpointPayload?
+        if let checkpoint = await SavedScanStore.loadCheckpoint(
+            CheckpointPayload.self, name: Self.savedName, stamp: TextPhotoScan.checkpointStamp
+        ) {
             guard scanState == .idle, photos.isEmpty else { return }
-            startScan()
-            return
+            // A saved scan is trusted only with full access, so the window must have
+            // been scanned with full access too.
+            if SavedScanStore.canTrustLibrary(), TextPhotoScan.isContinuableWindow(
+                phase: checkpoint.phase, cursor: checkpoint.payload.cursor,
+                listCount: checkpoint.payload.candidateIds.count,
+                scopeMatches: checkpoint.scope == .full
+            ) {
+                // Not a run to resume: its results are saved, and Scan More goes on.
+                window = checkpoint.payload
+            } else if scanRunner.mayAutoResume {
+                startScan()
+                return
+            }
         }
         guard scanState == .idle, photos.isEmpty, SavedScanStore.canTrustLibrary(),
               let saved = await SavedScanStore.load(SavedScan.self, name: Self.savedName) else { return }
@@ -310,17 +436,33 @@ final class TextPhotosViewModel {
                   TextPhotoPolicy.isCandidate(asset, cutoff: cutoff) else { return nil }
             return TextPhoto(id: id, asset: asset, characterCount: photo.characterCount)
         }
-        guard !restored.isEmpty else { return }
+        // A partial scan with no match yet still shows, with its way to scan more.
+        guard !restored.isEmpty || window != nil else { return }
         // Ages compare against today: the photos kept aging since the scan.
         scanDate = now
         scannedAt = saved.payload.scannedAt
         savedScanDate = saved.payload.scannedAt
         age = saved.payload.age
+        // Before the results are set: a partial scan must not record a badge count.
+        if let window { restoreWindow(window) }
         scanState = .completed
         photos = restored
         selectedIds = picks.intersection(visiblePhotos.map(\.id))
         // The library changed while the summaries loaded: drop what it removed.
         if epoch != ScanResults.epoch { await pruneDeleted() }
+    }
+
+    /// Where a partial scan stopped, from its checkpoint: what Scan More goes on
+    /// from. The results come from the saved scan, which is fresher.
+    func restoreWindow(_ saved: CheckpointPayload) {
+        checkpointCandidateIds = saved.candidateIds
+        checkpointCursor = saved.cursor
+        skippedAnalysisCount = saved.skippedAnalysisCount
+        failedAnalysisCount = saved.failedAnalysisCount
+        hasMore = true
+        scannedCount = saved.cursor
+        libraryTotal = saved.candidateIds.count
+        verifiedEpoch = ScanResults.epoch
     }
 
     func startScan() {
@@ -330,6 +472,47 @@ final class TextPhotosViewModel {
             await self.scan(token: token)
         }
     }
+
+    /// The list and cursor Scan More goes on from, while a partial scan is on screen.
+    private var windowResume: (candidateIds: [String], cursor: Int)? {
+        guard hasMore, !checkpointCandidateIds.isEmpty,
+              ScanResume.isUsable(cursor: checkpointCursor, listCount: checkpointCandidateIds.count) else { return nil }
+        return (checkpointCandidateIds, checkpointCursor)
+    }
+
+    /// Asked for while the run that produced the results was still ending.
+    @ObservationIgnored private var scanMoreRequested = false
+    /// The library change counter the results were last checked against.
+    @ObservationIgnored private var verifiedEpoch = 0
+
+    /// Whether the footer may start Scan More by itself when it appears. After
+    /// runs the system ended, only the button starts one (`ScanInterruptionGuard`).
+    var allowsAutomaticScanMore: Bool { scanRunner.mayAutoResume }
+
+    /// Scans the next window of the partial scan on screen, keeping its results
+    /// and picks. The footer calls it each time it appears, and a scroll can make
+    /// it appear twice, so it does nothing unless it can start: not while a scan
+    /// runs, not during a delete, and not once the scan is complete.
+    func scanMore() {
+        if scanRunner.isRunning, hasMore, scanState == .completed {
+            // The window just ended and its run is still finishing. The footer
+            // appears once; remember the request instead of dropping it.
+            scanMoreRequested = true
+            return
+        }
+        guard TextPhotoScan.canScanMore(
+            hasMore: hasMore, state: scanState, isDeleting: isDeleting,
+            isRunning: scanRunner.isRunning, hasWindow: windowResume != nil
+        ) else { return }
+        suppressCheckpointSaves = false
+        scanRunner.start { [weak self] token in
+            guard let self else { return }
+            await self.scan(token: token, continuing: true)
+        }
+    }
+
+    /// True while a run is in flight, until its task has fully ended.
+    var isScanTaskActive: Bool { scanRunner.isRunning }
 
     /// Pause and resume, for the scan screen's button.
     var isScanPaused: Bool { scanRunner.isPaused }
@@ -342,10 +525,24 @@ final class TextPhotosViewModel {
         guard let token = scanRunner.currentToken else { return }
         suppressCheckpointSaves = !persistCheckpoint
         if persistCheckpoint { saveCheckpoint(token: token) }
-        if scanRunner.cancel(), case .scanning = scanState {
+        let cancelled = scanRunner.cancel()
+        // Start Over drops the checkpoint a partial scan continues from.
+        if cancelled, !persistCheckpoint { discardSavedPartialScan() }
+        if cancelled, case .scanning = scanState {
             scanState = .idle
             clearLiveResults()
         }
+    }
+
+    /// "New Scan" in the results menu: back to the start screen. A partial
+    /// scan's checkpoint would make the next scan a continuation, so it goes.
+    func discardForNewScan() {
+        if hasMore {
+            SavedScanStore.removeCheckpoint(name: Self.savedName)
+            discardSavedPartialScan()
+        }
+        hasMore = false
+        scanState = .idle
     }
 
     func beginScan() {
@@ -353,6 +550,10 @@ final class TextPhotosViewModel {
         unpublishedPhotos.removeAll(keepingCapacity: true)
         scanDate = Date()
         errorMessage = nil
+        hasMore = false
+        scannedCount = 0
+        libraryTotal = 0
+        scanMoreRequested = false
         scanState = .scanning(0)
         photos = []
         clearLiveResults()
@@ -361,6 +562,38 @@ final class TextPhotosViewModel {
         failedAnalysisCount = 0
         deletedCount = 0
         pendingPrune = false
+    }
+
+    /// Starts the next window of the partial scan on screen. Unlike `beginScan`
+    /// it keeps the results, the picks and the notes, and shows them at once: the
+    /// same list goes on growing, and the screen does not blink to a progress
+    /// view or lose its scroll position.
+    func beginContinuation() {
+        checkpointRunID = nil
+        unpublishedPhotos.removeAll(keepingCapacity: true)
+        errorMessage = nil
+        hasMore = false
+        scanMoreRequested = false
+        scanState = .scanning(0)
+        publishLiveResults(force: true)
+    }
+
+    /// Ends a run as a finished scan: its results published, and select, delete
+    /// and swipe available. `partial` leaves candidates for Scan More.
+    func finishRun(partial: Bool, scanned: Int, total: Int) {
+        scanState = .scanning(1.0)
+        scannedAt = .now
+        savedScanDate = nil
+        publishMatches()
+        // Before `.completed`, so a list change from here on cannot publish a
+        // badge count for a scan that did not cover the library.
+        hasMore = partial
+        scannedCount = partial ? scanned : total
+        libraryTotal = total
+        scanMoreRequested = false
+        scanState = .completed
+        clearLiveResults()
+        saveScan()
     }
 
     /// Update the two independent result notes; only successfully recognized,
@@ -396,56 +629,79 @@ final class TextPhotosViewModel {
         unpublishedPhotos.removeAll(keepingCapacity: true)
     }
 
-    func scan(token: Int) async {
+    /// One run of the scan. A fresh run (`continuing` false) resumes the
+    /// checkpoint on disk, if there is one. Scan More (`continuing`) goes on from
+    /// the partial scan on screen, in memory, so it keeps the results and the
+    /// picks and does not depend on the disk.
+    ///
+    /// A run analyzes every candidate no earlier run finished, newest first. When
+    /// more than `ScanWindow.minimumRemaining` are left it analyzes only the
+    /// first `ScanWindow.windowSize` of them, and ends as a partial scan.
+    func scan(token: Int, continuing: Bool = false) async {
         guard scanRunner.isCurrent(token) else { return }
         // Captured before any await, so a library change during the scan drops
         // this run's count instead of publishing a pre-change one.
         let scanStart = ScanResults.captureStart(for: .textPhotos)
-        let scanEpoch = scanStart.epoch
-        beginScan()
+        // Read before the run begins: it replaces the list and the cursor.
+        let carried = continuing ? windowResume : nil
+        // The results a continuation keeps were last checked when the window
+        // before it ended, so a library change between the windows counts too.
+        let scanEpoch = carried == nil ? scanStart.epoch : min(verifiedEpoch, scanStart.epoch)
+        if carried != nil { beginContinuation() } else { beginScan() }
 
         let cutoff = TextPhotoPolicy.scanAge.cutoff(from: scanDate)
         // PhotoKit narrows the fetch; the policy check is the same rule, kept as a guard.
-        let candidates = await photoService.fetchTextPhotoCandidates(takenOnOrBefore: cutoff)
-            .filter { TextPhotoPolicy.isCandidate($0, cutoff: cutoff) }
-            .sorted { $0.id < $1.id }
-        let total = candidates.count
-        let phById = photoService.phAssetsById(candidates.map(\.id))
-
-        let checkpoint = await SavedScanStore.loadCheckpoint(
-            CheckpointPayload.self, name: Self.savedName, stamp: age.rawValue
-        )
-        // Start Over may cancel while PhotoKit or checkpoint storage is
-        // suspended. Do not create a new run after cancellation, because its
-        // timestamp could be newer than the checkpoint tombstone.
-        guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
+        let fetched = await photoService.fetchTextPhotoCandidates(takenOnOrBefore: cutoff)
+        let candidates = TextPhotoScan.scanOrder(fetched.filter { TextPhotoPolicy.isCandidate($0, cutoff: cutoff) })
         let candidateIds = candidates.map(\.id)
+        let total = candidates.count
+
         // A checkpoint stays usable after photos were added or removed, or the
-        // age cutoff moved: it finished the first `cursor` ids of its own
-        // list, and only the rest is scanned again.
-        let resume = checkpoint.flatMap { saved in
-            saved.scope == SavedScanStore.currentScanScope()
-                && ScanResume.isUsable(cursor: saved.payload.cursor, listCount: saved.payload.candidateIds.count)
-                ? saved.payload : nil
-        }
-        let processedIds = resume.map { ScanResume.processedIds(in: $0.candidateIds, cursor: $0.cursor) } ?? []
-        if let resume {
-            let summaries = await SavedScanStore.summaries(for: Array(resume.photos.keys))
+        // age cutoff moved, and in whatever order it scanned: it finished the
+        // first `cursor` ids of its own list, and only the rest is scanned again.
+        let processedIds: Set<String>
+        if let carried {
+            // Start Over may cancel while PhotoKit is suspended. Do not go on
+            // after cancellation.
             guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
-            restoreCheckpoint(resume, summaries: summaries)
-            // What the earlier run found shows at once, not a second later.
-            publishLiveResults(force: true)
+            processedIds = ScanResume.processedIds(in: carried.candidateIds, cursor: carried.cursor)
+        } else {
+            let checkpoint = await SavedScanStore.loadCheckpoint(
+                CheckpointPayload.self, name: Self.savedName, stamp: TextPhotoScan.checkpointStamp
+            )
+            // Start Over may cancel while PhotoKit or checkpoint storage is
+            // suspended. Do not create a new run after cancellation, because its
+            // timestamp could be newer than the checkpoint tombstone.
+            guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
+            let resume = checkpoint.flatMap { saved in
+                saved.scope == SavedScanStore.currentScanScope()
+                    && ScanResume.isUsable(cursor: saved.payload.cursor, listCount: saved.payload.candidateIds.count)
+                    ? saved.payload : nil
+            }
+            processedIds = resume.map { ScanResume.processedIds(in: $0.candidateIds, cursor: $0.cursor) } ?? []
+            if let resume {
+                let summaries = await SavedScanStore.summaries(for: Array(resume.photos.keys))
+                guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
+                restoreCheckpoint(resume, summaries: summaries)
+                // What the earlier run found shows at once, not a second later.
+                publishLiveResults(force: true)
+            }
         }
+
+        let startCursor = ScanResume.leadingProcessedCount(in: candidateIds, processed: processedIds)
+        let window = TextPhotoScan.window(candidateIds: candidateIds, processed: processedIds)
+        // Only this window's photos are fetched, not the whole library's.
+        let phById = photoService.phAssetsById(
+            TextPhotoScan.windowIds(in: candidateIds, processed: processedIds, stopIndex: window.stopIndex)
+        )
+
         // A cancellation during the restore above keeps the old durable
         // checkpoint. A new writer starts only after its results are ready.
-        beginCheckpoint(
-            candidateIds: candidateIds,
-            cursor: ScanResume.leadingProcessedCount(in: candidateIds, processed: processedIds)
-        )
+        beginCheckpoint(candidateIds: candidateIds, cursor: startCursor)
         checkpointThrottle.reset()
         saveCheckpoint(token: token, progress: Float(checkpointCursor) / Float(max(total, 1)))
 
-        for (index, photo) in candidates.enumerated() where index >= checkpointCursor {
+        for (index, photo) in candidates.enumerated() where index >= checkpointCursor && index < window.stopIndex {
             if Task.isCancelled { return }
             if index % 20 == 0 { await Task.yield() }
 
@@ -469,7 +725,11 @@ final class TextPhotosViewModel {
             }
             guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
             finishCandidate(amount, for: photo, cursor: index + 1, total: total) { progress in
-                scanRunner.update(token, progress: progress) { self.scanState = .scanning(progress) }
+                // A window shows its own progress, not a sliver of the library's.
+                let shown = window.isPartial
+                    ? TextPhotoScan.windowProgress(cursor: index + 1, from: startCursor, to: window.stopIndex)
+                    : progress
+                scanRunner.update(token, progress: shown) { self.scanState = .scanning(shown) }
             } checkpoint: { progress in
                 if checkpointThrottle.shouldWrite() { saveCheckpoint(token: token, progress: progress) }
             }
@@ -479,7 +739,8 @@ final class TextPhotosViewModel {
         // The library changed while this scan ran, which on an iCloud library
         // is nearly always. Each result describes one photo, so keep the ones
         // whose photo still exists and was not edited.
-        if scanEpoch != ScanResults.epoch {
+        let checkedEpoch = ScanResults.epoch
+        if scanEpoch != checkedEpoch {
             publishMatches()
             let summaries = await SavedScanStore.summaries(for: photos.map(\.id))
             guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
@@ -488,24 +749,34 @@ final class TextPhotosViewModel {
                 current: { (summaries[$0] != nil, summaries[$0]?.modificationDate) }
             )
         }
-        scanState = .scanning(1.0)
-        scannedAt = .now
-        savedScanDate = nil
+        verifiedEpoch = checkedEpoch
         // Publishing this batch completes the scan; it is not a separate live-list edit.
-        publishMatches()
-        scanState = .completed
-        clearLiveResults()
-        saveScan()
+        finishRun(partial: window.isPartial, scanned: checkpointCursor, total: total)
         if pendingPrune {
             pendingPrune = false
             await pruneDeleted()
         }
-        if checkpointScope == .limited {
+        if window.isPartial {
+            // Kept, with the cursor over what this window covered, so a launch
+            // that finds it shows these results and Scan More goes on from it.
+            saveCheckpoint(
+                token: token, progress: Float(checkpointCursor) / Float(max(total, 1)),
+                phase: TextPhotoScan.partialPhase
+            )
+        } else if checkpointScope == .limited {
             saveCheckpoint(token: token, progress: 1)
         } else {
             SavedScanStore.removeCheckpoint(name: Self.savedName)
         }
-        ScanResults.record(count: visiblePhotos.count, from: scanStart)
+        // A partial scan records no badge count: it did not see the whole library.
+        // The run that finishes the library records its count, as a full scan does.
+        if !window.isPartial { ScanResults.record(count: visiblePhotos.count, from: scanStart) }
+        // The footer appeared while this run was still ending. Its run is over
+        // by the time this task runs.
+        if window.isPartial, scanMoreRequested {
+            scanMoreRequested = false
+            Task { @MainActor [weak self] in self?.scanMore() }
+        }
     }
 
     /// A library change that lands mid-scan is applied when the scan ends.

@@ -125,6 +125,8 @@ struct CompressionHistoryView: View {
         let rowLocale = locale
         let history = mediaFilter.presentation(for: records)
         let totals = Self.totals(of: records)
+        // Named so the string extractor reads the count as an integer.
+        let completedCount = totals.completed
         Group {
             if records.isEmpty {
                 EmptyStateView(
@@ -140,7 +142,7 @@ struct CompressionHistoryView: View {
                         CleanupSummaryCard(
                             icon: "arrow.down.circle.fill",
                             tint: Color.successText,
-                            headline: Text("\(totals.completed) compressions"),
+                            headline: Text("\(completedCount) compressions"),
                             subtitle: Text("Total saved: \(totals.saved.formattedFileSize)")
                         )
                         .listRowInsets(EdgeInsets(top: Spacing.sm, leading: Spacing.lg, bottom: Spacing.sm, trailing: Spacing.lg))
