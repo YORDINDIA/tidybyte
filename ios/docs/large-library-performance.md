@@ -305,6 +305,30 @@ from killing the app. `ScanResilienceTests` and `SavedScanStoreTests` pin them.
   mid-scan shows a frozen list with no delete. Live data is display only: it
   is never saved and never replaces the result.
 
+## Windowed scans and the Compression lists
+
+- Blurry, Text Photos and Smart Categories scan the newest photos first, in
+  windows. When more than `ScanWindow.minimumRemaining` (2,500) photos are left,
+  a run analyzes the next `ScanWindow.windowSize` (1,000) and ends as a finished
+  partial scan: results published, every action available, checkpoint kept.
+  The footer (`ScanMoreFooter`) sits after the grid inside a `LazyVStack`, so
+  it appears, and starts the next window, only when the user scrolls to the end.
+  A window of 2,500 or fewer remaining photos runs in full and ends like a
+  normal scan. Similar Photos and Duplicates compare photos with each other, so
+  they are not windowed.
+- A run's list puts the photos earlier runs finished first (Blurry and Smart
+  Categories), or reads them as a set (Text Photos), so "every id before the
+  cursor is done" holds whatever order an older checkpoint used.
+- A partial scan never records the tool's badge count: it is a lower bound. The
+  run that finishes the library records it.
+- A saved partial scan restores with its footer (an optional field in the saved
+  scan, or a checkpoint phase of `"window"`). Old files decode as complete.
+- Photo and Video Compression keep their sorted order in a stored array that is
+  rebuilt only when the rows or the sort order change. A progress tick edits one
+  row in place, and rows read their own item, so a tick redraws the visible rows
+  instead of running four passes over the list. Originals are still deleted in
+  one PhotoKit call, so there is one system prompt, not one per chunk.
+
 ## Known remaining costs
 
 - The first launch after install, after an update that changes
@@ -312,6 +336,9 @@ from killing the app. `ScanResilienceTests` and `SavedScanStoreTests` pin them.
   the app's caches reads the whole library once.
 - Swipe home fetches every swipe record on the main actor after each library
   change.
+- None of the windowed-scan or Compression list work has been measured on a
+  device. Run `npm run perf:seed 27000` and compare before relying on the
+  numbers.
 - The visual duplicate scan keeps compact perceptual hashes and generates Vision
   feature prints on demand for candidate comparisons, so its Vision memory does
   not grow with the library. Candidate-heavy libraries can use more CPU because
