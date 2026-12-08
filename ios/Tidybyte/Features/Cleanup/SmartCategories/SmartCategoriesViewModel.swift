@@ -236,11 +236,9 @@ final class SmartCategoriesViewModel {
         guard force || total != livePhotos.count else { return }
         guard force || livePublishThrottle.shouldWrite() else { return }
         if force { livePublishThrottle.reset() }
-        if categorizedPhotos.isEmpty {
-            livePhotos = partial
-        } else {
-            livePhotos = categorizedPhotos + partial
-        }
+        // Always a new array: the snapshot must not share a buffer with
+        // `checkpointPartial`, or the next append to it would copy every result.
+        livePhotos = categorizedPhotos + partial
         showsLive = true
         let hasResults = !livePhotos.isEmpty
         if hasLiveResults != hasResults { hasLiveResults = hasResults }
@@ -372,9 +370,9 @@ final class SmartCategoriesViewModel {
                     self?.scanRunner.update(token, progress: progress) { self?.scanState = .scanning(progress) }
                 }
             },
-            checkpoint: { [weak self] partial, cursor in
+            checkpoint: { [weak self] added, cursor in
                 guard let self else { return }
-                await self.recordCheckpoint(partial, cursor: cursor, token: token)
+                await self.recordCheckpoint(added, cursor: cursor, token: token)
             }
         )
 
@@ -458,7 +456,11 @@ final class SmartCategoriesViewModel {
     /// Results found since the scan started or resumed. They are not in
     /// `categorizedPhotos` until the scan ends, so every checkpoint, including
     /// one written on cancel, carries them with the cursor that covers them.
-    @ObservationIgnored private var checkpointPartial: [CategorizedPhoto] = []
+    /// The scan hands over only the results added since its last callback and
+    /// this is the one long-lived buffer they are appended to, so a batch costs
+    /// its own size. Nothing else keeps this buffer: a stored copy would make
+    /// the next append copy the whole array.
+    @ObservationIgnored private(set) var checkpointPartial: [CategorizedPhoto] = []
     @ObservationIgnored private var checkpointThrottle = CheckpointThrottle()
 
     /// Merges resumed and newly analyzed results in the same order as the
@@ -494,12 +496,12 @@ final class SmartCategoriesViewModel {
         )
     }
 
-    private func saveCheckpoint(token: Int, additional: [CategorizedPhoto]? = nil, progress: Float? = nil) {
+    private func saveCheckpoint(token: Int, progress: Float? = nil) {
         guard !suppressCheckpointSaves, !Task.isCancelled, scanRunner.isCurrent(token), SavedScanStore.canPersistScan(), let runID = checkpointRunID,
               let startedAt = checkpointStartedAt, let scope = checkpointScope,
               SavedScanStore.currentScanScope() == scope else { return }
         SavedScanStore.saveCheckpoint(
-            checkpointPayload(with: additional ?? checkpointPartial), name: Self.savedName, stamp: sensitivity.rawValue,
+            checkpointPayload(with: checkpointPartial), name: Self.savedName, stamp: sensitivity.rawValue,
             phase: "categorize", cursor: checkpointCursor,
             processedCount: checkpointCursor, totalCount: checkpointAssetIds.count,
             progress: progress ?? Float(checkpointCursor) / Float(max(checkpointAssetIds.count, 1)),
@@ -507,13 +509,24 @@ final class SmartCategoriesViewModel {
         )
     }
 
-    private func recordCheckpoint(_ partial: [CategorizedPhoto], cursor: Int, token: Int) {
+    /// `added` holds the results found since the previous call, not the running
+    /// total. A call dropped here by the guard drops every later one too (a
+    /// cancelled or superseded run stays so), so the cursor and the results
+    /// always move together.
+    private func recordCheckpoint(_ added: [CategorizedPhoto], cursor: Int, token: Int) {
         guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
-        checkpointCursor = cursor
-        checkpointPartial = partial
-        publishLiveResults(partial: partial)
+        accumulateCheckpoint(added, cursor: cursor)
+        publishLiveResults(partial: checkpointPartial)
         guard checkpointThrottle.shouldWrite() else { return }
-        saveCheckpoint(token: token, additional: partial, progress: Float(cursor) / Float(max(checkpointAssetIds.count, 1)))
+        saveCheckpoint(token: token, progress: Float(cursor) / Float(max(checkpointAssetIds.count, 1)))
+    }
+
+    /// Appends a batch to `checkpointPartial` and moves the cursor past it.
+    /// Split out of `recordCheckpoint`, which needs a live scan token, so the
+    /// accumulation can be tested on its own.
+    func accumulateCheckpoint(_ added: [CategorizedPhoto], cursor: Int) {
+        checkpointCursor = cursor
+        checkpointPartial.append(contentsOf: added)
     }
 
     private func saveScan() {
