@@ -39,19 +39,16 @@ struct BlurryPhotosView: View {
                 .padding(.top, Spacing.sm)
             }
 
+            // One results branch for a scan with results and a finished one, so
+            // the grid keeps its scroll position when a window starts and ends.
             Group {
-                switch viewModel.scanState {
-                case .idle:
+                if viewModel.scanState == .idle {
                     idleView
                         .transition(.stateTransition)
-                case .scanning(let progress):
-                    if viewModel.livePhotos.isEmpty {
-                        scanningView(progress: progress, issueCount: 0)
-                            .transition(.stateTransition)
-                    } else {
-                        liveResultsView(progress: progress)
-                    }
-                case .completed:
+                } else if case .scanning(let progress) = viewModel.scanState, viewModel.livePhotos.isEmpty {
+                    scanningView(progress: progress, issueCount: 0)
+                        .transition(.stateTransition)
+                } else {
                     resultsView
                         .transition(.stateTransition)
                 }
@@ -103,7 +100,7 @@ struct BlurryPhotosView: View {
                         }
                         Button {
                             HapticHelper.impact(.light)
-                            viewModel.scanState = .idle
+                            viewModel.discardForNewScan()
                         } label: {
                             Label("New Scan", systemImage: "arrow.counterclockwise")
                         }
@@ -227,67 +224,83 @@ struct BlurryPhotosView: View {
         )
     }
 
-    // MARK: - Live Results View
-
-    /// The results found so far, with the scan's status above them. Read-only:
-    /// the list is still growing, so selecting and deleting wait for the end.
-    private func liveResultsView(progress: Float) -> some View {
-        VStack(spacing: 0) {
-            ToolScanningBanner(
-                tint: CleanupTool.blurry.color,
-                progress: progress,
-                detail: L10n.format(
-                    "%lld issues found",
-                    fallback: "%lld issues found",
-                    viewModel.livePhotos.count
-                ),
-                isPaused: viewModel.isScanPaused,
-                onTogglePause: { viewModel.toggleScanPause() },
-                onCancel: {
-                    HapticHelper.impact(.light)
-                    viewModel.cancelScan()
-                },
-                onStartOver: {
-                    SavedScanStore.removeCheckpoint(name: BlurryPhotosViewModel.savedName)
-                    viewModel.cancelScan(persistCheckpoint: false)
-                }
-            )
-
-            categoryChips
-
-            if viewModel.filteredPhotos.isEmpty {
-                Spacer()
-                ProgressView()
-                Spacer()
-            } else {
-                ScrollView {
-                    LazyVGrid(columns: columns, spacing: Spacing.xs) {
-                        ForEach(viewModel.filteredPhotos) { photo in
-                            photoCell(photo)
-                        }
-                    }
-                }
-            }
-        }
-    }
-
     // MARK: - Results View
 
+    /// The results, whether the scan is running or finished. A running scan
+    /// shows its status above them and is read-only: the list is still growing,
+    /// so selecting and deleting wait for the end. The same view serves a window
+    /// that starts and ends, so the grid stays where the user scrolled it.
     private var resultsView: some View {
         VStack(spacing: 0) {
-            LimitedLibraryBanner()
-                .padding(.horizontal, Spacing.lg)
-                .padding(.top, Spacing.sm)
+            if viewModel.isScanning {
+                scanBanner
+            } else {
+                LimitedLibraryBanner()
+                    .padding(.horizontal, Spacing.lg)
+                    .padding(.top, Spacing.sm)
 
-            if let date = viewModel.savedScanDate {
-                SavedScanNote(date: date)
+                if let date = viewModel.savedScanDate {
+                    SavedScanNote(date: date)
+                }
             }
 
             // Horizontal category chips matching Smart Categories
             categoryChips
 
-            if viewModel.filteredPhotos.isEmpty {
-                Spacer()
+            resultsList
+
+            if !viewModel.isScanning {
+                finishedFooter
+            }
+        }
+    }
+
+    private var scanBanner: some View {
+        ToolScanningBanner(
+            tint: CleanupTool.blurry.color,
+            progress: viewModel.scanProgress,
+            detail: L10n.format(
+                "%lld issues found",
+                fallback: "%lld issues found",
+                viewModel.livePhotos.count
+            ),
+            isPaused: viewModel.isScanPaused,
+            onTogglePause: { viewModel.toggleScanPause() },
+            onCancel: {
+                HapticHelper.impact(.light)
+                viewModel.cancelScan()
+            },
+            onStartOver: {
+                SavedScanStore.removeCheckpoint(name: BlurryPhotosViewModel.savedName)
+                viewModel.cancelScan(persistCheckpoint: false)
+            }
+        )
+    }
+
+    /// Scan More belongs to a finished partial scan only: never beside a
+    /// running scan, and never while a delete is in flight.
+    private var showsScanMore: Bool {
+        !viewModel.isScanning && viewModel.canScanMore
+    }
+
+    /// The photos of the active tab, or what stands in for them.
+    @ViewBuilder
+    private var resultsList: some View {
+        if viewModel.filteredPhotos.isEmpty {
+            Spacer()
+            if viewModel.isScanning {
+                ProgressView()
+            } else if showsScanMore {
+                // No Scan Again here: it would restart, not continue. The
+                // footer's button scans the next window.
+                EmptyStateView(
+                    icon: "checkmark.circle",
+                    title: "All Clear",
+                    message: "No issues found in this category.",
+                    iconColor: .green
+                )
+                scanMoreFooter
+            } else {
                 EmptyStateView(
                     icon: "checkmark.circle",
                     title: "All Clear",
@@ -297,63 +310,79 @@ struct BlurryPhotosView: View {
                 ) {
                     viewModel.startScan()
                 }
-                Spacer()
-            } else {
-                ScrollView {
+            }
+            Spacer()
+        } else {
+            ScrollView {
+                // Lazy, so the footer is only built once the user scrolls near
+                // the end of the grid: that is when it asks for the next window.
+                LazyVStack(spacing: 0) {
                     LazyVGrid(columns: columns, spacing: Spacing.xs) {
                         ForEach(viewModel.filteredPhotos) { photo in
                             photoCell(photo)
                         }
                     }
+                    if showsScanMore {
+                        scanMoreFooter
+                    }
                 }
             }
+        }
+    }
 
-            // Outside the list branch: picks on other tabs stay reachable
-            // even when this tab is empty.
-            if !viewModel.selectedIds.isEmpty {
-                CleanupActionBar {
-                    Text(viewModel.selectedOnOtherTabs > 0 ? "\(viewModel.selectedIds.count) selected (\(viewModel.selectedOnOtherTabs) on other tabs) \u{00B7} \(viewModel.selectedSize.formattedFileSize)" : "\(viewModel.selectedIds.count) selected \u{00B7} \(viewModel.selectedSize.formattedFileSize)")
-                        .font(.caption)
-                    if viewModel.isDeleting {
-                        ProgressView()
-                            .controlSize(.small)
-                    }
-                    AdaptiveSpacer()
-                    Button(role: .destructive) { showDeleteConfirm = true } label: {
-                        Label("Delete", systemImage: "trash")
-                            .font(.headline)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .disabled(viewModel.isDeleting)
+    private var scanMoreFooter: some View {
+        ScanMoreFooter(scanned: viewModel.scannedCount, total: viewModel.libraryTotal) {
+            viewModel.scanMore()
+        }
+    }
+
+    @ViewBuilder
+    private var finishedFooter: some View {
+        // Outside the list branch: picks on other tabs stay reachable
+        // even when this tab is empty.
+        if !viewModel.selectedIds.isEmpty {
+            CleanupActionBar {
+                Text(viewModel.selectedOnOtherTabs > 0 ? "\(viewModel.selectedIds.count) selected (\(viewModel.selectedOnOtherTabs) on other tabs) \u{00B7} \(viewModel.selectedSize.formattedFileSize)" : "\(viewModel.selectedIds.count) selected \u{00B7} \(viewModel.selectedSize.formattedFileSize)")
+                    .font(.caption)
+                if viewModel.isDeleting {
+                    ProgressView()
+                        .controlSize(.small)
                 }
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+                AdaptiveSpacer()
+                Button(role: .destructive) { showDeleteConfirm = true } label: {
+                    Label("Delete", systemImage: "trash")
+                        .font(.headline)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .disabled(viewModel.isDeleting)
             }
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+        }
 
-            if viewModel.skippedAnalysisCount > 0 {
-                Text(L10n.format("%lld photo had no local analysis image.",
-                                 fallback: "%lld photos had no local analysis image.",
-                                 viewModel.skippedAnalysisCount))
-                    .font(.caption).foregroundStyle(.secondary).padding(.horizontal, Spacing.lg)
-            }
-            if viewModel.skippedSmudgeCount > 0 {
-                Text(L10n.format("Lens analysis skipped %lld photo.",
-                                 fallback: "Lens analysis skipped %lld photos.",
-                                 viewModel.skippedSmudgeCount))
-                    .font(.caption).foregroundStyle(.secondary).padding(.horizontal, Spacing.lg)
-            }
-            if #available(iOS 26, *), !viewModel.supportsLensSmudge {
-                Text("Lens smudge analysis is unavailable on this device.")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-            // D-04: tell the user why their library may look smaller than the
-            // full photo count.
-            if viewModel.skippedScreenshotCount > 0 {
-                Text("\(viewModel.skippedScreenshotCount) screenshots skipped \u{00B7} covered by the Screenshots tool")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, Spacing.lg)
-                    .padding(.vertical, Spacing.xs)
-            }
+        if viewModel.skippedAnalysisCount > 0 {
+            Text(L10n.format("%lld photo had no local analysis image.",
+                             fallback: "%lld photos had no local analysis image.",
+                             viewModel.skippedAnalysisCount))
+                .font(.caption).foregroundStyle(.secondary).padding(.horizontal, Spacing.lg)
+        }
+        if viewModel.skippedSmudgeCount > 0 {
+            Text(L10n.format("Lens analysis skipped %lld photo.",
+                             fallback: "Lens analysis skipped %lld photos.",
+                             viewModel.skippedSmudgeCount))
+                .font(.caption).foregroundStyle(.secondary).padding(.horizontal, Spacing.lg)
+        }
+        if #available(iOS 26, *), !viewModel.supportsLensSmudge {
+            Text("Lens smudge analysis is unavailable on this device.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        // D-04: tell the user why their library may look smaller than the
+        // full photo count.
+        if viewModel.skippedScreenshotCount > 0 {
+            Text("\(viewModel.skippedScreenshotCount) screenshots skipped \u{00B7} covered by the Screenshots tool")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, Spacing.lg)
+                .padding(.vertical, Spacing.xs)
         }
     }
 

@@ -16,6 +16,65 @@ struct AnalyzedPhoto: Identifiable, Sendable {
     var smudgeConfidence: Float? = nil
 }
 
+/// The photos one Blurry run analyzes, and the order it takes them in.
+///
+/// Photos an earlier run finished come first, so the checkpoint rule "every id
+/// before the cursor is done" holds for this run's own list, whatever order the
+/// earlier run used (an older build saved its list sorted by id, and a window
+/// stops with finished photos still ahead of it). The rest follow newest first,
+/// so each window covers the newest photos not scanned yet.
+struct BlurryScanPlan: Sendable {
+    /// The library's photos in run order.
+    let photos: [AssetSummary]
+    /// Photos at the front of `photos` that earlier runs finished. This run
+    /// starts after them.
+    let resumeIndex: Int
+    /// This run stops before this index. It is `photos.count` for a full scan.
+    let cutIndex: Int
+    /// Photos in the library that pass `shouldAnalyze`.
+    let eligibleTotal: Int
+    /// Eligible photos that are finished once this run ends.
+    let eligibleScanned: Int
+    /// True when the run ends at a window and more photos are left to scan.
+    let isPartial: Bool
+
+    var ids: [String] { photos.map(\.id) }
+
+    /// `finished` holds the ids earlier runs finished. Ids no longer in the
+    /// library do no harm.
+    static func make(photos library: [AssetSummary], finished: Set<String>) -> BlurryScanPlan {
+        var done: [AssetSummary] = []
+        var pending: [AssetSummary] = []
+        for photo in BlurryPhotosViewModel.newestFirst(library) {
+            if finished.contains(photo.id) {
+                done.append(photo)
+            } else {
+                pending.append(photo)
+            }
+        }
+        let eligibleDone = done.filter { BlurryPhotosViewModel.shouldAnalyze($0) }.count
+        let ineligiblePending = pending.filter { !BlurryPhotosViewModel.shouldAnalyze($0) }
+        let eligiblePending = pending.count - ineligiblePending.count
+        // Only photos the scan analyzes count toward the window. Screenshots
+        // and portraits are skipped in an instant.
+        let budget = ScanWindow.budget(remaining: eligiblePending)
+        let ordered = done + pending
+        let cut = ScanWindow.cutIndex(
+            in: ordered.map(\.id),
+            skipping: finished.union(ineligiblePending.map(\.id)),
+            budget: budget
+        )
+        return BlurryScanPlan(
+            photos: ordered,
+            resumeIndex: done.count,
+            cutIndex: cut,
+            eligibleTotal: eligibleDone + eligiblePending,
+            eligibleScanned: eligibleDone + (budget ?? eligiblePending),
+            isPartial: budget != nil
+        )
+    }
+}
+
 @Observable
 @MainActor
 final class BlurryPhotosViewModel {
@@ -23,7 +82,9 @@ final class BlurryPhotosViewModel {
         didSet {
             filterCache = nil
             if scanState == .completed {
-                ScanResults.record(.blurry, count: analyzedPhotos.count)
+                // A partial scan's count is a lower bound, so it is not the
+                // tool's badge. The scan that finishes the library records it.
+                if !hasMore { ScanResults.record(.blurry, count: analyzedPhotos.count) }
                 saveScan()
             }
         }
@@ -61,6 +122,23 @@ final class BlurryPhotosViewModel {
     private(set) var skippedAnalysisCount = 0
     private(set) var skippedSmudgeCount = 0
     private(set) var supportsLensSmudge = false
+
+    /// True when the finished scan covers part of the library: the run stopped
+    /// at a window (`ScanWindow`) with more photos left. The results can be
+    /// acted on like any finished scan, and `scanMore()` scans the next window.
+    private(set) var hasMore = false
+    /// Photos the scan has analyzed so far, of `libraryTotal`. Both count only
+    /// photos that pass `shouldAnalyze`, and describe the library as the last
+    /// window saw it.
+    private(set) var scannedCount = 0
+    private(set) var libraryTotal = 0
+    /// Ids of every photo the windows so far finished, kept in memory so the
+    /// next window does not depend on the checkpoint file being written.
+    @ObservationIgnored private var processedIdsInMemory: Set<String> = []
+    /// Checkpoint phase of a scan that stopped at a window. Opening the screen
+    /// restores such a scan; any other checkpoint is an interrupted run, which
+    /// resumes by itself.
+    private static let windowPhase = "window"
 
     /// C1/C2: owns the cancellable scan task + generation token.
     private let scanRunner = ScanRunner(name: "blurry")
@@ -109,14 +187,63 @@ final class BlurryPhotosViewModel {
         !asset.isScreenshot && !asset.isPortraitMode
     }
 
+    /// Newest photo first, ties by id so two runs agree on the order. A photo
+    /// without a date goes last.
+    nonisolated static func newestFirst(_ photos: [AssetSummary]) -> [AssetSummary] {
+        photos.sorted { lhs, rhs in
+            let left = lhs.creationDate ?? .distantPast
+            let right = rhs.creationDate ?? .distantPast
+            return left != right ? left > right : lhs.id < rhs.id
+        }
+    }
+
     /// Starts the scan unless one is already in flight. The scan runs in a
     /// tracked task so `cancelScan()` can stop it (D-01).
     func startScan() {
+        beginScan(continuing: false)
+    }
+
+    private func beginScan(continuing: Bool) {
         suppressCheckpointSaves = false
         scanRunner.start { [weak self] token in
             guard let self else { return }
-            await self.scan(token: token)
+            await self.scan(token: token, continuing: continuing)
         }
+    }
+
+    /// The finished scan can go on: it stopped at a window, and its results
+    /// were made with today's sensitivity.
+    var canScanMore: Bool {
+        hasMore && scanStamp == sensitivity.rawValue
+    }
+
+    /// Scans the next window and adds what it finds to the results on screen.
+    /// Safe to call again and again: it does nothing while a scan runs, while a
+    /// delete is in flight, or when the results are not a partial scan.
+    func scanMore() {
+        guard canScanMore, scanState == .completed, !isDeleting, !isScanTaskActive else { return }
+        beginScan(continuing: true)
+    }
+
+    /// Leaves the results for the start screen. The next scan starts from the
+    /// newest photo, not from the checkpoint a partial scan keeps.
+    func discardForNewScan() {
+        cancelScan(persistCheckpoint: false)
+        SavedScanStore.removeCheckpoint(name: Self.savedName)
+        hasMore = false
+        scannedCount = 0
+        libraryTotal = 0
+        processedIdsInMemory = []
+        scanState = .idle
+    }
+
+    /// A scan task exists, even if it has not reached `.scanning` yet.
+    var isScanTaskActive: Bool { scanRunner.isRunning }
+
+    /// Progress of the run in flight, for the banner above live results.
+    var scanProgress: Float {
+        if case .scanning(let progress) = scanState { return progress }
+        return 0
     }
 
     /// Pause and resume, for the scan screen's button.
@@ -230,7 +357,10 @@ final class BlurryPhotosViewModel {
         analyzedPhotos.totalFileSize(selectedIds: selectedIds, idOf: \.id, sizeOf: { $0.asset.fileSize })
     }
 
-    func scan(token: Int) async {
+    /// Scans the library newest photo first. `continuing` is the next window of
+    /// a partial scan (`scanMore()`): the results, the picks and the counts on
+    /// screen stay, and only photos no earlier window finished are analyzed.
+    func scan(token: Int, continuing: Bool = false) async {
         // A run whose token is already stale (cancelled before this body got a
         // turn on the main actor) must not touch shared state: `cancelScan()`
         // already moved the UI to `.idle`.
@@ -243,53 +373,81 @@ final class BlurryPhotosViewModel {
         let savedCheckpoint = await SavedScanStore.loadCheckpoint(
             CheckpointPayload.self, name: Self.savedName, stamp: sensitivity.rawValue
         )
+        // Cancelled while the checkpoint was read: `cancelScan()` has already
+        // settled the UI, and this run must not move it to `.scanning` again.
+        guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
+        // Checked after the read, which gives up the main actor: the results on
+        // screen must still be the partial scan this window continues.
+        let isContinuation = continuing && canScanMore && scanState == .completed
         scanState = .scanning(0)
-        analyzedPhotos = []
-        clearLiveResults()
-        // D-02: stale selections from a previous scan must not persist across
-        // rescans (all tabs — mirrors SmartCategoriesViewModel.scan()).
-        selectedIds.removeAll()
-        skippedScreenshotCount = 0
-        skippedAnalysisCount = 0
-        skippedSmudgeCount = 0
+        if isContinuation {
+            // The first scanning frame already lists the results, so the
+            // screen does not empty and refill.
+            publishLiveResults(force: true)
+        } else {
+            analyzedPhotos = []
+            clearLiveResults()
+            // D-02: stale selections from a previous scan must not persist across
+            // rescans (all tabs — mirrors SmartCategoriesViewModel.scan()).
+            selectedIds.removeAll()
+            skippedScreenshotCount = 0
+            skippedAnalysisCount = 0
+            skippedSmudgeCount = 0
+            hasMore = false
+            scannedCount = 0
+            libraryTotal = 0
+            processedIdsInMemory = []
+            // The results are gone, so a Cancel before this run has its own
+            // list must not save the last run's cursor beside an empty list.
+            checkpointRunID = nil
+        }
         supportsLensSmudge = await visionService.supportsLensSmudge()
         deletedCount = 0
         pendingPrune = false
 
-        let allPhotos = await photoService.fetchAllPhotos().sorted { $0.id < $1.id }
-        let total = allPhotos.count
+        // Date order is applied by the plan below, which also needs the
+        // finished ids, so the fetch itself is not sorted.
+        let library = await photoService.fetchAllPhotos(sortByCreationDate: false)
         // One batched PhotoKit resolve for the whole scan — the per-image
         // loaders below would otherwise do one identifier lookup per photo
         // (plus a second for every iCloud fallback).
-        let phById = photoService.phAssetsById(allPhotos.map(\.id))
+        let phById = photoService.phAssetsById(library.map(\.id))
 
         // Start Over may cancel while PhotoKit is fetching. Do not create a
         // new run after cancellation, because its timestamp would be newer
         // than the checkpoint tombstone and could recreate the cleared file.
         guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
-        let assetIds = allPhotos.map(\.id)
         // A checkpoint stays usable after photos were added, removed or the
         // library changed since it was written: what it finished is the first
         // `cursor` ids of its own list, and only the rest is scanned again.
         let resume = savedCheckpoint.flatMap { checkpoint in
             checkpoint.scope == SavedScanStore.currentScanScope()
-                && checkpoint.payload.cursor <= checkpoint.payload.assetIds.count
+                && ScanResume.isUsable(cursor: checkpoint.payload.cursor, listCount: checkpoint.payload.assetIds.count)
                 ? checkpoint.payload : nil
         }
-        let processedIds: Set<String> = resume.map { Set($0.assetIds.prefix($0.cursor)) } ?? []
-        // Every photo before the cursor is done, so the cursor starts after
-        // the leading photos that were already scanned.
-        var resumeIndex = 0
-        while resumeIndex < allPhotos.count, processedIds.contains(allPhotos[resumeIndex].id) {
-            resumeIndex += 1
+        var finished: Set<String> = resume.map { ScanResume.processedIds(in: $0.assetIds, cursor: $0.cursor) } ?? []
+        if isContinuation {
+            // The window just finished, and every photo that already has a
+            // result, whether or not the checkpoint could be read back.
+            finished.formUnion(processedIdsInMemory)
+            finished.formUnion(analyzedPhotos.map(\.id))
         }
-        checkpointAssetIds = assetIds
-        checkpointCursor = resumeIndex
+        let plan = BlurryScanPlan.make(photos: library, finished: finished)
+        let ordered = plan.photos
+        let total = ordered.count
+        let cut = plan.cutIndex
+        // Finished photos lead the list, so every id before the cursor is done
+        // in this run's own order, which is the order the checkpoint saves.
+        checkpointAssetIds = plan.ids
+        checkpointCursor = plan.resumeIndex
+        // A window's progress runs from where it starts to where it stops.
+        let progressBase = plan.isPartial ? plan.resumeIndex : 0
+        let progressSpan = max(cut - progressBase, 1)
         lastCheckpointAt = nil
         checkpointRunID = UUID()
         checkpointStartedAt = .now
         checkpointScope = SavedScanStore.currentScanScope()
-        if let resume {
+        if let resume, !isContinuation {
             let summaries = await SavedScanStore.summaries(for: resume.photos.map(\.id))
             analyzedPhotos = resume.photos.compactMap { photo in
                 guard let asset = summaries[photo.id],
@@ -308,7 +466,9 @@ final class BlurryPhotosViewModel {
         publishLiveResults(force: true)
         saveCheckpoint(token: token, progress: Float(checkpointCursor) / Float(max(total, 1)))
 
-        for (index, photo) in allPhotos.enumerated() where index >= checkpointCursor {
+        // Photos before `resumeIndex` are finished (the plan puts them first),
+        // and a window stops at `cut`.
+        for (index, photo) in ordered.prefix(cut).enumerated() where index >= checkpointCursor {
             // A cancelled scan leaves the state alone: `cancelScan()` already
             // moved the UI to `.idle`, and writing it here would stomp a scan
             // the user restarted while this one was unwinding (C1/C2).
@@ -318,16 +478,6 @@ final class BlurryPhotosViewModel {
                 await Task.yield()
             }
 
-            // Finished by the run this one resumes: its result, or its skip, is
-            // already counted.
-            if processedIds.contains(photo.id) {
-                checkpointCursor = index + 1
-                if (index + 1) % Self.progressUpdateInterval == 0 {
-                    updateProgress(token: token, processedCount: index + 1, total: total)
-                }
-                continue
-            }
-
             // D-04: screenshots are handled by the dedicated Screenshots tool;
             // Portrait-mode depth blur is intentional; Live Photos stay
             // eligible (see `shouldAnalyze`).
@@ -335,7 +485,7 @@ final class BlurryPhotosViewModel {
                 if photo.isScreenshot { skippedScreenshotCount += 1 }
                 checkpointCursor = index + 1
                 if (index + 1) % Self.progressUpdateInterval == 0 {
-                    updateProgress(token: token, processedCount: index + 1, total: total)
+                    updateProgress(token: token, processedCount: index + 1 - progressBase, total: progressSpan)
                 }
                 saveCheckpointIfDue(token: token, processedCount: index + 1, total: total)
                 continue
@@ -352,7 +502,7 @@ final class BlurryPhotosViewModel {
                 if scanRunner.isCurrent(token) { skippedAnalysisCount += 1 }
                 checkpointCursor = index + 1
                 if (index + 1) % Self.progressUpdateInterval == 0 {
-                    updateProgress(token: token, processedCount: index + 1, total: total)
+                    updateProgress(token: token, processedCount: index + 1 - progressBase, total: progressSpan)
                 }
                 saveCheckpointIfDue(token: token, processedCount: index + 1, total: total)
                 continue
@@ -397,7 +547,7 @@ final class BlurryPhotosViewModel {
             checkpointCursor = index + 1
 
             if (index + 1) % Self.progressUpdateInterval == 0 {
-                updateProgress(token: token, processedCount: index + 1, total: total)
+                updateProgress(token: token, processedCount: index + 1 - progressBase, total: progressSpan)
             }
             saveCheckpointIfDue(token: token, processedCount: index + 1, total: total)
         }
@@ -421,6 +571,13 @@ final class BlurryPhotosViewModel {
            }) {
             activeTab = firstNonEmpty
         }
+        // Set before the state moves to `.completed`: the results' didSet and
+        // the saved scan read them.
+        let isPartial = plan.isPartial
+        hasMore = isPartial
+        scannedCount = plan.eligibleScanned
+        libraryTotal = plan.eligibleTotal
+        processedIdsInMemory = isPartial ? Set(ordered.prefix(cut).map(\.id)) : []
         scanState = .scanning(1.0)
         scanState = .completed
         clearLiveResults()
@@ -428,7 +585,11 @@ final class BlurryPhotosViewModel {
         scanStamp = sensitivity.rawValue
         savedScanDate = nil
         saveScan()
-        if checkpointScope == .limited {
+        if isPartial {
+            // Kept, with the cursor at the end of the window: the next window
+            // (or the next launch) continues from it.
+            saveCheckpoint(token: token, progress: Float(cut) / Float(max(total, 1)))
+        } else if checkpointScope == .limited {
             saveCheckpoint(token: token, progress: 1)
         } else {
             SavedScanStore.removeCheckpoint(name: Self.savedName)
@@ -439,7 +600,10 @@ final class BlurryPhotosViewModel {
             pendingPrune = false
             await pruneDeleted()
         }
-        ScanResults.record(count: analyzedPhotos.count, from: scanStart)
+        // A partial scan's count is a lower bound, not the library's count.
+        if !isPartial {
+            ScanResults.record(count: analyzedPhotos.count, from: scanStart)
+        }
     }
 
     /// Periodic checkpoints are written at most every `checkpointMinInterval`.
@@ -479,9 +643,18 @@ final class BlurryPhotosViewModel {
         let skippedScreenshotCount: Int
         let skippedAnalysisCount: Int
         let skippedSmudgeCount: Int
+        /// Set when the scan stopped at a window with photos left to scan. A
+        /// file saved before windows existed has no such key and decodes as nil,
+        /// which is a scan of the whole library.
+        var window: Window? = nil
+
+        struct Window: Codable, Sendable, Equatable {
+            let scanned: Int
+            let total: Int
+        }
     }
 
-    private struct CheckpointPayload: Codable, Sendable {
+    struct CheckpointPayload: Codable, Sendable {
         let assetIds: [String]
         let cursor: Int
         let photos: [SavedPhoto]
@@ -524,7 +697,7 @@ final class BlurryPhotosViewModel {
               SavedScanStore.currentScanScope() == scope else { return }
         SavedScanStore.saveCheckpoint(
             checkpointPayload(), name: Self.savedName, stamp: sensitivity.rawValue,
-            phase: "analyze", cursor: checkpointCursor,
+            phase: hasMore && !isScanning ? Self.windowPhase : "analyze", cursor: checkpointCursor,
             processedCount: checkpointCursor, totalCount: checkpointAssetIds.count,
             progress: progress ?? Float(checkpointCursor) / Float(max(checkpointAssetIds.count, 1)),
             libraryEpoch: ScanResults.epoch, scope: scope, runID: runID, startedAt: startedAt
@@ -539,9 +712,11 @@ final class BlurryPhotosViewModel {
                        categories: $0.categories, smudgeConfidence: $0.smudgeConfidence,
                        modified: $0.asset.modificationDate)
         }
+        let window = hasMore ? SavedScan.Window(scanned: scannedCount, total: libraryTotal) : nil
         let scan = SavedScan(scannedAt: scannedAt, photos: photos, supportsLensSmudge: supportsLensSmudge,
                              skippedScreenshotCount: skippedScreenshotCount,
-                             skippedAnalysisCount: skippedAnalysisCount, skippedSmudgeCount: skippedSmudgeCount)
+                             skippedAnalysisCount: skippedAnalysisCount, skippedSmudgeCount: skippedSmudgeCount,
+                             window: window)
         // The sensitivity of the scan on screen, not today's setting.
         SavedScanStore.save(scan, name: Self.savedName, stamp: scanStamp)
     }
@@ -550,9 +725,12 @@ final class BlurryPhotosViewModel {
     /// edited since drop out, and so do picks that are no longer listed.
     func restoreSavedScan() async {
         guard scanState == .idle, analyzedPhotos.isEmpty else { return }
-        if scanRunner.mayAutoResume, await SavedScanStore.loadCheckpoint(
+        // A checkpoint of a run that stopped at a window is not an interrupted
+        // scan: its results are the saved scan below, and Scan More continues
+        // it.
+        if scanRunner.mayAutoResume, let checkpoint = await SavedScanStore.loadCheckpoint(
             CheckpointPayload.self, name: Self.savedName, stamp: sensitivity.rawValue
-        ) != nil {
+        ), checkpoint.phase != Self.windowPhase {
             guard scanState == .idle, analyzedPhotos.isEmpty else { return }
             startScan()
             return
@@ -580,6 +758,17 @@ final class BlurryPhotosViewModel {
         scannedAt = saved.payload.scannedAt
         savedScanDate = saved.payload.scannedAt
         scanStamp = stamp
+        // Before the results land: their didSet saves the scan again, and
+        // records a badge count only for a scan of the whole library.
+        if let window = saved.payload.window {
+            hasMore = true
+            scannedCount = window.scanned
+            libraryTotal = window.total
+        } else {
+            hasMore = false
+            scannedCount = 0
+            libraryTotal = 0
+        }
         scanState = .completed
         analyzedPhotos = restored
         selectedIds = picks.intersection(restored.map(\.id))
