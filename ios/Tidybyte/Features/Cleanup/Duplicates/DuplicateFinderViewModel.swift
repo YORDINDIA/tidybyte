@@ -79,6 +79,69 @@ final class DuplicateFinderViewModel {
         sortedGroups = exact + visual
     }
 
+    // MARK: - Live results (display only)
+
+    /// The groups found so far, for the list shown beside the scan's status.
+    /// Never the result: `exactGroups` and `visualGroups` stay empty until each
+    /// pass ends, `finishScan(epoch:)` still decides whether the scan counts,
+    /// and nothing here is saved. Sorted and merged as the finished list is
+    /// (`liveList`), and replaced at most once a second by the service's
+    /// `groupsFound` callback, never once per group.
+    private(set) var liveGroups: [DuplicateGroup] = []
+    /// What the service last reported for the pass that is running. A late
+    /// report from a pass that has ended is dropped (`livePass`).
+    @ObservationIgnored private var liveExact: [DuplicateGroup] = []
+    @ObservationIgnored private var liveVisual: [DuplicateGroup] = []
+
+    private enum LivePass {
+        case idle, exact, visual
+    }
+
+    @ObservationIgnored private var livePass: LivePass = .idle
+
+    /// True while a scan runs, so the view can show results beside its status.
+    var isScanning: Bool {
+        if case .scanning = scanState { return true }
+        return false
+    }
+
+    /// The list the finished screen would show for these groups: exact groups
+    /// first, then visual groups with the photos an exact group already claims
+    /// removed (DUP-07), each part in `order`.
+    static func liveList(
+        exact: [DuplicateGroup],
+        visual: [DuplicateGroup],
+        order: GroupSortOrder
+    ) -> [DuplicateGroup] {
+        let remaining = deduplicateVisualGroups(exactGroups: exact, visualGroups: visual)
+        let exactPart = order.sorted(exact) { $0.assets }
+        let visualPart = order.sorted(remaining) { $0.assets }
+        return exactPart + visualPart
+    }
+
+    private func publishLiveGroups() {
+        liveGroups = Self.liveList(exact: liveExact, visual: liveVisual, order: groupSortOrder)
+    }
+
+    /// A report from the service. Dropped unless this run is current and the
+    /// pass it came from is the pass that is running.
+    private func receiveLiveGroups(_ groups: [DuplicateGroup], pass: LivePass, token: Int) {
+        guard scanRunner.isCurrent(token), isScanning, livePass == pass else { return }
+        switch pass {
+        case .exact: liveExact = groups
+        case .visual: liveVisual = groups
+        case .idle: return
+        }
+        publishLiveGroups()
+    }
+
+    private func clearLiveResults() {
+        livePass = .idle
+        liveExact = []
+        liveVisual = []
+        if !liveGroups.isEmpty { liveGroups = [] }
+    }
+
     var totalDuplicateCount: Int {
         allGroups.reduce(0) { $0 + $1.assets.count - 1 }
     }
@@ -120,6 +183,7 @@ final class DuplicateFinderViewModel {
         // Keep the runner alive long enough for that callback to commit.
         if scanRunner.cancel(), case .scanning = scanState {
             scanState = .idle
+            clearLiveResults()
         }
     }
 
@@ -139,6 +203,7 @@ final class DuplicateFinderViewModel {
         let savedCheckpoint = await loadCheckpoint(for: currentScanType)
         guard !Task.isCancelled, scanRunner.isCurrent(token), scanEpoch == ScanResults.epoch else { return }
         scanState = .scanning(0)
+        clearLiveResults()
         selectedForDeletion.removeAll()
         // Both lists go, not only the scanned type's: a result from an earlier
         // scan of another type must not survive into this one.
@@ -170,6 +235,7 @@ final class DuplicateFinderViewModel {
 
         if currentScanType == .exact || currentScanType == .all {
             let scale: Float = currentScanType == .all ? 0.5 : 1.0
+            livePass = .exact
             let result = await duplicateService.findExactDuplicates(
                 assets: assets,
                 resume: resumePayload?.exact,
@@ -196,12 +262,22 @@ final class DuplicateFinderViewModel {
                             scope: scope
                         )
                     }
+                },
+                groupsFound: { [weak self] groups in
+                    Task { @MainActor in
+                        self?.receiveLiveGroups(groups, pass: .exact, token: token)
+                    }
                 }
             )
             guard !Task.isCancelled else { return }
             exactGroups = result.groups
             skippedICloudCount = result.skippedCount
+            // The pass is over: its last report may still be in flight, and
+            // the list is its final groups from here on.
+            livePass = .idle
             if currentScanType == .all {
+                liveExact = result.groups
+                publishLiveGroups()
                 exactCheckpointForVisual = ExactDuplicateCheckpoint(
                     cursor: assets.count,
                     hashGroups: Dictionary(uniqueKeysWithValues: result.groups.map { ($0.id, $0.assets.map(\.id)) }),
@@ -216,6 +292,7 @@ final class DuplicateFinderViewModel {
         if currentScanType == .visual || currentScanType == .all {
             let startProgress: Float = currentScanType == .all ? 0.5 : 0
             let scale: Float = currentScanType == .all ? 0.5 : 1.0
+            livePass = .visual
             let visual = await duplicateService.findVisualDuplicates(
                 assets: assets,
                 resume: resumePayload?.visual,
@@ -243,9 +320,15 @@ final class DuplicateFinderViewModel {
                             scope: scope
                         )
                     }
+                },
+                groupsFound: { [weak self] groups in
+                    Task { @MainActor in
+                        self?.receiveLiveGroups(groups, pass: .visual, token: token)
+                    }
                 }
             )
             guard !Task.isCancelled else { return }
+            livePass = .idle
             visualGroups = visual.groups
             completedVisualCheckpoint = visual.checkpoint
         }
@@ -266,6 +349,8 @@ final class DuplicateFinderViewModel {
         // type's empty list.
         guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
 
+        // The live list is done: the result below replaces it, or is dropped.
+        clearLiveResults()
         guard finishScan(epoch: scanEpoch) else { return }
         scannedAt = .now
         savedScanDate = nil

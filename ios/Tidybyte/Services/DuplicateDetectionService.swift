@@ -311,23 +311,27 @@ actor DuplicateDetectionService {
         assets: [AssetSummary],
         progress: @Sendable (Float) -> Void
     ) async -> ExactDuplicateResult {
-        await findExactDuplicates(assets: assets, resume: nil, progress: progress) { _, _ in }
+        await findExactDuplicates(assets: assets, resume: nil, progress: progress, checkpoint: { _, _ in })
     }
 
     /// Resumable exact scan. The callback receives a commit point after each
     /// hashed asset. A caller can persist the callback's state before a task is
     /// cancelled, then pass it back on the next run.
+    ///
+    /// `groupsFound` receives every group found so far, at most once a second
+    /// (see `scanExact`). The groups are for display only.
     func findExactDuplicates(
         assets: [AssetSummary],
         resume: ExactDuplicateCheckpoint?,
         progress: @Sendable (Float) -> Void,
-        checkpoint: @Sendable (ExactDuplicateCheckpoint, Float) -> Void
+        checkpoint: @Sendable (ExactDuplicateCheckpoint, Float) -> Void,
+        groupsFound: @Sendable ([DuplicateGroup]) -> Void = { _ in }
     ) async -> ExactDuplicateResult {
         await scanExact(assets: assets, resume: resume,
                         resolve: { [photoService] in photoService.phAssetsById($0) },
                         hash: { [photoService] in await photoService.sha256ForPrimaryResource(of: $0) },
                         isOnDevice: { [photoService] in await photoService.isOnDevice($0) },
-                        progress: progress, checkpoint: checkpoint)
+                        progress: progress, checkpoint: checkpoint, groupsFound: groupsFound)
     }
 
     func scanExact<Resolved: Sendable>(
@@ -336,7 +340,8 @@ actor DuplicateDetectionService {
         hash: @Sendable (Resolved) async -> String?,
         isOnDevice: @Sendable (Resolved) async -> Bool,
         progress: @Sendable (Float) -> Void,
-        checkpoint: @Sendable (ExactDuplicateCheckpoint, Float) -> Void
+        checkpoint: @Sendable (ExactDuplicateCheckpoint, Float) -> Void,
+        groupsFound: @Sendable ([DuplicateGroup]) -> Void = { _ in }
     ) async -> ExactDuplicateResult {
         // Assets that aren't on this device are skipped — hashing them would
         // download the full resource from iCloud (DUP-03) — and counted so the
@@ -360,6 +365,10 @@ actor DuplicateDetectionService {
         var processed = min(max(resume?.cursor ?? 0, 0), flattened.count)
         var step = ProgressStep()
         var checkpointThrottle = CheckpointThrottle(minInterval: .seconds(5))
+        // The groups found so far go to the caller for display at most once a
+        // second, and only when one changed. Building them sorts every group.
+        var groupsThrottle = CheckpointThrottle(minInterval: .seconds(1))
+        var groupsChanged = false
 
         var hashGroups: [String: [AssetSummary]] = [:]
         if let resume {
@@ -368,6 +377,10 @@ actor DuplicateDetectionService {
                 if !restored.isEmpty { hashGroups[hash] = restored }
             }
             skipped = resume.skippedCount
+            // Groups the earlier run found are shown at once.
+            if hashGroups.values.contains(where: { $0.count > 1 }), groupsThrottle.shouldWrite() {
+                groupsFound(Self.exactResult(from: hashGroups, skippedCount: skipped).groups)
+            }
         }
 
         if processed > 0 {
@@ -388,6 +401,7 @@ actor DuplicateDetectionService {
                 guard !Task.isCancelled else { break }
                 if let digest {
                     hashGroups[digest, default: []].append(asset)
+                    if (hashGroups[digest]?.count ?? 0) > 1 { groupsChanged = true }
                 } else {
                     // An offline hash can also fail for a local or missing resource.
                     let local = await isOnDevice(resolved)
@@ -405,6 +419,10 @@ actor DuplicateDetectionService {
                 checkpoint(state, value)
             }
             if step.advances(to: value) { progress(value) }
+            if groupsChanged, groupsThrottle.shouldWrite() {
+                groupsChanged = false
+                groupsFound(Self.exactResult(from: hashGroups, skippedCount: skipped).groups)
+            }
         }
 
         if processed < flattened.count {
@@ -448,19 +466,26 @@ actor DuplicateDetectionService {
         threshold: Float = 0.5,
         progress: @Sendable (Float) -> Void
     ) async -> [DuplicateGroup] {
-        let result = await findVisualDuplicates(assets: assets, threshold: threshold, resume: nil, progress: progress) { _, _ in }
+        let result = await findVisualDuplicates(
+            assets: assets, threshold: threshold, resume: nil, progress: progress, checkpoint: { _, _ in }
+        )
         return result.groups
     }
 
     /// Resumable visual scan. Feature prints are process-local, so a resumed
     /// run rebuilds them, then continues the comparison phase at the saved
     /// anchor with the groups already committed by the previous run.
+    ///
+    /// `groupsFound` receives every group found so far, unsorted, at most once
+    /// a second and only when a group was added. Groups are final once found.
+    /// They are for display only: the caller still gets the full result.
     func findVisualDuplicates(
         assets: [AssetSummary],
         threshold: Float = 0.5,
         resume: VisualDuplicateCheckpoint?,
         progress: @Sendable (Float) -> Void,
-        checkpoint: @Sendable (VisualDuplicateCheckpoint, Float) -> Void
+        checkpoint: @Sendable (VisualDuplicateCheckpoint, Float) -> Void,
+        groupsFound: @Sendable ([DuplicateGroup]) -> Void = { _ in }
     ) async -> (groups: [DuplicateGroup], checkpoint: VisualDuplicateCheckpoint?) {
         let photoAssets = assets.filter { $0.mediaType == .photo }
         let total = photoAssets.count
@@ -562,6 +587,12 @@ actor DuplicateDetectionService {
                 visited.formUnion(restoredAssets.map(\.id))
             }
         }
+        // The display throttle: groups the earlier run found are shown at once.
+        var groupsThrottle = CheckpointThrottle(minInterval: .seconds(1))
+        var groupsChanged = false
+        if !groups.isEmpty, groupsThrottle.shouldWrite() {
+            groupsFound(groups)
+        }
 
         // Feature prints for the photos being compared. Each print was made
         // once per comparison; now it is made once while it stays in the cache.
@@ -646,6 +677,7 @@ actor DuplicateDetectionService {
                         bestAssetId: best.id,
                         type: .visual
                     ))
+                    groupsChanged = true
                 }
             }
 
@@ -654,6 +686,10 @@ actor DuplicateDetectionService {
                 checkpoint(snapshot(at: i + 1), value)
             }
             if step.advances(to: value) { progress(value) }
+            if groupsChanged, groupsThrottle.shouldWrite() {
+                groupsChanged = false
+                groupsFound(groups)
+            }
         }
 
         let completed = snapshot(at: candidates.count)
