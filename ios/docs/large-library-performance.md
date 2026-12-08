@@ -251,10 +251,13 @@ run for minutes on a large library. These rules keep a scan from being lost or
 from killing the app. `ScanResilienceTests` and `SavedScanStoreTests` pin them.
 
 - **A library change never discards a finished scan.** PhotoKit reports changes
-  every few seconds on an iCloud library. Blurry, Smart Categories and Text
-  Photos keep their results and drop only the photos that were deleted or
-  edited (`ScanResume.keepingUnchanged`). Similar and Duplicates still drop a
-  scan when the library changed (`finishScan(epoch:)`; a test pins it).
+  every few seconds on an iCloud library. Every scan keeps its results and drops
+  only the photos that were deleted or edited since (`ScanResume.keepingUnchanged`;
+  Similar and Duplicates: `reconcileAfterLibraryChange`, which also drops a group
+  left with fewer than two photos and re-picks a keeper that left). Without full
+  library access an empty lookup is not read as "everything was deleted".
+  `finishScan` always publishes and returns whether the library moved since its
+  epoch; a test pins that.
 - **A checkpoint resumes after photos were added or removed.** It finished the
   first `cursor` ids of its own list (`ScanResume`), so only the rest is
   scanned again. The library change counter is not compared: it restarts at
@@ -273,6 +276,10 @@ from killing the app. `ScanResilienceTests` and `SavedScanStoreTests` pin them.
   first, and photos already grouped do not use up that limit. Perceptual hashes
   are kept in `Caches/PerceptualHashCache.json` (`PerceptualHashStore`), so a
   photo that did not change is not decoded again.
+- **Smart Categories hands its checkpoint callback only the new results.** The
+  callback gets the results found since its last call, and the view model
+  appends them to its own buffer. Handing over the running array made the next
+  append copy every result, about every 10 photos: quadratic on a large library.
 - **Crash-loop protection.** `ScanRunner(name:)` counts runs that started and
   never ended. After two in a row (`ScanInterruptionGuard`) opening the screen
   no longer restarts the scan; starting it by hand still works.
@@ -296,8 +303,7 @@ from killing the app. `ScanResilienceTests` and `SavedScanStoreTests` pin them.
   `groupsFound` callback; its visual groups appear only once the hashing phase
   ends. The results are read-only until the scan ends, and a preview opened
   mid-scan shows a frozen list with no delete. Live data is display only: it
-  is never saved and never replaces the result, so `finishScan(epoch:)` still
-  decides whether a Similar or Duplicates scan counts.
+  is never saved and never replaces the result.
 
 ## Known remaining costs
 

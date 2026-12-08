@@ -307,6 +307,13 @@ actor DuplicateDetectionService {
         return groups
     }
 
+    /// How many assets an exact scan of `assets` hashes: the length of the list
+    /// its checkpoint cursor indexes (`scanExact`'s `flattened`). Counts the same
+    /// candidates as `scanExact`, so a checkpoint's cursor and this total agree.
+    static func exactScanCount(of assets: [AssetSummary]) -> Int {
+        exactHashCandidates(splitByLocalAvailability(assets).candidates).reduce(0) { $0 + $1.count }
+    }
+
     func findExactDuplicates(
         assets: [AssetSummary],
         progress: @Sendable (Float) -> Void
