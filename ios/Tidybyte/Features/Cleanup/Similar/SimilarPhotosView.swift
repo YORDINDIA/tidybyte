@@ -47,8 +47,12 @@ struct SimilarPhotosView: View {
                     idleView
                         .transition(.stateTransition)
                 case .scanning(let progress):
-                    scanningView(progress: progress)
-                        .transition(.stateTransition)
+                    if viewModel.liveGroups.isEmpty {
+                        scanningView(progress: progress)
+                            .transition(.stateTransition)
+                    } else {
+                        liveResultsView(progress: progress)
+                    }
                 case .completed:
                     resultsView
                         .transition(.stateTransition)
@@ -199,6 +203,54 @@ struct SimilarPhotosView: View {
         .fadeSlideIn()
     }
 
+    // MARK: - Live Results View
+
+    /// The groups found so far, with the scan's status above them. Read-only:
+    /// the list is still growing and a library change may yet discard it, so
+    /// selecting, keeping and deleting wait for the end. A group whose photo was
+    /// deleted meanwhile still shows; its thumbnail falls back to the placeholder.
+    private func liveResultsView(progress: Float) -> some View {
+        VStack(spacing: 0) {
+            ToolScanningBanner(
+                tint: CleanupTool.similar.color,
+                progress: progress,
+                detail: L10n.format(
+                    "%lld group found",
+                    fallback: "%lld groups found",
+                    viewModel.liveGroups.count
+                ),
+                isPaused: viewModel.isScanPaused,
+                onTogglePause: { viewModel.toggleScanPause() },
+                onCancel: {
+                    HapticHelper.impact(.light)
+                    viewModel.cancelScan()
+                }
+            )
+
+            // The full-screen status offers Start Over; keep it reachable here.
+            Button(role: .destructive) {
+                SavedScanStore.removeCheckpoint(name: SimilarPhotosViewModel.savedName)
+                viewModel.cancelScan(persistCheckpoint: false)
+            } label: {
+                Text("Start Over")
+                    .font(.caption.weight(.semibold))
+            }
+            .buttonStyle(.bordered)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .padding(.horizontal, Spacing.lg)
+            .padding(.vertical, Spacing.xs)
+
+            // Scan order, oldest first, so new groups arrive at the bottom and
+            // nothing moves under the user's finger.
+            List {
+                ForEach(viewModel.liveGroups) { group in
+                    groupRow(group, readOnly: true)
+                }
+            }
+            .listStyle(.plain)
+        }
+    }
+
     // MARK: - Results View
 
     private var resultsView: some View {
@@ -322,7 +374,9 @@ struct SimilarPhotosView: View {
     /// thumbnails stay 96 pt, centered in a wider column.
     private var groupColumnWidth: CGFloat { dynamicTypeSize.isAccessibilitySize ? 150 : 96 }
 
-    private func groupRow(_ group: SimilarGroup) -> some View {
+    /// `readOnly` is the scan-time row: the photos open in the preview, but there
+    /// is no Select, Review, delete mark or keeper change while the scan runs.
+    private func groupRow(_ group: SimilarGroup, readOnly: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             // Select marks the whole group; Review opens the comparison.
             AdaptiveRow(spacing: nil) {
@@ -334,19 +388,23 @@ struct SimilarPhotosView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
-                GroupSelectToggle(isMarked: viewModel.isGroupSelected(group)) {
-                    viewModel.toggleGroupSelection(group)
-                }
-                .disabled(viewModel.isDeleting)
-                // Keeps "Select" and "Review" apart, so they read as two controls.
-                .padding(.trailing, Spacing.md)
-                SimilarGroupReviewButton(count: group.assets.count, date: group.assets.first?.creationDate) {
-                    selectedGroup = group
+                if !readOnly {
+                    GroupSelectToggle(isMarked: viewModel.isGroupSelected(group)) {
+                        viewModel.toggleGroupSelection(group)
+                    }
+                    .disabled(viewModel.isDeleting)
+                    // Keeps "Select" and "Review" apart, so they read as two controls.
+                    .padding(.trailing, Spacing.md)
+                    SimilarGroupReviewButton(count: group.assets.count, date: group.assets.first?.creationDate) {
+                        selectedGroup = group
+                    }
                 }
             }
 
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: Spacing.sm) {
+                // Top-aligned when read-only: the non-keepers have no controls
+                // under them, so centering would lift them off the keeper's row.
+                HStack(alignment: readOnly ? VerticalAlignment.top : VerticalAlignment.center, spacing: Spacing.sm) {
                     ForEach(Array(group.assets.enumerated()), id: \.element.id) { index, asset in
                         let quality = group.qualityScores[asset.id]
                         let isKeeper = asset.id == group.bestAssetId
@@ -400,7 +458,7 @@ struct SimilarPhotosView: View {
                                 .accessibilityLabel(isKeeper ? "Preview photo, recommended to keep" : "Preview photo")
                                 .accessibilityAddTraits(.isButton)
                                 .overlay(alignment: .topTrailing) {
-                                    if !isKeeper {
+                                    if !isKeeper && !readOnly {
                                         DeleteToggle(isMarked: viewModel.selectedForDeletion.contains(asset.id)) {
                                             viewModel.toggleSelection(asset.id)
                                         }
@@ -413,7 +471,7 @@ struct SimilarPhotosView: View {
                                 KeeperMark(reason: group.bestReason.displayName)
                                     .frame(minHeight: 44)
                                     .accessibilityLabel("Recommended to keep: \(group.bestReason.displayName)")
-                            } else {
+                            } else if !readOnly {
                                 VStack(spacing: 0) {
                                     if isKept {
                                         KeptMark()

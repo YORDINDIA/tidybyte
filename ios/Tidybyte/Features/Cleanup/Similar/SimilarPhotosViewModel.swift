@@ -85,7 +85,41 @@ final class SimilarPhotosViewModel {
     private func refreshSortedGroups() {
         sortedGroups = groupSortOrder.sorted(groups) { $0.assets }
     }
-    var scanState: ScanState = .idle
+    var scanState: ScanState = .idle {
+        // The live groups belong to a running scan only. Every way out of
+        // scanning (finished, stale-epoch drop, cancel, "New Scan") passes
+        // through here, so none of them can leave the partial list behind.
+        didSet { if !isScanning { clearLiveResults() } }
+    }
+    /// The groups found so far, for the scan screen to show read-only. Display
+    /// only: it is never published as `groups`, never saved, and is dropped when
+    /// the scan stops. Refreshed at most once a second, so a hit does not
+    /// re-render the list.
+    private(set) var liveGroups: [SimilarGroup] = []
+    @ObservationIgnored private var livePublishThrottle = CheckpointThrottle(minInterval: .seconds(1))
+
+    /// True while a scan runs, so the view can show results beside its status.
+    var isScanning: Bool {
+        if case .scanning = scanState { return true }
+        return false
+    }
+
+    /// Shows `found` on the scan screen. Throttled unless `force`; ignored once
+    /// the scan is cancelled or superseded, so a run that is unwinding cannot
+    /// repopulate a list the user already left.
+    private func publishLiveResults(_ found: [SimilarGroup], token: Int, force: Bool = false) {
+        guard scanRunner.isCurrent(token), !Task.isCancelled, isScanning,
+              found.count != liveGroups.count else { return }
+        let due = livePublishThrottle.shouldWrite()
+        guard due || force else { return }
+        liveGroups = found
+    }
+
+    private func clearLiveResults() {
+        livePublishThrottle.reset()
+        if !liveGroups.isEmpty { liveGroups = [] }
+    }
+
     var selectedForDeletion: Set<String> = [] {
         didSet { SavedScanStore.saveSelection(selectedForDeletion, name: Self.savedName) }
     }
@@ -157,6 +191,7 @@ final class SimilarPhotosViewModel {
         let savedCheckpoint = await loadCheckpoint(timeWindow: timeWindow)
         guard !Task.isCancelled, scanRunner.isCurrent(token), scanEpoch == ScanResults.epoch else { return }
         scanState = .scanning(0)
+        clearLiveResults()
         selectedForDeletion.removeAll()
         errorMessage = nil
         deletedCount = 0
@@ -216,6 +251,8 @@ final class SimilarPhotosViewModel {
         checkpointCursor = startCluster
         checkpointFound = checkpointGroups(from: foundGroups)
         checkpointThrottle.reset()
+        // A resumed scan starts with the groups its checkpoint restored.
+        publishLiveResults(foundGroups, token: token, force: true)
         var processedPhotos = clusters.prefix(startCluster).reduce(0) { $0 + $1.count }
         for (clusterIndex, cluster) in clusters.enumerated() where clusterIndex >= startCluster {
             // Waits while the user has paused the scan, and slows or waits as the
@@ -266,6 +303,10 @@ final class SimilarPhotosViewModel {
             // every group found so far with the cursor that covers them.
             checkpointFound.append(contentsOf: checkpointGroups(from: Array(foundGroups[foundBefore...])))
             let progress = totalPhotosInClusters > 0 ? Float(processedPhotos) / Float(totalPhotosInClusters) : 1.0
+            // Compared with what is shown, not with this cluster's hits: a
+            // group the throttle held back is shown by the next cluster, even
+            // one that finds nothing.
+            publishLiveResults(foundGroups, token: token)
             if checkpointThrottle.shouldWrite() {
                 persistCheckpoint(
                     token: token,
