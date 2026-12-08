@@ -215,6 +215,10 @@ struct DuplicateFinderView: View {
                 onCancel: {
                     HapticHelper.impact(.light)
                     viewModel.cancelScan()
+                },
+                onStartOver: {
+                    SavedScanStore.removeCheckpoint(name: DuplicateFinderViewModel.savedName)
+                    viewModel.cancelScan(persistCheckpoint: false)
                 }
             )
 
