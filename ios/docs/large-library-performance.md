@@ -286,6 +286,13 @@ from killing the app. `ScanResilienceTests` and `SavedScanStoreTests` pin them.
   screen shows the reason and a Pause or Resume button. A paused scan keeps
   its results and can still be cancelled. Call `pace()` before the expensive
   step, not before a step that only skips already finished photos.
+- **Results show while the scan runs.** Once a scan has a result, the screen
+  keeps the results grid and shrinks the status to `ToolScanningBanner`
+  (Blurry first). The grid reads `livePhotos`, a snapshot of the results
+  published at most once a second, never `analyzedPhotos`: binding it to the
+  growing list would re-filter and re-sort for every hit. The grid is
+  read-only until the scan ends, and a preview opened mid-scan shows a frozen
+  list with no delete.
 
 ## Known remaining costs
 

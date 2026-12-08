@@ -848,7 +848,8 @@
     "Paused while this device cools down": "このデバイスが冷めるまで一時停止中",
     "Slowed down to keep this device cool": "デバイスを冷やすため速度を落としています",
     "Slowed down to save battery": "バッテリーを節約するため速度を落としています",
-    "Slowed down to free up memory": "メモリを空けるため速度を落としています"
+    "Slowed down to free up memory": "メモリを空けるため速度を落としています",
+    "Select and delete once the scan finishes.": "スキャンが終わると、選択と削除ができます。"
   },
   "plurals": {
     "%lld issues found": {

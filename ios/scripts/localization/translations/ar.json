@@ -848,7 +848,8 @@
     "Paused while this device cools down": "متوقف مؤقتًا حتى يبرد هذا الجهاز",
     "Slowed down to keep this device cool": "تم تقليل السرعة للحفاظ على برودة هذا الجهاز",
     "Slowed down to save battery": "تم تقليل السرعة لتوفير البطارية",
-    "Slowed down to free up memory": "تم تقليل السرعة لتحرير الذاكرة"
+    "Slowed down to free up memory": "تم تقليل السرعة لتحرير الذاكرة",
+    "Select and delete once the scan finishes.": "يمكنك التحديد والحذف بعد انتهاء الفحص."
   },
   "plurals": {
     "%lld issues found": {

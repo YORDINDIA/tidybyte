@@ -134,6 +134,7 @@ final class BlurryPhotosViewModel {
         if persistCheckpoint { saveCheckpoint(token: token) }
         if scanRunner.cancel(), case .scanning = scanState {
             scanState = .idle
+            clearLiveResults()
         }
     }
 
@@ -147,7 +148,56 @@ final class BlurryPhotosViewModel {
     /// before; after the scan, renders are free.
     private var filterCache: (tab: BlurryTab, order: MediaSortOrder, filtered: [AnalyzedPhoto], counts: [BlurryTab: Int])?
 
+    /// What the results grid shows while the scan runs: a snapshot of
+    /// `analyzedPhotos`, refreshed at most once a second. Binding the grid to
+    /// `analyzedPhotos` itself would re-filter and re-sort the whole list for
+    /// every hit.
+    private(set) var livePhotos: [AnalyzedPhoto] = []
+    @ObservationIgnored private var livePublishThrottle = CheckpointThrottle(minInterval: .seconds(1))
+    @ObservationIgnored private var liveVersion = 0
+    @ObservationIgnored private var liveCache: (version: Int, tab: BlurryTab, order: MediaSortOrder, filtered: [AnalyzedPhoto], counts: [BlurryTab: Int])?
+
+    /// True while a scan runs, so the view can show results beside its status.
+    var isScanning: Bool {
+        if case .scanning = scanState { return true }
+        return false
+    }
+
+    /// Publishes the results found so far. Throttled unless `force`.
+    private func publishLiveResults(force: Bool = false) {
+        guard force || livePublishThrottle.shouldWrite() else { return }
+        if force { livePublishThrottle.reset() }
+        liveVersion += 1
+        livePhotos = analyzedPhotos
+    }
+
+    private func clearLiveResults() {
+        livePublishThrottle.reset()
+        liveVersion += 1
+        liveCache = nil
+        if !livePhotos.isEmpty { livePhotos = [] }
+    }
+
+    /// The scan-time counterpart of the cached path below. Reads `livePhotos`
+    /// only, so a hit appended between two publishes does not re-render.
+    private func liveFilteredAndCounts() -> (filtered: [AnalyzedPhoto], counts: [BlurryTab: Int]) {
+        if let cache = liveCache, cache.version == liveVersion,
+           cache.tab == activeTab, cache.order == sortOrder {
+            return (cache.filtered, cache.counts)
+        }
+        var counts: [BlurryTab: Int] = [:]
+        var filtered: [AnalyzedPhoto] = []
+        for photo in livePhotos {
+            for category in photo.categories { counts[category, default: 0] += 1 }
+            if photo.categories.contains(activeTab) { filtered.append(photo) }
+        }
+        filtered = sortOrder.sorted(filtered, asset: \.asset)
+        liveCache = (liveVersion, activeTab, sortOrder, filtered, counts)
+        return (filtered, counts)
+    }
+
     private func filteredAndCounts() -> (filtered: [AnalyzedPhoto], counts: [BlurryTab: Int]) {
+        if isScanning { return liveFilteredAndCounts() }
         if let cache = filterCache, cache.tab == activeTab, cache.order == sortOrder {
             return (cache.filtered, cache.counts)
         }
@@ -195,6 +245,7 @@ final class BlurryPhotosViewModel {
         )
         scanState = .scanning(0)
         analyzedPhotos = []
+        clearLiveResults()
         // D-02: stale selections from a previous scan must not persist across
         // rescans (all tabs — mirrors SmartCategoriesViewModel.scan()).
         selectedIds.removeAll()
@@ -254,6 +305,7 @@ final class BlurryPhotosViewModel {
             skippedAnalysisCount = resume.skippedAnalysisCount
             skippedSmudgeCount = resume.skippedSmudgeCount
         }
+        publishLiveResults(force: true)
         saveCheckpoint(token: token, progress: Float(checkpointCursor) / Float(max(total, 1)))
 
         for (index, photo) in allPhotos.enumerated() where index >= checkpointCursor {
@@ -339,6 +391,7 @@ final class BlurryPhotosViewModel {
                     categories: categories,
                     smudgeConfidence: smudgeResult?.confidence
                 ))
+                publishLiveResults()
             }
 
             checkpointCursor = index + 1
@@ -370,6 +423,7 @@ final class BlurryPhotosViewModel {
         }
         scanState = .scanning(1.0)
         scanState = .completed
+        clearLiveResults()
         scannedAt = .now
         scanStamp = sensitivity.rawValue
         savedScanDate = nil

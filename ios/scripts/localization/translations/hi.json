@@ -848,7 +848,8 @@
     "Paused while this device cools down": "डिवाइस के ठंडा होने तक रुका हुआ",
     "Slowed down to keep this device cool": "डिवाइस को ठंडा रखने के लिए धीमा किया गया",
     "Slowed down to save battery": "बैटरी बचाने के लिए धीमा किया गया",
-    "Slowed down to free up memory": "मेमोरी खाली करने के लिए धीमा किया गया"
+    "Slowed down to free up memory": "मेमोरी खाली करने के लिए धीमा किया गया",
+    "Select and delete once the scan finishes.": "स्कैन पूरा होने के बाद चुनें और हटाएँ।"
   },
   "plurals": {
     "%lld issues found": {

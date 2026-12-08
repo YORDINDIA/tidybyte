@@ -848,7 +848,8 @@
     "Paused while this device cools down": "מושהה בזמן שהמכשיר מתקרר",
     "Slowed down to keep this device cool": "הואט כדי לשמור על קור המכשיר",
     "Slowed down to save battery": "הואט כדי לחסוך בסוללה",
-    "Slowed down to free up memory": "הואט כדי לפנות זיכרון"
+    "Slowed down to free up memory": "הואט כדי לפנות זיכרון",
+    "Select and delete once the scan finishes.": "אפשר לבחור ולמחוק לאחר שהסריקה תסתיים."
   },
   "plurals": {
     "%lld issues found": {

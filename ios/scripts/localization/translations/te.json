@@ -848,7 +848,8 @@
     "Paused while this device cools down": "పరికరం చల్లబడే వరకు పాజ్ చేయబడింది",
     "Slowed down to keep this device cool": "పరికరాన్ని చల్లగా ఉంచడానికి వేగం తగ్గించబడింది",
     "Slowed down to save battery": "బ్యాటరీని ఆదా చేయడానికి వేగం తగ్గించబడింది",
-    "Slowed down to free up memory": "మెమరీని ఖాళీ చేయడానికి వేగం తగ్గించబడింది"
+    "Slowed down to free up memory": "మెమరీని ఖాళీ చేయడానికి వేగం తగ్గించబడింది",
+    "Select and delete once the scan finishes.": "స్కాన్ పూర్తయ్యాక ఎంచుకుని తొలగించవచ్చు."
   },
   "plurals": {
     "%lld issues found": {

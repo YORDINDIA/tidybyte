@@ -276,6 +276,70 @@ struct ToolScanningView: View {
     }
 }
 
+/// A compact scan status strip shown above results that are already on screen.
+///
+/// `ToolScanningView` fills the screen, which hides everything the scan has
+/// found so far. Once a scan has results, this strip takes its place at the top
+/// of the results so the user can browse them while the scan keeps going. The
+/// results are read-only until the scan finishes: selecting and deleting while
+/// the list is still growing would act on a moving target.
+struct ToolScanningBanner: View {
+    let tint: Color
+    let progress: Float
+    /// Already localized by the caller, like `ToolScanningView.detail`.
+    var detail: String?
+    var isPaused = false
+    var onTogglePause: (() -> Void)?
+    let onCancel: () -> Void
+
+    private var progressLine: String {
+        let percent = "\(Int(progress * 100))%"
+        guard let detail, !detail.isEmpty else { return percent }
+        return "\(percent) \u{00B7} \(detail)"
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            ProgressView(value: progress)
+                .tint(tint)
+            AdaptiveRow(spacing: Spacing.sm) {
+                Text(verbatim: progressLine)
+                    .font(.subheadline.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(tint)
+                    .contentTransition(.numericText())
+                AdaptiveSpacer()
+                if let onTogglePause {
+                    Button(action: onTogglePause) {
+                        Group {
+                            if isPaused { Text("Resume") } else { Text("Pause") }
+                        }
+                        .font(.subheadline.weight(.semibold))
+                    }
+                    .buttonStyle(.bordered)
+                }
+                Button(role: .destructive, action: onCancel) {
+                    Text("Cancel")
+                        .font(.subheadline.weight(.semibold))
+                }
+                .buttonStyle(.bordered)
+            }
+            Group {
+                if isPaused {
+                    Text("Paused")
+                } else {
+                    Text("Select and delete once the scan finishes.")
+                }
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        }
+        .glassCard(padding: Spacing.md)
+        .padding(.horizontal, Spacing.lg)
+        .padding(.top, Spacing.sm)
+        .accessibilityElement(children: .contain)
+    }
+}
+
 /// Indeterminate skeleton while the initial fetch runs.
 ///
 /// `onCancel` is optional because cancellation is a property of the view model,

@@ -848,7 +848,8 @@
     "Paused while this device cools down": "已暂停，等待此设备降温",
     "Slowed down to keep this device cool": "已降低速度，以保持此设备凉爽",
     "Slowed down to save battery": "已降低速度，以节省电量",
-    "Slowed down to free up memory": "已降低速度，以释放内存"
+    "Slowed down to free up memory": "已降低速度，以释放内存",
+    "Select and delete once the scan finishes.": "扫描完成后即可选择并删除。"
   },
   "plurals": {
     "%lld issues found": {

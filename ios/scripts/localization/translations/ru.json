@@ -848,7 +848,8 @@
     "Paused while this device cools down": "На паузе, пока устройство остывает",
     "Slowed down to keep this device cool": "Замедлено, чтобы устройство не перегревалось",
     "Slowed down to save battery": "Замедлено для экономии заряда",
-    "Slowed down to free up memory": "Замедлено, чтобы освободить память"
+    "Slowed down to free up memory": "Замедлено, чтобы освободить память",
+    "Select and delete once the scan finishes.": "Выбирать и удалять можно будет после завершения сканирования."
   },
   "plurals": {
     "%lld issues found": {
