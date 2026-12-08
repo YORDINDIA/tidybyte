@@ -39,15 +39,13 @@ final class ScanResilienceTests: XCTestCase {
     func testLibraryChangeDropsOnlyDeletedOrEditedResults() {
         let date = Date(timeIntervalSince1970: 1000)
         let items: [(id: String, modified: Date?)] = [("kept", date), ("edited", date), ("gone", date), ("undated", nil)]
-        let kept = ScanResume.keepingUnchanged(items, id: \.id, modified: \.modified) { id in
-            switch id {
-            case "kept": (true, date)
-            case "edited": (true, date.addingTimeInterval(60))
-            case "undated": (true, nil)
-            default: (false, nil)
-            }
-        }
-        XCTAssertEqual(kept.map(\.id), ["kept", "undated"])
+        let kept = ScanResume.keepingUnchanged(items, id: { $0.id }, modified: { $0.modified }, current: { id -> (exists: Bool, modified: Date?) in
+            if id == "kept" { return (true, date) }
+            if id == "edited" { return (true, date.addingTimeInterval(60)) }
+            if id == "undated" { return (true, nil) }
+            return (false, nil)
+        })
+        XCTAssertEqual(kept.map { $0.id }, ["kept", "undated"])
     }
 
     func testBoundedCacheEvictsTheLeastRecentlyUsed() {
