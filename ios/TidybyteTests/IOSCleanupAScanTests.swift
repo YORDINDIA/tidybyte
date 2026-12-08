@@ -193,7 +193,7 @@ final class IOSCleanupAScanTests: XCTestCase {
 
     // MARK: - Duplicates and Similar: items vanish during review
 
-    func testOnlyCurrentLibraryEpochCanFinishSimilarOrDuplicateScans() {
+    func testOnlyCurrentLibraryEpochCanFinishDuplicateScansAndSimilarAlwaysPublishes() {
         defer { ScanResults.resetForTesting() }
         let assets = [makeAsset(id: "a"), makeAsset(id: "b")]
         for count in 0...3 {
@@ -210,11 +210,14 @@ final class IOSCleanupAScanTests: XCTestCase {
                 duplicate.visualGroups = ids.map { DuplicateGroup(id: $0, assets: assets, bestAssetId: "a", type: .visual) }
                 for _ in 0..<changes { ScanResults.invalidate() }
                 let current = changes == 0
+                // Similar publishes whatever the library did: the scan reconciles its
+                // groups with the library first, so a change no longer discards them.
+                // The return value says whether the library moved since `epoch`.
                 XCTAssertEqual(similar.finishScan(groups: found, epoch: epoch, restoringSelection: nil), current)
                 XCTAssertEqual(duplicate.finishScan(epoch: epoch), current)
-                XCTAssertEqual(similar.scanState, current ? .completed : .idle)
+                XCTAssertEqual(similar.scanState, .completed)
                 XCTAssertEqual(duplicate.scanState, current ? .completed : .idle)
-                XCTAssertEqual(similar.groups.map(\.id), current ? ids : [])
+                XCTAssertEqual(similar.groups.map(\.id), ids)
                 XCTAssertEqual(duplicate.exactGroups.map(\.id), current ? ids : [])
                 XCTAssertEqual(duplicate.visualGroups.map(\.id), current ? ids : [])
             }

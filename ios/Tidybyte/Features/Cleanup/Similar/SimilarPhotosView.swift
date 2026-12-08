@@ -206,8 +206,8 @@ struct SimilarPhotosView: View {
     // MARK: - Live Results View
 
     /// The groups found so far, with the scan's status above them. Read-only:
-    /// the list is still growing and a library change may yet discard it, so
-    /// selecting, keeping and deleting wait for the end. A group whose photo was
+    /// the list is still growing and the end of the scan checks it against the
+    /// library, so selecting, keeping and deleting wait for the end. A group whose photo was
     /// deleted meanwhile still shows; its thumbnail falls back to the placeholder.
     private func liveResultsView(progress: Float) -> some View {
         VStack(spacing: 0) {
