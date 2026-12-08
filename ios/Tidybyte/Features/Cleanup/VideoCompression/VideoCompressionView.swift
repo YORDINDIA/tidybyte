@@ -7,7 +7,6 @@ struct VideoCompressionView: View {
     @State private var previewStart: VideoItem?
     @State private var rowToDelete: VideoItem?
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var isCelebrating = false
     @State private var celebrationStatLine: String?
     private let photoService = PhotoLibraryService.shared
@@ -16,7 +15,7 @@ struct VideoCompressionView: View {
         Group {
             if viewModel.isLoading {
                 loadingView
-            } else if viewModel.videos.isEmpty {
+            } else if viewModel.videoCount == 0 {
                 EmptyStateView(
                     icon: "video.badge.waveform",
                     title: "No Videos",
@@ -31,7 +30,7 @@ struct VideoCompressionView: View {
         .happyPathCelebration(isPresented: $isCelebrating, statLine: celebrationStatLine)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
-                if !viewModel.isLoading && !viewModel.videos.isEmpty {
+                if !viewModel.isLoading && viewModel.videoCount > 0 {
                     SelectAllToolbarButton(
                         allSelected: viewModel.allSelected,
                         selectAll: { viewModel.selectAll() },
@@ -116,8 +115,8 @@ struct VideoCompressionView: View {
             // a delete inside the preview re-renders the pager against the
             // fresh list and `.onChange(of: assets)` fires.
             MediaPreviewView(
-                assetsProvider: { viewModel.sortedVideos.map(\.asset) },
-                startIndex: viewModel.sortedVideos.firstIndex { $0.id == start.id } ?? 0,
+                assetsProvider: { viewModel.sortedAssets },
+                startIndex: viewModel.sortedPosition(of: start.id) ?? 0,
                 photoService: photoService,
                 onDelete: { await viewModel.deleteVideo(id: $0.id) },
                 showOriginalsKept: { !viewModel.keptOriginals.isEmpty },
@@ -167,14 +166,13 @@ struct VideoCompressionView: View {
     // MARK: - Content View
 
     private var contentView: some View {
-        let totalBytes = viewModel.videos.reduce(Int64(0)) { $0 + $1.asset.fileSize }
-        return VStack(spacing: 0) {
+        VStack(spacing: 0) {
             LimitedLibraryBanner()
                 .padding(.horizontal, Spacing.lg)
                 .padding(.top, Spacing.sm)
 
             HStack {
-                Text("\(viewModel.videos.count) items · \(totalBytes.formattedFileSize)")
+                Text("\(viewModel.videoCount) items · \(viewModel.totalBytes.formattedFileSize)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -191,9 +189,17 @@ struct VideoCompressionView: View {
             .padding(.vertical, Spacing.xs)
 
             List {
-                ForEach(Array(viewModel.sortedVideos.enumerated()), id: \.element.id) { index, video in
-                    videoRow(video)
-                        .fadeSlideIn(delay: Double(index) * 0.03)
+                // Ids only. Each row reads its own item from the view model, so a
+                // progress tick redraws the rows on screen instead of this list.
+                ForEach(viewModel.sortedIds, id: \.self) { id in
+                    VideoCompressionRow(
+                        viewModel: viewModel,
+                        id: id,
+                        photoService: photoService,
+                        onPreview: { previewStart = $0 },
+                        onDelete: { rowToDelete = $0 }
+                    )
+                    .fadeSlideIn(delay: VideoListLayout.staggerDelay(forRow: viewModel.sortedPosition(of: id) ?? 0))
                 }
             }
             .listStyle(.plain)
@@ -202,159 +208,6 @@ struct VideoCompressionView: View {
             if !viewModel.selectedIds.isEmpty {
                 bottomBar
             }
-        }
-    }
-
-    // MARK: - Video Row
-
-    private func videoRow(_ video: VideoItem) -> some View {
-        // At accessibility sizes the details move below the row. Beside the
-        // thumbnail, the Dynamic Type text wraps one word or one character per line.
-        let isAX = dynamicTypeSize.isAccessibilitySize
-        return VStack(alignment: .leading, spacing: Spacing.xs) {
-            HStack(spacing: Spacing.md) {
-                // Always-visible selection checkbox. Tapping it (de)selects the row;
-                // tapping anywhere else on the row opens the preview.
-                Button {
-                    HapticHelper.selection()
-                    viewModel.toggleSelection(video.id)
-                } label: {
-                    Image(systemName: viewModel.selectedIds.contains(video.id) ? "checkmark.circle.fill" : "circle")
-                        .foregroundStyle(viewModel.selectedIds.contains(video.id) ? .blue : .secondary)
-                        .frame(minWidth: 44, minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(viewModel.selectedIds.contains(video.id) ? "Deselect video" : "Select video")
-                .accessibilityAddTraits(viewModel.selectedIds.contains(video.id) ? [.isButton, .isSelected] : .isButton)
-
-                AsyncThumbnailView(assetId: video.id, photoService: photoService)
-                    .frame(width: 60, height: 60)
-                    .clipShape(RoundedRectangle(cornerRadius: CornerRadius.small))
-                    .overlay(alignment: .topLeading) {
-                        if video.asset.isFavorite {
-                            FavoriteMark().padding(Spacing.xs)
-                        }
-                    }
-                    .overlay(alignment: .bottomLeading) {
-                        Text(video.asset.formattedDuration)
-                            .font(.caption2.bold())
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, Spacing.xs)
-                            .padding(.vertical, 2)
-                            .background(.black.opacity(0.6))
-                            .clipShape(RoundedRectangle(cornerRadius: Spacing.xs))
-                            .padding(Spacing.xs)
-                    }
-
-                if isAX {
-                    Spacer()
-                } else {
-                    videoDetails(video)
-                    Spacer()
-                    videoSizeColumn(video, alignment: .trailing)
-                }
-
-                if !viewModel.isCompressing {
-                    Button(role: .destructive) {
-                        rowToDelete = video
-                    } label: {
-                        Image(systemName: "trash")
-                            .font(.body)
-                            .foregroundStyle(.red)
-                            .frame(minWidth: 44, minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Delete video")
-                }
-            }
-            // At accessibility sizes the details and size go full width under the
-            // row. Beside the thumbnail they got a sliver of the width.
-            if isAX {
-                videoDetails(video)
-                videoSizeColumn(video, alignment: .leading)
-            }
-            // Full row width, under the row: in the middle column an error
-            // got ~100 pt and was cut off.
-            compressionStateLabel(video)
-        }
-        .contentShape(Rectangle())
-        .onTapGesture { previewStart = video }
-    }
-
-    private func videoDetails(_ video: VideoItem) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            if let date = video.asset.creationDate {
-                Text(date, format: .dateTime.day().month(.abbreviated).year())
-                    .font(.subheadline)
-            }
-            Menu {
-                ForEach(CompressionPreset.presets) { preset in
-                    Button {
-                        viewModel.setPreset(preset, for: video.id)
-                    } label: {
-                        Text(preset.label)
-                        Text(preset.description)
-                    }
-                }
-            } label: {
-                Text(video.selectedPreset.label)
-                    .font(.caption.bold())
-                    .foregroundStyle(.blue)
-            }
-
-            Text(video.asset.resolution)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
-    }
-
-    private func videoSizeColumn(_ video: VideoItem, alignment: HorizontalAlignment) -> some View {
-        VStack(alignment: alignment, spacing: Spacing.xs) {
-            Text(video.asset.displaySize)
-                .font(.headline.monospacedDigit())
-
-            let estimated = viewModel.estimateSize(for: video)
-            // A bitrate-based guess, so grey and labelled.
-            if estimated < video.asset.fileSize {
-                Text("est. ~\(estimated.formattedFileSize)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-        }
-    }
-
-    // MARK: - Compression State Label
-
-    @ViewBuilder
-    private func compressionStateLabel(_ video: VideoItem) -> some View {
-        switch video.compressionState {
-        case .waiting:
-            EmptyView()
-        case .exporting(let progress):
-            ProgressView(value: progress)
-                .tint(.blue)
-                .frame(width: 80)
-        case .copySaved:
-            Label("Copy saved", systemImage: "checkmark")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        case .completed(let saved):
-            Text(saved > 0 ? "Saved \(saved.formattedFileSize)" : "No savings")
-                .font(.caption)
-                .foregroundStyle(saved > 0 ? .green : .secondary)
-        case .keptOriginal(let reason):
-            Text(reason)
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        case .failed(let msg):
-            // No line limit: the whole reason must be readable.
-            Text(msg)
-                .font(.caption2)
-                .foregroundStyle(Color.destructive)
-                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -438,6 +291,180 @@ struct VideoCompressionView: View {
                 }
                 .scaleOnPress()
             }
+        }
+    }
+}
+
+// MARK: - Video Row
+
+/// One row of the list. It reads its own item from the view model, so it is
+/// the only view that a progress tick (or a quality pick) redraws, and it
+/// always shows the current item, never a copy taken when the list was built.
+private struct VideoCompressionRow: View {
+    let viewModel: VideoCompressionViewModel
+    let id: String
+    let photoService: PhotoLibraryService
+    let onPreview: (VideoItem) -> Void
+    let onDelete: (VideoItem) -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        // Nil only for the instant between a row leaving the view model and the
+        // list dropping its id.
+        if let video = viewModel.item(id: id) {
+            videoRow(video)
+        }
+    }
+
+    private func videoRow(_ video: VideoItem) -> some View {
+        // At accessibility sizes the details move below the row. Beside the
+        // thumbnail, the Dynamic Type text wraps one word or one character per line.
+        let isAX = dynamicTypeSize.isAccessibilitySize
+        let isSelected = viewModel.selectedIds.contains(video.id)
+        return VStack(alignment: .leading, spacing: Spacing.xs) {
+            HStack(spacing: Spacing.md) {
+                // Always-visible selection checkbox. Tapping it (de)selects the row;
+                // tapping anywhere else on the row opens the preview.
+                Button {
+                    HapticHelper.selection()
+                    viewModel.toggleSelection(video.id)
+                } label: {
+                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                        .foregroundStyle(isSelected ? .blue : .secondary)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(isSelected ? "Deselect video" : "Select video")
+                .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+
+                AsyncThumbnailView(assetId: video.id, photoService: photoService)
+                    .frame(width: 60, height: 60)
+                    .clipShape(RoundedRectangle(cornerRadius: CornerRadius.small))
+                    .overlay(alignment: .topLeading) {
+                        if video.asset.isFavorite {
+                            FavoriteMark().padding(Spacing.xs)
+                        }
+                    }
+                    .overlay(alignment: .bottomLeading) {
+                        Text(video.asset.formattedDuration)
+                            .font(.caption2.bold())
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, Spacing.xs)
+                            .padding(.vertical, 2)
+                            .background(.black.opacity(0.6))
+                            .clipShape(RoundedRectangle(cornerRadius: Spacing.xs))
+                            .padding(Spacing.xs)
+                    }
+
+                if isAX {
+                    Spacer()
+                } else {
+                    videoDetails(video)
+                    Spacer()
+                    videoSizeColumn(video, alignment: .trailing)
+                }
+
+                if !viewModel.isCompressing {
+                    Button(role: .destructive) {
+                        onDelete(video)
+                    } label: {
+                        Image(systemName: "trash")
+                            .font(.body)
+                            .foregroundStyle(.red)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Delete video")
+                }
+            }
+            // At accessibility sizes the details and size go full width under the
+            // row. Beside the thumbnail they got a sliver of the width.
+            if isAX {
+                videoDetails(video)
+                videoSizeColumn(video, alignment: .leading)
+            }
+            // Full row width, under the row: in the middle column an error
+            // got ~100 pt and was cut off.
+            compressionStateLabel(video)
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { onPreview(video) }
+    }
+
+    private func videoDetails(_ video: VideoItem) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            if let date = video.asset.creationDate {
+                Text(date, format: .dateTime.day().month(.abbreviated).year())
+                    .font(.subheadline)
+            }
+            Menu {
+                ForEach(CompressionPreset.presets) { preset in
+                    Button {
+                        viewModel.setPreset(preset, for: video.id)
+                    } label: {
+                        Text(preset.label)
+                        Text(preset.description)
+                    }
+                }
+            } label: {
+                Text(video.selectedPreset.label)
+                    .font(.caption.bold())
+                    .foregroundStyle(.blue)
+            }
+
+            Text(video.asset.resolution)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func videoSizeColumn(_ video: VideoItem, alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: Spacing.xs) {
+            Text(video.asset.displaySize)
+                .font(.headline.monospacedDigit())
+
+            let estimated = viewModel.estimateSize(for: video)
+            // A bitrate-based guess, so grey and labelled.
+            if estimated < video.asset.fileSize {
+                Text("est. ~\(estimated.formattedFileSize)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    // MARK: - Compression State Label
+
+    @ViewBuilder
+    private func compressionStateLabel(_ video: VideoItem) -> some View {
+        switch video.compressionState {
+        case .waiting:
+            EmptyView()
+        case .exporting(let progress):
+            ProgressView(value: progress)
+                .tint(.blue)
+                .frame(width: 80)
+        case .copySaved:
+            Label("Copy saved", systemImage: "checkmark")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        case .completed(let saved):
+            Text(saved > 0 ? "Saved \(saved.formattedFileSize)" : "No savings")
+                .font(.caption)
+                .foregroundStyle(saved > 0 ? .green : .secondary)
+        case .keptOriginal(let reason):
+            Text(reason)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        case .failed(let msg):
+            // No line limit: the whole reason must be readable.
+            Text(msg)
+                .font(.caption2)
+                .foregroundStyle(Color.destructive)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }
