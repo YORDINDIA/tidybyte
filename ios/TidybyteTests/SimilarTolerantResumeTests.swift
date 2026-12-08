@@ -141,7 +141,6 @@ final class SimilarTolerantResumeTests: XCTestCase {
     private func checkpoint(doneClusters: [String]?) -> SimilarPhotosViewModel.CheckpointPayload {
         let k = keys(library)
         return SimilarPhotosViewModel.CheckpointPayload(
-            assetIds: library.map(\.id).sorted(),
             clusterCursor: 2,
             groups: [
                 savedGroup("g1", ["a", "b"], cluster: k[0]),
@@ -211,7 +210,6 @@ final class SimilarTolerantResumeTests: XCTestCase {
     func testAGroupWithoutAClusterOrOfAClusterNotFinishedIsDropped() {
         let k = keys(library)
         let payload = SimilarPhotosViewModel.CheckpointPayload(
-            assetIds: [],
             clusterCursor: 1,
             groups: [
                 savedGroup("untagged", ["a", "b"], cluster: nil),
@@ -234,7 +232,7 @@ final class SimilarTolerantResumeTests: XCTestCase {
             bestReason: .sharpest, cluster: k[0]
         )
         let payload = SimilarPhotosViewModel.CheckpointPayload(
-            assetIds: [], clusterCursor: 1, groups: [saved], doneClusters: [k[0]]
+            clusterCursor: 1, groups: [saved], doneClusters: [k[0]]
         )
         let current = library.map { $0.id == "c" ? photo("c", at: 20, favorite: true) : $0 }
         let sorted = current.sorted { ($0.creationDate ?? .distantPast) < ($1.creationDate ?? .distantPast) }
@@ -253,11 +251,61 @@ final class SimilarTolerantResumeTests: XCTestCase {
     func testAGroupIsRestoredOnceWhateverTheCheckpointListsTwice() {
         let k = keys(library)
         let payload = SimilarPhotosViewModel.CheckpointPayload(
-            assetIds: [], clusterCursor: 1,
+            clusterCursor: 1,
             groups: [savedGroup("g", ["a", "b"], cluster: k[0]), savedGroup("g", ["a", "b"], cluster: k[0])],
             doneClusters: [k[0]]
         )
         XCTAssertEqual(plan(payload, library).groupIds, ["g"])
+    }
+
+    // MARK: - Keeper
+
+    private func quality(_ id: String, sharpness: Float) -> AssetQuality {
+        AssetQuality(
+            assetId: id, sharpness: sharpness, luminance: 0.5, isTooDark: false, isOverexposed: false,
+            isBlurry: false, usedFallback: false
+        )
+    }
+
+    func testASavedKeeperThatIsStillThereStaysWithItsReasonAndScores() {
+        let assets = [photo("a", at: 0), photo("b", at: 10), photo("c", at: 20)]
+        let group = SimilarPhotosViewModel.rebuiltGroup(
+            id: "g", assets: assets, bestAssetId: "a", bestReason: .favorite,
+            qualityScores: ["a": quality("a", sharpness: 0.1), "b": quality("b", sharpness: 0.9), "gone": quality("gone", sharpness: 1)]
+        )
+        XCTAssertEqual(group.assets, assets)
+        XCTAssertEqual(group.bestAssetId, "a")
+        XCTAssertEqual(group.bestReason, .favorite)
+        XCTAssertEqual(Set(group.qualityScores.keys), ["a", "b"])
+    }
+
+    func testAKeeperThatLeftIsReplacedByTheBestPhotoLeftNotTheFirst() {
+        let assets = [photo("a", at: 0), photo("b", at: 10), photo("c", at: 20)]
+        let group = SimilarPhotosViewModel.rebuiltGroup(
+            id: "g", assets: assets, bestAssetId: "gone", bestReason: .favorite,
+            qualityScores: ["a": quality("a", sharpness: 0.1), "b": quality("b", sharpness: 0.2), "c": quality("c", sharpness: 0.9)]
+        )
+        XCTAssertEqual(group.bestAssetId, "c")
+        XCTAssertEqual(group.bestReason, .sharpest)
+    }
+
+    func testAResumedGroupWhoseKeeperIsMissingGetsTheSameReplacementAsAReconciledOne() {
+        let k = keys(library)
+        let saved = SimilarPhotosViewModel.CheckpointGroup(
+            id: "g", assetIds: ["a", "b", "c"], bestAssetId: "gone",
+            qualityScores: ["a": quality("a", sharpness: 0.1), "b": quality("b", sharpness: 0.2), "c": quality("c", sharpness: 0.9)],
+            bestReason: .favorite, cluster: k[0]
+        )
+        let payload = SimilarPhotosViewModel.CheckpointPayload(clusterCursor: 1, groups: [saved], doneClusters: [k[0]])
+        let sorted = library.sorted { ($0.creationDate ?? .distantPast) < ($1.creationDate ?? .distantPast) }
+
+        let result = SimilarPhotosViewModel.resumePlan(from: payload, clusterKeys: keys(library), photos: sorted)
+
+        let group = result.restored.first?.group
+        XCTAssertEqual(group?.bestAssetId, "c")
+        XCTAssertEqual(group?.bestReason, .sharpest)
+        // What the checkpoint keeps is what it was saved with.
+        XCTAssertEqual(result.restored.first?.saved.bestAssetId, "gone")
     }
 
     // MARK: - Old files
@@ -276,7 +324,7 @@ final class SimilarTolerantResumeTests: XCTestCase {
 
     func testTheFinishedClustersRoundTrip() throws {
         let payload = SimilarPhotosViewModel.CheckpointPayload(
-            assetIds: ["a"], clusterCursor: 1,
+            clusterCursor: 1,
             groups: [savedGroup("g", ["a", "b"], cluster: "k1")],
             selectedForDeletion: ["b"],
             doneClusters: ["k1", "k2"]
@@ -291,9 +339,34 @@ final class SimilarTolerantResumeTests: XCTestCase {
         let empty = try JSONDecoder().decode(
             SimilarPhotosViewModel.CheckpointPayload.self,
             from: JSONEncoder().encode(SimilarPhotosViewModel.CheckpointPayload(
-                assetIds: [], clusterCursor: 0, groups: [], doneClusters: []
+                clusterCursor: 0, groups: [], doneClusters: []
             ))
         )
         XCTAssertEqual(empty.doneClusters, [])
+    }
+
+    func testAPayloadIsWrittenWithoutThePhotoIdListButStillReadsOneFromAnOldFile() throws {
+        let payload = SimilarPhotosViewModel.CheckpointPayload(
+            clusterCursor: 1, groups: [savedGroup("g", ["a", "b"], cluster: "k1")],
+            selectedForDeletion: ["b"], doneClusters: ["k1"]
+        )
+        let written = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: JSONEncoder().encode(payload)) as? [String: Any]
+        )
+        XCTAssertNil(written["assetIds"])
+        XCTAssertEqual(Set(written.keys), ["clusterCursor", "groups", "selectedForDeletion", "doneClusters"])
+
+        // An old file lists every photo of the library; it still decodes, and the list is dropped.
+        let old = """
+        {"assetIds":["a","b","c","d"],"clusterCursor":1,"groups":[],"selectedForDeletion":["b"],\
+        "doneClusters":["k1"]}
+        """
+        let decoded = try JSONDecoder().decode(SimilarPhotosViewModel.CheckpointPayload.self, from: Data(old.utf8))
+        XCTAssertEqual(decoded.doneClusters, ["k1"])
+        XCTAssertEqual(decoded.selectedForDeletion, ["b"])
+        let rewritten = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: JSONEncoder().encode(decoded)) as? [String: Any]
+        )
+        XCTAssertNil(rewritten["assetIds"])
     }
 }
