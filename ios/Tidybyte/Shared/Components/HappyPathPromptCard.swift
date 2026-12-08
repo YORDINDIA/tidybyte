@@ -50,11 +50,15 @@ enum FeedbackMail {
     private static var diagnostics: String {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
-        return """
+        let base = """
         App: TidyByte \(version) (\(build))
         iOS: \(UIDevice.current.systemVersion)
         Device: \(deviceModelIdentifier)
         """
+        // Crash and hang summaries iOS gave the app (binary names and counts
+        // only), so a report says what happened. Shown in the composer first.
+        let recent = CrashDiagnosticsStore.recentLines()
+        return recent.isEmpty ? base : base + "\nRecent crash and hang reports:\n" + recent.joined(separator: "\n")
     }
 
     private static var deviceModelIdentifier: String {
