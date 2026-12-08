@@ -87,22 +87,23 @@ struct SmartCategoriesView: View {
                 .padding(.top, Spacing.sm)
             }
 
+            // One results branch for a scan that shows results and a finished
+            // one. A scan window starts and ends in the same view, so the grid
+            // keeps the place the user scrolled to while the next window runs.
             Group {
-                switch viewModel.scanState {
-                case .idle:
+                if viewModel.scanState == .idle {
                     idleView
                         .transition(.stateTransition)
-                case .scanning(let progress):
-                    if viewModel.hasLiveResults {
-                        liveResultsView(progress: progress)
-                    } else {
-                        scanningView(progress: progress, photoCount: viewModel.analyzedPhotoCount)
-                            .fadeSlideIn()
-                            .transition(.stateTransition)
-                    }
-                case .completed:
-                    results(areCategoriesEmpty: viewModel.categorizedPhotos.isEmpty, savedDate: viewModel.savedScanDate)
+                } else if case .scanning(let progress) = viewModel.scanState, !viewModel.hasLiveResults {
+                    scanningView(progress: progress, photoCount: viewModel.analyzedPhotoCount)
+                        .fadeSlideIn()
                         .transition(.stateTransition)
+                } else {
+                    results(
+                        areCategoriesEmpty: viewModel.categorizedPhotos.isEmpty && !viewModel.isScanning,
+                        savedDate: viewModel.savedScanDate
+                    )
+                    .transition(.stateTransition)
                 }
             }
         }
@@ -123,6 +124,10 @@ struct SmartCategoriesView: View {
         )
         .onDisappear {
             viewModel.cancelSearch()
+        }
+        // A scan clears a search itself when it starts: the draft follows.
+        .onChange(of: viewModel.isSearchActive) { _, isActive in
+            if !isActive { draftSearchText = "" }
         }
         .toolbar {
             if viewModel.scanState == .completed {
@@ -151,8 +156,7 @@ struct SmartCategoriesView: View {
                         Button {
                             HapticHelper.impact(.light)
                             draftSearchText = ""
-                            viewModel.cancelSearch()
-                            viewModel.scanState = .idle
+                            viewModel.discardForNewScan()
                         } label: {
                             Label("New Scan", systemImage: "arrow.counterclockwise")
                         }
@@ -262,115 +266,103 @@ struct SmartCategoriesView: View {
         )
     }
 
-    // MARK: - Live Results View
-
-    /// The photos sorted so far, with the scan's status above them. Read-only:
-    /// the list is still growing, so selecting and deleting wait for the end.
-    private func liveResultsView(progress: Float) -> some View {
-        VStack(spacing: 0) {
-            ToolScanningBanner(
-                tint: .pink,
-                progress: progress,
-                detail: L10n.format(
-                    "%lld photos",
-                    fallback: "%lld photos",
-                    viewModel.analyzedPhotoCount
-                ),
-                isPaused: viewModel.isScanPaused,
-                onTogglePause: { viewModel.toggleScanPause() },
-                onCancel: {
-                    HapticHelper.impact(.light)
-                    viewModel.cancelScan()
-                    viewModel.cancelSearch()
-                },
-                onStartOver: {
-                    SavedScanStore.removeCheckpoint(name: SmartCategoriesViewModel.savedName)
-                    viewModel.cancelScan(persistCheckpoint: false)
-                }
-            )
-
-            categoryChips
-
-            if viewModel.filteredPhotos.isEmpty {
-                Spacer()
-                ProgressView()
-                Spacer()
-            } else {
-                HStack {
-                    Text("\(viewModel.filteredPhotos.count) photos \u{00B7} \(viewModel.activeCategorySize.formattedFileSize)")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                }
-                .padding(.horizontal, Spacing.lg)
-                .padding(.bottom, Spacing.sm)
-
-                ScrollView {
-                    LazyVGrid(columns: columns, spacing: Spacing.xs) {
-                        ForEach(viewModel.filteredPhotos) { photo in
-                            photoCell(photo)
-                        }
-                    }
-                }
-            }
-        }
-    }
-
     // MARK: - Results View
 
+    /// The scan's status above the results, while a scan runs. Read-only: the
+    /// list is still growing, so selecting and deleting wait for the end.
+    private var scanBanner: some View {
+        ToolScanningBanner(
+            tint: .pink,
+            progress: viewModel.scanProgress,
+            detail: L10n.format(
+                "%lld photos",
+                fallback: "%lld photos",
+                viewModel.analyzedPhotoCount
+            ),
+            isPaused: viewModel.isScanPaused,
+            onTogglePause: { viewModel.toggleScanPause() },
+            onCancel: {
+                HapticHelper.impact(.light)
+                viewModel.cancelScan()
+                viewModel.cancelSearch()
+            },
+            onStartOver: {
+                SavedScanStore.removeCheckpoint(name: SmartCategoriesViewModel.savedName)
+                viewModel.cancelScan(persistCheckpoint: false)
+            }
+        )
+    }
+
+    /// The results of a finished scan, and of one that is still running: the
+    /// scan's status replaces the search and the action bar while it runs.
     func results(areCategoriesEmpty: Bool, savedDate: Date?) -> some View {
-        LimitedLibraryResults(isLoading: false) {
-            if let date = savedDate {
+        LimitedLibraryResults(isLoading: viewModel.isScanning) {
+            if viewModel.isScanning {
+                scanBanner
+            } else if let date = savedDate {
                 SavedScanNote(date: date)
             }
 
             if areCategoriesEmpty {
                 Spacer()
-                EmptyStateView(
-                    icon: "square.grid.2x2",
-                    title: "Nothing to Sort",
-                    message: "We couldn't sort any photos into categories.",
-                    iconColor: .pink,
-                    actionTitle: "Scan Again"
-                ) {
-                    Self.scanAgain(draft: $draftSearchText) { viewModel.startScan() }
+                if viewModel.canScanMore {
+                    // The next window may find some, and starts by itself.
+                    // Scan Again would only continue the same scan.
+                    EmptyStateView(
+                        icon: "square.grid.2x2",
+                        title: "Nothing to Sort",
+                        message: "We couldn't sort any photos into categories.",
+                        iconColor: .pink
+                    )
+                    scanMoreSection
+                } else {
+                    EmptyStateView(
+                        icon: "square.grid.2x2",
+                        title: "Nothing to Sort",
+                        message: "We couldn't sort any photos into categories.",
+                        iconColor: .pink,
+                        actionTitle: "Scan Again"
+                    ) {
+                        Self.scanAgain(draft: $draftSearchText) { viewModel.startScan() }
+                    }
                 }
                 Spacer()
             } else {
-
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    HStack(spacing: Spacing.sm) {
-                        TextField("Search scanned photos", text: $draftSearchText)
-                            .textFieldStyle(.roundedBorder)
-                            .submitLabel(.search)
-                            .onSubmit {
+                if !viewModel.isScanning {
+                    VStack(alignment: .leading, spacing: Spacing.sm) {
+                        HStack(spacing: Spacing.sm) {
+                            TextField("Search scanned photos", text: $draftSearchText)
+                                .textFieldStyle(.roundedBorder)
+                                .submitLabel(.search)
+                                .onSubmit {
+                                    viewModel.searchText = draftSearchText
+                                    viewModel.submitSearch()
+                                }
+                            Button("Search") {
                                 viewModel.searchText = draftSearchText
                                 viewModel.submitSearch()
                             }
-                        Button("Search") {
-                            viewModel.searchText = draftSearchText
-                            viewModel.submitSearch()
-                        }
-                        .disabled(draftSearchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || viewModel.isSearching)
-                        if !draftSearchText.isEmpty || viewModel.isSearchActive {
-                            Button("Clear") {
-                                draftSearchText = ""
-                                viewModel.searchText = ""
+                            .disabled(draftSearchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || viewModel.isSearching)
+                            if !draftSearchText.isEmpty || viewModel.isSearchActive {
+                                Button("Clear") {
+                                    draftSearchText = ""
+                                    viewModel.searchText = ""
+                                }
                             }
                         }
                     }
-                }
-                .padding(.horizontal, Spacing.lg)
-                .padding(.vertical, Spacing.sm)
-                if viewModel.isSearching { ProgressView("Searching on device") }
-                if let message = viewModel.searchMessage {
-                    Text(message).font(.caption).foregroundStyle(.secondary).padding(.horizontal, Spacing.lg)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if viewModel.skippedAnalysisCount > 0 {
-                    Text("\(viewModel.skippedAnalysisCount) photos could not be indexed from a local image.")
-                        .font(.caption).foregroundStyle(.secondary).padding(.horizontal, Spacing.lg)
-                        .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, Spacing.lg)
+                    .padding(.vertical, Spacing.sm)
+                    if viewModel.isSearching { ProgressView("Searching on device") }
+                    if let message = viewModel.searchMessage {
+                        Text(message).font(.caption).foregroundStyle(.secondary).padding(.horizontal, Spacing.lg)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if viewModel.skippedAnalysisCount > 0 {
+                        Text("\(viewModel.skippedAnalysisCount) photos could not be indexed from a local image.")
+                            .font(.caption).foregroundStyle(.secondary).padding(.horizontal, Spacing.lg)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 if !viewModel.isSearchActive { categoryChips }
 
@@ -378,12 +370,17 @@ struct SmartCategoriesView: View {
                     Spacer()
                 } else if viewModel.filteredPhotos.isEmpty {
                     Spacer()
-                    EmptyStateView(
-                        icon: "checkmark.circle",
-                        title: emptyStateTitle,
-                        message: emptyStateMessage,
-                        iconColor: .green
-                    )
+                    if viewModel.isScanning {
+                        ProgressView()
+                    } else {
+                        EmptyStateView(
+                            icon: "checkmark.circle",
+                            title: emptyStateTitle,
+                            message: emptyStateMessage,
+                            iconColor: .green
+                        )
+                        scanMoreSection
+                    }
                     Spacer()
                 } else {
                     HStack {
@@ -406,35 +403,67 @@ struct SmartCategoriesView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
+                    // The footer sits in a lazy stack with the grid, so it is
+                    // built only when the scroll reaches the end of the grid.
+                    // Beside the grid in the scroll view's own stack it would
+                    // be built at once, and scan the next window the moment the
+                    // results appeared.
                     ScrollView {
-                        LazyVGrid(columns: columns, spacing: Spacing.xs) {
-                            ForEach(viewModel.filteredPhotos) { photo in
-                                photoCell(photo)
+                        LazyVStack(spacing: 0) {
+                            LazyVGrid(columns: columns, spacing: Spacing.xs) {
+                                ForEach(viewModel.filteredPhotos) { photo in
+                                    photoCell(photo)
+                                }
                             }
+                            scanMoreSection
                         }
                     }
                 }
 
                 // Outside the list branch: picks in other categories stay
                 // reachable even when this one is empty.
-                    if !viewModel.selectedIds.isEmpty {
-                        CleanupActionBar {
-                            Text(viewModel.selectedInOtherCategories > 0 ? "\(viewModel.selectedIds.count) selected (\(viewModel.selectedInOtherCategories) not shown) \u{00B7} \(viewModel.selectedSize.formattedFileSize)" : "\(viewModel.selectedIds.count) selected \u{00B7} \(viewModel.selectedSize.formattedFileSize)")
-                                .font(.caption)
-                            if viewModel.isDeleting {
-                                ProgressView()
-                                    .controlSize(.small)
-                            }
-                            AdaptiveSpacer()
-                            Button(role: .destructive) { showDeleteConfirm = true } label: {
-                                Label("Delete", systemImage: "trash")
-                                    .font(.headline)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            .disabled(viewModel.isDeleting)
+                if !viewModel.isScanning, !viewModel.selectedIds.isEmpty {
+                    CleanupActionBar {
+                        Text(viewModel.selectedInOtherCategories > 0 ? "\(viewModel.selectedIds.count) selected (\(viewModel.selectedInOtherCategories) not shown) \u{00B7} \(viewModel.selectedSize.formattedFileSize)" : "\(viewModel.selectedIds.count) selected \u{00B7} \(viewModel.selectedSize.formattedFileSize)")
+                            .font(.caption)
+                        if viewModel.isDeleting {
+                            ProgressView()
+                                .controlSize(.small)
                         }
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                        AdaptiveSpacer()
+                        Button(role: .destructive) { showDeleteConfirm = true } label: {
+                            Label("Delete", systemImage: "trash")
+                                .font(.headline)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .disabled(viewModel.isDeleting)
                     }
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+        }
+    }
+
+    /// How much of the library the results cover, and the way to scan more.
+    /// The footer scans the next window when it appears. While a search is on,
+    /// the grid's end is the end of the matches, not of the category, and
+    /// scanning would clear the search: the button waits for a tap. Never
+    /// beside a running scan.
+    @ViewBuilder
+    private var scanMoreSection: some View {
+        if !viewModel.isScanning, viewModel.canScanMore {
+            if viewModel.isSearchActive {
+                SearchScanMoreRow(
+                    scanned: viewModel.scannedCount,
+                    total: viewModel.libraryTotal,
+                    onScanMore: { viewModel.scanMore() }
+                )
+            } else {
+                ScanMoreFooter(
+                    scanned: viewModel.scannedCount,
+                    total: viewModel.libraryTotal,
+                    onScanMore: { viewModel.scanMore() }
+                )
             }
         }
     }
@@ -540,5 +569,27 @@ struct SmartCategoriesView: View {
     private func openPreview(_ photo: CategorizedPhoto) {
         previewSnapshot = viewModel.isScanning ? viewModel.filteredPhotos.map(\.asset) : nil
         previewPhoto = photo
+    }
+}
+
+/// `ScanMoreFooter` without the scan on appear, for results a search filtered.
+private struct SearchScanMoreRow: View {
+    let scanned: Int
+    let total: Int
+    let onScanMore: () -> Void
+
+    var body: some View {
+        VStack(spacing: Spacing.sm) {
+            Text(verbatim: L10n.format("Photos scanned: %lld of %lld", scanned, total))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Button(action: onScanMore) {
+                Text("Scan More")
+                    .font(.subheadline.weight(.semibold))
+            }
+            .buttonStyle(.bordered)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, Spacing.lg)
     }
 }
