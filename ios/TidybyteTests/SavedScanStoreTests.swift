@@ -423,29 +423,38 @@ final class SavedScanStoreTests: XCTestCase {
                 }
                 var groups: [String] = []
                 var keepers: [String] = []
+                // Similar keeps a saved keeper that is still there. One that is
+                // gone is replaced by the best of the photos left: these frames
+                // have no scores and no dates, so the last id is the newest.
+                var similarKeepers: [String] = []
                 var explanations: [BestReason] = []
                 if visible.count >= 2 {
                     groups.append("primary")
-                    keepers.append(visible.contains(savedKeeper) ? savedKeeper : visible[0])
-                    explanations.append(visible.contains(savedKeeper) ? reasons[index] : .bestOverall)
+                    // Duplicates replaces a keeper that is gone by metadata, as a live
+                    // removal does: these frames tie, so the smallest id wins.
+                    keepers.append(visible.contains(savedKeeper) ? savedKeeper : visible.min()!)
+                    similarKeepers.append(visible.contains(savedKeeper) ? savedKeeper : visible.max()!)
+                    explanations.append(visible.contains(savedKeeper) ? reasons[index] : .mostRecent)
                 }
                 if secondarySurvives {
                     groups.append("secondary")
                     keepers.append("x")
+                    similarKeepers.append("x")
                     explanations.append(.sharpest)
                 }
                 let groupedIDs = (visible.count >= 2 ? visible : []) + (secondarySurvives ? secondary : [])
                 for marked in subsets(of: frameIDs) {
                     let picks = Set(marked + ["y", "unknown"])
                     let expected = picks.intersection(groupedIDs).subtracting(keepers)
+                    let similarExpected = picks.intersection(groupedIDs).subtracting(similarKeepers)
                     SavedScanStore.save(similarScan, name: SimilarPhotosViewModel.savedName, stamp: String(window))
                     SavedScanStore.saveSelection(picks, name: SimilarPhotosViewModel.savedName)
                     let similar = SimilarPhotosViewModel()
                     await similar.restoreSavedScan(timeWindow: window, loadSummaries: loadSummaries)
                     XCTAssertEqual(similar.groups.map(\.id), groups)
-                    XCTAssertEqual(similar.groups.map(\.bestAssetId), keepers)
+                    XCTAssertEqual(similar.groups.map(\.bestAssetId), similarKeepers)
                     XCTAssertEqual(similar.groups.map(\.bestReason), explanations)
-                    XCTAssertEqual(similar.selectedForDeletion, expected)
+                    XCTAssertEqual(similar.selectedForDeletion, similarExpected)
 
                     SavedScanStore.save(duplicateScan, name: DuplicateFinderViewModel.savedName)
                     SavedScanStore.saveSelection(picks, name: DuplicateFinderViewModel.savedName)

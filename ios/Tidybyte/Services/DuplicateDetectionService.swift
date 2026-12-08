@@ -15,6 +15,20 @@ extension DuplicateGroup: Hashable {
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
 
+extension DuplicateGroup {
+    /// The keeper of a group made of `assets`. The one place that decides it,
+    /// for a group that shrank (`pruneGone`), one restored from a saved scan, and
+    /// one restored from a checkpoint: the preferred photo while it is still in
+    /// the group (it was the best of a larger group, so it is still the best of
+    /// the rest, and it may be the user's own choice), otherwise the best of the
+    /// photos by `BestAssetSelector`, the rule a fresh scan applies. It is
+    /// deterministic: it ends on the photo id. Nil only for an empty `assets`.
+    static func keeperId(preferring preferred: String?, in assets: [AssetSummary]) -> String? {
+        if let preferred, assets.contains(where: { $0.id == preferred }) { return preferred }
+        return BestAssetSelector.bestByMetadata(from: assets)?.id
+    }
+}
+
 enum DuplicateType: String, Sendable {
     case exact
     case visual
@@ -655,10 +669,8 @@ actor DuplicateDetectionService {
             let assetsById = Dictionary(candidates.map { ($0.asset.id, $0.asset) }, uniquingKeysWith: { first, _ in first })
             for saved in compatible.groups {
                 let restoredAssets = saved.assetIds.compactMap { assetsById[$0] }
-                guard restoredAssets.count > 1 else { continue }
-                let keeper = restoredAssets.contains { $0.id == saved.bestAssetId }
-                    ? saved.bestAssetId
-                    : (BestAssetSelector.bestByMetadata(from: restoredAssets) ?? restoredAssets[0]).id
+                guard restoredAssets.count > 1,
+                      let keeper = DuplicateGroup.keeperId(preferring: saved.bestAssetId, in: restoredAssets) else { continue }
                 groups.append(DuplicateGroup(id: saved.id, assets: restoredAssets, bestAssetId: keeper, type: .visual))
                 visited.formUnion(restoredAssets.map(\.id))
             }

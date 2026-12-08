@@ -329,6 +329,24 @@ from killing the app. `ScanResilienceTests` and `SavedScanStoreTests` pin them.
   instead of running four passes over the list. Originals are still deleted in
   one PhotoKit call, so there is one system prompt, not one per chunk.
 
+- Opening a scan reads only the checkpoint header (`SavedScanStore.loadCheckpointHeader`)
+  to decide whether to restore, resume or wait; the payload is decoded only
+  when a run actually resumes. Selection saves are sorted and encoded off the
+  main actor, and a burst of changes collapses into one write.
+- The footer's `autoScan` is off in an empty state, during a label search, and
+  after the crash-loop guard (`ScanRunner.mayAutoResume`) stopped auto-resume;
+  the Scan More button still works.
+- Similar and Duplicates resume per photo: the exact pass reuses a saved hash
+  only while the photo's modification date is unchanged, and Similar skips
+  time clusters whose key (photos and dates) is unchanged. Old checkpoints
+  decode but reuse nothing.
+- A failed batch deletion splits in halves with at most six retries
+  (`PhotoLibraryService.maxRetryChanges`), never one system prompt per asset.
+- Launch and library-change scans (`WidgetSnapshotCoordinator`) wait while a
+  Cleanup scan runs or the governor reports heat or memory pressure
+  (`BackgroundScanGate`). MetricKit crash and hang reports stay on the device
+  (`CrashDiagnostics`).
+
 ## Known remaining costs
 
 - The first launch after install, after an update that changes

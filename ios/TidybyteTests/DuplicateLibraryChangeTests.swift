@@ -41,6 +41,8 @@ final class DuplicateLibraryChangeTests: XCTestCase {
     // MARK: - Helpers
 
     private static let analyzed = Date(timeIntervalSinceReferenceDate: 1_000)
+    /// When the saved scans below finished: after `analyzed`, before `edited`.
+    private static let scanFinished = Date(timeIntervalSinceReferenceDate: 1_500)
     private static let edited = Date(timeIntervalSinceReferenceDate: 2_000)
 
     private func asset(
@@ -432,7 +434,7 @@ final class DuplicateLibraryChangeTests: XCTestCase {
         visual: [DuplicateFinderViewModel.SavedGroup]
     ) -> DuplicateFinderViewModel.SavedScan {
         DuplicateFinderViewModel.SavedScan(
-            scannedAt: Date(timeIntervalSince1970: 100), scanType: .all,
+            scannedAt: Self.scanFinished, scanType: .all,
             exactGroups: exact, visualGroups: visual, skippedICloudCount: 2
         )
     }
@@ -497,7 +499,7 @@ final class DuplicateLibraryChangeTests: XCTestCase {
         XCTAssertEqual(saved?.payload.exactGroups.first?.assetIds, ["e", "f"])
         XCTAssertEqual(saved?.payload.visualGroups, [])
         XCTAssertEqual(saved?.payload.skippedICloudCount, 2)
-        XCTAssertEqual(saved?.payload.scannedAt, Date(timeIntervalSince1970: 100))
+        XCTAssertEqual(saved?.payload.scannedAt, Self.scanFinished)
         let picks = await SavedScanStore.selection(name: name)
         XCTAssertEqual(picks, ["f"])
     }
