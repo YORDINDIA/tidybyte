@@ -254,6 +254,14 @@ actor DuplicateDetectionService {
     /// current anchor, bounded however large the library is.
     private static let featurePrintCacheCapacity = 192
 
+    /// Called before each photo is read or analyzed, so the screen's Pause
+    /// button and the device's heat and battery can hold the scan back.
+    private var pace: @Sendable () async -> Void = {}
+
+    func setPacing(_ pace: @escaping @Sendable () async -> Void) {
+        self.pace = pace
+    }
+
     init(photoService: PhotoLibraryService, visionService: VisionAnalysisService, hashStoreURL: URL? = nil) {
         self.photoService = photoService
         self.visionService = visionService
@@ -374,6 +382,8 @@ actor DuplicateDetectionService {
             }
             guard !Task.isCancelled else { break }
             if let resolved = resolvedById[asset.id] {
+                await pace()
+                guard !Task.isCancelled else { break }
                 let digest = await hash(resolved)
                 guard !Task.isCancelled else { break }
                 if let digest {
@@ -504,12 +514,15 @@ actor DuplicateDetectionService {
             var hash: UInt64 = 0
             if let stored = hashStore.hash(for: asset.id, modified: asset.modificationDate) {
                 candidates.append((asset, stored))
-            } else if let phAsset = phById[asset.id], let image = await loadCGImage(for: phAsset) {
-                if let grid = VisualPreFilter.luminanceGrid(from: image) {
-                    hash = VisualPreFilter.hash64(from: grid)
+            } else if let phAsset = phById[asset.id] {
+                await pace()
+                if let image = await loadCGImage(for: phAsset) {
+                    if let grid = VisualPreFilter.luminanceGrid(from: image) {
+                        hash = VisualPreFilter.hash64(from: grid)
+                    }
+                    hashStore.record(hash, for: asset.id, modified: asset.modificationDate)
+                    candidates.append((asset, hash))
                 }
-                hashStore.record(hash, for: asset.id, modified: asset.modificationDate)
-                candidates.append((asset, hash))
             }
             let value = generationWeight * Float(index + 1) / Float(max(total, 1))
             if (index + 1) % checkpointInterval == 0 || index + 1 == total {
@@ -557,6 +570,7 @@ actor DuplicateDetectionService {
         func featurePrint(for asset: AssetSummary) async -> FeaturePrint? {
             if let cached = printCache.value(for: asset.id) { return cached }
             if failedPrints.contains(asset.id) { return nil }
+            await pace()
             guard let made = await loadFeaturePrint(for: asset, phById: phById) else {
                 failedPrints.insert(asset.id)
                 return nil

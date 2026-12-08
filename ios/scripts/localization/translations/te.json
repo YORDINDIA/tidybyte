@@ -841,7 +841,14 @@
     "today": "ఈరోజు",
     "used": "వాడబడింది",
     "→ %@": "→ %@",
-    "Buy Me a Coffee": "నాకు ఒక కాఫీ కొనిపెట్టండి"
+    "Buy Me a Coffee": "నాకు ఒక కాఫీ కొనిపెట్టండి",
+    "Pause": "పాజ్ చేయండి",
+    "Resume": "కొనసాగించండి",
+    "Paused": "పాజ్ చేయబడింది",
+    "Paused while this device cools down": "పరికరం చల్లబడే వరకు పాజ్ చేయబడింది",
+    "Slowed down to keep this device cool": "పరికరాన్ని చల్లగా ఉంచడానికి వేగం తగ్గించబడింది",
+    "Slowed down to save battery": "బ్యాటరీని ఆదా చేయడానికి వేగం తగ్గించబడింది",
+    "Slowed down to free up memory": "మెమరీని ఖాళీ చేయడానికి వేగం తగ్గించబడింది"
   },
   "plurals": {
     "%lld issues found": {

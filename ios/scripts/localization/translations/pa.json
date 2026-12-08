@@ -841,7 +841,14 @@
     "today": "ਅੱਜ",
     "used": "ਵਰਤੀ",
     "→ %@": "→ %@",
-    "Buy Me a Coffee": "ਮੈਨੂੰ ਇੱਕ ਕੌਫੀ ਖਰੀਦ ਕੇ ਦਿਓ"
+    "Buy Me a Coffee": "ਮੈਨੂੰ ਇੱਕ ਕੌਫੀ ਖਰੀਦ ਕੇ ਦਿਓ",
+    "Pause": "ਰੋਕੋ",
+    "Resume": "ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ",
+    "Paused": "ਰੋਕਿਆ ਹੋਇਆ",
+    "Paused while this device cools down": "ਡਿਵਾਈਸ ਠੰਡਾ ਹੋਣ ਤੱਕ ਰੋਕਿਆ ਹੋਇਆ",
+    "Slowed down to keep this device cool": "ਡਿਵਾਈਸ ਨੂੰ ਠੰਡਾ ਰੱਖਣ ਲਈ ਗਤੀ ਘਟਾਈ ਗਈ",
+    "Slowed down to save battery": "ਬੈਟਰੀ ਬਚਾਉਣ ਲਈ ਗਤੀ ਘਟਾਈ ਗਈ",
+    "Slowed down to free up memory": "ਮੈਮਰੀ ਖਾਲੀ ਕਰਨ ਲਈ ਗਤੀ ਘਟਾਈ ਗਈ"
   },
   "plurals": {
     "%lld issues found": {

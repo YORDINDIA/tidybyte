@@ -213,7 +213,9 @@ struct BlurryPhotosView: View {
             onStartOver: {
                 SavedScanStore.removeCheckpoint(name: BlurryPhotosViewModel.savedName)
                 viewModel.cancelScan(persistCheckpoint: false)
-            }
+            },
+            isPaused: viewModel.isScanPaused,
+            onTogglePause: { viewModel.toggleScanPause() }
         )
     }
 

@@ -841,7 +841,14 @@
     "today": "आज",
     "used": "इस्तेमाल हुआ",
     "→ %@": "→ %@",
-    "Buy Me a Coffee": "मुझे कॉफ़ी पिलाएँ"
+    "Buy Me a Coffee": "मुझे कॉफ़ी पिलाएँ",
+    "Pause": "रोकें",
+    "Resume": "फिर शुरू करें",
+    "Paused": "रुका हुआ",
+    "Paused while this device cools down": "डिवाइस के ठंडा होने तक रुका हुआ",
+    "Slowed down to keep this device cool": "डिवाइस को ठंडा रखने के लिए धीमा किया गया",
+    "Slowed down to save battery": "बैटरी बचाने के लिए धीमा किया गया",
+    "Slowed down to free up memory": "मेमोरी खाली करने के लिए धीमा किया गया"
   },
   "plurals": {
     "%lld issues found": {

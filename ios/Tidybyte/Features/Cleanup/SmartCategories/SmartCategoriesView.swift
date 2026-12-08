@@ -248,7 +248,9 @@ struct SmartCategoriesView: View {
             onStartOver: {
                 SavedScanStore.removeCheckpoint(name: SmartCategoriesViewModel.savedName)
                 viewModel.cancelScan(persistCheckpoint: false)
-            }
+            },
+            isPaused: viewModel.isScanPaused,
+            onTogglePause: { viewModel.toggleScanPause() }
         )
     }
 

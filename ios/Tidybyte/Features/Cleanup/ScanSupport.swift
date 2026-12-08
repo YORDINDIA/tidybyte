@@ -155,10 +155,16 @@ private extension CleanupTool {
 /// VMs route ALL scan-state writes through `update(_:_)` and guard final
 /// result assignment with `isCurrent(_:)`.
 @MainActor
+@Observable
 final class ScanRunner {
-    private var task: Task<Void, Never>?
-    private var generation = 0
-    private let interruptionGuard: ScanInterruptionGuard?
+    @ObservationIgnored private var task: Task<Void, Never>?
+    @ObservationIgnored private var generation = 0
+    @ObservationIgnored private let interruptionGuard: ScanInterruptionGuard?
+
+    /// The user paused this scan. The scan stops at its next `pace()` and waits
+    /// there, keeping everything it has found; `resume()` lets it go on.
+    private(set) var isPaused = false
+    @ObservationIgnored private var pausedWaiters: [CheckedContinuation<Void, Never>] = []
 
     /// `name` identifies the tool for crash-loop protection: a scan that starts
     /// and is never ended (the process died) is counted, and after
@@ -166,6 +172,44 @@ final class ScanRunner {
     /// restarting itself when its screen opens. Starting it by hand still works.
     init(name: String? = nil) {
         interruptionGuard = name.map { ScanInterruptionGuard(tool: $0) }
+    }
+
+    func pause() {
+        guard task != nil else { return }
+        isPaused = true
+    }
+
+    func resume() {
+        isPaused = false
+        releasePausedWaiters()
+    }
+
+    func togglePause() {
+        if isPaused { resume() } else { pause() }
+    }
+
+    private func releasePausedWaiters() {
+        let waiters = pausedWaiters
+        pausedWaiters = []
+        for waiter in waiters { waiter.resume() }
+    }
+
+    /// Called by a scan between units of work. Waits while the user has paused
+    /// the scan, then waits or slows as the device's heat, battery and memory
+    /// require (`ScanGovernor`). Returns at once when the task is cancelled, so
+    /// a paused scan can always be cancelled; the caller checks for that.
+    func pace() async {
+        if isPaused, !Task.isCancelled {
+            await withTaskCancellationHandler {
+                await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+                    pausedWaiters.append(continuation)
+                }
+            } onCancel: {
+                Task { @MainActor [weak self] in self?.releasePausedWaiters() }
+            }
+        }
+        guard !Task.isCancelled else { return }
+        await ScanGovernor.shared.throttle()
     }
 
     /// False after repeated runs that never ended, so opening the screen does
@@ -201,6 +245,7 @@ final class ScanRunner {
         generation += 1
         let token = generation
         interruptionGuard?.scanStarted()
+        isPaused = false
         ScanSessionCoordinator.shared.didStart(self)
         task = Task { [weak self] in
             await work(token)
@@ -208,6 +253,8 @@ final class ScanRunner {
             // finishing late must not erase a newer run's handle (C1).
             guard let self, self.generation == token else { return }
             self.interruptionGuard?.scanEnded()
+            self.isPaused = false
+            self.releasePausedWaiters()
             self.task = nil
             ScanSessionCoordinator.shared.didFinish(self)
         }
@@ -242,6 +289,8 @@ final class ScanRunner {
     fileprivate func forceCancel() {
         task?.cancel()
         if task != nil { interruptionGuard?.scanEnded() }
+        isPaused = false
+        releasePausedWaiters()
         task = nil
         ScanSessionCoordinator.shared.didCancel(self)
     }

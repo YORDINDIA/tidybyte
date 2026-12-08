@@ -187,7 +187,9 @@ struct DuplicateFinderView: View {
             onStartOver: {
                 SavedScanStore.removeCheckpoint(name: DuplicateFinderViewModel.savedName)
                 viewModel.cancelScan(persistCheckpoint: false)
-            }
+            },
+            isPaused: viewModel.isScanPaused,
+            onTogglePause: { viewModel.toggleScanPause() }
         )
         .fadeSlideIn()
     }

@@ -218,6 +218,9 @@ final class SimilarPhotosViewModel {
         checkpointThrottle.reset()
         var processedPhotos = clusters.prefix(startCluster).reduce(0) { $0 + $1.count }
         for (clusterIndex, cluster) in clusters.enumerated() where clusterIndex >= startCluster {
+            // Waits while the user has paused the scan, and slows or waits as the
+            // device's heat, battery and memory require.
+            await scanRunner.pace()
             // Same as above: a cancelled scan must not touch the shared state.
             if Task.isCancelled {
                 persistCheckpoint(
@@ -548,6 +551,13 @@ final class SimilarPhotosViewModel {
             guard let self else { return }
             await self.scan(timeWindow: timeWindow, token: token)
         }
+    }
+
+    /// Pause and resume, for the scan screen's button.
+    var isScanPaused: Bool { scanRunner.isPaused }
+
+    func toggleScanPause() {
+        scanRunner.togglePause()
     }
 
     func cancelScan(persistCheckpoint: Bool = true) {

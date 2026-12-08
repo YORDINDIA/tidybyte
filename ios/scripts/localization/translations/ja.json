@@ -841,7 +841,14 @@
     "today": "今日",
     "used": "使用中",
     "→ %@": "→ %@",
-    "Buy Me a Coffee": "コーヒーを一杯おごる"
+    "Buy Me a Coffee": "コーヒーを一杯おごる",
+    "Pause": "一時停止",
+    "Resume": "再開",
+    "Paused": "一時停止中",
+    "Paused while this device cools down": "このデバイスが冷めるまで一時停止中",
+    "Slowed down to keep this device cool": "デバイスを冷やすため速度を落としています",
+    "Slowed down to save battery": "バッテリーを節約するため速度を落としています",
+    "Slowed down to free up memory": "メモリを空けるため速度を落としています"
   },
   "plurals": {
     "%lld issues found": {

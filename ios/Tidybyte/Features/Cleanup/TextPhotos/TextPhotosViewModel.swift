@@ -279,6 +279,13 @@ final class TextPhotosViewModel {
         }
     }
 
+    /// Pause and resume, for the scan screen's button.
+    var isScanPaused: Bool { scanRunner.isPaused }
+
+    func toggleScanPause() {
+        scanRunner.togglePause()
+    }
+
     func cancelScan(persistCheckpoint: Bool = true) {
         guard let token = scanRunner.currentToken else { return }
         suppressCheckpointSaves = !persistCheckpoint
@@ -391,6 +398,11 @@ final class TextPhotosViewModel {
                 checkpointCursor = index + 1
                 continue
             }
+
+            // Waits while the user has paused the scan, and slows or waits as the
+            // device's heat, battery and memory require.
+            await scanRunner.pace()
+            if Task.isCancelled { return }
 
             // 1024 pt: small print on a page or a ticket is unreadable at 512.
             var amount: TextAmount?

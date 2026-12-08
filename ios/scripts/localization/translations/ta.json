@@ -841,7 +841,14 @@
     "today": "இன்று",
     "used": "பயன்படுத்தப்பட்டது",
     "→ %@": "→ %@",
-    "Buy Me a Coffee": "எனக்கு ஒரு காபி வாங்கித் தாருங்கள்"
+    "Buy Me a Coffee": "எனக்கு ஒரு காபி வாங்கித் தாருங்கள்",
+    "Pause": "இடைநிறுத்து",
+    "Resume": "தொடரவும்",
+    "Paused": "இடைநிறுத்தப்பட்டது",
+    "Paused while this device cools down": "சாதனம் குளிரும் வரை இடைநிறுத்தப்பட்டுள்ளது",
+    "Slowed down to keep this device cool": "சாதனத்தை குளிர்ச்சியாக வைக்க வேகம் குறைக்கப்பட்டது",
+    "Slowed down to save battery": "பேட்டரியைச் சேமிக்க வேகம் குறைக்கப்பட்டது",
+    "Slowed down to free up memory": "நினைவகத்தை விடுவிக்க வேகம் குறைக்கப்பட்டது"
   },
   "plurals": {
     "%lld issues found": {

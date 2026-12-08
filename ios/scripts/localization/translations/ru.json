@@ -841,7 +841,14 @@
     "today": "сегодня",
     "used": "занято",
     "→ %@": "→ %@",
-    "Buy Me a Coffee": "Угостить меня кофе"
+    "Buy Me a Coffee": "Угостить меня кофе",
+    "Pause": "Пауза",
+    "Resume": "Продолжить",
+    "Paused": "На паузе",
+    "Paused while this device cools down": "На паузе, пока устройство остывает",
+    "Slowed down to keep this device cool": "Замедлено, чтобы устройство не перегревалось",
+    "Slowed down to save battery": "Замедлено для экономии заряда",
+    "Slowed down to free up memory": "Замедлено, чтобы освободить память"
   },
   "plurals": {
     "%lld issues found": {

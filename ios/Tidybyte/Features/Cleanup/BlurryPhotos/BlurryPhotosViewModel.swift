@@ -119,6 +119,13 @@ final class BlurryPhotosViewModel {
         }
     }
 
+    /// Pause and resume, for the scan screen's button.
+    var isScanPaused: Bool { scanRunner.isPaused }
+
+    func toggleScanPause() {
+        scanRunner.togglePause()
+    }
+
     /// Cancels an in-flight scan and returns the tool to `.idle`. No-op when
     /// nothing is scanning.
     func cancelScan(persistCheckpoint: Bool = true) {
@@ -281,6 +288,11 @@ final class BlurryPhotosViewModel {
                 saveCheckpointIfDue(token: token, processedCount: index + 1, total: total)
                 continue
             }
+
+            // Waits while the user has paused the scan, and slows or waits as the
+            // device's heat, battery and memory require.
+            await scanRunner.pace()
+            if Task.isCancelled { return }
 
             guard let phAsset = phById[photo.id],
                   let uiImage = await photoService.loadAnalysisImage(for: phAsset, targetSize: CGSize(width: 512, height: 512)),

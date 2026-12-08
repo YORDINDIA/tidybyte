@@ -277,6 +277,16 @@ from killing the app. `ScanResilienceTests` and `SavedScanStoreTests` pin them.
   never ended. After two in a row (`ScanInterruptionGuard`) opening the screen
   no longer restarts the scan; starting it by hand still works.
 
+- **A scan can be paused, and slows when the device needs it to.** Every scan
+  calls `ScanRunner.pace()` between photos (or, in the duplicate and category
+  services, the pacing closure they are given). `pace()` waits while the user
+  has paused the scan, then asks `ScanGovernor` how hard the device can work:
+  serious heat slows each step by 250 ms and critical heat waits, a memory
+  warning slows for 30 s, Low Power Mode adds 80 ms (`ScanPacing`). The scan
+  screen shows the reason and a Pause or Resume button. A paused scan keeps
+  its results and can still be cancelled. Call `pace()` before the expensive
+  step, not before a step that only skips already finished photos.
+
 ## Known remaining costs
 
 - The first launch after install, after an update that changes

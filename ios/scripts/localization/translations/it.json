@@ -841,7 +841,14 @@
     "today": "oggi",
     "used": "usato",
     "→ %@": "→ %@",
-    "Buy Me a Coffee": "Offrimi un caffè"
+    "Buy Me a Coffee": "Offrimi un caffè",
+    "Pause": "Pausa",
+    "Resume": "Riprendi",
+    "Paused": "In pausa",
+    "Paused while this device cools down": "In pausa mentre il dispositivo si raffredda",
+    "Slowed down to keep this device cool": "Rallentato per mantenere fresco il dispositivo",
+    "Slowed down to save battery": "Rallentato per risparmiare batteria",
+    "Slowed down to free up memory": "Rallentato per liberare memoria"
   },
   "plurals": {
     "%lld issues found": {

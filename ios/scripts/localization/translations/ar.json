@@ -841,7 +841,14 @@
     "today": "اليوم",
     "used": "مستخدم",
     "→ %@": "→ %@",
-    "Buy Me a Coffee": "اشترِ لي قهوة"
+    "Buy Me a Coffee": "اشترِ لي قهوة",
+    "Pause": "إيقاف مؤقت",
+    "Resume": "استئناف",
+    "Paused": "متوقف مؤقتًا",
+    "Paused while this device cools down": "متوقف مؤقتًا حتى يبرد هذا الجهاز",
+    "Slowed down to keep this device cool": "تم تقليل السرعة للحفاظ على برودة هذا الجهاز",
+    "Slowed down to save battery": "تم تقليل السرعة لتوفير البطارية",
+    "Slowed down to free up memory": "تم تقليل السرعة لتحرير الذاكرة"
   },
   "plurals": {
     "%lld issues found": {

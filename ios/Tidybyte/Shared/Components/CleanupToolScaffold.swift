@@ -151,6 +151,12 @@ struct ToolScanningView: View {
     let onCancel: () -> Void
     var startOverTitle: LocalizedStringKey = "Start Over"
     var onStartOver: (() -> Void)?
+    /// The scan is paused by the user. Meaningful only with `onTogglePause`.
+    var isPaused = false
+    /// Pauses or resumes the scan. Nil leaves the button out.
+    var onTogglePause: (() -> Void)?
+
+    private let governor = ScanGovernor.shared
 
     /// The percentage alone. Language-independent, so it stays out of the
     /// catalog: a bare number is the same everywhere and needs no translation.
@@ -208,6 +214,41 @@ struct ToolScanningView: View {
             .accessibilityElement(children: .combine)
             .accessibilityLabel(title)
             .accessibilityValue(progressAccessibilityValue)
+
+            // Why the scan is not at full speed. Literal `Text` per case, so each
+            // sentence is a catalog key.
+            Group {
+                if isPaused {
+                    Text("Paused")
+                } else {
+                    switch governor.level {
+                    case .normal: EmptyView()
+                    case .halted: Text("Paused while this device cools down")
+                    case let .slowed(reason, _):
+                        switch reason {
+                        case .thermal: Text("Slowed down to keep this device cool")
+                        case .lowPower: Text("Slowed down to save battery")
+                        case .memory: Text("Slowed down to free up memory")
+                        }
+                    }
+                }
+            }
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+
+            if let onTogglePause {
+                Button(action: onTogglePause) {
+                    // Two literals, not a ternary: a ternary of literals is a
+                    // `String`, which `Text` shows verbatim and never translates.
+                    Group {
+                        if isPaused { Text("Resume") } else { Text("Pause") }
+                    }
+                    .font(.subheadline.weight(.semibold))
+                }
+                .buttonStyle(.bordered)
+                .scaleOnPress()
+            }
 
             Button(role: .destructive, action: onCancel) {
                 Text(cancelTitle)

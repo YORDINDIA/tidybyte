@@ -104,4 +104,61 @@ final class ScanResilienceTests: XCTestCase {
         disabled.scanStarted()
         XCTAssertTrue(disabled.shouldAutoResume)
     }
+
+    // MARK: - Pacing and pause
+
+    func testPacingSlowsOrHaltsByTheMostSevereReason() {
+        XCTAssertEqual(ScanPacing.level(thermal: .nominal, lowPowerMode: false, memoryPressure: false), .normal)
+        XCTAssertEqual(ScanPacing.level(thermal: .fair, lowPowerMode: false, memoryPressure: false), .normal)
+        XCTAssertEqual(ScanPacing.level(thermal: .fair, lowPowerMode: true, memoryPressure: false),
+                       .slowed(.lowPower, delay: ScanPacing.lowPowerDelay))
+        XCTAssertEqual(ScanPacing.level(thermal: .nominal, lowPowerMode: true, memoryPressure: true),
+                       .slowed(.memory, delay: ScanPacing.memoryDelay))
+        XCTAssertEqual(ScanPacing.level(thermal: .serious, lowPowerMode: true, memoryPressure: true),
+                       .slowed(.thermal, delay: ScanPacing.thermalDelay))
+        XCTAssertEqual(ScanPacing.level(thermal: .critical, lowPowerMode: false, memoryPressure: false),
+                       .halted(.thermal))
+        XCTAssertNil(ScanPacing.Level.normal.reason)
+        XCTAssertEqual(ScanPacing.Level.halted(.thermal).reason, .thermal)
+    }
+
+    func testPausedScanWaitsUntilResumed() async throws {
+        let runner = ScanRunner()
+        var steps = 0
+        runner.start { _ in
+            for _ in 0..<3 {
+                await runner.pace()
+                steps += 1
+            }
+        }
+        runner.pause()
+        XCTAssertTrue(runner.isPaused)
+        for _ in 0..<5 { await Task.yield() }
+        XCTAssertEqual(steps, 0, "a paused scan does no work")
+
+        runner.resume()
+        XCTAssertFalse(runner.isPaused)
+        for _ in 0..<500 where runner.isRunning { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(steps, 3)
+        XCTAssertFalse(runner.isRunning)
+    }
+
+    func testPausedScanCanBeCancelled() async throws {
+        let runner = ScanRunner()
+        runner.start { _ in await runner.pace() }
+        runner.pause()
+        for _ in 0..<5 { await Task.yield() }
+
+        XCTAssertTrue(runner.cancel())
+        XCTAssertFalse(runner.isPaused, "a cancelled scan is not left paused")
+        XCTAssertFalse(runner.isRunning)
+    }
+
+    func testPauseDoesNothingWithoutAScan() {
+        let runner = ScanRunner()
+        runner.pause()
+        XCTAssertFalse(runner.isPaused)
+        runner.togglePause()
+        XCTAssertFalse(runner.isPaused)
+    }
 }

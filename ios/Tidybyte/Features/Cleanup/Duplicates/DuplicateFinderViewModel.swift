@@ -107,6 +107,13 @@ final class DuplicateFinderViewModel {
         }
     }
 
+    /// Pause and resume, for the scan screen's button.
+    var isScanPaused: Bool { scanRunner.isPaused }
+
+    func toggleScanPause() {
+        scanRunner.togglePause()
+    }
+
     func cancelScan(persistCheckpoint: Bool = true) {
         suppressCheckpointSaves = !persistCheckpoint
         // The detection services publish a checkpoint as cancellation unwinds.
@@ -127,6 +134,8 @@ final class DuplicateFinderViewModel {
         let scanStart = ScanResults.captureStart(for: .duplicates)
         let scanEpoch = scanStart.epoch
         let currentScanType = scanType
+        // The scan stops here while paused and slows when the device needs it to.
+        await duplicateService.setPacing { [scanRunner] in await scanRunner.pace() }
         let savedCheckpoint = await loadCheckpoint(for: currentScanType)
         guard !Task.isCancelled, scanRunner.isCurrent(token), scanEpoch == ScanResults.epoch else { return }
         scanState = .scanning(0)

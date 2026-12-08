@@ -841,7 +841,14 @@
     "today": "היום",
     "used": "בשימוש",
     "→ %@": "→ %@",
-    "Buy Me a Coffee": "קנו לי קפה"
+    "Buy Me a Coffee": "קנו לי קפה",
+    "Pause": "השהה",
+    "Resume": "המשך",
+    "Paused": "מושהה",
+    "Paused while this device cools down": "מושהה בזמן שהמכשיר מתקרר",
+    "Slowed down to keep this device cool": "הואט כדי לשמור על קור המכשיר",
+    "Slowed down to save battery": "הואט כדי לחסוך בסוללה",
+    "Slowed down to free up memory": "הואט כדי לפנות זיכרון"
   },
   "plurals": {
     "%lld issues found": {

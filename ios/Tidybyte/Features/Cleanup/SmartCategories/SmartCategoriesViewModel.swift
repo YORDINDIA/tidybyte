@@ -206,6 +206,13 @@ final class SmartCategoriesViewModel {
         }
     }
 
+    /// Pause and resume, for the scan screen's button.
+    var isScanPaused: Bool { scanRunner.isPaused }
+
+    func toggleScanPause() {
+        scanRunner.togglePause()
+    }
+
     /// Cancels an in-flight scan and returns the tool to `.idle`. No-op when
     /// nothing is scanning.
     func cancelScan(persistCheckpoint: Bool = true) {
@@ -279,6 +286,7 @@ final class SmartCategoriesViewModel {
             sensitivity: sensitivity,
             startIndex: checkpointCursor,
             skipping: processedIds,
+            pace: { [scanRunner] in await scanRunner.pace() },
             progress: { [weak self] progress in
                 Task { @MainActor in
                     self?.scanRunner.update(token, progress: progress) { self?.scanState = .scanning(progress) }

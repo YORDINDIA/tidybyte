@@ -841,7 +841,14 @@
     "today": "오늘",
     "used": "사용됨",
     "→ %@": "→ %@",
-    "Buy Me a Coffee": "커피 한 잔 사주기"
+    "Buy Me a Coffee": "커피 한 잔 사주기",
+    "Pause": "일시정지",
+    "Resume": "계속",
+    "Paused": "일시정지됨",
+    "Paused while this device cools down": "기기가 식을 때까지 일시정지됨",
+    "Slowed down to keep this device cool": "기기를 시원하게 유지하려고 속도를 줄였습니다",
+    "Slowed down to save battery": "배터리를 절약하려고 속도를 줄였습니다",
+    "Slowed down to free up memory": "메모리를 확보하려고 속도를 줄였습니다"
   },
   "plurals": {
     "%lld issues found": {

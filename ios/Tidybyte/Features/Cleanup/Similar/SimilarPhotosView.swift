@@ -192,7 +192,9 @@ struct SimilarPhotosView: View {
             onStartOver: {
                 SavedScanStore.removeCheckpoint(name: SimilarPhotosViewModel.savedName)
                 viewModel.cancelScan(persistCheckpoint: false)
-            }
+            },
+            isPaused: viewModel.isScanPaused,
+            onTogglePause: { viewModel.toggleScanPause() }
         )
         .fadeSlideIn()
     }

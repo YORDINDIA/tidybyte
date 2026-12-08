@@ -57,6 +57,7 @@ actor PhotoCategorizationService {
         sensitivity: CategorySensitivity,
         startIndex: Int,
         skipping: Set<String> = [],
+        pace: @Sendable () async -> Void = {},
         progress: @Sendable (Float) -> Void,
         checkpoint: @Sendable ([CategorizedPhoto], Int) async -> Void
     ) async -> [CategorizedPhoto] {
@@ -67,6 +68,9 @@ actor PhotoCategorizationService {
             let asset = photos[index]
             // Finished by the run being resumed: its result is already kept.
             if skipping.contains(asset.id) { return nil }
+            // The user may have paused the scan, or the device may need to cool.
+            await pace()
+            if Task.isCancelled { return nil }
             var categories = Set<PhotoCategory>()
             var labels: [String: Float] = [:]
             var wasAnalyzed = false
