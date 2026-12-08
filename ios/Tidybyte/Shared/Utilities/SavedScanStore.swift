@@ -68,6 +68,18 @@ enum SavedScanStore {
     }
 
     private nonisolated static let queue = DispatchQueue(label: "SavedScanStore", qos: .utility)
+
+    /// The identity of the checkpoint last written to a file by this process.
+    /// A later save compares against it instead of reading and decoding the
+    /// whole previous file, which on a large library is megabytes per write.
+    private struct CheckpointHeader: Sendable {
+        let runID: UUID
+        let startedAt: Date
+        let updatedAt: Date
+    }
+
+    /// Touched only from `queue`, which serializes every read and write.
+    private nonisolated(unsafe) static var lastWrittenHeaders: [String: CheckpointHeader] = [:]
     /// Main-actor timestamps prevent a late callback from recreating a file
     /// after its scan was cleared. A newer run starts after the clear and is
     /// still allowed to create a fresh checkpoint.
@@ -234,7 +246,10 @@ enum SavedScanStore {
         guard isEnabled else { return }
         checkpointClearDates[name] = .now
         let file = checkpointURL(name)
-        queue.async { try? FileManager.default.removeItem(at: file) }
+        queue.async {
+            lastWrittenHeaders[file.path] = nil
+            try? FileManager.default.removeItem(at: file)
+        }
     }
 
     /// Complete summaries for saved ids, read off the main thread. Ids no longer
@@ -268,7 +283,10 @@ enum SavedScanStore {
         checkpointClearDates.removeAll()
         let folder = directory
         checkpointClearAllDates[folder] = .now
-        queue.async { try? FileManager.default.removeItem(at: folder) }
+        queue.async {
+            lastWrittenHeaders.removeAll()
+            try? FileManager.default.removeItem(at: folder)
+        }
     }
 
     private static func url(_ name: String) -> URL {
@@ -286,12 +304,42 @@ enum SavedScanStore {
         return envelope.checkpoint
     }
 
+    /// The header of the checkpoint on disk. A file this process wrote is
+    /// answered from memory (while the file still exists), so only the first
+    /// save of a run reads the file, and then only its header fields.
+    private nonisolated static func currentCheckpointHeader(version: Int, file: URL) -> CheckpointHeader? {
+        if let cached = lastWrittenHeaders[file.path], FileManager.default.fileExists(atPath: file.path) {
+            return cached
+        }
+        lastWrittenHeaders[file.path] = nil
+        guard let data = try? Data(contentsOf: file),
+              let envelope = try? JSONDecoder().decode(HeaderEnvelope.self, from: data),
+              envelope.version == version else { return nil }
+        return CheckpointHeader(
+            runID: envelope.checkpoint.runID,
+            startedAt: envelope.checkpoint.startedAt,
+            updatedAt: envelope.checkpoint.updatedAt
+        )
+    }
+
+    /// Only the fields `shouldWriteCheckpoint` compares. Decoding ignores the
+    /// payload, so no result array is built.
+    private struct HeaderEnvelope: Decodable {
+        struct Fields: Decodable {
+            let runID: UUID
+            let startedAt: Date
+            let updatedAt: Date
+        }
+        let version: Int
+        let checkpoint: Fields
+    }
+
     private nonisolated static func shouldWriteCheckpoint<Payload: Codable>(
         _ incoming: ScanCheckpoint<Payload>,
         version: Int,
         file: URL
     ) -> Bool {
-        guard let current: ScanCheckpoint<Payload> = readCheckpoint(version: version, file: file) else { return true }
+        guard let current = currentCheckpointHeader(version: version, file: file) else { return true }
         if current.runID == incoming.runID {
             return incoming.updatedAt >= current.updatedAt
         }
@@ -313,7 +361,11 @@ enum SavedScanStore {
             }
             let envelope = CheckpointEnvelope(version: version, checkpoint: checkpoint)
             try JSONEncoder().encode(envelope).write(to: file, options: [.atomic])
+            lastWrittenHeaders[file.path] = CheckpointHeader(
+                runID: checkpoint.runID, startedAt: checkpoint.startedAt, updatedAt: checkpoint.updatedAt
+            )
         } catch {
+            lastWrittenHeaders[file.path] = nil
             AppLog.data.error("Saving checkpoint \(name, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
         }
     }

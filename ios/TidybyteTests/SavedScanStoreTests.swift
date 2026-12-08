@@ -137,6 +137,49 @@ final class SavedScanStoreTests: XCTestCase {
         XCTAssertEqual(loaded?.payload, ProgressPayload(ids: ["new"]))
     }
 
+    /// A save compares against the run it last wrote without reading the file
+    /// again. When the file is gone (iOS purged it, or the user cleared the
+    /// folder), that memory must not reject a run that started earlier.
+    func testCheckpointSaveDoesNotTrustMemoryOfAFileThatIsGone() async throws {
+        let newerRun = UUID()
+        SavedScanStore.saveCheckpoint(
+            ProgressPayload(ids: ["newer"]), name: "progress", phase: "scan", cursor: 1,
+            processedCount: 1, totalCount: 2, progress: 0.5, libraryEpoch: 1,
+            scope: .full, runID: newerRun, startedAt: Date(timeIntervalSince1970: 200)
+        )
+        await SavedScanStore.flush()
+        try FileManager.default.removeItem(at: SavedScanStore.directory)
+
+        let olderRun = UUID()
+        SavedScanStore.saveCheckpoint(
+            ProgressPayload(ids: ["older"]), name: "progress", phase: "scan", cursor: 1,
+            processedCount: 1, totalCount: 2, progress: 0.5, libraryEpoch: 1,
+            scope: .full, runID: olderRun, startedAt: Date(timeIntervalSince1970: 100)
+        )
+        await SavedScanStore.flush()
+
+        let loaded = await SavedScanStore.loadCheckpoint(ProgressPayload.self, name: "progress")
+        XCTAssertEqual(loaded?.runID, olderRun)
+    }
+
+    /// Repeated saves of one run keep the newest, with the file read once.
+    func testRepeatedCheckpointSavesOfOneRunKeepTheLatest() async {
+        let run = UUID()
+        let started = Date(timeIntervalSince1970: 100)
+        for count in 1...5 {
+            SavedScanStore.saveCheckpoint(
+                ProgressPayload(ids: Array(repeating: "x", count: count)), name: "progress", phase: "scan",
+                cursor: count, processedCount: count, totalCount: 5, progress: Float(count) / 5,
+                libraryEpoch: 1, scope: .full, runID: run, startedAt: started
+            )
+        }
+        await SavedScanStore.flush()
+
+        let loaded = await SavedScanStore.loadCheckpoint(ProgressPayload.self, name: "progress")
+        XCTAssertEqual(loaded?.cursor, 5)
+        XCTAssertEqual(loaded?.payload.ids.count, 5)
+    }
+
     func testCheckpointStampAndClear() async {
         SavedScanStore.saveCheckpoint(
             ProgressPayload(ids: ["a"]), name: "progress", stamp: "medium", phase: "scan", cursor: 1,
