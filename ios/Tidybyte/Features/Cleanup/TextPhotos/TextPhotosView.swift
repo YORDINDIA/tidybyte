@@ -16,6 +16,10 @@ struct TextPhotosView: View {
     @State private var isCelebrating = false
     @State private var selectedSwipeRoute: SwipeSessionRoute?
     @State private var previewPhoto: TextPhoto?
+    /// The grid being previewed when the preview opened mid-scan. The live
+    /// list keeps growing, which would move the photo under the user; a
+    /// snapshot holds still, and is read-only.
+    @State private var previewSnapshot: [AssetSummary]?
     @State private var pendingSwipeReview = false
     @State private var cellToDelete: TextPhoto?
 
@@ -40,8 +44,12 @@ struct TextPhotosView: View {
                     idleView
                         .transition(.stateTransition)
                 case .scanning(let progress):
-                    scanningView(progress: progress)
-                        .transition(.stateTransition)
+                    if viewModel.livePhotos.isEmpty {
+                        scanningView(progress: progress)
+                            .transition(.stateTransition)
+                    } else {
+                        liveResultsView(progress: progress)
+                    }
                 case .completed:
                     resultsView
                         .transition(.stateTransition)
@@ -129,19 +137,19 @@ struct TextPhotosView: View {
             Text(CleanupDeletion.confirmMessage(L10n.string("This photo will be deleted from Photos.")))
         }
         .fullScreenCover(item: $previewPhoto, onDismiss: {
+            previewSnapshot = nil
             if pendingSwipeReview {
                 pendingSwipeReview = false
                 selectedSwipeRoute = viewModel.swipeReviewRoute
             }
         }) { photo in
+            let assets = previewAssets()
             MediaPreviewView(
-                assets: viewModel.visiblePhotos.map(\.asset),
-                startIndex: viewModel.visiblePhotos.firstIndex { $0.id == photo.id } ?? 0,
+                assets: assets,
+                startIndex: assets.firstIndex { $0.id == photo.id } ?? 0,
                 photoService: photoService,
-                onDelete: { await viewModel.delete(assetId: $0.id) },
-                accessory: AccessoryAction(title: "Review with Swipe", systemImage: "hand.draw") {
-                    pendingSwipeReview = true
-                }
+                onDelete: previewDeleteHandler(),
+                accessory: previewAccessory()
             )
         }
     }
@@ -186,6 +194,49 @@ struct TextPhotosView: View {
             isPaused: viewModel.isScanPaused,
             onTogglePause: { viewModel.toggleScanPause() }
         )
+    }
+
+    // MARK: - Live results
+
+    /// The results found so far, with the scan's status above them. Read-only:
+    /// the list is still growing, so selecting and deleting wait for the end.
+    private func liveResultsView(progress: Float) -> some View {
+        let photos = viewModel.liveVisiblePhotos()
+        return VStack(spacing: 0) {
+            ToolScanningBanner(
+                tint: CleanupTool.textPhotos.color,
+                progress: progress,
+                detail: L10n.format("%lld text photo", fallback: "%lld text photos", photos.count),
+                isPaused: viewModel.isScanPaused,
+                onTogglePause: { viewModel.toggleScanPause() },
+                onCancel: {
+                    HapticHelper.impact(.light)
+                    viewModel.cancelScan()
+                }
+            )
+
+            AdaptiveRow(spacing: Spacing.sm) {
+                ageMenu
+                AdaptiveSpacer()
+            }
+            .padding(.horizontal, Spacing.lg)
+            .padding(.vertical, Spacing.sm)
+
+            if photos.isEmpty {
+                Spacer()
+                ProgressView()
+                    .accessibilityLabel("Analyzing photos...")
+                Spacer()
+            } else {
+                ScrollView {
+                    LazyVGrid(columns: columns, spacing: Spacing.xs) {
+                        ForEach(photos) { photo in
+                            photoCell(photo)
+                        }
+                    }
+                }
+            }
+        }
     }
 
     // MARK: - Results
@@ -282,22 +333,51 @@ struct TextPhotosView: View {
         SelectableMediaGridCell(
             asset: photo.asset,
             photoService: photoService,
-            isSelected: viewModel.selectedIds.contains(photo.id),
+            // While scanning nothing is selectable, and `selectedIds` is not
+            // read, so a refresh of it does not re-render the live grid.
+            isSelected: !viewModel.isScanning && viewModel.selectedIds.contains(photo.id),
+            showsSelectionToggle: !viewModel.isScanning,
             // The date, not the size: age is what makes a text photo stale.
             bottomBadgeText: photo.asset.creationDate.map { Formatters.monthYear($0) },
-            onPreview: { previewPhoto = photo },
+            isSelectionDisabled: viewModel.isScanning,
+            onPreview: { openPreview(photo) },
             onToggleSelection: { viewModel.toggleSelection(photo.id) }
         ) {
             Button {
-                previewPhoto = photo
+                openPreview(photo)
             } label: {
                 Label("Preview", systemImage: "eye")
             }
-            Button(role: .destructive) {
-                cellToDelete = photo
-            } label: {
-                Label("Delete", systemImage: "trash")
+            if !viewModel.isScanning {
+                Button(role: .destructive) {
+                    cellToDelete = photo
+                } label: {
+                    Label("Delete", systemImage: "trash")
+                }
             }
         }
+    }
+
+    /// The preview's photos: the frozen list when it opened mid-scan.
+    private func previewAssets() -> [AssetSummary] {
+        previewSnapshot ?? viewModel.visiblePhotos.map(\.asset)
+    }
+
+    /// No delete from a preview of a still-growing scan.
+    private func previewDeleteHandler() -> (@MainActor (AssetSummary) async -> Bool)? {
+        guard previewSnapshot == nil else { return nil }
+        return { await viewModel.delete(assetId: $0.id) }
+    }
+
+    private func previewAccessory() -> AccessoryAction? {
+        guard previewSnapshot == nil else { return nil }
+        return AccessoryAction(title: "Review with Swipe", systemImage: "hand.draw") {
+            pendingSwipeReview = true
+        }
+    }
+
+    private func openPreview(_ photo: TextPhoto) {
+        previewSnapshot = viewModel.isScanning ? viewModel.liveVisiblePhotos().map(\.asset) : nil
+        previewPhoto = photo
     }
 }

@@ -133,6 +133,54 @@ final class TextPhotosViewModel {
         }
     }
 
+    // MARK: - Live results
+
+    /// What the results grid shows while the scan runs: a snapshot of `photos`,
+    /// refreshed at most once a second. Binding the grid to `photos` or
+    /// `visiblePhotos` would re-filter and re-sort the whole list every time
+    /// a batch of matches lands.
+    private(set) var livePhotos: [TextPhoto] = []
+    @ObservationIgnored private var livePublishThrottle = CheckpointThrottle(minInterval: .seconds(1))
+    @ObservationIgnored private var liveVersion = 0
+    @ObservationIgnored private var liveCache: (version: Int, age: TextPhotoAge, order: MediaSortOrder, photos: [TextPhoto])?
+
+    /// True while a scan runs, so the view can show results beside its status.
+    var isScanning: Bool {
+        if case .scanning = scanState { return true }
+        return false
+    }
+
+    /// Publishes the results found so far. Throttled unless `force`, and
+    /// skipped when nothing was added since the last snapshot.
+    private func publishLiveResults(force: Bool = false) {
+        guard force || livePhotos.count != photos.count else { return }
+        guard force || livePublishThrottle.shouldWrite() else { return }
+        if force { livePublishThrottle.reset() }
+        liveVersion += 1
+        livePhotos = photos
+    }
+
+    private func clearLiveResults() {
+        livePublishThrottle.reset()
+        liveVersion += 1
+        liveCache = nil
+        if !livePhotos.isEmpty { livePhotos = [] }
+    }
+
+    /// The scan-time counterpart of `visiblePhotos`: the snapshot for `age`, in
+    /// `sortOrder`. Reads `livePhotos` only, so matches found between two
+    /// snapshots do not re-render, and the filter and sort run once per
+    /// snapshot, not once per render.
+    func liveVisiblePhotos() -> [TextPhoto] {
+        if let cache = liveCache, cache.version == liveVersion,
+           cache.age == age, cache.order == sortOrder {
+            return cache.photos
+        }
+        let visible = Self.visible(livePhotos, age: age, now: scanDate, order: sortOrder)
+        liveCache = (liveVersion, age, sortOrder, visible)
+        return visible
+    }
+
     // MARK: - Saved scan
 
     /// One saved result. The summary is read again from the library on restore.
@@ -161,6 +209,9 @@ final class TextPhotosViewModel {
     private var checkpointRunID: UUID?
     private var checkpointStartedAt: Date?
     private var checkpointScope: SavedScanStore.ScanScope?
+    /// The age the scan started with. The age menu works during a scan now, and
+    /// a checkpoint is found again only under the stamp it was saved with.
+    private var checkpointStamp = ""
     private var checkpointCandidateIds: [String] = []
     private var checkpointCursor = 0
     @ObservationIgnored private var checkpointThrottle = CheckpointThrottle()
@@ -205,6 +256,7 @@ final class TextPhotosViewModel {
         checkpointRunID = UUID()
         checkpointStartedAt = .now
         checkpointScope = SavedScanStore.currentScanScope()
+        checkpointStamp = age.rawValue
     }
 
     private func saveCheckpoint(token: Int, progress: Float? = nil) {
@@ -212,7 +264,7 @@ final class TextPhotosViewModel {
               let startedAt = checkpointStartedAt, let scope = checkpointScope,
               SavedScanStore.currentScanScope() == scope else { return }
         SavedScanStore.saveCheckpoint(
-            checkpointPayload(), name: Self.savedName, stamp: age.rawValue,
+            checkpointPayload(), name: Self.savedName, stamp: checkpointStamp,
             phase: "analyze", cursor: checkpointCursor,
             processedCount: checkpointCursor, totalCount: checkpointCandidateIds.count,
             progress: progress ?? Float(checkpointCursor) / Float(max(checkpointCandidateIds.count, 1)),
@@ -292,6 +344,7 @@ final class TextPhotosViewModel {
         if persistCheckpoint { saveCheckpoint(token: token) }
         if scanRunner.cancel(), case .scanning = scanState {
             scanState = .idle
+            clearLiveResults()
         }
     }
 
@@ -302,6 +355,7 @@ final class TextPhotosViewModel {
         errorMessage = nil
         scanState = .scanning(0)
         photos = []
+        clearLiveResults()
         selectedIds.removeAll()
         skippedAnalysisCount = 0
         failedAnalysisCount = 0
@@ -331,6 +385,7 @@ final class TextPhotosViewModel {
         let progress = Float(cursor) / Float(max(total, 1))
         if cursor.isMultiple(of: Self.progressUpdateInterval) {
             publishMatches()
+            publishLiveResults()
             publish(progress)
         }
         if cursor.isMultiple(of: Self.checkpointBatchSize) { checkpoint(progress) }
@@ -378,6 +433,8 @@ final class TextPhotosViewModel {
             let summaries = await SavedScanStore.summaries(for: Array(resume.photos.keys))
             guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
             restoreCheckpoint(resume, summaries: summaries)
+            // What the earlier run found shows at once, not a second later.
+            publishLiveResults(force: true)
         }
         // A cancellation during the restore above keeps the old durable
         // checkpoint. A new writer starts only after its results are ready.
@@ -437,6 +494,7 @@ final class TextPhotosViewModel {
         // Publishing this batch completes the scan; it is not a separate live-list edit.
         publishMatches()
         scanState = .completed
+        clearLiveResults()
         saveScan()
         if pendingPrune {
             pendingPrune = false
@@ -470,10 +528,13 @@ final class TextPhotosViewModel {
     }
 
     func toggleSelection(_ id: String) {
+        // The list is still growing: selecting waits for the end of the scan.
+        guard !isScanning else { return }
         selectedIds.toggle(id)
     }
 
     func selectAll() {
+        guard !isScanning else { return }
         selectedIds.formUnion(visiblePhotos.map(\.id))
     }
 
@@ -482,6 +543,7 @@ final class TextPhotosViewModel {
     }
 
     func deleteSelected() async {
+        guard !isScanning else { return }
         deletedCount = 0
         let requested = selectedIds
         guard !requested.isEmpty, !isDeleting else { return }
@@ -489,6 +551,8 @@ final class TextPhotosViewModel {
     }
 
     func delete(assetId: String) async -> Bool {
+        // No delete from a still-growing scan; the photo stays.
+        guard !isScanning else { return false }
         guard !isDeleting else { return !photos.contains { $0.id == assetId } }
         await delete([assetId])
         return !photos.contains { $0.id == assetId }
