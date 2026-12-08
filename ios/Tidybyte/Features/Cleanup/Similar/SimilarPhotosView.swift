@@ -224,21 +224,12 @@ struct SimilarPhotosView: View {
                 onCancel: {
                     HapticHelper.impact(.light)
                     viewModel.cancelScan()
+                },
+                onStartOver: {
+                    SavedScanStore.removeCheckpoint(name: SimilarPhotosViewModel.savedName)
+                    viewModel.cancelScan(persistCheckpoint: false)
                 }
             )
-
-            // The full-screen status offers Start Over; keep it reachable here.
-            Button(role: .destructive) {
-                SavedScanStore.removeCheckpoint(name: SimilarPhotosViewModel.savedName)
-                viewModel.cancelScan(persistCheckpoint: false)
-            } label: {
-                Text("Start Over")
-                    .font(.caption.weight(.semibold))
-            }
-            .buttonStyle(.bordered)
-            .frame(maxWidth: .infinity, alignment: .trailing)
-            .padding(.horizontal, Spacing.lg)
-            .padding(.vertical, Spacing.xs)
 
             // Scan order, oldest first, so new groups arrive at the bottom and
             // nothing moves under the user's finger.

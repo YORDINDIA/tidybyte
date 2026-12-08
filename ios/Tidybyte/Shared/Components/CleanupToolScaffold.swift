@@ -291,6 +291,8 @@ struct ToolScanningBanner: View {
     var isPaused = false
     var onTogglePause: (() -> Void)?
     let onCancel: () -> Void
+    /// Discards the saved progress and stops. Nil leaves the button out.
+    var onStartOver: (() -> Void)?
 
     private var progressLine: String {
         let percent = "\(Int(progress * 100))%"
@@ -323,15 +325,25 @@ struct ToolScanningBanner: View {
                 }
                 .buttonStyle(.bordered)
             }
-            Group {
-                if isPaused {
-                    Text("Paused")
-                } else {
-                    Text("Select and delete once the scan finishes.")
+            AdaptiveRow(spacing: Spacing.sm) {
+                Group {
+                    if isPaused {
+                        Text("Paused")
+                    } else {
+                        Text("Select and delete once the scan finishes.")
+                    }
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                AdaptiveSpacer()
+                if let onStartOver {
+                    Button(role: .destructive, action: onStartOver) {
+                        Text("Start Over")
+                            .font(.caption.weight(.semibold))
+                    }
+                    .buttonStyle(.borderless)
                 }
             }
-            .font(.caption)
-            .foregroundStyle(.secondary)
         }
         .glassCard(padding: Spacing.md)
         .padding(.horizontal, Spacing.lg)

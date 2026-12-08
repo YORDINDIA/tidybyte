@@ -282,6 +282,10 @@ struct SmartCategoriesView: View {
                     HapticHelper.impact(.light)
                     viewModel.cancelScan()
                     viewModel.cancelSearch()
+                },
+                onStartOver: {
+                    SavedScanStore.removeCheckpoint(name: SmartCategoriesViewModel.savedName)
+                    viewModel.cancelScan(persistCheckpoint: false)
                 }
             )
 
