@@ -135,7 +135,7 @@ final class DuplicateFinderViewModel {
         let scanEpoch = scanStart.epoch
         let currentScanType = scanType
         // The scan stops here while paused and slows when the device needs it to.
-        await duplicateService.setPacing { [scanRunner] in await scanRunner.pace() }
+        await duplicateService.setPacing { [runner = self.scanRunner] in await runner.pace() }
         let savedCheckpoint = await loadCheckpoint(for: currentScanType)
         guard !Task.isCancelled, scanRunner.isCurrent(token), scanEpoch == ScanResults.epoch else { return }
         scanState = .scanning(0)

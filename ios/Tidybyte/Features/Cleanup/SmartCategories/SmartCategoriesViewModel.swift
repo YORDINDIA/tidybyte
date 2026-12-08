@@ -286,7 +286,7 @@ final class SmartCategoriesViewModel {
             sensitivity: sensitivity,
             startIndex: checkpointCursor,
             skipping: processedIds,
-            pace: { [scanRunner] in await scanRunner.pace() },
+            pace: { [runner = self.scanRunner] in await runner.pace() },
             progress: { [weak self] progress in
                 Task { @MainActor in
                     self?.scanRunner.update(token, progress: progress) { self?.scanState = .scanning(progress) }
