@@ -849,7 +849,9 @@
     "Slowed down to keep this device cool": "تم تقليل السرعة للحفاظ على برودة هذا الجهاز",
     "Slowed down to save battery": "تم تقليل السرعة لتوفير البطارية",
     "Slowed down to free up memory": "تم تقليل السرعة لتحرير الذاكرة",
-    "Select and delete once the scan finishes.": "يمكنك التحديد والحذف بعد انتهاء الفحص."
+    "Select and delete once the scan finishes.": "يمكنك التحديد والحذف بعد انتهاء الفحص.",
+    "Photos scanned: %lld of %lld": "تم فحص %lld من %lld صورة",
+    "Scan More": "فحص المزيد"
   },
   "plurals": {
     "%lld issues found": {

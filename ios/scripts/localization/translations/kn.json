@@ -849,7 +849,9 @@
     "Slowed down to keep this device cool": "ಸಾಧನವನ್ನು ತಣ್ಣಗಿಡಲು ವೇಗ ಕಡಿಮೆ ಮಾಡಲಾಗಿದೆ",
     "Slowed down to save battery": "ಬ್ಯಾಟರಿ ಉಳಿಸಲು ವೇಗ ಕಡಿಮೆ ಮಾಡಲಾಗಿದೆ",
     "Slowed down to free up memory": "ಮೆಮೊರಿ ಖಾಲಿ ಮಾಡಲು ವೇಗ ಕಡಿಮೆ ಮಾಡಲಾಗಿದೆ",
-    "Select and delete once the scan finishes.": "ಸ್ಕ್ಯಾನ್ ಮುಗಿದ ನಂತರ ಆಯ್ಕೆ ಮಾಡಿ ಮತ್ತು ಅಳಿಸಿ."
+    "Select and delete once the scan finishes.": "ಸ್ಕ್ಯಾನ್ ಮುಗಿದ ನಂತರ ಆಯ್ಕೆ ಮಾಡಿ ಮತ್ತು ಅಳಿಸಿ.",
+    "Photos scanned: %lld of %lld": "ಸ್ಕ್ಯಾನ್ ಮಾಡಿದ ಫೋಟೋಗಳು: %lld / %lld",
+    "Scan More": "ಇನ್ನಷ್ಟು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ"
   },
   "plurals": {
     "%lld issues found": {

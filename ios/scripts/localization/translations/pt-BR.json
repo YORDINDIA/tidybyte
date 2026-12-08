@@ -849,7 +849,9 @@
     "Slowed down to keep this device cool": "Desacelerado para manter este dispositivo frio",
     "Slowed down to save battery": "Desacelerado para economizar bateria",
     "Slowed down to free up memory": "Desacelerado para liberar memória",
-    "Select and delete once the scan finishes.": "Você poderá selecionar e excluir quando a verificação terminar."
+    "Select and delete once the scan finishes.": "Você poderá selecionar e excluir quando a verificação terminar.",
+    "Photos scanned: %lld of %lld": "Fotos verificadas: %lld de %lld",
+    "Scan More": "Verificar mais"
   },
   "plurals": {
     "%lld issues found": {

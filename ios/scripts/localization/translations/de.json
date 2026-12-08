@@ -849,7 +849,9 @@
     "Slowed down to keep this device cool": "Verlangsamt, damit dieses Gerät kühl bleibt",
     "Slowed down to save battery": "Verlangsamt, um Akku zu sparen",
     "Slowed down to free up memory": "Verlangsamt, um Speicher freizugeben",
-    "Select and delete once the scan finishes.": "Auswählen und Löschen ist möglich, sobald der Scan fertig ist."
+    "Select and delete once the scan finishes.": "Auswählen und Löschen ist möglich, sobald der Scan fertig ist.",
+    "Photos scanned: %lld of %lld": "Gescannte Fotos: %lld von %lld",
+    "Scan More": "Mehr scannen"
   },
   "plurals": {
     "%lld issues found": {

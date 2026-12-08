@@ -352,6 +352,35 @@ struct ToolScanningBanner: View {
     }
 }
 
+/// The end of a windowed scan's results: how much of the library has been
+/// scanned, and the way to scan more.
+///
+/// `onScanMore` also fires when the footer appears, so a user who reaches the
+/// end of the results gets the next window without asking. The button stays for
+/// VoiceOver, for a tab with nothing in it, and for a user who stopped scrolling.
+/// The caller ignores the call while a scan is running.
+struct ScanMoreFooter: View {
+    let scanned: Int
+    let total: Int
+    let onScanMore: () -> Void
+
+    var body: some View {
+        VStack(spacing: Spacing.sm) {
+            Text(verbatim: L10n.format("Photos scanned: %lld of %lld", scanned, total))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Button(action: onScanMore) {
+                Text("Scan More")
+                    .font(.subheadline.weight(.semibold))
+            }
+            .buttonStyle(.bordered)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, Spacing.lg)
+        .onAppear { onScanMore() }
+    }
+}
+
 /// Indeterminate skeleton while the initial fetch runs.
 ///
 /// `onCancel` is optional because cancellation is a property of the view model,

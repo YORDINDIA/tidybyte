@@ -849,7 +849,9 @@
     "Slowed down to keep this device cool": "הואט כדי לשמור על קור המכשיר",
     "Slowed down to save battery": "הואט כדי לחסוך בסוללה",
     "Slowed down to free up memory": "הואט כדי לפנות זיכרון",
-    "Select and delete once the scan finishes.": "אפשר לבחור ולמחוק לאחר שהסריקה תסתיים."
+    "Select and delete once the scan finishes.": "אפשר לבחור ולמחוק לאחר שהסריקה תסתיים.",
+    "Photos scanned: %lld of %lld": "תמונות שנסרקו: %lld מתוך %lld",
+    "Scan More": "סרוק עוד"
   },
   "plurals": {
     "%lld issues found": {

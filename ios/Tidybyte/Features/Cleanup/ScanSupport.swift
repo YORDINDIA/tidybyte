@@ -339,6 +339,40 @@ struct CheckpointThrottle {
     }
 }
 
+/// Splits the scan of a large library into windows.
+///
+/// A library of 25,000 photos takes many minutes to analyze, and a user who
+/// opens a tool usually wants the newest photos first. Past `minimumRemaining`
+/// photos still to scan, a run analyzes `windowSize` of them and stops as a
+/// finished, partial scan: its results are on screen and can be acted on, and
+/// scrolling to the end of them (or the Scan More button) scans the next window.
+/// A library that is small enough, or a last stretch that is short enough, is
+/// scanned in one run, so nobody sees a window of a handful of photos.
+enum ScanWindow {
+    /// New photos analyzed by one windowed run.
+    nonisolated static let windowSize = 1_000
+    /// A run windows only when more than this many photos remain.
+    nonisolated static let minimumRemaining = 2_500
+
+    /// How many new photos this run should analyze, or nil for all of them.
+    nonisolated static func budget(remaining: Int) -> Int? {
+        remaining > minimumRemaining ? windowSize : nil
+    }
+
+    /// The index in `assets` at which a run that analyzes `budget` photos not in
+    /// `processed` stops, or `assets.count` when `budget` is nil or not reached.
+    /// Photos in `processed` are skipped over and do not count.
+    nonisolated static func cutIndex(in assets: [String], skipping processed: Set<String>, budget: Int?) -> Int {
+        guard let budget else { return assets.count }
+        var taken = 0
+        for (index, id) in assets.enumerated() where !processed.contains(id) {
+            taken += 1
+            if taken == budget { return index + 1 }
+        }
+        return assets.count
+    }
+}
+
 /// Pure rules for resuming a scan from a checkpoint after the library moved on.
 ///
 /// A checkpoint records the id list it scanned in order and a cursor: every id

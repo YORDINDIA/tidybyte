@@ -161,4 +161,44 @@ final class ScanResilienceTests: XCTestCase {
         runner.togglePause()
         XCTAssertFalse(runner.isPaused)
     }
+
+    // MARK: - Scan windows
+
+    func testSmallAndShortRemainingStretchesAreScannedInOneRun() {
+        XCTAssertNil(ScanWindow.budget(remaining: 0))
+        XCTAssertNil(ScanWindow.budget(remaining: 1_000))
+        XCTAssertNil(ScanWindow.budget(remaining: ScanWindow.minimumRemaining))
+    }
+
+    func testALargeRemainingStretchIsScannedInWindows() {
+        XCTAssertEqual(ScanWindow.budget(remaining: ScanWindow.minimumRemaining + 1), ScanWindow.windowSize)
+        XCTAssertEqual(ScanWindow.budget(remaining: 25_000), ScanWindow.windowSize)
+    }
+
+    func testTheLastRunTakesTheShortRemainder() {
+        // Walk a library down window by window: once the rest is short, one run takes it all.
+        var remaining = 9_000
+        var windows = 0
+        while let budget = ScanWindow.budget(remaining: remaining) {
+            remaining -= budget
+            windows += 1
+        }
+        XCTAssertEqual(windows, 7)
+        XCTAssertEqual(remaining, 2_000)
+        XCTAssertLessThanOrEqual(remaining, ScanWindow.minimumRemaining)
+    }
+
+    func testCutIndexCountsOnlyPhotosNotYetProcessed() {
+        let ids = ["a", "b", "c", "d", "e", "f"]
+        XCTAssertEqual(ScanWindow.cutIndex(in: ids, skipping: [], budget: 3), 3)
+        XCTAssertEqual(ScanWindow.cutIndex(in: ids, skipping: ["a", "b"], budget: 3), 5)
+        XCTAssertEqual(ScanWindow.cutIndex(in: ids, skipping: ["b", "d"], budget: 2), 3)
+    }
+
+    func testCutIndexIsTheWholeListWithoutABudgetOrWhenItIsNotReached() {
+        let ids = ["a", "b", "c"]
+        XCTAssertEqual(ScanWindow.cutIndex(in: ids, skipping: [], budget: nil), 3)
+        XCTAssertEqual(ScanWindow.cutIndex(in: ids, skipping: ["a"], budget: 5), 3)
+        XCTAssertEqual(ScanWindow.cutIndex(in: [], skipping: [], budget: 1), 0)
+    }
 }

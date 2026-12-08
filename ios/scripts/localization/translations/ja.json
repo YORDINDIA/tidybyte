@@ -849,7 +849,9 @@
     "Slowed down to keep this device cool": "デバイスを冷やすため速度を落としています",
     "Slowed down to save battery": "バッテリーを節約するため速度を落としています",
     "Slowed down to free up memory": "メモリを空けるため速度を落としています",
-    "Select and delete once the scan finishes.": "スキャンが終わると、選択と削除ができます。"
+    "Select and delete once the scan finishes.": "スキャンが終わると、選択と削除ができます。",
+    "Photos scanned: %lld of %lld": "スキャン済みの写真: %lld / %lld",
+    "Scan More": "さらにスキャン"
   },
   "plurals": {
     "%lld issues found": {

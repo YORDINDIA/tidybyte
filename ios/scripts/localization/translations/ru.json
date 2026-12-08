@@ -849,7 +849,9 @@
     "Slowed down to keep this device cool": "Замедлено, чтобы устройство не перегревалось",
     "Slowed down to save battery": "Замедлено для экономии заряда",
     "Slowed down to free up memory": "Замедлено, чтобы освободить память",
-    "Select and delete once the scan finishes.": "Выбирать и удалять можно будет после завершения сканирования."
+    "Select and delete once the scan finishes.": "Выбирать и удалять можно будет после завершения сканирования.",
+    "Photos scanned: %lld of %lld": "Просканировано фото: %lld из %lld",
+    "Scan More": "Сканировать ещё"
   },
   "plurals": {
     "%lld issues found": {
