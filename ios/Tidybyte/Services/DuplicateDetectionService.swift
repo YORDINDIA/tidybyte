@@ -25,15 +25,52 @@ enum DuplicateType: String, Sendable {
 struct ExactDuplicateResult: Sendable {
     let groups: [DuplicateGroup]
     let skippedCount: Int
+    /// Every hash the scan holds when it returns, for the caller to keep: a
+    /// scan that is resumed, or followed by a visual pass that is, starts from
+    /// all of them and not only from the photos that formed a group. Nil only
+    /// where the caller built the result itself.
+    var checkpoint: ExactDuplicateCheckpoint? = nil
 }
 
 /// State that can be committed while the exact scan is in flight. Asset
 /// summaries are deliberately not persisted here. The next run resolves the
 /// current summaries from PhotoKit and keeps only ids that still exist.
+///
+/// A hash is reused by a later run only for a photo that still has the
+/// modification date it was hashed with (`reusableHashes`), so a library that
+/// changed between the runs, by adding, removing, editing or reordering
+/// photos, costs only the photos that changed. `cursor` is progress for the
+/// screen: how many of the photos the pass hashes were settled.
 struct ExactDuplicateCheckpoint: Codable, Sendable, Equatable {
     let cursor: Int
+    /// Every photo the scan hashed, by hash. Photos alone in their hash stay:
+    /// a photo added later can match one of them.
     let hashGroups: [String: [String]]
     let skippedCount: Int
+    /// The modification date (`timeIntervalSinceReferenceDate`) each hashed
+    /// photo had when it was hashed, by id. A photo without a date has no key.
+    /// Nil in a checkpoint written before this field existed; such a checkpoint
+    /// cannot say whether a photo was edited since, so none of it is reused.
+    var modified: [String: Double]? = nil
+
+    /// The hash of each photo in `assets` that this checkpoint hashed and that
+    /// has not been modified since. Empty for a checkpoint without dates.
+    func reusableHashes(for assets: [AssetSummary]) -> [String: String] {
+        guard let modified else { return [:] }
+        var hashById: [String: String] = [:]
+        for (hash, ids) in hashGroups {
+            for id in ids { hashById[id] = hash }
+        }
+        var reusable: [String: String] = [:]
+        for asset in assets {
+            guard let hash = hashById[asset.id] else { continue }
+            let hashedAt = modified[asset.id].map { Date(timeIntervalSinceReferenceDate: $0) }
+            if SavedScanStore.sameModification(hashedAt, asset.modificationDate) {
+                reusable[asset.id] = hash
+            }
+        }
+        return reusable
+    }
 }
 
 /// State that can be committed while the visual scan is in flight. Vision
@@ -362,42 +399,54 @@ actor DuplicateDetectionService {
             .map { $0.sorted { $0.id < $1.id } }
             .sorted { ($0.first?.id ?? "") < ($1.first?.id ?? "") }
         progress(0.1)
-        // One batched PhotoKit resolve, for the assets that are hashed only.
-        // The hash loop below would otherwise do one identifier lookup per asset.
-        let resolvedById = resolve(potentialGroups.flatMap { $0.map(\.id) })
         let totalAssets = potentialGroups.reduce(0) { $0 + $1.count }
         AppLog.photo.info("Exact duplicate scan hashes \(totalAssets, privacy: .public) of \(localAssets.count, privacy: .public) local assets")
         let flattened = potentialGroups.flatMap { $0 }
-        let assetById = Dictionary(flattened.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        var processed = min(max(resume?.cursor ?? 0, 0), flattened.count)
+        // What an earlier run hashed for photos that have not changed since is
+        // not hashed again, whatever the library did meanwhile. Only the rest
+        // is hashed. A checkpoint without modification dates reuses nothing.
+        let reused = resume?.reusableHashes(for: flattened) ?? [:]
+        let pending = reused.isEmpty ? flattened : flattened.filter { reused[$0.id] == nil }
+        let reusedCount = flattened.count - pending.count
+        // One batched PhotoKit resolve, for the assets that are hashed now. The
+        // hash loop below would otherwise do one identifier lookup per asset.
+        let resolvedById = resolve(pending.map(\.id))
+        // Photos settled so far, reused or finished by this run. Progress and
+        // the checkpoint's cursor; every hash is kept whatever the order.
+        var settled = reusedCount
         var step = ProgressStep()
         var checkpointThrottle = CheckpointThrottle(minInterval: .seconds(5))
         // The groups found so far go to the caller for display at most once a
         // second, and only when one changed. Building them sorts every group.
         var groupsThrottle = CheckpointThrottle(minInterval: .seconds(1))
         var groupsChanged = false
+        // A group lists its photos in scan order, however the hashes were found.
+        let order = Dictionary(flattened.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { first, _ in first })
 
         var hashGroups: [String: [AssetSummary]] = [:]
-        if let resume {
-            for (hash, ids) in resume.hashGroups {
-                let restored = ids.compactMap { assetById[$0] }
-                if !restored.isEmpty { hashGroups[hash] = restored }
+        var hashedModified: [String: Double] = [:]
+        if !reused.isEmpty {
+            for asset in flattened {
+                guard let hash = reused[asset.id] else { continue }
+                hashGroups[hash, default: []].append(asset)
+                if let modified = asset.modificationDate {
+                    hashedModified[asset.id] = modified.timeIntervalSinceReferenceDate
+                }
             }
-            skipped = resume.skippedCount
             // Groups the earlier run found are shown at once.
             if hashGroups.values.contains(where: { $0.count > 1 }), groupsThrottle.shouldWrite() {
-                groupsFound(Self.exactResult(from: hashGroups, skippedCount: skipped).groups)
+                groupsFound(Self.exactResult(from: hashGroups, skippedCount: skipped, order: order).groups)
             }
         }
 
-        if processed > 0 {
-            let value = 0.1 + Float(processed) / Float(max(totalAssets, 1)) * 0.9
+        if settled > 0 {
+            let value = 0.1 + Float(settled) / Float(max(totalAssets, 1)) * 0.9
             progress(value)
         }
 
-        for index in processed..<flattened.count {
-            let asset = flattened[index]
-            if processed % 20 == 0 {
+        for index in 0..<pending.count {
+            let asset = pending[index]
+            if settled % 20 == 0 {
                 await Task.yield()
             }
             guard !Task.isCancelled else { break }
@@ -408,6 +457,9 @@ actor DuplicateDetectionService {
                 guard !Task.isCancelled else { break }
                 if let digest {
                     hashGroups[digest, default: []].append(asset)
+                    if let modified = asset.modificationDate {
+                        hashedModified[asset.id] = modified.timeIntervalSinceReferenceDate
+                    }
                     if (hashGroups[digest]?.count ?? 0) > 1 { groupsChanged = true }
                 } else {
                     // An offline hash can also fail for a local or missing resource.
@@ -416,54 +468,71 @@ actor DuplicateDetectionService {
                     if !local { skipped += 1 }
                 }
             }
-            processed = index + 1
-            let value = 0.1 + Float(processed) / Float(max(totalAssets, 1)) * 0.9
+            settled = reusedCount + index + 1
+            let value = 0.1 + Float(settled) / Float(max(totalAssets, 1)) * 0.9
             // Building and saving a checkpoint costs time in proportion to every
             // hash found so far, so a periodic one is due at most every 5 s.
             // The last one is always written.
-            if processed == flattened.count || (processed % 10 == 0 && checkpointThrottle.shouldWrite()) {
-                let state = Self.exactCheckpoint(cursor: processed, hashGroups: hashGroups, skippedCount: skipped)
+            if settled == flattened.count || (settled % 10 == 0 && checkpointThrottle.shouldWrite()) {
+                let state = Self.exactCheckpoint(
+                    cursor: settled, hashGroups: hashGroups, skippedCount: skipped, modified: hashedModified
+                )
                 checkpoint(state, value)
             }
             if step.advances(to: value) { progress(value) }
             if groupsChanged, groupsThrottle.shouldWrite() {
                 groupsChanged = false
-                groupsFound(Self.exactResult(from: hashGroups, skippedCount: skipped).groups)
+                groupsFound(Self.exactResult(from: hashGroups, skippedCount: skipped, order: order).groups)
             }
         }
 
-        if processed < flattened.count {
+        let finalState = Self.exactCheckpoint(
+            cursor: settled, hashGroups: hashGroups, skippedCount: skipped, modified: hashedModified
+        )
+        if settled < flattened.count {
             // A cancelled resource operation has no final outcome. Resume at that asset.
-            let state = Self.exactCheckpoint(cursor: processed, hashGroups: hashGroups, skippedCount: skipped)
-            checkpoint(state, 0.1 + Float(processed) / Float(max(totalAssets, 1)) * 0.9)
+            checkpoint(finalState, 0.1 + Float(settled) / Float(max(totalAssets, 1)) * 0.9)
         }
-        return Self.exactResult(from: hashGroups, skippedCount: skipped)
+        return Self.exactResult(from: hashGroups, skippedCount: skipped, order: order, checkpoint: finalState)
     }
 
     private static func exactCheckpoint(
         cursor: Int,
         hashGroups: [String: [AssetSummary]],
-        skippedCount: Int
+        skippedCount: Int,
+        modified: [String: Double]
     ) -> ExactDuplicateCheckpoint {
         ExactDuplicateCheckpoint(
             cursor: cursor,
             hashGroups: hashGroups.mapValues { $0.map(\.id) },
-            skippedCount: skippedCount
+            skippedCount: skippedCount,
+            modified: modified
         )
     }
 
+    /// The groups of two or more photos. A photo listed twice under one hash
+    /// counts once, so a group never inflates the duplicate count or the bytes
+    /// a delete frees. Members follow `order` (scan order); groups run largest
+    /// first, then by hash, so two reports of the same groups list them alike.
     private static func exactResult(
         from hashGroups: [String: [AssetSummary]],
-        skippedCount: Int
+        skippedCount: Int,
+        order: [String: Int],
+        checkpoint: ExactDuplicateCheckpoint? = nil
     ) -> ExactDuplicateResult {
         let groups = hashGroups
             .filter { $0.value.count > 1 }
-            .map { (hash, assets) in
-                let best = BestAssetSelector.bestByMetadata(from: assets) ?? assets[0]
-                return DuplicateGroup(id: hash, assets: assets, bestAssetId: best.id, type: .exact)
+            .compactMap { (hash, assets) -> DuplicateGroup? in
+                var seen = Set<String>()
+                let members = assets
+                    .sorted { (order[$0.id] ?? .max, $0.id) < (order[$1.id] ?? .max, $1.id) }
+                    .filter { seen.insert($0.id).inserted }
+                guard members.count > 1 else { return nil }
+                let best = BestAssetSelector.bestByMetadata(from: members) ?? members[0]
+                return DuplicateGroup(id: hash, assets: members, bestAssetId: best.id, type: .exact)
             }
-            .sorted { $0.assets.count > $1.assets.count }
-        return ExactDuplicateResult(groups: groups, skippedCount: skippedCount)
+            .sorted { $0.assets.count != $1.assets.count ? $0.assets.count > $1.assets.count : $0.id < $1.id }
+        return ExactDuplicateResult(groups: groups, skippedCount: skippedCount, checkpoint: checkpoint)
     }
 
     // MARK: - Visual Duplicate Detection

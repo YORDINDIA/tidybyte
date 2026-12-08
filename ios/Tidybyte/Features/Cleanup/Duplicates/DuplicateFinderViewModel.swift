@@ -45,6 +45,10 @@ final class DuplicateFinderViewModel {
     private let photoService = PhotoLibraryService.shared
     private let visionService = VisionAnalysisService()
     private let duplicateService: DuplicateDetectionService
+    /// Deletes the given photos. Tests replace it, as for Similar Photos.
+    @ObservationIgnored var performDelete: @MainActor ([String]) async throws -> PhotoDeletionOutcome = {
+        try await PhotoLibraryService.shared.deleteAssets(identifiers: $0)
+    }
     /// C1/C2: owns the cancellable scan task + generation token.
     private let scanRunner = ScanRunner(name: "duplicates")
     private var suppressCheckpointSaves = false
@@ -244,7 +248,13 @@ final class DuplicateFinderViewModel {
         if Task.isCancelled { return }
 
         let assetIds = assets.map(\.id).sorted()
-        let resumePayload = savedCheckpoint.flatMap { $0.payload.assetIds == assetIds ? $0.payload : nil }
+        // The checkpoint is used whatever the library did since it was written.
+        // Each pass reuses only what still describes the library: the exact pass
+        // a hash of a photo that was not modified since (`reusableHashes`), the
+        // visual pass its saved comparison when the photos it compared, their
+        // hashes and their order are the same (`candidateSignature`), and the
+        // saved perceptual hashes the photos that were not modified.
+        let resumePayload = savedCheckpoint?.payload
         let runID = UUID()
         let startedAt = Date.now
         let scope = SavedScanStore.currentScanScope()
@@ -252,6 +262,9 @@ final class DuplicateFinderViewModel {
         checkpointStartedAt = startedAt
         checkpointScope = scope
         var exactCheckpointForVisual: ExactDuplicateCheckpoint?
+        // Every hash the exact pass holds when it ends, for a checkpoint that
+        // follows it: the visual pass's, and the one kept for a limited scope.
+        var completedExactCheckpoint: ExactDuplicateCheckpoint?
 
         if currentScanType == .exact || currentScanType == .all {
             let scale: Float = currentScanType == .all ? 0.5 : 1.0
@@ -281,7 +294,10 @@ final class DuplicateFinderViewModel {
                             totalCount: exactTotal,
                             progress: progress * scale,
                             stamp: currentScanType.rawValue,
-                            payload: CheckpointPayload(assetIds: assetIds, exact: state, visual: nil),
+                            // The saved comparison rides along: this pass writes the file
+                            // until the visual pass starts, and the visual pass checks
+                            // the comparison against its own photos (`candidateSignature`).
+                            payload: CheckpointPayload(assetIds: assetIds, exact: state, visual: resumePayload?.visual),
                             epoch: scanEpoch,
                             runID: runID,
                             startedAt: startedAt,
@@ -301,10 +317,14 @@ final class DuplicateFinderViewModel {
             // The pass is over: its last report may still be in flight, and
             // the list is its final groups from here on.
             livePass = .idle
+            completedExactCheckpoint = result.checkpoint
             if currentScanType == .all {
                 liveExact = result.groups
                 publishLiveGroups()
-                exactCheckpointForVisual = ExactDuplicateCheckpoint(
+                // The photos that formed no group stay in it: a resumed scan
+                // would otherwise hash all of them again, and a photo added
+                // since could not be matched with them.
+                exactCheckpointForVisual = result.checkpoint ?? ExactDuplicateCheckpoint(
                     cursor: assets.count,
                     hashGroups: Dictionary(uniqueKeysWithValues: result.groups.map { ($0.id, $0.assets.map(\.id)) }),
                     skippedCount: result.skippedCount
@@ -398,13 +418,8 @@ final class DuplicateFinderViewModel {
             // Keep a complete limited-scope result as a resumable partial scan.
             // The next entry restores it without treating hidden assets as gone.
             if let scope = checkpointScope {
-                let exactCheckpoint = ExactDuplicateCheckpoint(
-                    cursor: Int.max,
-                    hashGroups: Dictionary(uniqueKeysWithValues: exactGroups.map { ($0.id, $0.assets.map(\.id)) }),
-                    skippedCount: skippedICloudCount
-                )
                 SavedScanStore.saveCheckpoint(
-                    CheckpointPayload(assetIds: assetIds, exact: exactCheckpoint, visual: completedVisualCheckpoint,
+                    CheckpointPayload(assetIds: assetIds, exact: completedExactCheckpoint, visual: completedVisualCheckpoint,
                                      selectedForDeletion: selectedForDeletion.sorted()),
                     name: Self.savedName, stamp: currentScanType.rawValue, phase: "complete",
                     cursor: assetIds.count, processedCount: assetIds.count, totalCount: assetIds.count,
@@ -484,7 +499,7 @@ final class DuplicateFinderViewModel {
             stamp: type.rawValue
         )
         // A library change counter restarts at zero each launch, so it says nothing
-        // about this checkpoint. The caller compares the saved photo list.
+        // about this checkpoint. Each pass checks what it reuses against the library.
         guard let checkpoint, checkpoint.scope == scope else { return nil }
         return checkpoint
     }
@@ -608,7 +623,9 @@ final class DuplicateFinderViewModel {
         guard !Task.isCancelled, !scanRunner.isRunning, scanState == .idle, exactGroups.isEmpty, visualGroups.isEmpty else { return }
         let rebuild = { (groups: [SavedGroup], type: DuplicateType) -> [DuplicateGroup] in
             groups.compactMap { group in
-                let assets = group.assetIds.compactMap { summaries[$0] }
+                // A photo listed twice counts once: a file written by an earlier
+                // version could hold one, and it would inflate the group.
+                let assets = Self.uniqueById(group.assetIds.compactMap { summaries[$0] })
                 guard assets.count >= 2 else { return nil }
                 let best = assets.contains { $0.id == group.bestAssetId } ? group.bestAssetId : assets[0].id
                 return DuplicateGroup(id: group.id, assets: assets, bestAssetId: best, type: type)
@@ -690,6 +707,7 @@ final class DuplicateFinderViewModel {
             requestedIds: selectedForDeletion,
             kind: .duplicates,
             sizeById: sizeById,
+            performDelete: performDelete,
             apply: { applyDeletion(of: $0) },
             recordDeleted: { self.deletedCount = $0 }
         )
@@ -849,6 +867,13 @@ final class DuplicateFinderViewModel {
         groups.reduce(0) { $0 + $1.assets.count }
     }
 
+    /// The photos with each id once, in order. A photo listed twice in a group
+    /// would count twice in the duplicate count and in the bytes a delete frees.
+    static func uniqueById(_ assets: [AssetSummary]) -> [AssetSummary] {
+        var seen = Set<String>()
+        return assets.filter { seen.insert($0.id).inserted }
+    }
+
     /// Keeps the photos `isKept` accepts. A group left with fewer than two goes.
     /// The keeper stays when it survived: it was the best of a larger group, so
     /// it is still the best of the survivors. When it did not, the best of the
@@ -860,7 +885,7 @@ final class DuplicateFinderViewModel {
         keeping isKept: (AssetSummary) -> Bool
     ) -> [DuplicateGroup] {
         groups.compactMap { group in
-            let remaining = group.assets.filter(isKept)
+            let remaining = uniqueById(group.assets.filter(isKept))
             guard remaining.count > 1 else { return nil }
             let bestAssetId = remaining.contains(where: { $0.id == group.bestAssetId })
                 ? group.bestAssetId

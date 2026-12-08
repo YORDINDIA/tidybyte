@@ -524,4 +524,23 @@ final class DuplicateLibraryChangeTests: XCTestCase {
             [DuplicateFinderViewModel.SavedGroup(id: "v", assetIds: ["c", "d"], bestAssetId: "c")]
         )
     }
+
+    func testRestoringAGroupThatListsAPhotoTwiceCountsItOnceAndSavesTheFixedFile() async {
+        let name = DuplicateFinderViewModel.savedName
+        let live = ["a", "b", "c"].map { asset($0) }
+        // A file from an earlier version could list one photo twice, which counted
+        // it twice in the duplicates and in the bytes selected.
+        SavedScanStore.save(savedScan(
+            exact: [.init(id: "e", assetIds: ["a", "b", "b", "c"], bestAssetId: "a")],
+            visual: []
+        ), name: name)
+
+        let model = DuplicateFinderViewModel()
+        await model.restoreSavedScan(loadSummaries: library(live))
+
+        XCTAssertEqual(ids(model.exactGroups), [["a", "b", "c"]])
+        XCTAssertEqual(model.totalDuplicateCount, 2)
+        let saved = await SavedScanStore.load(DuplicateFinderViewModel.SavedScan.self, name: name)
+        XCTAssertEqual(saved?.payload.exactGroups.first?.assetIds, ["a", "b", "c"])
+    }
 }

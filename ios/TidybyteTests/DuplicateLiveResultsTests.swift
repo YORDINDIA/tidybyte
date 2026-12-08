@@ -115,7 +115,11 @@ final class DuplicateLiveResultsTests: XCTestCase {
         let ids = ["a", "b", "c"]
         let service = DuplicateDetectionService(photoService: .shared, visionService: VisionAnalysisService())
         let reports = OSAllocatedUnfairLock(initialState: [[DuplicateGroup]]())
-        let saved = ExactDuplicateCheckpoint(cursor: 2, hashGroups: ["A": ["a", "b"]], skippedCount: 0)
+        // Dated as `liveAsset` dates its photos: a hash is reused only for a photo
+        // that was not modified since it was hashed.
+        let saved = ExactDuplicateCheckpoint(
+            cursor: 2, hashGroups: ["A": ["a", "b"]], skippedCount: 0, modified: ["a": 1_000, "b": 1_000]
+        )
         let result = await service.scanExact(
             assets: ids.map { liveAsset($0) },
             resume: saved,
