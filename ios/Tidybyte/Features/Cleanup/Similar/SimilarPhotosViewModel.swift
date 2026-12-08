@@ -108,7 +108,7 @@ final class SimilarPhotosViewModel {
     private let photoService = PhotoLibraryService.shared
     private let visionService = VisionAnalysisService()
     /// C1/C2: owns the cancellable scan task + generation token.
-    private let scanRunner = ScanRunner()
+    private let scanRunner = ScanRunner(name: "similar")
     private var suppressCheckpointSaves = false
     @ObservationIgnored var performDelete: @MainActor ([String]) async throws -> PhotoDeletionOutcome = {
         try await PhotoLibraryService.shared.deleteAssets(identifiers: $0)
@@ -214,6 +214,8 @@ final class SimilarPhotosViewModel {
         let totalPhotosInClusters = clusters.reduce(0) { $0 + $1.count }
         let startCluster = min(max(resumePayload?.clusterCursor ?? 0, 0), clusters.count)
         checkpointCursor = startCluster
+        checkpointFound = checkpointGroups(from: foundGroups)
+        checkpointThrottle.reset()
         var processedPhotos = clusters.prefix(startCluster).reduce(0) { $0 + $1.count }
         for (clusterIndex, cluster) in clusters.enumerated() where clusterIndex >= startCluster {
             // Same as above: a cancelled scan must not touch the shared state.
@@ -238,6 +240,7 @@ final class SimilarPhotosViewModel {
                 return
             }
             let (subgroups, quality) = await visuallyCoherentSubgroups(from: cluster, threshold: threshold)
+            let foundBefore = foundGroups.count
             for subgroup in subgroups {
                 // First-wins so a duplicated id can't trap the scan.
                 let subgroupQuality = subgroup.reduce(into: [String: AssetQuality]()) { result, asset in
@@ -256,24 +259,29 @@ final class SimilarPhotosViewModel {
             }
             processedPhotos += cluster.count
             checkpointCursor = clusterIndex + 1
+            // Kept as the scan goes, so a checkpoint written on cancel carries
+            // every group found so far with the cursor that covers them.
+            checkpointFound.append(contentsOf: checkpointGroups(from: Array(foundGroups[foundBefore...])))
             let progress = totalPhotosInClusters > 0 ? Float(processedPhotos) / Float(totalPhotosInClusters) : 1.0
-            persistCheckpoint(
-                token: token,
-                phase: "clusters",
-                cursor: clusterIndex + 1,
-                processedCount: processedPhotos,
-                totalCount: totalPhotosInClusters,
-                progress: progress,
-                payload: CheckpointPayload(
-                    assetIds: assetIds,
-                    clusterCursor: clusterIndex + 1,
-                    groups: checkpointGroups(from: foundGroups)
-                ),
-                epoch: scanEpoch,
-                runID: runID,
-                startedAt: startedAt,
-                scope: scope
-            )
+            if checkpointThrottle.shouldWrite() {
+                persistCheckpoint(
+                    token: token,
+                    phase: "clusters",
+                    cursor: clusterIndex + 1,
+                    processedCount: processedPhotos,
+                    totalCount: totalPhotosInClusters,
+                    progress: progress,
+                    payload: CheckpointPayload(
+                        assetIds: assetIds,
+                        clusterCursor: clusterIndex + 1,
+                        groups: checkpointFound
+                    ),
+                    epoch: scanEpoch,
+                    runID: runID,
+                    startedAt: startedAt,
+                    scope: scope
+                )
+            }
             // C2: dropped when the scan is no longer current.
             scanRunner.update(token, progress: progress) { self.scanState = .scanning(progress) }
         }
@@ -326,7 +334,9 @@ final class SimilarPhotosViewModel {
             name: Self.savedName,
             stamp: Self.stamp(timeWindow)
         )
-        guard let checkpoint, checkpoint.scope == scope, checkpoint.libraryEpoch == ScanResults.epoch else { return nil }
+        // The saved photo list is compared by the caller; a library change counter
+        // restarts at zero each launch, so it is no evidence about this checkpoint.
+        guard let checkpoint, checkpoint.scope == scope else { return nil }
         return checkpoint
     }
 
@@ -449,6 +459,10 @@ final class SimilarPhotosViewModel {
     private var checkpointScope: SavedScanStore.ScanScope?
     private var checkpointAssetIds: [String] = []
     private var checkpointCursor = 0
+    /// Every group found so far, in checkpoint form. Groups are published only
+    /// when the scan ends, so a checkpoint cannot read them from `groups`.
+    private var checkpointFound: [CheckpointGroup] = []
+    @ObservationIgnored private var checkpointThrottle = CheckpointThrottle()
 
     private func saveCheckpoint() {
         guard !suppressCheckpointSaves, !checkpointAssetIds.isEmpty, let runID = checkpointRunID,
@@ -457,7 +471,7 @@ final class SimilarPhotosViewModel {
         let payload = CheckpointPayload(
             assetIds: checkpointAssetIds,
             clusterCursor: checkpointCursor,
-            groups: checkpointGroups(from: groups),
+            groups: checkpointFound,
             selectedForDeletion: selectedForDeletion.sorted()
         )
         SavedScanStore.saveCheckpoint(

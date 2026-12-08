@@ -91,7 +91,7 @@ final class TextPhotosViewModel {
     /// The results for the chosen age, in the chosen order.
     private(set) var visiblePhotos: [TextPhoto] = []
 
-    private let scanRunner = ScanRunner()
+    private let scanRunner = ScanRunner(name: "textPhotos")
     private var suppressCheckpointSaves = false
     private let photoService = PhotoLibraryService.shared
     private let visionService = VisionAnalysisService()
@@ -163,6 +163,7 @@ final class TextPhotosViewModel {
     private var checkpointScope: SavedScanStore.ScanScope?
     private var checkpointCandidateIds: [String] = []
     private var checkpointCursor = 0
+    @ObservationIgnored private var checkpointThrottle = CheckpointThrottle()
 
     // At most one progress interval of matches. A cancel between updates must
     // persist these along with its cursor, even though they aren't visible yet.
@@ -236,7 +237,7 @@ final class TextPhotosViewModel {
         loadSummaries: @MainActor ([String]) async -> [String: AssetSummary] = SavedScanStore.summaries(for:)
     ) async {
         guard scanState == .idle, photos.isEmpty else { return }
-        if await SavedScanStore.loadCheckpoint(
+        if scanRunner.mayAutoResume, await SavedScanStore.loadCheckpoint(
             CheckpointPayload.self, name: Self.savedName, stamp: age.rawValue
         ) != nil {
             guard scanState == .idle, photos.isEmpty else { return }
@@ -357,12 +358,15 @@ final class TextPhotosViewModel {
         // timestamp could be newer than the checkpoint tombstone.
         guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
         let candidateIds = candidates.map(\.id)
+        // A checkpoint stays usable after photos were added or removed, or the
+        // age cutoff moved: it finished the first `cursor` ids of its own
+        // list, and only the rest is scanned again.
         let resume = checkpoint.flatMap { saved in
             saved.scope == SavedScanStore.currentScanScope()
-                && saved.libraryEpoch == ScanResults.epoch
-                && saved.payload.candidateIds == candidateIds
+                && ScanResume.isUsable(cursor: saved.payload.cursor, listCount: saved.payload.candidateIds.count)
                 ? saved.payload : nil
         }
+        let processedIds = resume.map { ScanResume.processedIds(in: $0.candidateIds, cursor: $0.cursor) } ?? []
         if let resume {
             let summaries = await SavedScanStore.summaries(for: Array(resume.photos.keys))
             guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
@@ -370,12 +374,23 @@ final class TextPhotosViewModel {
         }
         // A cancellation during the restore above keeps the old durable
         // checkpoint. A new writer starts only after its results are ready.
-        beginCheckpoint(candidateIds: candidateIds, cursor: resume?.cursor ?? 0)
+        beginCheckpoint(
+            candidateIds: candidateIds,
+            cursor: ScanResume.leadingProcessedCount(in: candidateIds, processed: processedIds)
+        )
+        checkpointThrottle.reset()
         saveCheckpoint(token: token, progress: Float(checkpointCursor) / Float(max(total, 1)))
 
         for (index, photo) in candidates.enumerated() where index >= checkpointCursor {
             if Task.isCancelled { return }
             if index % 20 == 0 { await Task.yield() }
+
+            // Finished by the run this one resumes: its result, or its skip,
+            // is already counted.
+            if processedIds.contains(photo.id) {
+                checkpointCursor = index + 1
+                continue
+            }
 
             // 1024 pt: small print on a page or a ticket is unreadable at 512.
             var amount: TextAmount?
@@ -387,15 +402,22 @@ final class TextPhotosViewModel {
             finishCandidate(amount, for: photo, cursor: index + 1, total: total) { progress in
                 scanRunner.update(token, progress: progress) { self.scanState = .scanning(progress) }
             } checkpoint: { progress in
-                saveCheckpoint(token: token, progress: progress)
+                if checkpointThrottle.shouldWrite() { saveCheckpoint(token: token, progress: progress) }
             }
         }
 
         guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
-        guard scanEpoch == ScanResults.epoch else {
-            scanState = .idle
-            errorMessage = L10n.string("Your library changed during analysis. Scan again for current results.")
-            return
+        // The library changed while this scan ran, which on an iCloud library
+        // is nearly always. Each result describes one photo, so keep the ones
+        // whose photo still exists and was not edited.
+        if scanEpoch != ScanResults.epoch {
+            publishMatches()
+            let summaries = await SavedScanStore.summaries(for: photos.map(\.id))
+            guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
+            photos = ScanResume.keepingUnchanged(
+                photos, id: \.id, modified: { $0.asset.modificationDate },
+                current: { (summaries[$0] != nil, summaries[$0]?.modificationDate) }
+            )
         }
         scanState = .scanning(1.0)
         scannedAt = .now

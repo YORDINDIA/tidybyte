@@ -56,6 +56,7 @@ actor PhotoCategorizationService {
         assets: [AssetSummary],
         sensitivity: CategorySensitivity,
         startIndex: Int,
+        skipping: Set<String> = [],
         progress: @Sendable (Float) -> Void,
         checkpoint: @Sendable ([CategorizedPhoto], Int) async -> Void
     ) async -> [CategorizedPhoto] {
@@ -64,6 +65,8 @@ actor PhotoCategorizationService {
         let phById = photoService.phAssetsById(photos.map(\.id))
         return await scan(photoCount: photos.count, startIndex: startIndex, progress: progress, checkpoint: checkpoint) { index in
             let asset = photos[index]
+            // Finished by the run being resumed: its result is already kept.
+            if skipping.contains(asset.id) { return nil }
             var categories = Set<PhotoCategory>()
             var labels: [String: Float] = [:]
             var wasAnalyzed = false

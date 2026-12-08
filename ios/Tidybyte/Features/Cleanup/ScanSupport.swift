@@ -158,6 +158,21 @@ private extension CleanupTool {
 final class ScanRunner {
     private var task: Task<Void, Never>?
     private var generation = 0
+    private let interruptionGuard: ScanInterruptionGuard?
+
+    /// `name` identifies the tool for crash-loop protection: a scan that starts
+    /// and is never ended (the process died) is counted, and after
+    /// `ScanInterruptionGuard.maxAutoResumes` of them in a row the tool stops
+    /// restarting itself when its screen opens. Starting it by hand still works.
+    init(name: String? = nil) {
+        interruptionGuard = name.map { ScanInterruptionGuard(tool: $0) }
+    }
+
+    /// False after repeated runs that never ended, so opening the screen does
+    /// not start the scan that keeps killing the app.
+    var mayAutoResume: Bool {
+        interruptionGuard?.shouldAutoResume ?? true
+    }
 
     /// True while a scan is in flight — re-entry guard and cancel visibility.
     var isRunning: Bool { task != nil }
@@ -173,7 +188,7 @@ final class ScanRunner {
         load: @MainActor () async -> Bool,
         resume: @MainActor () -> Void
     ) async -> Bool {
-        guard !Task.isCancelled, !isRunning, eligible(), await load() else { return false }
+        guard !Task.isCancelled, !isRunning, mayAutoResume, eligible(), await load() else { return false }
         guard !Task.isCancelled, !isRunning, eligible() else { return false }
         resume()
         return true
@@ -185,12 +200,14 @@ final class ScanRunner {
         guard task == nil else { return }
         generation += 1
         let token = generation
+        interruptionGuard?.scanStarted()
         ScanSessionCoordinator.shared.didStart(self)
         task = Task { [weak self] in
             await work(token)
             // Only the current run may release the slot — a cancelled run
             // finishing late must not erase a newer run's handle (C1).
             guard let self, self.generation == token else { return }
+            self.interruptionGuard?.scanEnded()
             self.task = nil
             ScanSessionCoordinator.shared.didFinish(self)
         }
@@ -224,6 +241,7 @@ final class ScanRunner {
     /// Cancels a run even when it is detached from the navigation stack.
     fileprivate func forceCancel() {
         task?.cancel()
+        if task != nil { interruptionGuard?.scanEnded() }
         task = nil
         ScanSessionCoordinator.shared.didCancel(self)
     }
@@ -245,5 +263,113 @@ final class ScanRunner {
         guard isCurrent(token) else { return }
         apply()
         ScanSessionCoordinator.shared.didProgress(self, progress: progress)
+    }
+}
+
+/// Writes at most one periodic checkpoint per `minInterval`. A checkpoint of a
+/// large scan is megabytes, so a write per batch of photos made the cost of
+/// saving grow faster than the scan. Explicit saves (cancel, background) do not
+/// go through the throttle.
+struct CheckpointThrottle {
+    let minInterval: Duration
+    private var last: ContinuousClock.Instant?
+
+    init(minInterval: Duration = .seconds(5)) {
+        self.minInterval = minInterval
+    }
+
+    /// True when a write is due now. Counts the write when it is.
+    mutating func shouldWrite(now: ContinuousClock.Instant = .now) -> Bool {
+        if let last, now - last < minInterval { return false }
+        last = now
+        return true
+    }
+
+    mutating func reset() {
+        last = nil
+    }
+}
+
+/// Pure rules for resuming a scan from a checkpoint after the library moved on.
+///
+/// A checkpoint records the id list it scanned in order and a cursor: every id
+/// before the cursor is finished. Photos added, removed or reordered since do
+/// not invalidate that, so only the ids it did not finish are scanned again.
+enum ScanResume {
+    /// A checkpoint whose cursor points outside its own list is corrupt.
+    nonisolated static func isUsable(cursor: Int, listCount: Int) -> Bool {
+        cursor >= 0 && cursor <= listCount
+    }
+
+    /// The ids a checkpoint finished.
+    nonisolated static func processedIds(in savedIds: [String], cursor: Int) -> Set<String> {
+        guard isUsable(cursor: cursor, listCount: savedIds.count) else { return [] }
+        return Set(savedIds.prefix(cursor))
+    }
+
+    /// How many leading entries of `ids` are already processed. The new cursor:
+    /// every entry before it is finished.
+    nonisolated static func leadingProcessedCount(in ids: [String], processed: Set<String>) -> Int {
+        guard !processed.isEmpty else { return 0 }
+        var count = 0
+        while count < ids.count, processed.contains(ids[count]) { count += 1 }
+        return count
+    }
+
+    /// The results whose photo still exists and has the modification date it
+    /// was analyzed with. Used when the library changed during a scan, so a
+    /// change drops the affected results instead of the whole scan.
+    nonisolated static func keepingUnchanged<Item>(
+        _ items: [Item],
+        id: (Item) -> String,
+        modified: (Item) -> Date?,
+        current: (String) -> (exists: Bool, modified: Date?)
+    ) -> [Item] {
+        items.filter { item in
+            let now = current(id(item))
+            return now.exists && SavedScanStore.sameModification(modified(item), now.modified)
+        }
+    }
+}
+
+/// Counts how many times in a row a tool's scan started and never ended. A scan
+/// that ends, finished or cancelled by the user, resets the count; one the
+/// system killed (out of memory) leaves it standing. Without this, a scan that
+/// crashes the app is restarted by the next visit to its screen, every time.
+@MainActor
+struct ScanInterruptionGuard {
+    /// Interrupted runs in a row after which the screen stops restarting itself.
+    static let maxAutoResumes = 2
+
+    private let key: String
+    private let defaults: UserDefaults
+    /// Tests turn it on or off; nil follows `SavedScanStore.isEnabled`, which is
+    /// off in unit tests so they leave nothing behind.
+    private let enabledOverride: Bool?
+
+    init(tool: String, defaults: UserDefaults = .standard, enabled: Bool? = nil) {
+        key = "scanInterruptions.\(tool)"
+        self.defaults = defaults
+        enabledOverride = enabled
+    }
+
+    private var isEnabled: Bool { enabledOverride ?? SavedScanStore.isEnabled }
+
+    var interruptedRuns: Int {
+        isEnabled ? defaults.integer(forKey: key) : 0
+    }
+
+    var shouldAutoResume: Bool {
+        interruptedRuns < Self.maxAutoResumes
+    }
+
+    func scanStarted() {
+        guard isEnabled else { return }
+        defaults.set(defaults.integer(forKey: key) + 1, forKey: key)
+    }
+
+    func scanEnded() {
+        guard isEnabled else { return }
+        defaults.removeObject(forKey: key)
     }
 }

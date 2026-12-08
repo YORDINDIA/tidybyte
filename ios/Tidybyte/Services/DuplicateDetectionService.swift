@@ -248,10 +248,16 @@ struct ProgressStep {
 actor DuplicateDetectionService {
     private let photoService: PhotoLibraryService
     private let visionService: VisionAnalysisService
+    /// Where perceptual hashes are kept between scans. Nil keeps none.
+    private let hashStoreURL: URL?
+    /// Feature prints held while comparing: enough for the photos around the
+    /// current anchor, bounded however large the library is.
+    private static let featurePrintCacheCapacity = 192
 
-    init(photoService: PhotoLibraryService, visionService: VisionAnalysisService) {
+    init(photoService: PhotoLibraryService, visionService: VisionAnalysisService, hashStoreURL: URL? = nil) {
         self.photoService = photoService
         self.visionService = visionService
+        self.hashStoreURL = hashStoreURL
     }
 
     // MARK: - Exact Duplicate Detection
@@ -345,6 +351,7 @@ actor DuplicateDetectionService {
         let assetById = Dictionary(flattened.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var processed = min(max(resume?.cursor ?? 0, 0), flattened.count)
         var step = ProgressStep()
+        var checkpointThrottle = CheckpointThrottle(minInterval: .seconds(5))
 
         var hashGroups: [String: [AssetSummary]] = [:]
         if let resume {
@@ -380,7 +387,10 @@ actor DuplicateDetectionService {
             }
             processed = index + 1
             let value = 0.1 + Float(processed) / Float(max(totalAssets, 1)) * 0.9
-            if processed % 10 == 0 || processed == flattened.count {
+            // Building and saving a checkpoint costs time in proportion to every
+            // hash found so far, so a periodic one is due at most every 5 s.
+            // The last one is always written.
+            if processed == flattened.count || (processed % 10 == 0 && checkpointThrottle.shouldWrite()) {
                 let state = Self.exactCheckpoint(cursor: processed, hashGroups: hashGroups, skippedCount: skipped)
                 checkpoint(state, value)
             }
@@ -461,11 +471,22 @@ actor DuplicateDetectionService {
         var candidates: [(asset: AssetSummary, hash: UInt64)] = []
         var step = ProgressStep()
         let checkpointInterval = max(total / 100, 100)
+        // Hashes from earlier scans: a photo that has not changed is not
+        // decoded again. Saved at most every 10 s, and when the phase ends.
+        var hashStore = hashStoreURL.map { PerceptualHashStore.load(from: $0) } ?? PerceptualHashStore()
+        var hashSaveThrottle = CheckpointThrottle(minInterval: .seconds(10))
+        let livePhotoIds = Set(photoAssets.map(\.id))
+        func saveHashes(force: Bool) {
+            guard let url = hashStoreURL, force || hashSaveThrottle.shouldWrite() else { return }
+            hashStore = hashStore.keeping(livePhotoIds)
+            hashStore.save(to: url)
+        }
         // Keep a completed comparison prefix until the regenerated sequence
         // confirms whether its anchors are reusable.
         let previousComparison = resume?.candidateSignature == nil ? nil : resume
         for (index, asset) in photoAssets.enumerated() {
             if Task.isCancelled {
+                saveHashes(force: true)
                 checkpoint(
                     previousComparison ?? VisualDuplicateCheckpoint(
                         generationCursor: index,
@@ -481,14 +502,18 @@ actor DuplicateDetectionService {
                 await Task.yield()
             }
             var hash: UInt64 = 0
-            if let phAsset = phById[asset.id], let image = await loadCGImage(for: phAsset) {
+            if let stored = hashStore.hash(for: asset.id, modified: asset.modificationDate) {
+                candidates.append((asset, stored))
+            } else if let phAsset = phById[asset.id], let image = await loadCGImage(for: phAsset) {
                 if let grid = VisualPreFilter.luminanceGrid(from: image) {
                     hash = VisualPreFilter.hash64(from: grid)
                 }
+                hashStore.record(hash, for: asset.id, modified: asset.modificationDate)
                 candidates.append((asset, hash))
             }
             let value = generationWeight * Float(index + 1) / Float(max(total, 1))
             if (index + 1) % checkpointInterval == 0 || index + 1 == total {
+                saveHashes(force: index + 1 == total)
                 checkpoint(
                     previousComparison ?? VisualDuplicateCheckpoint(
                         generationCursor: index + 1,
@@ -525,6 +550,21 @@ actor DuplicateDetectionService {
             }
         }
 
+        // Feature prints for the photos being compared. Each print was made
+        // once per comparison; now it is made once while it stays in the cache.
+        var printCache = BoundedCache<String, FeaturePrint>(capacity: Self.featurePrintCacheCapacity)
+        var failedPrints = Set<String>()
+        func featurePrint(for asset: AssetSummary) async -> FeaturePrint? {
+            if let cached = printCache.value(for: asset.id) { return cached }
+            if failedPrints.contains(asset.id) { return nil }
+            guard let made = await loadFeaturePrint(for: asset, phById: phById) else {
+                failedPrints.insert(asset.id)
+                return nil
+            }
+            printCache.insert(made, for: asset.id)
+            return made
+        }
+
         func snapshot(at anchor: Int) -> VisualDuplicateCheckpoint {
             VisualDuplicateCheckpoint(
                 generationCursor: 0, anchorCursor: anchor, attemptedPairs: attemptedPairs,
@@ -543,12 +583,22 @@ actor DuplicateDetectionService {
             }
 
             if !visited.contains(candidates[i].asset.id) {
-                let neighbors = candidateIndex.laterNeighbors(of: i)
+                // Photos already in a group are never compared again, so they must
+                // not use up the per-anchor limit.
+                let anchorHash = candidates[i].hash
+                let neighbors = NeighborLimit.prioritized(
+                    candidateIndex.laterNeighbors(of: i).filter { !visited.contains(candidates[$0].asset.id) },
+                    limit: NeighborLimit.maxComparisonsPerAnchor
+                ) { j in
+                    // Closest perceptual hash first. A missing hash tells nothing.
+                    anchorHash == 0 || candidates[j].hash == 0
+                        ? 64 : VisualPreFilter.hammingDistance(anchorHash, candidates[j].hash)
+                }
                 var group: [AssetSummary] = [candidates[i].asset]
                 visited.insert(candidates[i].asset.id)
 
                 if !neighbors.isEmpty,
-                   let anchorPrint = await loadFeaturePrint(for: candidates[i].asset, phById: phById) {
+                   let anchorPrint = await featurePrint(for: candidates[i].asset) {
                     for j in neighbors {
                         if Task.isCancelled {
                             checkpoint(snapshot(at: i),
@@ -558,7 +608,7 @@ actor DuplicateDetectionService {
                         guard !visited.contains(candidates[j].asset.id) else { continue }
 
                         attemptedPairs += 1
-                        guard let candidatePrint = await loadFeaturePrint(for: candidates[j].asset, phById: phById) else {
+                        guard let candidatePrint = await featurePrint(for: candidates[j].asset) else {
                             continue
                         }
 

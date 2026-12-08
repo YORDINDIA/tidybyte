@@ -41,13 +41,18 @@ final class DuplicateFinderViewModel {
     private let visionService = VisionAnalysisService()
     private let duplicateService: DuplicateDetectionService
     /// C1/C2: owns the cancellable scan task + generation token.
-    private let scanRunner = ScanRunner()
+    private let scanRunner = ScanRunner(name: "duplicates")
     private var suppressCheckpointSaves = false
 
     init() {
         duplicateService = DuplicateDetectionService(
             photoService: photoService,
-            visionService: visionService
+            visionService: visionService,
+            // Saved hashes are a cache, so they follow the saved-scan switch
+            // that keeps unit tests from writing files.
+            hashStoreURL: SavedScanStore.isEnabled
+                ? URL.cachesDirectory.appending(path: "PerceptualHashCache.json", directoryHint: .notDirectory)
+                : nil
         )
     }
 
@@ -306,7 +311,9 @@ final class DuplicateFinderViewModel {
             name: Self.savedName,
             stamp: type.rawValue
         )
-        guard let checkpoint, checkpoint.scope == scope, checkpoint.libraryEpoch == ScanResults.epoch else { return nil }
+        // A library change counter restarts at zero each launch, so it says nothing
+        // about this checkpoint. The caller compares the saved photo list.
+        guard let checkpoint, checkpoint.scope == scope else { return nil }
         return checkpoint
     }
 

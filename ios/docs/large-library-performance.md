@@ -244,6 +244,39 @@ iPhone 18 Pro simulator, Release build, 27,015 items:
 | Storage after an exact duplicate scan | about 27,000 reads | 0.95 s, 0 reads |
 | First launch after install or update | 87–113 s | about 93 s, once |
 
+## Scans on large libraries stay alive
+
+The Cleanup scans (Blurry, Smart Categories, Text Photos, Similar, Duplicates)
+run for minutes on a large library. These rules keep a scan from being lost or
+from killing the app. `ScanResilienceTests` and `SavedScanStoreTests` pin them.
+
+- **A library change never discards a finished scan.** PhotoKit reports changes
+  every few seconds on an iCloud library. Blurry, Smart Categories and Text
+  Photos keep their results and drop only the photos that were deleted or
+  edited (`ScanResume.keepingUnchanged`). Similar and Duplicates still drop a
+  scan when the library changed (`finishScan(epoch:)`; a test pins it).
+- **A checkpoint resumes after photos were added or removed.** It finished the
+  first `cursor` ids of its own list (`ScanResume`), so only the rest is
+  scanned again. The library change counter is not compared: it restarts at
+  zero each launch.
+- **Periodic checkpoints are throttled** (`CheckpointThrottle`, 5 s). A
+  checkpoint of a large scan is megabytes. Cancel and background saves are not
+  throttled. `SavedScanStore` keeps the identity of the last file it wrote, so a
+  save does not read and decode the previous file.
+- **Results found since the last write are part of the checkpoint.** Smart
+  Categories and Similar publish groups only when the scan ends, so they keep
+  the partial results (`checkpointPartial`, `checkpointFound`) for the write on
+  cancel.
+- **The visual duplicate scan is bounded.** Feature prints come from a bounded
+  cache (`BoundedCache`, 192). One anchor is compared with at most
+  `NeighborLimit.maxComparisonsPerAnchor` photos, the closest perceptual hashes
+  first, and photos already grouped do not use up that limit. Perceptual hashes
+  are kept in `Caches/PerceptualHashCache.json` (`PerceptualHashStore`), so a
+  photo that did not change is not decoded again.
+- **Crash-loop protection.** `ScanRunner(name:)` counts runs that started and
+  never ended. After two in a row (`ScanInterruptionGuard`) opening the screen
+  no longer restarts the scan; starting it by hand still works.
+
 ## Known remaining costs
 
 - The first launch after install, after an update that changes

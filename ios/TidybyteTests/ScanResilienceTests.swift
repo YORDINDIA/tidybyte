@@ -1,0 +1,109 @@
+import XCTest
+@testable import Tidybyte
+
+/// The pieces that keep a long scan of a large library alive: throttled
+/// checkpoints, resuming after the library changed, bounded duplicate
+/// comparison, saved perceptual hashes and crash-loop protection.
+@MainActor
+final class ScanResilienceTests: XCTestCase {
+    func testCheckpointThrottleWritesOncePerInterval() {
+        var throttle = CheckpointThrottle(minInterval: .seconds(5))
+        let start = ContinuousClock.now
+        XCTAssertTrue(throttle.shouldWrite(now: start))
+        XCTAssertFalse(throttle.shouldWrite(now: start + .seconds(1)))
+        XCTAssertFalse(throttle.shouldWrite(now: start + .seconds(4)))
+        XCTAssertTrue(throttle.shouldWrite(now: start + .seconds(6)))
+        XCTAssertFalse(throttle.shouldWrite(now: start + .seconds(7)))
+        throttle.reset()
+        XCTAssertTrue(throttle.shouldWrite(now: start + .seconds(7)))
+    }
+
+    func testResumeKeepsWhatTheCheckpointFinishedAfterPhotosAreAddedOrRemoved() {
+        let saved = ["a", "b", "c", "d", "e"]
+        let processed = ScanResume.processedIds(in: saved, cursor: 3)
+        XCTAssertEqual(processed, ["a", "b", "c"])
+        // A photo inserted before the cursor is still scanned.
+        XCTAssertEqual(ScanResume.leadingProcessedCount(in: ["aa", "a", "b", "c", "d"], processed: processed), 0)
+        // A removed photo does not stop the finished prefix.
+        XCTAssertEqual(ScanResume.leadingProcessedCount(in: ["a", "c", "d"], processed: processed), 2)
+        XCTAssertEqual(ScanResume.leadingProcessedCount(in: saved, processed: []), 0)
+    }
+
+    func testCorruptCheckpointCursorResumesNothing() {
+        XCTAssertFalse(ScanResume.isUsable(cursor: 9, listCount: 5))
+        XCTAssertFalse(ScanResume.isUsable(cursor: -1, listCount: 5))
+        XCTAssertTrue(ScanResume.isUsable(cursor: 5, listCount: 5))
+        XCTAssertEqual(ScanResume.processedIds(in: ["a"], cursor: 4), [])
+    }
+
+    func testLibraryChangeDropsOnlyDeletedOrEditedResults() {
+        let date = Date(timeIntervalSince1970: 1000)
+        let items: [(id: String, modified: Date?)] = [("kept", date), ("edited", date), ("gone", date), ("undated", nil)]
+        let kept = ScanResume.keepingUnchanged(items, id: \.id, modified: \.modified) { id in
+            switch id {
+            case "kept": (true, date)
+            case "edited": (true, date.addingTimeInterval(60))
+            case "undated": (true, nil)
+            default: (false, nil)
+            }
+        }
+        XCTAssertEqual(kept.map(\.id), ["kept", "undated"])
+    }
+
+    func testBoundedCacheEvictsTheLeastRecentlyUsed() {
+        var cache = BoundedCache<String, Int>(capacity: 2)
+        cache.insert(1, for: "a")
+        cache.insert(2, for: "b")
+        XCTAssertEqual(cache.value(for: "a"), 1)
+        cache.insert(3, for: "c")
+        XCTAssertNil(cache.value(for: "b"))
+        XCTAssertEqual(cache.value(for: "a"), 1)
+        XCTAssertEqual(cache.value(for: "c"), 3)
+        XCTAssertEqual(cache.count, 2)
+    }
+
+    func testNeighborLimitLeavesSmallScansAloneAndKeepsTheClosestHashes() {
+        XCTAssertEqual(NeighborLimit.prioritized([5, 3, 9], limit: 5) { $0 }, [5, 3, 9])
+        let rank = [3: 1, 5: 1, 7: 2, 9: 3]
+        XCTAssertEqual(NeighborLimit.prioritized([9, 5, 3, 7], limit: 2) { rank[$0] ?? 64 }, [3, 5])
+        // No information to rank by: the earliest in scan order are kept.
+        XCTAssertEqual(NeighborLimit.prioritized([4, 2, 1, 3], limit: 2) { _ in 64 }, [1, 2])
+    }
+
+    func testPerceptualHashesSurviveARelaunchOnlyWhileThePhotoIsUnchanged() async throws {
+        let url = URL.temporaryDirectory.appending(path: "hashes-\(UUID().uuidString)/store.json")
+        defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        let modified = Date(timeIntervalSinceReferenceDate: 1000.5)
+        var store = PerceptualHashStore()
+        store.record(.max, for: "kept", modified: modified)
+        store.record(0, for: "unreadable", modified: modified)
+        store.record(7, for: "deleted", modified: nil)
+        store.keeping(["kept", "unreadable"]).save(to: url)
+        await PerceptualHashStore.flush()
+
+        let loaded = PerceptualHashStore.load(from: url)
+        XCTAssertEqual(loaded.hash(for: "kept", modified: modified), .max)
+        XCTAssertNil(loaded.hash(for: "kept", modified: modified.addingTimeInterval(5)), "an edit makes the hash stale")
+        XCTAssertNil(loaded.hash(for: "unreadable", modified: modified), "a zero hash carries no information")
+        XCTAssertNil(loaded.hash(for: "deleted", modified: nil))
+        XCTAssertTrue(PerceptualHashStore.load(from: url.appendingPathExtension("missing")).entries.isEmpty)
+    }
+
+    func testRepeatedInterruptionsStopAutomaticResume() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "ScanResilienceTests-\(UUID().uuidString)"))
+        let guardian = ScanInterruptionGuard(tool: "t", defaults: defaults, enabled: true)
+        XCTAssertTrue(guardian.shouldAutoResume)
+        guardian.scanStarted()
+        XCTAssertTrue(guardian.shouldAutoResume, "one interrupted run is retried")
+        guardian.scanStarted()
+        XCTAssertFalse(guardian.shouldAutoResume, "two in a row are not")
+        guardian.scanEnded()
+        XCTAssertTrue(guardian.shouldAutoResume)
+
+        let disabled = ScanInterruptionGuard(tool: "t", defaults: defaults, enabled: false)
+        disabled.scanStarted()
+        disabled.scanStarted()
+        disabled.scanStarted()
+        XCTAssertTrue(disabled.shouldAutoResume)
+    }
+}

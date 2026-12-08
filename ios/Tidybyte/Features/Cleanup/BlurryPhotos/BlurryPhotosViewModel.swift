@@ -63,7 +63,7 @@ final class BlurryPhotosViewModel {
     private(set) var supportsLensSmudge = false
 
     /// C1/C2: owns the cancellable scan task + generation token.
-    private let scanRunner = ScanRunner()
+    private let scanRunner = ScanRunner(name: "blurry")
     private var suppressCheckpointSaves = false
 
     var sensitivity: BlurSensitivity {
@@ -484,7 +484,7 @@ final class BlurryPhotosViewModel {
     /// edited since drop out, and so do picks that are no longer listed.
     func restoreSavedScan() async {
         guard scanState == .idle, analyzedPhotos.isEmpty else { return }
-        if await SavedScanStore.loadCheckpoint(
+        if scanRunner.mayAutoResume, await SavedScanStore.loadCheckpoint(
             CheckpointPayload.self, name: Self.savedName, stamp: sensitivity.rawValue
         ) != nil {
             guard scanState == .idle, analyzedPhotos.isEmpty else { return }
