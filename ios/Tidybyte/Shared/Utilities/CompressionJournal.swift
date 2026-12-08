@@ -268,10 +268,16 @@ enum CompressionJournal {
 
     /// Copies this app made that are still named on a settled row: completed
     /// swaps, and copies the user chose to keep next to the original.
+    ///
+    /// This runs on the main actor when a Compression screen opens or refreshes,
+    /// so it reads only rows that name a copy. It stays on the caller's context,
+    /// not a background one: the callers need the rows their own context has not saved yet (a swap that
+    /// journaled its copy a moment ago), which another context cannot see.
     static func savedCopyIds(modelContext: ModelContext) -> Set<String> {
-        let records = (try? modelContext.fetch(FetchDescriptor<CompressionRecord>(
-            predicate: #Predicate { $0.outcome != "pending" }
-        ))) ?? []
+        let descriptor = FetchDescriptor<CompressionRecord>(
+            predicate: #Predicate { $0.outcome != "pending" && $0.replacementAssetLocalIdentifier != nil }
+        )
+        let records = (try? modelContext.fetch(descriptor)) ?? []
         return Set(records.compactMap(\.replacementAssetLocalIdentifier))
     }
 
