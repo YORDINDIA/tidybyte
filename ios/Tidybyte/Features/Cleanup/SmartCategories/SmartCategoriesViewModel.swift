@@ -161,7 +161,7 @@ final class SmartCategoriesViewModel {
 
     private func recomputeCategoryCounts() {
         var counts: [PhotoCategory: Int] = [:]
-        for photo in categorizedPhotos {
+        for photo in displayedPhotos {
             for category in photo.categories {
                 counts[category, default: 0] += 1
             }
@@ -186,7 +186,7 @@ final class SmartCategoriesViewModel {
     }
 
     private func recomputeFiltered() {
-        let filtered = categorizedPhotos.filter { photo in
+        let filtered = displayedPhotos.filter { photo in
             if isSearchActive {
                 return photo.wasAnalyzed && appliedSearch?.matches(labels: photo.contentLabels) == true
             }
@@ -194,6 +194,78 @@ final class SmartCategoriesViewModel {
         }
         cachedFilteredPhotos = sortOrder.sorted(filtered, asset: \.asset)
         cachedActiveCategorySize = filtered.reduce(0) { $0 + $1.asset.fileSize }
+    }
+
+    // MARK: - Live results
+
+    /// What the results screen shows while the scan runs: the resumed results
+    /// plus everything found so far, republished at most once a second. The
+    /// category counts and the active category's list are derived from it by
+    /// the same `recompute…` passes that serve the finished scan, so the view
+    /// reads the same properties in both phases and never the growing array
+    /// the scan appends to.
+    @ObservationIgnored private var livePhotos: [CategorizedPhoto] = []
+    /// True from the first publish until the scan ends or is cancelled. While
+    /// set, `displayedPhotos` is the snapshot instead of `categorizedPhotos`.
+    @ObservationIgnored private var showsLive = false
+    /// The first snapshot with results moves the chip row to a category that
+    /// has some; after that the user's choice stands.
+    @ObservationIgnored private var liveCategoryPicked = false
+    @ObservationIgnored private var livePublishThrottle = CheckpointThrottle(minInterval: .seconds(1))
+    /// True once the snapshot holds a result. Until then the view shows the
+    /// full-screen scan card. Only flips at the first result, so it does not
+    /// invalidate the view on every publish.
+    private(set) var hasLiveResults = false
+
+    /// True while a scan runs, so the view can show results beside its status
+    /// and keep them read-only.
+    var isScanning: Bool {
+        if case .scanning = scanState { return true }
+        return false
+    }
+
+    /// The list the counts and the active category are computed from.
+    private var displayedPhotos: [CategorizedPhoto] {
+        showsLive ? livePhotos : categorizedPhotos
+    }
+
+    /// Publishes the results found so far. Throttled unless `force`, and a
+    /// publish with nothing new does not use up the throttle.
+    private func publishLiveResults(partial: [CategorizedPhoto], force: Bool = false) {
+        let total = categorizedPhotos.count + partial.count
+        guard force || total != livePhotos.count else { return }
+        guard force || livePublishThrottle.shouldWrite() else { return }
+        if force { livePublishThrottle.reset() }
+        if categorizedPhotos.isEmpty {
+            livePhotos = partial
+        } else {
+            livePhotos = categorizedPhotos + partial
+        }
+        showsLive = true
+        let hasResults = !livePhotos.isEmpty
+        if hasLiveResults != hasResults { hasLiveResults = hasResults }
+        recomputeCategoryCounts()
+        if !liveCategoryPicked, let first = nonEmptyCategories.first {
+            liveCategoryPicked = true
+            if !nonEmptyCategories.contains(activeCategory) { activeCategory = first }
+        }
+        recomputeFiltered()
+    }
+
+    /// Drops the snapshot. `refresh` recomputes the counts and list from
+    /// `categorizedPhotos`; the caller passes false when it assigns
+    /// `categorizedPhotos` next, whose `didSet` does that.
+    private func clearLiveResults(refresh: Bool = true) {
+        livePublishThrottle.reset()
+        liveCategoryPicked = false
+        let wasShowing = showsLive
+        showsLive = false
+        livePhotos = []
+        if hasLiveResults { hasLiveResults = false }
+        if refresh && wasShowing {
+            recomputeCategoryCounts()
+            recomputeFiltered()
+        }
     }
 
     /// Starts the scan unless one is already in flight. The scan runs in a
@@ -211,6 +283,10 @@ final class SmartCategoriesViewModel {
 
     func toggleScanPause() {
         scanRunner.togglePause()
+        // Show what the last second added before the scan goes quiet.
+        if scanRunner.isPaused, hasLiveResults {
+            publishLiveResults(partial: checkpointPartial, force: true)
+        }
     }
 
     /// Cancels an in-flight scan and returns the tool to `.idle`. No-op when
@@ -221,6 +297,7 @@ final class SmartCategoriesViewModel {
         if persistCheckpoint { saveCheckpoint(token: token) }
         if scanRunner.cancel(), case .scanning = scanState {
             scanState = .idle
+            clearLiveResults()
         }
     }
 
@@ -236,6 +313,7 @@ final class SmartCategoriesViewModel {
         let scanEpoch = scanStart.epoch
         searchText = ""
         scanState = .scanning(0)
+        clearLiveResults(refresh: false)
         categorizedPhotos = []
         selectedIds.removeAll()
         deletedCount = 0
@@ -279,6 +357,8 @@ final class SmartCategoriesViewModel {
                                         contentLabels: photo.contentLabels, wasAnalyzed: photo.wasAnalyzed)
             }
             selectedIds = Set(resume.selectedIds).intersection(categorizedPhotos.map(\.id))
+            // What the earlier run found is on screen before this one adds to it.
+            publishLiveResults(partial: [], force: true)
         }
         saveCheckpoint(token: token, progress: Float(checkpointCursor) / Float(max(assetIds.count, 1)))
         let results = await categorizationService.categorize(
@@ -317,6 +397,8 @@ final class SmartCategoriesViewModel {
             selectedIds.formIntersection(merged.map(\.id))
         }
         skippedAnalysisCount = max(0, photoCount - merged.filter(\.wasAnalyzed).count)
+        // The final list replaces the snapshot with no suspension in between.
+        clearLiveResults(refresh: false)
         categorizedPhotos = Self.orderedCategorizedPhotos(
             merged,
             assetIds: checkpointAssetIds
@@ -429,6 +511,7 @@ final class SmartCategoriesViewModel {
         guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
         checkpointCursor = cursor
         checkpointPartial = partial
+        publishLiveResults(partial: partial)
         guard checkpointThrottle.shouldWrite() else { return }
         saveCheckpoint(token: token, additional: partial, progress: Float(cursor) / Float(max(checkpointAssetIds.count, 1)))
     }

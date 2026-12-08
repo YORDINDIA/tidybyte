@@ -52,6 +52,10 @@ struct SmartCategoriesView: View {
     @State private var isCelebrating = false
     @State private var selectedSwipeRoute: SwipeSessionRoute?
     @State private var previewPhoto: CategorizedPhoto?
+    /// The grid being previewed when the preview opened mid-scan. The live
+    /// list keeps growing, which would move the photo under the user; a
+    /// snapshot holds still, and is read-only.
+    @State private var previewSnapshot: [AssetSummary]?
     @State private var pendingSwipeReview = false
     @State private var cellToDelete: CategorizedPhoto?
     @State private var draftSearchText = ""
@@ -89,9 +93,13 @@ struct SmartCategoriesView: View {
                     idleView
                         .transition(.stateTransition)
                 case .scanning(let progress):
-                    scanningView(progress: progress, photoCount: viewModel.analyzedPhotoCount)
-                        .fadeSlideIn()
-                        .transition(.stateTransition)
+                    if viewModel.hasLiveResults {
+                        liveResultsView(progress: progress)
+                    } else {
+                        scanningView(progress: progress, photoCount: viewModel.analyzedPhotoCount)
+                            .fadeSlideIn()
+                            .transition(.stateTransition)
+                    }
                 case .completed:
                     results(areCategoriesEmpty: viewModel.categorizedPhotos.isEmpty, savedDate: viewModel.savedScanDate)
                         .transition(.stateTransition)
@@ -190,19 +198,19 @@ struct SmartCategoriesView: View {
             Text(CleanupDeletion.confirmMessage(L10n.string("This photo will be deleted from Photos.")))
         }
         .fullScreenCover(item: $previewPhoto, onDismiss: {
+            previewSnapshot = nil
             if pendingSwipeReview {
                 pendingSwipeReview = false
                 selectedSwipeRoute = viewModel.swipeReviewRoute
             }
         }) { photo in
+            let assets = previewAssets()
             MediaPreviewView(
-                assets: viewModel.filteredPhotos.map(\.asset),
-                startIndex: viewModel.filteredPhotos.firstIndex { $0.id == photo.id } ?? 0,
+                assets: assets,
+                startIndex: assets.firstIndex { $0.id == photo.id } ?? 0,
                 photoService: photoService,
-                onDelete: { await viewModel.delete(assetId: $0.id) },
-                accessory: AccessoryAction(title: "Review with Swipe", systemImage: "hand.draw") {
-                    pendingSwipeReview = true
-                }
+                onDelete: previewDeleteHandler(),
+                accessory: previewAccessory()
             )
         }
     }
@@ -252,6 +260,56 @@ struct SmartCategoriesView: View {
             isPaused: viewModel.isScanPaused,
             onTogglePause: { viewModel.toggleScanPause() }
         )
+    }
+
+    // MARK: - Live Results View
+
+    /// The photos sorted so far, with the scan's status above them. Read-only:
+    /// the list is still growing, so selecting and deleting wait for the end.
+    private func liveResultsView(progress: Float) -> some View {
+        VStack(spacing: 0) {
+            ToolScanningBanner(
+                tint: .pink,
+                progress: progress,
+                detail: L10n.format(
+                    "%lld photos",
+                    fallback: "%lld photos",
+                    viewModel.analyzedPhotoCount
+                ),
+                isPaused: viewModel.isScanPaused,
+                onTogglePause: { viewModel.toggleScanPause() },
+                onCancel: {
+                    HapticHelper.impact(.light)
+                    viewModel.cancelScan()
+                    viewModel.cancelSearch()
+                }
+            )
+
+            categoryChips
+
+            if viewModel.filteredPhotos.isEmpty {
+                Spacer()
+                ProgressView()
+                Spacer()
+            } else {
+                HStack {
+                    Text("\(viewModel.filteredPhotos.count) photos \u{00B7} \(viewModel.activeCategorySize.formattedFileSize)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                }
+                .padding(.horizontal, Spacing.lg)
+                .padding(.bottom, Spacing.sm)
+
+                ScrollView {
+                    LazyVGrid(columns: columns, spacing: Spacing.xs) {
+                        ForEach(viewModel.filteredPhotos) { photo in
+                            photoCell(photo)
+                        }
+                    }
+                }
+            }
+        }
     }
 
     // MARK: - Results View
@@ -437,19 +495,46 @@ struct SmartCategoriesView: View {
             photoService: photoService,
             isSelected: viewModel.selectedIds.contains(photo.id),
             itemName: "photo",
-            onPreview: { previewPhoto = photo },
+            showsSelectionToggle: !viewModel.isScanning,
+            isSelectionDisabled: viewModel.isScanning,
+            onPreview: { openPreview(photo) },
             onToggleSelection: { viewModel.toggleSelection(photo.id) }
         ) {
             Button {
-                previewPhoto = photo
+                openPreview(photo)
             } label: {
                 Label("Preview", systemImage: "eye")
             }
-            Button(role: .destructive) {
-                cellToDelete = photo
-            } label: {
-                Label("Delete", systemImage: "trash")
+            if !viewModel.isScanning {
+                Button(role: .destructive) {
+                    cellToDelete = photo
+                } label: {
+                    Label("Delete", systemImage: "trash")
+                }
             }
         }
+    }
+
+    /// The preview's photos: the frozen list when it opened mid-scan.
+    private func previewAssets() -> [AssetSummary] {
+        previewSnapshot ?? viewModel.filteredPhotos.map(\.asset)
+    }
+
+    /// No delete from a preview of a still-growing scan.
+    private func previewDeleteHandler() -> (@MainActor (AssetSummary) async -> Bool)? {
+        guard previewSnapshot == nil else { return nil }
+        return { await viewModel.delete(assetId: $0.id) }
+    }
+
+    private func previewAccessory() -> AccessoryAction? {
+        guard previewSnapshot == nil else { return nil }
+        return AccessoryAction(title: "Review with Swipe", systemImage: "hand.draw") {
+            pendingSwipeReview = true
+        }
+    }
+
+    private func openPreview(_ photo: CategorizedPhoto) {
+        previewSnapshot = viewModel.isScanning ? viewModel.filteredPhotos.map(\.asset) : nil
+        previewPhoto = photo
     }
 }
