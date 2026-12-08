@@ -355,13 +355,18 @@ struct ToolScanningBanner: View {
 /// The end of a windowed scan's results: how much of the library has been
 /// scanned, and the way to scan more.
 ///
-/// `onScanMore` also fires when the footer appears, so a user who reaches the
-/// end of the results gets the next window without asking. The button stays for
-/// VoiceOver, for a tab with nothing in it, and for a user who stopped scrolling.
-/// The caller ignores the call while a scan is running.
+/// With `autoScan` (the default), `onScanMore` also fires when the footer
+/// appears, so a user who reaches the end of the results gets the next window
+/// without asking. The button stays for VoiceOver, for a tab with nothing in it,
+/// and for a user who stopped scrolling. A caller passes `autoScan: false` where
+/// a scan must wait for a tap: after runs the system ended
+/// (`ScanRunner.mayAutoResume`), and over results a search has filtered. The
+/// button calls `onScanMore` either way. The caller ignores the call while a
+/// scan is running.
 struct ScanMoreFooter: View {
     let scanned: Int
     let total: Int
+    var autoScan = true
     let onScanMore: () -> Void
 
     var body: some View {
@@ -377,7 +382,9 @@ struct ScanMoreFooter: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, Spacing.lg)
-        .onAppear { onScanMore() }
+        .onAppear {
+            if autoScan { onScanMore() }
+        }
     }
 }
 
@@ -470,7 +477,7 @@ struct ScanSessionContinuationView: View {
                 .readableWidth()
 
                 Button("Start Over", role: .destructive) {
-                    scanCoordinator.startOver(tool)
+                    scanCoordinator.startOverDiscardingPartialScan(tool)
                 }
                 .buttonStyle(.bordered)
                 .scaleOnPress()

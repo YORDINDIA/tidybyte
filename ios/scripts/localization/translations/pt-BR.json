@@ -851,7 +851,8 @@
     "Slowed down to free up memory": "Desacelerado para liberar memória",
     "Select and delete once the scan finishes.": "Você poderá selecionar e excluir quando a verificação terminar.",
     "Photos scanned: %lld of %lld": "Fotos verificadas: %lld de %lld",
-    "Scan More": "Verificar mais"
+    "Scan More": "Verificar mais",
+    "None found in the photos scanned so far.": "Nada encontrado nas fotos verificadas até agora."
   },
   "plurals": {
     "%lld issues found": {

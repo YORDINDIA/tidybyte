@@ -292,11 +292,13 @@ struct BlurryPhotosView: View {
                 ProgressView()
             } else if showsScanMore {
                 // No Scan Again here: it would restart, not continue. The
-                // footer's button scans the next window.
+                // footer's button scans the next window. Only part of the
+                // library was scanned, so this does not say the category is
+                // empty.
                 EmptyStateView(
                     icon: "checkmark.circle",
                     title: "All Clear",
-                    message: "No issues found in this category.",
+                    message: "None found in the photos scanned so far.",
                     iconColor: .green
                 )
                 scanMoreFooter
@@ -330,10 +332,15 @@ struct BlurryPhotosView: View {
         }
     }
 
+    /// Starts the next window when it appears, unless the system ended earlier
+    /// runs (`ScanInterruptionGuard`): then only the button starts one.
     private var scanMoreFooter: some View {
-        ScanMoreFooter(scanned: viewModel.scannedCount, total: viewModel.libraryTotal) {
-            viewModel.scanMore()
-        }
+        ScanMoreFooter(
+            scanned: viewModel.scannedCount,
+            total: viewModel.libraryTotal,
+            autoScan: viewModel.allowsAutomaticScanMore,
+            onScanMore: { viewModel.scanMore() }
+        )
     }
 
     @ViewBuilder

@@ -453,15 +453,17 @@ struct SmartCategoriesView: View {
     private var scanMoreSection: some View {
         if !viewModel.isScanning, viewModel.canScanMore {
             if viewModel.isSearchActive {
-                SearchScanMoreRow(
+                ScanMoreFooter(
                     scanned: viewModel.scannedCount,
                     total: viewModel.libraryTotal,
+                    autoScan: false,
                     onScanMore: { viewModel.scanMore() }
                 )
             } else {
                 ScanMoreFooter(
                     scanned: viewModel.scannedCount,
                     total: viewModel.libraryTotal,
+                    autoScan: viewModel.allowsAutomaticScanMore,
                     onScanMore: { viewModel.scanMore() }
                 )
             }
@@ -487,7 +489,7 @@ struct SmartCategoriesView: View {
     private var emptyStateMessage: LocalizedStringKey {
         viewModel.isSearchActive
             ? "Submit a content search or try different words."
-            : "No photos in this category."
+            : (viewModel.hasMore ? "None found in the photos scanned so far." : "No photos in this category.")
     }
 
     private var categoryChips: some View {
@@ -569,27 +571,5 @@ struct SmartCategoriesView: View {
     private func openPreview(_ photo: CategorizedPhoto) {
         previewSnapshot = viewModel.isScanning ? viewModel.filteredPhotos.map(\.asset) : nil
         previewPhoto = photo
-    }
-}
-
-/// `ScanMoreFooter` without the scan on appear, for results a search filtered.
-private struct SearchScanMoreRow: View {
-    let scanned: Int
-    let total: Int
-    let onScanMore: () -> Void
-
-    var body: some View {
-        VStack(spacing: Spacing.sm) {
-            Text(verbatim: L10n.format("Photos scanned: %lld of %lld", scanned, total))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            Button(action: onScanMore) {
-                Text("Scan More")
-                    .font(.subheadline.weight(.semibold))
-            }
-            .buttonStyle(.bordered)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, Spacing.lg)
     }
 }

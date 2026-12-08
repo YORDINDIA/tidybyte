@@ -851,7 +851,8 @@
     "Slowed down to free up memory": "メモリを空けるため速度を落としています",
     "Select and delete once the scan finishes.": "スキャンが終わると、選択と削除ができます。",
     "Photos scanned: %lld of %lld": "スキャン済みの写真: %lld / %lld",
-    "Scan More": "さらにスキャン"
+    "Scan More": "さらにスキャン",
+    "None found in the photos scanned so far.": "ここまでにスキャンした写真では見つかりませんでした。"
   },
   "plurals": {
     "%lld issues found": {

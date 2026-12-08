@@ -851,7 +851,8 @@
     "Slowed down to free up memory": "Замедлено, чтобы освободить память",
     "Select and delete once the scan finishes.": "Выбирать и удалять можно будет после завершения сканирования.",
     "Photos scanned: %lld of %lld": "Просканировано фото: %lld из %lld",
-    "Scan More": "Сканировать ещё"
+    "Scan More": "Сканировать ещё",
+    "None found in the photos scanned so far.": "В уже просканированных фото ничего не найдено."
   },
   "plurals": {
     "%lld issues found": {

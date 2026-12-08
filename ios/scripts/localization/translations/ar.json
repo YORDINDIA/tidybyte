@@ -851,7 +851,8 @@
     "Slowed down to free up memory": "تم تقليل السرعة لتحرير الذاكرة",
     "Select and delete once the scan finishes.": "يمكنك التحديد والحذف بعد انتهاء الفحص.",
     "Photos scanned: %lld of %lld": "تم فحص %lld من %lld صورة",
-    "Scan More": "فحص المزيد"
+    "Scan More": "فحص المزيد",
+    "None found in the photos scanned so far.": "لم يُعثر على شيء في الصور التي تم فحصها حتى الآن."
   },
   "plurals": {
     "%lld issues found": {

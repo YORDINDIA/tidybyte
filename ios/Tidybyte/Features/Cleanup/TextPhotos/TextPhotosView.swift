@@ -269,10 +269,12 @@ struct TextPhotosView: View {
                 } else if viewModel.hasMore {
                     // No Scan Again here: the footer's button scans the next window
                     // and keeps what was scanned, where Scan Again would start over.
+                    // Only part of the library was scanned, so "no photos are
+                    // this old" would claim more than the scan knows.
                     EmptyStateView(
                         icon: "checkmark.circle",
                         title: "All Clear",
-                        message: "No photos full of text are this old.",
+                        message: "None found in the photos scanned so far.",
                         iconColor: .green
                     )
                     scanMoreFooter
@@ -341,28 +343,13 @@ struct TextPhotosView: View {
     /// The end of a partial scan's results. The footer starts the next window
     /// when it appears, so an app that keeps getting ended by the system shows a
     /// plain button instead, which scans only when tapped.
-    @ViewBuilder
     private var scanMoreFooter: some View {
-        if viewModel.allowsAutomaticScanMore {
-            ScanMoreFooter(scanned: viewModel.scannedCount, total: viewModel.libraryTotal) {
-                viewModel.scanMore()
-            }
-        } else {
-            VStack(spacing: Spacing.sm) {
-                Text(verbatim: L10n.format("Photos scanned: %lld of %lld", viewModel.scannedCount, viewModel.libraryTotal))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Button {
-                    viewModel.scanMore()
-                } label: {
-                    Text("Scan More")
-                        .font(.subheadline.weight(.semibold))
-                }
-                .buttonStyle(.bordered)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, Spacing.lg)
-        }
+        ScanMoreFooter(
+            scanned: viewModel.scannedCount,
+            total: viewModel.libraryTotal,
+            autoScan: viewModel.allowsAutomaticScanMore,
+            onScanMore: { viewModel.scanMore() }
+        )
     }
 
     private var ageMenu: some View {

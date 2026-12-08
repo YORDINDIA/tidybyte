@@ -225,6 +225,10 @@ final class BlurryPhotosViewModel {
         beginScan(continuing: true)
     }
 
+    /// Whether the footer may start Scan More by itself when it appears. After
+    /// runs the system ended, only the button starts one (`ScanInterruptionGuard`).
+    var allowsAutomaticScanMore: Bool { scanRunner.mayAutoResume }
+
     /// Leaves the results for the start screen. The next scan starts from the
     /// newest photo, not from the checkpoint a partial scan keeps.
     func discardForNewScan() {
@@ -365,6 +369,7 @@ final class BlurryPhotosViewModel {
         // turn on the main actor) must not touch shared state: `cancelScan()`
         // already moved the UI to `.idle`.
         guard scanRunner.isCurrent(token) else { return }
+        PartialScanDiscard.register(.blurry) { [weak self] in self?.discardSavedPartialScan() }
         // Captured before any await: a library change during the scan bumps the
         // epoch, and this run's result must then be dropped rather than
         // published as a pre-change count.
@@ -719,6 +724,25 @@ final class BlurryPhotosViewModel {
                              window: window)
         // The sensitivity of the scan on screen, not today's setting.
         SavedScanStore.save(scan, name: Self.savedName, stamp: scanStamp)
+        savedScanIsPartial = hasMore
+    }
+
+    /// True when the saved scan on disk is a partial one.
+    @ObservationIgnored private var savedScanIsPartial = false
+
+    /// Empties the saved scan when it is a partial one. Start Over on the
+    /// Cleanup home runs it for a scan still in flight (`PartialScanDiscard`):
+    /// the checkpoint is removed there, and the partial results left in the
+    /// saved scan would come back as a scan to go on with.
+    func discardSavedPartialScan() {
+        guard savedScanIsPartial else { return }
+        savedScanIsPartial = false
+        guard SavedScanStore.canTrustLibrary() else { return }
+        SavedScanStore.save(
+            SavedScan(scannedAt: scannedAt, photos: [], supportsLensSmudge: supportsLensSmudge,
+                      skippedScreenshotCount: 0, skippedAnalysisCount: 0, skippedSmudgeCount: 0),
+            name: Self.savedName, stamp: scanStamp
+        )
     }
 
     /// Shows the last saved scan when nothing is on screen. Photos deleted or
@@ -728,8 +752,10 @@ final class BlurryPhotosViewModel {
         // A checkpoint of a run that stopped at a window is not an interrupted
         // scan: its results are the saved scan below, and Scan More continues
         // it.
-        if scanRunner.mayAutoResume, let checkpoint = await SavedScanStore.loadCheckpoint(
-            CheckpointPayload.self, name: Self.savedName, stamp: sensitivity.rawValue
+        // Only the phase decides, so the checkpoint's payload (every result of
+        // the scan) is not read here. `scan` reads it when a run resumes.
+        if scanRunner.mayAutoResume, let checkpoint = await SavedScanStore.loadCheckpointHeader(
+            name: Self.savedName, stamp: sensitivity.rawValue
         ), checkpoint.phase != Self.windowPhase {
             guard scanState == .idle, analyzedPhotos.isEmpty else { return }
             startScan()

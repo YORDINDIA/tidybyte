@@ -851,7 +851,8 @@
     "Slowed down to free up memory": "मेमोरी खाली करने के लिए धीमा किया गया",
     "Select and delete once the scan finishes.": "स्कैन पूरा होने के बाद चुनें और हटाएँ।",
     "Photos scanned: %lld of %lld": "स्कैन की गई फ़ोटो: %lld / %lld",
-    "Scan More": "और स्कैन करें"
+    "Scan More": "और स्कैन करें",
+    "None found in the photos scanned so far.": "अब तक स्कैन की गई फ़ोटो में कुछ नहीं मिला।"
   },
   "plurals": {
     "%lld issues found": {

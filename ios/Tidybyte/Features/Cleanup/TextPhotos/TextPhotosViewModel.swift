@@ -388,7 +388,9 @@ final class TextPhotosViewModel {
     /// if it were the whole library.
     @ObservationIgnored private var savedScanIsPartial = false
 
-    private func discardSavedPartialScan() {
+    /// Also what Start Over on the Cleanup home runs for a scan still in flight
+    /// (`PartialScanDiscard`), where no screen is left to do it.
+    func discardSavedPartialScan() {
         guard savedScanIsPartial else { return }
         savedScanIsPartial = false
         guard SavedScanStore.canTrustLibrary() else { return }
@@ -404,19 +406,33 @@ final class TextPhotosViewModel {
         guard scanState == .idle, photos.isEmpty else { return }
         // The window a finished partial scan stopped at, when that is the checkpoint.
         var window: CheckpointPayload?
-        if let checkpoint = await SavedScanStore.loadCheckpoint(
-            CheckpointPayload.self, name: Self.savedName, stamp: TextPhotoScan.checkpointStamp
+        // The header says what kind of checkpoint this is without reading its
+        // payload (every result of the scan, plus the whole candidate list).
+        if let header = await SavedScanStore.loadCheckpointHeader(
+            name: Self.savedName, stamp: TextPhotoScan.checkpointStamp
         ) {
             guard scanState == .idle, photos.isEmpty else { return }
             // A saved scan is trusted only with full access, so the window must have
-            // been scanned with full access too.
-            if SavedScanStore.canTrustLibrary(), TextPhotoScan.isContinuableWindow(
-                phase: checkpoint.phase, cursor: checkpoint.payload.cursor,
-                listCount: checkpoint.payload.candidateIds.count,
-                scopeMatches: checkpoint.scope == .full
-            ) {
-                // Not a run to resume: its results are saved, and Scan More goes on.
-                window = checkpoint.payload
+            // been scanned with full access too. Only a checkpoint that can still
+            // be such a window needs its payload: the list and cursor to go on from.
+            if SavedScanStore.canTrustLibrary(), header.phase == TextPhotoScan.partialPhase, header.scope == .full {
+                let checkpoint = await SavedScanStore.loadCheckpoint(
+                    CheckpointPayload.self, name: Self.savedName, stamp: TextPhotoScan.checkpointStamp
+                )
+                guard scanState == .idle, photos.isEmpty else { return }
+                if let checkpoint {
+                    if TextPhotoScan.isContinuableWindow(
+                        phase: checkpoint.phase, cursor: checkpoint.payload.cursor,
+                        listCount: checkpoint.payload.candidateIds.count,
+                        scopeMatches: checkpoint.scope == .full
+                    ) {
+                        // Not a run to resume: its results are saved, and Scan More goes on.
+                        window = checkpoint.payload
+                    } else if scanRunner.mayAutoResume {
+                        startScan()
+                        return
+                    }
+                }
             } else if scanRunner.mayAutoResume {
                 startScan()
                 return
@@ -639,6 +655,7 @@ final class TextPhotosViewModel {
     /// first `ScanWindow.windowSize` of them, and ends as a partial scan.
     func scan(token: Int, continuing: Bool = false) async {
         guard scanRunner.isCurrent(token) else { return }
+        PartialScanDiscard.register(.textPhotos) { [weak self] in self?.discardSavedPartialScan() }
         // Captured before any await, so a library change during the scan drops
         // this run's count instead of publishing a pre-change one.
         let scanStart = ScanResults.captureStart(for: .textPhotos)

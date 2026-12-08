@@ -851,7 +851,8 @@
     "Slowed down to free up memory": "已降低速度，以释放内存",
     "Select and delete once the scan finishes.": "扫描完成后即可选择并删除。",
     "Photos scanned: %lld of %lld": "已扫描照片:%lld / %lld",
-    "Scan More": "扫描更多"
+    "Scan More": "扫描更多",
+    "None found in the photos scanned so far.": "在目前已扫描的照片中未发现。"
   },
   "plurals": {
     "%lld issues found": {

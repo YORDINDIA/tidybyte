@@ -356,6 +356,10 @@ final class SmartCategoriesViewModel {
         beginScan(continuing: true)
     }
 
+    /// Whether the footer may start Scan More by itself when it appears. After
+    /// runs the system ended, only the button starts one (`ScanInterruptionGuard`).
+    var allowsAutomaticScanMore: Bool { scanRunner.mayAutoResume }
+
     /// Leaves the results for the start screen. The next scan starts from the
     /// newest photo, not from the checkpoint a partial scan keeps.
     func discardForNewScan() {
@@ -441,6 +445,7 @@ final class SmartCategoriesViewModel {
         // turn on the main actor) must not touch shared state: `cancelScan()`
         // already moved the UI to `.idle`.
         guard scanRunner.isCurrent(token) else { return }
+        PartialScanDiscard.register(.smartCategories) { [weak self] in self?.discardSavedPartialScan() }
         // The next window continues the scan on screen. If that scan is gone
         // (New Scan, a delete in flight) there is nothing to continue.
         if continuing, !(canScanMore && scanState == .completed && !isDeleting) { return }
@@ -740,6 +745,24 @@ final class SmartCategoriesViewModel {
             name: Self.savedName,
             stamp: scanStamp
         )
+        savedScanIsPartial = hasMore
+    }
+
+    /// True when the saved scan on disk is a partial one.
+    @ObservationIgnored private var savedScanIsPartial = false
+
+    /// Empties the saved scan when it is a partial one. Start Over on the
+    /// Cleanup home runs it for a scan still in flight (`PartialScanDiscard`):
+    /// the checkpoint is removed there, and the partial results left in the
+    /// saved scan would come back as a scan to go on with.
+    func discardSavedPartialScan() {
+        guard savedScanIsPartial else { return }
+        savedScanIsPartial = false
+        guard SavedScanStore.canTrustLibrary() else { return }
+        SavedScanStore.save(
+            SavedScan(scannedAt: scannedAt, photos: [], skippedAnalysisCount: 0, analyzedPhotoCount: 0),
+            name: Self.savedName, stamp: scanStamp
+        )
     }
 
     /// Shows the last saved scan when nothing is on screen. Photos deleted or
@@ -748,8 +771,10 @@ final class SmartCategoriesViewModel {
         loadSummaries: @MainActor ([String]) async -> [String: AssetSummary] = SavedScanStore.summaries(for:)
     ) async {
         guard scanState == .idle, categorizedPhotos.isEmpty else { return }
-        if scanRunner.mayAutoResume, let checkpoint = await SavedScanStore.loadCheckpoint(
-            CheckpointPayload.self, name: Self.savedName, stamp: sensitivity.rawValue
+        // Only the phase decides, so the checkpoint's payload (every result of
+        // the scan) is not read here. `scan` reads it when a run resumes.
+        if scanRunner.mayAutoResume, let checkpoint = await SavedScanStore.loadCheckpointHeader(
+            name: Self.savedName, stamp: sensitivity.rawValue
         ) {
             guard scanState == .idle, categorizedPhotos.isEmpty else { return }
             // An interrupted run goes on by itself. A scan that stopped at a

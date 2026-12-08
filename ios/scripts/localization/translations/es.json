@@ -851,7 +851,8 @@
     "Slowed down to free up memory": "Ralentizado para liberar memoria",
     "Select and delete once the scan finishes.": "Podrás seleccionar y eliminar cuando termine el análisis.",
     "Photos scanned: %lld of %lld": "Fotos analizadas: %lld de %lld",
-    "Scan More": "Analizar más"
+    "Scan More": "Analizar más",
+    "None found in the photos scanned so far.": "No se encontró nada en las fotos analizadas hasta ahora."
   },
   "plurals": {
     "%lld issues found": {

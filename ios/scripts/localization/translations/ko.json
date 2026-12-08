@@ -851,7 +851,8 @@
     "Slowed down to free up memory": "메모리를 확보하려고 속도를 줄였습니다",
     "Select and delete once the scan finishes.": "검사가 끝나면 선택하고 삭제할 수 있어요.",
     "Photos scanned: %lld of %lld": "검사한 사진: %lld / %lld",
-    "Scan More": "더 검사하기"
+    "Scan More": "더 검사하기",
+    "None found in the photos scanned so far.": "지금까지 검사한 사진에서는 찾지 못했습니다."
   },
   "plurals": {
     "%lld issues found": {

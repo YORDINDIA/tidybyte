@@ -851,7 +851,8 @@
     "Slowed down to free up memory": "הואט כדי לפנות זיכרון",
     "Select and delete once the scan finishes.": "אפשר לבחור ולמחוק לאחר שהסריקה תסתיים.",
     "Photos scanned: %lld of %lld": "תמונות שנסרקו: %lld מתוך %lld",
-    "Scan More": "סרוק עוד"
+    "Scan More": "סרוק עוד",
+    "None found in the photos scanned so far.": "לא נמצא דבר בתמונות שנסרקו עד כה."
   },
   "plurals": {
     "%lld issues found": {
