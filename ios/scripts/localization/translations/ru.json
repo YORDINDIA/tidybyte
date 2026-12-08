@@ -852,7 +852,8 @@
     "Select and delete once the scan finishes.": "Выбирать и удалять можно будет после завершения сканирования.",
     "Photos scanned: %lld of %lld": "Просканировано фото: %lld из %lld",
     "Scan More": "Сканировать ещё",
-    "None found in the photos scanned so far.": "В уже просканированных фото ничего не найдено."
+    "None found in the photos scanned so far.": "В уже просканированных фото ничего не найдено.",
+    "Nothing Yet": "Пока ничего"
   },
   "plurals": {
     "%lld issues found": {

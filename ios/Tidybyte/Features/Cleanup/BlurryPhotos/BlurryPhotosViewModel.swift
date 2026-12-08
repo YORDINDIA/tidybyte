@@ -57,6 +57,15 @@ struct BlurryScanPlan: Sendable {
         let eligiblePending = pending.count - ineligiblePending.count
         // Only photos the scan analyzes count toward the window. Screenshots
         // and portraits are skipped in an instant.
+        //
+        // The budget counts photos not finished when this run starts. A run that
+        // resumes a window the system ended therefore analyzes up to `windowSize`
+        // more photos on top of the ones that window had done, fewer than two
+        // windows in all. A window is a soft bound: counting from where the
+        // interrupted window began would need its start in every checkpoint, and
+        // a resumed run sorts those photos in among the older finished ones. The
+        // results show as they are found, Pause and Cancel keep them, and
+        // `ScanInterruptionGuard` bounds how often it can happen.
         let budget = ScanWindow.budget(remaining: eligiblePending)
         let ordered = done + pending
         let cut = ScanWindow.cutIndex(
@@ -230,15 +239,24 @@ final class BlurryPhotosViewModel {
     var allowsAutomaticScanMore: Bool { scanRunner.mayAutoResume }
 
     /// Leaves the results for the start screen. The next scan starts from the
-    /// newest photo, not from the checkpoint a partial scan keeps.
+    /// newest photo, not from the checkpoint a partial scan keeps. A partial
+    /// saved scan goes with the checkpoint: left behind, the next launch would
+    /// restore it with a footer, and Scan More would scan photos that have no
+    /// result again. A saved scan of the whole library stays.
     func discardForNewScan() {
         cancelScan(persistCheckpoint: false)
         SavedScanStore.removeCheckpoint(name: Self.savedName)
+        discardSavedPartialScan()
+        forgetWindow()
+        scanState = .idle
+    }
+
+    /// Forgets which window the results on screen came from.
+    private func forgetWindow() {
         hasMore = false
         scannedCount = 0
         libraryTotal = 0
         processedIdsInMemory = []
-        scanState = .idle
     }
 
     /// A scan task exists, even if it has not reached `.scanning` yet.
@@ -263,7 +281,15 @@ final class BlurryPhotosViewModel {
         guard let token = scanRunner.currentToken else { return }
         suppressCheckpointSaves = !persistCheckpoint
         if persistCheckpoint { saveCheckpoint(token: token) }
-        if scanRunner.cancel(), case .scanning = scanState {
+        let cancelled = scanRunner.cancel()
+        if cancelled, !persistCheckpoint {
+            // Start Over on the scan banner. Its caller removes the checkpoint a
+            // partial scan continues from, so the partial results saved beside
+            // it must go too, and the window they came from is forgotten.
+            discardSavedPartialScan()
+            forgetWindow()
+        }
+        if cancelled, case .scanning = scanState {
             scanState = .idle
             clearLiveResults()
         }
@@ -375,9 +401,19 @@ final class BlurryPhotosViewModel {
         // published as a pre-change count.
         let scanStart = ScanResults.captureStart(for: .blurry)
         let scanEpoch = scanStart.epoch
-        let savedCheckpoint = await SavedScanStore.loadCheckpoint(
-            CheckpointPayload.self, name: Self.savedName, stamp: sensitivity.rawValue
-        )
+        // The next window of a scan on screen already knows what the windows so
+        // far finished (`processedIdsInMemory`), so it does not read the
+        // checkpoint: on a large library that is megabytes. A scan restored from
+        // disk has no ids in memory, so its first Scan More reads the file.
+        // Decided before any await, and with the rule `isContinuation` applies
+        // below, so a run that is not a continuation still reads it.
+        let continuesInMemory = continuing && canScanMore && scanState == .completed && !processedIdsInMemory.isEmpty
+        var savedCheckpoint: SavedScanStore.ScanCheckpoint<CheckpointPayload>?
+        if !continuesInMemory {
+            savedCheckpoint = await SavedScanStore.loadCheckpoint(
+                CheckpointPayload.self, name: Self.savedName, stamp: sensitivity.rawValue
+            )
+        }
         // Cancelled while the checkpoint was read: `cancelScan()` has already
         // settled the UI, and this run must not move it to `.scanning` again.
         guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
@@ -753,17 +789,31 @@ final class BlurryPhotosViewModel {
         // scan: its results are the saved scan below, and Scan More continues
         // it.
         // Only the phase decides, so the checkpoint's payload (every result of
-        // the scan) is not read here. `scan` reads it when a run resumes.
-        if scanRunner.mayAutoResume, let checkpoint = await SavedScanStore.loadCheckpointHeader(
+        // the scan) is not read here. `scan` reads it when a run resumes. A
+        // checkpoint whose payload turns out unreadable then starts a scan from
+        // the newest photo, which replaces the checkpoint on its first write and
+        // leaves the saved scan alone until it finishes.
+        var interrupted = false
+        if let checkpoint = await SavedScanStore.loadCheckpointHeader(
             name: Self.savedName, stamp: sensitivity.rawValue
         ), checkpoint.phase != Self.windowPhase {
             guard scanState == .idle, analyzedPhotos.isEmpty else { return }
-            startScan()
-            return
+            if scanRunner.mayAutoResume {
+                startScan()
+                return
+            }
+            interrupted = true
         }
         guard scanState == .idle, analyzedPhotos.isEmpty, SavedScanStore.canTrustLibrary() else { return }
         let stamp = sensitivity.rawValue
         guard let saved = await SavedScanStore.load(SavedScan.self, name: Self.savedName, stamp: stamp) else { return }
+        // The system ended runs of this scan, so it no longer resumes by itself.
+        // Its saved scan is only the part found before the last window, and the
+        // checkpoint holds what the window found since. Showing the saved scan
+        // with a footer would let Scan More skip those photos with their results
+        // lost, so the start screen stays, and Start Analysis resumes the
+        // checkpoint. A finished scan of the whole library still shows.
+        if interrupted, saved.payload.window != nil { return }
         let epoch = ScanResults.epoch
         let summaries = await loadSavedAssets(saved.payload.photos.map(\.id))
         let picks = await SavedScanStore.selection(name: Self.savedName)

@@ -852,7 +852,8 @@
     "Select and delete once the scan finishes.": "സ്കാൻ പൂർത്തിയായ ശേഷം തിരഞ്ഞെടുക്കാനും ഇല്ലാതാക്കാനും കഴിയും.",
     "Photos scanned: %lld of %lld": "സ്കാൻ ചെയ്ത ഫോട്ടോകൾ: %lld / %lld",
     "Scan More": "കൂടുതൽ സ്കാൻ ചെയ്യുക",
-    "None found in the photos scanned so far.": "ഇതുവരെ സ്കാൻ ചെയ്ത ഫോട്ടോകളിൽ ഒന്നും കണ്ടെത്തിയില്ല."
+    "None found in the photos scanned so far.": "ഇതുവരെ സ്കാൻ ചെയ്ത ഫോട്ടോകളിൽ ഒന്നും കണ്ടെത്തിയില്ല.",
+    "Nothing Yet": "ഇതുവരെ ഒന്നുമില്ല"
   },
   "plurals": {
     "%lld issues found": {

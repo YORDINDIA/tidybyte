@@ -852,7 +852,8 @@
     "Select and delete once the scan finishes.": "スキャンが終わると、選択と削除ができます。",
     "Photos scanned: %lld of %lld": "スキャン済みの写真: %lld / %lld",
     "Scan More": "さらにスキャン",
-    "None found in the photos scanned so far.": "ここまでにスキャンした写真では見つかりませんでした。"
+    "None found in the photos scanned so far.": "ここまでにスキャンした写真では見つかりませんでした。",
+    "Nothing Yet": "まだありません"
   },
   "plurals": {
     "%lld issues found": {

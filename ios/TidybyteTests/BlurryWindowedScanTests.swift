@@ -17,6 +17,9 @@ final class BlurryWindowedScanTests: XCTestCase {
 
     private typealias Window = BlurryPhotosViewModel.SavedScan.Window
 
+    /// Where crash-loop protection counts runs the system ended.
+    private static let interruptionKey = "scanInterruptions.blurry"
+
     override func setUp() async throws {
         try await super.setUp()
         originalDirectory = SavedScanStore.directory
@@ -29,10 +32,12 @@ final class BlurryWindowedScanTests: XCTestCase {
         SavedScanStore.canTrustLibrary = { true }
         SavedScanStore.canPersistScan = { true }
         AppPreferences.saveBlurSensitivity(.medium)
+        UserDefaults.standard.removeObject(forKey: Self.interruptionKey)
         ScanResults.resetForTesting()
     }
 
     override func tearDown() async throws {
+        UserDefaults.standard.removeObject(forKey: Self.interruptionKey)
         SavedScanStore.removeAll()
         SavedScanStore.directory = originalDirectory
         SavedScanStore.isEnabled = originalEnabled
@@ -211,6 +216,20 @@ final class BlurryWindowedScanTests: XCTestCase {
         XCTAssertEqual(plan.eligibleScanned, 20)
     }
 
+    /// The budget counts from the cursor the run resumes at, so a window the
+    /// system ended is followed by a run of a full window, not by its remainder.
+    /// A window is a soft bound (see `BlurryScanPlan.make`); this pins that choice.
+    func testAResumedWindowCountsItsBudgetFromTheCursorAndMayRunPastTheWindow() {
+        let photos = library(4_000)
+        let finished = Set(photos.prefix(400).map(\.id))
+        let plan = BlurryScanPlan.make(photos: photos, finished: finished)
+        XCTAssertTrue(plan.isPartial)
+        XCTAssertEqual(plan.resumeIndex, 400)
+        XCTAssertEqual(plan.cutIndex - plan.resumeIndex, ScanWindow.windowSize)
+        XCTAssertEqual(plan.eligibleScanned, 400 + ScanWindow.windowSize)
+        XCTAssertLessThan(plan.cutIndex, 2 * ScanWindow.windowSize, "fewer than two windows in all")
+    }
+
     // MARK: - Windows across runs
 
     func testWindowsCoverTheLibraryOnceNewestFirstAndTheLastRunFinishesIt() {
@@ -377,17 +396,36 @@ final class BlurryWindowedScanTests: XCTestCase {
         XCTAssertEqual(partial.scanProgress, 0.5)
     }
 
-    func testNewScanLeavesThePartialScanAndItsCheckpointBehind() async {
-        let model = await restoredModel(ids: ["a"], window: Window(scanned: 1_000, total: 24_000))
+    private func writeCheckpoint(phase: String) async {
         SavedScanStore.saveCheckpoint(
             BlurryPhotosViewModel.CheckpointPayload(
-                assetIds: ["a"], cursor: 1, photos: [], supportsLensSmudge: false, skippedScreenshotCount: 0,
-                skippedAnalysisCount: 0, skippedSmudgeCount: 0, selectedIds: []
+                assetIds: ["a", "b", "c"], cursor: 2,
+                photos: ["a", "b"].map { .init(id: $0, blurScore: 0.8, luminance: 0.4, categories: [.blurry],
+                                              smudgeConfidence: nil, modified: nil) },
+                supportsLensSmudge: false, skippedScreenshotCount: 0, skippedAnalysisCount: 0,
+                skippedSmudgeCount: 0, selectedIds: []
             ),
             name: BlurryPhotosViewModel.savedName, stamp: BlurSensitivity.medium.rawValue,
-            phase: "window", cursor: 1, processedCount: 1, totalCount: 1, progress: 1,
+            phase: phase, cursor: 2, processedCount: 2, totalCount: 3, progress: 0.66,
             libraryEpoch: 0, scope: .full, runID: UUID(), startedAt: .now
         )
+        await SavedScanStore.flush()
+    }
+
+    private func freshModel(ids: [String]) -> BlurryPhotosViewModel {
+        let byID = Dictionary(uniqueKeysWithValues: ids.map { ($0, photo($0, day: 1)) })
+        return BlurryPhotosViewModel(loadSavedAssets: { _ in byID }, existingAssetIDs: { Set($0) })
+    }
+
+    // MARK: - New Scan and Start Over
+
+    /// New Scan in the results menu drops what the next scan must not continue
+    /// from: the checkpoint, and the partial results saved beside it. Left behind,
+    /// the next launch would restore them with a footer, and Scan More would scan
+    /// photos that have no result again.
+    func testNewScanEmptiesThePartialScanAndDropsItsCheckpoint() async {
+        let model = await restoredModel(ids: ["a"], window: Window(scanned: 1_000, total: 24_000))
+        await writeCheckpoint(phase: "window")
         model.discardForNewScan()
         XCTAssertEqual(model.scanState, .idle)
         XCTAssertFalse(model.hasMore)
@@ -397,5 +435,104 @@ final class BlurryWindowedScanTests: XCTestCase {
                                                              name: BlurryPhotosViewModel.savedName,
                                                              stamp: BlurSensitivity.medium.rawValue)
         XCTAssertNil(checkpoint, "the next scan starts from the newest photo")
+
+        let saved = await SavedScanStore.load(BlurryPhotosViewModel.SavedScan.self, name: BlurryPhotosViewModel.savedName,
+                                              stamp: BlurSensitivity.medium.rawValue)
+        XCTAssertEqual(saved?.payload.photos.count, 0, "the partial results are gone from disk")
+        XCTAssertNil(saved?.payload.window)
+
+        // The next launch shows the start screen, not a partial scan with a footer.
+        let next = freshModel(ids: ["a"])
+        await next.restoreSavedScan()
+        XCTAssertEqual(next.scanState, .idle)
+        XCTAssertTrue(next.analyzedPhotos.isEmpty)
+        XCTAssertFalse(next.hasMore)
+    }
+
+    func testNewScanLeavesAFinishedScanOfTheWholeLibraryAlone() async {
+        let model = await restoredModel(ids: ["a"], window: nil)
+        model.discardForNewScan()
+        XCTAssertEqual(model.scanState, .idle)
+        let next = freshModel(ids: ["a"])
+        await next.restoreSavedScan()
+        XCTAssertEqual(next.analyzedPhotos.map(\.id), ["a"], "the last finished scan is still the one to show")
+        XCTAssertFalse(next.hasMore)
+    }
+
+    /// Start Over on the banner of the window that Scan More started: the view
+    /// removes the checkpoint, and cancelling without a checkpoint empties the
+    /// partial results saved from the windows before it.
+    func testStartOverOnTheBannerOfAScanMoreEmptiesThePartialScan() async {
+        let model = await restoredModel(ids: ["a"], window: Window(scanned: 1_000, total: 24_000))
+        await writeCheckpoint(phase: "window")
+        model.scanMore()
+        XCTAssertTrue(model.isScanTaskActive)
+        model.scanState = .scanning(0.3)
+
+        SavedScanStore.removeCheckpoint(name: BlurryPhotosViewModel.savedName)
+        model.cancelScan(persistCheckpoint: false)
+
+        XCTAssertFalse(model.isScanTaskActive)
+        XCTAssertEqual(model.scanState, .idle)
+        XCTAssertFalse(model.hasMore, "the window those results came from is forgotten")
+        XCTAssertFalse(model.canScanMore)
+        let next = freshModel(ids: ["a"])
+        await next.restoreSavedScan()
+        XCTAssertEqual(next.scanState, .idle)
+        XCTAssertTrue(next.analyzedPhotos.isEmpty)
+        XCTAssertFalse(next.hasMore)
+    }
+
+    /// Cancel keeps both files: the checkpoint resumes the window, and the saved
+    /// scan is what the screen shows until it does.
+    func testCancelOnTheBannerKeepsThePartialScan() async {
+        let model = await restoredModel(ids: ["a"], window: Window(scanned: 1_000, total: 24_000))
+        model.scanMore()
+        XCTAssertTrue(model.isScanTaskActive)
+        model.scanState = .scanning(0.3)
+        model.cancelScan()
+        XCTAssertEqual(model.scanState, .idle)
+
+        let saved = await SavedScanStore.load(BlurryPhotosViewModel.SavedScan.self, name: BlurryPhotosViewModel.savedName,
+                                              stamp: BlurSensitivity.medium.rawValue)
+        XCTAssertEqual(saved?.payload.photos.map(\.id), ["a"])
+        XCTAssertEqual(saved?.payload.window, Window(scanned: 1_000, total: 24_000))
+    }
+
+    // MARK: - Restoring after runs the system ended
+
+    func testAnInterruptedCheckpointResumesWhenTheScreenOpens() async {
+        await writeCheckpoint(phase: "analyze")
+        let model = await restoredModel(ids: ["a", "b"], window: Window(scanned: 2, total: 3))
+        defer { model.cancelScan(persistCheckpoint: false) }
+        XCTAssertTrue(model.isScanTaskActive, "an interrupted run goes on by itself")
+    }
+
+    /// After two runs in a row that the system ended, the screen stops resuming.
+    /// The saved scan is the part found before the interrupted window, and Scan
+    /// More over it would skip the photos that window did, with their results
+    /// only in the checkpoint. The start screen stays, and Start Analysis resumes.
+    func testAPartialScanBehindAnInterruptedCheckpointStaysOnTheStartScreenWhenResumingIsOff() async {
+        UserDefaults.standard.set(ScanInterruptionGuard.maxAutoResumes, forKey: Self.interruptionKey)
+        await writeCheckpoint(phase: "analyze")
+        let model = await restoredModel(ids: ["a"], window: Window(scanned: 1_000, total: 24_000))
+        XCTAssertFalse(model.isScanTaskActive)
+        XCTAssertEqual(model.scanState, .idle)
+        XCTAssertTrue(model.analyzedPhotos.isEmpty)
+        XCTAssertFalse(model.hasMore)
+        let kept = await SavedScanStore.loadCheckpoint(BlurryPhotosViewModel.CheckpointPayload.self,
+                                                       name: BlurryPhotosViewModel.savedName,
+                                                       stamp: BlurSensitivity.medium.rawValue)
+        XCTAssertEqual(kept?.phase, "analyze", "Start Analysis resumes it")
+    }
+
+    func testAFinishedScanStillShowsBehindAnInterruptedCheckpointWhenResumingIsOff() async {
+        UserDefaults.standard.set(ScanInterruptionGuard.maxAutoResumes, forKey: Self.interruptionKey)
+        await writeCheckpoint(phase: "analyze")
+        let model = await restoredModel(ids: ["a"], window: nil)
+        XCTAssertFalse(model.isScanTaskActive)
+        XCTAssertEqual(model.scanState, .completed)
+        XCTAssertEqual(model.analyzedPhotos.map(\.id), ["a"])
+        XCTAssertFalse(model.hasMore)
     }
 }

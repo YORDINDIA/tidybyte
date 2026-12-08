@@ -852,7 +852,8 @@
     "Select and delete once the scan finishes.": "স্ক্যান শেষ হলে নির্বাচন ও মুছে ফেলতে পারবেন।",
     "Photos scanned: %lld of %lld": "স্ক্যান করা ছবি: %lld / %lld",
     "Scan More": "আরও স্ক্যান করুন",
-    "None found in the photos scanned so far.": "এখন পর্যন্ত স্ক্যান করা ছবিগুলিতে কিছু পাওয়া যায়নি।"
+    "None found in the photos scanned so far.": "এখন পর্যন্ত স্ক্যান করা ছবিগুলিতে কিছু পাওয়া যায়নি।",
+    "Nothing Yet": "এখনও কিছু নেই"
   },
   "plurals": {
     "%lld issues found": {

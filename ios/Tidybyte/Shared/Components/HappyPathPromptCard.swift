@@ -58,7 +58,12 @@ enum FeedbackMail {
         // Crash and hang summaries iOS gave the app (binary names and counts
         // only), so a report says what happened. Shown in the composer first.
         let recent = CrashDiagnosticsStore.recentLines()
-        return recent.isEmpty ? base : base + "\nRecent crash and hang reports:\n" + recent.joined(separator: "\n")
+        guard !recent.isEmpty else { return base }
+        return """
+        \(base)
+        Recent crash and hang reports:
+        \(recent.joined(separator: "\n"))
+        """
     }
 
     private static var deviceModelIdentifier: String {

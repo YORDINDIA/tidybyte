@@ -294,14 +294,14 @@ struct BlurryPhotosView: View {
                 // No Scan Again here: it would restart, not continue. The
                 // footer's button scans the next window. Only part of the
                 // library was scanned, so this does not say the category is
-                // empty.
+                // empty, and the glyph is not the green check of a clean scan.
                 EmptyStateView(
-                    icon: "checkmark.circle",
-                    title: "All Clear",
+                    icon: "magnifyingglass",
+                    title: "Nothing Yet",
                     message: "None found in the photos scanned so far.",
-                    iconColor: .green
+                    iconColor: .secondary
                 )
-                scanMoreFooter
+                scanMoreFooter(isEmptyState: true)
             } else {
                 EmptyStateView(
                     icon: "checkmark.circle",
@@ -325,20 +325,22 @@ struct BlurryPhotosView: View {
                         }
                     }
                     if showsScanMore {
-                        scanMoreFooter
+                        scanMoreFooter(isEmptyState: false)
                     }
                 }
             }
         }
     }
 
-    /// Starts the next window when it appears, unless the system ended earlier
-    /// runs (`ScanInterruptionGuard`): then only the button starts one.
-    private var scanMoreFooter: some View {
+    /// Starts the next window when it appears at the end of a grid, unless the
+    /// system ended earlier runs (`ScanInterruptionGuard`): then only the button
+    /// starts one. A tab with nothing in it shows the footer at once, so it waits
+    /// for a tap: merely opening an empty tab must not start minutes of scanning.
+    private func scanMoreFooter(isEmptyState: Bool) -> some View {
         ScanMoreFooter(
             scanned: viewModel.scannedCount,
             total: viewModel.libraryTotal,
-            autoScan: viewModel.allowsAutomaticScanMore,
+            autoScan: viewModel.allowsAutomaticScanMore && !isEmptyState,
             onScanMore: { viewModel.scanMore() }
         )
     }

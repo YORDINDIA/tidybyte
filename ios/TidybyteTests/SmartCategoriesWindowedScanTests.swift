@@ -14,6 +14,9 @@ final class SmartCategoriesWindowedScanTests: XCTestCase {
     private var originalTrust: (() -> Bool)!
     private var originalCanPersist: (() -> Bool)!
 
+    /// Where crash-loop protection counts runs the system ended.
+    private static let interruptionKey = "scanInterruptions.smartCategories"
+
     override func setUp() async throws {
         try await super.setUp()
         originalDirectory = SavedScanStore.directory
@@ -26,11 +29,12 @@ final class SmartCategoriesWindowedScanTests: XCTestCase {
         SavedScanStore.canPersistScan = { true }
         // The screen restores an interrupted scan by itself only while crash-loop
         // protection allows it; start every test from a clean count.
-        UserDefaults.standard.removeObject(forKey: "scanInterruptions.smartCategories")
+        UserDefaults.standard.removeObject(forKey: Self.interruptionKey)
         ScanResults.resetForTesting()
     }
 
     override func tearDown() async throws {
+        UserDefaults.standard.removeObject(forKey: Self.interruptionKey)
         SavedScanStore.removeAll()
         SavedScanStore.directory = originalDirectory
         SavedScanStore.isEnabled = originalEnabled
@@ -328,7 +332,11 @@ final class SmartCategoriesWindowedScanTests: XCTestCase {
         await search?.value
     }
 
-    func testANewScanDropsThePartialScanAndItsCheckpoint() async throws {
+    /// New Scan in the results menu drops what the next scan must not continue
+    /// from: the checkpoint, and the partial results saved beside it. Left behind,
+    /// the next launch would restore them with a footer, and Scan More would scan
+    /// photos that have no result again.
+    func testANewScanEmptiesThePartialScanAndDropsItsCheckpoint() async throws {
         try await saveScan(scanned: 1_000, total: 4_000)
         await saveWindowCheckpoint(phase: "window")
         let model = SmartCategoriesViewModel()
@@ -343,6 +351,103 @@ final class SmartCategoriesWindowedScanTests: XCTestCase {
             WindowCheckpointPayload.self, name: SmartCategoriesViewModel.savedName, stamp: currentStamp
         )
         XCTAssertNil(checkpoint, "the next scan starts from the newest photo")
+
+        let saved = await SavedScanStore.load(
+            SmartCategoriesViewModel.SavedScan.self, name: SmartCategoriesViewModel.savedName, stamp: currentStamp
+        )
+        XCTAssertEqual(saved?.payload.photos.count, 0, "the partial results are gone from disk")
+        XCTAssertNil(saved?.payload.scannedCount)
+
+        // The next launch shows the start screen, not a partial scan with a footer.
+        let next = SmartCategoriesViewModel()
+        await next.restoreSavedScan { _ in self.library(["a", "b"]) }
+        XCTAssertEqual(next.scanState, .idle)
+        XCTAssertTrue(next.categorizedPhotos.isEmpty)
+        XCTAssertFalse(next.hasMore)
+    }
+
+    func testANewScanLeavesAFinishedScanOfTheWholeLibraryAlone() async throws {
+        try await saveScan(scanned: nil, total: nil)
+        let model = SmartCategoriesViewModel()
+        await model.restoreSavedScan { _ in self.library(["a", "b"]) }
+        model.discardForNewScan()
+        XCTAssertEqual(model.scanState, .idle)
+        let next = SmartCategoriesViewModel()
+        await next.restoreSavedScan { _ in self.library(["a", "b"]) }
+        XCTAssertEqual(next.categorizedPhotos.map(\.id), ["a", "b"], "the last finished scan is still the one to show")
+        XCTAssertFalse(next.hasMore)
+    }
+
+    /// Start Over on the banner of the window that Scan More started: the view
+    /// removes the checkpoint, and cancelling without a checkpoint empties the
+    /// partial results saved from the windows before it.
+    func testStartOverOnTheBannerOfAScanMoreEmptiesThePartialScan() async throws {
+        try await saveScan(scanned: 1_000, total: 4_000)
+        await saveWindowCheckpoint(phase: "window")
+        let model = SmartCategoriesViewModel()
+        await model.restoreSavedScan { _ in self.library(["a", "b"]) }
+        model.scanMore()
+        model.scanState = .scanning(0.3)
+
+        SavedScanStore.removeCheckpoint(name: SmartCategoriesViewModel.savedName)
+        model.cancelScan(persistCheckpoint: false)
+
+        XCTAssertEqual(model.scanState, .idle)
+        XCTAssertFalse(model.hasMore)
+        XCTAssertFalse(model.canScanMore)
+        let next = SmartCategoriesViewModel()
+        await next.restoreSavedScan { _ in self.library(["a", "b"]) }
+        XCTAssertEqual(next.scanState, .idle)
+        XCTAssertTrue(next.categorizedPhotos.isEmpty)
+        XCTAssertFalse(next.hasMore)
+    }
+
+    /// Cancel keeps both files: the checkpoint resumes the window, and the saved
+    /// scan is what the screen shows until it does.
+    func testCancelOnTheBannerKeepsThePartialScan() async throws {
+        try await saveScan(scanned: 1_000, total: 4_000)
+        let model = SmartCategoriesViewModel()
+        await model.restoreSavedScan { _ in self.library(["a", "b"]) }
+        model.scanMore()
+        model.scanState = .scanning(0.3)
+        model.cancelScan()
+        XCTAssertEqual(model.scanState, .idle)
+
+        let saved = await SavedScanStore.load(
+            SmartCategoriesViewModel.SavedScan.self, name: SmartCategoriesViewModel.savedName, stamp: currentStamp
+        )
+        XCTAssertEqual(saved?.payload.photos.map(\.id), ["a", "b"])
+        XCTAssertEqual(saved?.payload.scannedCount, 1_000)
+    }
+
+    /// After two runs in a row that the system ended, the screen stops resuming.
+    /// The saved scan is the part found before the interrupted window, and Scan
+    /// More over it would skip the photos that window did, with their results
+    /// only in the checkpoint. The start screen stays, and Start Analysis resumes.
+    func testAPartialScanBehindAnInterruptedCheckpointStaysOnTheStartScreenWhenResumingIsOff() async throws {
+        UserDefaults.standard.set(ScanInterruptionGuard.maxAutoResumes, forKey: Self.interruptionKey)
+        try await saveScan(scanned: 1_000, total: 4_000)
+        await saveWindowCheckpoint(phase: "categorize")
+        let model = SmartCategoriesViewModel()
+        await model.restoreSavedScan { _ in self.library(["a", "b"]) }
+        XCTAssertEqual(model.scanState, .idle)
+        XCTAssertTrue(model.categorizedPhotos.isEmpty)
+        XCTAssertFalse(model.hasMore)
+        let kept = await SavedScanStore.loadCheckpoint(
+            WindowCheckpointPayload.self, name: SmartCategoriesViewModel.savedName, stamp: currentStamp
+        )
+        XCTAssertEqual(kept?.phase, "categorize", "Start Analysis resumes it")
+    }
+
+    func testAFinishedScanStillShowsBehindAnInterruptedCheckpointWhenResumingIsOff() async throws {
+        UserDefaults.standard.set(ScanInterruptionGuard.maxAutoResumes, forKey: Self.interruptionKey)
+        try await saveScan(scanned: nil, total: nil)
+        await saveWindowCheckpoint(phase: "categorize")
+        let model = SmartCategoriesViewModel()
+        await model.restoreSavedScan { _ in self.library(["a", "b"]) }
+        XCTAssertEqual(model.scanState, .completed)
+        XCTAssertEqual(model.categorizedPhotos.map(\.id), ["a", "b"])
+        XCTAssertFalse(model.hasMore)
     }
 
     func testChangingTheSensitivityEndsTheOfferToScanMore() async throws {

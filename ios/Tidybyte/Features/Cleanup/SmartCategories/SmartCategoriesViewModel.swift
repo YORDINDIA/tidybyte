@@ -361,10 +361,14 @@ final class SmartCategoriesViewModel {
     var allowsAutomaticScanMore: Bool { scanRunner.mayAutoResume }
 
     /// Leaves the results for the start screen. The next scan starts from the
-    /// newest photo, not from the checkpoint a partial scan keeps.
+    /// newest photo, not from the checkpoint a partial scan keeps. A partial
+    /// saved scan goes with the checkpoint: left behind, the next launch would
+    /// restore it with a footer, and Scan More would scan photos that have no
+    /// result again. A saved scan of the whole library stays.
     func discardForNewScan() {
         cancelSearch()
         if hasMore { SavedScanStore.removeCheckpoint(name: Self.savedName) }
+        discardSavedPartialScan()
         hasMore = false
         scannedCount = 0
         libraryTotal = 0
@@ -427,13 +431,19 @@ final class SmartCategoriesViewModel {
         guard let token = scanRunner.currentToken else { return }
         suppressCheckpointSaves = !persistCheckpoint
         if persistCheckpoint { saveCheckpoint(token: token) }
-        if scanRunner.cancel(), case .scanning = scanState {
+        let cancelled = scanRunner.cancel()
+        // Start Over on the scan banner. Its caller removes the checkpoint a
+        // partial scan continues from, so the partial results saved beside it
+        // must go too: they would come back as a scan to go on with.
+        if cancelled, !persistCheckpoint { discardSavedPartialScan() }
+        if cancelled, case .scanning = scanState {
             scanState = .idle
             clearLiveResults()
             // A cancelled window leaves the start screen. Its checkpoint
             // resumes it, so the partial scan on screen before it is not
             // offered again.
             hasMore = false
+            finishedInMemory = []
         }
     }
 
@@ -772,21 +782,36 @@ final class SmartCategoriesViewModel {
     ) async {
         guard scanState == .idle, categorizedPhotos.isEmpty else { return }
         // Only the phase decides, so the checkpoint's payload (every result of
-        // the scan) is not read here. `scan` reads it when a run resumes.
-        if scanRunner.mayAutoResume, let checkpoint = await SavedScanStore.loadCheckpointHeader(
+        // the scan) is not read here. `scan` reads it when a run resumes. A
+        // checkpoint whose payload turns out unreadable then starts a scan from
+        // the newest photo, which replaces the checkpoint on its first write and
+        // leaves the saved scan alone until it finishes.
+        var interrupted = false
+        if let checkpoint = await SavedScanStore.loadCheckpointHeader(
             name: Self.savedName, stamp: sensitivity.rawValue
         ) {
             guard scanState == .idle, categorizedPhotos.isEmpty else { return }
             // An interrupted run goes on by itself. A scan that stopped at a
             // window is a result: it is shown below, with Scan More.
             if Self.resumesOnOpen(checkpointPhase: checkpoint.phase) {
-                startScan()
-                return
+                if scanRunner.mayAutoResume {
+                    startScan()
+                    return
+                }
+                interrupted = true
             }
         }
         guard scanState == .idle, categorizedPhotos.isEmpty, SavedScanStore.canTrustLibrary() else { return }
         let stamp = sensitivity.rawValue
         guard let saved = await SavedScanStore.load(SavedScan.self, name: Self.savedName, stamp: stamp) else { return }
+        let partial = Self.isPartialScan(scanned: saved.payload.scannedCount, total: saved.payload.libraryTotal)
+        // The system ended runs of this scan, so it no longer resumes by itself.
+        // Its saved scan is only the part found before the last window, and the
+        // checkpoint holds what the window found since. Showing the saved scan
+        // with a footer would let Scan More skip those photos with their results
+        // lost, so the start screen stays, and Start Analysis resumes the
+        // checkpoint. A finished scan of the whole library still shows.
+        if interrupted, partial { return }
         let epoch = ScanResults.epoch
         let summaries = await loadSummaries(saved.payload.photos.map(\.id))
         let picks = await SavedScanStore.selection(name: Self.savedName)
@@ -805,7 +830,6 @@ final class SmartCategoriesViewModel {
         analyzedPhotoCount = saved.payload.analyzedPhotoCount
         // Set before the results: assigning them records the badge and saves
         // the scan, and a partial scan does neither as a whole one.
-        let partial = Self.isPartialScan(scanned: saved.payload.scannedCount, total: saved.payload.libraryTotal)
         hasMore = partial
         scannedCount = partial ? saved.payload.scannedCount ?? 0 : 0
         libraryTotal = partial ? saved.payload.libraryTotal ?? 0 : 0

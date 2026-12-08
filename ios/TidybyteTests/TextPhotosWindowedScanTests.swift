@@ -14,6 +14,9 @@ final class TextPhotosWindowedScanTests: XCTestCase {
     private var originalTrust: (() -> Bool)!
     private var originalCanPersist: (() -> Bool)!
 
+    /// Where crash-loop protection counts runs the system ended.
+    private static let interruptionKey = "scanInterruptions.textPhotos"
+
     override func setUp() async throws {
         try await super.setUp()
         originalDirectory = SavedScanStore.directory
@@ -24,10 +27,12 @@ final class TextPhotosWindowedScanTests: XCTestCase {
         SavedScanStore.isEnabled = true
         SavedScanStore.canTrustLibrary = { true }
         SavedScanStore.canPersistScan = { true }
+        UserDefaults.standard.removeObject(forKey: Self.interruptionKey)
         ScanResults.resetForTesting()
     }
 
     override func tearDown() async throws {
+        UserDefaults.standard.removeObject(forKey: Self.interruptionKey)
         SavedScanStore.removeAll()
         SavedScanStore.directory = originalDirectory
         SavedScanStore.isEnabled = originalEnabled
@@ -432,13 +437,15 @@ final class TextPhotosWindowedScanTests: XCTestCase {
 
     private func restoredModel(
         ids: [String], window: (cursor: Int, listCount: Int)?, phase: String = TextPhotoScan.partialPhase,
-        skipped: Int = 0, failed: Int = 0
+        skipped: Int = 0, failed: Int = 0, isPartial: Bool? = nil
     ) async -> TextPhotosViewModel {
         let saved = Dictionary(uniqueKeysWithValues: ids.map {
             ($0, TextPhotosViewModel.SavedPhoto(characterCount: 120, modified: nil))
         })
         SavedScanStore.save(
-            TextPhotosViewModel.SavedScan(scannedAt: Date(timeIntervalSince1970: 100), age: .oneMonth, photos: saved),
+            TextPhotosViewModel.SavedScan(
+                scannedAt: Date(timeIntervalSince1970: 100), age: .oneMonth, photos: saved, isPartial: isPartial
+            ),
             name: TextPhotosViewModel.savedName
         )
         if let window {
@@ -514,6 +521,91 @@ final class TextPhotosWindowedScanTests: XCTestCase {
         )
         XCTAssertNil(checkpoint, "the next scan starts from the newest photo")
         // The next launch must not show the partial results as a whole library.
+        let next = TextPhotosViewModel()
+        await next.restoreSavedScan { _ in ["a": self.photo("a")] }
+        XCTAssertEqual(next.scanState, .idle)
+        XCTAssertTrue(next.photos.isEmpty)
+    }
+
+    // MARK: - A partial scan with no window to go on from
+
+    func testASavedPartialScanIsMarkedAndAScanOfTheWholeLibraryIsNot() async throws {
+        let partial = finishedModel(analyzed: 3, total: 5_000, partial: true)
+        XCTAssertTrue(partial.hasMore)
+        await SavedScanStore.flush()
+        let savedPartial = await SavedScanStore.load(TextPhotosViewModel.SavedScan.self, name: TextPhotosViewModel.savedName)
+        XCTAssertEqual(savedPartial?.payload.isPartial, true)
+
+        let whole = finishedModel(analyzed: 3, total: 3, partial: false)
+        XCTAssertFalse(whole.hasMore)
+        await SavedScanStore.flush()
+        let savedWhole = await SavedScanStore.load(TextPhotosViewModel.SavedScan.self, name: TextPhotosViewModel.savedName)
+        XCTAssertNil(savedWhole?.payload.isPartial)
+        let json = try JSONEncoder().encode(TextPhotosViewModel.SavedScan(scannedAt: .now, age: .oneMonth, photos: [:]))
+        XCTAssertFalse(String(decoding: json, as: UTF8.self).contains("isPartial"), "a file from before windows has no such key")
+    }
+
+    /// After two runs in a row that the system ended, the screen stops resuming.
+    /// The window's checkpoint is an interrupted run then, and the saved scan is
+    /// only what was found before it. Shown as it is, it would look like the
+    /// whole library, with no footer and a badge count.
+    func testAPartialScanWhoseRunsTheSystemEndedStaysOnTheStartScreen() async {
+        UserDefaults.standard.set(ScanInterruptionGuard.maxAutoResumes, forKey: Self.interruptionKey)
+        let model = await restoredModel(
+            ids: ["a"], window: (10, 40), phase: TextPhotoScan.analyzePhase, isPartial: true
+        )
+        XCTAssertFalse(model.isScanTaskActive)
+        XCTAssertEqual(model.scanState, .idle)
+        XCTAssertTrue(model.photos.isEmpty)
+        XCTAssertFalse(model.hasMore)
+        XCTAssertNil(ScanResults.counts[.textPhotos])
+        let kept = await SavedScanStore.loadCheckpoint(
+            TextPhotosViewModel.CheckpointPayload.self, name: TextPhotosViewModel.savedName,
+            stamp: TextPhotoScan.checkpointStamp
+        )
+        XCTAssertEqual(kept?.phase, TextPhotoScan.analyzePhase, "Start Analysis resumes it")
+    }
+
+    func testAPartialScanWithNoCheckpointLeftStaysOnTheStartScreen() async {
+        let model = await restoredModel(ids: ["a"], window: nil, isPartial: true)
+        XCTAssertEqual(model.scanState, .idle)
+        XCTAssertTrue(model.photos.isEmpty)
+        XCTAssertNil(ScanResults.counts[.textPhotos])
+    }
+
+    func testAFinishedScanStillShowsBehindAnInterruptedRescanWhenResumingIsOff() async {
+        UserDefaults.standard.set(ScanInterruptionGuard.maxAutoResumes, forKey: Self.interruptionKey)
+        let model = await restoredModel(ids: ["a"], window: (10, 40), phase: TextPhotoScan.analyzePhase)
+        XCTAssertEqual(model.scanState, .completed)
+        XCTAssertEqual(model.photos.map(\.id), ["a"])
+        XCTAssertFalse(model.hasMore)
+    }
+
+    func testAnInterruptedWindowResumesWhenTheScreenOpens() async {
+        let model = await restoredModel(
+            ids: ["a"], window: (10, 40), phase: TextPhotoScan.analyzePhase, isPartial: true
+        )
+        defer { model.cancelScan(persistCheckpoint: false) }
+        XCTAssertTrue(model.isScanTaskActive, "an interrupted run goes on by itself")
+    }
+
+    // MARK: - New Scan and Start Over
+
+    /// Start Over on the banner of the window that Scan More started: the view
+    /// removes the checkpoint, and the partial results saved from the windows
+    /// before it go with it.
+    func testStartOverOnTheBannerOfAScanMoreEmptiesThePartialScan() async {
+        let model = await restoredModel(ids: ["a"], window: (10, 40), isPartial: true)
+        XCTAssertTrue(model.hasMore)
+        model.scanMore()
+        XCTAssertTrue(model.isScanTaskActive)
+        model.scanState = .scanning(0.3)
+
+        SavedScanStore.removeCheckpoint(name: TextPhotosViewModel.savedName)
+        model.cancelScan(persistCheckpoint: false)
+
+        XCTAssertFalse(model.isScanTaskActive)
+        XCTAssertEqual(model.scanState, .idle)
         let next = TextPhotosViewModel()
         await next.restoreSavedScan { _ in ["a": self.photo("a")] }
         XCTAssertEqual(next.scanState, .idle)

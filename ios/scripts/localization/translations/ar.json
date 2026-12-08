@@ -852,7 +852,8 @@
     "Select and delete once the scan finishes.": "يمكنك التحديد والحذف بعد انتهاء الفحص.",
     "Photos scanned: %lld of %lld": "تم فحص %lld من %lld صورة",
     "Scan More": "فحص المزيد",
-    "None found in the photos scanned so far.": "لم يُعثر على شيء في الصور التي تم فحصها حتى الآن."
+    "None found in the photos scanned so far.": "لم يُعثر على شيء في الصور التي تم فحصها حتى الآن.",
+    "Nothing Yet": "لا شيء بعد"
   },
   "plurals": {
     "%lld issues found": {

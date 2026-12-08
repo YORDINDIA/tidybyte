@@ -294,6 +294,12 @@ final class TextPhotosViewModel {
         let scannedAt: Date
         let age: TextPhotoAge
         let photos: [String: SavedPhoto]
+        /// True when the scan stopped at a window with more of the library left.
+        /// Only its checkpoint says where to go on, so a restore that finds no
+        /// such checkpoint must not show these results as the whole library. A
+        /// scan of the whole library, and a file saved before windows existed,
+        /// leave it nil.
+        var isPartial: Bool? = nil
     }
 
     struct CheckpointPayload: Codable, Sendable {
@@ -378,7 +384,10 @@ final class TextPhotosViewModel {
             photos.map { ($0.id, SavedPhoto(characterCount: $0.characterCount, modified: $0.asset.modificationDate)) },
             uniquingKeysWith: { first, _ in first }
         )
-        SavedScanStore.save(SavedScan(scannedAt: scannedAt, age: age, photos: saved), name: Self.savedName)
+        SavedScanStore.save(
+            SavedScan(scannedAt: scannedAt, age: age, photos: saved, isPartial: hasMore ? true : nil),
+            name: Self.savedName
+        )
         savedScanIsPartial = hasMore
     }
 
@@ -440,6 +449,14 @@ final class TextPhotosViewModel {
         }
         guard scanState == .idle, photos.isEmpty, SavedScanStore.canTrustLibrary(),
               let saved = await SavedScanStore.load(SavedScan.self, name: Self.savedName) else { return }
+        // A partial scan whose window could not be restored: the system ended
+        // the runs that went on from it (`ScanInterruptionGuard`), so its
+        // checkpoint is an interrupted run now, which holds what the last window
+        // found. Shown as it is, these results would look like the whole library
+        // with no way to go on, and would record a badge count. The start screen
+        // stays, and Start Analysis resumes the checkpoint. A finished scan of
+        // the whole library still shows.
+        if saved.payload.isPartial == true, window == nil { return }
         let epoch = ScanResults.epoch
         let summaries = await loadSummaries(Array(saved.payload.photos.keys))
         let picks = await SavedScanStore.selection(name: Self.savedName)

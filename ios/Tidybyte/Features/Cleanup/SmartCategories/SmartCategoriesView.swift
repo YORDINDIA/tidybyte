@@ -314,7 +314,7 @@ struct SmartCategoriesView: View {
                         message: "We couldn't sort any photos into categories.",
                         iconColor: .pink
                     )
-                    scanMoreSection
+                    scanMoreSection(isEmptyState: true)
                 } else {
                     EmptyStateView(
                         icon: "square.grid.2x2",
@@ -374,12 +374,12 @@ struct SmartCategoriesView: View {
                         ProgressView()
                     } else {
                         EmptyStateView(
-                            icon: "checkmark.circle",
+                            icon: emptyStateIsPartial ? "magnifyingglass" : "checkmark.circle",
                             title: emptyStateTitle,
                             message: emptyStateMessage,
-                            iconColor: .green
+                            iconColor: emptyStateIsPartial ? Color.secondary : Color.green
                         )
-                        scanMoreSection
+                        scanMoreSection(isEmptyState: true)
                     }
                     Spacer()
                 } else {
@@ -415,7 +415,7 @@ struct SmartCategoriesView: View {
                                     photoCell(photo)
                                 }
                             }
-                            scanMoreSection
+                            scanMoreSection(isEmptyState: false)
                         }
                     }
                 }
@@ -445,14 +445,16 @@ struct SmartCategoriesView: View {
     }
 
     /// How much of the library the results cover, and the way to scan more.
-    /// The footer scans the next window when it appears. While a search is on,
-    /// the grid's end is the end of the matches, not of the category, and
-    /// scanning would clear the search: the button waits for a tap. Never
-    /// beside a running scan.
+    /// The footer scans the next window when it appears at the end of a grid.
+    /// While a search is on, the grid's end is the end of the matches, not of
+    /// the category, and scanning would clear the search: the button waits for a
+    /// tap. So does the button of an empty state, which is on screen the moment
+    /// it is built: merely opening an empty category must not start minutes of
+    /// scanning. Never beside a running scan.
     @ViewBuilder
-    private var scanMoreSection: some View {
+    private func scanMoreSection(isEmptyState: Bool) -> some View {
         if !viewModel.isScanning, viewModel.canScanMore {
-            if viewModel.isSearchActive {
+            if viewModel.isSearchActive || isEmptyState {
                 ScanMoreFooter(
                     scanned: viewModel.scannedCount,
                     total: viewModel.libraryTotal,
@@ -483,7 +485,13 @@ struct SmartCategoriesView: View {
     /// at the call site would hide them from the extractor and leave the screen
     /// English in every language.
     private var emptyStateTitle: LocalizedStringKey {
-        viewModel.isSearchActive ? "No matching photos" : "All Clear"
+        viewModel.isSearchActive ? "No matching photos" : (viewModel.hasMore ? "Nothing Yet" : "All Clear")
+    }
+
+    /// A partial scan found nothing in this category so far. That is not the
+    /// green check of a category that is clean.
+    private var emptyStateIsPartial: Bool {
+        viewModel.hasMore && !viewModel.isSearchActive
     }
 
     private var emptyStateMessage: LocalizedStringKey {

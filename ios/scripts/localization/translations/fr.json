@@ -852,7 +852,8 @@
     "Select and delete once the scan finishes.": "Vous pourrez sélectionner et supprimer une fois l’analyse terminée.",
     "Photos scanned: %lld of %lld": "Photos analysées : %lld sur %lld",
     "Scan More": "Analyser plus",
-    "None found in the photos scanned so far.": "Rien trouvé dans les photos analysées jusqu'ici."
+    "None found in the photos scanned so far.": "Rien trouvé dans les photos analysées jusqu'ici.",
+    "Nothing Yet": "Rien pour l’instant"
   },
   "plurals": {
     "%lld issues found": {

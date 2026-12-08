@@ -270,14 +270,15 @@ struct TextPhotosView: View {
                     // No Scan Again here: the footer's button scans the next window
                     // and keeps what was scanned, where Scan Again would start over.
                     // Only part of the library was scanned, so "no photos are
-                    // this old" would claim more than the scan knows.
+                    // this old" would claim more than the scan knows, and the
+                    // glyph is not the green check of a clean scan.
                     EmptyStateView(
-                        icon: "checkmark.circle",
-                        title: "All Clear",
+                        icon: "magnifyingglass",
+                        title: "Nothing Yet",
                         message: "None found in the photos scanned so far.",
-                        iconColor: .green
+                        iconColor: .secondary
                     )
-                    scanMoreFooter
+                    scanMoreFooter(isEmptyState: true)
                 } else {
                     EmptyStateView(
                         icon: "checkmark.circle",
@@ -302,7 +303,7 @@ struct TextPhotosView: View {
                             }
                         }
                         if viewModel.hasMore {
-                            scanMoreFooter
+                            scanMoreFooter(isEmptyState: false)
                         }
                     }
                 }
@@ -341,13 +342,15 @@ struct TextPhotosView: View {
     }
 
     /// The end of a partial scan's results. The footer starts the next window
-    /// when it appears, so an app that keeps getting ended by the system shows a
-    /// plain button instead, which scans only when tapped.
-    private var scanMoreFooter: some View {
+    /// when it appears at the end of a grid, so an app that keeps getting ended
+    /// by the system shows a plain button instead, which scans only when tapped.
+    /// So does an empty state, whose footer is on screen the moment it is built:
+    /// merely opening an empty list must not start minutes of scanning.
+    private func scanMoreFooter(isEmptyState: Bool) -> some View {
         ScanMoreFooter(
             scanned: viewModel.scannedCount,
             total: viewModel.libraryTotal,
-            autoScan: viewModel.allowsAutomaticScanMore,
+            autoScan: viewModel.allowsAutomaticScanMore && !isEmptyState,
             onScanMore: { viewModel.scanMore() }
         )
     }
