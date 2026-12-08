@@ -334,8 +334,12 @@ from killing the app. `ScanResilienceTests` and `SavedScanStoreTests` pin them.
 - The first launch after install, after an update that changes
   `ResourceCache.fileVersion`, after a permission change, or after iOS purges
   the app's caches reads the whole library once.
-- Swipe home fetches every swipe record on the main actor after each library
-  change.
+- Swipe home still reads every swipe record and asks PhotoKit which of those
+  photos exist after each library change (`SwipeHomeView.refreshHomeCounts`).
+  The record read now runs on a background `ModelContext`
+  (`SwipeHistoryReader`), so it no longer holds the main actor, and PhotoKit
+  changes are already coalesced by `LibraryChangeMonitor` (500 ms). The
+  `existingIds` lookup over every recorded id is the remaining cost.
 - None of the windowed-scan or Compression list work has been measured on a
   device. Run `npm run perf:seed 27000` and compare before relying on the
   numbers.

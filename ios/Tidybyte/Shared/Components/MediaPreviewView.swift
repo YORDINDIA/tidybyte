@@ -121,12 +121,16 @@ struct MediaPreviewView: View {
     var originalsKeptPresentation: Binding<Bool> { .constant(showOriginalsKept?() ?? false) }
 
     var body: some View {
-        ZStack {
+        // Read the live list once per evaluation and hand it down: the provider
+        // can be a filter over the caller's whole list, and each read used to
+        // run it again (body, topBar, pager, current item, onChange).
+        let current = self.assets
+        return ZStack {
             Color.black.ignoresSafeArea()
-            if assets.isEmpty {
+            if current.isEmpty {
                 emptyState
             } else {
-                contentView
+                contentView(assets: current)
             }
         }
         .statusBarHidden()
@@ -135,15 +139,15 @@ struct MediaPreviewView: View {
 
     // MARK: - Content
 
-    private var contentView: some View {
+    private func contentView(assets: [AssetSummary]) -> some View {
         VStack(spacing: 0) {
             if showChrome {
-                topBar
+                topBar(count: assets.count)
                     .padding(.horizontal, Spacing.lg)
                     .padding(.top, Spacing.sm)
             }
 
-            pagedViewer
+            pagedViewer(assets: assets)
                 .contentShape(Rectangle())
                 .onTapGesture {
                     withAnimation(.easeInOut(duration: 0.2)) {
@@ -154,7 +158,7 @@ struct MediaPreviewView: View {
             Spacer(minLength: 0)
 
             if showChrome {
-                metadataAndActions
+                metadataAndActions(item: Self.item(at: currentIndex, in: assets))
             }
         }
         .alert("Delete Item?", isPresented: $showDeleteConfirm) {
@@ -185,7 +189,7 @@ struct MediaPreviewView: View {
         }
     }
 
-    private var topBar: some View {
+    private func topBar(count: Int) -> some View {
         HStack {
             Button {
                 HapticHelper.impact(.light)
@@ -201,7 +205,7 @@ struct MediaPreviewView: View {
 
             Spacer()
 
-            Text("\(currentIndex + 1) of \(assets.count)")
+            Text("\(currentIndex + 1) of \(count)")
                 .font(.subheadline.bold())
                 .foregroundStyle(.white)
                 .padding(.horizontal, Spacing.md)
@@ -210,11 +214,15 @@ struct MediaPreviewView: View {
         }
     }
 
-    private var pagedViewer: some View {
+    private func pagedViewer(assets: [AssetSummary]) -> some View {
         TabView(selection: $currentIndex) {
-            ForEach(Array(assets.enumerated()), id: \.element.id) { index, asset in
-                pageContent(for: asset, index: index)
-                    .tag(index)
+            // Pages keep the asset id as their identity (a delete slides the
+            // next page in rather than re-using this one). `PreviewPage.pages`
+            // pairs each asset with its index on demand, so no array of copied
+            // assets is built per render.
+            ForEach(PreviewPage.pages(of: assets), id: \.asset.id) { page in
+                pageContent(for: page.asset, index: page.index)
+                    .tag(page.index)
             }
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
@@ -243,12 +251,12 @@ struct MediaPreviewView: View {
         }
     }
 
-    private var metadataAndActions: some View {
+    private func metadataAndActions(item: AssetSummary?) -> some View {
         VStack(spacing: Spacing.md) {
-            if let item = currentItem {
+            if let item {
                 metadataCard(for: item)
             }
-            actionBar
+            actionBar(hasCurrentItem: item != nil)
         }
         .padding(.horizontal, Spacing.lg)
         .padding(.bottom, Spacing.lg)
@@ -291,7 +299,7 @@ struct MediaPreviewView: View {
         .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: CornerRadius.large))
     }
 
-    private var actionBar: some View {
+    private func actionBar(hasCurrentItem: Bool) -> some View {
         // Buttons stack at accessibility sizes so each label keeps its full width.
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(spacing: Spacing.sm))
@@ -339,7 +347,7 @@ struct MediaPreviewView: View {
                         .foregroundStyle(.white)
                 }
                 .scaleOnPress()
-                .disabled(currentItem == nil || isDeleting)
+                .disabled(!hasCurrentItem || isDeleting)
                 .accessibilityLabel("Delete item")
             }
         }
@@ -351,9 +359,15 @@ struct MediaPreviewView: View {
 
     // MARK: - State
 
+    /// Read live, for actions that run after the render (a delete).
     private var currentItem: AssetSummary? {
-        guard currentIndex >= 0, currentIndex < assets.count else { return nil }
-        return assets[currentIndex]
+        Self.item(at: currentIndex, in: assets)
+    }
+
+    /// The asset at `index`, or `nil` when the cursor is outside the list.
+    static func item(at index: Int, in assets: [AssetSummary]) -> AssetSummary? {
+        guard index >= 0, index < assets.count else { return nil }
+        return assets[index]
     }
 
     // MARK: - Actions
@@ -380,6 +394,21 @@ struct MediaPreviewView: View {
         } else {
             currentIndex = max(0, min(deletedIndex, assets.count - 1))
         }
+    }
+}
+
+// MARK: - Pager data
+
+/// One pager page: an asset and its position.
+struct PreviewPage {
+    let index: Int
+    let asset: AssetSummary
+
+    /// The pager's pages, built on demand. The result is a lazy view over the
+    /// array, so no copy of the assets is made per render, where
+    /// `Array(assets.enumerated())` copied every asset each time.
+    static func pages(of assets: [AssetSummary]) -> LazyMapCollection<Range<Int>, PreviewPage> {
+        assets.indices.lazy.map { PreviewPage(index: $0, asset: assets[$0]) }
     }
 }
 

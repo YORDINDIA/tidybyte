@@ -20,12 +20,12 @@ final class SwipeHomeAndRootTests: XCTestCase {
         for recordedMask in 0..<8 {
             let recorded = ids.indices.filter { recordedMask & (1 << $0) != 0 }.map { ids[$0] }
             // A legacy duplicate record must not let the numerator count one photo twice.
-            let records = (recorded + recorded.prefix(1)).map { SwipeRecord(assetLocalIdentifier: $0, decision: .kept) }
+            let records = recorded + recorded.prefix(1)
             for liveMask in 0..<8 {
                 let live = Set(ids.indices.filter { liveMask & (1 << $0) != 0 }.map { ids[$0] })
                 for total in 0...3 {
                     var lookups = 0
-                    let reviewed = await SwipeHomeView.reviewedCount(records: records, total: total) { requested in
+                    let reviewed = await SwipeHomeView.reviewedCount(identifiers: records, total: total) { requested in
                         lookups += 1
                         XCTAssertEqual(Set(requested), Set(recorded))
                         return live.intersection(requested)

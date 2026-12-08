@@ -15,9 +15,11 @@ struct PhotoCompressionPreset: Identifiable, Sendable {
     /// until the output is at or under this many bytes.
     var targetBytes: Int64? = nil
 
-    /// Computed, not a `static let` — see `CompressionPreset.presets` for why
-    /// caching a localized array breaks live language switching.
-    static var presets: [PhotoCompressionPreset] {
+    /// Cached per app language: see `CompressionPreset.presets` and
+    /// `LocalizedValueCache`.
+    static var presets: [PhotoCompressionPreset] { presetCache.value }
+
+    private static let presetCache = LocalizedValueCache<[PhotoCompressionPreset]> {
         [
             PhotoCompressionPreset(id: "high", label: L10n.string("High Quality"), maxDimension: nil, quality: 0.8,
                                    description: L10n.string("Re-encode to HEIC, full resolution")),

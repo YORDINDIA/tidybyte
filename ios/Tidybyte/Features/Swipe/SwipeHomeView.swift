@@ -346,8 +346,11 @@ struct SwipeHomeView: View {
         guard !Task.isCancelled else { return }
         markedCounts = counts
         let total = await photoService.totalAssetCount()
-        let records = (try? modelContext.fetch(FetchDescriptor<SwipeRecord>())) ?? []
-        let reviewed = await Self.reviewedCount(records: records, total: total) { ids in
+        // Off the main actor: a long swipe history is tens of thousands of rows,
+        // and this runs after every library change while the tab is open.
+        let identifiers = await SwipeHistoryReader.load(container: modelContext.container)
+        guard !Task.isCancelled else { return }
+        let reviewed = await Self.reviewedCount(identifiers: identifiers, total: total) { ids in
             await photoService.existingIds(ids)
         }
         guard !Task.isCancelled else { return }
@@ -369,10 +372,10 @@ struct SwipeHomeView: View {
     }
 
     static func reviewedCount(
-        records: [SwipeRecord], total: Int, existingIds: @MainActor ([String]) async -> Set<String>
+        identifiers: [String], total: Int, existingIds: @MainActor ([String]) async -> Set<String>
     ) async -> Int {
-        guard !records.isEmpty else { return 0 }
-        let live = await existingIds(records.map(\.assetLocalIdentifier))
+        guard !identifiers.isEmpty else { return 0 }
+        let live = await existingIds(identifiers)
         return min(total, live.count)
     }
 
@@ -479,6 +482,35 @@ struct SwipeDateCutoffSheet: View {
                 .foregroundStyle(isSelected ? .white : .primary)
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// Reads the swipe history for the home counts without touching the main
+/// actor. It uses its own `ModelContext` on the shared container, so it never
+/// shares model objects with the main context; only plain strings come back.
+/// `SwipeSessionViewModel` saves after every record, so every decision is in
+/// the store by the time a library change refreshes the home screen.
+enum SwipeHistoryReader {
+    /// The distinct asset identifiers with a swipe record, in store order.
+    /// A legacy duplicate record costs nothing extra downstream.
+    static func identifiers(container: ModelContainer) -> [String] {
+        let context = ModelContext(container)
+        guard let records = try? context.fetch(FetchDescriptor<SwipeRecord>()) else { return [] }
+        return distinct(records.map(\.assetLocalIdentifier))
+    }
+
+    /// Runs `identifiers(container:)` on a background thread.
+    static func load(container: ModelContainer) async -> [String] {
+        await Task.detached(priority: .userInitiated) {
+            SwipeHistoryReader.identifiers(container: container)
+        }.value
+    }
+
+    /// The first occurrence of each identifier, order kept.
+    static func distinct(_ identifiers: [String]) -> [String] {
+        var seen = Set<String>()
+        seen.reserveCapacity(identifiers.count)
+        return identifiers.filter { seen.insert($0).inserted }
     }
 }
 

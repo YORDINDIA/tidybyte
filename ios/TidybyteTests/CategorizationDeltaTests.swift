@@ -154,6 +154,54 @@ final class CategorizationDeltaTests: XCTestCase {
         }
     }
 
+    /// The tail (results after the last callback) is not lost on a cancel: the
+    /// cursor the callback reported does not cover those photos either, so a
+    /// resume from it scans them again. Delivered batches plus the resumed
+    /// run's results are every result, once, for a cancel at any photo.
+    @MainActor
+    func testResumingFromTheLastDeliveredCursorLosesNoTailResult() async {
+        let service = makeService()
+        let count = 37
+        let photos = (0..<count).map { makeAsset(id: String($0)) }
+        let found: @Sendable (Int) -> Bool = { $0 % 3 != 1 }
+        let everything = (0..<count).filter(found).map(String.init)
+        for stop in 0..<count {
+            let seen = OSAllocatedUnfairLock(initialState: [Batch]())
+            _ = await Task {
+                await service.scan(
+                    photoCount: count,
+                    startIndex: 0,
+                    progress: { _ in },
+                    checkpoint: { added, next in
+                        seen.withLock { $0.append(Batch(ids: added.map(\.id), next: next)) }
+                    },
+                    classify: { @Sendable index in
+                        if index == stop { withUnsafeCurrentTask { $0?.cancel() } }
+                        guard found(index) else { return nil }
+                        let asset = photos[index]
+                        return CategorizedPhoto(id: asset.id, asset: asset, categories: [.other])
+                    }
+                )
+            }.value
+            let batches = seen.withLock { $0 }
+            let cursor = batches.last?.next ?? 0
+            let resumed = await Task {
+                await service.scan(
+                    photoCount: count,
+                    startIndex: cursor,
+                    progress: { _ in },
+                    checkpoint: { _, _ in },
+                    classify: { @Sendable index in
+                        guard found(index) else { return nil }
+                        let asset = photos[index]
+                        return CategorizedPhoto(id: asset.id, asset: asset, categories: [.other])
+                    }
+                )
+            }.value
+            XCTAssertEqual(batches.flatMap(\.ids) + resumed.map(\.id), everything, "cancel at photo \(stop)")
+        }
+    }
+
     // MARK: - The view model's buffer
 
     @MainActor
