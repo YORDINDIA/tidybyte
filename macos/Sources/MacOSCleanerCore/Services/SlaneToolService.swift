@@ -195,25 +195,12 @@ public actor SlaneToolService {
         }
     }
 
-    public func removePermanently(urls: [URL]) -> String {
-        // shortcut: APFS flash storage cannot guarantee forensic erasure, use a platform erase API when one is available.
-        let policy = PathSafetyPolicy()
-        var removed = 0
-        for url in urls {
-            let isDirectory = (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true
-            guard url.isFileURL,
-                  policy.decide(target: url, isDirectory: isDirectory, descendants: isDirectory) == .allow,
-                  fileManager.fileExists(atPath: url.path) else { continue }
-            do {
-                try fileManager.removeItem(at: url)
-                removed += 1
-            } catch {
-                continue
-            }
-        }
-        return removed == 1
-            ? String(localized: "1 item permanently removed.")
-            : String(localized: "\(removed) items permanently removed.")
+    public func preparePermanentRemoval(urls: [URL]) -> ShredderSelection {
+        ShredderRemoval.prepare(urls: urls, fileManager: fileManager)
+    }
+
+    public func removePermanently(selection: ShredderSelection) -> [ShredderOutcome] {
+        ShredderRemoval.remove(selection: selection, fileManager: fileManager)
     }
 }
 
@@ -463,7 +450,7 @@ private extension SlaneToolService {
             items: [
                 SlaneToolItem(
                     id: "shredder-info",
-                    title: String(localized: "Permanent filesystem removal"),
+                    title: ShredderSelection.confirmationTitle,
                     detail: String(
                         localized: "Protected paths are refused. Files bypass the Trash. APFS does not guarantee forensic erasure."
                     ),

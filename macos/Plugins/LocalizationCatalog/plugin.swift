@@ -15,7 +15,8 @@ struct LocalizationCatalog: BuildToolPlugin {
             categories, scripts.appendingPathComponent("render-catalog.py"),
             scripts.appendingPathComponent("catalog-entries.json"), translations.appendingPathComponent("_plural-keys.json"),
             translations.appendingPathComponent("_scan-findings.json"), translations.appendingPathComponent("_media-cleanup.json"),
-            translations.appendingPathComponent("_monitor.json"), translations.appendingPathComponent("_review.json")
+            translations.appendingPathComponent("_monitor.json"), translations.appendingPathComponent("_review.json"),
+            translations.appendingPathComponent("_release-safety.json")
         ]
         let compiler = scripts.appendingPathComponent("compile-catalog.sh")
         let output = context.pluginWorkDirectoryURL

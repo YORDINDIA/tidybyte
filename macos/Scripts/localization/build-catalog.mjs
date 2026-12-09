@@ -69,7 +69,7 @@ function loadAndSeedTranslations(allMacKeys, entries, plurals, prompts, previous
   }
 
   const grouped = new Map();
-  for (const name of ['_scan-findings.json', '_media-cleanup.json', '_monitor.json', '_review.json']) {
+  for (const name of ['_scan-findings.json', '_media-cleanup.json', '_monitor.json', '_review.json', '_release-safety.json']) {
     const path = join(TRANSLATIONS_DIR, name);
     const group = JSON.parse(readFileSync(path, 'utf8'));
     let changed = false;

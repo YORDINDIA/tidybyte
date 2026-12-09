@@ -330,7 +330,7 @@ extension ScreenshotRenameModel {
     }
 
     private func syncWatcherState() async {
-        guard isAutoRenameEnabled else {
+        guard store.allowsFileMutations, isAutoRenameEnabled else {
             await watcherService.stop()
             return
         }

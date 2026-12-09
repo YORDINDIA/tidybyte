@@ -13,6 +13,7 @@ public enum DatabaseError: Error, LocalizedError, Sendable {
     case encodingFailed(String)
     case decodingFailed(String)
     case databaseUnavailable
+    case durableHistoryUnavailable
     case checkpointFailed(String)
     case exportFailed(String)
 
@@ -26,6 +27,14 @@ public enum DatabaseError: Error, LocalizedError, Sendable {
         case .encodingFailed(let message): message
         case .decodingFailed(let message): message
         case .databaseUnavailable: String(localized: "SQLite database is unavailable.", comment: "Error when SQLite database is unavailable")
+        case .durableHistoryUnavailable:
+            String(
+                localized: """
+                    Temporary storage cannot keep recovery history. No changes were applied. \
+                    Free disk space or check Application Support permissions, then reopen Tidybyte.
+                    """,
+                comment: "Blocked file and photo change when only temporary history is available"
+            )
         case .checkpointFailed(let message): message
         case .exportFailed(let message): message
         }
@@ -114,6 +123,13 @@ enum SQLiteValue {
 public actor SQLiteStore {
     private static let logger = Logger(subsystem: AppIdentity.bundleIdentifier, category: "SQLiteStore")
     private let databaseURL: URL
+    /// Temporary fallback can still scan and keep session-local state, but must
+    /// never be the sole history for a filesystem or PhotoKit mutation.
+    public nonisolated let allowsFileMutations: Bool
+
+    public nonisolated func requireMutationHistory() throws {
+        guard allowsFileMutations else { throw DatabaseError.durableHistoryUnavailable }
+    }
     // SAFETY: `database` is an unsafe pointer that cannot conform to Sendable.
     // Actor isolation protects all public methods. SQLITE_OPEN_FULLMUTEX ensures
     // the SQLite connection itself is thread-safe. The `nonisolated(unsafe)` is
@@ -131,12 +147,13 @@ public actor SQLiteStore {
     // the outer transaction. Only mutated under actor isolation.
     private var isInTransaction = false
 
-    public init(databaseURL: URL? = nil) throws {
+    public init(databaseURL: URL? = nil, allowsFileMutations: Bool = true) throws {
         let resolvedURL = try databaseURL ?? Self.defaultDatabaseURL()
         self.databaseURL = resolvedURL
         self.encoder = JSONEncoder()
         self.decoder = JSONDecoder()
         self.isUnavailable = false
+        self.allowsFileMutations = allowsFileMutations
         encoder.dateEncodingStrategy = .iso8601
         decoder.dateDecodingStrategy = .iso8601
 
@@ -338,8 +355,8 @@ public actor SQLiteStore {
         }
     }
 
-    public static func inMemory() throws -> SQLiteStore {
-        try SQLiteStore(databaseURL: URL(fileURLWithPath: ":memory:"))
+    public static func inMemory(allowsFileMutations: Bool = true) throws -> SQLiteStore {
+        try SQLiteStore(databaseURL: URL(fileURLWithPath: ":memory:"), allowsFileMutations: allowsFileMutations)
     }
 
     public static var unavailable: SQLiteStore {
@@ -359,16 +376,12 @@ public actor SQLiteStore {
         self.decoder = decoder
         self.database = database
         self.isUnavailable = isUnavailable
+        self.allowsFileMutations = false
     }
 
     public nonisolated static func defaultDatabaseURL() throws -> URL {
-        let appSupportDir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-        let baseURL: URL
-        if let appSupportDir {
-            baseURL = appSupportDir
-        } else {
-            baseURL = FileManager.default.temporaryDirectory
-            logger.warning("Application Support directory unavailable; falling back to temp directory for database storage. Data will not persist.")
+        guard let baseURL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
+            throw DatabaseError.databaseUnavailable
         }
         let directory = baseURL.appendingPathComponent(AppIdentity.supportFolderName, isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

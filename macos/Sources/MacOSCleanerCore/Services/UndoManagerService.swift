@@ -174,6 +174,7 @@ public actor UndoManagerService {
     }
 
     public func restore(_ undo: UndoRecord, regretReason: String? = nil) async throws -> UndoRecord {
+        try store.requireMutationHistory()
         try await validateUndo(undo)
         try await performUndo(undo)
 

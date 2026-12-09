@@ -127,6 +127,13 @@ public actor ActionExecutor {
         defer { isExecuting = false }
 
         let executableActions = actions.filter { $0.userDecision == .approved || $0.userDecision == .alwaysDoThis }
+        if !executableActions.isEmpty, !store.allowsFileMutations {
+            return ExecutionSummary(
+                logs: [], undoRecords: [],
+                failures: [DatabaseError.durableHistoryUnavailable.localizedDescription],
+                failedActionIDs: Set(executableActions.map(\.id))
+            )
+        }
         if let capError = validateBatchLimits(executableActions, filesByID: filesByID) {
             return capError
         }

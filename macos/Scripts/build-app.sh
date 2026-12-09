@@ -214,7 +214,7 @@ if [ "$CHANNEL" = direct ] && [ -z "${SPARKLE_PUBLIC_KEY:-}" ] && [ -z "${NO_SPA
     echo "       set SPARKLE_PUBLIC_KEY (release) or NO_SPARKLE=1 (local/CI smoke builds) to continue." >&2
     exit 1
 fi
-if [ "$CHANNEL" = direct ] && [ -n "${SPARKLE_PUBLIC_KEY:-}" ]; then
+if [ "$CHANNEL" = direct ] && [ -z "${NO_SPARKLE:-}" ] && [ -n "${SPARKLE_PUBLIC_KEY:-}" ]; then
     FEED="${SPARKLE_FEED_URL:-https://tidybyte.yord.si/mac/appcast.xml}"
     SPARKLE_KEYS="
     <key>SUFeedURL</key>
