@@ -158,7 +158,7 @@ final class IOSCleanupBScanTests: XCTestCase {
     /// With no progress, the watch fires once its limit passes.
     func testWatchForStallFiresWhenNoProgressArrives() async {
         let fired = LockedValue(false)
-        let watch = StallWatch(limit: 0.05)
+        let watch = StallWatch(limit: .milliseconds(50))
         let task = watchForStall(watch) { fired.withValue { $0 = true } }
         await task.value
         XCTAssertTrue(fired.withValue { $0 })
