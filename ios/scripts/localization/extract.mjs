@@ -1142,6 +1142,10 @@ function scanForProse(path, knownKeys) {
  * missing translation hides.
  */
 const INTENTIONAL_LITERALS = new Set([
+  // Settings displays these endonyms verbatim so a reader can find their
+  // language even when the current interface is in a different language.
+  'Bahasa Indonesia',
+  'Bahasa Melayu',
   // SF Symbol names never contain spaces, so they cannot reach the prose scan.
   // Accessibility identifiers and launch arguments are code contracts.
   '-uitest-reset-onboarding',

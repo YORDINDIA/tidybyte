@@ -8,7 +8,7 @@
     "keywords": 100,
     "whatsNew": 4000
   },
-  "_pendingDecision": "1.4.0 copy: only whatsNew changes, in all 21 locales (batches keep going in the background, saved swipe sessions, saved scans, Undo in the button row, Reduce Swipe Motion). Name, subtitle, promotional text, description and keywords are unchanged from 1.3.0. All translations are machine-drafted and need native review.",
+  "_pendingDecision": "The name stays TidyByte: Photo Cleaner across all storefronts. Newly drafted storefront copy needs native review; keyword choices are an ASO hypothesis, not a ranking or conversion claim. Mexican Spanish is storefront copy only.",
   "en": {
     "name": "TidyByte: Photo Cleaner",
     "subtitle": "Swipe to free up storage",
@@ -176,5 +176,133 @@
     "description": "פנו גיגה-בייטים של אחסון ב-iPhone בתוך דקות. TidyByte מוצאת תמונות כפולות, צילומים מטושטשים, צילומי מסך ישנים וסרטונים גדולים, ואתם מנקים אותם בהחלקה אחת.\n\nבחינם לגמרי: בלי פרסומות, בלי מנוי ובלי חשבון. התמונות שלכם נשארות במכשיר. פועל ב-iPhone, ב-iPad וב-iPhone Duo.\n\nשוב ״אחסון כמעט מלא״? החליקו שמאלה כדי למחוק, וימינה כדי לשמור. עברו על כל הספרייה תמונה אחר תמונה, כמו באפליקציית היכרויות, וסוף־סוף סיימו את הניקוי.\n\nמעבר להחלקה, TidyByte כוללת ערכה מלאה של כלי ניקוי חכמים שמציפים בדיוק את מה שזורל לכם מקום: כפילויות מדויקות וחזותיות, צילומים כמעט זהים, תמונות מטושטשות או בחשיפה גרועה, צילומי מסך, הקלטות מסך, מדיה שאפליקציות הצ׳אט שמרו, רצפי צילום, והקבצים הגדולים ביותר. המירו Live Photos לתמונות סטטיות ודחסו סרטונים ותמונות כדי לחסוך עוד — בלי למחוק את הזיכרונות.\n\nספריית התמונות של ה‑iPhone נשארת במכשיר. TidyByte מנתחת ומנקה תמונות במכשיר באמצעות מסגרות Vision ו‑Photos של Apple, כולל חיפוש AI מקומי שמוצא תמונות מתיאור בשפה פשוטה. ל‑TidyByte אין שרת או חשבון משלו, אין פרסומות ואין מעקב. ספריית התמונות של ה‑iPhone לעולם לא מועלת ל‑TidyByte.\n\nTidyByte בחינמית, בלי רכישות בתוך האפליקציה ובלי חומות תשלום. כל תכונה זמינה לכולם.\n\nתכונות:\n• החלקה בסגנון אפליקציית היכרויות לסקירת תמונות וסרטונים — החליקו כדי למחוק או לשמור\n• מאתר כפילויות — כפילויות מדויקות (SHA-256) וכפילויות דומות חזותית\n• תמונות דומות — קיבוץ צילומים כמעט זהים שצולמו בזה אחר זה\n• זיהוי תמונות מטושטשות — איתור צילומים לא ממוקדים ובחשיפה גרועה\n• מנקה צילומי מסך — אספו ומחקו צילומי מסך\n• מנקה הקלטות מסך — מחקו הקלטות מסך שנשכחו, הגדולות קודם\n• מנקה מדיה מצ׳אט — סקרו מה ש-WhatsApp, Telegram ואפליקציות אחרות שמרו\n• מנקה צילומי רצף — בחרו את הטוב ביותר מכל רצף\n• קטגוריות חכמות — מיינו תמונות לפי סוג תוכן, עם חיפוש AI במכשיר במילים פשוטות\n• מאתר קבצים גדולים — הציפו את הקבצים הגדולים בספרייה\n• ממיר Live Photos — המירו Live Photos לתמונות סטטיות כדי לחסוך מקום\n• דחיסת וידאו — כווצו סרטונים בלי לפגוע בצפייה\n• דחיסת תמונות — קודדו תמונות מחדש כדי להחזיר מקום\n• לוח אחסון — ראו במבט אחד מה אוכל את המקום\n• פעילות וחיסכון — עקבו אחרי כל מה שניקיתם וסך המקום שפיניתם\n• ווידג׳ט למסך הבית וקיצורי Siri לניקוי בלחיצה אחת\n• תזכורות ניקוי אופציונליות דרך התראות מקומיות\n\nפנו מקום. שמרו על הפרטיות. נקו בהחלקה אחת.",
     "keywords": "ניקוי אחסון,כפולות,דחיסה,צילומי מסך,מטושטשות,סרטונים,גלריה,מחיקה",
     "whatsNew": "כשמשווים תמונות במסכי כפולים ותמונות דומות, הן נראות עכשיו חדות, בדיוק כמו במסך מלא. בכפולים, הכפתור החדש בחר בכל קבוצה מסמן את כל העותקים חוץ מזה שנשמר. הכול עדיין רץ במכשיר שלך: בלי חשבון, בלי פרסומות, בלי מנוי."
+  },
+  "zh-Hant": {
+    "name": "TidyByte: Photo Cleaner",
+    "subtitle": "滑動整理照片，釋出儲存空間",
+    "promotionalText": "快速找出重複照片、模糊影像和占空間的影片。滑動選擇要保留的項目，或壓縮大檔案。免費、無廣告，照片留在裝置上。",
+    "description": "iPhone 的儲存空間快滿了嗎？TidyByte 幫你找出重複照片、相似連拍、模糊影像、舊螢幕截圖和大型影片。逐張滑動檢視，選擇要保留或標記刪除的照片；由你決定要刪除哪些項目。\n\n不必刪掉珍貴回憶也能省空間：找出大型檔案、壓縮照片和影片，或將 Live Photo 轉為靜態照片。也可依內容瀏覽智慧分類、用自然語句搜尋，並透過儲存空間總覽查看整理成果。\n\n相片圖庫的分析與整理在裝置上進行，不會上傳到 TidyByte。完全免費，不需要 TidyByte 帳號，沒有廣告或訂閱。可在 iPhone 和 iPad 上使用。",
+    "keywords": "重複相片,模糊照片,螢幕截圖,影片壓縮,大檔案,相簿整理,刪除相片,連拍照片",
+    "whatsNew": "TidyByte 現在支援繁體中文。你可以用繁體中文檢視待整理的照片、確認刪除項目及查看已釋出的空間。"
+  },
+  "id": {
+    "name": "TidyByte: Photo Cleaner",
+    "subtitle": "Geser, legakan penyimpanan",
+    "promotionalText": "Temukan foto duplikat, hasil buram, dan video berukuran besar. Geser untuk meninjau atau kompres file. Gratis, tanpa iklan atau akun TidyByte.",
+    "description": "Penyimpanan iPhone hampir penuh? TidyByte membantu menemukan foto duplikat atau mirip, foto buram, tangkapan layar lama, dan video besar. Tinjau satu per satu dengan menggeser, pilih yang ingin disimpan, lalu konfirmasi hanya penghapusan yang kamu inginkan.\n\nTidak semua kenangan harus dihapus untuk menghemat ruang. Kompres foto atau video, ubah Live Photos menjadi foto diam, atau lihat file terbesar terlebih dahulu. Gunakan kategori cerdas dan pencarian foto di perangkat, lalu pantau ruang yang sudah dikosongkan.\n\nAnalisis dan pembersihan galeri berlangsung di perangkat. Foto tidak diunggah ke TidyByte. Gratis, tanpa iklan, langganan, atau akun TidyByte. Tersedia untuk iPhone dan iPad.",
+    "keywords": "duplikat,foto buram,kompres video,tangkapan layar,galeri,hapus,berkas besar",
+    "whatsNew": "TidyByte kini tersedia dalam bahasa Indonesia. Tinjau foto, pilih yang akan disimpan, dan periksa ruang yang berhasil dikosongkan dalam bahasa Indonesia."
+  },
+  "vi": {
+    "name": "TidyByte: Photo Cleaner",
+    "subtitle": "Vuốt để dọn bộ nhớ",
+    "promotionalText": "Tìm ảnh trùng, ảnh mờ và video nặng. Vuốt để xem lại hoặc nén tệp lớn. Miễn phí, không quảng cáo; thư viện ảnh ở lại trên thiết bị.",
+    "description": "iPhone sắp hết dung lượng? TidyByte giúp bạn tìm ảnh trùng lặp, ảnh gần giống nhau, ảnh mờ, ảnh chụp màn hình cũ và video dung lượng lớn. Vuốt để xem từng ảnh, chọn ảnh cần giữ và tự xác nhận những mục muốn xóa.\n\nBạn không cần xóa kỷ niệm để lấy lại dung lượng: hãy nén ảnh và video hoặc chuyển Live Photos thành ảnh tĩnh. Duyệt theo nhóm nội dung, tìm ảnh bằng câu mô tả ngay trên thiết bị và xem dung lượng đã giải phóng.\n\nViệc phân tích và dọn dẹp thư viện ảnh diễn ra trên thiết bị. Ảnh không được tải lên TidyByte. Hoàn toàn miễn phí, không quảng cáo, không đăng ký trả phí và không cần tài khoản TidyByte. Dùng trên iPhone và iPad.",
+    "keywords": "ảnh trùng,ảnh mờ,nén video,ảnh màn hình,xóa ảnh,dung lượng",
+    "whatsNew": "TidyByte đã có tiếng Việt. Bạn có thể xem lại ảnh, kiểm tra mục sắp xóa và theo dõi dung lượng đã giải phóng bằng tiếng Việt."
+  },
+  "th": {
+    "name": "TidyByte: Photo Cleaner",
+    "subtitle": "ปัดเพื่อเพิ่มพื้นที่ว่าง",
+    "promotionalText": "ค้นหารูปซ้ำ รูปเบลอ และวิดีโอขนาดใหญ่ ปัดเพื่อตรวจดูหรือบีบอัดไฟล์ ฟรี ไม่มีโฆษณา และรูปยังอยู่บนอุปกรณ์",
+    "description": "พื้นที่ใน iPhone ใกล้เต็มหรือยัง? TidyByte ช่วยหารูปซ้ำ รูปที่คล้ายกัน รูปเบลอ ภาพหน้าจอเก่า และวิดีโอขนาดใหญ่ ปัดดูทีละรูป เลือกสิ่งที่ต้องการเก็บ แล้วตรวจสอบรายการก่อนยืนยันการลบด้วยตัวเอง\n\nประหยัดพื้นที่โดยไม่ต้องทิ้งความทรงจำ: บีบอัดรูปหรือวิดีโอ เปลี่ยน Live Photos เป็นภาพนิ่ง หรือเริ่มตรวจจากไฟล์ที่ใหญ่ที่สุด จัดรูปตามประเภท ค้นหาจากคำบรรยายบนอุปกรณ์ และดูว่าคืนพื้นที่ไปแล้วเท่าไร\n\nการวิเคราะห์และจัดการคลังรูปทำบนอุปกรณ์ ไม่ได้อัปโหลดรูปไปยัง TidyByte ใช้ฟรี ไม่มีโฆษณา ไม่ต้องสมัครสมาชิกหรือสร้างบัญชี TidyByte ใช้ได้บน iPhone และ iPad",
+    "keywords": "รูปซ้ำ,รูปเบลอ,บีบอัดวิดีโอ,จับภาพ",
+    "whatsNew": "TidyByte รองรับภาษาไทยแล้ว คุณสามารถตรวจดูรูป ตรวจสอบรายการก่อนลบ และดูพื้นที่ที่ได้คืนเป็นภาษาไทย"
+  },
+  "tr": {
+    "name": "TidyByte: Photo Cleaner",
+    "subtitle": "Kaydırarak yer aç",
+    "promotionalText": "Yinelenen ve bulanık fotoğrafları, büyük videoları bulun. Kaydırarak inceleyin veya dosyaları sıkıştırın. Ücretsiz, reklamsız; fotoğraflar cihazda kalır.",
+    "description": "iPhone’un depolama alanı dolmak üzere mi? TidyByte yinelenen ve benzer fotoğrafları, bulanık çekimleri, eski ekran görüntülerini ve büyük videoları bulmanıza yardımcı olur. Tek tek kaydırarak inceleyin, saklayacaklarınızı seçin ve yalnızca istediklerinizin silinmesini onaylayın.\n\nAnılarınızı silmeden alan açmak için fotoğraf ve videoları sıkıştırabilir, Live Photos çekimlerini durağan fotoğrafa dönüştürebilir veya önce en büyük dosyalara bakabilirsiniz. Akıllı kategorileri ve cihazda fotoğraf aramayı kullanın, ardından açtığınız alanı görün.\n\nFotoğraf arşivinizi analiz etme ve temizleme işlemleri cihazınızda gerçekleşir. Fotoğraflar TidyByte’a yüklenmez. Ücretsiz ve reklamsızdır; abonelik ya da TidyByte hesabı gerekmez. iPhone ve iPad’de çalışır.",
+    "keywords": "yinelenen fotoğraf,bulanık,video sıkıştırma,ekran görüntüsü,temizleyici,depolama",
+    "whatsNew": "TidyByte artık Türkçe. Fotoğraflarınızı inceleyebilir, silinecek öğeleri doğrulayabilir ve açtığınız alanı Türkçe görebilirsiniz."
+  },
+  "pl": {
+    "name": "TidyByte: Photo Cleaner",
+    "subtitle": "Przesuń i zwolnij miejsce",
+    "promotionalText": "Znajdź duplikaty, nieostre zdjęcia i duże filmy. Przejrzyj je gestem lub skompresuj pliki. Za darmo, bez reklam; zdjęcia zostają na urządzeniu.",
+    "description": "Kończy się miejsce na iPhonie? TidyByte pomaga znaleźć duplikaty i podobne zdjęcia, nieostre ujęcia, stare zrzuty ekranu oraz duże filmy. Przeglądaj je pojedynczo gestem przesunięcia, wybierz, co zachować, i samodzielnie potwierdź usunięcie wybranych pozycji.\n\nNie musisz usuwać wspomnień, żeby odzyskać miejsce. Kompresuj zdjęcia i filmy, zmieniaj Live Photos w zwykłe zdjęcia lub zacznij od największych plików. Przeglądaj inteligentne kategorie, szukaj zdjęć na urządzeniu i sprawdzaj odzyskaną przestrzeń.\n\nAnaliza i porządkowanie biblioteki odbywają się na urządzeniu. Zdjęcia nie są przesyłane do TidyByte. Bez opłat, reklam, subskrypcji ani konta TidyByte. Na iPhone’a i iPada.",
+    "keywords": "duplikaty,nieostre zdjęcia,kompresja filmów,zrzuty ekranu,porządkowanie,pamięć",
+    "whatsNew": "TidyByte jest teraz dostępny po polsku. Możesz przeglądać zdjęcia, sprawdzać zaznaczone pozycje przed usunięciem i śledzić odzyskane miejsce."
+  },
+  "nl": {
+    "name": "TidyByte: Photo Cleaner",
+    "subtitle": "Veeg om ruimte vrij te maken",
+    "promotionalText": "Vind dubbele of onscherpe foto's en grote video's. Veeg om ze te bekijken of comprimeer bestanden. Gratis, zonder advertenties; foto's blijven op je toestel.",
+    "description": "Bijna geen opslagruimte meer op je iPhone? TidyByte helpt je dubbele of vergelijkbare foto's, onscherpe beelden, oude schermafbeeldingen en grote video's te vinden. Bekijk ze één voor één met een veegbeweging, kies wat je wilt bewaren en bevestig zelf wat je wilt verwijderen.\n\nMaak ruimte vrij zonder herinneringen weg te gooien: comprimeer foto's en video's, zet Live Photos om in stilstaande foto's of begin bij de grootste bestanden. Blader door slimme categorieën, zoek foto's op je toestel en zie hoeveel ruimte je terugwint.\n\nHet analyseren en opruimen van je fotobibliotheek gebeurt op je toestel. Je foto's worden niet naar TidyByte geüpload. Gratis, zonder advertenties, abonnement of TidyByte-account. Voor iPhone en iPad.",
+    "keywords": "dubbele foto's,onscherp,video comprimeren,schermafbeelding,opslag,opruimen",
+    "whatsNew": "TidyByte is nu beschikbaar in het Nederlands. Bekijk foto's, controleer je selectie vóór het verwijderen en zie hoeveel opslagruimte je hebt vrijgemaakt."
+  },
+  "uk": {
+    "name": "TidyByte: Photo Cleaner",
+    "subtitle": "Змахніть і звільніть місце",
+    "promotionalText": "Знаходьте дублікати, розмиті фото й великі відео. Переглядайте їх жестом або стискайте файли. Безкоштовно, без реклами; фото лишаються на пристрої.",
+    "description": "На iPhone майже не залишилося місця? TidyByte допоможе знайти дублікати й схожі фото, розмиті кадри, старі знімки екрана та великі відео. Переглядайте їх по одному жестом змахування, вибирайте, що зберегти, і самостійно підтверджуйте видалення вибраних елементів.\n\nЩоб звільнити місце, не обов’язково видаляти спогади. Стискайте фото й відео, перетворюйте Live Photos на статичні знімки або переглядайте найбільші файли першими. Скористайтеся розумними категоріями, шукайте фото на пристрої та перевіряйте, скільки місця звільнилося.\n\nАналіз і впорядкування фототеки виконуються на пристрої. Фото не завантажуються до TidyByte. Безкоштовно, без реклами, підписок і облікового запису TidyByte. Для iPhone та iPad.",
+    "keywords": "дублікати,розмиті фото,стиснення відео,скриншоти",
+    "whatsNew": "TidyByte тепер доступний українською. Переглядайте фото, перевіряйте вибрані елементи перед видаленням і стежте за звільненим місцем."
+  },
+  "ms": {
+    "name": "TidyByte: Photo Cleaner",
+    "subtitle": "Leret untuk kosongkan ruang",
+    "promotionalText": "Cari foto pendua, foto kabur dan video besar. Leret untuk menyemak atau mampatkan fail. Percuma, tanpa iklan; foto kekal pada peranti.",
+    "description": "Ruang storan iPhone hampir penuh? TidyByte membantu anda mencari foto pendua dan serupa, foto kabur, tangkapan skrin lama dan video besar. Leret untuk menyemak satu demi satu, pilih foto yang mahu disimpan dan sahkan sendiri item yang mahu dipadamkan.\n\nJimat ruang tanpa membuang kenangan. Mampatkan foto dan video, tukar Live Photos kepada foto pegun atau semak fail terbesar dahulu. Terokai kategori pintar, cari foto pada peranti dan semak jumlah ruang yang telah dikosongkan.\n\nAnalisis dan pembersihan pustaka foto dibuat pada peranti. Foto tidak dimuat naik ke TidyByte. Percuma, tanpa iklan, langganan atau akaun TidyByte. Untuk iPhone dan iPad.",
+    "keywords": "foto pendua,kabur,mampat video,tangkapan skrin,storan,galeri",
+    "whatsNew": "TidyByte kini tersedia dalam bahasa Melayu. Semak foto, periksa item terpilih sebelum memadamkannya dan lihat ruang storan yang telah dikosongkan."
+  },
+  "ro": {
+    "name": "TidyByte: Photo Cleaner",
+    "subtitle": "Glisează și eliberează spațiu",
+    "promotionalText": "Găsește fotografii duplicate, cadre neclare și clipuri mari. Verifică-le prin glisare sau comprimă fișierele. Gratuit, fără reclame; pozele rămân pe dispozitiv.",
+    "description": "Nu mai ai loc pe iPhone? TidyByte te ajută să găsești fotografii duplicate sau similare, cadre neclare, capturi de ecran vechi și clipuri mari. Verifică-le pe rând prin glisare, alege ce vrei să păstrezi și confirmă tu ce se șterge.\n\nRecuperează spațiu fără să renunți la amintiri: comprimă fotografii și clipuri, transformă Live Photos în imagini statice sau verifică mai întâi fișierele mari. Explorează categoriile inteligente, caută fotografii direct pe dispozitiv și vezi cât spațiu ai eliberat.\n\nAnaliza și curățarea bibliotecii au loc pe dispozitiv. Fotografiile nu sunt încărcate în TidyByte. Gratuit, fără reclame, abonament sau cont TidyByte. Pentru iPhone și iPad.",
+    "keywords": "fotografii duplicate,poze neclare,comprimare video,capturi,stocare,galerie",
+    "whatsNew": "TidyByte este acum disponibil în română. Verifică fotografiile și selecția înainte de ștergere și urmărește spațiul eliberat."
+  },
+  "cs": {
+    "name": "TidyByte: Photo Cleaner",
+    "subtitle": "Přejetím uvolněte místo",
+    "promotionalText": "Najděte duplicitní a rozmazané fotky i velká videa. Položky projděte přejetím nebo soubory zmenšete. Zdarma, bez reklam; fotky zůstávají v zařízení.",
+    "description": "Dochází vám volné místo v iPhonu? TidyByte pomůže najít duplicitní a podobné fotky, rozmazané snímky, staré snímky obrazovky i velká videa. Projděte je jednu po druhé přejetím, vyberte, co chcete ponechat, a sami potvrďte smazání vybraných položek.\n\nUšetřete místo, aniž byste přišli o vzpomínky. Komprimujte fotky a videa, převádějte Live Photos na statické snímky nebo si nejdříve zobrazte největší soubory. Procházejte chytré kategorie, hledejte fotky přímo v zařízení a sledujte uvolněné místo.\n\nAnalýza a úklid knihovny fotek probíhají v zařízení. Fotky se do TidyByte nenahrávají. Zdarma, bez reklam, předplatného a účtu TidyByte. Pro iPhone a iPad.",
+    "keywords": "duplicitní fotky,rozmazané snímky,komprese videa,snímky obrazovky,úložiště",
+    "whatsNew": "TidyByte je nyní k dispozici v češtině. Procházejte fotky, zkontrolujte výběr před smazáním a sledujte, kolik místa jste uvolnili."
+  },
+  "el": {
+    "name": "TidyByte: Photo Cleaner",
+    "subtitle": "Σύρετε και ελευθερώστε χώρο",
+    "promotionalText": "Βρείτε διπλές και θολές φωτογραφίες ή μεγάλα βίντεο. Ελέγξτε τα με σάρωση ή συμπιέστε αρχεία. Δωρεάν, χωρίς διαφημίσεις· οι φωτογραφίες μένουν στη συσκευή.",
+    "description": "Γεμίζει ο χώρος του iPhone; Το TidyByte εντοπίζει διπλές και παρόμοιες φωτογραφίες, θολές λήψεις, παλιά στιγμιότυπα οθόνης και μεγάλα βίντεο. Δείτε τα ένα ένα με μια κίνηση, επιλέξτε τι θέλετε να κρατήσετε και επιβεβαιώστε εσείς τι θα διαγραφεί.\n\nΚερδίστε χώρο χωρίς να σβήσετε τις αναμνήσεις σας. Συμπιέστε φωτογραφίες και βίντεο, μετατρέψτε Live Photos σε στατικές εικόνες ή ξεκινήστε από τα μεγαλύτερα αρχεία. Περιηγηθείτε στις έξυπνες κατηγορίες, αναζητήστε φωτογραφίες στη συσκευή και δείτε πόσο χώρο ελευθερώσατε.\n\nΗ ανάλυση και η οργάνωση της βιβλιοθήκης γίνονται στη συσκευή. Οι φωτογραφίες δεν μεταφορτώνονται στο TidyByte. Δωρεάν, χωρίς διαφημίσεις, συνδρομή ή λογαριασμό TidyByte. Για iPhone και iPad.",
+    "keywords": "διπλότυπα,θολές λήψεις,συμπίεση,βίντεο,αποθήκευση",
+    "whatsNew": "Το TidyByte είναι πλέον διαθέσιμο στα ελληνικά. Περιηγηθείτε στις φωτογραφίες σας, ελέγξτε την επιλογή πριν από τη διαγραφή και δείτε τον χώρο που ελευθερώσατε."
+  },
+  "sv": {
+    "name": "TidyByte: Photo Cleaner",
+    "subtitle": "Svep och frigör utrymme",
+    "promotionalText": "Hitta dubbletter, suddiga bilder och stora videor. Svep för att granska eller komprimera filer. Gratis och reklamfritt; bilderna stannar på enheten.",
+    "description": "Börjar lagringsutrymmet på din iPhone ta slut? TidyByte hjälper dig att hitta dubbletter, liknande bilder, suddiga foton, gamla skärmbilder och stora videor. Svep för att granska dem en i taget, välj vad du vill behålla och bekräfta själv vad som ska raderas.\n\nFrigör utrymme utan att radera minnen. Komprimera bilder och videor, gör om Live Photos till stillbilder eller börja med de största filerna. Bläddra bland smarta kategorier, sök efter bilder på enheten och se hur mycket plats du har frigjort.\n\nBildbiblioteket analyseras och rensas på enheten. Foton laddas inte upp till TidyByte. Gratis, utan reklam, prenumeration eller TidyByte-konto. För iPhone och iPad.",
+    "keywords": "dubbletter,suddiga foton,videokomprimering,skärmbilder,lagring,bildrensning",
+    "whatsNew": "TidyByte finns nu på svenska. Granska bilder, kontrollera ditt urval innan du raderar och se hur mycket plats du har frigjort."
+  },
+  "ur": {
+    "name": "TidyByte: Photo Cleaner",
+    "subtitle": "سوائپ کریں، جگہ خالی کریں",
+    "promotionalText": "ڈپلیکیٹ اور دھندلی تصاویر یا بڑی ویڈیوز تلاش کریں۔ دیکھنے کے لیے سوائپ کریں یا فائلوں کا حجم گھٹائیں۔ مفت، بغیر اشتہار؛ تصاویر ڈیوائس پر رہتی ہیں۔",
+    "description": "آئی فون کی اسٹوریج بھرنے والی ہے؟ TidyByte ڈپلیکیٹ اور ملتی جلتی تصاویر، دھندلی تصویریں، پرانے اسکرین شاٹس اور بڑی ویڈیوز تلاش کرنے میں مدد کرتا ہے۔ ایک ایک کر کے سوائپ سے دیکھیں، طے کریں کہ کیا رکھنا ہے اور منتخب آئٹمز حذف کرنے سے پہلے خود تصدیق کریں۔\n\nیادیں مٹائے بغیر جگہ خالی کریں۔ تصویر یا ویڈیو کا حجم کم کریں، Live Photos کو ساکن تصاویر میں بدلیں یا سب سے بڑی فائلیں پہلے دیکھیں۔ خودکار زمروں سے تصاویر دیکھیں، ڈیوائس پر ہی تلاش کریں اور معلوم کریں کتنی جگہ خالی ہوئی۔\n\nتصویری لائبریری کا تجزیہ اور صفائی ڈیوائس پر ہوتی ہے۔ تصاویر TidyByte پر اپ لوڈ نہیں ہوتیں۔ ایپ مفت ہے؛ اشتہار، سبسکرپشن یا TidyByte اکاؤنٹ ضروری نہیں۔ آئی فون اور آئی پیڈ کے لیے۔",
+    "keywords": "ڈپلیکیٹ,دھندلی تصاویر,ویڈیو کمپریشن,اسکرین شاٹس",
+    "whatsNew": "اب TidyByte اردو میں دستیاب ہے۔ تصاویر دیکھیں، حذف کرنے سے پہلے انتخاب کی تصدیق کریں اور دیکھیں کہ کتنی جگہ خالی ہوئی۔"
+  },
+  "or": {
+    "name": "TidyByte: Photo Cleaner",
+    "subtitle": "ଷ୍ଟୋରେଜ୍ ସଫା କରନ୍ତୁ",
+    "promotionalText": "ଏକାପରି ଓ ଝାପ୍‌ସା ଫଟୋ ବା ବଡ଼ ଭିଡିଓ ଖୋଜନ୍ତୁ। ସ୍ୱାଇପ୍ କରି ଦେଖନ୍ତୁ କିମ୍ବା ଫାଇଲ୍ ଆକାର କମାନ୍ତୁ। ମାଗଣା, ବିଜ୍ଞାପନ ନାହିଁ।",
+    "description": "ଆପଣଙ୍କ iPhone ଷ୍ଟୋରେଜ୍ ପ୍ରାୟ ଭରିଗଲାଣି କି? TidyByte ଏକାପରି ଫଟୋ, ଝାପ୍‌ସା ଫଟୋ, ପୁରୁଣା ସ୍କ୍ରିନ୍‌ସଟ୍ ଓ ବଡ଼ ଭିଡିଓ ଖୋଜିବାରେ ସାହାଯ୍ୟ କରେ। ସ୍ୱାଇପ୍ କରି ଗୋଟିଏ ଗୋଟିଏ କରି ଦେଖନ୍ତୁ। କ’ଣ ରଖିବେ ବାଛନ୍ତୁ ଓ କେବଳ ଚିହ୍ନିତ ଆଇଟମ୍‌ଗୁଡ଼ିକୁ ଡିଲିଟ୍ କରିବା ପୂର୍ବରୁ ନିଜେ ସୁନିଶ୍ଚିତ କରନ୍ତୁ।\n\nସ୍ମୃତି ନ ହରାଇ ଜାଗା ଖାଲି କରନ୍ତୁ। ଫଟୋ ଓ ଭିଡିଓ ଫାଇଲ୍‌ର ଆକାର କମାନ୍ତୁ, Live Photosକୁ ସ୍ଥିର ଫଟୋରେ ବଦଳାନ୍ତୁ କିମ୍ବା ପ୍ରଥମେ ବଡ଼ ଫାଇଲ୍‌ଗୁଡ଼ିକୁ ଦେଖନ୍ତୁ। ବିଷୟ ଅନୁସାରେ ସଜାଯାଇଥିବା ଫଟୋ ବାଛନ୍ତୁ, ଡିଭାଇସ୍‌ରେ ଫଟୋ ଖୋଜନ୍ତୁ ଓ ଖାଲି ହୋଇଥିବା ଜାଗା ଦେଖନ୍ତୁ।\n\nଫଟୋ ଲାଇବ୍ରେରିର ଯାଞ୍ଚ ଓ ସଫେଇ ଡିଭାଇସ୍‌ରେ ହୁଏ। ଫଟୋ TidyByteକୁ ଅପଲୋଡ୍ ହୁଏ ନାହିଁ। ମାଗଣା, ବିଜ୍ଞାପନ ନାହିଁ, ସବସ୍କ୍ରିପସନ୍ କିମ୍ବା TidyByte ଆକାଉଣ୍ଟ ଦରକାର ନାହିଁ। iPhone ଓ iPad ପାଇଁ।",
+    "keywords": "ଏକାପରି ଫଟୋ,ଝାପ୍‌ସା ଫଟୋ,ଭିଡିଓ",
+    "whatsNew": "TidyByte ଏବେ ଓଡ଼ିଆରେ ଉପଲବ୍ଧ। ଫଟୋ ଦେଖନ୍ତୁ, ଡିଲିଟ୍ କରିବା ପୂର୍ବରୁ ଆପଣଙ୍କ ଚୟନ ଯାଞ୍ଚ କରନ୍ତୁ ଓ କେତେ ଜାଗା ଖାଲି ହୋଇଛି ଜାଣନ୍ତୁ।"
+  },
+  "es-MX": {
+    "name": "TidyByte: Photo Cleaner",
+    "subtitle": "Libera espacio al deslizar",
+    "promotionalText": "Encuentra fotos duplicadas, imágenes borrosas y videos pesados. Desliza para revisarlos o comprime archivos. Gratis, sin anuncios; tus fotos se quedan en el equipo.",
+    "description": "¿Casi no te queda almacenamiento en el iPhone? TidyByte te ayuda a encontrar fotos duplicadas o parecidas, tomas borrosas, capturas de pantalla antiguas y videos pesados. Desliza para revisar una por una, elige cuáles conservar y confirma qué archivos quieres eliminar.\n\nRecupera espacio sin perder recuerdos. Comprime fotos y videos, convierte Live Photos en fotos fijas o revisa primero los archivos más pesados. Explora categorías inteligentes, busca fotos directamente en el dispositivo y consulta cuánto almacenamiento recuperaste.\n\nEl análisis y la limpieza de la fototeca se hacen en el dispositivo. Tus fotos no se suben a TidyByte. La app es gratis, sin anuncios, suscripciones ni cuenta de TidyByte. Disponible para iPhone y iPad.",
+    "keywords": "fotos duplicadas,fotos borrosas,capturas,comprimir videos,almacenamiento,limpiar galería",
+    "whatsNew": "El avance del análisis se conserva cuando sales de una pantalla de limpieza. Puedes continuar desde donde te quedaste o usar Empezar de nuevo para descartar el análisis guardado."
   }
 }

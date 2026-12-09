@@ -4,7 +4,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, u
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { RENDER_SOURCE_PATHS, SURFACES, planAssets } from './manifest.mjs';
+import { FONT_STACKS, LANGUAGES, RTL_LANGUAGES, RENDER_SOURCE_PATHS, ROOT, SURFACES, planAssets, surfaceManifest } from './manifest.mjs';
 
 function renderFixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'tidybyte-render-'));
@@ -18,7 +18,7 @@ function renderFixture(t) {
   const sources = RENDER_SOURCE_PATHS.map((_, i) => join(root, 'source-' + i));
   const languages = ['en', 'hi'];
   writeFileSync(join(root, 'manifest.mjs'), `
-    export { SPECS, artPath, artSide, FONT_STACKS, RTL_LANGUAGES, resolveCopy } from ${JSON.stringify(new URL('./manifest.mjs', import.meta.url).href)};
+    export { SPECS, artPath, artSide, FONT_STACKS, RTL_LANGUAGES, resolveCopy, surfaceManifest } from ${JSON.stringify(new URL('./manifest.mjs', import.meta.url).href)};
     export const ROOT = ${JSON.stringify(root)};
     export const SURFACES = ${JSON.stringify(surfaces)};
     export const LANGUAGES = ${JSON.stringify(languages)};
@@ -83,5 +83,16 @@ test('each render input independently invalidates exactly its dependent cached i
       const affected = sources.includes(changed) || changed === art[Math.floor(i / languages.length)];
       assert.equal(statSync(path).mtimeMs > 200_000, affected, path);
     });
+  }
+});
+
+test('the checked-in creative plans cover all app locales with explicit fonts and reading direction', () => {
+  const assets = planAssets().flatMap(asset => LANGUAGES.map(language => ({ ...asset, language })));
+  assert.deepEqual(new Set(Object.keys(FONT_STACKS)), new Set(LANGUAGES));
+  assert.deepEqual(RTL_LANGUAGES, new Set(['ar', 'he', 'ur']));
+  for (const surface of SURFACES) {
+    const expected = surfaceManifest(surface, assets.filter(asset => asset.surface === surface.id));
+    const onDisk = JSON.parse(readFileSync(join(ROOT, 'docs/growth', surface.id, 'manifest.json'), 'utf8'));
+    assert.deepEqual(onDisk, expected, surface.id);
   }
 });

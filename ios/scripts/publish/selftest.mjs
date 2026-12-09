@@ -141,10 +141,14 @@ console.log('\nLocale mapping');
   const expected = [
     'ar-SA', 'bn-BD', 'de-DE', 'en-US', 'es-ES', 'fr-FR', 'gu-IN', 'he', 'hi', 'it', 'ja',
     'kn-IN', 'ko', 'ml-IN', 'mr-IN', 'pa-IN', 'pt-BR', 'ru', 'ta-IN', 'te-IN', 'zh-Hans',
+    'cs', 'el', 'es-MX', 'id', 'ms', 'nl-NL', 'or-IN', 'pl', 'ro', 'sv', 'th', 'tr', 'uk', 'ur-PK', 'vi', 'zh-Hant',
   ];
   const actual = [...new Set(Object.values(LOCALE_BY_LANGUAGE))].sort();
+  check('each storefront localization has authored copy', languages.length === expected.length);
+  check('Mexican Spanish has a distinct storefront', LOCALE_BY_LANGUAGE['es-MX'] === 'es-MX' &&
+    LOCALE_BY_LANGUAGE.es === 'es-ES' && listings['es-MX']?.description !== listings.es?.description);
   check(
-    'the storefront list matches the 21 locales the app ships',
+    'the storefront map uses the expected Apple shortcodes',
     actual.length === expected.length && expected.every((locale) => actual.includes(locale)),
     `got ${actual.length}: ${actual.join(', ')}`,
   );

@@ -13,7 +13,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LANGUAGES } from './plural-categories.mjs';
+import { APP_STORE_LISTING_LANGUAGES as LANGUAGES, EXPANSION_LOCALES } from './app-store-locales.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PATH = join(ROOT, 'docs/appstore/listings.json');
@@ -44,20 +44,19 @@ const REQUIRED = ['subtitle', 'promotionalText', 'description', 'keywords', 'wha
 
 const languages = Object.keys(raw).filter((k) => !k.startsWith('_'));
 
-// The file must carry exactly the shipped set, no more and no less.
+// The file must carry exactly the planned storefront set, no more and no less.
 //
 // Checking only "every entry has the required fields" accepted any set of keys,
 // so deleting a shipped language or adding an arbitrary locale both passed:
 // coverage was measured over whatever languages happened to be in the file, and
 // the language that vanished simply stopped being reported. The list is imported
-// from `plural-categories.mjs` so the validator, the builder and the scaffold
-// cannot drift apart.
+// from the shared storefront map; the app's catalog has a separate language set.
 const missingLanguages = LANGUAGES.filter((code) => !languages.includes(code));
 const unexpectedLanguages = languages.filter((code) => !LANGUAGES.includes(code));
 
 if (missingLanguages.length > 0 || unexpectedLanguages.length > 0) {
-  console.error('FAIL: listings.json does not carry exactly the shipped language set');
-  console.error(`  shipped  (${LANGUAGES.length}): ${LANGUAGES.join(', ')}`);
+  console.error('FAIL: listings.json does not carry exactly the planned storefront language set');
+  console.error(`  expected (${LANGUAGES.length}): ${LANGUAGES.join(', ')}`);
   console.error(`  in file  (${languages.length}): ${languages.join(', ')}`);
   if (missingLanguages.length > 0) {
     console.error(`  missing:    ${missingLanguages.join(', ')}`);
@@ -96,6 +95,13 @@ function checkKeywords(language, listing) {
   // wastes a character from a 100-character budget, so it is worth catching.
   const keywords = listing.keywords;
   if (typeof keywords !== 'string' || keywords.trim() === '') return;
+
+  // Apple's platform reference specifies 100 bytes. Its marketing guide
+  // calls it 100 characters. New copy satisfies both; leave legacy published
+  // keyword strings untouched until they can be reviewed separately.
+  if (Object.hasOwn(EXPANSION_LOCALES, language) && Buffer.byteLength(keywords, 'utf8') > 100) {
+    fail(`${language}.keywords exceeds 100 UTF-8 bytes`);
+  }
 
   if (/,\s/.test(keywords)) {
     fail(`${language}.keywords has a space after a comma; that wastes the 100-char budget`);

@@ -18,6 +18,9 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LOCALE_BY_LANGUAGE } from '../localization/app-store-locales.mjs';
+
+export { LOCALE_BY_LANGUAGE };
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -285,38 +288,6 @@ export const DUO_EMPTY_HELP = [
   '',
   '  Or point the plan at the directories you have.',
 ].join('\n');
-
-/**
- * The App Store locale each listings language maps to.
- *
- * The app ships 20 languages; the storefronts are 21 locales because English is
- * split (en-US is primary). The two lists are not the same thing and the app's
- * language codes are not all valid storefront codes — `en` and `ar` in
- * particular have no storefront of their own.
- */
-export const LOCALE_BY_LANGUAGE = {
-  ar: 'ar-SA',
-  bn: 'bn-BD',
-  de: 'de-DE',
-  en: 'en-US',
-  es: 'es-ES',
-  fr: 'fr-FR',
-  gu: 'gu-IN',
-  he: 'he',
-  hi: 'hi',
-  it: 'it',
-  ja: 'ja',
-  kn: 'kn-IN',
-  ko: 'ko',
-  ml: 'ml-IN',
-  mr: 'mr-IN',
-  pa: 'pa-IN',
-  'pt-BR': 'pt-BR',
-  ru: 'ru',
-  ta: 'ta-IN',
-  te: 'te-IN',
-  'zh-Hans': 'zh-Hans',
-};
 
 function readJson(path) {
   return JSON.parse(readFileSync(path, 'utf8'));

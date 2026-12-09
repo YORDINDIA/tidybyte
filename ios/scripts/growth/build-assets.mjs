@@ -6,7 +6,7 @@
  *
  * ## What it produces
  *
- * Five App Store growth surfaces, each in all 20 shipped languages:
+ * Five App Store growth surfaces, each in every app localization:
  *
  *   1. In-App Events        — a 16:9 card and a 9:16 details image per event
  *   2. Custom Product Pages — a 3:2 creative per page
@@ -28,10 +28,9 @@
  *
  * The background is Agnes-generated art: text-free, brand-palette, and composed
  * with a deliberate empty region. The text is rendered by Chromium from HTML, on
- * top. That split exists because a diffusion model cannot render 20 scripts
+ * top. That split exists because an image generator cannot render all supported scripts
  * reliably, while Apple requires every asset's text to be localized into every
- * supported language. Generating the art once and the type 20 times keeps both
- * halves honest.
+ * supported language. The same art is reused with localized text.
  *
  * Font stacks are per-script and explicit. See `FONT_STACKS` in `manifest.mjs`
  * for why the generic `sans-serif` fallback is not good enough for the Indic
@@ -59,6 +58,7 @@ import {
   SURFACES,
   SPECS,
   planAssets,
+  surfaceManifest,
   loadSources,
   resolveCopy,
   artPath,
@@ -439,31 +439,7 @@ async function main() {
       mkdirSync(dir, { recursive: true });
       writeFileSync(
         join(dir, 'manifest.json'),
-        JSON.stringify(
-          {
-            surface: surface.id,
-            title: surface.title,
-            purpose: surface.purpose,
-            generatedFrom: {
-              art: [...new Set(assets.map((a) => artPath(a.art)))],
-              copy: 'Tidybyte/Resources/Localizable.xcstrings + docs/appstore/listings.json',
-            },
-            assets: assets
-              .map((a) => ({
-                group: a.group,
-                spec: a.specId,
-                specLabel: a.spec.label,
-                ratio: a.spec.ratio,
-                width: a.spec.target.width,
-                height: a.spec.target.height,
-                language: a.language,
-                file: `by-language/${a.group}--${a.specId}--${a.language}.png`,
-              }))
-              .sort((x, y) => x.group.localeCompare(y.group) || x.spec.localeCompare(y.spec) || x.language.localeCompare(y.language)),
-          },
-          null,
-          2,
-        ) + '\n',
+        JSON.stringify(surfaceManifest(surface, assets), null, 2) + '\n',
       );
     }
   }

@@ -87,7 +87,7 @@ test('a missing dictionary offers English for review; a corrupt dictionary prese
 });
 
 test('editing each English listing section regenerates precisely its shipped field', t => {
-  const { root, scripts } = fixture(t, ['make-listings.mjs']);
+  const { root, scripts } = fixture(t, ['make-listings.mjs', 'app-store-locales.mjs']);
   const output = join(root, 'docs/appstore/listings.json');
   mkdirSync(dirname(output), { recursive: true });
   const headings = {
