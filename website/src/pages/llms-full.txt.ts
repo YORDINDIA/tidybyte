@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { PAGES } from "../data/pages";
-import { MAC_DOWNLOAD_URL, MAC_VERSION } from "../data/releases";
+import { MAC_RELEASE } from "../data/releases";
 import { TOOLS } from "../data/tools";
 import {
   blogPosts,
@@ -25,7 +25,9 @@ export const GET: APIRoute = () => {
     "Mac distribution: Direct DMG releases include Sparkle auto-updates, the 13-dashboard system-wide Monitor, optional LaunchAgent APFS clone-folding, the `tidybyte` CLI (`status|top|ports|agents|limits|history`), and `tidybyte-mcp` inside `Tidybyte.app/Contents/MacOS/` (read-only/preview-first by default; `execute` and `undo` require `confirm: true`, with `execute` limited to APFS clone folding and SQLite undo history). Sandboxed Mac App Store builds focus safely on user-selected folders and your Photos library without system-wide Monitor, Sparkle, CLI/MCP, external AI gateway calls, or LaunchAgent automation.",
     "",
     "Download for iPhone & iPad (App Store): https://apps.apple.com/app/id6775769763",
-    `Download for Mac Direct v${MAC_VERSION}: ${MAC_DOWNLOAD_URL}`,
+    MAC_RELEASE
+      ? `Download for Mac Direct v${MAC_RELEASE.version}: ${MAC_RELEASE.downloadUrl}`
+      : "The Mac app is not available to download yet. See https://tidybyte.site/mac.",
     "",
   ];
   const core = PAGES.filter(

@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { PAGES } from "../data/pages";
 import appStore from "../data/app-store-releases.json";
-import { IOS_VERSION, MAC_DOWNLOAD_URL, MAC_VERSION } from "../data/releases";
+import { IOS_VERSION, MAC_RELEASE } from "../data/releases";
 import { TOOLS, plain } from "../data/tools";
 import { blogPosts, plainDescription, plainTitle, urlFor } from "../lib/llms";
 
@@ -84,7 +84,9 @@ export const GET: APIRoute = () => {
     "- Monitor & CLI/MCP (Direct builds): https://tidybyte.site/activity-monitor-alternative — a full system monitor inside Direct builds: apps instead of processes, 13 dashboards, one menu bar item per metric, per-app history up to a year in local SQLite, alerts, Projects (dev servers and ports), coding-agent CLIs with locally-known plan usage, Docker containers, PNG export, a CLI inside Tidybyte.app/Contents/MacOS/ (`tidybyte monitor status|top|ports|agents|limits|history`), and `tidybyte-mcp` (read-only/preview-first by default; `execute` and `undo` require `confirm: true`, with `execute` limited to APFS clone folding and SQLite undo tracking)",
     "- Builds: Direct DMG releases include system-wide Monitor, Sparkle auto-updates, CLI/`tidybyte-mcp`, and optional LaunchAgent clone-folding; sandboxed App Store builds omit those system-wide/CLI/Sparkle/AI-gateway capabilities and focus on user-selected folders and your Photos library",
     "- Network: none by default; Sparkle update checks and an optional AI provider in Direct Settings only if enabled",
-    `- Download: ${MAC_DOWNLOAD_URL} (version ${MAC_VERSION}, signed and notarized)`,
+    MAC_RELEASE
+      ? `- Download: ${MAC_RELEASE.downloadUrl} (version ${MAC_RELEASE.version}, signed and notarized)`
+      : "- Availability: The Mac app is not available to download yet. See https://tidybyte.site/mac.",
     "",
     "Full site text: https://tidybyte.site/llms-full.txt",
     "Every page listed below is also available as clean Markdown: append .md to",
