@@ -455,7 +455,7 @@ final class SmartCategoriesViewModel {
         // turn on the main actor) must not touch shared state: `cancelScan()`
         // already moved the UI to `.idle`.
         guard scanRunner.isCurrent(token) else { return }
-        PartialScanDiscard.register(.smartCategories) { [weak self] in self?.discardSavedPartialScan() }
+        PartialScanDiscard.register(.smartCategories) { Self.clearPartialScanOnDisk() }
         // The next window continues the scan on screen. If that scan is gone
         // (New Scan, a delete in flight) there is nothing to continue.
         if continuing, !(canScanMore && scanState == .completed && !isDeleting) { return }
@@ -521,6 +521,7 @@ final class SmartCategoriesViewModel {
         checkpointCursor = plan.resumeIndex
         checkpointPartial = []
         checkpointThrottle.reset()
+        checkpointRunToken = token
         checkpointRunID = UUID()
         checkpointStartedAt = .now
         checkpointScope = SavedScanStore.currentScanScope()
@@ -658,6 +659,7 @@ final class SmartCategoriesViewModel {
         let selectedIds: [String]
     }
 
+    @ObservationIgnored private var checkpointRunToken: Int?
     private var checkpointRunID: UUID?
     private var checkpointStartedAt: Date?
     private var checkpointScope: SavedScanStore.ScanScope?
@@ -707,7 +709,10 @@ final class SmartCategoriesViewModel {
     }
 
     private func saveCheckpoint(token: Int, progress: Float? = nil, phase: String = "categorize") {
-        guard !suppressCheckpointSaves, !Task.isCancelled, scanRunner.isCurrent(token), SavedScanStore.canPersistScan(), let runID = checkpointRunID,
+        // Until this run reads the library, these fields may describe the
+        // preceding window. A quick Cancel must not rewrite that checkpoint.
+        guard !suppressCheckpointSaves, !Task.isCancelled, scanRunner.isCurrent(token),
+              checkpointRunToken == token, SavedScanStore.canPersistScan(), let runID = checkpointRunID,
               let startedAt = checkpointStartedAt, let scope = checkpointScope,
               SavedScanStore.currentScanScope() == scope else { return }
         SavedScanStore.saveCheckpoint(
@@ -755,24 +760,19 @@ final class SmartCategoriesViewModel {
             name: Self.savedName,
             stamp: scanStamp
         )
-        savedScanIsPartial = hasMore
     }
 
-    /// True when the saved scan on disk is a partial one.
-    @ObservationIgnored private var savedScanIsPartial = false
-
-    /// Empties the saved scan when it is a partial one. Start Over on the
-    /// Cleanup home runs it for a scan still in flight (`PartialScanDiscard`):
-    /// the checkpoint is removed there, and the partial results left in the
-    /// saved scan would come back as a scan to go on with.
+    /// Start Over can be tapped before this model has loaded the previous
+    /// scan. Check the on-disk payload, preserving a complete scan and its stamp.
     func discardSavedPartialScan() {
-        guard savedScanIsPartial else { return }
-        savedScanIsPartial = false
-        guard SavedScanStore.canTrustLibrary() else { return }
-        SavedScanStore.save(
-            SavedScan(scannedAt: scannedAt, photos: [], skippedAnalysisCount: 0, analyzedPhotoCount: 0),
-            name: Self.savedName, stamp: scanStamp
-        )
+        Self.clearPartialScanOnDisk()
+    }
+
+    private static func clearPartialScanOnDisk() {
+        SavedScanStore.updateSavedScan(SavedScan.self, name: Self.savedName) { saved in
+            guard Self.isPartialScan(scanned: saved.scannedCount, total: saved.libraryTotal) else { return nil }
+            return SavedScan(scannedAt: saved.scannedAt, photos: [], skippedAnalysisCount: 0, analyzedPhotoCount: 0)
+        }
     }
 
     /// Shows the last saved scan when nothing is on screen. Photos deleted or

@@ -46,8 +46,8 @@ New strings with self-written translations in all 20 languages
 
 | # | Issue | Notes |
 |---|---|---|
-| O1 | Saved Similar scan cannot detect photos edited after it was saved | `SavedGroup` stores no modification dates. Needs an additive optional field. Duplicates restore uses a `scannedAt` heuristic instead. |
-| O2 | Duplicates and Similar checkpoint writes stop after the first library change | `persist` requires `epoch == ScanResults.epoch`. Relaxing it changes write volume; measure first. (Similar's periodic path was relaxed; Duplicates was not.) |
+| O1 | Verify edit-safe Similar restore on an iCloud library | New saved groups check per-asset modification dates before restoring results or picks. Legacy groups still use the scan completion date. |
+| O2 | Measure checkpoint writes across repeated library changes | Duplicates can now save its versioned work across epoch changes within the same run and access scope. Writes are still throttled; measure bytes and latency on a large iCloud library. |
 | O3 | Cold-cache first launch reads the whole library once (1 to 2 minutes) | By design of `ResourceCache`; see "Known remaining costs" in `large-library-performance.md`. |
 | O4 | Footer in a short grid starts the next window at once | Intended ("fill the view"), but unobserved on a device. |
 | O5 | A daily scan already running is not interrupted by a user scan | `BackgroundScanGate` only holds back starts. A scan started with no visible tool is not counted as a user scan (`ScanSessionCoordinator.didStart`). |
@@ -58,8 +58,6 @@ New strings with self-written translations in all 20 languages
 | O10 | Scan-start planning runs on the main actor | `ScanResume.processedIds`, `BlurryScanPlan.make` (sorts the library), `ScanWindow.cutIndex`: a few ms each (estimate). |
 | O11 | Each window re-fetches candidate summaries | Relies on `ResourceCache`; Text Photos and Smart Categories. |
 | O12 | Downgrade caveat | An older build reading a new Duplicates checkpoint may fail to decode (the `assetIds` key was dropped). Unverified. |
-| O13 | Smart Categories Start Over | `savedScanIsPartial` is set only by `saveScan()`. A new view model that auto-resumed an interrupted run and is then reset with Start Over removes the checkpoint but leaves the partial saved scan on disk. It comes back at next launch with a Scan More footer and costs redundant rescans, not data. |
-| O14 | Smart Categories cancel gap | Cancelling during the first `await` of `scan()` saves the previous run's checkpoint fields, so a cancelled Scan More window can turn a `window` checkpoint into a `categorize` one and auto-resume instead of showing the saved result. |
 | O15 | Selection save ordering | `saveSelection` coalescing skips an earlier queued save when a newer one is queued before it runs, so a load queued between the two reads the older file. No caller does this today. |
 
 ## 5. Not started

@@ -156,6 +156,24 @@ enum SavedScanStore {
         }
     }
 
+    /// Updates one saved scan in queue order without loading its payload on
+    /// the main actor. Returning nil leaves the file alone. Preserve the stamp
+    /// because a newly created view model may never have read it.
+    static func updateSavedScan<Payload: Codable & Sendable>(
+        _ type: Payload.Type, name: String,
+        transform: @escaping @Sendable (Payload) -> Payload?
+    ) {
+        guard isEnabled else { return }
+        let folder = directory, file = url(name), version = formatVersion
+        queue.async {
+            guard let data = try? Data(contentsOf: file),
+                  let saved = try? JSONDecoder().decode(Envelope<Payload>.self, from: data),
+                  saved.version == version,
+                  let changed = transform(saved.payload) else { return }
+            writeEnvelope(changed, stamp: saved.stamp, version: version, folder: folder, file: file, name: name)
+        }
+    }
+
     /// The checked items of a tool, saved on every change.
     ///
     /// The caller's thread only stores the set (a copy-on-write handle, O(1))

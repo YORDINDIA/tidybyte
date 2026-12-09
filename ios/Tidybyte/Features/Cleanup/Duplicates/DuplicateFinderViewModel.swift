@@ -583,8 +583,10 @@ final class DuplicateFinderViewModel {
     }
 
     private func persist(_ write: CheckpointWrite) {
-        guard !Task.isCancelled,
-              write.epoch == ScanResults.epoch, SavedScanStore.canPersistScan(),
+        // The epoch invalidates published results, not versioned work. Exact
+        // hashes and visual comparisons validate their inputs against the live
+        // library on resume; still require this run and the same access scope.
+        guard !Task.isCancelled, SavedScanStore.canPersistScan(),
               checkpointRunID == write.runID, let scope = write.scope,
               currentScope() == scope else { return }
         SavedScanStore.saveCheckpoint(
