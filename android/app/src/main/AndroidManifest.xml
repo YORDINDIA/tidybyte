@@ -40,7 +40,23 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="tidybyte" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
+
+        <!-- The storage widget (AND-44). Its figures come from the last snapshot file, not from the library. -->
+        <receiver
+            android:name=".widget.StorageWidgetReceiver"
+            android:exported="false"
+            android:label="@string/widget_storage_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/storage_widget_info" />
+        </receiver>
 
         <!-- Stores the per-app language on API 30-32, where the system does not. -->
         <service
