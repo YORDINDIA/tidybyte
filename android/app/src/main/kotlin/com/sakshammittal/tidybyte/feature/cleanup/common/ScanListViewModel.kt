@@ -21,8 +21,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.KSerializer
 
 /**
- * An [ItemListViewModel] on the saved result of a scan that lists single items (the plumbing of Blurry, for Smart
- * Categories). The list is the result's items without the ones a delete removed (until a Restore) and, under full
+ * An [ItemListViewModel] on the saved result of a scan that lists single items (Blurry and Smart Categories). The list is the result's items without the ones a delete removed (until a Restore) and, under full
  * access, without the ones that left the library (SAFE-17). A new result clears the marks; the result the marks belong
  * to keeps them (SAFE-13). [itemsOf] gives the items of a result.
  */

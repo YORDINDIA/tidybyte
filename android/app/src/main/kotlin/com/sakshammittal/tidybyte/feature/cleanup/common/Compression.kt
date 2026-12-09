@@ -322,6 +322,7 @@ fun CompressionBar(
     progress: CompressionProgress?,
     onCompress: () -> Unit,
     onCancel: () -> Unit,
+    @StringRes action: Int = R.string.compress,
     quality: @Composable () -> Unit,
 ) {
     if (progress?.running != true && selected.isEmpty()) return
@@ -350,7 +351,7 @@ fun CompressionBar(
                     Text(sizeText(selected), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     quality()
                 }
-                Button(onClick = onCompress, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.compress)) }
+                Button(onClick = onCompress, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(action)) }
             }
         }
     }

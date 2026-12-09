@@ -276,9 +276,9 @@ private fun VideoRow(
                     if (item.sizeBytes > 0) Formatters.fileSize(context, item.sizeBytes) else stringResource(R.string.size_unknown),
                     style = MaterialTheme.typography.titleSmall,
                 )
-                val estimate = VideoCompressionPolicy.estimate(item, preset)
-                // A bitrate guess, so muted and labelled; shown only when it promises savings (iOS).
-                if (estimate < item.sizeBytes) {
+                // A bitrate guess, so muted and labelled; shown only when the export saves space.
+                if (VideoCompressionPolicy.showsEstimate(item, preset)) {
+                    val estimate = VideoCompressionPolicy.estimate(item, preset)
                     Text(stringResource(R.string.est_x, Formatters.fileSize(context, estimate)), style = MaterialTheme.typography.bodySmall, color = muted)
                 }
             }

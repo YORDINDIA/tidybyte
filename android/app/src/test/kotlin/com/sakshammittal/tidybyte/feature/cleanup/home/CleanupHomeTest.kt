@@ -39,6 +39,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.serializer
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -48,6 +49,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLooper
 
 /** AND-22 (PRD §3): the groups, the badges and their expiry, Start here, the hero and each card's target. */
 @RunWith(AndroidJUnit4::class)
@@ -83,6 +85,32 @@ class CleanupHomeTest {
         assertEquals(Badge.None, home.badge(CleanupTool.ScreenRecordings))
         assertEquals(Badge.None, home.badge(CleanupTool.Duplicates))
         assertEquals(Badge.NotScanned, home.badge(CleanupTool.Similar))
+    }
+
+    /** The Chat Media badge counts the library on home; a count recorded by the tool does not set it. */
+    @Test
+    fun chatBadgeIsCountedFromTheLibrary() {
+        val chat = library + listOf(mediaItem(7, "IMG_7.jpg", "Pictures/WhatsApp/"), mediaItem(8, "VID_8.mp4", "Pictures/Telegram/", "video/mp4"))
+        assertEquals(Badge.Count(2), CleanupHome.of(chat, 10_000_000, emptyMap()).badge(CleanupTool.ChatMedia))
+        assertEquals(Badge.None, CleanupHome.of(library, 10_000_000, mapOf(CleanupTool.ChatMedia to 99)).badge(CleanupTool.ChatMedia))
+    }
+
+    @Test
+    fun chatBadgeCountsOnlyTheChatEntries() {
+        val chat = library + listOf(mediaItem(7, "IMG_7.jpg", "Pictures/WhatsApp/"), mediaItem(8, "VID_8.mp4", "Pictures/Telegram/", "video/mp4"))
+        val home = CleanupHome.of(chat, 10_000_000, emptyMap(), chatEntries = listOf("Pictures/Telegram/"))
+        assertEquals(Badge.Count(1), home.badge(CleanupTool.ChatMedia))
+    }
+
+    /** The home ViewModel reads `chatAlbumIDs` (null = the defaults) and counts the chat folders of the library. */
+    @Test
+    fun homeViewModelCountsChatMediaFromTheChatAlbumsSetting() {
+        val chatMedia = FakeMediaRepository(library + listOf(mediaItem(7, "IMG_7.jpg", "Pictures/WhatsApp/"), mediaItem(8, "VID_8.mp4", "Pictures/Telegram/", "video/mp4")))
+        val vm = CleanupHomeViewModel(chatMedia, scans, settings)
+        appScope.launch { vm.home.collect {} }
+        composeRule.waitUntil(5_000) { ShadowLooper.idleMainLooper(); vm.home.value?.badge(CleanupTool.ChatMedia) == Badge.Count(2) }
+        settings.value = AppSettings(chatAlbumIDs = setOf("Pictures/Telegram/"))
+        composeRule.waitUntil(5_000) { ShadowLooper.idleMainLooper(); vm.home.value?.badge(CleanupTool.ChatMedia) == Badge.Count(1) }
     }
 
     /** iOS `CleanupHomeView.swift:26`: the largest count in Free Up Space, so Screenshots (Organize) is not it. */

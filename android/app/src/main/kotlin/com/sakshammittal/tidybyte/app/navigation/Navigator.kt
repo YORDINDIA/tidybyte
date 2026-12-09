@@ -9,9 +9,17 @@ import androidx.compose.runtime.remember
  * session shows its exit dialog (PRD §2.5, §7).
  */
 class Navigator(val state: NavigationState, private val gate: SessionGate) {
-    /** A tab tap. It is an explicit destination, so it drops a parked link. */
+    /**
+     * A tab tap. It is an explicit destination, so it drops a parked link. Away from a swipe session with unconfirmed
+     * marks it opens the session's exit dialog instead (SAFE-15); the user stays on the session's tab.
+     */
     fun select(tab: Tab) {
         gate.clearParked()
+        val session = gate.active
+        if (tab != state.selected && session?.needsDeletionDecision == true && state.currentStack.any { it is Route.SwipeSession }) {
+            session.requestDeletionReview()
+            return
+        }
         state.selected = tab
     }
 
@@ -73,8 +81,8 @@ class Navigator(val state: NavigationState, private val gate: SessionGate) {
     }
 
     /**
-     * Opens the parked link once no session holds unconfirmed marks; else does nothing. [pop] calls it. A
-     * swipe session must also call it when it ends without a pop (Wave 3A, AND-18).
+     * Opens the parked link once no session holds unconfirmed marks; else does nothing. [pop] calls it; the swipe
+     * session calls it when its marks resolve and it stays on screen (AND-18).
      */
     fun replayParked() {
         gate.takeParked()?.let(::handle)

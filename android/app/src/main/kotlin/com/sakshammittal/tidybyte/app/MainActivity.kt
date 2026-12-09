@@ -10,12 +10,17 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sakshammittal.tidybyte.app.navigation.DeepLink
 import com.sakshammittal.tidybyte.app.navigation.SessionGate
 import com.sakshammittal.tidybyte.app.navigation.rememberNavigator
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.feature.access.AccessGateState
 import com.sakshammittal.tidybyte.feature.access.rememberAccessGate
+import com.sakshammittal.tidybyte.feature.onboarding.OnboardingScreen
+import com.sakshammittal.tidybyte.feature.swipe.deck.SwipeGesturePreview
+import com.sakshammittal.tidybyte.feature.swipe.deck.reduceSwipeMotion
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -40,9 +45,21 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) offer(intent)
         setContent {
             CompositionLocalProvider(LocalAppContainer provides container) {
-                // shortcut: onboarded = true until AND-43 builds onboarding; then pass settings.hasCompletedOnboarding.
-                val access = rememberAccessGate(container.access, container.media, container.preferences, onboarded = true)
-                TidyApp(container.gate, linkFlow, access)
+                val settings = container.preferences.settings.collectAsStateWithLifecycle(null).value
+                val onboarded = settings?.hasCompletedOnboarding == true
+                val access = rememberAccessGate(container.access, container.media, container.preferences, onboarded = onboarded)
+                when {
+                    // The first DataStore read: one blank frame, not a flash of onboarding.
+                    settings == null -> Unit
+                    // Links wait in the channel until TidyApp collects them.
+                    !onboarded -> TidyTheme {
+                        OnboardingScreen(
+                            container.access, access.request, container.preferences, container.appScope, onDone = {},
+                            gesturePreview = { SwipeGesturePreview(reduced = reduceSwipeMotion(settings.reduceSwipeMotion, LocalContext.current)) },
+                        )
+                    }
+                    else -> TidyApp(container.gate, linkFlow, access)
+                }
             }
         }
     }

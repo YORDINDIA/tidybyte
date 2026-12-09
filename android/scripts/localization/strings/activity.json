@@ -1,0 +1,78 @@
+{
+  "activity_hero_freed": {
+    "draft": true,
+    "en": "%1$s freed"
+  },
+  "activity_hero_detail": {
+    "draft": true,
+    "en": "Cleaned up since you started using TidyByte"
+  },
+  "activity_items_all_time": {
+    "draft": true,
+    "quantity": true,
+    "en": {
+      "one": "%d item, all time",
+      "other": "%d items, all time"
+    }
+  },
+  "activity_active_days": {
+    "draft": true,
+    "quantity": true,
+    "en": {
+      "one": "%d active day, 30 days",
+      "other": "%d active days, 30 days"
+    }
+  },
+  "activity_this_month": {
+    "draft": true,
+    "en": "%1$s this month"
+  },
+  "activity_chart_title": {
+    "draft": true,
+    "en": "Last 30 days"
+  },
+  "activity_chart_start": {
+    "draft": true,
+    "en": "30 days ago"
+  },
+  "activity_chart_today": {
+    "draft": true,
+    "en": "Today"
+  },
+  "activity_by_kind": {
+    "draft": true,
+    "en": "Where it came from"
+  },
+  "activity_recent": {
+    "draft": true,
+    "en": "Recent cleanups"
+  },
+  "activity_kind_swipe": {
+    "draft": true,
+    "en": "Swipe cleanup"
+  },
+  "activity_kind_restored": {
+    "draft": true,
+    "en": "Restored"
+  },
+  "activity_items": {
+    "draft": true,
+    "quantity": true,
+    "en": {
+      "one": "%d item",
+      "other": "%d items"
+    }
+  },
+  "activity_empty": {
+    "draft": true,
+    "en": "No activity"
+  },
+  "activity_empty_detail": {
+    "draft": true,
+    "en": "Your cleanups and their savings appear here."
+  },
+  "activity_cached_note": {
+    "draft": true,
+    "en": "Showing the last figures. The latest ones could not be read."
+  }
+}

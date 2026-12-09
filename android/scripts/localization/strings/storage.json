@@ -1,0 +1,242 @@
+{
+  "storage_used": {
+    "draft": true,
+    "en": "%1$s used"
+  },
+  "storage_available": {
+    "draft": true,
+    "en": "%1$s available"
+  },
+  "storage_almost_full": {
+    "draft": true,
+    "en": "Almost full"
+  },
+  "storage_apps_and_other": {
+    "draft": true,
+    "en": "Apps and other"
+  },
+  "storage_what_else": {
+    "draft": true,
+    "en": "What else uses storage"
+  },
+  "storage_open_settings": {
+    "draft": true,
+    "en": "Open Settings"
+  },
+  "storage_library_breakdown": {
+    "draft": true,
+    "en": "Library breakdown"
+  },
+  "storage_library_note": {
+    "draft": true,
+    "en": "This is library size, not free space on the device."
+  },
+  "storage_size_unknown": {
+    "draft": true,
+    "en": "Size unknown"
+  },
+  "storage_legend_photos": {
+    "draft": true,
+    "en": "Photos"
+  },
+  "storage_legend_videos": {
+    "draft": true,
+    "en": "Videos"
+  },
+  "storage_legend_screenshots": {
+    "draft": true,
+    "en": "Screenshots"
+  },
+  "storage_legend_motion": {
+    "draft": true,
+    "en": "Motion photos"
+  },
+  "storage_legend_other": {
+    "draft": true,
+    "en": "Other"
+  },
+  "storage_items": {
+    "draft": true,
+    "quantity": true,
+    "en": {
+      "one": "%d item",
+      "other": "%d items"
+    }
+  },
+  "storage_you_could_free": {
+    "draft": true,
+    "en": "You could free"
+  },
+  "storage_up_to": {
+    "draft": true,
+    "en": "Up to %1$s"
+  },
+  "storage_review_now": {
+    "draft": true,
+    "en": "Review now"
+  },
+  "storage_win_screenshots": {
+    "draft": true,
+    "quantity": true,
+    "en": {
+      "one": "%d screenshot",
+      "other": "%d screenshots"
+    }
+  },
+  "storage_win_motion_photos": {
+    "draft": true,
+    "quantity": true,
+    "en": {
+      "one": "%d motion photo",
+      "other": "%d motion photos"
+    }
+  },
+  "storage_win_large_videos": {
+    "draft": true,
+    "quantity": true,
+    "en": {
+      "one": "%d video over 100 MB",
+      "other": "%d videos over 100 MB"
+    }
+  },
+  "storage_win_saved_from_apps": {
+    "draft": true,
+    "quantity": true,
+    "en": {
+      "one": "%d saved from apps",
+      "other": "%d saved from apps"
+    }
+  },
+  "storage_win_large_files": {
+    "draft": true,
+    "quantity": true,
+    "en": {
+      "one": "%d large file",
+      "other": "%d large files"
+    }
+  },
+  "storage_win_free_up": {
+    "draft": true,
+    "en": "Free up %1$s"
+  },
+  "storage_win_compress": {
+    "draft": true,
+    "en": "Compress to save about %1$s"
+  },
+  "storage_win_total": {
+    "draft": true,
+    "en": "%1$s total"
+  },
+  "storage_your_savings": {
+    "draft": true,
+    "en": "Your savings"
+  },
+  "storage_savings_detail": {
+    "draft": true,
+    "quantity": true,
+    "en": {
+      "one": "%1$s freed, %2$d item cleaned",
+      "other": "%1$s freed, %2$d items cleaned"
+    }
+  },
+  "storage_trash_detail": {
+    "draft": true,
+    "quantity": true,
+    "en": {
+      "one": "%1$d item, %2$s",
+      "other": "%1$d items, %2$s"
+    }
+  },
+  "storage_where_goes": {
+    "draft": true,
+    "en": "Where your storage goes"
+  },
+  "storage_by_year": {
+    "draft": true,
+    "en": "By year"
+  },
+  "storage_by_source": {
+    "draft": true,
+    "en": "By source"
+  },
+  "storage_source_camera": {
+    "draft": true,
+    "en": "Camera"
+  },
+  "storage_source_saved_from_apps": {
+    "draft": true,
+    "en": "Saved from apps"
+  },
+  "storage_unknown": {
+    "draft": true,
+    "en": "Unknown"
+  },
+  "storage_trend": {
+    "draft": true,
+    "en": "Library size, last 30 days"
+  },
+  "storage_trend_empty": {
+    "draft": true,
+    "en": "Not enough data yet. TidyByte records the size once a day when you open the app."
+  },
+  "storage_trend_today": {
+    "draft": true,
+    "en": "Today"
+  },
+  "storage_trend_start": {
+    "draft": true,
+    "en": "30 days ago"
+  },
+  "storage_recently_deleted_note": {
+    "draft": true,
+    "en": "Items stay in the trash for up to 30 days. Then Android deletes them for good."
+  },
+  "storage_savings_empty": {
+    "draft": true,
+    "en": "Nothing cleaned up yet."
+  },
+  "storage_trash_empty": {
+    "draft": true,
+    "en": "Nothing in the trash."
+  },
+  "storage_legend_photos_and_videos": {
+    "draft": true,
+    "en": "Photos and videos"
+  },
+  "storage_trash_select_all": {
+    "draft": true,
+    "en": "Select all"
+  },
+  "storage_trash_expires_today": {
+    "draft": true,
+    "en": "Deletes today"
+  },
+  "storage_trash_expiry_unknown": {
+    "draft": true,
+    "en": "Expiry unknown"
+  },
+  "storage_trash_expires_in": {
+    "draft": true,
+    "quantity": true,
+    "en": {
+      "one": "Deletes in %d day",
+      "other": "Deletes in %d days"
+    }
+  },
+  "storage_trash_selected": {
+    "draft": true,
+    "quantity": true,
+    "en": {
+      "one": "%d selected",
+      "other": "%d selected"
+    }
+  },
+  "storage_trash_restored": {
+    "draft": true,
+    "quantity": true,
+    "en": {
+      "one": "Restored %d item",
+      "other": "Restored %d items"
+    }
+  }
+}

@@ -13,7 +13,10 @@ import com.sakshammittal.tidybyte.core.analysis.hash.sha256
 import com.sakshammittal.tidybyte.core.analysis.ml.MlKitFaces
 import com.sakshammittal.tidybyte.core.analysis.ml.MlKitLabels
 import com.sakshammittal.tidybyte.core.analysis.ml.MlKitText
+import com.sakshammittal.tidybyte.core.analysis.motion.MotionPhotoParser
+import com.sakshammittal.tidybyte.core.analysis.motion.withMotionBytes
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -51,8 +54,19 @@ class DefaultAnalysisEngine(
 
     override suspend fun faces(bitmap: Bitmap) = mlFaces.faces(bitmap)
 
-    // shortcut: no Motion Photo parsing yet, every item reads as not a motion photo; AND-34 (Wave 5) adds it.
-    override suspend fun motionPhoto(item: MediaItem): MotionPhotoInfo? = null
+    // shortcut: HEIC Motion Photos read as not a motion photo, JPEG only; add the HEIC box walk when QA finds one.
+    override suspend fun motionPhoto(item: MediaItem): MotionPhotoInfo? {
+        if (item.mimeType.lowercase() != "image/jpeg") return null
+        return withContext(Dispatchers.IO) {
+            try {
+                context.withMotionBytes(item) { MotionPhotoParser.parse(it) }
+            } catch (_: IOException) {
+                null
+            } catch (_: SecurityException) {
+                null
+            }
+        }
+    }
 
     override fun close() {
         if (embedder.isInitialized()) embedder.value?.close()

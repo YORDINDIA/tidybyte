@@ -34,9 +34,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -56,6 +58,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sakshammittal.tidybyte.R
+import com.sakshammittal.tidybyte.app.navigation.SessionGate
 import com.sakshammittal.tidybyte.core.data.db.DeckDao
 import com.sakshammittal.tidybyte.core.data.db.MoveDao
 import com.sakshammittal.tidybyte.core.data.prefs.Preferences
@@ -73,7 +76,9 @@ import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
 import com.sakshammittal.tidybyte.core.media.delete.DeleteOutcome
 import com.sakshammittal.tidybyte.feature.swipe.deck.SwipeCardDeck
 import com.sakshammittal.tidybyte.feature.swipe.deck.reduceSwipeMotion
-import com.sakshammittal.tidybyte.feature.swipe.home.AlbumPickerSheet
+import com.sakshammittal.tidybyte.feature.swipe.album.SessionAlbumPicker
+import com.sakshammittal.tidybyte.feature.swipe.completion.MarkedItemsReview
+import com.sakshammittal.tidybyte.feature.swipe.completion.SessionCompletion
 import kotlinx.coroutines.CoroutineScope
 
 /** The swipe session (AND-16, AND-19). The ViewModel lives in this route's `NavEntry` store. */
@@ -94,6 +99,9 @@ fun SwipeSessionScreen(
     modifier: Modifier = Modifier,
     customKeys: (String) -> List<String>? = { null },
     reviewReason: suspend (MediaItem) -> String? = { null },
+    gate: SessionGate? = null,
+    onReplayParked: () -> Unit = {},
+    onOpenCleanup: () -> Unit = onExit,
 ) {
     val vm = viewModel {
         SwipeSessionViewModel(
@@ -101,40 +109,76 @@ fun SwipeSessionScreen(
             customKeys = customKeys, reviewReason = reviewReason,
         )
     }
-    SwipeSession(vm, media, loader, onExit, modifier)
+    SwipeSession(vm, media, loader, onExit, modifier, gate, onReplayParked, onOpenCleanup)
 }
 
-/** Which panel shows when no card is left. */
-internal enum class SessionEnd { Marks, AllReviewed, CaughtUp, Empty }
+/** Which panel shows when no card is left and the completion screen does not. */
+internal enum class SessionEnd { Lost, AllReviewed, CaughtUp, Empty }
 
 internal val SwipeSessionViewModel.end: SessionEnd
     get() = when {
-        pending.isNotEmpty() -> SessionEnd.Marks
+        handoffLost -> SessionEnd.Lost
         filter == SwipeFilter.NotSwipedYet -> SessionEnd.AllReviewed
         canStartOver -> SessionEnd.CaughtUp
         else -> SessionEnd.Empty
     }
 
+/**
+ * [onExit] leaves for the swipe home, [onOpenCleanup] for the Cleanup tab. [gate] learns about this session, so a deep
+ * link or a tab tap waits for its marks (SAFE-15); [onReplayParked] runs when the marks no longer hold a parked link.
+ */
 @Composable
-internal fun SwipeSession(vm: SwipeSessionViewModel, media: MediaRepository, loader: ThumbnailLoader, onExit: () -> Unit, modifier: Modifier = Modifier) {
+internal fun SwipeSession(
+    vm: SwipeSessionViewModel,
+    media: MediaRepository,
+    loader: ThumbnailLoader,
+    onExit: () -> Unit,
+    modifier: Modifier = Modifier,
+    gate: SessionGate? = null,
+    onReplayParked: () -> Unit = {},
+    onOpenCleanup: () -> Unit = onExit,
+) {
     val settings = vm.settings.collectAsStateWithLifecycle().value
     val startOverBlocked by vm.startOverBlocked.collectAsStateWithLifecycle()
+    val sessionMoves by vm.sessionMoves.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
     var confirmStartOver by rememberSaveable { mutableStateOf(false) }
+    var reviewOpen by rememberSaveable { mutableStateOf(false) }
     val cards = vm.upcoming
+    val completion = vm.showCompletion && vm.filter != SwipeFilter.WorstShots
+    // The marked files, for the thumbnails, the sizes and the grid. Gone files drop out here; the commit handles them.
+    val marked by produceState(emptyList(), vm.pending) {
+        val found = media.items(vm.pending)
+        value = vm.pending.mapNotNull(found::get)
+    }
 
-    // shortcut: plain back, AND-18 adds predictive back, the tab-change gate and deep-link parking in Wave 4
-    BackHandler { vm.requestExit() }
-    LaunchedEffect(vm.exited) { if (vm.exited) onExit() }
+    if (gate != null) {
+        DisposableEffect(gate, vm) {
+            gate.active = vm
+            onDispose { if (gate.active === vm) gate.active = null }
+        }
+    }
+    // Back and predictive back (targetSdk 36 routes both here): marks open the exit dialog (SAFE-15).
+    BackHandler { vm.back() }
+    val exitTo = vm.exitTo
+    val decided = !vm.needsDeletionDecision
+    LaunchedEffect(exitTo, decided) {
+        when (exitTo) {
+            // The pop replays a parked link.
+            ExitTarget.Home -> onExit()
+            ExitTarget.Cleanup -> onOpenCleanup()
+            null -> if (decided) onReplayParked()
+        }
+    }
     NoticeEffect(vm, snackbar)
 
     SessionScaffold(
         position = vm.passed + 1,
-        total = if (cards.isNullOrEmpty()) 0 else vm.passed + cards.size,
+        total = if (cards.isNullOrEmpty() || completion) 0 else vm.passed + cards.size,
         marked = vm.pending.size,
-        onReview = vm::openReview,
-        onExit = vm::requestExit,
+        onReview = { reviewOpen = true }.takeIf { !completion },
+        onExit = vm::requestExit.takeIf { !completion },
         error = vm.deletionError,
         onRetry = { vm.commit() },
         onDismissError = vm::dismissError,
@@ -149,17 +193,27 @@ internal fun SwipeSession(vm: SwipeSessionViewModel, media: MediaRepository, loa
                 textAlign = TextAlign.Center,
                 modifier = Modifier.align(Alignment.Center).padding(Spacing.xxl),
             )
-            cards == null || settings == null || vm.committing || vm.reversing ->
+            cards == null || settings == null || vm.reversing || vm.committing && !completion ->
                 CircularProgressIndicator(Modifier.align(Alignment.Center))
+            completion -> SessionCompletion(
+                markedCount = vm.pending.size,
+                marked = marked,
+                loader = loader,
+                moveFolders = sessionMoves.map { it.toRelativePath },
+                stats = vm.stats,
+                cardsRemain = cards.isNotEmpty(),
+                busy = vm.committing,
+                onReview = { reviewOpen = true },
+                onDelete = { vm.commit() },
+                onKeepAll = vm::discardMarks,
+                onResume = vm::resume,
+                onStartAnother = { vm.finish(ExitTarget.Home) },
+                onCleanup = { vm.finish(ExitTarget.Cleanup) },
+            )
             cards.isEmpty() -> SessionEndPanel(
                 end = vm.end,
-                marked = vm.pending.size,
-                saved = vm.deckKey != null,
                 canUndo = vm.canUndo,
                 startOverBlocked = startOverBlocked,
-                onDelete = { vm.commit() },
-                onKeepForLater = vm::keepForLater,
-                onKeepAll = vm::keepAll,
                 onStartOver = { confirmStartOver = true },
                 onTryAgain = { vm.load() },
                 onLeave = vm::requestExit,
@@ -183,14 +237,39 @@ internal fun SwipeSession(vm: SwipeSessionViewModel, media: MediaRepository, loa
         }
     }
 
-    if (vm.exitDialog) {
+    if (completion) {
+        // Once per completion with nothing left to decide (PRD §6.2).
+        LaunchedEffect(vm.pending.isEmpty()) { vm.completionShown() }
+    }
+    if (reviewOpen && vm.pending.isNotEmpty()) {
+        MarkedItemsReview(
+            items = marked,
+            loader = loader,
+            busy = vm.committing,
+            onCancel = { reviewOpen = false },
+            onApply = { unchecked ->
+                reviewOpen = false
+                vm.unmark(unchecked)
+            },
+            onDelete = { unchecked ->
+                reviewOpen = false
+                vm.unmark(unchecked)
+                vm.commit()
+            },
+        )
+    }
+    if (vm.exitDialog != null) {
         ExitDialog(
             count = vm.pending.size,
             saved = vm.deckKey != null,
             onDelete = { vm.commit() },
             onKeepForLater = vm::keepForLater,
             onKeepAll = vm::keepAll,
-            onCancel = vm::cancelExit,
+            onCancel = {
+                vm.cancelExit()
+                // Cancel is a choice to stay: a parked link must not replay over it later.
+                gate?.clearParked()
+            },
         )
     }
     if (confirmStartOver) {
@@ -202,8 +281,17 @@ internal fun SwipeSession(vm: SwipeSessionViewModel, media: MediaRepository, loa
             onCancel = { confirmStartOver = false },
         )
     }
-    vm.albumFor?.let {
-        AlbumPickerSheet(media, loader, onDismiss = vm::dismissAlbum, onPick = { path -> vm.pickAlbum(path) })
+    vm.albumFor?.let { item ->
+        SessionAlbumPicker(
+            item = item,
+            media = media,
+            recents = settings?.recentAlbumIds.orEmpty(),
+            chatFolders = settings?.chatAlbumIDs,
+            partialAccess = vm.partialAccess,
+            onPick = { path -> vm.pickAlbum(path) },
+            onKeepWithoutAlbum = { vm.keepWithoutAlbum() },
+            onDismiss = vm::dismissAlbum,
+        )
     }
 }
 
@@ -214,8 +302,8 @@ internal fun SessionScaffold(
     position: Int,
     total: Int,
     marked: Int,
-    onReview: () -> Unit,
-    onExit: () -> Unit,
+    onReview: (() -> Unit)?,
+    onExit: (() -> Unit)?,
     error: String?,
     onRetry: () -> Unit,
     onDismissError: () -> Unit,
@@ -229,8 +317,8 @@ internal fun SessionScaffold(
             TopAppBar(
                 title = { Text(if (total > 0) stringResource(R.string.n_of_n, minOf(position, total), total) else stringResource(R.string.swipe)) },
                 actions = {
-                    if (marked > 0) TrashCount(marked, onReview)
-                    TextButton(onClick = onExit) { Text(stringResource(R.string.exit)) }
+                    if (marked > 0 && onReview != null) TrashCount(marked, onReview)
+                    if (onExit != null) TextButton(onClick = onExit) { Text(stringResource(R.string.exit)) }
                 },
             )
         },
@@ -248,7 +336,7 @@ internal fun SessionScaffold(
 
 @Composable
 private fun TrashCount(marked: Int, onClick: () -> Unit) {
-    val label = pluralStringResource(R.plurals.n_item_marked_for_deletion, marked, marked)
+    val label = stringResource(R.string.review_marked_items) + ", " + pluralStringResource(R.plurals.n_item_marked_for_deletion, marked, marked)
     TextButton(
         onClick = onClick,
         colors = ButtonDefaults.textButtonColors(contentColor = LocalTidyColors.current.deleteText),
@@ -286,17 +374,12 @@ private fun DeletionErrorBanner(count: Int, reason: String, onRetry: () -> Unit,
     }
 }
 
-/** The end of the cards: the marks still to decide, or a finished deck. */
+/** The end of the cards when no completion screen shows: a finished deck, an empty filter or a lost handoff. */
 @Composable
 internal fun SessionEndPanel(
     end: SessionEnd,
-    marked: Int,
-    saved: Boolean,
     canUndo: Boolean,
     startOverBlocked: Boolean,
-    onDelete: () -> Unit,
-    onKeepForLater: () -> Unit,
-    onKeepAll: () -> Unit,
     onStartOver: () -> Unit,
     onTryAgain: () -> Unit,
     onLeave: () -> Unit,
@@ -306,19 +389,13 @@ internal fun SessionEndPanel(
         if (canUndo) TextButton(onClick = onUndo) { Text(stringResource(R.string.undo)) }
     }
     when (end) {
-        // shortcut: replaced by the AND-18 completion screen in Wave 4
-        SessionEnd.Marks -> EndPanel(
-            R.drawable.ic_delete,
-            stringResource(R.string.review_changes),
-            pluralStringResource(R.plurals.n_item_marked_for_deletion, marked, marked),
+        // The Custom list lived only in memory: after a process death nothing can rebuild it.
+        SessionEnd.Lost -> EndPanel(
+            R.drawable.ic_photo_library,
+            stringResource(R.string.swipe_deck_gone_title),
+            stringResource(R.string.swipe_deck_gone_body),
         ) {
-            val tidy = LocalTidyColors.current
-            Button(onClick = onDelete, colors = ButtonDefaults.buttonColors(containerColor = tidy.deleteFill, contentColor = tidy.onFill)) {
-                Text(pluralStringResource(R.plurals.delete_n_item, marked, marked))
-            }
-            if (saved) TextButton(onClick = onKeepForLater) { Text(stringResource(R.string.keep_for_later)) }
-            TextButton(onClick = onKeepAll) { Text(stringResource(R.string.keep_all_items)) }
-            undo()
+            Button(onClick = onLeave) { Text(stringResource(R.string.swipe_go_back)) }
         }
         SessionEnd.AllReviewed -> EndPanel(
             R.drawable.ic_check_circle,
