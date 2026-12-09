@@ -769,6 +769,9 @@ final class SmartCategoriesViewModel {
     }
 
     private static func clearPartialScanOnDisk() {
+        // A full-library saved scan may be hidden only temporarily by limited
+        // access. Starting a limited scan over must not erase that full scan.
+        guard SavedScanStore.canTrustLibrary() else { return }
         SavedScanStore.updateSavedScan(SavedScan.self, name: Self.savedName) { saved in
             guard Self.isPartialScan(scanned: saved.scannedCount, total: saved.libraryTotal) else { return nil }
             return SavedScan(scannedAt: saved.scannedAt, photos: [], skippedAnalysisCount: 0, analyzedPhotoCount: 0)
