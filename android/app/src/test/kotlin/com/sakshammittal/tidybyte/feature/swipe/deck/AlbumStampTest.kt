@@ -56,7 +56,7 @@ class AlbumStampTest {
                                 }
                                 .background(MaterialTheme.colorScheme.surface),
                         ) {
-                            Stamps(drag = { drag.value })
+                            Stamps(drag = { drag.value }, drawn = { drag.value })
                         }
                     }
                 }

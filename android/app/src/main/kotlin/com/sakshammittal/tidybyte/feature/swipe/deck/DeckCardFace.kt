@@ -298,12 +298,12 @@ internal const val ALBUM_STAMP_TAG = "album_stamp"
 
 /**
  * KEEP and DELETE follow the full drag, mirrored in RTL like the commit (`SwipeCardDeck.swift:98-108`); ALBUM
- * follows an up-drag. Each reads [drag] in the draw phase, so a drag frame does not recompose the card.
- * [drawn] is the card's drawn offset: the ALBUM stamp moves back by it, so it holds its place while the card
- * rises past the top of the deck. [drawn] is [drag] in a preview with no card layer.
+ * follows an up-drag. The stamps read [drag] in the draw phase, so a drag frame does not recompose the card.
+ * [drawn] is the offset the card is drawn at. The ALBUM stamp reads it in the layout phase and moves back by it, so the
+ * stamp holds its place while the card rises past the top of the deck.
  */
 @Composable
-internal fun Stamps(drag: () -> Offset, drawn: () -> Offset = drag) {
+internal fun Stamps(drag: () -> Offset, drawn: () -> Offset) {
     val colors = LocalTidyColors.current
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val fullPx = with(LocalDensity.current) { SwipeMotion.STAMP_FULL_DP.dp.toPx() }
