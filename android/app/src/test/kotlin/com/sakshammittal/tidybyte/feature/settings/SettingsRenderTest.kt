@@ -72,6 +72,8 @@ class SettingsRenderTest {
                         onOpenSwipeGuide = { opened += "guide" },
                         onOpenRecentlyDeleted = { opened += "trash" },
                         onOpenGooglePhotos = if (googlePhotos) ({ opened += "google" }) else null,
+                        videoPresets = listOf(PresetChoice("1080p", R.string.cleanup_preset_1080p), PresetChoice("720p", R.string.cleanup_preset_720p)),
+                        photoPresetIds = listOf("high", "balanced", "space"),
                         onRate = { opened += "rate" },
                         onShare = { opened += "share" },
                         onFeedback = { opened += "feedback" },

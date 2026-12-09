@@ -19,10 +19,6 @@
     "draft": true,
     "en": "No access"
   },
-  "settings_manage": {
-    "draft": true,
-    "en": "Manage"
-  },
   "settings_not_in_any_album": {
     "draft": true,
     "en": "Not in any album"
@@ -70,10 +66,6 @@
   "settings_cleanup_text": {
     "draft": true,
     "en": "Similar time window: photos taken this close together count as similar. Higher blur sensitivity flags more photos. Broad sorting puts more photos in categories, with more mistakes."
-  },
-  "settings_language_text": {
-    "draft": true,
-    "en": "Automatic follows your device. TidyByte changes immediately; some system dialogs follow on the next launch."
   },
   "settings_reset_swipe_text": {
     "draft": true,

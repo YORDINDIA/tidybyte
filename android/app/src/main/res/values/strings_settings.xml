@@ -5,7 +5,6 @@
     <string name="settings_access_full" tools:ignore="MissingTranslation">Full access</string>
     <string name="settings_access_limited" tools:ignore="MissingTranslation">Limited access</string>
     <string name="settings_access_none" tools:ignore="MissingTranslation">No access</string>
-    <string name="settings_manage" tools:ignore="MissingTranslation">Manage</string>
     <string name="settings_not_in_any_album" tools:ignore="MissingTranslation">Not in any album</string>
     <string name="settings_media_management" tools:ignore="MissingTranslation">Media management</string>
     <string name="settings_media_management_text" tools:ignore="MissingTranslation">Lets TidyByte change and delete your photos and videos without a prompt for each item. Only the items you approve are changed.</string>
@@ -18,7 +17,6 @@
     <string name="settings_haptics_text" tools:ignore="MissingTranslation">Vibration feedback when you swipe, tap, and finish a cleanup.</string>
     <string name="settings_reduce_motion_text" tools:ignore="MissingTranslation">Photos move less and do not tilt when you swipe. After you decide, the photo fades out.</string>
     <string name="settings_cleanup_text" tools:ignore="MissingTranslation">Similar time window: photos taken this close together count as similar. Higher blur sensitivity flags more photos. Broad sorting puts more photos in categories, with more mistakes.</string>
-    <string name="settings_language_text" tools:ignore="MissingTranslation">Automatic follows your device. TidyByte changes immediately; some system dialogs follow on the next launch.</string>
     <string name="settings_reset_swipe_text" tools:ignore="MissingTranslation">This clears your swipe history and every saved swipe session. Photos marked for deletion are unmarked; no photo is deleted. All photos appear as Not Swiped Yet again. This cannot be undone.</string>
     <string name="settings_reset_swipe_failed" tools:ignore="MissingTranslation">Could not clear swipe history. Please try again.</string>
     <string name="settings_clear_scans_text" tools:ignore="MissingTranslation">Cleanup tools forget their last scan results and checked items, and scan again next time. No photo is deleted.</string>

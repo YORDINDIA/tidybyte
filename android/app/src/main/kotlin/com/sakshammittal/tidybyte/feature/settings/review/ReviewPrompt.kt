@@ -7,7 +7,7 @@ import android.net.Uri
 import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.platform.LocalContext
+import androidx.activity.compose.LocalActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.google.android.play.core.review.ReviewManagerFactory
@@ -72,7 +72,7 @@ fun requestPlayReview(activity: Activity) {
 /** Asks for the review when the app comes back to the foreground with a milestone pending. */
 @Composable
 fun ReviewMilestoneOnResume(preferences: Preferences) {
-    val activity = LocalContext.current as? Activity
+    val activity = LocalActivity.current
     val scope = rememberCoroutineScope()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         scope.launch {

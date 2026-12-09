@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.annotation.StringRes
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -40,6 +41,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -63,8 +65,6 @@ import com.sakshammittal.tidybyte.core.media.api.CategorySensitivity
 import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
 import com.sakshammittal.tidybyte.core.media.api.deckKey
-import com.sakshammittal.tidybyte.feature.cleanup.photocompression.PhotoPreset
-import com.sakshammittal.tidybyte.feature.cleanup.videocompression.VideoPreset
 import com.sakshammittal.tidybyte.feature.settings.review.Feedback
 import com.sakshammittal.tidybyte.feature.settings.review.ReviewMilestoneOnResume
 import com.sakshammittal.tidybyte.feature.settings.review.StoreLinks
@@ -96,6 +96,8 @@ fun SettingsScreen(
     onOpenSwipeGuide: () -> Unit,
     onOpenRecentlyDeleted: () -> Unit,
     onOpenGooglePhotos: (() -> Unit)?,
+    videoPresets: List<PresetChoice>,
+    photoPresetIds: List<String>,
 ) {
     val vm = viewModel {
         SettingsViewModel(preferences, access, resetSwipeHistory, removeSavedScans, writeSnapshot, applyReminders, appScope)
@@ -104,7 +106,8 @@ fun SettingsScreen(
     val permissions by vm.permissions.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
-    LaunchedEffect(vm) { vm.messages.collect { snackbar.showSnackbar(context.getString(it.text)) } }
+    val resources = LocalResources.current
+    LaunchedEffect(vm) { vm.messages.collect { snackbar.showSnackbar(resources.getString(it.text)) } }
     val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { vm.setReminders(true) }
     var language by remember { mutableStateOf(AppCompatDelegate.getApplicationLocales().toLanguageTags()) }
 
@@ -113,6 +116,8 @@ fun SettingsScreen(
         settings = settings,
         access = permissions,
         language = language,
+        videoPresets = videoPresets,
+        photoPresetIds = photoPresetIds,
         snackbar = snackbar,
         onLanguage = { tag ->
             // Empty = Automatic: the system locale again.
@@ -167,6 +172,8 @@ fun SettingsContent(
     onOpenSwipeGuide: () -> Unit,
     onOpenRecentlyDeleted: () -> Unit,
     onOpenGooglePhotos: (() -> Unit)?,
+    videoPresets: List<PresetChoice>,
+    photoPresetIds: List<String>,
     onRate: () -> Unit,
     onShare: () -> Unit,
     onFeedback: () -> Unit,
@@ -297,7 +304,7 @@ fun SettingsContent(
             item {
                 SettingRow(
                     title = stringResource(R.string.default_preset),
-                    value = stringResource(VideoPreset.of(settings.defaultCompressionPreset).label),
+                    value = stringResource(videoPresets.current(settings.defaultCompressionPreset).label),
                     onClick = { dialog = SettingDialog.VideoPreset },
                 )
             }
@@ -411,14 +418,14 @@ fun SettingsContent(
         )
         SettingDialog.VideoPreset -> ChoiceDialog(
             title = stringResource(R.string.video_compression),
-            options = VideoPreset.entries.map { it.id to stringResource(it.label) },
-            selected = VideoPreset.of(settings.defaultCompressionPreset).id,
+            options = videoPresets.map { it.id to stringResource(it.label) },
+            selected = videoPresets.current(settings.defaultCompressionPreset).id,
             onSelect = { actions.write(PrefKeys.defaultCompressionPreset, it) },
             onDismiss = { dialog = null },
         )
         SettingDialog.PhotoPreset -> ChoiceDialog(
             title = stringResource(R.string.photo_compression),
-            options = PhotoPreset.qualities.map { it.id to stringResource(photoPresetLabel(it.id)) },
+            options = photoPresetIds.map { it to stringResource(photoPresetLabel(it)) },
             selected = settings.defaultPhotoCompressionPreset,
             onSelect = { actions.write(PrefKeys.defaultPhotoCompressionPreset, it) },
             onDismiss = { dialog = null },
@@ -599,6 +606,12 @@ private fun categoryLabel(sensitivity: CategorySensitivity): Int = when (sensiti
     CategorySensitivity.Broad -> R.string.broad
 }
 
+/** A compression preset as Settings lists it. The app layer reads the feature's preset and passes it in. */
+data class PresetChoice(val id: String, @param:StringRes val label: Int)
+
+/** The preset a stored id names. An unknown id falls back to the first preset, as `VideoPreset.of` does. */
+private fun List<PresetChoice>.current(id: String?): PresetChoice = firstOrNull { it.id == id } ?: first()
+
 private fun photoPresetLabel(id: String): Int = when (id) {
     "balanced" -> R.string.balanced
     "space" -> R.string.space_saver
@@ -629,6 +642,12 @@ private fun SettingsPreview() {
             onOpenSwipeGuide = {},
             onOpenRecentlyDeleted = {},
             onOpenGooglePhotos = null,
+            videoPresets = listOf(
+                PresetChoice("1080p", R.string.cleanup_preset_1080p),
+                PresetChoice("720p", R.string.cleanup_preset_720p),
+                PresetChoice("480p", R.string.cleanup_preset_480p),
+            ),
+            photoPresetIds = listOf("high", "balanced", "space"),
             onRate = {},
             onShare = {},
             onFeedback = {},
