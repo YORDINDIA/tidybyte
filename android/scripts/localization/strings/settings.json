@@ -1,0 +1,146 @@
+{
+  "settings_privacy_standard": {
+    "draft": true,
+    "en": "Your photos and videos stay on this device."
+  },
+  "settings_privacy_google": {
+    "draft": true,
+    "en": "Your photos stay on this device. Google Photos items are read only after you pick them."
+  },
+  "settings_access_full": {
+    "draft": true,
+    "en": "Full access"
+  },
+  "settings_access_limited": {
+    "draft": true,
+    "en": "Limited access"
+  },
+  "settings_access_none": {
+    "draft": true,
+    "en": "No access"
+  },
+  "settings_not_in_any_album": {
+    "draft": true,
+    "en": "Not in any album"
+  },
+  "settings_media_management": {
+    "draft": true,
+    "en": "Media management"
+  },
+  "settings_media_management_text": {
+    "draft": true,
+    "en": "Lets TidyByte change and delete your photos and videos without a prompt for each item. Only the items you approve are changed."
+  },
+  "settings_media_allowed": {
+    "draft": true,
+    "en": "Allowed"
+  },
+  "settings_media_not_allowed": {
+    "draft": true,
+    "en": "Not allowed"
+  },
+  "settings_reminders_text": {
+    "draft": true,
+    "en": "Sent every week on the day you pick."
+  },
+  "settings_reminders_blocked": {
+    "draft": true,
+    "en": "Notifications are off for TidyByte. Turn them on in system settings to get reminders."
+  },
+  "settings_seconds": {
+    "draft": true,
+    "en": "%1$d s"
+  },
+  "settings_megabytes": {
+    "draft": true,
+    "en": "%1$d MB"
+  },
+  "settings_haptics_text": {
+    "draft": true,
+    "en": "Vibration feedback when you swipe, tap, and finish a cleanup."
+  },
+  "settings_reduce_motion_text": {
+    "draft": true,
+    "en": "Photos move less and do not tilt when you swipe. After you decide, the photo fades out."
+  },
+  "settings_cleanup_text": {
+    "draft": true,
+    "en": "Similar time window: photos taken this close together count as similar. Higher blur sensitivity flags more photos. Broad sorting puts more photos in categories, with more mistakes."
+  },
+  "settings_reset_swipe_text": {
+    "draft": true,
+    "en": "This clears your swipe history and every saved swipe session. Photos marked for deletion are unmarked; no photo is deleted. All photos appear as Not Swiped Yet again. This cannot be undone."
+  },
+  "settings_reset_swipe_failed": {
+    "draft": true,
+    "en": "Could not clear swipe history. Please try again."
+  },
+  "settings_clear_scans_text": {
+    "draft": true,
+    "en": "Cleanup tools forget their last scan results and checked items, and scan again next time. No photo is deleted."
+  },
+  "settings_appearance_system": {
+    "draft": true,
+    "en": "System"
+  },
+  "settings_section_general": {
+    "draft": true,
+    "en": "General"
+  },
+  "settings_section_swipe": {
+    "draft": true,
+    "en": "Swipe"
+  },
+  "settings_section_cleanup": {
+    "draft": true,
+    "en": "Cleanup"
+  },
+  "settings_section_data": {
+    "draft": true,
+    "en": "Data"
+  },
+  "settings_photos_and_videos": {
+    "draft": true,
+    "en": "Photos and videos"
+  },
+  "settings_send_feedback": {
+    "draft": true,
+    "en": "Send feedback"
+  },
+  "settings_rate": {
+    "draft": true,
+    "en": "Rate TidyByte"
+  },
+  "settings_support": {
+    "draft": true,
+    "en": "Support"
+  },
+  "settings_share_message": {
+    "draft": true,
+    "en": "I'm cleaning up my photo library with TidyByte, a private cleanup app that runs on this device. %1$s"
+  },
+  "settings_feedback_subject": {
+    "draft": true,
+    "en": "TidyByte Feedback"
+  },
+  "settings_feedback_prompt": {
+    "draft": true,
+    "en": "What got in the way:\n\nWhat would make TidyByte better:"
+  },
+  "settings_open_source_licenses": {
+    "draft": true,
+    "en": "Open-source licenses"
+  },
+  "settings_open_notification_settings": {
+    "draft": true,
+    "en": "Open Settings"
+  },
+  "settings_notifications_disabled_title": {
+    "draft": true,
+    "en": "Notifications Disabled"
+  },
+  "settings_notifications_disabled_text": {
+    "draft": true,
+    "en": "Enable notifications for TidyByte in Settings to receive cleanup reminders."
+  }
+}

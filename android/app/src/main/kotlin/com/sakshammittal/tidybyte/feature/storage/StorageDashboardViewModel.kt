@@ -12,6 +12,7 @@ import com.sakshammittal.tidybyte.core.media.api.AccessRepository
 import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.media.api.MediaQueries
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
+import com.sakshammittal.tidybyte.core.media.api.TrashedItem
 import com.sakshammittal.tidybyte.core.work.snapshot.DeviceStorage
 import com.sakshammittal.tidybyte.core.work.snapshot.DeviceStorageSource
 import com.sakshammittal.tidybyte.core.work.snapshot.LibraryStats
@@ -66,7 +67,6 @@ class StorageDashboardViewModel(
     private val storage: StorageDao,
     private val device: DeviceStorageSource,
     private val ledger: CleanupLedger,
-    private val trash: TrashedItems,
     private val writeSnapshot: suspend () -> Unit,
     private val appScope: CoroutineScope,
 ) : ViewModel() {
@@ -142,7 +142,7 @@ class StorageDashboardViewModel(
             Log.e(TAG, "Library read failed", e)
         }
         try {
-            trashed.value = trash.list()
+            trashed.value = media.trashed()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

@@ -13,6 +13,7 @@ import com.sakshammittal.tidybyte.core.media.api.MediaQueries
 import com.sakshammittal.tidybyte.core.media.api.MediaQuery
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.api.MediaRule
+import com.sakshammittal.tidybyte.core.media.api.TrashedItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -59,28 +60,41 @@ class MediaStoreRepository(
 
     private fun Cursor.toItems(volume: String): List<MediaItem> {
         val out = ArrayList<MediaItem>(count)
-        // Indexes follow ITEM_COLUMNS. A NULL number reads as 0, so an unknown SIZE is 0 (SAFE-19).
-        while (moveToNext()) {
-            out += MediaItem(
-                id = getLong(0),
-                volume = volume,
-                displayName = getString(1).orEmpty(),
-                relativePath = getString(2).orEmpty(),
-                bucketId = getLong(3),
-                bucketName = getString(4).orEmpty(),
-                mimeType = getString(5).orEmpty(),
-                sizeBytes = getLong(6),
-                dateTakenMs = if (isNull(7)) null else getLong(7),
-                dateModifiedMs = getLong(8) * 1000,
-                width = getInt(9),
-                height = getInt(10),
-                orientation = getInt(11),
-                durationMs = getLong(12),
-                isFavorite = getInt(13) == 1,
-                generationModified = getLong(14),
-            )
-        }
+        while (moveToNext()) out += item(volume)
         return out
+    }
+
+    /** The row at the cursor. Indexes follow ITEM_COLUMNS. A NULL number reads as 0, so an unknown SIZE is 0 (SAFE-19). */
+    private fun Cursor.item(volume: String): MediaItem = MediaItem(
+        id = getLong(0),
+        volume = volume,
+        displayName = getString(1).orEmpty(),
+        relativePath = getString(2).orEmpty(),
+        bucketId = getLong(3),
+        bucketName = getString(4).orEmpty(),
+        mimeType = getString(5).orEmpty(),
+        sizeBytes = getLong(6),
+        dateTakenMs = if (isNull(7)) null else getLong(7),
+        dateModifiedMs = getLong(8) * 1000,
+        width = getInt(9),
+        height = getInt(10),
+        orientation = getInt(11),
+        durationMs = getLong(12),
+        isFavorite = getInt(13) == 1,
+        generationModified = getLong(14),
+    )
+
+    override suspend fun trashed(): List<TrashedItem> = withContext(Dispatchers.IO) {
+        val projection = ITEM_COLUMNS + MediaColumns.DATE_EXPIRES
+        volumes().flatMap { volume ->
+            context.contentResolver.queryFiles(volume, projection, MEDIA_SELECTION, MEDIA_ARGS, MediaStore.MATCH_ONLY)?.use { cursor ->
+                buildList {
+                    while (cursor.moveToNext()) {
+                        add(TrashedItem(cursor.item(volume), if (cursor.isNull(EXPIRES_INDEX)) null else cursor.getLong(EXPIRES_INDEX)))
+                    }
+                }
+            }.orEmpty()
+        }.sortedBy { it.expiresAtSec ?: Long.MAX_VALUE }
     }
 
     internal companion object {
@@ -103,6 +117,9 @@ class MediaStoreRepository(
         )
 
         private const val ESCAPE = "\\"
+
+        /** The `DATE_EXPIRES` column, after ITEM_COLUMNS. */
+        private const val EXPIRES_INDEX = 15
 
         fun albumName(relativePath: String) = relativePath.trimEnd('/').substringAfterLast('/')
 

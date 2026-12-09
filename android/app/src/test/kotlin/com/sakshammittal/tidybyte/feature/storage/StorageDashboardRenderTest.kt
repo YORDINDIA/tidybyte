@@ -19,7 +19,10 @@ import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
+import com.sakshammittal.tidybyte.core.media.api.TrashedItem
 import com.sakshammittal.tidybyte.core.work.snapshot.LibraryStats
+import com.sakshammittal.tidybyte.core.work.snapshot.ReclaimBucket
+import com.sakshammittal.tidybyte.core.work.snapshot.ReclaimKind
 import com.sakshammittal.tidybyte.fakes.mediaItem
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
@@ -55,6 +58,7 @@ class StorageDashboardRenderTest {
     private val opened = mutableListOf<CleanupTool>()
     private var activity = 0
     private var trash = 0
+    private val swiped = mutableListOf<List<String>>()
     private var settings = 0
     private val modes = mutableListOf<BreakdownMode>()
 
@@ -78,6 +82,7 @@ class StorageDashboardRenderTest {
                         onOpenTool = { opened += it },
                         onOpenActivity = { activity++ },
                         onOpenRecentlyDeleted = { trash++ },
+                        onOpenSwipe = { swiped.add(it) },
                         onOpenStorageSettings = { settings++ },
                         onSelectMore = {},
                     )
@@ -132,7 +137,7 @@ class StorageDashboardRenderTest {
         val buttons = composeRule.onAllNodesWithText(text(R.string.storage_review_now))
         assertEquals(4, buttons.fetchSemanticsNodes().size)
         repeat(4) { i -> buttons[i].performClick() }
-        // Largest first: video, motion, screenshots, then large files. Saved from Apps has no tool and no button.
+        // Largest first: video, motion, screenshots, then large files. Saved from Apps opens its deck, not a tool.
         assertEquals(
             setOf(CleanupTool.VideoCompression, CleanupTool.MotionPhotos, CleanupTool.Screenshots, CleanupTool.LargeFiles),
             opened.toSet(),
@@ -158,6 +163,23 @@ class StorageDashboardRenderTest {
         scrollToItem(0)
         composeRule.onNodeWithText(text(R.string.storage_what_else)).performClick()
         assertEquals(listOf(1, 1, 1), listOf(activity, trash, settings))
+    }
+
+    @Test
+    fun whereRowOpensItsItemsAsADeck() {
+        show(state = loaded.copy(mode = BreakdownMode.Year))
+        scrollToItem(5)
+        composeRule.onNodeWithText(text(R.string.storage_unknown)).performClick()
+        assertEquals(listOf(storageLibrary.filter { it.dateTakenMs == null }.map { it.key }), swiped)
+    }
+
+    @Test
+    fun savedFromAppsWinOpensItsBucketAsADeck() {
+        val win = ReclaimBucket(ReclaimKind.SavedFromApps, 2, 1_000L, listOf("k1", "k2"))
+        show(state = loaded.copy(figures = figures.copy(stats = figures.stats.copy(buckets = listOf(win)))))
+        scrollToItem(2)
+        composeRule.onNodeWithText(text(R.string.storage_review_now)).performClick()
+        assertEquals(listOf(listOf("k1", "k2")), swiped)
     }
 
     @Test

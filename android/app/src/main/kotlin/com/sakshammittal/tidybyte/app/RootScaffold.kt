@@ -12,11 +12,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
+import com.sakshammittal.tidybyte.core.designsystem.component.LimitedAccessBanner
+import com.sakshammittal.tidybyte.core.designsystem.component.MovesWaitingBanner
+import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
+import com.sakshammittal.tidybyte.core.media.api.MediaAccess
+import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
+import com.sakshammittal.tidybyte.core.media.api.deckKey
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavEntry
@@ -29,13 +37,7 @@ import com.sakshammittal.tidybyte.app.navigation.Route
 import com.sakshammittal.tidybyte.app.navigation.Tab
 import com.sakshammittal.tidybyte.app.navigation.toEntries
 import com.sakshammittal.tidybyte.core.analysis.motion.MotionPreviews
-import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
-import com.sakshammittal.tidybyte.core.designsystem.component.LimitedAccessBanner
-import com.sakshammittal.tidybyte.core.designsystem.component.MovesWaitingBanner
-import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
-import com.sakshammittal.tidybyte.core.media.api.MediaAccess
-import com.sakshammittal.tidybyte.core.media.api.deckKey
 import com.sakshammittal.tidybyte.core.work.snapshot.StatsManagerStorage
 import com.sakshammittal.tidybyte.feature.access.AccessGateState
 import com.sakshammittal.tidybyte.feature.access.AccessGated
@@ -58,14 +60,17 @@ import com.sakshammittal.tidybyte.feature.cleanup.videocompression.CompressionHi
 import com.sakshammittal.tidybyte.feature.cleanup.videocompression.VideoCompressionScreen
 import com.sakshammittal.tidybyte.feature.googlephotos.GooglePhotosPlaceholder
 import com.sakshammittal.tidybyte.feature.onboarding.OnboardingScreen
-import com.sakshammittal.tidybyte.feature.settings.SettingsPlaceholder
-import com.sakshammittal.tidybyte.feature.storage.MediaStoreTrash
+import com.sakshammittal.tidybyte.feature.cleanup.photocompression.PhotoPreset
+import com.sakshammittal.tidybyte.feature.cleanup.videocompression.VideoPreset
+import com.sakshammittal.tidybyte.feature.settings.LicensesScreen
+import com.sakshammittal.tidybyte.feature.settings.PresetChoice
+import com.sakshammittal.tidybyte.feature.settings.SettingsScreen
+import com.sakshammittal.tidybyte.feature.settings.review.ReviewMilestoneOnResume
 import com.sakshammittal.tidybyte.feature.storage.RecentlyDeletedScreen
 import com.sakshammittal.tidybyte.feature.storage.StorageDashboard
 import com.sakshammittal.tidybyte.feature.swipe.deck.SwipeGesturePreview
 import com.sakshammittal.tidybyte.feature.swipe.home.SwipeHomeScreen
 import com.sakshammittal.tidybyte.feature.swipe.session.SwipeSessionScreen
-import kotlinx.coroutines.launch
 
 @get:DrawableRes
 private val Tab.icon: Int
@@ -92,6 +97,7 @@ private val Tab.label: Int
 @Composable
 fun RootScaffold(navigator: Navigator, modifier: Modifier = Modifier, access: AccessGateState? = null) {
     val state = navigator.state
+    ReviewMilestoneOnResume(LocalAppContainer.current.preferences)
     NavigationSuiteScaffold(
         navigationItems = {
             Tab.entries.forEach { tab ->
@@ -152,6 +158,7 @@ private fun Destination(route: Route, navigator: Navigator, access: AccessGateSt
             )
         }
         is Route.Tool -> Gated(access) { ToolDestination(route.tool, navigator, access) }
+        Route.Licenses -> LicensesScreen(back)
         Route.CompressionHistory -> {
             val c = LocalAppContainer.current
             CompressionHistoryScreen(c.db.compression().history(), back)
@@ -161,28 +168,37 @@ private fun Destination(route: Route, navigator: Navigator, access: AccessGateSt
             val app = LocalContext.current.applicationContext
             StorageDashboard(
                 media = c.media, access = c.access, preferences = c.preferences, storage = c.db.storage(),
-                device = remember(app) { StatsManagerStorage(app) }, ledger = c.ledger, trash = remember(app) { MediaStoreTrash(app) },
+                device = remember(app) { StatsManagerStorage(app) }, ledger = c.ledger,
                 writeSnapshot = { c.snapshotWriter.write() }, appScope = c.appScope,
                 onOpenTool = { navigator.push(Route.Tool(it)) },
                 onOpenActivity = { navigator.push(Route.Activity) },
                 onOpenRecentlyDeleted = { navigator.push(Route.RecentlyDeleted) },
+                onOpenSwipe = { keys -> navigator.push(Route.SwipeSession(SwipeFilter.Custom(c.handoff.put(keys)), null)) },
                 onSelectMore = { access?.request?.request() },
             )
         }
         Route.Activity -> ActivityScreen(ledger = LocalAppContainer.current.ledger, onBack = back)
         Route.RecentlyDeleted -> Gated(access) {
             val c = LocalAppContainer.current
-            val app = LocalContext.current.applicationContext
             RecentlyDeletedScreen(
-                trash = remember(app) { MediaStoreTrash(app) }, flow = c.cleanupDelete, thumbnails = c.thumbnails,
+                media = c.media, flow = c.cleanupDelete, thumbnails = c.thumbnails,
                 appScope = c.appScope, onBack = back,
             )
         }
-        Route.Settings -> SettingsPlaceholder(
-            onOpenSwipeGuide = { navigator.push(Route.Onboarding) },
-            onOpenRecentlyDeleted = { navigator.push(Route.RecentlyDeleted) },
-            onOpenGooglePhotos = { navigator.push(Route.GooglePhotos) }.takeIf { BuildConfig.GOOGLE_OAUTH_CLIENT_ID.isNotEmpty() },
-        )
+        Route.Settings -> {
+            val c = LocalAppContainer.current
+            SettingsScreen(
+                preferences = c.preferences, access = c.access,
+                resetSwipeHistory = { c.db.deck().clearHistory() }, removeSavedScans = { c.savedScans.clear() },
+                writeSnapshot = { c.snapshotWriter.write() }, applyReminders = c.reminders::apply, appScope = c.appScope,
+                onOpenSwipeGuide = { navigator.push(Route.Onboarding) },
+                onOpenRecentlyDeleted = { navigator.push(Route.RecentlyDeleted) },
+                onOpenGooglePhotos = { navigator.push(Route.GooglePhotos) }.takeIf { BuildConfig.GOOGLE_OAUTH_CLIENT_ID.isNotEmpty() },
+                onOpenLicenses = { navigator.push(Route.Licenses) },
+                videoPresets = VideoPreset.entries.map { PresetChoice(it.id, it.label) },
+                photoPresetIds = PhotoPreset.qualities.map { it.id },
+            )
+        }
         Route.Onboarding -> {
             val c = LocalAppContainer.current
             OnboardingScreen(c.access, access?.request, c.preferences, c.appScope, onDone = back, gesturePreview = { SwipeGesturePreview() })
@@ -265,7 +281,7 @@ private fun ToolDestination(tool: CleanupTool, navigator: Navigator, access: Acc
             onReviewInSwipe = navigator::push, partialAccess = access.isPartial, onSelectMore = selectMore,
         )
         CleanupTool.ChatMedia -> ChatMediaScreen(
-            c.media, c.cleanupDelete, c.thumbnails, c.scans, c.preferences, c.appScope, back,
+            c.media, c.cleanupDelete, c.thumbnails, c.preferences, c.appScope, back,
             partialAccess = access.isPartial, onSelectMore = selectMore,
         )
         CleanupTool.PhotoCompression -> PhotoCompressionScreen(

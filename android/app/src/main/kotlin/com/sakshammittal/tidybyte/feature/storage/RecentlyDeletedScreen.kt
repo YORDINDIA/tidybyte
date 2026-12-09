@@ -49,6 +49,7 @@ import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
+import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
 import kotlinx.coroutines.CoroutineScope
@@ -59,13 +60,13 @@ import kotlinx.coroutines.CoroutineScope
  */
 @Composable
 fun RecentlyDeletedScreen(
-    trash: TrashedItems,
+    media: MediaRepository,
     flow: CleanupDeleteFlow,
     thumbnails: ThumbnailLoader,
     appScope: CoroutineScope,
     onBack: () -> Unit,
 ) {
-    val viewModel = viewModel { RecentlyDeletedViewModel(createSavedStateHandle(), trash, flow, appScope) }
+    val viewModel = viewModel { RecentlyDeletedViewModel(createSavedStateHandle(), media, flow, appScope) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     RecentlyDeletedContent(
         state = state,

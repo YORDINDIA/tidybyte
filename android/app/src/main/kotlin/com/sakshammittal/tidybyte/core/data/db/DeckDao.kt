@@ -92,6 +92,19 @@ abstract class DeckDao {
     @Query("SELECT assetKey FROM swipe_record")
     abstract suspend fun swipedKeys(): List<String>
 
+    /** Reset Swipe Sessions: every swipe record and deck entry, marks included. Fingerprints and queued moves stay. */
+    @Transaction
+    open suspend fun clearHistory() {
+        clearRecords()
+        clearEntries()
+    }
+
+    @Query("DELETE FROM swipe_record")
+    protected abstract suspend fun clearRecords()
+
+    @Query("DELETE FROM swipe_deck_entry")
+    protected abstract suspend fun clearEntries()
+
     /** The fingerprints [record] stored: a swipe commit sends a mark only while the file still matches (PRD §2.5). */
     @Transaction
     open suspend fun fingerprints(keys: Collection<String>): List<AssetFingerprint> =

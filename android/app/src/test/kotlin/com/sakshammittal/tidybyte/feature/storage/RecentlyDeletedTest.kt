@@ -3,6 +3,7 @@ package com.sakshammittal.tidybyte.feature.storage
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.core.data.api.CleanupKind
+import com.sakshammittal.tidybyte.core.media.api.TrashedItem
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
 import com.sakshammittal.tidybyte.fakes.FakeAccessRepository
 import com.sakshammittal.tidybyte.fakes.FakeCleanupLedger
@@ -46,12 +47,11 @@ class RecentlyDeletedTest {
     fun tearDown() = appScope.cancel()
 
     private fun viewModel(handle: SavedStateHandle = SavedStateHandle()): RecentlyDeletedViewModel {
-        val flow = CleanupDeleteFlow(FakeMediaRepository(listOf(one, two, three)), FakeAccessRepository(), mutations, ledger)
+        val media = FakeMediaRepository(listOf(one, two, three)).apply { trashed = this@RecentlyDeletedTest.trashed }
+        val flow = CleanupDeleteFlow(media, FakeAccessRepository(), mutations, ledger)
         val vm = RecentlyDeletedViewModel(
             handle = handle,
-            trash = object : TrashedItems {
-                override suspend fun list() = trashed
-            },
+            media = media,
             flow = flow,
             appScope = appScope,
             nowSec = { now },

@@ -1,0 +1,74 @@
+{
+  "widget_storage_label": {
+    "draft": true,
+    "en": "Storage and cleanup"
+  },
+  "widget_storage_description": {
+    "draft": true,
+    "en": "See storage used and how much you can clean up."
+  },
+  "widget_headline_free": {
+    "draft": true,
+    "en": "Up to %1$s to free on this device"
+  },
+  "widget_headline_none": {
+    "draft": true,
+    "en": "Nothing to free on this device"
+  },
+  "widget_used_percent": {
+    "draft": true,
+    "en": "%1$s used"
+  },
+  "widget_updated": {
+    "draft": true,
+    "en": "Updated %1$s"
+  },
+  "widget_open_to_refresh": {
+    "draft": true,
+    "en": "Open TidyByte to refresh"
+  },
+  "widget_empty": {
+    "draft": true,
+    "en": "Open TidyByte to see your storage"
+  },
+  "widget_screenshot_count": {
+    "draft": true,
+    "quantity": true,
+    "en": {
+      "one": "%d screenshot",
+      "other": "%d screenshots"
+    }
+  },
+  "widget_large_file_count": {
+    "draft": true,
+    "quantity": true,
+    "en": {
+      "one": "%d large file",
+      "other": "%d large files"
+    }
+  },
+  "widget_row_detail": {
+    "draft": true,
+    "en": "%1$s, %2$s"
+  },
+  "widget_freed": {
+    "draft": true,
+    "en": "Cleaned up %1$s so far"
+  },
+  "widget_shortcut_storage": {
+    "draft": true,
+    "en": "Storage"
+  },
+  "widget_shortcut_activity": {
+    "draft": true,
+    "en": "Activity"
+  },
+  "widget_shortcut_swipe": {
+    "draft": true,
+    "en": "Swipe"
+  },
+  "widget_shortcut_cleanup": {
+    "draft": true,
+    "en": "Cleanup"
+  }
+}

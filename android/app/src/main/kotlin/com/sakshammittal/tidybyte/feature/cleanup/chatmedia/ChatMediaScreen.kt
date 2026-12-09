@@ -38,7 +38,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sakshammittal.tidybyte.R
-import com.sakshammittal.tidybyte.core.data.api.ScanRepository
 import com.sakshammittal.tidybyte.core.data.prefs.Preferences
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
@@ -71,14 +70,13 @@ fun ChatMediaScreen(
     media: MediaRepository,
     deleteFlow: CleanupDeleteFlow,
     thumbnails: ThumbnailLoader,
-    scans: ScanRepository,
     preferences: Preferences,
     appScope: CoroutineScope,
     onBack: () -> Unit,
     partialAccess: Boolean = false,
     onSelectMore: () -> Unit = {},
 ) {
-    val vm = viewModel { ChatMediaViewModel(createSavedStateHandle(), media, deleteFlow, appScope, scans, preferences) }
+    val vm = viewModel { ChatMediaViewModel(createSavedStateHandle(), media, deleteFlow, appScope, preferences) }
     ChatMediaScreen(vm, thumbnails, onBack, partialAccess, onSelectMore)
 }
 

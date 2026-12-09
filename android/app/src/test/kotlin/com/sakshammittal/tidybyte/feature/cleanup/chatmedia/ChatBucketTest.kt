@@ -5,7 +5,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.core.data.api.CleanupKind
 import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
 import com.sakshammittal.tidybyte.core.data.prefs.Preferences
-import com.sakshammittal.tidybyte.core.media.api.CleanupTool
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaQueries.DEFAULT_CHAT_BUCKETS
 import com.sakshammittal.tidybyte.core.media.api.MediaQueries.chatBucket
@@ -15,7 +14,6 @@ import com.sakshammittal.tidybyte.fakes.FakeAccessRepository
 import com.sakshammittal.tidybyte.fakes.FakeCleanupLedger
 import com.sakshammittal.tidybyte.fakes.FakeMediaMutations
 import com.sakshammittal.tidybyte.fakes.FakeMediaRepository
-import com.sakshammittal.tidybyte.fakes.FakeScanRepository
 import com.sakshammittal.tidybyte.fakes.mediaItem
 import com.sakshammittal.tidybyte.fakes.testPreferences
 import com.sakshammittal.tidybyte.feature.cleanup.common.ItemSort
@@ -130,7 +128,6 @@ class ChatBucketTest {
 
     // The ViewModel
 
-    private val scans = FakeScanRepository(scope)
     private val access = FakeAccessRepository()
     private val mutations = FakeMediaMutations()
     private val ledger = FakeCleanupLedger()
@@ -151,7 +148,7 @@ class ChatBucketTest {
     private val flow = CleanupDeleteFlow(media, access, mutations, ledger)
 
     private fun viewModel(handle: SavedStateHandle = SavedStateHandle()) =
-        ChatMediaViewModel(handle, media, flow, scope, scans, preferences).also { vm -> until { vm.visible.value != null } }
+        ChatMediaViewModel(handle, media, flow, scope, preferences).also { vm -> until { vm.visible.value != null } }
 
     private fun ChatMediaViewModel.shown() = visible.value!!.map { it.id }
 
@@ -169,13 +166,14 @@ class ChatBucketTest {
         }
     }
 
-    /** chatAlbumIDs unset = the PRD defaults; the files group by bucket in list order; Largest first; the badge counts them. */
+    /** chatAlbumIDs unset = the PRD defaults; the files group by bucket in list order; Largest first. */
     @Test
     fun nullIsTheDefaultsAndFilesGroupByBucket() {
         val vm = viewModel()
-        assertEquals(listOf(3L, 1L, 4L, 2L), vm.shown())
-        assertEquals(listOf("WhatsApp Images" to 2, "WhatsApp Video" to 1, "Telegram Images" to 1), vm.buckets.value)
-        assertEquals(4, scans.counts.value[CleanupTool.ChatMedia])
+        vm.awaitShown(listOf(3L, 1L, 4L, 2L))
+        val buckets = listOf("WhatsApp Images" to 2, "WhatsApp Video" to 1, "Telegram Images" to 1)
+        runCatching { until { vm.buckets.value == buckets } }
+        assertEquals(buckets, vm.buckets.value)
         vm.setBucket("WhatsApp Images")
         vm.awaitShown(listOf(1L, 2L))
         vm.setBucket(null)
@@ -246,7 +244,6 @@ class ChatBucketTest {
         assertEquals(listOf(CleanupKind.ChatMedia to 1), ledger.events.value.map { it.kind to it.itemCount })
         assertNull(vm.bucket.value)
         assertEquals(listOf(3L, 1L, 2L), vm.shown())
-        assertEquals(3, scans.counts.value[CleanupTool.ChatMedia])
     }
 
     /** SAFE-13: the bucket, filter, sort, marks and the open dialog survive a process death. */

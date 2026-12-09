@@ -46,7 +46,9 @@ import com.sakshammittal.tidybyte.core.work.reminder.ReminderScheduler
 import com.sakshammittal.tidybyte.core.work.snapshot.SnapshotScheduler
 import com.sakshammittal.tidybyte.core.work.snapshot.SnapshotWriter
 import com.sakshammittal.tidybyte.core.work.snapshot.StatsManagerStorage
+import androidx.glance.appwidget.updateAll
 import com.sakshammittal.tidybyte.core.work.snapshot.WidgetSnapshotStore
+import com.sakshammittal.tidybyte.widget.StorageWidget
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
 import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
@@ -102,11 +104,10 @@ class AppContainer(private val app: Application) {
     val journal: CompressionJournal by lazy { CompressionJournal(db.compression(), db.fingerprints(), media, access) }
     val widgetSnapshots: WidgetSnapshotStore by lazy { WidgetSnapshotStore(SavedScanStore(File(app.filesDir, "widget"))) }
 
-    // shortcut: onWidgetSnapshot does nothing until the Glance widget exists, wire its updateAll in Wave 6 (AND-44).
     val snapshotWriter: SnapshotWriter by lazy {
         SnapshotWriter(
             media, access, preferences, db.storage(), ledger, StatsManagerStorage(app), widgetSnapshots,
-            onWidgetSnapshot = {},
+            onWidgetSnapshot = { StorageWidget().updateAll(app) },
         )
     }
     val snapshots: SnapshotScheduler by lazy { SnapshotScheduler(appScope, media, snapshotWriter, WorkManager.getInstance(app)) }
