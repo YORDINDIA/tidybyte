@@ -1,3 +1,4 @@
+import Observation
 import XCTest
 @testable import Tidybyte
 
@@ -76,9 +77,9 @@ final class PhotoCompressionListPerformanceTests: XCTestCase {
             let target = items[7].id
             let preset = PhotoCompressionPreset.maxSize(megabytes: 2)
 
-            model.photos[7].compressionState = .exporting(0.4)
+            model.setCompressionState(.exporting(0.4), at: 7)
             model.setPreset(preset, for: target)
-            model.photos[9].compressionState = .copySaved
+            model.setCompressionState(.copySaved, at: 9)
 
             XCTAssertEqual(model.sortedIds, order0, "\(order): an edit never re-sorts")
             XCTAssertEqual(model.displayAssets.map(\.id), assets0)
@@ -180,11 +181,60 @@ final class PhotoCompressionListPerformanceTests: XCTestCase {
         XCTAssertEqual(Set(model.sortedIds).count, count)
         let order = model.sortedIds
         for index in stride(from: 0, to: count, by: 5) {
-            model.photos[index].compressionState = .exporting(0.5)
+            model.setCompressionState(.exporting(0.5), at: index)
         }
         XCTAssertEqual(model.sortedIds, order)
         XCTAssertEqual(model.item(id: "id-24995")?.id, "id-24995")
         XCTAssertEqual(model.listedCount, count)
+    }
+
+    func testSelectionSizeFollowsSelectionRefreshAndRemoval() {
+        let model = makeModel()
+        func item(_ id: String, _ size: Int64) -> PhotoItem {
+            PhotoItem(id: id, asset: asset(id, size: size))
+        }
+
+        model.photos = [item("a", 11), item("b", 22)]
+        XCTAssertEqual(model.selectedSize, 0)
+        model.toggleSelection("a")
+        XCTAssertEqual(model.selectedSize, 11)
+        model.toggleSelection("b")
+        XCTAssertEqual(model.selectedSize, 33)
+
+        // A refresh may keep the count while replacing a row or its file size.
+        model.photos = [item("a", 110), item("c", 330)]
+        XCTAssertEqual(model.selectedSize, 110)
+        XCTAssertEqual(model.sortedIds, ["c", "a"])
+        model.removePhotos(["a"])
+        XCTAssertEqual(model.selectedSize, 0, "A removed row contributes nothing even before its pick is cleared")
+        model.selectAll()
+        XCTAssertEqual(model.selectedSize, 330)
+        model.deselectAll()
+        XCTAssertEqual(model.selectedSize, 0)
+    }
+
+    func testProgressInvalidatesRowsWithoutInvalidatingSelectedSize() {
+        let model = makeModel()
+        model.photos = [PhotoItem(id: "a", asset: asset("a", size: 11))]
+        model.toggleSelection("a")
+        let size = XCTestExpectation(description: "Selected bytes changed")
+        withObservationTracking {
+            _ = model.selectedSize
+        } onChange: {
+            size.fulfill()
+        }
+        let row = XCTestExpectation(description: "Row state changed")
+        withObservationTracking {
+            _ = model.item(id: "a")
+        } onChange: {
+            row.fulfill()
+        }
+
+        model.setCompressionState(.exporting(0.4), at: 0)
+
+        XCTAssertEqual(XCTWaiter.wait(for: [row], timeout: 0), .completed)
+        XCTAssertEqual(XCTWaiter.wait(for: [size], timeout: 0), .timedOut)
+        XCTAssertEqual(model.selectedSize, 11)
     }
 
     func testSelectedPresetIsSharedOrMixed() {

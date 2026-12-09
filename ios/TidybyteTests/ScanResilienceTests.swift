@@ -29,6 +29,62 @@ final class ScanResilienceTests: XCTestCase {
         XCTAssertEqual(ScanResume.leadingProcessedCount(in: saved, processed: []), 0)
     }
 
+    func testVersionedCheckpointPlansAllThreeScansToRevisitChangedAssets() {
+        let t = Date(timeIntervalSince1970: 1_000)
+        let changed = t.addingTimeInterval(60)
+        let savedIds = ["edited-match", "edited-miss", "became-dated", "kept", "known-undated", "gone", "not-processed"]
+        let current = resumeSummaries([
+            ("edited-match", changed), ("edited-miss", changed), ("became-dated", t),
+            ("kept", t), ("known-undated", nil), ("not-processed", t), ("new", nil)
+        ])
+        let reusable = ScanResume.reusableIds(
+            in: savedIds, cursor: 6, modificationDates: [t, t, nil, t, nil, t, t], current: current
+        ) {
+            XCTFail("Current checkpoints should not build a legacy result lookup")
+            return [:]
+        }
+        XCTAssertEqual(reusable, ["kept", "known-undated"])
+
+        let list = Array(current.values)
+        let blurry = BlurryScanPlan.make(photos: list, finished: reusable)
+        let categories = CategoryScanPlan.make(photos: list, finished: reusable)
+        let expected: Set<String> = ["edited-match", "edited-miss", "became-dated", "not-processed", "new"]
+        XCTAssertEqual(Set(blurry.photos[blurry.resumeIndex..<blurry.cutIndex].map(\.id)), expected)
+        XCTAssertEqual(Set(categories.photos[categories.resumeIndex..<categories.cutIndex].map(\.id)), expected)
+
+        let textIds = TextPhotoScan.scanOrder(list).map(\.id)
+        let window = TextPhotoScan.window(candidateIds: textIds, processed: reusable)
+        XCTAssertEqual(Set(TextPhotoScan.windowIds(in: textIds, processed: reusable, stopIndex: window.stopIndex)), expected)
+    }
+
+    func testLegacyCheckpointReusesOnlyResultsWithAnUnchangedKnownVersion() {
+        let t = Date(timeIntervalSince1970: 1_000)
+        let ids = ["known-undated", "unknown-undated", "known-dated", "edited", "after-cursor"]
+        let current = resumeSummaries([
+            ("known-undated", nil), ("unknown-undated", nil), ("known-dated", t),
+            ("edited", t.addingTimeInterval(60)), ("after-cursor", nil)
+        ])
+        let savedResults: [String: Date?] = ["known-undated": nil, "known-dated": t, "edited": t, "after-cursor": nil]
+        let missingOrInvalid: [[Date?]?] = [nil, [nil]]
+        for dates in missingOrInvalid {
+            let reusable = ScanResume.reusableIds(
+                in: ids, cursor: 4, modificationDates: dates, current: current, legacyResultDates: { savedResults }
+            )
+            XCTAssertEqual(reusable, ["known-undated", "known-dated"])
+        }
+    }
+
+    private func resumeSummaries(_ dates: [(String, Date?)]) -> [String: AssetSummary] {
+        Dictionary(uniqueKeysWithValues: dates.map { id, date in
+            (id, AssetSummary(
+                id: id, mediaType: .photo, creationDate: nil, modificationDate: date,
+                pixelWidth: 640, pixelHeight: 480, duration: 0, fileSize: 100, filename: nil,
+                isFavorite: false, isBurst: false, burstIdentifier: nil, isLivePhoto: false,
+                isScreenshot: false, isLocallyAvailable: true
+            ))
+        })
+    }
+
     func testCorruptCheckpointCursorResumesNothing() {
         XCTAssertFalse(ScanResume.isUsable(cursor: 9, listCount: 5))
         XCTAssertFalse(ScanResume.isUsable(cursor: -1, listCount: 5))

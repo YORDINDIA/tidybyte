@@ -155,7 +155,7 @@ final class SmartCategoriesViewModel {
     /// Ids of every photo the windows so far finished, kept in memory so the
     /// next window needs neither the checkpoint file nor a read of it. Empty
     /// for a scan restored from disk: its first `scanMore()` reads the file.
-    @ObservationIgnored private var finishedInMemory: Set<String> = []
+    @ObservationIgnored private var hasWindowInMemory = false
     /// Checkpoint phase of a scan that stopped at a window. Opening the screen
     /// restores such a scan; any other checkpoint is an interrupted run, which
     /// resumes by itself.
@@ -372,7 +372,7 @@ final class SmartCategoriesViewModel {
         hasMore = false
         scannedCount = 0
         libraryTotal = 0
-        finishedInMemory = []
+        hasWindowInMemory = false
         scanState = .idle
     }
 
@@ -443,7 +443,7 @@ final class SmartCategoriesViewModel {
             // resumes it, so the partial scan on screen before it is not
             // offered again.
             hasMore = false
-            finishedInMemory = []
+            hasWindowInMemory = false
         }
     }
 
@@ -479,7 +479,7 @@ final class SmartCategoriesViewModel {
             hasMore = false
             scannedCount = 0
             libraryTotal = 0
-            finishedInMemory = []
+            hasWindowInMemory = false
         }
 
         // Date order is applied by the plan below, which also needs the
@@ -489,7 +489,7 @@ final class SmartCategoriesViewModel {
         // Right after a window the finished ids are in memory. A scan restored
         // from disk reads them from the checkpoint.
         var checkpoint: SavedScanStore.ScanCheckpoint<CheckpointPayload>?
-        if !continuing || finishedInMemory.isEmpty {
+        if !continuing || !hasWindowInMemory {
             checkpoint = await SavedScanStore.loadCheckpoint(
                 CheckpointPayload.self, name: Self.savedName, stamp: sensitivity.rawValue
             )
@@ -498,42 +498,62 @@ final class SmartCategoriesViewModel {
         // suspended. Do not create a new run after cancellation, because its
         // timestamp could be newer than the checkpoint tombstone.
         guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
-        // A checkpoint stays usable after photos were added or removed: it
-        // finished the first `cursor` ids of its own list, and only the rest
-        // is scanned again.
+        let scope = SavedScanStore.currentScanScope()
         let resume = checkpoint.flatMap { saved in
-            saved.scope == SavedScanStore.currentScanScope()
+            saved.scope == scope
                 && ScanResume.isUsable(cursor: saved.payload.cursor, listCount: saved.payload.assetIds.count)
                 ? saved.payload : nil
         }
-        var finished: Set<String> = resume.map { ScanResume.processedIds(in: $0.assetIds, cursor: $0.cursor) } ?? []
+        let summaries = continuing || resume != nil
+            ? Dictionary(photos.lazy.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            : [:]
+        let finished: Set<String>
+        if continuing, hasWindowInMemory, checkpointScope == scope, scope != nil {
+            finished = ScanResume.reusableIds(
+                in: checkpointAssetIds, cursor: checkpointCursor, modificationDates: checkpointModificationDates,
+                current: summaries, legacyResultDates: { [:] }
+            )
+        } else if let resume {
+            finished = ScanResume.reusableIds(
+                in: resume.assetIds, cursor: resume.cursor, modificationDates: resume.modificationDates,
+                current: summaries
+            ) {
+                Dictionary(resume.photos.lazy.map { ($0.id, $0.modified) }, uniquingKeysWith: { first, _ in first })
+            }
+        } else {
+            finished = []
+        }
         if continuing {
-            // The windows so far, and every photo that already has a result,
-            // whether or not the checkpoint could be read back.
-            finished.formUnion(finishedInMemory)
-            finished.formUnion(categorizedPhotos.map(\.id))
+            let reusableResults = categorizedPhotos.filter { result in
+                guard finished.contains(result.id), let asset = summaries[result.id] else { return false }
+                return SavedScanStore.sameModification(result.asset.modificationDate, asset.modificationDate)
+            }
+            if reusableResults.count != categorizedPhotos.count {
+                categorizedPhotos = reusableResults
+                selectedIds.formIntersection(reusableResults.map(\.id))
+            }
+            publishLiveResults(partial: [], force: true)
         }
         let plan = CategoryScanPlan.make(photos: photos, finished: finished)
         let cut = plan.cutIndex
         // Finished photos lead the list, so every id before the cursor is done
         // in this run's own order, which is the order the checkpoint saves.
         checkpointAssetIds = plan.ids
+        checkpointModificationDates = plan.photos.map(\.modificationDate)
         checkpointCursor = plan.resumeIndex
         checkpointPartial = []
         checkpointThrottle.reset()
         checkpointRunID = UUID()
         checkpointStartedAt = .now
-        checkpointScope = SavedScanStore.currentScanScope()
+        checkpointScope = scope
         // C9: the photos this run covers, so the "N photos" indicator counts
         // what the scan is working through, not the whole library.
         analyzedPhotoCount = cut
         if let resume, !continuing {
             skippedAnalysisCount = resume.skippedAnalysisCount
-            let summaries = await SavedScanStore.summaries(for: resume.photos.map(\.id))
-            // Start Over or Cancel while the summaries were read.
-            guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
             categorizedPhotos = resume.photos.compactMap { photo in
-                guard let asset = summaries[photo.id], SavedScanStore.sameModification(photo.modified, asset.modificationDate) else { return nil }
+                guard finished.contains(photo.id), let asset = summaries[photo.id],
+                      SavedScanStore.sameModification(photo.modified, asset.modificationDate) else { return nil }
                 return CategorizedPhoto(id: photo.id, asset: asset, categories: photo.categories,
                                         contentLabels: photo.contentLabels, wasAnalyzed: photo.wasAnalyzed)
             }
@@ -604,7 +624,7 @@ final class SmartCategoriesViewModel {
         hasMore = plan.isPartial
         scannedCount = cut
         libraryTotal = plan.photos.count
-        finishedInMemory = plan.isPartial ? Set(checkpointAssetIds.prefix(cut)) : []
+        hasWindowInMemory = plan.isPartial
         saveScan()
         // A partial scan's count is only a lower bound. The window that
         // finishes the library records it, with every result found so far.
@@ -656,12 +676,14 @@ final class SmartCategoriesViewModel {
         let skippedAnalysisCount: Int
         let analyzedPhotoCount: Int
         let selectedIds: [String]
+        var modificationDates: [Date?]? = nil
     }
 
     private var checkpointRunID: UUID?
     private var checkpointStartedAt: Date?
     private var checkpointScope: SavedScanStore.ScanScope?
     private var checkpointAssetIds: [String] = []
+    private var checkpointModificationDates: [Date?]?
     private var checkpointCursor = 0
     /// Results found since the scan started or resumed. They are not in
     /// `categorizedPhotos` until the scan ends, so every checkpoint, including
@@ -702,7 +724,8 @@ final class SmartCategoriesViewModel {
             },
             skippedAnalysisCount: skippedAnalysisCount,
             analyzedPhotoCount: analyzedPhotoCount,
-            selectedIds: selectedIds.sorted()
+            selectedIds: selectedIds.sorted(),
+            modificationDates: checkpointModificationDates
         )
     }
 
@@ -822,7 +845,7 @@ final class SmartCategoriesViewModel {
             return CategorizedPhoto(id: photo.id, asset: asset, categories: photo.categories,
                                     contentLabels: photo.contentLabels, wasAnalyzed: photo.wasAnalyzed)
         }
-        guard !restored.isEmpty else { return }
+        guard !restored.isEmpty || partial else { return }
         scannedAt = saved.payload.scannedAt
         savedScanDate = saved.payload.scannedAt
         scanStamp = stamp
@@ -833,7 +856,7 @@ final class SmartCategoriesViewModel {
         hasMore = partial
         scannedCount = partial ? saved.payload.scannedCount ?? 0 : 0
         libraryTotal = partial ? saved.payload.libraryTotal ?? 0 : 0
-        finishedInMemory = []
+        hasWindowInMemory = false
         scanState = .completed
         categorizedPhotos = restored
         if !nonEmptyCategories.contains(activeCategory), let first = nonEmptyCategories.first {

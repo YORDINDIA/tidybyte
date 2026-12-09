@@ -141,9 +141,8 @@ final class BlurryPhotosViewModel {
     /// window saw it.
     private(set) var scannedCount = 0
     private(set) var libraryTotal = 0
-    /// Ids of every photo the windows so far finished, kept in memory so the
-    /// next window does not depend on the checkpoint file being written.
-    @ObservationIgnored private var processedIdsInMemory: Set<String> = []
+    /// Whether the completed window still has its cursor and versions in memory.
+    @ObservationIgnored private var hasWindowInMemory = false
     /// Checkpoint phase of a scan that stopped at a window. Opening the screen
     /// restores such a scan; any other checkpoint is an interrupted run, which
     /// resumes by itself.
@@ -256,7 +255,7 @@ final class BlurryPhotosViewModel {
         hasMore = false
         scannedCount = 0
         libraryTotal = 0
-        processedIdsInMemory = []
+        hasWindowInMemory = false
     }
 
     /// A scan task exists, even if it has not reached `.scanning` yet.
@@ -402,12 +401,12 @@ final class BlurryPhotosViewModel {
         let scanStart = ScanResults.captureStart(for: .blurry)
         let scanEpoch = scanStart.epoch
         // The next window of a scan on screen already knows what the windows so
-        // far finished (`processedIdsInMemory`), so it does not read the
+        // far finished (`hasWindowInMemory`), so it does not read the
         // checkpoint: on a large library that is megabytes. A scan restored from
         // disk has no ids in memory, so its first Scan More reads the file.
         // Decided before any await, and with the rule `isContinuation` applies
         // below, so a run that is not a continuation still reads it.
-        let continuesInMemory = continuing && canScanMore && scanState == .completed && !processedIdsInMemory.isEmpty
+        let continuesInMemory = continuing && canScanMore && scanState == .completed && hasWindowInMemory
         var savedCheckpoint: SavedScanStore.ScanCheckpoint<CheckpointPayload>?
         if !continuesInMemory {
             savedCheckpoint = await SavedScanStore.loadCheckpoint(
@@ -437,7 +436,7 @@ final class BlurryPhotosViewModel {
             hasMore = false
             scannedCount = 0
             libraryTotal = 0
-            processedIdsInMemory = []
+            hasWindowInMemory = false
             // The results are gone, so a Cancel before this run has its own
             // list must not save the last run's cursor beside an empty list.
             checkpointRunID = nil
@@ -458,20 +457,43 @@ final class BlurryPhotosViewModel {
         // new run after cancellation, because its timestamp would be newer
         // than the checkpoint tombstone and could recreate the cleared file.
         guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
-        // A checkpoint stays usable after photos were added, removed or the
-        // library changed since it was written: what it finished is the first
-        // `cursor` ids of its own list, and only the rest is scanned again.
+        let scope = SavedScanStore.currentScanScope()
         let resume = savedCheckpoint.flatMap { checkpoint in
-            checkpoint.scope == SavedScanStore.currentScanScope()
+            checkpoint.scope == scope
                 && ScanResume.isUsable(cursor: checkpoint.payload.cursor, listCount: checkpoint.payload.assetIds.count)
                 ? checkpoint.payload : nil
         }
-        var finished: Set<String> = resume.map { ScanResume.processedIds(in: $0.assetIds, cursor: $0.cursor) } ?? []
+        let summaries = isContinuation || resume != nil
+            ? Dictionary(library.lazy.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            : [:]
+        let finished: Set<String>
+        if continuesInMemory, checkpointScope == scope, scope != nil {
+            finished = ScanResume.reusableIds(
+                in: checkpointAssetIds, cursor: checkpointCursor, modificationDates: checkpointModificationDates,
+                current: summaries, legacyResultDates: { [:] }
+            )
+        } else if let resume {
+            finished = ScanResume.reusableIds(
+                in: resume.assetIds, cursor: resume.cursor, modificationDates: resume.modificationDates,
+                current: summaries
+            ) {
+                Dictionary(resume.photos.lazy.map { ($0.id, $0.modified) }, uniquingKeysWith: { first, _ in first })
+            }
+        } else {
+            finished = []
+        }
         if isContinuation {
-            // The window just finished, and every photo that already has a
-            // result, whether or not the checkpoint could be read back.
-            finished.formUnion(processedIdsInMemory)
-            finished.formUnion(analyzedPhotos.map(\.id))
+            // The same old result (and pick) must not survive while its edited
+            // asset is analyzed again, or be appended alongside the new result.
+            let reusableResults = analyzedPhotos.filter { result in
+                guard finished.contains(result.id), let asset = summaries[result.id] else { return false }
+                return Self.shouldAnalyze(asset)
+                    && SavedScanStore.sameModification(result.asset.modificationDate, asset.modificationDate)
+            }
+            if reusableResults.count != analyzedPhotos.count {
+                analyzedPhotos = reusableResults
+                selectedIds.formIntersection(reusableResults.map(\.id))
+            }
         }
         let plan = BlurryScanPlan.make(photos: library, finished: finished)
         let ordered = plan.photos
@@ -480,6 +502,7 @@ final class BlurryPhotosViewModel {
         // Finished photos lead the list, so every id before the cursor is done
         // in this run's own order, which is the order the checkpoint saves.
         checkpointAssetIds = plan.ids
+        checkpointModificationDates = ordered.map(\.modificationDate)
         checkpointCursor = plan.resumeIndex
         // A window's progress runs from where it starts to where it stops.
         let progressBase = plan.isPartial ? plan.resumeIndex : 0
@@ -487,11 +510,10 @@ final class BlurryPhotosViewModel {
         lastCheckpointAt = nil
         checkpointRunID = UUID()
         checkpointStartedAt = .now
-        checkpointScope = SavedScanStore.currentScanScope()
+        checkpointScope = scope
         if let resume, !isContinuation {
-            let summaries = await SavedScanStore.summaries(for: resume.photos.map(\.id))
             analyzedPhotos = resume.photos.compactMap { photo in
-                guard let asset = summaries[photo.id],
+                guard finished.contains(photo.id), let asset = summaries[photo.id],
                       Self.shouldAnalyze(asset),
                       SavedScanStore.sameModification(photo.modified, asset.modificationDate) else { return nil }
                 return AnalyzedPhoto(id: photo.id, asset: asset, blurScore: photo.blurScore,
@@ -618,7 +640,7 @@ final class BlurryPhotosViewModel {
         hasMore = isPartial
         scannedCount = plan.eligibleScanned
         libraryTotal = plan.eligibleTotal
-        processedIdsInMemory = isPartial ? Set(ordered.prefix(cut).map(\.id)) : []
+        hasWindowInMemory = isPartial
         scanState = .scanning(1.0)
         scanState = .completed
         clearLiveResults()
@@ -704,12 +726,14 @@ final class BlurryPhotosViewModel {
         let skippedAnalysisCount: Int
         let skippedSmudgeCount: Int
         let selectedIds: [String]
+        var modificationDates: [Date?]? = nil
     }
 
     private var checkpointRunID: UUID?
     private var checkpointStartedAt: Date?
     private var checkpointScope: SavedScanStore.ScanScope?
     private var checkpointAssetIds: [String] = []
+    private var checkpointModificationDates: [Date?]?
     private var checkpointCursor = 0
     private var lastCheckpointAt: ContinuousClock.Instant?
 
@@ -726,7 +750,8 @@ final class BlurryPhotosViewModel {
             skippedScreenshotCount: skippedScreenshotCount,
             skippedAnalysisCount: skippedAnalysisCount,
             skippedSmudgeCount: skippedSmudgeCount,
-            selectedIds: selectedIds.sorted()
+            selectedIds: selectedIds.sorted(),
+            modificationDates: checkpointModificationDates
         )
     }
 
