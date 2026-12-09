@@ -658,7 +658,15 @@ final class TextPhotosViewModel {
     }
 
     private func publishMatches() {
-        photos.append(contentsOf: unpublishedPhotos)
+        // A run resumed from a checkpoint saved before it passed the photos an
+        // earlier window had finished (new photos at the front of its list)
+        // analyzes some of them again. Their results are already on screen.
+        if unpublishedPhotos.isEmpty {
+            photos.append(contentsOf: unpublishedPhotos)
+        } else {
+            let known = Set(photos.lazy.map(\.id))
+            photos.append(contentsOf: unpublishedPhotos.filter { !known.contains($0.id) })
+        }
         unpublishedPhotos.removeAll(keepingCapacity: true)
     }
 
