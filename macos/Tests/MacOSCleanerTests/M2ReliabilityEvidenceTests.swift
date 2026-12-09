@@ -345,6 +345,7 @@ final class M2ReliabilityEvidenceTests: XCTestCase {
         let primary = try SQLiteStore.inMemory()
         let resolved = AppViewModel.resolveStore(primary: { primary })
         XCTAssertFalse(resolved.usedTempDatabase, "a healthy primary store must not set the temp flag")
+        XCTAssertTrue(resolved.store.allowsFileMutations)
         do { _ = try await resolved.store.loadUndoRecords() } catch { XCTFail("primary store must answer: \(error)") }
     }
 
@@ -354,6 +355,7 @@ final class M2ReliabilityEvidenceTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: tempURL) }
         let resolved = AppViewModel.resolveStore(primary: { throw PrimaryUnavailable() }, tempURL: tempURL)
         XCTAssertTrue(resolved.usedTempDatabase, "a failed primary must land on the temp tier (DP-04)")
+        XCTAssertFalse(resolved.store.allowsFileMutations)
         // The temp store is real: it opens and answers queries.
         do { _ = try await resolved.store.loadUndoRecords() } catch { XCTFail("temp store must answer: \(error)") }
     }
@@ -366,6 +368,7 @@ final class M2ReliabilityEvidenceTests: XCTestCase {
         let resolved = AppViewModel.resolveStore(
             primary: { throw PrimaryUnavailable() }, tempURL: impossibleTemp)
         XCTAssertTrue(resolved.usedTempDatabase, "every on-disk tier failed; the flag stays honest (DP-05)")
+        XCTAssertFalse(resolved.store.allowsFileMutations)
         // In-memory keeps the app running: queries work (DP-05).
         do { _ = try await resolved.store.loadUndoRecords() } catch { XCTFail("in-memory store must answer: \(error)") }
     }

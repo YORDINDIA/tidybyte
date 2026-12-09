@@ -72,7 +72,7 @@ struct StatusNotices: View {
                 if model.isUsingTempDatabase {
                     Label(
                         L10n.string(
-                            "Temporary storage is in use. History will not persist after this session.",
+                            "Temporary storage is in use. Cleanup, restore, and screenshot renaming are paused.",
                             language: override
                         ),
                         systemImage: "externaldrive.badge.exclamationmark"

@@ -181,6 +181,7 @@ extension CleanupModel {
 
     func compressSelection(_ batch: CleanupBatch) {
         guard !isBusy, batch.tool.isCompression, validate(batch) else { return }
+        guard checkMutationHistory() else { return }
         let selected = batch.items
         let currentSettings = batch.settings
         progress = CleanupProgress(String(localized: "Compressing media"), completed: 0, total: selected.count)
@@ -253,6 +254,7 @@ extension CleanupModel {
         guard !isBusy, result?.isFresh == true, result?.scopeID == scope.id else { return }
         let targets = items.filter { $0.canEditLocally && $0.photoID != nil }
         guard !targets.isEmpty else { return }
+        guard checkMutationHistory() else { return }
         isBusy = true
         beginSelfMutation()
         notice = nil

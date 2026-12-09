@@ -20,7 +20,7 @@ do {
 } catch {
     let temporary = FileManager.default.temporaryDirectory
         .appendingPathComponent("tidybyte-mcp-\(UUID().uuidString).sqlite")
-    kit = try MCPKit(store: SQLiteStore(databaseURL: temporary))
+    kit = try MCPKit(store: SQLiteStore(databaseURL: temporary, allowsFileMutations: false))
 }
 
 /// The request the loop is running, so a cancellation can reach it while the

@@ -31,6 +31,7 @@ class CompilerTests(unittest.TestCase):
             cleanup.write_text(json.dumps({formatted: {"de": "%lld aus %@"}}))
             (translations / "_monitor.json").write_text(json.dumps({monitor_key: {"de": "Prozessverlauf"}}))
             (translations / "_review.json").write_text(json.dumps({review_key: {"de": "Element wiederherstellen"}}))
+            (translations / "_release-safety.json").write_text("{}")
             target = "MacOSCleanerCore"
             entries = {target: dict.fromkeys(keys, {}), "MacOSCleanerAppKit": {}, "literalKeys": keys[:2]}
             entries["entryTemplates"] = {"hardware": {"extractionState": "manual", "generatesSymbol": False}}
@@ -93,6 +94,7 @@ class CompilerTests(unittest.TestCase):
             (translations / "_media-cleanup.json").write_text("{}")
             (translations / "_monitor.json").write_text("{}")
             (translations / "_review.json").write_text("{}")
+            (translations / "_release-safety.json").write_text("{}")
             locales = ["en", "de", "fr", "hi", "es"]
             english = "Review local photos."
             key = "NSPhotoLibraryUsageDescription"
@@ -155,6 +157,7 @@ class CompilerTests(unittest.TestCase):
             (translations / "_media-cleanup.json").write_text("{}")
             (translations / "_monitor.json").write_text("{}")
             (translations / "_review.json").write_text("{}")
+            (translations / "_release-safety.json").write_text("{}")
             for name in ["compile-catalog.sh", "render-catalog.py"]:
                 shutil.copy(SCRIPTS / name, root / name)
             locales = {"en": ["one", "other"], "de": ["one", "other"]}

@@ -371,6 +371,14 @@ extension CleanupModel {
 }
 
 extension CleanupModel {
+    func checkMutationHistory() -> Bool {
+        guard store.allowsFileMutations else {
+            error = DatabaseError.durableHistoryUnavailable.localizedDescription
+            return false
+        }
+        return true
+    }
+
     func trashSelection(_ batch: CleanupBatch) {
         guard !batch.tool.isCompression, batch.tool != .livePhotos, validate(batch) else { return }
         let decisions = batch.items.map { ReviewDecision(item: $0, choice: .trash) }
@@ -385,6 +393,7 @@ extension CleanupModel {
             error = String(localized: "Wait until the current cleanup finishes, then try again.")
             return
         }
+        guard checkMutationHistory() else { return }
         isBusy = true
         beginSelfMutation()
         error = nil
@@ -434,6 +443,7 @@ extension CleanupModel {
 
     func keepResource(_ item: ReviewItem, index: Int) {
         guard !isBusy, result?.isFresh == true, result?.scopeID == scope.id else { return }
+        guard checkMutationHistory() else { return }
         isBusy = true
         beginSelfMutation()
         notice = nil
@@ -455,6 +465,7 @@ extension CleanupModel {
             error = String(localized: "Wait until the current cleanup finishes, then restore again.")
             return
         }
+        guard checkMutationHistory() else { return }
         isBusy = true
         beginSelfMutation()
         defer {

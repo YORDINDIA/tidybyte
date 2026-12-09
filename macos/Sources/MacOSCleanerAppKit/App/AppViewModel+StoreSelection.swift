@@ -20,15 +20,16 @@ extension AppViewModel {
         if let store = try? primary() {
             return ResolvedStore(store: store, usedTempDatabase: false)
         }
-        if let store = try? SQLiteStore(databaseURL: tempURL) {
+        if let store = try? SQLiteStore(databaseURL: tempURL, allowsFileMutations: false) {
             return ResolvedStore(store: store, usedTempDatabase: true)
         }
         let uniqueURL = FileManager.default.temporaryDirectory
             .appendingPathComponent("MacOSCleaner-\(UUID().uuidString).sqlite", isDirectory: false)
-        if let store = try? SQLiteStore(databaseURL: uniqueURL) {
+        if let store = try? SQLiteStore(databaseURL: uniqueURL, allowsFileMutations: false) {
             return ResolvedStore(store: store, usedTempDatabase: true)
         }
-        return ResolvedStore(store: (try? SQLiteStore.inMemory()) ?? SQLiteStore.unavailable, usedTempDatabase: true)
+        let fallback = (try? SQLiteStore.inMemory(allowsFileMutations: false)) ?? SQLiteStore.unavailable
+        return ResolvedStore(store: fallback, usedTempDatabase: true)
     }
 
     static func bootstrap() -> AppViewModel {
@@ -51,7 +52,7 @@ extension AppViewModel {
         if resolved.usedTempDatabase {
             model.isUsingTempDatabase = true
             model.errorMessage = L10n.string(
-                "Primary database failed. Using a temporary database. Data will not persist after quit.",
+                "Free disk space or check Application Support permissions, then reopen Tidybyte.",
                 language: model.languageStore.activeOverride
             )
         }

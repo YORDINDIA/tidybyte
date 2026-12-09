@@ -31,10 +31,14 @@ final class SlaneToolServiceTests: XCTestCase {
         let file = root.appendingPathComponent("remove-me.txt")
         try Data("remove".utf8).write(to: file)
 
-        let result = await SlaneToolService(home: root).removePermanently(urls: [file])
+        let service = SlaneToolService(home: root)
+        let selection = await service.preparePermanentRemoval(urls: [file])
+        XCTAssertEqual(selection.targets.map(\.url), [file])
+        XCTAssertEqual(selection.targets.map(\.isDirectory), [false])
+        let results = await service.removePermanently(selection: selection)
 
         XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
-        XCTAssertTrue(result.contains("1"))
+        XCTAssertEqual(results.map(\.status), [.removed])
     }
 
     func testPermanentRemovalRefusesDirectoriesWithProtectedDescendants() async throws {
@@ -44,9 +48,13 @@ final class SlaneToolServiceTests: XCTestCase {
         try FileManager.default.createDirectory(at: folder.appendingPathComponent(".ssh"), withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: root) }
 
-        _ = await SlaneToolService(home: root).removePermanently(urls: [folder])
+        let service = SlaneToolService(home: root)
+        let selection = await service.preparePermanentRemoval(urls: [folder])
+        XCTAssertEqual(selection.targets.map(\.isDirectory), [true])
+        let results = await service.removePermanently(selection: selection)
 
         XCTAssertTrue(FileManager.default.fileExists(atPath: folder.path))
+        XCTAssertEqual(results.map(\.status), [.refused])
     }
 
     func testShredderSubmitsOnlySelectedFoldersWithoutProjectArchives() async throws {
@@ -66,10 +74,91 @@ final class SlaneToolServiceTests: XCTestCase {
             for selection in [subset, Array(subset.reversed())] {
                 let recorder = RemovalRequests()
                 let service = SlaneToolService(fileManager: RecordingFileManager(recorder: recorder), home: root)
-                _ = await service.removePermanently(urls: selection)
+                let review = await service.preparePermanentRemoval(urls: selection)
+                let results = await service.removePermanently(selection: review)
+                XCTAssertEqual(results.map(\.url), selection)
+                XCTAssertEqual(results.map(\.status), selection.map { allowed.contains($0) ? .removed : .refused })
                 XCTAssertEqual(recorder.urls.withLock { $0 }, selection.filter(allowed.contains))
             }
         }
+    }
+
+    func testPermanentRemovalReportsMixedResultsWithoutDeletingChangedItems() async throws {
+        let root = try TestFixtures.makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let removed = root.appendingPathComponent("removed.txt")
+        let changed = root.appendingPathComponent("changed.txt")
+        let missing = root.appendingPathComponent("missing.txt")
+        let blocked = root.appendingPathComponent("selected-folder", isDirectory: true)
+        let failed = root.appendingPathComponent("failed.txt")
+        let unselected = root.appendingPathComponent("unselected.txt")
+        for file in [removed, changed, missing, failed, unselected] {
+            try Data("fixture".utf8).write(to: file)
+        }
+        let nested = blocked.appendingPathComponent("nested", isDirectory: true)
+        try FileManager.default.createDirectory(at: nested, withIntermediateDirectories: true)
+        let recorder = RemovalRequests()
+        let manager = RecordingFileManager(recorder: recorder, failOn: failed, recordsOnly: false)
+        let service = SlaneToolService(fileManager: manager, home: root)
+        let urls = [removed, blocked, missing, changed, failed]
+        let selection = await service.preparePermanentRemoval(urls: urls)
+        XCTAssertEqual(selection.targets.map(\.url), urls)
+        XCTAssertEqual(selection.targets.map(\.isDirectory), [false, true, false, false, false])
+
+        // The reviewed selection is fixed. Replace one object, and make another disappear.
+        let old = root.appendingPathComponent("previous-object.txt")
+        try FileManager.default.moveItem(at: changed, to: old)
+        try Data("replacement".utf8).write(to: changed)
+        try FileManager.default.removeItem(at: missing)
+        // A new protected grandchild must be re-audited even if the selected folder's identity is unchanged.
+        try FileManager.default.createDirectory(at: nested.appendingPathComponent(".ssh"), withIntermediateDirectories: true)
+
+        let results = await service.removePermanently(selection: selection)
+
+        XCTAssertEqual(results.map(\.url), urls)
+        XCTAssertEqual(results.map(\.status), [.removed, .refused, .unavailable, .changed, .failed])
+        XCTAssertEqual(recorder.urls.withLock { $0 }, [removed, failed])
+        XCTAssertFalse(FileManager.default.fileExists(atPath: removed.path))
+        for file in [blocked, changed, failed, unselected, old] {
+            XCTAssertTrue(FileManager.default.fileExists(atPath: file.path))
+        }
+    }
+
+    func testPermanentFolderRemovalReportsIncompleteAfterDeletingAChild() async throws {
+        let root = try TestFixtures.makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let folder = root.appendingPathComponent("selected-folder", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let removedChild = folder.appendingPathComponent("first.txt")
+        let remainingChild = folder.appendingPathComponent("second.txt")
+        for file in [removedChild, remainingChild] {
+            try Data("fixture".utf8).write(to: file)
+        }
+        let recorder = RemovalRequests()
+        let manager = RecordingFileManager(recorder: recorder, failOn: folder, removeBeforeFailure: removedChild)
+        let service = SlaneToolService(fileManager: manager, home: root)
+        let selection = await service.preparePermanentRemoval(urls: [folder])
+
+        let outcomes = await service.removePermanently(selection: selection)
+
+        XCTAssertEqual(outcomes.map(\.status), [.folderRemovalIncomplete])
+        XCTAssertEqual(recorder.urls.withLock { $0 }, [folder])
+        XCTAssertFalse(FileManager.default.fileExists(atPath: removedChild.path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: remainingChild.path))
+    }
+
+    func testPermanentRemovalDoesNotSubstituteFilesThatAppearAfterPreview() async throws {
+        let root = try TestFixtures.makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let file = root.appendingPathComponent("new.txt")
+        let service = SlaneToolService(home: root)
+        let review = await service.preparePermanentRemoval(urls: [file])
+        try Data("new content".utf8).write(to: file)
+
+        let results = await service.removePermanently(selection: review)
+
+        XCTAssertEqual(results.map(\.status), [.unavailable])
+        XCTAssertTrue(FileManager.default.fileExists(atPath: file.path))
     }
 
     func testCloudReportUsesProviderNativeOffloadCopy() async throws {
@@ -109,13 +198,29 @@ private final class RemovalRequests: Sendable {
 
 private final class RecordingFileManager: FileManager {
     private let recorder: RemovalRequests
+    private let failOn: URL?
+    private let removeBeforeFailure: URL?
+    private let recordsOnly: Bool
 
-    init(recorder: RemovalRequests) {
+    init(
+        recorder: RemovalRequests,
+        failOn: URL? = nil,
+        removeBeforeFailure: URL? = nil,
+        recordsOnly: Bool = true
+    ) {
         self.recorder = recorder
+        self.failOn = failOn
+        self.removeBeforeFailure = removeBeforeFailure
+        self.recordsOnly = recordsOnly
         super.init()
     }
 
     override func removeItem(at url: URL) throws {
         recorder.urls.withLock { $0.append(url) }
+        if url == failOn {
+            if let removeBeforeFailure { try super.removeItem(at: removeBeforeFailure) }
+            throw CocoaError(.fileWriteNoPermission)
+        }
+        if !recordsOnly { try super.removeItem(at: url) }
     }
 }

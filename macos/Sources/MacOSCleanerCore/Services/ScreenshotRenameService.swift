@@ -22,7 +22,7 @@ public enum ScreenshotRenameError: Error, LocalizedError, Sendable {
             )
         case .identityMismatch(let url):
             String(
-                localized: "Skipped undo because \(url.lastPathComponent) was replaced on disk.",
+                localized: "Skipped this change because \(url.lastPathComponent) was replaced on disk.",
                 comment: "Error when file identity changed before undo"
             )
         case .alreadyReverted:
@@ -117,6 +117,7 @@ public actor ScreenshotRenameService {
         batchID: String? = nil,
         useAppleIntelligence: Bool = true
     ) async throws -> ScreenshotRenameRecord {
+        try store.requireMutationHistory()
         guard VagueFilenameDetector.isEligibleVagueImage(at: sourceURL, policy: policy, fileManager: fileManager) else {
             throw ScreenshotRenameError.unsafeTarget(sourceURL)
         }
@@ -146,6 +147,7 @@ public actor ScreenshotRenameService {
     ) async throws -> [ScreenshotRenameRecord] {
         let selected = candidates.filter(\.isSelected)
         guard !selected.isEmpty else { return [] }
+        try store.requireMutationHistory()
         let batchID = UUID().uuidString
         var applied: [ScreenshotRenameRecord] = []
         for candidate in selected {
@@ -179,6 +181,7 @@ public actor ScreenshotRenameService {
         visionLabels: [String] = [],
         usedAppleIntelligence: Bool = false
     ) async throws -> ScreenshotRenameRecord {
+        try store.requireMutationHistory()
         let standardizedSource = sourceURL.standardizedFileURL
         guard fileManager.fileExists(atPath: standardizedSource.path) else {
             throw ScreenshotRenameError.missingFile(standardizedSource)
@@ -228,6 +231,7 @@ public actor ScreenshotRenameService {
 
     @discardableResult
     public func undo(record: ScreenshotRenameRecord) async throws -> ScreenshotRenameRecord {
+        try store.requireMutationHistory()
         guard record.status != .reverted else {
             throw ScreenshotRenameError.alreadyReverted
         }
@@ -270,6 +274,7 @@ public actor ScreenshotRenameService {
 
     @discardableResult
     public func undoBatch(batchID: String) async throws -> [ScreenshotRenameRecord] {
+        try store.requireMutationHistory()
         let batch = try await store.loadScreenshotRenameBatch(batchID: batchID)
             .filter { $0.status != .reverted }
         guard !batch.isEmpty else {
@@ -293,9 +298,15 @@ public actor ScreenshotRenameService {
         record: ScreenshotRenameRecord,
         newUserTitle: String
     ) async throws -> (record: ScreenshotRenameRecord, example: StyleLearningExample) {
+        try store.requireMutationHistory()
         let currentURL = record.currentURL.standardizedFileURL
         guard fileManager.fileExists(atPath: currentURL.path) else {
             throw ScreenshotRenameError.missingFile(currentURL)
+        }
+        guard let expectedDevice = record.deviceID, let expectedInode = record.inodeID,
+              let actual = FileArtifactIdentity.capture(at: currentURL),
+              actual.deviceID == expectedDevice, actual.inodeID == expectedInode else {
+            throw ScreenshotRenameError.identityMismatch(currentURL)
         }
         let targetFileName = ScreenshotNameFormatter.fileName(
             fromFormattedTitle: newUserTitle,
