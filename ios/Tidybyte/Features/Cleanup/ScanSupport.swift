@@ -390,6 +390,39 @@ enum ScanResume {
         return Set(savedIds.prefix(cursor))
     }
 
+    /// A checkpoint is evidence about a specific version of an asset, not just
+    /// its local identifier. Only the checkpoint's processed prefix can be
+    /// reused. Older checkpoints can prove the versions of the results they
+    /// saved; unversioned misses are analyzed once rather than silently skipped.
+    nonisolated static func reusableIds(
+        in savedIds: [String],
+        cursor: Int,
+        modificationDates: [Date?]?,
+        current: [String: AssetSummary],
+        legacyResultDates: () -> [String: Date?]
+    ) -> Set<String> {
+        guard isUsable(cursor: cursor, listCount: savedIds.count), cursor > 0 else { return [] }
+        let legacy = modificationDates?.count == savedIds.count ? [:] : legacyResultDates()
+        var reusable = Set<String>()
+        reusable.reserveCapacity(min(cursor, current.count))
+        for index in 0..<cursor {
+            let id = savedIds[index]
+            guard let asset = current[id] else { continue }
+            let savedDate: Date?
+            if let modificationDates, modificationDates.count == savedIds.count {
+                savedDate = modificationDates[index]
+            } else if let knownDate = legacy[id] {
+                savedDate = knownDate
+            } else {
+                continue
+            }
+            if SavedScanStore.sameModification(savedDate, asset.modificationDate) {
+                reusable.insert(id)
+            }
+        }
+        return reusable
+    }
+
     /// How many leading entries of `ids` are already processed. The new cursor:
     /// every entry before it is finished.
     nonisolated static func leadingProcessedCount(in ids: [String], processed: Set<String>) -> Int {

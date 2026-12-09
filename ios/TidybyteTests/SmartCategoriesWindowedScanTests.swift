@@ -269,6 +269,24 @@ final class SmartCategoriesWindowedScanTests: XCTestCase {
         XCTAssertEqual(again?.payload.libraryTotal, 4_000)
     }
 
+    func testAnEmptyOrInvalidatedPartialScanStillRestoresScanMore() async throws {
+        await saveWindowCheckpoint(phase: "window")
+        for saved in [[], savedPhotos()] {
+            try await saveScan(scanned: 2, total: 4, photos: saved)
+            SavedScanStore.saveSelection(["a"], name: SmartCategoriesViewModel.savedName)
+            let model = SmartCategoriesViewModel()
+            // Empty whether there were no matches or all saved assets vanished.
+            await model.restoreSavedScan { _ in [:] }
+            XCTAssertEqual(model.scanState, .completed)
+            XCTAssertTrue(model.canScanMore)
+            XCTAssertTrue(model.categorizedPhotos.isEmpty)
+            XCTAssertTrue(model.selectedIds.isEmpty)
+            XCTAssertEqual(model.scannedCount, 2)
+            XCTAssertEqual(model.libraryTotal, 4)
+            XCTAssertNil(ScanResults.counts[.smartCategories])
+        }
+    }
+
     func testARestoredWholeScanHasNoFooterAndRecordsTheBadge() async throws {
         let model = SmartCategoriesViewModel()
         try await saveScan(scanned: nil, total: nil)
@@ -522,9 +540,9 @@ final class SmartCategoriesWindowedScanTests: XCTestCase {
     }
 
     /// Writes the scan the screen restores, and waits until it is on disk.
-    private func saveScan(scanned: Int?, total: Int?) async throws {
+    private func saveScan(scanned: Int?, total: Int?, photos: [SmartCategoriesViewModel.SavedPhoto]? = nil) async throws {
         let scan = SmartCategoriesViewModel.SavedScan(
-            scannedAt: .now, photos: savedPhotos(), skippedAnalysisCount: 0, analyzedPhotoCount: scanned ?? 2,
+            scannedAt: .now, photos: photos ?? savedPhotos(), skippedAnalysisCount: 0, analyzedPhotoCount: scanned ?? 2,
             scannedCount: scanned, libraryTotal: total
         )
         SavedScanStore.save(scan, name: SmartCategoriesViewModel.savedName, stamp: currentStamp)

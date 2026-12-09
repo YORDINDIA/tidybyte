@@ -4,15 +4,15 @@ What is still open after the large-library resilience work (resilient scans,
 live results, windowed Scan More, Compression list fixes, tolerant resume).
 Update this file in the same change that closes or opens an item.
 
-Nothing from that work has been compiled, run or measured on a device: it was
-written on a Linux machine with no Xcode. The first two sections are the gate
-for everything else.
+PR #69 passed the [iPhone simulator CI suite](https://github.com/YORDINDIA/tidybyte/actions/runs/48222250374/job/148025131064)
+(1,089 unit tests passed; 23 UI tests passed and 2 skipped). That run predates
+the follow-up fixes and did not profile a 25,000+ item library on a device.
 
 ## 1. Verify before relying on any of it
 
 | # | Item | How |
 |---|---|---|
-| V1 | Build the app and run the whole `Tidybyte` test scheme | `xcodegen generate`, then `xcodebuild ... test` (see `ios/AGENTS.md`). Many new test files were added; expect compile errors and a few wrong test expectations. |
+| V1 | Build the app and run the whole `Tidybyte` test scheme | `xcodegen generate`, then `xcodebuild ... test` (see `ios/AGENTS.md`). Run the suite on the exact revision being evaluated; the PR #69 run does not cover its follow-up fixes. |
 | V2 | Measure on a 25,000+ item library | `npm run perf:seed 27000`; record `Summary build` numbers per `large-library-performance.md`. |
 | V3 | Footer timing | Scan More should start only when the grid end scrolls into view (`LazyVStack` + `onAppear`), scroll position should hold across windows, and a short or empty result list should behave (see O4). |
 | V4 | Compression lists | Progress ticks should redraw only the visible rows; check Photo and Video Compression with thousands of rows. |
@@ -51,7 +51,7 @@ New strings with self-written translations in all 20 languages
 | O3 | Cold-cache first launch reads the whole library once (1 to 2 minutes) | By design of `ResourceCache`; see "Known remaining costs" in `large-library-performance.md`. |
 | O4 | Footer in a short grid starts the next window at once | Intended ("fill the view"), but unobserved on a device. |
 | O5 | A daily scan already running is not interrupted by a user scan | `BackgroundScanGate` only holds back starts. A scan started with no visible tool is not counted as a user scan (`ScanSessionCoordinator.didStart`). |
-| O6 | Duplicates "all" mode and `delete(group:)` paths | Covered by tests but never run; see V1. |
+| O6 | Duplicates "all" mode and `delete(group:)` paths | Covered by the PR #69 simulator suite; repeat on the revision being evaluated. |
 | O7 | `applyFilter` in Photo Compression builds all items in one synchronous pass | About 50 to 100 ms at 25,000 (estimate); async would change test-visible semantics. |
 | O8 | Head-of-line blocking on the `SavedScanStore` serial queue | A read waits behind queued checkpoint writes. A concurrent read queue would break the read-after-remove ordering, so it is left alone. |
 | O9 | `selection(name:)` and `restoreFirstSelection` build sets and arrays on the main actor | A few milliseconds at 25,000 ids (estimate). |

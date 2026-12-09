@@ -42,13 +42,45 @@ final class TextPhotosWindowedScanTests: XCTestCase {
         try await super.tearDown()
     }
 
+    func testCheckpointRoundTripKeepsVersionsAndDropsAnEditedMatchAndItsPick() throws {
+        let model = TextPhotosViewModel()
+        let ids = ["edited", "unchanged", "pending"]
+        let earlier = Date(timeIntervalSince1970: 1_000)
+        let later = earlier.addingTimeInterval(60)
+        let checkpoint = TextPhotosViewModel.CheckpointPayload(
+            candidateIds: ids, cursor: 2, scanDate: .now,
+            photos: [
+                "edited": .init(characterCount: 200, modified: earlier),
+                "unchanged": .init(characterCount: 200, modified: nil)
+            ], skippedAnalysisCount: 0, failedAnalysisCount: 0, selectedIds: ["edited", "unchanged"],
+            modificationDates: [earlier, nil, earlier]
+        )
+        let restored = try JSONDecoder().decode(
+            TextPhotosViewModel.CheckpointPayload.self, from: JSONEncoder().encode(checkpoint)
+        )
+        XCTAssertEqual(restored.modificationDates, [earlier, nil, earlier])
+        let current = [
+            "edited": photo("edited", modificationDate: later),
+            "unchanged": photo("unchanged"),
+            "pending": photo("pending", modificationDate: earlier)
+        ]
+        let reusable = ScanResume.reusableIds(
+            in: restored.candidateIds, cursor: restored.cursor, modificationDates: restored.modificationDates,
+            current: current, legacyResultDates: { [:] }
+        )
+        model.restoreCheckpoint(restored, summaries: current, reusableIds: reusable)
+        XCTAssertEqual(model.photos.map(\.id), ["unchanged"])
+        XCTAssertEqual(model.selectedIds, ["unchanged"])
+        XCTAssertEqual(Set(current.keys).subtracting(reusable), ["edited", "pending"])
+    }
+
     // MARK: - Helpers
 
-    private func photo(_ id: String, daysAgo: Int? = 100) -> AssetSummary {
+    private func photo(_ id: String, daysAgo: Int? = 100, modificationDate: Date? = nil) -> AssetSummary {
         AssetSummary(
             id: id, mediaType: .photo,
             creationDate: daysAgo.map { Date.now.addingTimeInterval(-Double($0) * 86_400) },
-            modificationDate: nil, pixelWidth: 640, pixelHeight: 480, duration: 0, fileSize: 100, filename: nil,
+            modificationDate: modificationDate, pixelWidth: 640, pixelHeight: 480, duration: 0, fileSize: 100, filename: nil,
             isFavorite: false, isBurst: false, burstIdentifier: nil, isLivePhoto: false,
             isScreenshot: false, isLocallyAvailable: true
         )

@@ -443,8 +443,8 @@ private struct PhotoCompressionRow: View {
 
 // MARK: - Bottom Bar
 
-/// The bar under the list. Its own view, because it reads `selectedSize` (a
-/// pass over the list) and must redraw on a progress tick without the list.
+/// The bar under the list. It reads the stored selection size, so a progress
+/// change can update the phase without walking all the rows again.
 private struct PhotoCompressionBottomBar: View {
     let viewModel: PhotoCompressionViewModel
     @Binding var showCompressConfirm: Bool

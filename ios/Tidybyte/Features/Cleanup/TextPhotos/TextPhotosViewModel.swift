@@ -310,6 +310,7 @@ final class TextPhotosViewModel {
         let skippedAnalysisCount: Int
         let failedAnalysisCount: Int
         let selectedIds: [String]
+        var modificationDates: [Date?]? = nil
     }
 
     private var checkpointRunID: UUID?
@@ -319,6 +320,7 @@ final class TextPhotosViewModel {
     /// ids are finished. They stay after the run ends: while `hasMore`, they are
     /// what Scan More continues from, so it needs no disk.
     private var checkpointCandidateIds: [String] = []
+    private var checkpointModificationDates: [Date?]?
     private var checkpointCursor = 0
     @ObservationIgnored private var checkpointThrottle = CheckpointThrottle()
 
@@ -341,23 +343,26 @@ final class TextPhotosViewModel {
             photos: saved,
             skippedAnalysisCount: skippedAnalysisCount,
             failedAnalysisCount: failedAnalysisCount,
-            selectedIds: selectedIds.sorted()
+            selectedIds: selectedIds.sorted(),
+            modificationDates: checkpointModificationDates
         )
     }
 
-    func restoreCheckpoint(_ saved: CheckpointPayload, summaries: [String: AssetSummary]) {
+    func restoreCheckpoint(_ saved: CheckpointPayload, summaries: [String: AssetSummary], reusableIds: Set<String>? = nil) {
         scanDate = saved.scanDate
         skippedAnalysisCount = saved.skippedAnalysisCount
         failedAnalysisCount = saved.failedAnalysisCount
         photos = saved.photos.compactMap { id, match in
-            guard let asset = summaries[id], SavedScanStore.sameModification(match.modified, asset.modificationDate) else { return nil }
+            guard reusableIds?.contains(id) ?? true, let asset = summaries[id],
+                  SavedScanStore.sameModification(match.modified, asset.modificationDate) else { return nil }
             return TextPhoto(id: id, asset: asset, characterCount: match.characterCount)
         }
         selectedIds = Set(saved.selectedIds).intersection(photos.map(\.id))
     }
 
-    func beginCheckpoint(candidateIds: [String], cursor: Int) {
+    func beginCheckpoint(candidateIds: [String], cursor: Int, modificationDates: [Date?]? = nil) {
         checkpointCandidateIds = candidateIds
+        checkpointModificationDates = modificationDates
         checkpointCursor = cursor
         checkpointRunID = UUID()
         checkpointStartedAt = .now
@@ -489,6 +494,8 @@ final class TextPhotosViewModel {
     /// from. The results come from the saved scan, which is fresher.
     func restoreWindow(_ saved: CheckpointPayload) {
         checkpointCandidateIds = saved.candidateIds
+        checkpointModificationDates = saved.modificationDates
+        checkpointScope = .full // Only a full-access saved window can be restored from disk.
         checkpointCursor = saved.cursor
         skippedAnalysisCount = saved.skippedAnalysisCount
         failedAnalysisCount = saved.failedAnalysisCount
@@ -698,15 +705,35 @@ final class TextPhotosViewModel {
         let candidateIds = candidates.map(\.id)
         let total = candidates.count
 
-        // A checkpoint stays usable after photos were added or removed, or the
-        // age cutoff moved, and in whatever order it scanned: it finished the
-        // first `cursor` ids of its own list, and only the rest is scanned again.
+        // Reuse a processed candidate only when the current asset still has
+        // the saved version. Use the candidate summaries we already fetched.
+        func currentSummaries() -> [String: AssetSummary] {
+            Dictionary(candidates.lazy.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        }
         let processedIds: Set<String>
         if let carried {
-            // Start Over may cancel while PhotoKit is suspended. Do not go on
-            // after cancellation.
             guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
-            processedIds = ScanResume.processedIds(in: carried.candidateIds, cursor: carried.cursor)
+            let summaries = currentSummaries()
+            let scope = SavedScanStore.currentScanScope()
+            if checkpointScope == scope, scope != nil {
+                processedIds = ScanResume.reusableIds(
+                    in: carried.candidateIds, cursor: carried.cursor, modificationDates: checkpointModificationDates,
+                    current: summaries
+                ) {
+                    Dictionary(photos.lazy.map { ($0.id, $0.asset.modificationDate) }, uniquingKeysWith: { first, _ in first })
+                }
+            } else {
+                processedIds = []
+            }
+            let reusableResults = photos.filter { result in
+                guard processedIds.contains(result.id), let asset = summaries[result.id] else { return false }
+                return SavedScanStore.sameModification(result.asset.modificationDate, asset.modificationDate)
+            }
+            if reusableResults.count != photos.count {
+                photos = reusableResults
+                selectedIds.formIntersection(reusableResults.map(\.id))
+                publishLiveResults(force: true)
+            }
         } else {
             let checkpoint = await SavedScanStore.loadCheckpoint(
                 CheckpointPayload.self, name: Self.savedName, stamp: TextPhotoScan.checkpointStamp
@@ -715,18 +742,19 @@ final class TextPhotosViewModel {
             // suspended. Do not create a new run after cancellation, because its
             // timestamp could be newer than the checkpoint tombstone.
             guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
-            let resume = checkpoint.flatMap { saved in
-                saved.scope == SavedScanStore.currentScanScope()
-                    && ScanResume.isUsable(cursor: saved.payload.cursor, listCount: saved.payload.candidateIds.count)
-                    ? saved.payload : nil
-            }
-            processedIds = resume.map { ScanResume.processedIds(in: $0.candidateIds, cursor: $0.cursor) } ?? []
-            if let resume {
-                let summaries = await SavedScanStore.summaries(for: Array(resume.photos.keys))
-                guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
-                restoreCheckpoint(resume, summaries: summaries)
+            if let saved = checkpoint, saved.scope == SavedScanStore.currentScanScope(),
+               ScanResume.isUsable(cursor: saved.payload.cursor, listCount: saved.payload.candidateIds.count) {
+                let resume = saved.payload
+                let summaries = currentSummaries()
+                processedIds = ScanResume.reusableIds(
+                    in: resume.candidateIds, cursor: resume.cursor, modificationDates: resume.modificationDates,
+                    current: summaries, legacyResultDates: { resume.photos.mapValues(\.modified) }
+                )
+                restoreCheckpoint(resume, summaries: summaries, reusableIds: processedIds)
                 // What the earlier run found shows at once, not a second later.
                 publishLiveResults(force: true)
+            } else {
+                processedIds = []
             }
         }
 
@@ -739,7 +767,7 @@ final class TextPhotosViewModel {
 
         // A cancellation during the restore above keeps the old durable
         // checkpoint. A new writer starts only after its results are ready.
-        beginCheckpoint(candidateIds: candidateIds, cursor: startCursor)
+        beginCheckpoint(candidateIds: candidateIds, cursor: startCursor, modificationDates: candidates.map(\.modificationDate))
         checkpointThrottle.reset()
         saveCheckpoint(token: token, progress: Float(checkpointCursor) / Float(max(total, 1)))
 
