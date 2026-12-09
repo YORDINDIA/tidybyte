@@ -346,11 +346,11 @@ extension ScreenshotRenameService {
                                               restoredCreation: timestamps.creationDate, previous: previous,
                                               result: result, example: example)
         try await store.prepareScreenshotMove(intent)
-        let manager = fileManager
         do {
             try Task.checkCancellation()
             try await store.executeScreenshotMove(intent) {
                 try Task.checkCancellation()
+                let manager = FileManager()
                 try manager.moveItem(at: from, to: result.currentURL)
                 if let actual = FileArtifactIdentity.capture(at: result.currentURL),
                    actual.deviceID == result.deviceID, actual.inodeID == result.inodeID {
