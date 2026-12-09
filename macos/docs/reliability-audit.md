@@ -25,7 +25,10 @@ test assertion is not necessarily a separate open defect.
   permission withdrawal, Photos limited access and a live provider
   connect/refresh/disconnect if those integrations will be shipped. Never use
   real user photos or files for destructive regression tests.
-- Screenshot history still cannot reconcile a process crash or storage failure
-  between a successful filesystem move and its SQLite history write. This
-  needs a durable before-move record and fault-injection tests; do not label
-  interrupted operations as fully recoverable on the basis of this audit.
+- Screenshot moves (rename, edit, and undo) now prepare a durable SQLite intent
+  before touching the file. History reload reconciles a uniquely identified move;
+  it does not move files or guess when evidence is ambiguous. Pending ambiguity
+  blocks further screenshot mutations and history resets. Validate the
+  new fault-injection tests on macOS, including case-only renames on both
+  case-sensitive and case-insensitive volumes. Do not infer resistance to disk
+  corruption or physical power loss from simulated process failures.

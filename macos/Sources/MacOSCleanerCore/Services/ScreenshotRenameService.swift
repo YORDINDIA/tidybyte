@@ -213,20 +213,14 @@ public actor ScreenshotRenameService {
 
         suppressMutation(at: standardizedSource)
         suppressMutation(at: destinationURL)
-        if standardizedSource.path != destinationURL.path {
-            try fileManager.moveItem(at: standardizedSource, to: destinationURL)
-        }
-        Self.restoreTimestamps(timestamps, at: destinationURL, fileManager: fileManager)
-
-        let postIdentity = FileArtifactIdentity.capture(at: destinationURL) ?? identity
         let record = ScreenshotRenameRecord(
             batchID: batchID,
             originalURL: standardizedSource,
             currentURL: destinationURL,
             originalFileName: standardizedSource.lastPathComponent,
             newFileName: destinationURL.lastPathComponent,
-            deviceID: postIdentity?.deviceID,
-            inodeID: postIdentity?.inodeID,
+            deviceID: identity?.deviceID,
+            inodeID: identity?.inodeID,
             namingStyle: style,
             source: source,
             status: .applied,
@@ -236,7 +230,7 @@ public actor ScreenshotRenameService {
             originalCreationDate: timestamps.creationDate,
             originalModificationDate: timestamps.modificationDate
         )
-        try await store.saveScreenshotRename(record)
+        try await journalMove(from: standardizedSource, result: record, timestamps: timestamps)
         return record
     }
 
@@ -261,19 +255,15 @@ public actor ScreenshotRenameService {
         let currentTimestamps = Self.captureTimestamps(at: currentURL, fileManager: fileManager)
         suppressMutation(at: currentURL, includeOverride: true)
         suppressMutation(at: targetURL, includeOverride: true)
-        if currentURL.path != targetURL.path {
-            try fileManager.moveItem(at: currentURL, to: targetURL)
-        }
         let timestampsToRestore = (
             creationDate: record.originalCreationDate ?? currentTimestamps.creationDate,
             modificationDate: record.originalModificationDate ?? currentTimestamps.modificationDate
         )
-        Self.restoreTimestamps(timestampsToRestore, at: targetURL, fileManager: fileManager)
 
         var updated = record
         updated.status = .reverted
         updated.currentURL = targetURL
-        try await store.saveScreenshotRename(updated)
+        try await journalMove(from: currentURL, result: updated, previous: record, timestamps: timestampsToRestore)
         return updated
     }
 
@@ -302,11 +292,10 @@ public actor ScreenshotRenameService {
         let timestamps = Self.captureTimestamps(at: currentURL, fileManager: fileManager)
         suppressMutation(at: currentURL, includeOverride: true)
         suppressMutation(at: targetURL, includeOverride: true)
-        if currentURL.path != targetURL.path {
-            try fileManager.moveItem(at: currentURL, to: targetURL)
-        }
-        Self.restoreTimestamps(timestamps, at: targetURL, fileManager: fileManager)
-        return try await learnFromManualRename(record: record, newURL: targetURL)
+        let override = ScreenshotMoveIntent.overrideMetadata(record: record, newURL: targetURL)
+        try await journalMove(from: currentURL, result: override.record, previous: record,
+                              example: override.example, timestamps: timestamps)
+        return override
     }
 
     /// Records a style-learning example when the user manually renamed `record`
@@ -318,26 +307,9 @@ public actor ScreenshotRenameService {
     ) async throws -> (record: ScreenshotRenameRecord, example: StyleLearningExample) {
         guard record.status != .reverted else { throw ScreenshotRenameError.alreadyReverted }
         try verifyIdentity(of: record, at: newURL)
-        let suggestedStem = URL(fileURLWithPath: record.newFileName).deletingPathExtension().lastPathComponent
-        let userStem = newURL.deletingPathExtension().lastPathComponent
-        let keywords = (record.ocrSnippet ?? "")
-            .split(whereSeparator: \.isWhitespace)
-            .prefix(8)
-            .map(String.init)
-
-        let example = StyleLearningAnalyzer.analyzeOverride(
-            suggestedTitle: suggestedStem,
-            userChosenTitle: userStem,
-            ocrKeywords: keywords
-        )
-        try await store.saveStyleExample(example)
-
-        var updated = record
-        updated.status = .userOverridden
-        updated.currentURL = newURL.standardizedFileURL
-        updated.newFileName = newURL.lastPathComponent
-        try await store.saveScreenshotRename(updated)
-        return (updated, example)
+        let override = ScreenshotMoveIntent.overrideMetadata(record: record, newURL: newURL)
+        try await store.recordScreenshotOverride(override.record, previous: record, example: override.example)
+        return override
     }
 }
 
@@ -362,6 +334,34 @@ extension ScreenshotRenameService {
         }
         if let firstFailure { throw firstFailure }
         return reverted
+    }
+
+    private func journalMove(from: URL, result: ScreenshotRenameRecord, previous: ScreenshotRenameRecord? = nil,
+                             example: StyleLearningExample? = nil,
+                             timestamps: (creationDate: Date?, modificationDate: Date?)) async throws {
+        guard let parent = FileArtifactIdentity.capture(at: from.deletingLastPathComponent()) else {
+            throw ScreenshotRenameError.identityMismatch(from)
+        }
+        let intent = try ScreenshotMoveIntent(from: from, parent: parent, birth: ScreenshotFileBirth.capture(at: from),
+                                              restoredCreation: timestamps.creationDate, previous: previous,
+                                              result: result, example: example)
+        try await store.prepareScreenshotMove(intent)
+        let manager = fileManager
+        do {
+            try Task.checkCancellation()
+            try await store.executeScreenshotMove(intent) {
+                try Task.checkCancellation()
+                try manager.moveItem(at: from, to: result.currentURL)
+                if let actual = FileArtifactIdentity.capture(at: result.currentURL),
+                   actual.deviceID == result.deviceID, actual.inodeID == result.inodeID {
+                    Self.restoreTimestamps(timestamps, at: result.currentURL, fileManager: manager)
+                }
+            }
+        } catch {
+            // The explicit operation ended. Only its token can abandon an unstarted move.
+            try? await store.reconcileScreenshotMove(failedToken: intent.token)
+            throw error
+        }
     }
 
     /// Renames a previously renamed file to a user-provided filename AND records

@@ -92,6 +92,7 @@ final class ScreenshotRenameModel {
             history = try await store.loadScreenshotRenames(limit: 500)
             learnedExamples = try await store.loadStyleExamples(limit: 50)
         } catch {
+            errorMessage = error.localizedDescription
             Self.logger.warning("Failed to load screenshot history: \(error.localizedDescription)")
         }
     }
