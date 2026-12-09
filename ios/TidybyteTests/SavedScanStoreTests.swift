@@ -137,6 +137,49 @@ final class SavedScanStoreTests: XCTestCase {
         XCTAssertEqual(loaded?.payload, ProgressPayload(ids: ["new"]))
     }
 
+    /// A save compares against the run it last wrote without reading the file
+    /// again. When the file is gone (iOS purged it, or the user cleared the
+    /// folder), that memory must not reject a run that started earlier.
+    func testCheckpointSaveDoesNotTrustMemoryOfAFileThatIsGone() async throws {
+        let newerRun = UUID()
+        SavedScanStore.saveCheckpoint(
+            ProgressPayload(ids: ["newer"]), name: "progress", phase: "scan", cursor: 1,
+            processedCount: 1, totalCount: 2, progress: 0.5, libraryEpoch: 1,
+            scope: .full, runID: newerRun, startedAt: Date(timeIntervalSince1970: 200)
+        )
+        await SavedScanStore.flush()
+        try FileManager.default.removeItem(at: SavedScanStore.directory)
+
+        let olderRun = UUID()
+        SavedScanStore.saveCheckpoint(
+            ProgressPayload(ids: ["older"]), name: "progress", phase: "scan", cursor: 1,
+            processedCount: 1, totalCount: 2, progress: 0.5, libraryEpoch: 1,
+            scope: .full, runID: olderRun, startedAt: Date(timeIntervalSince1970: 100)
+        )
+        await SavedScanStore.flush()
+
+        let loaded = await SavedScanStore.loadCheckpoint(ProgressPayload.self, name: "progress")
+        XCTAssertEqual(loaded?.runID, olderRun)
+    }
+
+    /// Repeated saves of one run keep the newest, with the file read once.
+    func testRepeatedCheckpointSavesOfOneRunKeepTheLatest() async {
+        let run = UUID()
+        let started = Date(timeIntervalSince1970: 100)
+        for count in 1...5 {
+            SavedScanStore.saveCheckpoint(
+                ProgressPayload(ids: Array(repeating: "x", count: count)), name: "progress", phase: "scan",
+                cursor: count, processedCount: count, totalCount: 5, progress: Float(count) / 5,
+                libraryEpoch: 1, scope: .full, runID: run, startedAt: started
+            )
+        }
+        await SavedScanStore.flush()
+
+        let loaded = await SavedScanStore.loadCheckpoint(ProgressPayload.self, name: "progress")
+        XCTAssertEqual(loaded?.cursor, 5)
+        XCTAssertEqual(loaded?.payload.ids.count, 5)
+    }
+
     func testCheckpointStampAndClear() async {
         SavedScanStore.saveCheckpoint(
             ProgressPayload(ids: ["a"]), name: "progress", stamp: "medium", phase: "scan", cursor: 1,
@@ -380,29 +423,38 @@ final class SavedScanStoreTests: XCTestCase {
                 }
                 var groups: [String] = []
                 var keepers: [String] = []
+                // Similar keeps a saved keeper that is still there. One that is
+                // gone is replaced by the best of the photos left: these frames
+                // have no scores and no dates, so the last id is the newest.
+                var similarKeepers: [String] = []
                 var explanations: [BestReason] = []
                 if visible.count >= 2 {
                     groups.append("primary")
-                    keepers.append(visible.contains(savedKeeper) ? savedKeeper : visible[0])
-                    explanations.append(visible.contains(savedKeeper) ? reasons[index] : .bestOverall)
+                    // Duplicates replaces a keeper that is gone by metadata, as a live
+                    // removal does: these frames tie, so the smallest id wins.
+                    keepers.append(visible.contains(savedKeeper) ? savedKeeper : visible.min()!)
+                    similarKeepers.append(visible.contains(savedKeeper) ? savedKeeper : visible.max()!)
+                    explanations.append(visible.contains(savedKeeper) ? reasons[index] : .mostRecent)
                 }
                 if secondarySurvives {
                     groups.append("secondary")
                     keepers.append("x")
+                    similarKeepers.append("x")
                     explanations.append(.sharpest)
                 }
                 let groupedIDs = (visible.count >= 2 ? visible : []) + (secondarySurvives ? secondary : [])
                 for marked in subsets(of: frameIDs) {
                     let picks = Set(marked + ["y", "unknown"])
                     let expected = picks.intersection(groupedIDs).subtracting(keepers)
+                    let similarExpected = picks.intersection(groupedIDs).subtracting(similarKeepers)
                     SavedScanStore.save(similarScan, name: SimilarPhotosViewModel.savedName, stamp: String(window))
                     SavedScanStore.saveSelection(picks, name: SimilarPhotosViewModel.savedName)
                     let similar = SimilarPhotosViewModel()
                     await similar.restoreSavedScan(timeWindow: window, loadSummaries: loadSummaries)
                     XCTAssertEqual(similar.groups.map(\.id), groups)
-                    XCTAssertEqual(similar.groups.map(\.bestAssetId), keepers)
+                    XCTAssertEqual(similar.groups.map(\.bestAssetId), similarKeepers)
                     XCTAssertEqual(similar.groups.map(\.bestReason), explanations)
-                    XCTAssertEqual(similar.selectedForDeletion, expected)
+                    XCTAssertEqual(similar.selectedForDeletion, similarExpected)
 
                     SavedScanStore.save(duplicateScan, name: DuplicateFinderViewModel.savedName)
                     SavedScanStore.saveSelection(picks, name: DuplicateFinderViewModel.savedName)

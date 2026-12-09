@@ -244,13 +244,125 @@ iPhone 18 Pro simulator, Release build, 27,015 items:
 | Storage after an exact duplicate scan | about 27,000 reads | 0.95 s, 0 reads |
 | First launch after install or update | 87–113 s | about 93 s, once |
 
+## Scans on large libraries stay alive
+
+The Cleanup scans (Blurry, Smart Categories, Text Photos, Similar, Duplicates)
+run for minutes on a large library. These rules keep a scan from being lost or
+from killing the app. `ScanResilienceTests` and `SavedScanStoreTests` pin them.
+
+- **A library change never discards a finished scan.** PhotoKit reports changes
+  every few seconds on an iCloud library. Every scan keeps its results and drops
+  only the photos that were deleted or edited since (`ScanResume.keepingUnchanged`;
+  Similar and Duplicates: `reconcileAfterLibraryChange`, which also drops a group
+  left with fewer than two photos and re-picks a keeper that left). Without full
+  library access an empty lookup is not read as "everything was deleted".
+  `finishScan` always publishes and returns whether the library moved since its
+  epoch; a test pins that.
+- **A checkpoint resumes after photos were added or removed.** It finished the
+  first `cursor` ids of its own list (`ScanResume`), so only the rest is
+  scanned again. The library change counter is not compared: it restarts at
+  zero each launch.
+- **Periodic checkpoints are throttled** (`CheckpointThrottle`, 5 s). A
+  checkpoint of a large scan is megabytes. Cancel and background saves are not
+  throttled. `SavedScanStore` keeps the identity of the last file it wrote, so a
+  save does not read and decode the previous file.
+- **Results found since the last write are part of the checkpoint.** Smart
+  Categories and Similar publish groups only when the scan ends, so they keep
+  the partial results (`checkpointPartial`, `checkpointFound`) for the write on
+  cancel.
+- **The visual duplicate scan is bounded.** Feature prints come from a bounded
+  cache (`BoundedCache`, 192). One anchor is compared with at most
+  `NeighborLimit.maxComparisonsPerAnchor` photos, the closest perceptual hashes
+  first, and photos already grouped do not use up that limit. Perceptual hashes
+  are kept in `Caches/PerceptualHashCache.json` (`PerceptualHashStore`), so a
+  photo that did not change is not decoded again.
+- **Smart Categories hands its checkpoint callback only the new results.** The
+  callback gets the results found since its last call, and the view model
+  appends them to its own buffer. Handing over the running array made the next
+  append copy every result, about every 10 photos: quadratic on a large library.
+- **Crash-loop protection.** `ScanRunner(name:)` counts runs that started and
+  never ended. After two in a row (`ScanInterruptionGuard`) opening the screen
+  no longer restarts the scan; starting it by hand still works.
+
+- **A scan can be paused, and slows when the device needs it to.** Every scan
+  calls `ScanRunner.pace()` between photos (or, in the duplicate and category
+  services, the pacing closure they are given). `pace()` waits while the user
+  has paused the scan, then asks `ScanGovernor` how hard the device can work:
+  serious heat slows each step by 250 ms and critical heat waits, a memory
+  warning slows for 30 s, Low Power Mode adds 80 ms (`ScanPacing`). The scan
+  screen shows the reason and a Pause or Resume button. A paused scan keeps
+  its results and can still be cancelled. Call `pace()` before the expensive
+  step, not before a step that only skips already finished photos.
+- **Results show while the scan runs.** Once a scan has a result, the screen
+  keeps the results and shrinks the status to `ToolScanningBanner` (progress,
+  Pause, Cancel, Start Over). Every tool reads a snapshot published at most
+  once a second (`livePhotos`, `liveGroups`), never the list the scan appends
+  to: binding the view to the growing list would re-filter and re-sort for
+  every hit. Smart Categories takes its partial results from the service's
+  existing checkpoint callback. Duplicates takes them from a throttled
+  `groupsFound` callback; its visual groups appear only once the hashing phase
+  ends. The results are read-only until the scan ends, and a preview opened
+  mid-scan shows a frozen list with no delete. Live data is display only: it
+  is never saved and never replaces the result.
+
+## Windowed scans and the Compression lists
+
+- Blurry, Text Photos and Smart Categories scan the newest photos first, in
+  windows. When more than `ScanWindow.minimumRemaining` (2,500) photos are left,
+  a run analyzes the next `ScanWindow.windowSize` (1,000) and ends as a finished
+  partial scan: results published, every action available, checkpoint kept.
+  The footer (`ScanMoreFooter`) sits after the grid inside a `LazyVStack`, so
+  it appears, and starts the next window, only when the user scrolls to the end.
+  A window of 2,500 or fewer remaining photos runs in full and ends like a
+  normal scan. Similar Photos and Duplicates compare photos with each other, so
+  they are not windowed.
+- A run's list puts the photos earlier runs finished first (Blurry and Smart
+  Categories), or reads them as a set (Text Photos), so "every id before the
+  cursor is done" holds whatever order an older checkpoint used.
+- A partial scan never records the tool's badge count: it is a lower bound. The
+  run that finishes the library records it.
+- A saved partial scan restores with its footer (an optional field in the saved
+  scan, or a checkpoint phase of `"window"`). Old files decode as complete.
+- Photo and Video Compression keep their sorted order in a stored array that is
+  rebuilt only when the rows or the sort order change. A progress tick edits one
+  row in place, and rows read their own item, so a tick redraws the visible rows
+  instead of running four passes over the list. Originals are still deleted in
+  one PhotoKit call, so there is one system prompt, not one per chunk.
+
+- Opening a Blurry, Text Photos or Smart Categories scan reads only the
+  checkpoint header (`SavedScanStore.loadCheckpointHeader`) to decide whether to
+  restore, resume or wait; the payload is decoded only when a run actually
+  resumes. Similar and Duplicates still decode the whole checkpoint once to
+  check it exists and again when they resume, off the main actor. Selection saves are sorted and encoded off the
+  main actor, and a burst of changes collapses into one write.
+- The footer's `autoScan` is off in an empty state, during a label search, and
+  after the crash-loop guard (`ScanRunner.mayAutoResume`) stopped auto-resume;
+  the Scan More button still works.
+- Similar and Duplicates resume per photo: the exact pass reuses a saved hash
+  only while the photo's modification date is unchanged, and Similar skips
+  time clusters whose key (photos and dates) is unchanged. Old checkpoints
+  decode but reuse nothing.
+- A failed batch deletion splits in halves with at most six retries
+  (`PhotoLibraryService.maxRetryChanges`), never one system prompt per asset.
+- Launch and library-change scans (`WidgetSnapshotCoordinator`) wait while a
+  Cleanup scan runs or the governor reports heat or memory pressure
+  (`BackgroundScanGate`). MetricKit crash and hang reports stay on the device
+  (`CrashDiagnostics`).
+
 ## Known remaining costs
 
 - The first launch after install, after an update that changes
   `ResourceCache.fileVersion`, after a permission change, or after iOS purges
   the app's caches reads the whole library once.
-- Swipe home fetches every swipe record on the main actor after each library
-  change.
+- Swipe home still reads every swipe record and asks PhotoKit which of those
+  photos exist after each library change (`SwipeHomeView.refreshHomeCounts`).
+  The record read now runs on a background `ModelContext`
+  (`SwipeHistoryReader`), so it no longer holds the main actor, and PhotoKit
+  changes are already coalesced by `LibraryChangeMonitor` (500 ms). The
+  `existingIds` lookup over every recorded id is the remaining cost.
+- None of the windowed-scan or Compression list work has been measured on a
+  device. Run `npm run perf:seed 27000` and compare before relying on the
+  numbers.
 - The visual duplicate scan keeps compact perceptual hashes and generates Vision
   feature prints on demand for candidate comparisons, so its Vision memory does
   not grow with the library. Candidate-heavy libraries can use more CPU because

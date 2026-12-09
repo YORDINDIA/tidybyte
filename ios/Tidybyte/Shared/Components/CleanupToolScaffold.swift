@@ -151,6 +151,12 @@ struct ToolScanningView: View {
     let onCancel: () -> Void
     var startOverTitle: LocalizedStringKey = "Start Over"
     var onStartOver: (() -> Void)?
+    /// The scan is paused by the user. Meaningful only with `onTogglePause`.
+    var isPaused = false
+    /// Pauses or resumes the scan. Nil leaves the button out.
+    var onTogglePause: (() -> Void)?
+
+    private let governor = ScanGovernor.shared
 
     /// The percentage alone. Language-independent, so it stays out of the
     /// catalog: a bare number is the same everywhere and needs no translation.
@@ -209,6 +215,41 @@ struct ToolScanningView: View {
             .accessibilityLabel(title)
             .accessibilityValue(progressAccessibilityValue)
 
+            // Why the scan is not at full speed. Literal `Text` per case, so each
+            // sentence is a catalog key.
+            Group {
+                if isPaused {
+                    Text("Paused")
+                } else {
+                    switch governor.level {
+                    case .normal: EmptyView()
+                    case .halted: Text("Paused while this device cools down")
+                    case let .slowed(reason, _):
+                        switch reason {
+                        case .thermal: Text("Slowed down to keep this device cool")
+                        case .lowPower: Text("Slowed down to save battery")
+                        case .memory: Text("Slowed down to free up memory")
+                        }
+                    }
+                }
+            }
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+
+            if let onTogglePause {
+                Button(action: onTogglePause) {
+                    // Two literals, not a ternary: a ternary of literals is a
+                    // `String`, which `Text` shows verbatim and never translates.
+                    Group {
+                        if isPaused { Text("Resume") } else { Text("Pause") }
+                    }
+                    .font(.subheadline.weight(.semibold))
+                }
+                .buttonStyle(.bordered)
+                .scaleOnPress()
+            }
+
             Button(role: .destructive, action: onCancel) {
                 Text(cancelTitle)
                     .font(.headline)
@@ -232,6 +273,118 @@ struct ToolScanningView: View {
             Spacer()
         }
         .padding(.horizontal, Spacing.lg)
+    }
+}
+
+/// A compact scan status strip shown above results that are already on screen.
+///
+/// `ToolScanningView` fills the screen, which hides everything the scan has
+/// found so far. Once a scan has results, this strip takes its place at the top
+/// of the results so the user can browse them while the scan keeps going. The
+/// results are read-only until the scan finishes: selecting and deleting while
+/// the list is still growing would act on a moving target.
+struct ToolScanningBanner: View {
+    let tint: Color
+    let progress: Float
+    /// Already localized by the caller, like `ToolScanningView.detail`.
+    var detail: String?
+    var isPaused = false
+    var onTogglePause: (() -> Void)?
+    let onCancel: () -> Void
+    /// Discards the saved progress and stops. Nil leaves the button out.
+    var onStartOver: (() -> Void)?
+
+    private var progressLine: String {
+        let percent = "\(Int(progress * 100))%"
+        guard let detail, !detail.isEmpty else { return percent }
+        return "\(percent) \u{00B7} \(detail)"
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            ProgressView(value: progress)
+                .tint(tint)
+            AdaptiveRow(spacing: Spacing.sm) {
+                Text(verbatim: progressLine)
+                    .font(.subheadline.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(tint)
+                    .contentTransition(.numericText())
+                AdaptiveSpacer()
+                if let onTogglePause {
+                    Button(action: onTogglePause) {
+                        Group {
+                            if isPaused { Text("Resume") } else { Text("Pause") }
+                        }
+                        .font(.subheadline.weight(.semibold))
+                    }
+                    .buttonStyle(.bordered)
+                }
+                Button(role: .destructive, action: onCancel) {
+                    Text("Cancel")
+                        .font(.subheadline.weight(.semibold))
+                }
+                .buttonStyle(.bordered)
+            }
+            AdaptiveRow(spacing: Spacing.sm) {
+                Group {
+                    if isPaused {
+                        Text("Paused")
+                    } else {
+                        Text("Select and delete once the scan finishes.")
+                    }
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                AdaptiveSpacer()
+                if let onStartOver {
+                    Button(role: .destructive, action: onStartOver) {
+                        Text("Start Over")
+                            .font(.caption.weight(.semibold))
+                    }
+                    .buttonStyle(.borderless)
+                }
+            }
+        }
+        .glassCard(padding: Spacing.md)
+        .padding(.horizontal, Spacing.lg)
+        .padding(.top, Spacing.sm)
+        .accessibilityElement(children: .contain)
+    }
+}
+
+/// The end of a windowed scan's results: how much of the library has been
+/// scanned, and the way to scan more.
+///
+/// With `autoScan` (the default), `onScanMore` also fires when the footer
+/// appears, so a user who reaches the end of the results gets the next window
+/// without asking. The button stays for VoiceOver, for a tab with nothing in it,
+/// and for a user who stopped scrolling. A caller passes `autoScan: false` where
+/// a scan must wait for a tap: after runs the system ended
+/// (`ScanRunner.mayAutoResume`), and over results a search has filtered. The
+/// button calls `onScanMore` either way. The caller ignores the call while a
+/// scan is running.
+struct ScanMoreFooter: View {
+    let scanned: Int
+    let total: Int
+    var autoScan = true
+    let onScanMore: () -> Void
+
+    var body: some View {
+        VStack(spacing: Spacing.sm) {
+            Text(verbatim: L10n.format("Photos scanned: %lld of %lld", scanned, total))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Button(action: onScanMore) {
+                Text("Scan More")
+                    .font(.subheadline.weight(.semibold))
+            }
+            .buttonStyle(.bordered)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, Spacing.lg)
+        .onAppear {
+            if autoScan { onScanMore() }
+        }
     }
 }
 
@@ -324,7 +477,7 @@ struct ScanSessionContinuationView: View {
                 .readableWidth()
 
                 Button("Start Over", role: .destructive) {
-                    scanCoordinator.startOver(tool)
+                    scanCoordinator.startOverDiscardingPartialScan(tool)
                 }
                 .buttonStyle(.bordered)
                 .scaleOnPress()

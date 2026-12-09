@@ -803,7 +803,6 @@
     "Your Savings": "你的节省",
     "Your choice": "你的选择",
     "Your device language is not translated yet, so TidyByte is using English. Pick a language above to override.": "你的设备语言尚未翻译，因此 TidyByte 使用英语。可在上方选择语言来覆盖。",
-    "Your library changed during analysis. Scan again for current results.": "分析期间你的图库发生了变化。请重新扫描以获取最新结果。",
     "Your library changed during analysis. Try Worst Shots again.": "分析期间你的图库发生了变化。请再次尝试“最差照片”。",
     "Your library changed. Scan again before searching.": "你的图库已更改。请先重新扫描再搜索。",
     "Your library is empty.": "你的图库是空的。",
@@ -841,7 +840,19 @@
     "today": "今天",
     "used": "已用",
     "→ %@": "→ %@",
-    "Buy Me a Coffee": "请我喝杯咖啡"
+    "Buy Me a Coffee": "请我喝杯咖啡",
+    "Pause": "暂停",
+    "Resume": "继续",
+    "Paused": "已暂停",
+    "Paused while this device cools down": "已暂停，等待此设备降温",
+    "Slowed down to keep this device cool": "已降低速度，以保持此设备凉爽",
+    "Slowed down to save battery": "已降低速度，以节省电量",
+    "Slowed down to free up memory": "已降低速度，以释放内存",
+    "Select and delete once the scan finishes.": "扫描完成后即可选择并删除。",
+    "Photos scanned: %lld of %lld": "已扫描照片:%lld / %lld",
+    "Scan More": "扫描更多",
+    "None found in the photos scanned so far.": "在目前已扫描的照片中未发现。",
+    "Nothing Yet": "还没有发现"
   },
   "plurals": {
     "%lld issues found": {

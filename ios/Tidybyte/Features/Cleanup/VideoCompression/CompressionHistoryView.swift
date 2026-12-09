@@ -13,13 +13,25 @@ struct CompressionHistoryView: View {
     /// COMP-01: failed records carry `compressedSizeBytes == 0`; summing them
     /// would inflate the total with fake savings. Only completed rows count.
     var totalSaved: Int64 {
-        records.reduce(0) { $0 + $1.savedBytes }
+        Self.totals(of: records).saved
     }
 
     /// D15: "N compressions" means completed swaps — skipped (no savings) and
     /// failed attempts are not compressions.
     var completedCount: Int {
-        records.filter(\.succeeded).count
+        Self.totals(of: records).completed
+    }
+
+    /// Both summary figures in one pass. Each pass reads every record, and the
+    /// body used to make one per figure.
+    static func totals(of records: [CompressionRecord]) -> (completed: Int, saved: Int64) {
+        var completed = 0
+        var saved: Int64 = 0
+        for record in records {
+            saved += record.savedBytes
+            if record.succeeded { completed += 1 }
+        }
+        return (completed, saved)
     }
 
     static func icon(for mediaType: String) -> String {
@@ -78,7 +90,12 @@ struct CompressionHistoryView: View {
         }
 
         func presentation(for records: [CompressionRecord]) -> (options: [Self], selection: Self, rows: [CompressionRecord]) {
-            let present = Set(records.map(Self.category))
+            // One pass, and it stops once every category is present.
+            var present = Set<Self>()
+            for record in records {
+                present.insert(Self.category(of: record))
+                if present.count == 3 { break }
+            }
             let options = Self.allCases.filter { $0 == .all || present.contains($0) }
             // SwiftData can remove the last record for the selected category while the screen is open.
             let selection: Self = present.contains(self) ? self : .all
@@ -89,15 +106,27 @@ struct CompressionHistoryView: View {
 
     static func sortedRecords(_ newestFirst: [CompressionRecord], by order: MediaSortOrder) -> [CompressionRecord] {
         switch order {
-        case .oldest: newestFirst.reversed()
-        case .largest: newestFirst.sorted { $0.originalSizeBytes > $1.originalSizeBytes }
-        default: newestFirst
+        case .oldest:
+            return newestFirst.reversed()
+        case .largest:
+            // Each size is read once instead of twice per comparison, and the
+            // index breaks ties, which keeps equal sizes in query order (a
+            // stable sort). Reading a SwiftData property is not free.
+            let sizes = newestFirst.map(\.originalSizeBytes)
+            return newestFirst.indices
+                .sorted { sizes[$0] != sizes[$1] ? sizes[$0] > sizes[$1] : $0 < $1 }
+                .map { newestFirst[$0] }
+        default:
+            return newestFirst
         }
     }
 
     var body: some View {
         let rowLocale = locale
         let history = mediaFilter.presentation(for: records)
+        let totals = Self.totals(of: records)
+        // Named so the string extractor reads the count as an integer.
+        let completedCount = totals.completed
         Group {
             if records.isEmpty {
                 EmptyStateView(
@@ -114,7 +143,7 @@ struct CompressionHistoryView: View {
                             icon: "arrow.down.circle.fill",
                             tint: Color.successText,
                             headline: Text("\(completedCount) compressions"),
-                            subtitle: Text("Total saved: \(totalSaved.formattedFileSize)")
+                            subtitle: Text("Total saved: \(totals.saved.formattedFileSize)")
                         )
                         .listRowInsets(EdgeInsets(top: Spacing.sm, leading: Spacing.lg, bottom: Spacing.sm, trailing: Spacing.lg))
                         .listRowSeparator(.hidden)

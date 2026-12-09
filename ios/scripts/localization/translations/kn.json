@@ -803,7 +803,6 @@
     "Your Savings": "ನಿಮ್ಮ ಉಳಿತಾಯ",
     "Your choice": "ನಿಮ್ಮ ಆಯ್ಕೆ",
     "Your device language is not translated yet, so TidyByte is using English. Pick a language above to override.": "ನಿಮ್ಮ ಸಾಧನದ ಭಾಷೆ ಇನ್ನೂ ಅನುವಾದವಾಗಿಲ್ಲ, ಆದ್ದರಿಂದ TidyByte ಇಂಗ್ಲಿಷ್ ಬಳಸುತ್ತಿದೆ. ಬದಲಾಯಿಸಲು ಮೇಲೆ ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ.",
-    "Your library changed during analysis. Scan again for current results.": "ವಿಶ್ಲೇಷಣೆಯ ವೇಳೆ ನಿಮ್ಮ ಲೈಬ್ರರಿ ಬದಲಾಗಿದೆ. ಇತ್ತೀಚಿನ ಫಲಿತಾಂಶಗಳಿಗಾಗಿ ಮತ್ತೆ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ.",
     "Your library changed during analysis. Try Worst Shots again.": "ವಿಶ್ಲೇಷಣೆ ನಡೆಯುವಾಗ ನಿಮ್ಮ ಲೈಬ್ರರಿ ಬದಲಾಯಿತು. \"ಅತ್ಯಂತ ಕಡಿಮೆ ಗುಣಮಟ್ಟದ ಫೋಟೋಗಳು\" ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
     "Your library changed. Scan again before searching.": "ನಿಮ್ಮ ಲೈಬ್ರರಿ ಬದಲಾಗಿದೆ. ಹುಡುಕುವ ಮೊದಲು ಮತ್ತೆ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ.",
     "Your library is empty.": "ನಿಮ್ಮ ಲೈಬ್ರರಿ ಖಾಲಿಯಾಗಿದೆ.",
@@ -841,7 +840,19 @@
     "today": "ಇಂದು",
     "used": "ಬಳಸಲಾಗಿದೆ",
     "→ %@": "→ %@",
-    "Buy Me a Coffee": "ನನಗೆ ಒಂದು ಕಾಫಿ ಕೊಂಡುಕೊಡಿ"
+    "Buy Me a Coffee": "ನನಗೆ ಒಂದು ಕಾಫಿ ಕೊಂಡುಕೊಡಿ",
+    "Pause": "ವಿರಾಮ",
+    "Resume": "ಮುಂದುವರಿಸಿ",
+    "Paused": "ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ",
+    "Paused while this device cools down": "ಸಾಧನ ತಣ್ಣಗಾಗುವವರೆಗೆ ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ",
+    "Slowed down to keep this device cool": "ಸಾಧನವನ್ನು ತಣ್ಣಗಿಡಲು ವೇಗ ಕಡಿಮೆ ಮಾಡಲಾಗಿದೆ",
+    "Slowed down to save battery": "ಬ್ಯಾಟರಿ ಉಳಿಸಲು ವೇಗ ಕಡಿಮೆ ಮಾಡಲಾಗಿದೆ",
+    "Slowed down to free up memory": "ಮೆಮೊರಿ ಖಾಲಿ ಮಾಡಲು ವೇಗ ಕಡಿಮೆ ಮಾಡಲಾಗಿದೆ",
+    "Select and delete once the scan finishes.": "ಸ್ಕ್ಯಾನ್ ಮುಗಿದ ನಂತರ ಆಯ್ಕೆ ಮಾಡಿ ಮತ್ತು ಅಳಿಸಿ.",
+    "Photos scanned: %lld of %lld": "ಸ್ಕ್ಯಾನ್ ಮಾಡಿದ ಫೋಟೋಗಳು: %lld / %lld",
+    "Scan More": "ಇನ್ನಷ್ಟು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ",
+    "None found in the photos scanned so far.": "ಇಲ್ಲಿಯವರೆಗೆ ಸ್ಕ್ಯಾನ್ ಮಾಡಿದ ಫೋಟೋಗಳಲ್ಲಿ ಏನೂ ಕಂಡುಬಂದಿಲ್ಲ.",
+    "Nothing Yet": "ಇನ್ನೂ ಏನೂ ಇಲ್ಲ"
   },
   "plurals": {
     "%lld issues found": {

@@ -47,8 +47,12 @@ struct DuplicateFinderView: View {
                     idleView
                         .transition(.stateTransition)
                 case .scanning(let progress):
-                    scanningView(progress: progress)
-                        .transition(.stateTransition)
+                    if viewModel.liveGroups.isEmpty {
+                        scanningView(progress: progress)
+                            .transition(.stateTransition)
+                    } else {
+                        liveResultsView(progress: progress)
+                    }
                 case .completed:
                     resultsView
                         .transition(.stateTransition)
@@ -187,9 +191,44 @@ struct DuplicateFinderView: View {
             onStartOver: {
                 SavedScanStore.removeCheckpoint(name: DuplicateFinderViewModel.savedName)
                 viewModel.cancelScan(persistCheckpoint: false)
-            }
+            },
+            isPaused: viewModel.isScanPaused,
+            onTogglePause: { viewModel.toggleScanPause() }
         )
         .fadeSlideIn()
+    }
+
+    // MARK: - Live results
+
+    /// The groups found so far, with the scan's status above them. Read-only:
+    /// the list is still growing, so selecting, keeping and deleting wait for
+    /// the end. Rows have no selection, no Compare and no swipe actions, and a
+    /// preview opened from one is a snapshot of that group with no delete.
+    private func liveResultsView(progress: Float) -> some View {
+        VStack(spacing: 0) {
+            ToolScanningBanner(
+                tint: CleanupTool.duplicates.color,
+                progress: progress,
+                detail: L10n.format("%lld group", fallback: "%lld groups", viewModel.liveGroups.count),
+                isPaused: viewModel.isScanPaused,
+                onTogglePause: { viewModel.toggleScanPause() },
+                onCancel: {
+                    HapticHelper.impact(.light)
+                    viewModel.cancelScan()
+                },
+                onStartOver: {
+                    SavedScanStore.removeCheckpoint(name: DuplicateFinderViewModel.savedName)
+                    viewModel.cancelScan(persistCheckpoint: false)
+                }
+            )
+
+            List {
+                ForEach(viewModel.liveGroups) { group in
+                    duplicateGroupRow(group, readOnly: true)
+                }
+            }
+            .listStyle(.plain)
+        }
     }
 
     // MARK: - Results
@@ -313,7 +352,9 @@ struct DuplicateFinderView: View {
     /// thumbnails stay 96 pt, centered in a wider column.
     private var groupColumnWidth: CGFloat { dynamicTypeSize.isAccessibilitySize ? 150 : 96 }
 
-    private func duplicateGroupRow(_ group: DuplicateGroup) -> some View {
+    /// `readOnly` is the live list shown while the scan runs: the keeper stays
+    /// marked, and the controls that select or change anything are left out.
+    private func duplicateGroupRow(_ group: DuplicateGroup, readOnly: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             // The header's Select marks the whole group and Compare opens the
             // comparison; each thumbnail opens a preview; the circle marks
@@ -327,25 +368,27 @@ struct DuplicateFinderView: View {
                      ? L10n.format("%lld exact copies", group.assets.count)
                      : L10n.format("%lld look-alike photos", group.assets.count))
                     .font(.subheadline.bold())
-                AdaptiveSpacer()
-                GroupSelectToggle(isMarked: viewModel.isGroupSelected(group)) {
-                    viewModel.toggleGroupSelection(group)
-                }
-                // Keeps "Select" and "Compare" apart, so they read as two controls.
-                .padding(.trailing, Spacing.md)
-                Button { selectedGroup = group } label: {
-                    HStack(spacing: Spacing.xs) {
-                        Text("Compare")
-                            .font(.caption.bold())
-                        Image(systemName: "chevron.forward")
-                            .font(.caption)
-                            .foregroundStyle(.tertiary)
+                if !readOnly {
+                    AdaptiveSpacer()
+                    GroupSelectToggle(isMarked: viewModel.isGroupSelected(group)) {
+                        viewModel.toggleGroupSelection(group)
                     }
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
+                    // Keeps "Select" and "Compare" apart, so they read as two controls.
+                    .padding(.trailing, Spacing.md)
+                    Button { selectedGroup = group } label: {
+                        HStack(spacing: Spacing.xs) {
+                            Text("Compare")
+                                .font(.caption.bold())
+                            Image(systemName: "chevron.forward")
+                                .font(.caption)
+                                .foregroundStyle(.tertiary)
+                        }
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Opens the side-by-side comparison")
                 }
-                .buttonStyle(.plain)
-                .accessibilityHint("Opens the side-by-side comparison")
             }
 
             ScrollView(.horizontal, showsIndicators: false) {
@@ -373,7 +416,7 @@ struct DuplicateFinderView: View {
                                 .accessibilityAddTraits(.isButton)
                                 .accessibilityLabel("Preview photo, \(asset.displaySize)")
                                 .overlay(alignment: .topTrailing) {
-                                    if !isKeeper {
+                                    if !isKeeper && !readOnly {
                                         DeleteToggle(isMarked: viewModel.selectedForDeletion.contains(asset.id)) {
                                             viewModel.toggleSelection(asset.id)
                                         }
@@ -384,7 +427,7 @@ struct DuplicateFinderView: View {
                             if isKeeper {
                                 KeeperMark()
                                     .frame(minHeight: 44)
-                            } else {
+                            } else if !readOnly {
                                 VStack(spacing: 0) {
                                     if isKept {
                                         KeptMark()

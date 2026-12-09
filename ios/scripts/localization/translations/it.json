@@ -803,7 +803,6 @@
     "Your Savings": "I tuoi risparmi",
     "Your choice": "La tua scelta",
     "Your device language is not translated yet, so TidyByte is using English. Pick a language above to override.": "La lingua del dispositivo non è ancora tradotta, quindi TidyByte usa l'inglese. Scegli una lingua qui sopra per sostituirla.",
-    "Your library changed during analysis. Scan again for current results.": "La tua libreria è cambiata durante l'analisi. Ripeti l'analisi per ottenere risultati aggiornati.",
     "Your library changed during analysis. Try Worst Shots again.": "La tua libreria è cambiata durante l'analisi. Riprova Scatti peggiori.",
     "Your library changed. Scan again before searching.": "La tua libreria è cambiata. Ripeti l'analisi prima di cercare.",
     "Your library is empty.": "La libreria è vuota.",
@@ -841,7 +840,19 @@
     "today": "oggi",
     "used": "usato",
     "→ %@": "→ %@",
-    "Buy Me a Coffee": "Offrimi un caffè"
+    "Buy Me a Coffee": "Offrimi un caffè",
+    "Pause": "Pausa",
+    "Resume": "Riprendi",
+    "Paused": "In pausa",
+    "Paused while this device cools down": "In pausa mentre il dispositivo si raffredda",
+    "Slowed down to keep this device cool": "Rallentato per mantenere fresco il dispositivo",
+    "Slowed down to save battery": "Rallentato per risparmiare batteria",
+    "Slowed down to free up memory": "Rallentato per liberare memoria",
+    "Select and delete once the scan finishes.": "Potrai selezionare ed eliminare al termine della scansione.",
+    "Photos scanned: %lld of %lld": "Foto analizzate: %lld di %lld",
+    "Scan More": "Analizza altre",
+    "None found in the photos scanned so far.": "Nessun risultato nelle foto analizzate finora.",
+    "Nothing Yet": "Ancora niente"
   },
   "plurals": {
     "%lld issues found": {

@@ -803,7 +803,6 @@
     "Your Savings": "節約量",
     "Your choice": "あなたの選択",
     "Your device language is not translated yet, so TidyByte is using English. Pick a language above to override.": "デバイスの言語はまだ翻訳されていないため、TidyByteは英語を使用しています。上の言語を選ぶと変更できます。",
-    "Your library changed during analysis. Scan again for current results.": "解析中にライブラリが変更されました。最新の結果を得るには再スキャンしてください。",
     "Your library changed during analysis. Try Worst Shots again.": "解析中にライブラリが変更されました。「ワーストショット」をもう一度お試しください。",
     "Your library changed. Scan again before searching.": "ライブラリが変更されました。検索する前に再スキャンしてください。",
     "Your library is empty.": "ライブラリは空です。",
@@ -841,7 +840,19 @@
     "today": "今日",
     "used": "使用中",
     "→ %@": "→ %@",
-    "Buy Me a Coffee": "コーヒーを一杯おごる"
+    "Buy Me a Coffee": "コーヒーを一杯おごる",
+    "Pause": "一時停止",
+    "Resume": "再開",
+    "Paused": "一時停止中",
+    "Paused while this device cools down": "このデバイスが冷めるまで一時停止中",
+    "Slowed down to keep this device cool": "デバイスを冷やすため速度を落としています",
+    "Slowed down to save battery": "バッテリーを節約するため速度を落としています",
+    "Slowed down to free up memory": "メモリを空けるため速度を落としています",
+    "Select and delete once the scan finishes.": "スキャンが終わると、選択と削除ができます。",
+    "Photos scanned: %lld of %lld": "スキャン済みの写真: %lld / %lld",
+    "Scan More": "さらにスキャン",
+    "None found in the photos scanned so far.": "ここまでにスキャンした写真では見つかりませんでした。",
+    "Nothing Yet": "まだありません"
   },
   "plurals": {
     "%lld issues found": {

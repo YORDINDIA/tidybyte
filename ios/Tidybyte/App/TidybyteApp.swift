@@ -27,6 +27,10 @@ struct TidybyteApp: App {
         }
         #endif
 
+        // MetricKit hands over last launch's crash and hang reports on this
+        // launch. Local only: they go to the log and a small file, never out.
+        CrashDiagnosticsSubscriber.start()
+
         modelContainer = Self.makeModelContainer()
         // Set before launch finishes, so a tap that cold-launches the app is
         // still routed.

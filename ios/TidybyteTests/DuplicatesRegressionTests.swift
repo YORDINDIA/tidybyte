@@ -223,6 +223,13 @@ final class DuplicatesRegressionTests: XCTestCase {
         XCTAssertEqual(Set(candidates.map(\.id)), ["a", "b"])
     }
 
+    /// The modification dates a checkpoint records for the given hashed photos.
+    private func hashedDates(_ ids: [String], in assets: [AssetSummary]) -> [String: Double] {
+        Dictionary(uniqueKeysWithValues: assets.filter { ids.contains($0.id) }.compactMap { asset in
+            asset.modificationDate.map { (asset.id, $0.timeIntervalSinceReferenceDate) }
+        })
+    }
+
     private struct HashCalls: Sendable {
         var batches: [[String]] = []
         var hashed: [String] = []
@@ -268,7 +275,10 @@ final class DuplicatesRegressionTests: XCTestCase {
                     var hashes: [String: [String]] = [:]
                     for id in ids where originals[id] == .digestA { hashes["A", default: []].append(id) }
                     for id in ids where originals[id] == .digestB { hashes["B", default: []].append(id) }
-                    XCTAssertEqual(observed.checkpoint, .init(cursor: ids.count, hashGroups: hashes, skippedCount: skipped))
+                    XCTAssertEqual(observed.checkpoint, .init(
+                        cursor: ids.count, hashGroups: hashes, skippedCount: skipped,
+                        modified: hashedDates(hashes.values.flatMap { $0 }, in: assets)
+                    ))
                     let groups = Dictionary(uniqueKeysWithValues: result.groups.map { ($0.id, $0.assets.map(\.id)) })
                     XCTAssertEqual(groups, hashes.filter { $0.value.count >= 2 })
                 }
@@ -301,7 +311,10 @@ final class DuplicatesRegressionTests: XCTestCase {
                 XCTAssertEqual(first.checked, cancelDuringHash ? [] : [interrupted])
                 XCTAssertEqual(partial.skippedCount, 0)
                 let saved = try XCTUnwrap(first.checkpoint)
-                XCTAssertEqual(saved, .init(cursor: index, hashGroups: index == 0 ? [:] : ["same": Array(ids.prefix(index))], skippedCount: 0))
+                XCTAssertEqual(saved, .init(
+                    cursor: index, hashGroups: index == 0 ? [:] : ["same": Array(ids.prefix(index))], skippedCount: 0,
+                    modified: hashedDates(Array(ids.prefix(index)), in: assets)
+                ))
                 let resumed = await service.scanExact(assets: assets, resume: saved, resolve: resolve, hash: { id in
                     calls.withLock { $0.hashed.append(id) }
                     return "same"

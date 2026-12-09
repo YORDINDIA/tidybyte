@@ -15,6 +15,20 @@ extension DuplicateGroup: Hashable {
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
 
+extension DuplicateGroup {
+    /// The keeper of a group made of `assets`. The one place that decides it,
+    /// for a group that shrank (`pruneGone`), one restored from a saved scan, and
+    /// one restored from a checkpoint: the preferred photo while it is still in
+    /// the group (it was the best of a larger group, so it is still the best of
+    /// the rest, and it may be the user's own choice), otherwise the best of the
+    /// photos by `BestAssetSelector`, the rule a fresh scan applies. It is
+    /// deterministic: it ends on the photo id. Nil only for an empty `assets`.
+    static func keeperId(preferring preferred: String?, in assets: [AssetSummary]) -> String? {
+        if let preferred, assets.contains(where: { $0.id == preferred }) { return preferred }
+        return BestAssetSelector.bestByMetadata(from: assets)?.id
+    }
+}
+
 enum DuplicateType: String, Sendable {
     case exact
     case visual
@@ -25,15 +39,52 @@ enum DuplicateType: String, Sendable {
 struct ExactDuplicateResult: Sendable {
     let groups: [DuplicateGroup]
     let skippedCount: Int
+    /// Every hash the scan holds when it returns, for the caller to keep: a
+    /// scan that is resumed, or followed by a visual pass that is, starts from
+    /// all of them and not only from the photos that formed a group. Nil only
+    /// where the caller built the result itself.
+    var checkpoint: ExactDuplicateCheckpoint? = nil
 }
 
 /// State that can be committed while the exact scan is in flight. Asset
 /// summaries are deliberately not persisted here. The next run resolves the
 /// current summaries from PhotoKit and keeps only ids that still exist.
+///
+/// A hash is reused by a later run only for a photo that still has the
+/// modification date it was hashed with (`reusableHashes`), so a library that
+/// changed between the runs, by adding, removing, editing or reordering
+/// photos, costs only the photos that changed. `cursor` is progress for the
+/// screen: how many of the photos the pass hashes were settled.
 struct ExactDuplicateCheckpoint: Codable, Sendable, Equatable {
     let cursor: Int
+    /// Every photo the scan hashed, by hash. Photos alone in their hash stay:
+    /// a photo added later can match one of them.
     let hashGroups: [String: [String]]
     let skippedCount: Int
+    /// The modification date (`timeIntervalSinceReferenceDate`) each hashed
+    /// photo had when it was hashed, by id. A photo without a date has no key.
+    /// Nil in a checkpoint written before this field existed; such a checkpoint
+    /// cannot say whether a photo was edited since, so none of it is reused.
+    var modified: [String: Double]? = nil
+
+    /// The hash of each photo in `assets` that this checkpoint hashed and that
+    /// has not been modified since. Empty for a checkpoint without dates.
+    func reusableHashes(for assets: [AssetSummary]) -> [String: String] {
+        guard let modified else { return [:] }
+        var hashById: [String: String] = [:]
+        for (hash, ids) in hashGroups {
+            for id in ids { hashById[id] = hash }
+        }
+        var reusable: [String: String] = [:]
+        for asset in assets {
+            guard let hash = hashById[asset.id] else { continue }
+            let hashedAt = modified[asset.id].map { Date(timeIntervalSinceReferenceDate: $0) }
+            if SavedScanStore.sameModification(hashedAt, asset.modificationDate) {
+                reusable[asset.id] = hash
+            }
+        }
+        return reusable
+    }
 }
 
 /// State that can be committed while the visual scan is in flight. Vision
@@ -248,10 +299,24 @@ struct ProgressStep {
 actor DuplicateDetectionService {
     private let photoService: PhotoLibraryService
     private let visionService: VisionAnalysisService
+    /// Where perceptual hashes are kept between scans. Nil keeps none.
+    private let hashStoreURL: URL?
+    /// Feature prints held while comparing: enough for the photos around the
+    /// current anchor, bounded however large the library is.
+    private static let featurePrintCacheCapacity = 192
 
-    init(photoService: PhotoLibraryService, visionService: VisionAnalysisService) {
+    /// Called before each photo is read or analyzed, so the screen's Pause
+    /// button and the device's heat and battery can hold the scan back.
+    private var pace: @Sendable () async -> Void = {}
+
+    func setPacing(_ pace: @escaping @Sendable () async -> Void) {
+        self.pace = pace
+    }
+
+    init(photoService: PhotoLibraryService, visionService: VisionAnalysisService, hashStoreURL: URL? = nil) {
         self.photoService = photoService
         self.visionService = visionService
+        self.hashStoreURL = hashStoreURL
     }
 
     // MARK: - Exact Duplicate Detection
@@ -293,27 +358,38 @@ actor DuplicateDetectionService {
         return groups
     }
 
+    /// How many assets an exact scan of `assets` hashes: the length of the list
+    /// its checkpoint cursor indexes (`scanExact`'s `flattened`). Counts the same
+    /// candidates as `scanExact`, so a checkpoint's cursor and this total agree.
+    static func exactScanCount(of assets: [AssetSummary]) -> Int {
+        exactHashCandidates(splitByLocalAvailability(assets).candidates).reduce(0) { $0 + $1.count }
+    }
+
     func findExactDuplicates(
         assets: [AssetSummary],
         progress: @Sendable (Float) -> Void
     ) async -> ExactDuplicateResult {
-        await findExactDuplicates(assets: assets, resume: nil, progress: progress) { _, _ in }
+        await findExactDuplicates(assets: assets, resume: nil, progress: progress, checkpoint: { _, _ in })
     }
 
     /// Resumable exact scan. The callback receives a commit point after each
     /// hashed asset. A caller can persist the callback's state before a task is
     /// cancelled, then pass it back on the next run.
+    ///
+    /// `groupsFound` receives every group found so far, at most once a second
+    /// (see `scanExact`). The groups are for display only.
     func findExactDuplicates(
         assets: [AssetSummary],
         resume: ExactDuplicateCheckpoint?,
         progress: @Sendable (Float) -> Void,
-        checkpoint: @Sendable (ExactDuplicateCheckpoint, Float) -> Void
+        checkpoint: @Sendable (ExactDuplicateCheckpoint, Float) -> Void,
+        groupsFound: @Sendable ([DuplicateGroup]) -> Void = { _ in }
     ) async -> ExactDuplicateResult {
         await scanExact(assets: assets, resume: resume,
                         resolve: { [photoService] in photoService.phAssetsById($0) },
                         hash: { [photoService] in await photoService.sha256ForPrimaryResource(of: $0) },
                         isOnDevice: { [photoService] in await photoService.isOnDevice($0) },
-                        progress: progress, checkpoint: checkpoint)
+                        progress: progress, checkpoint: checkpoint, groupsFound: groupsFound)
     }
 
     func scanExact<Resolved: Sendable>(
@@ -322,7 +398,8 @@ actor DuplicateDetectionService {
         hash: @Sendable (Resolved) async -> String?,
         isOnDevice: @Sendable (Resolved) async -> Bool,
         progress: @Sendable (Float) -> Void,
-        checkpoint: @Sendable (ExactDuplicateCheckpoint, Float) -> Void
+        checkpoint: @Sendable (ExactDuplicateCheckpoint, Float) -> Void,
+        groupsFound: @Sendable ([DuplicateGroup]) -> Void = { _ in }
     ) async -> ExactDuplicateResult {
         // Assets that aren't on this device are skipped — hashing them would
         // download the full resource from iCloud (DUP-03) — and counted so the
@@ -336,41 +413,68 @@ actor DuplicateDetectionService {
             .map { $0.sorted { $0.id < $1.id } }
             .sorted { ($0.first?.id ?? "") < ($1.first?.id ?? "") }
         progress(0.1)
-        // One batched PhotoKit resolve, for the assets that are hashed only.
-        // The hash loop below would otherwise do one identifier lookup per asset.
-        let resolvedById = resolve(potentialGroups.flatMap { $0.map(\.id) })
         let totalAssets = potentialGroups.reduce(0) { $0 + $1.count }
         AppLog.photo.info("Exact duplicate scan hashes \(totalAssets, privacy: .public) of \(localAssets.count, privacy: .public) local assets")
         let flattened = potentialGroups.flatMap { $0 }
-        let assetById = Dictionary(flattened.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        var processed = min(max(resume?.cursor ?? 0, 0), flattened.count)
+        // What an earlier run hashed for photos that have not changed since is
+        // not hashed again, whatever the library did meanwhile. Only the rest
+        // is hashed. A checkpoint without modification dates reuses nothing.
+        let reused = resume?.reusableHashes(for: flattened) ?? [:]
+        let pending = reused.isEmpty ? flattened : flattened.filter { reused[$0.id] == nil }
+        let reusedCount = flattened.count - pending.count
+        // One batched PhotoKit resolve, for the assets that are hashed now. The
+        // hash loop below would otherwise do one identifier lookup per asset.
+        let resolvedById = resolve(pending.map(\.id))
+        // Photos settled so far, reused or finished by this run. Progress and
+        // the checkpoint's cursor; every hash is kept whatever the order.
+        var settled = reusedCount
         var step = ProgressStep()
+        var checkpointThrottle = CheckpointThrottle(minInterval: .seconds(5))
+        // The groups found so far go to the caller for display at most once a
+        // second, and only when one changed. Building them sorts every group.
+        var groupsThrottle = CheckpointThrottle(minInterval: .seconds(1))
+        var groupsChanged = false
+        // A group lists its photos in scan order, however the hashes were found.
+        let order = Dictionary(flattened.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { first, _ in first })
 
         var hashGroups: [String: [AssetSummary]] = [:]
-        if let resume {
-            for (hash, ids) in resume.hashGroups {
-                let restored = ids.compactMap { assetById[$0] }
-                if !restored.isEmpty { hashGroups[hash] = restored }
+        var hashedModified: [String: Double] = [:]
+        if !reused.isEmpty {
+            for asset in flattened {
+                guard let hash = reused[asset.id] else { continue }
+                hashGroups[hash, default: []].append(asset)
+                if let modified = asset.modificationDate {
+                    hashedModified[asset.id] = modified.timeIntervalSinceReferenceDate
+                }
             }
-            skipped = resume.skippedCount
+            // Groups the earlier run found are shown at once.
+            if hashGroups.values.contains(where: { $0.count > 1 }), groupsThrottle.shouldWrite() {
+                groupsFound(Self.exactResult(from: hashGroups, skippedCount: skipped, order: order).groups)
+            }
         }
 
-        if processed > 0 {
-            let value = 0.1 + Float(processed) / Float(max(totalAssets, 1)) * 0.9
+        if settled > 0 {
+            let value = 0.1 + Float(settled) / Float(max(totalAssets, 1)) * 0.9
             progress(value)
         }
 
-        for index in processed..<flattened.count {
-            let asset = flattened[index]
-            if processed % 20 == 0 {
+        for index in 0..<pending.count {
+            let asset = pending[index]
+            if settled % 20 == 0 {
                 await Task.yield()
             }
             guard !Task.isCancelled else { break }
             if let resolved = resolvedById[asset.id] {
+                await pace()
+                guard !Task.isCancelled else { break }
                 let digest = await hash(resolved)
                 guard !Task.isCancelled else { break }
                 if let digest {
                     hashGroups[digest, default: []].append(asset)
+                    if let modified = asset.modificationDate {
+                        hashedModified[asset.id] = modified.timeIntervalSinceReferenceDate
+                    }
+                    if (hashGroups[digest]?.count ?? 0) > 1 { groupsChanged = true }
                 } else {
                     // An offline hash can also fail for a local or missing resource.
                     let local = await isOnDevice(resolved)
@@ -378,47 +482,71 @@ actor DuplicateDetectionService {
                     if !local { skipped += 1 }
                 }
             }
-            processed = index + 1
-            let value = 0.1 + Float(processed) / Float(max(totalAssets, 1)) * 0.9
-            if processed % 10 == 0 || processed == flattened.count {
-                let state = Self.exactCheckpoint(cursor: processed, hashGroups: hashGroups, skippedCount: skipped)
+            settled = reusedCount + index + 1
+            let value = 0.1 + Float(settled) / Float(max(totalAssets, 1)) * 0.9
+            // Building and saving a checkpoint costs time in proportion to every
+            // hash found so far, so a periodic one is due at most every 5 s.
+            // The last one is always written.
+            if settled == flattened.count || (settled % 10 == 0 && checkpointThrottle.shouldWrite()) {
+                let state = Self.exactCheckpoint(
+                    cursor: settled, hashGroups: hashGroups, skippedCount: skipped, modified: hashedModified
+                )
                 checkpoint(state, value)
             }
             if step.advances(to: value) { progress(value) }
+            if groupsChanged, groupsThrottle.shouldWrite() {
+                groupsChanged = false
+                groupsFound(Self.exactResult(from: hashGroups, skippedCount: skipped, order: order).groups)
+            }
         }
 
-        if processed < flattened.count {
+        let finalState = Self.exactCheckpoint(
+            cursor: settled, hashGroups: hashGroups, skippedCount: skipped, modified: hashedModified
+        )
+        if settled < flattened.count {
             // A cancelled resource operation has no final outcome. Resume at that asset.
-            let state = Self.exactCheckpoint(cursor: processed, hashGroups: hashGroups, skippedCount: skipped)
-            checkpoint(state, 0.1 + Float(processed) / Float(max(totalAssets, 1)) * 0.9)
+            checkpoint(finalState, 0.1 + Float(settled) / Float(max(totalAssets, 1)) * 0.9)
         }
-        return Self.exactResult(from: hashGroups, skippedCount: skipped)
+        return Self.exactResult(from: hashGroups, skippedCount: skipped, order: order, checkpoint: finalState)
     }
 
     private static func exactCheckpoint(
         cursor: Int,
         hashGroups: [String: [AssetSummary]],
-        skippedCount: Int
+        skippedCount: Int,
+        modified: [String: Double]
     ) -> ExactDuplicateCheckpoint {
         ExactDuplicateCheckpoint(
             cursor: cursor,
             hashGroups: hashGroups.mapValues { $0.map(\.id) },
-            skippedCount: skippedCount
+            skippedCount: skippedCount,
+            modified: modified
         )
     }
 
+    /// The groups of two or more photos. A photo listed twice under one hash
+    /// counts once, so a group never inflates the duplicate count or the bytes
+    /// a delete frees. Members follow `order` (scan order); groups run largest
+    /// first, then by hash, so two reports of the same groups list them alike.
     private static func exactResult(
         from hashGroups: [String: [AssetSummary]],
-        skippedCount: Int
+        skippedCount: Int,
+        order: [String: Int],
+        checkpoint: ExactDuplicateCheckpoint? = nil
     ) -> ExactDuplicateResult {
         let groups = hashGroups
             .filter { $0.value.count > 1 }
-            .map { (hash, assets) in
-                let best = BestAssetSelector.bestByMetadata(from: assets) ?? assets[0]
-                return DuplicateGroup(id: hash, assets: assets, bestAssetId: best.id, type: .exact)
+            .compactMap { (hash, assets) -> DuplicateGroup? in
+                var seen = Set<String>()
+                let members = assets
+                    .sorted { (order[$0.id] ?? .max, $0.id) < (order[$1.id] ?? .max, $1.id) }
+                    .filter { seen.insert($0.id).inserted }
+                guard members.count > 1 else { return nil }
+                let best = BestAssetSelector.bestByMetadata(from: members) ?? members[0]
+                return DuplicateGroup(id: hash, assets: members, bestAssetId: best.id, type: .exact)
             }
-            .sorted { $0.assets.count > $1.assets.count }
-        return ExactDuplicateResult(groups: groups, skippedCount: skippedCount)
+            .sorted { $0.assets.count != $1.assets.count ? $0.assets.count > $1.assets.count : $0.id < $1.id }
+        return ExactDuplicateResult(groups: groups, skippedCount: skippedCount, checkpoint: checkpoint)
     }
 
     // MARK: - Visual Duplicate Detection
@@ -428,19 +556,26 @@ actor DuplicateDetectionService {
         threshold: Float = 0.5,
         progress: @Sendable (Float) -> Void
     ) async -> [DuplicateGroup] {
-        let result = await findVisualDuplicates(assets: assets, threshold: threshold, resume: nil, progress: progress) { _, _ in }
+        let result = await findVisualDuplicates(
+            assets: assets, threshold: threshold, resume: nil, progress: progress, checkpoint: { _, _ in }
+        )
         return result.groups
     }
 
     /// Resumable visual scan. Feature prints are process-local, so a resumed
     /// run rebuilds them, then continues the comparison phase at the saved
     /// anchor with the groups already committed by the previous run.
+    ///
+    /// `groupsFound` receives every group found so far, unsorted, at most once
+    /// a second and only when a group was added. Groups are final once found.
+    /// They are for display only: the caller still gets the full result.
     func findVisualDuplicates(
         assets: [AssetSummary],
         threshold: Float = 0.5,
         resume: VisualDuplicateCheckpoint?,
         progress: @Sendable (Float) -> Void,
-        checkpoint: @Sendable (VisualDuplicateCheckpoint, Float) -> Void
+        checkpoint: @Sendable (VisualDuplicateCheckpoint, Float) -> Void,
+        groupsFound: @Sendable ([DuplicateGroup]) -> Void = { _ in }
     ) async -> (groups: [DuplicateGroup], checkpoint: VisualDuplicateCheckpoint?) {
         let photoAssets = assets.filter { $0.mediaType == .photo }
         let total = photoAssets.count
@@ -461,11 +596,22 @@ actor DuplicateDetectionService {
         var candidates: [(asset: AssetSummary, hash: UInt64)] = []
         var step = ProgressStep()
         let checkpointInterval = max(total / 100, 100)
+        // Hashes from earlier scans: a photo that has not changed is not
+        // decoded again. Saved at most every 10 s, and when the phase ends.
+        var hashStore = hashStoreURL.map { PerceptualHashStore.load(from: $0) } ?? PerceptualHashStore()
+        var hashSaveThrottle = CheckpointThrottle(minInterval: .seconds(10))
+        let livePhotoIds = Set(photoAssets.map(\.id))
+        func saveHashes(force: Bool) {
+            guard let url = hashStoreURL, force || hashSaveThrottle.shouldWrite() else { return }
+            hashStore = hashStore.keeping(livePhotoIds)
+            hashStore.save(to: url)
+        }
         // Keep a completed comparison prefix until the regenerated sequence
         // confirms whether its anchors are reusable.
         let previousComparison = resume?.candidateSignature == nil ? nil : resume
         for (index, asset) in photoAssets.enumerated() {
             if Task.isCancelled {
+                saveHashes(force: true)
                 checkpoint(
                     previousComparison ?? VisualDuplicateCheckpoint(
                         generationCursor: index,
@@ -481,14 +627,21 @@ actor DuplicateDetectionService {
                 await Task.yield()
             }
             var hash: UInt64 = 0
-            if let phAsset = phById[asset.id], let image = await loadCGImage(for: phAsset) {
-                if let grid = VisualPreFilter.luminanceGrid(from: image) {
-                    hash = VisualPreFilter.hash64(from: grid)
+            if let stored = hashStore.hash(for: asset.id, modified: asset.modificationDate) {
+                candidates.append((asset, stored))
+            } else if let phAsset = phById[asset.id] {
+                await pace()
+                if let image = await loadCGImage(for: phAsset) {
+                    if let grid = VisualPreFilter.luminanceGrid(from: image) {
+                        hash = VisualPreFilter.hash64(from: grid)
+                    }
+                    hashStore.record(hash, for: asset.id, modified: asset.modificationDate)
+                    candidates.append((asset, hash))
                 }
-                candidates.append((asset, hash))
             }
             let value = generationWeight * Float(index + 1) / Float(max(total, 1))
             if (index + 1) % checkpointInterval == 0 || index + 1 == total {
+                saveHashes(force: index + 1 == total)
                 checkpoint(
                     previousComparison ?? VisualDuplicateCheckpoint(
                         generationCursor: index + 1,
@@ -516,13 +669,33 @@ actor DuplicateDetectionService {
             let assetsById = Dictionary(candidates.map { ($0.asset.id, $0.asset) }, uniquingKeysWith: { first, _ in first })
             for saved in compatible.groups {
                 let restoredAssets = saved.assetIds.compactMap { assetsById[$0] }
-                guard restoredAssets.count > 1 else { continue }
-                let keeper = restoredAssets.contains { $0.id == saved.bestAssetId }
-                    ? saved.bestAssetId
-                    : (BestAssetSelector.bestByMetadata(from: restoredAssets) ?? restoredAssets[0]).id
+                guard restoredAssets.count > 1,
+                      let keeper = DuplicateGroup.keeperId(preferring: saved.bestAssetId, in: restoredAssets) else { continue }
                 groups.append(DuplicateGroup(id: saved.id, assets: restoredAssets, bestAssetId: keeper, type: .visual))
                 visited.formUnion(restoredAssets.map(\.id))
             }
+        }
+        // The display throttle: groups the earlier run found are shown at once.
+        var groupsThrottle = CheckpointThrottle(minInterval: .seconds(1))
+        var groupsChanged = false
+        if !groups.isEmpty, groupsThrottle.shouldWrite() {
+            groupsFound(groups)
+        }
+
+        // Feature prints for the photos being compared. Each print was made
+        // once per comparison; now it is made once while it stays in the cache.
+        var printCache = BoundedCache<String, FeaturePrint>(capacity: Self.featurePrintCacheCapacity)
+        var failedPrints = Set<String>()
+        func featurePrint(for asset: AssetSummary) async -> FeaturePrint? {
+            if let cached = printCache.value(for: asset.id) { return cached }
+            if failedPrints.contains(asset.id) { return nil }
+            await pace()
+            guard let made = await loadFeaturePrint(for: asset, phById: phById) else {
+                failedPrints.insert(asset.id)
+                return nil
+            }
+            printCache.insert(made, for: asset.id)
+            return made
         }
 
         func snapshot(at anchor: Int) -> VisualDuplicateCheckpoint {
@@ -543,12 +716,22 @@ actor DuplicateDetectionService {
             }
 
             if !visited.contains(candidates[i].asset.id) {
-                let neighbors = candidateIndex.laterNeighbors(of: i)
+                // Photos already in a group are never compared again, so they must
+                // not use up the per-anchor limit.
+                let anchorHash = candidates[i].hash
+                let neighbors = NeighborLimit.prioritized(
+                    candidateIndex.laterNeighbors(of: i).filter { !visited.contains(candidates[$0].asset.id) },
+                    limit: NeighborLimit.maxComparisonsPerAnchor
+                ) { j in
+                    // Closest perceptual hash first. A missing hash tells nothing.
+                    anchorHash == 0 || candidates[j].hash == 0
+                        ? 64 : VisualPreFilter.hammingDistance(anchorHash, candidates[j].hash)
+                }
                 var group: [AssetSummary] = [candidates[i].asset]
                 visited.insert(candidates[i].asset.id)
 
                 if !neighbors.isEmpty,
-                   let anchorPrint = await loadFeaturePrint(for: candidates[i].asset, phById: phById) {
+                   let anchorPrint = await featurePrint(for: candidates[i].asset) {
                     for j in neighbors {
                         if Task.isCancelled {
                             checkpoint(snapshot(at: i),
@@ -558,7 +741,7 @@ actor DuplicateDetectionService {
                         guard !visited.contains(candidates[j].asset.id) else { continue }
 
                         attemptedPairs += 1
-                        guard let candidatePrint = await loadFeaturePrint(for: candidates[j].asset, phById: phById) else {
+                        guard let candidatePrint = await featurePrint(for: candidates[j].asset) else {
                             continue
                         }
 
@@ -582,6 +765,7 @@ actor DuplicateDetectionService {
                         bestAssetId: best.id,
                         type: .visual
                     ))
+                    groupsChanged = true
                 }
             }
 
@@ -590,6 +774,10 @@ actor DuplicateDetectionService {
                 checkpoint(snapshot(at: i + 1), value)
             }
             if step.advances(to: value) { progress(value) }
+            if groupsChanged, groupsThrottle.shouldWrite() {
+                groupsChanged = false
+                groupsFound(groups)
+            }
         }
 
         let completed = snapshot(at: candidates.count)

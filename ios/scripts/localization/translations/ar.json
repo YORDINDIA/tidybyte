@@ -803,7 +803,6 @@
     "Your Savings": "توفيرك",
     "Your choice": "اختيارك",
     "Your device language is not translated yet, so TidyByte is using English. Pick a language above to override.": "لم تُترجم لغة جهازك بعد، لذا يستخدم TidyByte الإنجليزية. اختر لغة أعلاه للتجاوز.",
-    "Your library changed during analysis. Scan again for current results.": "تغيّرت مكتبتك أثناء التحليل. أعد الفحص للحصول على النتائج الحالية.",
     "Your library changed during analysis. Try Worst Shots again.": "تغيّرت مكتبتك أثناء التحليل. جرّب «أسوأ اللقطات» مرة أخرى.",
     "Your library changed. Scan again before searching.": "تغيّرت مكتبتك. أعد الفحص قبل البحث.",
     "Your library is empty.": "مكتبتك فارغة.",
@@ -841,7 +840,19 @@
     "today": "اليوم",
     "used": "مستخدم",
     "→ %@": "→ %@",
-    "Buy Me a Coffee": "اشترِ لي قهوة"
+    "Buy Me a Coffee": "اشترِ لي قهوة",
+    "Pause": "إيقاف مؤقت",
+    "Resume": "استئناف",
+    "Paused": "متوقف مؤقتًا",
+    "Paused while this device cools down": "متوقف مؤقتًا حتى يبرد هذا الجهاز",
+    "Slowed down to keep this device cool": "تم تقليل السرعة للحفاظ على برودة هذا الجهاز",
+    "Slowed down to save battery": "تم تقليل السرعة لتوفير البطارية",
+    "Slowed down to free up memory": "تم تقليل السرعة لتحرير الذاكرة",
+    "Select and delete once the scan finishes.": "يمكنك التحديد والحذف بعد انتهاء الفحص.",
+    "Photos scanned: %lld of %lld": "تم فحص %lld من %lld صورة",
+    "Scan More": "فحص المزيد",
+    "None found in the photos scanned so far.": "لم يُعثر على شيء في الصور التي تم فحصها حتى الآن.",
+    "Nothing Yet": "لا شيء بعد"
   },
   "plurals": {
     "%lld issues found": {

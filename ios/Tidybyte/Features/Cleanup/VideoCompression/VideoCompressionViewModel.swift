@@ -8,14 +8,102 @@ struct VideoItem: Identifiable {
     var selectedPreset: CompressionPreset = CompressionPreset.presets[0]
 }
 
+/// The list bookkeeping of the Video Compression screen as pure functions, so
+/// the main-actor view model only stores their results and a test can pin each
+/// one without a view. The enum has no actor isolation, so none of this is
+/// bound to the main actor.
+enum VideoListLayout {
+    /// Only the first rows enter one after another. A row's delay used to grow
+    /// with its index, and a row far down the list waited seconds to settle.
+    static let staggeredRowCount = 12
+    static let staggerStep = 0.03
+
+    /// The entrance delay of the row at `row` (0 is the first row on screen).
+    static func staggerDelay(forRow row: Int) -> Double {
+        guard row >= 0, row < staggeredRowCount else { return 0 }
+        return Double(row) * staggerStep
+    }
+
+    /// The ids of `items` in `order`: the same order the screen has always
+    /// shown (`MediaSortOrder.sorted` is stable, so ties keep the library
+    /// order). An id that appears twice is listed once, at its first place,
+    /// because a list cannot show two rows with one identity.
+    static func sortedIds(_ items: [VideoItem], by order: MediaSortOrder) -> [String] {
+        var seen = Set<String>()
+        seen.reserveCapacity(items.count)
+        var ids: [String] = []
+        ids.reserveCapacity(items.count)
+        for item in order.sorted(items, asset: \.asset) where !seen.contains(item.id) {
+            seen.insert(item.id)
+            ids.append(item.id)
+        }
+        return ids
+    }
+
+    /// Where each id sits in `items`. The first row wins for a repeated id;
+    /// `Dictionary(uniqueKeysWithValues:)` would trap on it.
+    static func indexById(_ items: [VideoItem]) -> [String: Int] {
+        var map: [String: Int] = [:]
+        map.reserveCapacity(items.count)
+        for (index, item) in items.enumerated() where map[item.id] == nil {
+            map[item.id] = index
+        }
+        return map
+    }
+
+    /// Where each id sits in a sorted id list.
+    static func positionById(_ sortedIds: [String]) -> [String: Int] {
+        var map: [String: Int] = [:]
+        map.reserveCapacity(sortedIds.count)
+        for (position, id) in sortedIds.enumerated() where map[id] == nil {
+            map[id] = position
+        }
+        return map
+    }
+
+    /// The bytes of the selected rows, and their quality when every selected
+    /// row has the same one (nil when mixed, or when nothing is selected).
+    static func selectionSummary(
+        of items: [VideoItem],
+        selectedIds: Set<String>
+    ) -> (size: Int64, preset: CompressionPreset?) {
+        var size: Int64 = 0
+        var shared: CompressionPreset?
+        var isMixed = false
+        var isFirst = true
+        for item in items where selectedIds.contains(item.id) {
+            size += item.asset.fileSize
+            if isFirst {
+                shared = item.selectedPreset
+                isFirst = false
+            } else if shared?.id != item.selectedPreset.id {
+                isMixed = true
+            }
+        }
+        return (size, isMixed ? nil : shared)
+    }
+}
+
 @Observable
 @MainActor
 final class VideoCompressionViewModel {
-    var videos: [VideoItem] = []
+    /// Every row, in the order the library listed them. This is the one copy of
+    /// the rows: the screen reads a row through `item(id:)`, so it can never
+    /// show a stale one.
+    ///
+    /// A change that adds, removes or replaces rows rebuilds the list layout
+    /// (`rebuildLayout`). A change that only edits a row (a progress tick, a
+    /// quality pick) must go through `editInPlace`, which skips the rebuild.
+    var videos: [VideoItem] = [] {
+        didSet { if !isEditingInPlace { rebuildLayout() } }
+    }
     var isLoading = true
     private(set) var hasLoadedVideos = false
     var selectedIds: Set<String> = [] {
-        didSet { if hasLoadedVideos { SavedScanStore.saveSelection(selectedIds, name: Self.savedName) } }
+        didSet {
+            if hasLoadedVideos { SavedScanStore.saveSelection(selectedIds, name: Self.savedName) }
+            refreshSelectionSummary()
+        }
     }
     /// Checked videos survive a quit (Settings > Clear Saved Scans removes them).
     static let savedName = "videoCompression"
@@ -53,29 +141,110 @@ final class VideoCompressionViewModel {
 
     /// List order. Largest first was the only order before, so it stays the default.
     var sortOrder: MediaSortOrder = .largest {
-        didSet { cachedSortedVideoIdSet = [] }
+        didSet { if sortOrder != oldValue { rebuildLayout() } }
     }
     static let sortOptions: [MediaSortOrder] = [.largest, .newest, .oldest, .longest]
 
-    /// Cached sort ORDER (ids only, C13 parity): sort keys are immutable
-    /// (size, date, duration), so the order is recomputed only when the id set
-    /// or `sortOrder` changes and survives progress-tick mutations. Items are always mapped from the
-    /// current `videos`, so preset/state edits never render stale copies.
-    private var cachedSortedVideoOrder: [String] = []
-    private var cachedSortedVideoIdSet: Set<String> = []
+    // MARK: - List layout
+    //
+    // Everything below is derived from `videos`, `sortOrder` and `selectedIds`
+    // and rebuilt by `rebuildLayout` / `refreshSelectionSummary` when one of
+    // them changes in structure. None of it changes on a progress tick, and
+    // the sort keys (size, date, duration) never change for a row, so a tick
+    // costs no sort, no dictionary and no pass over the list.
+    //
+    // These are separate observed properties on purpose: a view that reads
+    // only these is not invalidated by a tick, which mutates `videos`. The rows
+    // read `videos` (through `item(id:)`), so a tick redraws the rows that
+    // are on screen and nothing else.
 
-    var sortedVideos: [VideoItem] {
-        let ids = Set(videos.map(\.id))
-        if ids != cachedSortedVideoIdSet {
-            cachedSortedVideoOrder = sortOrder.sorted(videos, asset: \.asset).map(\.id)
-            cachedSortedVideoIdSet = ids
+    /// Row ids in display order, one entry per distinct id.
+    private(set) var sortedIds: [String] = []
+    /// The assets in `sortedIds` order, for the preview pager. A stored array,
+    /// so the pager can read it on every render without building one.
+    private(set) var sortedAssets: [AssetSummary] = []
+    /// `videos.count`.
+    private(set) var videoCount = 0
+    /// The size of every row together.
+    private(set) var totalBytes: Int64 = 0
+    /// The size of the selected rows together.
+    private(set) var selectedSize: Int64 = 0
+    /// The shared quality of the selection, or nil when it is mixed or empty.
+    private(set) var selectedPreset: CompressionPreset?
+
+    /// Row index in `videos` by id, and display position by id. Plain caches
+    /// the screen never observes, always rebuilt together with `sortedIds`.
+    @ObservationIgnored private var rowIndexById: [String: Int] = [:]
+    @ObservationIgnored private var sortedPositionById: [String: Int] = [:]
+    @ObservationIgnored private var isEditingInPlace = false
+
+    /// Rebuilds the display order and everything derived from the row list.
+    /// O(n log n); runs when rows are added, removed or replaced, or the sort
+    /// order changes, never for an edit to one row.
+    private func rebuildLayout() {
+        let ids = VideoListLayout.sortedIds(videos, by: sortOrder)
+        let index = VideoListLayout.indexById(videos)
+        var assets: [AssetSummary] = []
+        assets.reserveCapacity(ids.count)
+        for id in ids {
+            if let row = index[id] { assets.append(videos[row].asset) }
         }
-        let byId = Dictionary(uniqueKeysWithValues: videos.map { ($0.id, $0) })
-        return cachedSortedVideoOrder.compactMap { byId[$0] }
+        var bytes: Int64 = 0
+        for item in videos { bytes += item.asset.fileSize }
+
+        rowIndexById = index
+        sortedPositionById = VideoListLayout.positionById(ids)
+        // Assign only what changed, so a view that reads one of these is not
+        // redrawn by a rebuild that left it alone.
+        if ids != sortedIds { sortedIds = ids }
+        if assets != sortedAssets { sortedAssets = assets }
+        if videos.count != videoCount { videoCount = videos.count }
+        if bytes != totalBytes { totalBytes = bytes }
+        refreshSelectionSummary()
     }
 
-    var selectedSize: Int64 {
-        videos.totalFileSize(selectedIds: selectedIds, idOf: \.id, sizeOf: { $0.asset.fileSize })
+    /// Recomputes the selection's size and shared quality. O(n); runs when the
+    /// selection, a row's quality or the row list changes.
+    private func refreshSelectionSummary() {
+        let summary = VideoListLayout.selectionSummary(of: videos, selectedIds: selectedIds)
+        if summary.size != selectedSize { selectedSize = summary.size }
+        if summary.preset?.id != selectedPreset?.id { selectedPreset = summary.preset }
+    }
+
+    /// Edits rows without changing which rows exist or where they sit, so the
+    /// layout is not rebuilt. `body` must not add, remove or reorder rows, and
+    /// must not change an asset.
+    @discardableResult
+    private func editInPlace<Output>(_ body: (inout [VideoItem]) -> Output) -> Output {
+        isEditingInPlace = true
+        defer { isEditingInPlace = false }
+        return body(&videos)
+    }
+
+    /// The row with `id`, read from `videos` so it is always current. O(1).
+    func item(id: String) -> VideoItem? {
+        rowIndex(of: id).map { videos[$0] }
+    }
+
+    /// Where the row with `id` is shown (0 is the first). O(1).
+    func sortedPosition(of id: String) -> Int? {
+        sortedPositionById[id]
+    }
+
+    /// The index in `videos`. The cached index is checked against the row, and
+    /// a miss falls back to a search, so a stale cache can only cost time.
+    private func rowIndex(of id: String) -> Int? {
+        if let index = rowIndexById[id], videos.indices.contains(index), videos[index].id == id {
+            return index
+        }
+        return videos.firstIndex { $0.id == id }
+    }
+
+    /// Sets the compression state of the row at `index` in `videos`. O(1), with
+    /// no sort: this is the progress tick.
+    func setCompressionState(_ state: CompressionState, at index: Int) {
+        guard videos.indices.contains(index) else { return }
+        editInPlace { $0[index].compressionState = state }
     }
 
     func loadIfNeeded(modelContext: ModelContext) async {
@@ -125,9 +294,16 @@ final class VideoCompressionViewModel {
         let videoAssets = await fetchVideos()
         // A compression can journal a saved copy while the library fetch waits.
         let savedCopyIds = CompressionJournal.savedCopyIds(modelContext: modelContext)
-        return videoAssets
-            .filter { !savedCopyIds.contains($0.id) }
-            .map { VideoItem(id: $0.id, asset: $0, selectedPreset: presets[$0.id] ?? defaultPreset) }
+        // Read once. `defaultPreset` reads a preference and rebuilds the
+        // localized presets, which cost one lookup per video when it sat inside
+        // the per-video `??` below.
+        let fallbackPreset = defaultPreset
+        var items: [VideoItem] = []
+        items.reserveCapacity(videoAssets.count)
+        for asset in videoAssets where !savedCopyIds.contains(asset.id) {
+            items.append(VideoItem(id: asset.id, asset: asset, selectedPreset: presets[asset.id] ?? fallbackPreset))
+        }
+        return items
     }
 
     func toggleSelection(_ id: String) {
@@ -135,7 +311,7 @@ final class VideoCompressionViewModel {
     }
 
     var allSelected: Bool {
-        !videos.isEmpty && selectedIds.count == videos.count
+        videoCount > 0 && selectedIds.count == videoCount
     }
 
     func selectAll() {
@@ -148,22 +324,19 @@ final class VideoCompressionViewModel {
 
     /// The bottom-bar quality picker: one choice for every selected video.
     func setPresetForSelected(_ preset: CompressionPreset) {
-        for index in videos.indices where selectedIds.contains(videos[index].id) {
-            videos[index].selectedPreset = preset
+        // One in-place pass: a rebuild per changed row would be quadratic.
+        editInPlace { items in
+            for index in items.indices where selectedIds.contains(items[index].id) {
+                items[index].selectedPreset = preset
+            }
         }
-    }
-
-    /// The shared preset of the selection, or nil when it is mixed.
-    var selectedPreset: CompressionPreset? {
-        let presets = videos.filter { selectedIds.contains($0.id) }.map(\.selectedPreset)
-        guard let first = presets.first, presets.allSatisfy({ $0.id == first.id }) else { return nil }
-        return first
+        refreshSelectionSummary()
     }
 
     func setPreset(_ preset: CompressionPreset, for videoId: String) {
-        if let index = videos.firstIndex(where: { $0.id == videoId }) {
-            videos[index].selectedPreset = preset
-        }
+        guard let index = rowIndex(of: videoId) else { return }
+        editInPlace { $0[index].selectedPreset = preset }
+        if selectedIds.contains(videoId) { refreshSelectionSummary() }
     }
 
     func estimateSize(for video: VideoItem) -> Int64 {
@@ -245,7 +418,10 @@ final class VideoCompressionViewModel {
         selectedIds.subtract(done)
         isCompressing = false
         keptOriginals = outcome.kept
-        if outcome.updateRetryFeedback(in: &videos, state: \.compressionState, error: &errorMessage) { success() }
+        let feedback = editInPlace { items in
+            outcome.updateRetryFeedback(in: &items, state: \.compressionState, error: &errorMessage)
+        }
+        if feedback { success() }
     }
 
     /// "Remove Copies" on the Originals Kept alert: the originals stay, the
@@ -267,7 +443,9 @@ final class VideoCompressionViewModel {
         let completed = Set(outcome.completed.map(\.assetId))
         videos.removeAll { completed.contains($0.id) }
         selectedIds.subtract(completed)
-        outcome.updateRemainingRows(&videos, attempted: attempted, state: \.compressionState)
+        editInPlace { items in
+            outcome.updateRemainingRows(&items, attempted: attempted, state: \.compressionState)
+        }
         keptOriginals = outcome.kept
     }
 
@@ -309,11 +487,11 @@ final class VideoCompressionViewModel {
         // both no-ops while `isCompressing`, so no structural mutation can
         // reorder rows mid-batch and these indices stay valid until the
         // terminal removeAll below.
-        let indexById = Dictionary(uniqueKeysWithValues: videos.enumerated().map { ($1.id, $0) })
+        let indexById = rowIndexById
 
         let handlers = CompressionBatchRunner.Handlers(
             setState: { [weak self] index, state in
-                self?.videos[index].compressionState = state
+                self?.setCompressionState(state, at: index)
             },
             setPhase: { [weak self] phase in
                 self?.phase = phase
@@ -384,7 +562,7 @@ final class VideoCompressionViewModel {
                         // COMP-04: no-savings items stay in the list with an
                         // explanation instead of silently vanishing.
                         swap.finalizeSkipped()
-                        self.videos[index].compressionState = .keptOriginal(reason: L10n.string("No savings — kept original"))
+                        self.setCompressionState(.keptOriginal(reason: L10n.string("No savings — kept original")), at: index)
                         return .skipped
                     }
 

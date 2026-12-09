@@ -803,7 +803,6 @@
     "Your Savings": "החיסכון שלך",
     "Your choice": "הבחירה שלך",
     "Your device language is not translated yet, so TidyByte is using English. Pick a language above to override.": "שפת המכשיר שלך עדיין לא תורגמה, ולכן TidyByte משתמש באנגלית. בחר שפה למעלה כדי לעקוף זאת.",
-    "Your library changed during analysis. Scan again for current results.": "הספרייה שלך השתנתה במהלך הניתוח. סרוק שוב כדי לקבל תוצאות מעודכנות.",
     "Your library changed during analysis. Try Worst Shots again.": "הספרייה שלך השתנתה בזמן הניתוח. נסה שוב את \"הצילומים הגרועים\".",
     "Your library changed. Scan again before searching.": "הספרייה שלך השתנתה. סרוק שוב לפני החיפוש.",
     "Your library is empty.": "הספרייה שלך ריקה.",
@@ -841,7 +840,19 @@
     "today": "היום",
     "used": "בשימוש",
     "→ %@": "→ %@",
-    "Buy Me a Coffee": "קנו לי קפה"
+    "Buy Me a Coffee": "קנו לי קפה",
+    "Pause": "השהה",
+    "Resume": "המשך",
+    "Paused": "מושהה",
+    "Paused while this device cools down": "מושהה בזמן שהמכשיר מתקרר",
+    "Slowed down to keep this device cool": "הואט כדי לשמור על קור המכשיר",
+    "Slowed down to save battery": "הואט כדי לחסוך בסוללה",
+    "Slowed down to free up memory": "הואט כדי לפנות זיכרון",
+    "Select and delete once the scan finishes.": "אפשר לבחור ולמחוק לאחר שהסריקה תסתיים.",
+    "Photos scanned: %lld of %lld": "תמונות שנסרקו: %lld מתוך %lld",
+    "Scan More": "סרוק עוד",
+    "None found in the photos scanned so far.": "לא נמצא דבר בתמונות שנסרקו עד כה.",
+    "Nothing Yet": "עדיין אין כלום"
   },
   "plurals": {
     "%lld issues found": {

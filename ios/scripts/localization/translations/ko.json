@@ -803,7 +803,6 @@
     "Your Savings": "내 절약",
     "Your choice": "직접 선택",
     "Your device language is not translated yet, so TidyByte is using English. Pick a language above to override.": "기기 언어가 아직 번역되지 않아 TidyByte가 영어를 사용합니다. 위에서 언어를 선택해 변경할 수 있습니다.",
-    "Your library changed during analysis. Scan again for current results.": "분석 중에 사진 보관함이 변경되었습니다. 최신 결과를 보려면 다시 스캔하세요.",
     "Your library changed during analysis. Try Worst Shots again.": "분석 중에 사진 보관함이 변경되었습니다. \"최악의 사진\"을 다시 시도하세요.",
     "Your library changed. Scan again before searching.": "사진 보관함이 변경되었습니다. 검색하기 전에 다시 스캔하세요.",
     "Your library is empty.": "보관함이 비어 있습니다.",
@@ -841,7 +840,19 @@
     "today": "오늘",
     "used": "사용됨",
     "→ %@": "→ %@",
-    "Buy Me a Coffee": "커피 한 잔 사주기"
+    "Buy Me a Coffee": "커피 한 잔 사주기",
+    "Pause": "일시정지",
+    "Resume": "계속",
+    "Paused": "일시정지됨",
+    "Paused while this device cools down": "기기가 식을 때까지 일시정지됨",
+    "Slowed down to keep this device cool": "기기를 시원하게 유지하려고 속도를 줄였습니다",
+    "Slowed down to save battery": "배터리를 절약하려고 속도를 줄였습니다",
+    "Slowed down to free up memory": "메모리를 확보하려고 속도를 줄였습니다",
+    "Select and delete once the scan finishes.": "검사가 끝나면 선택하고 삭제할 수 있어요.",
+    "Photos scanned: %lld of %lld": "검사한 사진: %lld / %lld",
+    "Scan More": "더 검사하기",
+    "None found in the photos scanned so far.": "지금까지 검사한 사진에서는 찾지 못했습니다.",
+    "Nothing Yet": "아직 없음"
   },
   "plurals": {
     "%lld issues found": {

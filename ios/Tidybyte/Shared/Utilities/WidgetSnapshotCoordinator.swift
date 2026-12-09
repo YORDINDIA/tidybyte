@@ -4,8 +4,36 @@ import SwiftData
 import WidgetKit
 import Photos
 
+/// When the launch-time and widget-refresh library passes must wait.
+///
+/// These passes enumerate the whole library through `ResourceCache`. On a warm
+/// cache that is about a second, but the first one after install, an update or
+/// a purged cache reads every asset (1-2 minutes on 25,000+ items). They must
+/// not start on top of a scan the user began, or while the device is hot or
+/// short of memory: both made the app unresponsive or got it killed.
+///
+/// Low Power Mode alone does not defer: the pass is served from the cache, and
+/// deferring would leave the widget and the weekly reminder stale for as long
+/// as the user keeps Low Power Mode on.
+enum BackgroundScanGate {
+    /// How often a waiting pass re-checks.
+    static let pollInterval: Duration = .seconds(5)
+
+    static func shouldDefer(userScanRunning: Bool, level: ScanPacing.Level) -> Bool {
+        if userScanRunning { return true }
+        switch level {
+        case .normal: return false
+        case .halted: return true
+        case let .slowed(reason, _): return reason != .lowPower
+        }
+    }
+}
+
 /// Owns the launch-time library scan and the widget-snapshot refreshes
 /// that keep the widget in sync with in-app cleanups.
+///
+/// The widget extension never reads the library: `StorageProvider` only decodes
+/// the snapshot this class writes to the App Group.
 ///
 /// Every entry point funnels through here so the APP-01 cold-launch race
 /// (`.task` + `scenePhase` double-fire) and the APP-02 permission-grant path
@@ -25,6 +53,8 @@ final class WidgetSnapshotCoordinator {
     private let statistics: @MainActor () async -> MediaLibraryStats
     private let photoAuthorization: @MainActor () -> PHAuthorizationStatus
     private let replaceReminder: @MainActor (NotificationService.Snapshot?, Int) async -> Void
+    private let shouldDeferLibraryWork: @MainActor () -> Bool
+    private let deferralPollInterval: Duration
 
     init(photoService: PhotoLibraryService = PhotoLibraryService.shared,
          statistics: (@MainActor () async -> MediaLibraryStats)? = nil,
@@ -32,10 +62,35 @@ final class WidgetSnapshotCoordinator {
          replaceReminder: @escaping @MainActor (NotificationService.Snapshot?, Int) async -> Void = { snapshot, weekday in
              NotificationService.updateSnapshot(snapshot)
              _ = await NotificationService.scheduleWeeklyReminder(weekday: weekday)
-         }) {
+         },
+         shouldDeferLibraryWork: @escaping @MainActor () -> Bool = {
+             ScanGovernor.shared.refresh()
+             return BackgroundScanGate.shouldDefer(
+                 userScanRunning: !ScanSessionCoordinator.shared.sessions.isEmpty,
+                 level: ScanGovernor.shared.level
+             )
+         },
+         deferralPollInterval: Duration = BackgroundScanGate.pollInterval) {
         self.statistics = statistics ?? { await Self.computeStats(photoService: photoService) }
         self.photoAuthorization = photoAuthorization
         self.replaceReminder = replaceReminder
+        self.shouldDeferLibraryWork = shouldDeferLibraryWork
+        self.deferralPollInterval = deferralPollInterval
+    }
+
+    /// Waits while a user scan runs or the device asks scans to hold back.
+    /// Returns false when cancelled while waiting. Only the launch pass and the
+    /// debounced widget refresh wait; Settings' reminder refresh is a user
+    /// action and shares whatever enumeration is already running.
+    func waitUntilLibraryWorkMayRun() async -> Bool {
+        while shouldDeferLibraryWork() {
+            do {
+                try await Task.sleep(for: deferralPollInterval)
+            } catch {
+                return false
+            }
+        }
+        return !Task.isCancelled
     }
 
     // MARK: - Daily Scan
@@ -60,6 +115,11 @@ final class WidgetSnapshotCoordinator {
 
         isScanning = true
         defer { isScanning = false }
+
+        // Held while waiting, so every other entry point still dedupes against
+        // this pass. Nothing is recorded until it runs, so a launch that is
+        // cancelled here simply tries again on the next activation.
+        guard await waitUntilLibraryWorkMayRun() else { return }
 
         // A single enumeration feeds the storage snapshot and the widget
         // snapshot. Retry if access or the library changes during enumeration.
@@ -106,7 +166,9 @@ final class WidgetSnapshotCoordinator {
         debounceTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(1500))
             guard !Task.isCancelled, let self else { return }
-            // A permission-triggered launch scan can finish during the debounce.
+            guard await self.waitUntilLibraryWorkMayRun() else { return }
+            // A permission-triggered launch scan can finish during the debounce
+            // or while this refresh waited for a user scan.
             guard ScanResults.epoch != self.lastWrittenEpoch
                 || AppPreferences.largeFileThresholdBytes() != self.lastWrittenThreshold else { return }
             // Compression and Live Photo conversion write `CompressionRecord`

@@ -193,7 +193,7 @@ final class IOSCleanupAScanTests: XCTestCase {
 
     // MARK: - Duplicates and Similar: items vanish during review
 
-    func testOnlyCurrentLibraryEpochCanFinishSimilarOrDuplicateScans() {
+    func testLibraryChangeNeverDiscardsAFinishedSimilarOrDuplicateScan() {
         defer { ScanResults.resetForTesting() }
         let assets = [makeAsset(id: "a"), makeAsset(id: "b")]
         for count in 0...3 {
@@ -210,13 +210,17 @@ final class IOSCleanupAScanTests: XCTestCase {
                 duplicate.visualGroups = ids.map { DuplicateGroup(id: $0, assets: assets, bestAssetId: "a", type: .visual) }
                 for _ in 0..<changes { ScanResults.invalidate() }
                 let current = changes == 0
+                // Both scans publish whatever the library did: each reconciles its
+                // groups with the library before it finishes, so a change no longer
+                // discards them. The return value says whether the library moved
+                // since `epoch`.
                 XCTAssertEqual(similar.finishScan(groups: found, epoch: epoch, restoringSelection: nil), current)
                 XCTAssertEqual(duplicate.finishScan(epoch: epoch), current)
-                XCTAssertEqual(similar.scanState, current ? .completed : .idle)
-                XCTAssertEqual(duplicate.scanState, current ? .completed : .idle)
-                XCTAssertEqual(similar.groups.map(\.id), current ? ids : [])
-                XCTAssertEqual(duplicate.exactGroups.map(\.id), current ? ids : [])
-                XCTAssertEqual(duplicate.visualGroups.map(\.id), current ? ids : [])
+                XCTAssertEqual(similar.scanState, .completed)
+                XCTAssertEqual(duplicate.scanState, .completed)
+                XCTAssertEqual(similar.groups.map(\.id), ids)
+                XCTAssertEqual(duplicate.exactGroups.map(\.id), ids)
+                XCTAssertEqual(duplicate.visualGroups.map(\.id), ids)
             }
         }
     }
@@ -418,50 +422,9 @@ final class IOSCleanupAScanTests: XCTestCase {
         XCTAssertNotNil(outcome.errorMessage)
     }
 
-    func testCancellingDeletionRetriesReportsOnlyCompletedMutations() async {
-        enum Retry: CaseIterable, Sendable { case deleted, disappeared, failed }
-        let ids = ["a", "b", "untouched"]
-        CleanupLedger.shared.detach()
-        defer { CleanupLedger.shared.detach() }
-        for first in Retry.allCases {
-            for second in Retry.allCases {
-                let actions = ["a": first, "b": second]
-                for stop in 0...2 {
-                    let visits = LockedValue<[String]>([])
-                    let prefix = ids.prefix(stop)
-                    let deleted = Set(prefix.filter { actions[$0] == .deleted })
-                    let absent = Set(prefix.filter { actions[$0] == .disappeared }).union(["already-gone"])
-                    var applied: [Set<String>] = [], counts: [Int] = []
-                    let outcome = await CleanupDeletion.delete(
-                        requestedIds: Set(ids).union(["already-gone"]), kind: .largeFiles, sizeById: [:],
-                        performDelete: { _ in
-                            try await Task {
-                                if stop == 0 { withUnsafeCurrentTask { $0?.cancel() } }
-                                return try await PhotoLibraryService.retryDeletions(present: Set(ids), alreadyAbsent: ["already-gone"]) { id in
-                                    visits.withValue { $0.append(id) }
-                                    if id == prefix.last {
-                                        withUnsafeCurrentTask { $0?.cancel() }
-                                    }
-                                    switch actions[id] {
-                                    case .deleted: return true
-                                    case .failed: throw CocoaError(.fileWriteUnknown)
-                                    default: return false
-                                    }
-                                }
-                            }.value
-                        }, apply: { applied.append($0) }, recordDeleted: { counts.append($0) })
-                    XCTAssertEqual(visits.withValue { $0 }, Array(prefix))
-                    XCTAssertEqual(outcome.deleted, deleted)
-                    XCTAssertEqual(counts, [deleted.count])
-                    XCTAssertEqual(applied, deleted.isEmpty ? [] : [deleted.union(absent)])
-                    XCTAssertEqual(outcome.removed, deleted.isEmpty ? [] : deleted.union(absent))
-                    let failedCount = ids.count + 1 - deleted.count - absent.count
-                    let expected = PhotoServiceError.partialDeletion(succeededIds: deleted, failedCount: failedCount, alreadyAbsentIds: absent)
-                    XCTAssertEqual(outcome.errorMessage, deleted.isEmpty ? nil : expected.localizedDescription)
-                }
-            }
-        }
-    }
+    // The cancelled-retry reporting that used to be tested here moved to
+    // `PhotoDeletionRetryTests`, now that the fallback deletes in bisecting
+    // chunks instead of one asset at a time.
 
     func testDeleteCancellationIsSilent() async {
         let outcome = await CleanupDeletion.delete(

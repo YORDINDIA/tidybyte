@@ -922,47 +922,91 @@ actor PhotoLibraryService {
         } catch {
             if error is CancellationError { throw error }
             if PhotoServiceError.isUserDeclined(error) { throw PhotoServiceError.userDeclined(alreadyAbsentIds: absent) }
-            return try await Self.retryDeletions(present: present, alreadyAbsent: absent) { id in
-                guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [id], options: self.allAssetsFetchOptions()).firstObject else {
-                    return false
-                }
+            return try await Self.retryDeletions(present: present, alreadyAbsent: absent) { ids in
+                // One change for the whole chunk, so one system prompt. Only
+                // what is still in the library goes in: another client may have
+                // removed some since the batch was fetched.
+                let current = PHAsset.fetchAssets(withLocalIdentifiers: ids, options: self.allAssetsFetchOptions())
+                var found = Set<String>()
+                current.enumerateObjects { asset, _, _ in found.insert(asset.localIdentifier) }
+                guard !found.isEmpty else { return [] }
                 try await PHPhotoLibrary.shared().performChanges {
-                    PHAssetChangeRequest.deleteAssets([asset] as NSArray)
+                    PHAssetChangeRequest.deleteAssets(current)
                 }
-                return true
+                return found
             }
         }
     }
 
-    /// A retry can discover that another client already removed the asset.
+    /// The most deletion changes the fallback after a failed batch may make.
+    /// Each change is one system "Delete N items?" prompt, so this is also the
+    /// most extra prompts the user can see.
+    static let maxRetryChanges = 6
+
+    /// The two halves of `ids`, in order, for the bisecting retry. A list of
+    /// fewer than two ids cannot be split and comes back as it is.
+    static func halves<Element>(of ids: [Element]) -> [[Element]] {
+        guard ids.count > 1 else { return ids.isEmpty ? [] : [ids] }
+        let middle = ids.count / 2
+        return [Array(ids[..<middle]), Array(ids[middle...])]
+    }
+
+    /// The fallback after the one-change batch failed for a reason other than
+    /// the user declining. One asset PhotoKit cannot delete fails the whole
+    /// change, and the assets around it were never at fault, so the fallback
+    /// looks for what can still be deleted: it tries each half, splits a half
+    /// that fails again, and so on, breadth first.
+    ///
+    /// It makes at most `maxChanges` changes, whatever the batch size. What is
+    /// still unresolved then is reported as failed, like an asset that failed on
+    /// its own. The old fallback deleted one asset per change: one prompt for
+    /// each asset of a large batch.
+    ///
+    /// - Parameter deleteChunk: Deletes the given ids in one change and returns
+    ///   the ones it deleted. An id it leaves out was already gone. It throws
+    ///   when the change fails.
+    ///
+    /// A user decline stops the fallback at once: no further change is made. A
+    /// cancel stops it too.
     static func retryDeletions(present: Set<String>, alreadyAbsent: Set<String>,
-                               deleteIfPresent: @Sendable (String) async throws -> Bool) async throws -> PhotoDeletionOutcome {
+                               maxChanges: Int = PhotoLibraryService.maxRetryChanges,
+                               deleteChunk: @Sendable ([String]) async throws -> Set<String>) async throws -> PhotoDeletionOutcome {
         var deleted = Set<String>()
         var absent = alreadyAbsent
-        var failed = 0
         func partialOutcome() -> PhotoServiceError {
             let remaining = present.subtracting(deleted).subtracting(absent)
             return .partialDeletion(succeededIds: deleted, failedCount: remaining.count, alreadyAbsentIds: absent)
         }
-        for (offset, id) in present.sorted().enumerated() {
-            if offset % 10 == 0 { await Task.yield() }
-            if Task.isCancelled {
-                guard !deleted.isEmpty else { throw CancellationError() }
-                throw partialOutcome()
-            }
+        func stopped() -> Error {
+            if deleted.isEmpty { return CancellationError() }
+            return partialOutcome()
+        }
+        // The chunks still to try, oldest first. A lone asset cannot be split,
+        // so it is tried once as it is.
+        var queue = halves(of: present.sorted())
+        var next = 0
+        var changes = 0
+        while next < queue.count, changes < maxChanges {
+            let chunk = queue[next]
+            next += 1
+            if Task.isCancelled { throw stopped() }
+            changes += 1
             do {
-                if try await deleteIfPresent(id) { deleted.insert(id) }
-                else { absent.insert(id) }
+                let done = try await deleteChunk(chunk).intersection(chunk)
+                deleted.formUnion(done)
+                absent.formUnion(Set(chunk).subtracting(done))
             } catch {
+                if error is CancellationError { throw stopped() }
                 if PhotoServiceError.isUserDeclined(error) {
                     guard !deleted.isEmpty else { throw PhotoServiceError.userDeclined(alreadyAbsentIds: absent) }
                     throw partialOutcome()
                 }
-                failed += 1
+                queue.append(contentsOf: chunk.count > 1 ? halves(of: chunk) : [])
             }
         }
-        if failed > 0 {
-            throw PhotoServiceError.partialDeletion(succeededIds: deleted, failedCount: failed, alreadyAbsentIds: absent)
+        let unresolved = present.subtracting(deleted).subtracting(absent)
+        if !unresolved.isEmpty {
+            throw PhotoServiceError.partialDeletion(succeededIds: deleted, failedCount: unresolved.count, alreadyAbsentIds: absent)
         }
         return PhotoDeletionOutcome(deletedIds: deleted, alreadyAbsentIds: absent)
     }

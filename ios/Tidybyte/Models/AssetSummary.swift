@@ -60,9 +60,20 @@ struct AssetSummary: Identifiable, Sendable, Hashable {
     /// The original file is HEIC/HEIF (already an efficient format).
     var isHEIC: Bool {
         guard let filename else { return false }
-        return [".heic", ".heif"].contains {
-            filename.range(of: $0, options: [.caseInsensitive, .backwards, .anchored]) != nil
+        return Self.hasHEICExtension(filename)
+    }
+
+    /// True when `name` ends in `.heic` or `.heif`, ignoring ASCII case.
+    /// Compares the last five UTF-8 bytes: no Foundation search, no
+    /// allocation. This runs once per asset on 25,000+ item libraries.
+    static func hasHEICExtension(_ name: String) -> Bool {
+        let utf8 = name.utf8
+        guard utf8.count >= 5 else { return false }
+        func lowered(_ byte: UInt8) -> UInt8 {
+            (byte >= 0x41 && byte <= 0x5A) ? byte | 0x20 : byte
         }
+        let tail = utf8.suffix(5).lazy.map(lowered)
+        return tail.elementsEqual(".heic".utf8) || tail.elementsEqual(".heif".utf8)
     }
 
     var resolution: String {
