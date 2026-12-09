@@ -37,8 +37,28 @@
       "ratio": "21:9",
       "width": 3840,
       "height": 1646,
+      "language": "cs",
+      "file": "by-language/header--productPageHeader--cs.png"
+    },
+    {
+      "group": "header",
+      "spec": "productPageHeader",
+      "specLabel": "Product page header",
+      "ratio": "21:9",
+      "width": 3840,
+      "height": 1646,
       "language": "de",
       "file": "by-language/header--productPageHeader--de.png"
+    },
+    {
+      "group": "header",
+      "spec": "productPageHeader",
+      "specLabel": "Product page header",
+      "ratio": "21:9",
+      "width": 3840,
+      "height": 1646,
+      "language": "el",
+      "file": "by-language/header--productPageHeader--el.png"
     },
     {
       "group": "header",
@@ -107,6 +127,16 @@
       "ratio": "21:9",
       "width": 3840,
       "height": 1646,
+      "language": "id",
+      "file": "by-language/header--productPageHeader--id.png"
+    },
+    {
+      "group": "header",
+      "spec": "productPageHeader",
+      "specLabel": "Product page header",
+      "ratio": "21:9",
+      "width": 3840,
+      "height": 1646,
       "language": "it",
       "file": "by-language/header--productPageHeader--it.png"
     },
@@ -167,8 +197,48 @@
       "ratio": "21:9",
       "width": 3840,
       "height": 1646,
+      "language": "ms",
+      "file": "by-language/header--productPageHeader--ms.png"
+    },
+    {
+      "group": "header",
+      "spec": "productPageHeader",
+      "specLabel": "Product page header",
+      "ratio": "21:9",
+      "width": 3840,
+      "height": 1646,
+      "language": "nl",
+      "file": "by-language/header--productPageHeader--nl.png"
+    },
+    {
+      "group": "header",
+      "spec": "productPageHeader",
+      "specLabel": "Product page header",
+      "ratio": "21:9",
+      "width": 3840,
+      "height": 1646,
+      "language": "or",
+      "file": "by-language/header--productPageHeader--or.png"
+    },
+    {
+      "group": "header",
+      "spec": "productPageHeader",
+      "specLabel": "Product page header",
+      "ratio": "21:9",
+      "width": 3840,
+      "height": 1646,
       "language": "pa",
       "file": "by-language/header--productPageHeader--pa.png"
+    },
+    {
+      "group": "header",
+      "spec": "productPageHeader",
+      "specLabel": "Product page header",
+      "ratio": "21:9",
+      "width": 3840,
+      "height": 1646,
+      "language": "pl",
+      "file": "by-language/header--productPageHeader--pl.png"
     },
     {
       "group": "header",
@@ -187,8 +257,28 @@
       "ratio": "21:9",
       "width": 3840,
       "height": 1646,
+      "language": "ro",
+      "file": "by-language/header--productPageHeader--ro.png"
+    },
+    {
+      "group": "header",
+      "spec": "productPageHeader",
+      "specLabel": "Product page header",
+      "ratio": "21:9",
+      "width": 3840,
+      "height": 1646,
       "language": "ru",
       "file": "by-language/header--productPageHeader--ru.png"
+    },
+    {
+      "group": "header",
+      "spec": "productPageHeader",
+      "specLabel": "Product page header",
+      "ratio": "21:9",
+      "width": 3840,
+      "height": 1646,
+      "language": "sv",
+      "file": "by-language/header--productPageHeader--sv.png"
     },
     {
       "group": "header",
@@ -217,8 +307,68 @@
       "ratio": "21:9",
       "width": 3840,
       "height": 1646,
+      "language": "th",
+      "file": "by-language/header--productPageHeader--th.png"
+    },
+    {
+      "group": "header",
+      "spec": "productPageHeader",
+      "specLabel": "Product page header",
+      "ratio": "21:9",
+      "width": 3840,
+      "height": 1646,
+      "language": "tr",
+      "file": "by-language/header--productPageHeader--tr.png"
+    },
+    {
+      "group": "header",
+      "spec": "productPageHeader",
+      "specLabel": "Product page header",
+      "ratio": "21:9",
+      "width": 3840,
+      "height": 1646,
+      "language": "uk",
+      "file": "by-language/header--productPageHeader--uk.png"
+    },
+    {
+      "group": "header",
+      "spec": "productPageHeader",
+      "specLabel": "Product page header",
+      "ratio": "21:9",
+      "width": 3840,
+      "height": 1646,
+      "language": "ur",
+      "file": "by-language/header--productPageHeader--ur.png"
+    },
+    {
+      "group": "header",
+      "spec": "productPageHeader",
+      "specLabel": "Product page header",
+      "ratio": "21:9",
+      "width": 3840,
+      "height": 1646,
+      "language": "vi",
+      "file": "by-language/header--productPageHeader--vi.png"
+    },
+    {
+      "group": "header",
+      "spec": "productPageHeader",
+      "specLabel": "Product page header",
+      "ratio": "21:9",
+      "width": 3840,
+      "height": 1646,
       "language": "zh-Hans",
       "file": "by-language/header--productPageHeader--zh-Hans.png"
+    },
+    {
+      "group": "header",
+      "spec": "productPageHeader",
+      "specLabel": "Product page header",
+      "ratio": "21:9",
+      "width": 3840,
+      "height": 1646,
+      "language": "zh-Hant",
+      "file": "by-language/header--productPageHeader--zh-Hant.png"
     },
     {
       "group": "search",
@@ -247,8 +397,28 @@
       "ratio": "3:2",
       "width": 2400,
       "height": 1600,
+      "language": "cs",
+      "file": "by-language/search--searchResults--cs.png"
+    },
+    {
+      "group": "search",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
       "language": "de",
       "file": "by-language/search--searchResults--de.png"
+    },
+    {
+      "group": "search",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "el",
+      "file": "by-language/search--searchResults--el.png"
     },
     {
       "group": "search",
@@ -317,6 +487,16 @@
       "ratio": "3:2",
       "width": 2400,
       "height": 1600,
+      "language": "id",
+      "file": "by-language/search--searchResults--id.png"
+    },
+    {
+      "group": "search",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
       "language": "it",
       "file": "by-language/search--searchResults--it.png"
     },
@@ -377,8 +557,48 @@
       "ratio": "3:2",
       "width": 2400,
       "height": 1600,
+      "language": "ms",
+      "file": "by-language/search--searchResults--ms.png"
+    },
+    {
+      "group": "search",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "nl",
+      "file": "by-language/search--searchResults--nl.png"
+    },
+    {
+      "group": "search",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "or",
+      "file": "by-language/search--searchResults--or.png"
+    },
+    {
+      "group": "search",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
       "language": "pa",
       "file": "by-language/search--searchResults--pa.png"
+    },
+    {
+      "group": "search",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "pl",
+      "file": "by-language/search--searchResults--pl.png"
     },
     {
       "group": "search",
@@ -397,8 +617,28 @@
       "ratio": "3:2",
       "width": 2400,
       "height": 1600,
+      "language": "ro",
+      "file": "by-language/search--searchResults--ro.png"
+    },
+    {
+      "group": "search",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
       "language": "ru",
       "file": "by-language/search--searchResults--ru.png"
+    },
+    {
+      "group": "search",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "sv",
+      "file": "by-language/search--searchResults--sv.png"
     },
     {
       "group": "search",
@@ -427,8 +667,68 @@
       "ratio": "3:2",
       "width": 2400,
       "height": 1600,
+      "language": "th",
+      "file": "by-language/search--searchResults--th.png"
+    },
+    {
+      "group": "search",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "tr",
+      "file": "by-language/search--searchResults--tr.png"
+    },
+    {
+      "group": "search",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "uk",
+      "file": "by-language/search--searchResults--uk.png"
+    },
+    {
+      "group": "search",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "ur",
+      "file": "by-language/search--searchResults--ur.png"
+    },
+    {
+      "group": "search",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "vi",
+      "file": "by-language/search--searchResults--vi.png"
+    },
+    {
+      "group": "search",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
       "language": "zh-Hans",
       "file": "by-language/search--searchResults--zh-Hans.png"
+    },
+    {
+      "group": "search",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "zh-Hant",
+      "file": "by-language/search--searchResults--zh-Hant.png"
     }
   ]
 }

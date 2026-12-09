@@ -316,9 +316,9 @@ final class PhotoAccessRecoveryTests: XCTestCase {
         // falls back to the English text and looks translated in the base
         // language. Pure bundle lookups, so the whole sweep is instant.
         let languages = AppLanguage.concreteLanguages.filter { $0 != .english }
-        // The same 20 non-English languages `scripts/localization/check.mjs`
-        // validates the catalog for.
-        XCTAssertEqual(languages.count, 20, "the shipped set is English plus 20")
+        // Exercise the same live app locales the catalog validator requires.
+        // Do not hard-code a count: the bundle coverage test verifies the
+        // entire settings registry against the compiled app.
 
         for key in Self.recoveryKeys {
             let resolved = languages.map { L10n.string(key, language: $0) }

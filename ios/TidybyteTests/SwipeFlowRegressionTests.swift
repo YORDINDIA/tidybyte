@@ -461,6 +461,27 @@ final class SwipeFlowRegressionTests: XCTestCase {
         }
     }
 
+    func testOnboardingArrowsMatchThePhysicalSwipeActions() {
+        for isRightToLeft in [false, true] {
+            let arrows = OnboardingView.gesturePreviewArrows(isRightToLeft: isRightToLeft)
+            let cases: [(String, SwipeDirection)] = [(arrows.delete, .delete), (arrows.keep, .keep)]
+            for (symbol, expected) in cases {
+                XCTAssertTrue(["arrow.left", "arrow.right"].contains(symbol))
+                let drag = CGSize(width: symbol == "arrow.left" ? -200 : 200, height: 0)
+                XCTAssertEqual(
+                    SwipeDirection.resolve(
+                        translation: drag,
+                        predicted: .zero,
+                        cardWidth: 300,
+                        cardHeight: 300,
+                        isRightToLeft: isRightToLeft
+                    ),
+                    expected
+                )
+            }
+        }
+    }
+
     /// A drag that has not reached the commit threshold lights a stamp without
     /// committing anything. The stamp still has to sit on the mirrored side, so
     /// the preview never contradicts the release.

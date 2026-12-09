@@ -37,8 +37,28 @@
       "ratio": "21:9",
       "width": 3840,
       "height": 1646,
+      "language": "cs",
+      "file": "by-language/product-page-header--productPageHeader--cs.png"
+    },
+    {
+      "group": "product-page-header",
+      "spec": "productPageHeader",
+      "specLabel": "Product page header",
+      "ratio": "21:9",
+      "width": 3840,
+      "height": 1646,
       "language": "de",
       "file": "by-language/product-page-header--productPageHeader--de.png"
+    },
+    {
+      "group": "product-page-header",
+      "spec": "productPageHeader",
+      "specLabel": "Product page header",
+      "ratio": "21:9",
+      "width": 3840,
+      "height": 1646,
+      "language": "el",
+      "file": "by-language/product-page-header--productPageHeader--el.png"
     },
     {
       "group": "product-page-header",
@@ -107,6 +127,16 @@
       "ratio": "21:9",
       "width": 3840,
       "height": 1646,
+      "language": "id",
+      "file": "by-language/product-page-header--productPageHeader--id.png"
+    },
+    {
+      "group": "product-page-header",
+      "spec": "productPageHeader",
+      "specLabel": "Product page header",
+      "ratio": "21:9",
+      "width": 3840,
+      "height": 1646,
       "language": "it",
       "file": "by-language/product-page-header--productPageHeader--it.png"
     },
@@ -167,8 +197,48 @@
       "ratio": "21:9",
       "width": 3840,
       "height": 1646,
+      "language": "ms",
+      "file": "by-language/product-page-header--productPageHeader--ms.png"
+    },
+    {
+      "group": "product-page-header",
+      "spec": "productPageHeader",
+      "specLabel": "Product page header",
+      "ratio": "21:9",
+      "width": 3840,
+      "height": 1646,
+      "language": "nl",
+      "file": "by-language/product-page-header--productPageHeader--nl.png"
+    },
+    {
+      "group": "product-page-header",
+      "spec": "productPageHeader",
+      "specLabel": "Product page header",
+      "ratio": "21:9",
+      "width": 3840,
+      "height": 1646,
+      "language": "or",
+      "file": "by-language/product-page-header--productPageHeader--or.png"
+    },
+    {
+      "group": "product-page-header",
+      "spec": "productPageHeader",
+      "specLabel": "Product page header",
+      "ratio": "21:9",
+      "width": 3840,
+      "height": 1646,
       "language": "pa",
       "file": "by-language/product-page-header--productPageHeader--pa.png"
+    },
+    {
+      "group": "product-page-header",
+      "spec": "productPageHeader",
+      "specLabel": "Product page header",
+      "ratio": "21:9",
+      "width": 3840,
+      "height": 1646,
+      "language": "pl",
+      "file": "by-language/product-page-header--productPageHeader--pl.png"
     },
     {
       "group": "product-page-header",
@@ -187,8 +257,28 @@
       "ratio": "21:9",
       "width": 3840,
       "height": 1646,
+      "language": "ro",
+      "file": "by-language/product-page-header--productPageHeader--ro.png"
+    },
+    {
+      "group": "product-page-header",
+      "spec": "productPageHeader",
+      "specLabel": "Product page header",
+      "ratio": "21:9",
+      "width": 3840,
+      "height": 1646,
       "language": "ru",
       "file": "by-language/product-page-header--productPageHeader--ru.png"
+    },
+    {
+      "group": "product-page-header",
+      "spec": "productPageHeader",
+      "specLabel": "Product page header",
+      "ratio": "21:9",
+      "width": 3840,
+      "height": 1646,
+      "language": "sv",
+      "file": "by-language/product-page-header--productPageHeader--sv.png"
     },
     {
       "group": "product-page-header",
@@ -217,8 +307,68 @@
       "ratio": "21:9",
       "width": 3840,
       "height": 1646,
+      "language": "th",
+      "file": "by-language/product-page-header--productPageHeader--th.png"
+    },
+    {
+      "group": "product-page-header",
+      "spec": "productPageHeader",
+      "specLabel": "Product page header",
+      "ratio": "21:9",
+      "width": 3840,
+      "height": 1646,
+      "language": "tr",
+      "file": "by-language/product-page-header--productPageHeader--tr.png"
+    },
+    {
+      "group": "product-page-header",
+      "spec": "productPageHeader",
+      "specLabel": "Product page header",
+      "ratio": "21:9",
+      "width": 3840,
+      "height": 1646,
+      "language": "uk",
+      "file": "by-language/product-page-header--productPageHeader--uk.png"
+    },
+    {
+      "group": "product-page-header",
+      "spec": "productPageHeader",
+      "specLabel": "Product page header",
+      "ratio": "21:9",
+      "width": 3840,
+      "height": 1646,
+      "language": "ur",
+      "file": "by-language/product-page-header--productPageHeader--ur.png"
+    },
+    {
+      "group": "product-page-header",
+      "spec": "productPageHeader",
+      "specLabel": "Product page header",
+      "ratio": "21:9",
+      "width": 3840,
+      "height": 1646,
+      "language": "vi",
+      "file": "by-language/product-page-header--productPageHeader--vi.png"
+    },
+    {
+      "group": "product-page-header",
+      "spec": "productPageHeader",
+      "specLabel": "Product page header",
+      "ratio": "21:9",
+      "width": 3840,
+      "height": 1646,
       "language": "zh-Hans",
       "file": "by-language/product-page-header--productPageHeader--zh-Hans.png"
+    },
+    {
+      "group": "product-page-header",
+      "spec": "productPageHeader",
+      "specLabel": "Product page header",
+      "ratio": "21:9",
+      "width": 3840,
+      "height": 1646,
+      "language": "zh-Hant",
+      "file": "by-language/product-page-header--productPageHeader--zh-Hant.png"
     },
     {
       "group": "search-results",
@@ -247,8 +397,28 @@
       "ratio": "3:2",
       "width": 2400,
       "height": 1600,
+      "language": "cs",
+      "file": "by-language/search-results--searchResults--cs.png"
+    },
+    {
+      "group": "search-results",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
       "language": "de",
       "file": "by-language/search-results--searchResults--de.png"
+    },
+    {
+      "group": "search-results",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "el",
+      "file": "by-language/search-results--searchResults--el.png"
     },
     {
       "group": "search-results",
@@ -317,6 +487,16 @@
       "ratio": "3:2",
       "width": 2400,
       "height": 1600,
+      "language": "id",
+      "file": "by-language/search-results--searchResults--id.png"
+    },
+    {
+      "group": "search-results",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
       "language": "it",
       "file": "by-language/search-results--searchResults--it.png"
     },
@@ -377,8 +557,48 @@
       "ratio": "3:2",
       "width": 2400,
       "height": 1600,
+      "language": "ms",
+      "file": "by-language/search-results--searchResults--ms.png"
+    },
+    {
+      "group": "search-results",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "nl",
+      "file": "by-language/search-results--searchResults--nl.png"
+    },
+    {
+      "group": "search-results",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "or",
+      "file": "by-language/search-results--searchResults--or.png"
+    },
+    {
+      "group": "search-results",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
       "language": "pa",
       "file": "by-language/search-results--searchResults--pa.png"
+    },
+    {
+      "group": "search-results",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "pl",
+      "file": "by-language/search-results--searchResults--pl.png"
     },
     {
       "group": "search-results",
@@ -397,8 +617,28 @@
       "ratio": "3:2",
       "width": 2400,
       "height": 1600,
+      "language": "ro",
+      "file": "by-language/search-results--searchResults--ro.png"
+    },
+    {
+      "group": "search-results",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
       "language": "ru",
       "file": "by-language/search-results--searchResults--ru.png"
+    },
+    {
+      "group": "search-results",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "sv",
+      "file": "by-language/search-results--searchResults--sv.png"
     },
     {
       "group": "search-results",
@@ -427,8 +667,68 @@
       "ratio": "3:2",
       "width": 2400,
       "height": 1600,
+      "language": "th",
+      "file": "by-language/search-results--searchResults--th.png"
+    },
+    {
+      "group": "search-results",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "tr",
+      "file": "by-language/search-results--searchResults--tr.png"
+    },
+    {
+      "group": "search-results",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "uk",
+      "file": "by-language/search-results--searchResults--uk.png"
+    },
+    {
+      "group": "search-results",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "ur",
+      "file": "by-language/search-results--searchResults--ur.png"
+    },
+    {
+      "group": "search-results",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "vi",
+      "file": "by-language/search-results--searchResults--vi.png"
+    },
+    {
+      "group": "search-results",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
       "language": "zh-Hans",
       "file": "by-language/search-results--searchResults--zh-Hans.png"
+    },
+    {
+      "group": "search-results",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "zh-Hant",
+      "file": "by-language/search-results--searchResults--zh-Hant.png"
     }
   ]
 }

@@ -119,6 +119,7 @@ struct RootView: View {
                 onFinish: { hasCompletedOnboarding = true },
                 onRequestAccess: { await permissionHandler.requestPermission() }
             )
+            .modifier(RootLanguageEnvironment(languageStore: languageStore))
         }
         .onChange(of: scenePhase) { _, newPhase in
             Self.saveCachedLibraryReads(on: newPhase)

@@ -4,7 +4,7 @@
 //
 // This is a SCAFFOLD, and it is safe to rerun. Only the `en` entry comes from
 // the doc; every other entry is carried forward from the file already on disk,
-// so the 20 translated listings survive a rerun after the English copy changes.
+// so translated listings survive a rerun after the English copy changes.
 // Clearing a translated field takes `--force`, and that is the only way it can
 // happen: a scaffold that blanks twenty languages of hand-translated copy on
 // its next run is a data-loss bug, not a convenience.
@@ -18,6 +18,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { APP_STORE_LISTING_LANGUAGES } from './app-store-locales.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -50,10 +51,7 @@ const LIMITS = {
  */
 const TRANSLATED = ['subtitle', 'promotionalText', 'description', 'keywords', 'whatsNew'];
 
-const LANGUAGES = [
-  'hi', 'bn', 'ta', 'te', 'mr', 'gu', 'kn', 'ml', 'pa',
-  'es', 'fr', 'de', 'pt-BR', 'it', 'ja', 'ko', 'zh-Hans', 'ru', 'ar', 'he',
-];
+const LANGUAGES = APP_STORE_LISTING_LANGUAGES.filter(code => code !== 'en');
 
 const doc = readFileSync(join(ROOT, 'docs/APP_STORE_LISTING.md'), 'utf8');
 
@@ -113,7 +111,7 @@ const replaced = [];
  *
  * A value the scaffold has wins (for `en` that is the doc, which is the point
  * of the script). An empty scaffold value never replaces text already in the
- * file, because the non-`en` entries exist to hold twenty languages of
+ * file, because the non-`en` entries exist to hold the languages of
  * translated copy the scaffold knows nothing about. `--force` is the explicit
  * override for clearing a field on purpose.
  */
@@ -150,7 +148,7 @@ for (const code of LANGUAGES) {
   const entry = {
     // Pre-filled, not left blank: the app name is the brand and is the same
     // word in every storefront. Leaving it empty would make the validator
-    // report 20 missing fields that must never be translated.
+    // report missing fields that must never be translated.
     name: english.name,
   };
   for (const field of TRANSLATED) {
@@ -176,7 +174,7 @@ const out = {
   _limits: LIMITS,
   _pendingDecision: typeof existing._pendingDecision === 'string' && existing._pendingDecision.trim()
     ? existing._pendingDecision
-    : 'Name and subtitle: TidyByte: Photo Cleaner / Swipe to free up storage, the same name in all 21 storefronts. Translations are machine-drafted and need a native review. Keywords are an ASO hypothesis without App Store search-term data (see docs/APP_STORE_LISTING.md section 4).',
+    : 'Name and subtitle: TidyByte: Photo Cleaner / Swipe to free up storage, the same name in all storefronts. Translations are machine-drafted and need a native review. Keywords are an ASO hypothesis without App Store search-term data (see docs/APP_STORE_LISTING.md section 4).',
   en,
   ...listings,
   ...Object.fromEntries(unexpected.map((key) => [key, existing[key]])),

@@ -38,8 +38,28 @@
       "ratio": "16:9",
       "width": 1920,
       "height": 1080,
+      "language": "cs",
+      "file": "by-language/duplicate-finder--eventCard--cs.png"
+    },
+    {
+      "group": "duplicate-finder",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
       "language": "de",
       "file": "by-language/duplicate-finder--eventCard--de.png"
+    },
+    {
+      "group": "duplicate-finder",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "language": "el",
+      "file": "by-language/duplicate-finder--eventCard--el.png"
     },
     {
       "group": "duplicate-finder",
@@ -108,6 +128,16 @@
       "ratio": "16:9",
       "width": 1920,
       "height": 1080,
+      "language": "id",
+      "file": "by-language/duplicate-finder--eventCard--id.png"
+    },
+    {
+      "group": "duplicate-finder",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
       "language": "it",
       "file": "by-language/duplicate-finder--eventCard--it.png"
     },
@@ -168,8 +198,48 @@
       "ratio": "16:9",
       "width": 1920,
       "height": 1080,
+      "language": "ms",
+      "file": "by-language/duplicate-finder--eventCard--ms.png"
+    },
+    {
+      "group": "duplicate-finder",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "language": "nl",
+      "file": "by-language/duplicate-finder--eventCard--nl.png"
+    },
+    {
+      "group": "duplicate-finder",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "language": "or",
+      "file": "by-language/duplicate-finder--eventCard--or.png"
+    },
+    {
+      "group": "duplicate-finder",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
       "language": "pa",
       "file": "by-language/duplicate-finder--eventCard--pa.png"
+    },
+    {
+      "group": "duplicate-finder",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "language": "pl",
+      "file": "by-language/duplicate-finder--eventCard--pl.png"
     },
     {
       "group": "duplicate-finder",
@@ -188,8 +258,28 @@
       "ratio": "16:9",
       "width": 1920,
       "height": 1080,
+      "language": "ro",
+      "file": "by-language/duplicate-finder--eventCard--ro.png"
+    },
+    {
+      "group": "duplicate-finder",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
       "language": "ru",
       "file": "by-language/duplicate-finder--eventCard--ru.png"
+    },
+    {
+      "group": "duplicate-finder",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "language": "sv",
+      "file": "by-language/duplicate-finder--eventCard--sv.png"
     },
     {
       "group": "duplicate-finder",
@@ -218,8 +308,68 @@
       "ratio": "16:9",
       "width": 1920,
       "height": 1080,
+      "language": "th",
+      "file": "by-language/duplicate-finder--eventCard--th.png"
+    },
+    {
+      "group": "duplicate-finder",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "language": "tr",
+      "file": "by-language/duplicate-finder--eventCard--tr.png"
+    },
+    {
+      "group": "duplicate-finder",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "language": "uk",
+      "file": "by-language/duplicate-finder--eventCard--uk.png"
+    },
+    {
+      "group": "duplicate-finder",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "language": "ur",
+      "file": "by-language/duplicate-finder--eventCard--ur.png"
+    },
+    {
+      "group": "duplicate-finder",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "language": "vi",
+      "file": "by-language/duplicate-finder--eventCard--vi.png"
+    },
+    {
+      "group": "duplicate-finder",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
       "language": "zh-Hans",
       "file": "by-language/duplicate-finder--eventCard--zh-Hans.png"
+    },
+    {
+      "group": "duplicate-finder",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "language": "zh-Hant",
+      "file": "by-language/duplicate-finder--eventCard--zh-Hant.png"
     },
     {
       "group": "duplicate-finder",
@@ -248,8 +398,28 @@
       "ratio": "9:16",
       "width": 1080,
       "height": 1920,
+      "language": "cs",
+      "file": "by-language/duplicate-finder--eventDetails--cs.png"
+    },
+    {
+      "group": "duplicate-finder",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
       "language": "de",
       "file": "by-language/duplicate-finder--eventDetails--de.png"
+    },
+    {
+      "group": "duplicate-finder",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "language": "el",
+      "file": "by-language/duplicate-finder--eventDetails--el.png"
     },
     {
       "group": "duplicate-finder",
@@ -318,6 +488,16 @@
       "ratio": "9:16",
       "width": 1080,
       "height": 1920,
+      "language": "id",
+      "file": "by-language/duplicate-finder--eventDetails--id.png"
+    },
+    {
+      "group": "duplicate-finder",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
       "language": "it",
       "file": "by-language/duplicate-finder--eventDetails--it.png"
     },
@@ -378,8 +558,48 @@
       "ratio": "9:16",
       "width": 1080,
       "height": 1920,
+      "language": "ms",
+      "file": "by-language/duplicate-finder--eventDetails--ms.png"
+    },
+    {
+      "group": "duplicate-finder",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "language": "nl",
+      "file": "by-language/duplicate-finder--eventDetails--nl.png"
+    },
+    {
+      "group": "duplicate-finder",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "language": "or",
+      "file": "by-language/duplicate-finder--eventDetails--or.png"
+    },
+    {
+      "group": "duplicate-finder",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
       "language": "pa",
       "file": "by-language/duplicate-finder--eventDetails--pa.png"
+    },
+    {
+      "group": "duplicate-finder",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "language": "pl",
+      "file": "by-language/duplicate-finder--eventDetails--pl.png"
     },
     {
       "group": "duplicate-finder",
@@ -398,8 +618,28 @@
       "ratio": "9:16",
       "width": 1080,
       "height": 1920,
+      "language": "ro",
+      "file": "by-language/duplicate-finder--eventDetails--ro.png"
+    },
+    {
+      "group": "duplicate-finder",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
       "language": "ru",
       "file": "by-language/duplicate-finder--eventDetails--ru.png"
+    },
+    {
+      "group": "duplicate-finder",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "language": "sv",
+      "file": "by-language/duplicate-finder--eventDetails--sv.png"
     },
     {
       "group": "duplicate-finder",
@@ -428,8 +668,68 @@
       "ratio": "9:16",
       "width": 1080,
       "height": 1920,
+      "language": "th",
+      "file": "by-language/duplicate-finder--eventDetails--th.png"
+    },
+    {
+      "group": "duplicate-finder",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "language": "tr",
+      "file": "by-language/duplicate-finder--eventDetails--tr.png"
+    },
+    {
+      "group": "duplicate-finder",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "language": "uk",
+      "file": "by-language/duplicate-finder--eventDetails--uk.png"
+    },
+    {
+      "group": "duplicate-finder",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "language": "ur",
+      "file": "by-language/duplicate-finder--eventDetails--ur.png"
+    },
+    {
+      "group": "duplicate-finder",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "language": "vi",
+      "file": "by-language/duplicate-finder--eventDetails--vi.png"
+    },
+    {
+      "group": "duplicate-finder",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
       "language": "zh-Hans",
       "file": "by-language/duplicate-finder--eventDetails--zh-Hans.png"
+    },
+    {
+      "group": "duplicate-finder",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "language": "zh-Hant",
+      "file": "by-language/duplicate-finder--eventDetails--zh-Hant.png"
     },
     {
       "group": "screenshot-cleanup",
@@ -458,8 +758,28 @@
       "ratio": "16:9",
       "width": 1920,
       "height": 1080,
+      "language": "cs",
+      "file": "by-language/screenshot-cleanup--eventCard--cs.png"
+    },
+    {
+      "group": "screenshot-cleanup",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
       "language": "de",
       "file": "by-language/screenshot-cleanup--eventCard--de.png"
+    },
+    {
+      "group": "screenshot-cleanup",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "language": "el",
+      "file": "by-language/screenshot-cleanup--eventCard--el.png"
     },
     {
       "group": "screenshot-cleanup",
@@ -528,6 +848,16 @@
       "ratio": "16:9",
       "width": 1920,
       "height": 1080,
+      "language": "id",
+      "file": "by-language/screenshot-cleanup--eventCard--id.png"
+    },
+    {
+      "group": "screenshot-cleanup",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
       "language": "it",
       "file": "by-language/screenshot-cleanup--eventCard--it.png"
     },
@@ -588,8 +918,48 @@
       "ratio": "16:9",
       "width": 1920,
       "height": 1080,
+      "language": "ms",
+      "file": "by-language/screenshot-cleanup--eventCard--ms.png"
+    },
+    {
+      "group": "screenshot-cleanup",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "language": "nl",
+      "file": "by-language/screenshot-cleanup--eventCard--nl.png"
+    },
+    {
+      "group": "screenshot-cleanup",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "language": "or",
+      "file": "by-language/screenshot-cleanup--eventCard--or.png"
+    },
+    {
+      "group": "screenshot-cleanup",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
       "language": "pa",
       "file": "by-language/screenshot-cleanup--eventCard--pa.png"
+    },
+    {
+      "group": "screenshot-cleanup",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "language": "pl",
+      "file": "by-language/screenshot-cleanup--eventCard--pl.png"
     },
     {
       "group": "screenshot-cleanup",
@@ -608,8 +978,28 @@
       "ratio": "16:9",
       "width": 1920,
       "height": 1080,
+      "language": "ro",
+      "file": "by-language/screenshot-cleanup--eventCard--ro.png"
+    },
+    {
+      "group": "screenshot-cleanup",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
       "language": "ru",
       "file": "by-language/screenshot-cleanup--eventCard--ru.png"
+    },
+    {
+      "group": "screenshot-cleanup",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "language": "sv",
+      "file": "by-language/screenshot-cleanup--eventCard--sv.png"
     },
     {
       "group": "screenshot-cleanup",
@@ -638,8 +1028,68 @@
       "ratio": "16:9",
       "width": 1920,
       "height": 1080,
+      "language": "th",
+      "file": "by-language/screenshot-cleanup--eventCard--th.png"
+    },
+    {
+      "group": "screenshot-cleanup",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "language": "tr",
+      "file": "by-language/screenshot-cleanup--eventCard--tr.png"
+    },
+    {
+      "group": "screenshot-cleanup",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "language": "uk",
+      "file": "by-language/screenshot-cleanup--eventCard--uk.png"
+    },
+    {
+      "group": "screenshot-cleanup",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "language": "ur",
+      "file": "by-language/screenshot-cleanup--eventCard--ur.png"
+    },
+    {
+      "group": "screenshot-cleanup",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "language": "vi",
+      "file": "by-language/screenshot-cleanup--eventCard--vi.png"
+    },
+    {
+      "group": "screenshot-cleanup",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
       "language": "zh-Hans",
       "file": "by-language/screenshot-cleanup--eventCard--zh-Hans.png"
+    },
+    {
+      "group": "screenshot-cleanup",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "language": "zh-Hant",
+      "file": "by-language/screenshot-cleanup--eventCard--zh-Hant.png"
     },
     {
       "group": "screenshot-cleanup",
@@ -668,8 +1118,28 @@
       "ratio": "9:16",
       "width": 1080,
       "height": 1920,
+      "language": "cs",
+      "file": "by-language/screenshot-cleanup--eventDetails--cs.png"
+    },
+    {
+      "group": "screenshot-cleanup",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
       "language": "de",
       "file": "by-language/screenshot-cleanup--eventDetails--de.png"
+    },
+    {
+      "group": "screenshot-cleanup",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "language": "el",
+      "file": "by-language/screenshot-cleanup--eventDetails--el.png"
     },
     {
       "group": "screenshot-cleanup",
@@ -738,6 +1208,16 @@
       "ratio": "9:16",
       "width": 1080,
       "height": 1920,
+      "language": "id",
+      "file": "by-language/screenshot-cleanup--eventDetails--id.png"
+    },
+    {
+      "group": "screenshot-cleanup",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
       "language": "it",
       "file": "by-language/screenshot-cleanup--eventDetails--it.png"
     },
@@ -798,8 +1278,48 @@
       "ratio": "9:16",
       "width": 1080,
       "height": 1920,
+      "language": "ms",
+      "file": "by-language/screenshot-cleanup--eventDetails--ms.png"
+    },
+    {
+      "group": "screenshot-cleanup",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "language": "nl",
+      "file": "by-language/screenshot-cleanup--eventDetails--nl.png"
+    },
+    {
+      "group": "screenshot-cleanup",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "language": "or",
+      "file": "by-language/screenshot-cleanup--eventDetails--or.png"
+    },
+    {
+      "group": "screenshot-cleanup",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
       "language": "pa",
       "file": "by-language/screenshot-cleanup--eventDetails--pa.png"
+    },
+    {
+      "group": "screenshot-cleanup",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "language": "pl",
+      "file": "by-language/screenshot-cleanup--eventDetails--pl.png"
     },
     {
       "group": "screenshot-cleanup",
@@ -818,8 +1338,28 @@
       "ratio": "9:16",
       "width": 1080,
       "height": 1920,
+      "language": "ro",
+      "file": "by-language/screenshot-cleanup--eventDetails--ro.png"
+    },
+    {
+      "group": "screenshot-cleanup",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
       "language": "ru",
       "file": "by-language/screenshot-cleanup--eventDetails--ru.png"
+    },
+    {
+      "group": "screenshot-cleanup",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "language": "sv",
+      "file": "by-language/screenshot-cleanup--eventDetails--sv.png"
     },
     {
       "group": "screenshot-cleanup",
@@ -848,8 +1388,68 @@
       "ratio": "9:16",
       "width": 1080,
       "height": 1920,
+      "language": "th",
+      "file": "by-language/screenshot-cleanup--eventDetails--th.png"
+    },
+    {
+      "group": "screenshot-cleanup",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "language": "tr",
+      "file": "by-language/screenshot-cleanup--eventDetails--tr.png"
+    },
+    {
+      "group": "screenshot-cleanup",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "language": "uk",
+      "file": "by-language/screenshot-cleanup--eventDetails--uk.png"
+    },
+    {
+      "group": "screenshot-cleanup",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "language": "ur",
+      "file": "by-language/screenshot-cleanup--eventDetails--ur.png"
+    },
+    {
+      "group": "screenshot-cleanup",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "language": "vi",
+      "file": "by-language/screenshot-cleanup--eventDetails--vi.png"
+    },
+    {
+      "group": "screenshot-cleanup",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
       "language": "zh-Hans",
       "file": "by-language/screenshot-cleanup--eventDetails--zh-Hans.png"
+    },
+    {
+      "group": "screenshot-cleanup",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "language": "zh-Hant",
+      "file": "by-language/screenshot-cleanup--eventDetails--zh-Hant.png"
     },
     {
       "group": "storage-checkup",
@@ -878,8 +1478,28 @@
       "ratio": "16:9",
       "width": 1920,
       "height": 1080,
+      "language": "cs",
+      "file": "by-language/storage-checkup--eventCard--cs.png"
+    },
+    {
+      "group": "storage-checkup",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
       "language": "de",
       "file": "by-language/storage-checkup--eventCard--de.png"
+    },
+    {
+      "group": "storage-checkup",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "language": "el",
+      "file": "by-language/storage-checkup--eventCard--el.png"
     },
     {
       "group": "storage-checkup",
@@ -948,6 +1568,16 @@
       "ratio": "16:9",
       "width": 1920,
       "height": 1080,
+      "language": "id",
+      "file": "by-language/storage-checkup--eventCard--id.png"
+    },
+    {
+      "group": "storage-checkup",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
       "language": "it",
       "file": "by-language/storage-checkup--eventCard--it.png"
     },
@@ -1008,8 +1638,48 @@
       "ratio": "16:9",
       "width": 1920,
       "height": 1080,
+      "language": "ms",
+      "file": "by-language/storage-checkup--eventCard--ms.png"
+    },
+    {
+      "group": "storage-checkup",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "language": "nl",
+      "file": "by-language/storage-checkup--eventCard--nl.png"
+    },
+    {
+      "group": "storage-checkup",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "language": "or",
+      "file": "by-language/storage-checkup--eventCard--or.png"
+    },
+    {
+      "group": "storage-checkup",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
       "language": "pa",
       "file": "by-language/storage-checkup--eventCard--pa.png"
+    },
+    {
+      "group": "storage-checkup",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "language": "pl",
+      "file": "by-language/storage-checkup--eventCard--pl.png"
     },
     {
       "group": "storage-checkup",
@@ -1028,8 +1698,28 @@
       "ratio": "16:9",
       "width": 1920,
       "height": 1080,
+      "language": "ro",
+      "file": "by-language/storage-checkup--eventCard--ro.png"
+    },
+    {
+      "group": "storage-checkup",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
       "language": "ru",
       "file": "by-language/storage-checkup--eventCard--ru.png"
+    },
+    {
+      "group": "storage-checkup",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "language": "sv",
+      "file": "by-language/storage-checkup--eventCard--sv.png"
     },
     {
       "group": "storage-checkup",
@@ -1058,8 +1748,68 @@
       "ratio": "16:9",
       "width": 1920,
       "height": 1080,
+      "language": "th",
+      "file": "by-language/storage-checkup--eventCard--th.png"
+    },
+    {
+      "group": "storage-checkup",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "language": "tr",
+      "file": "by-language/storage-checkup--eventCard--tr.png"
+    },
+    {
+      "group": "storage-checkup",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "language": "uk",
+      "file": "by-language/storage-checkup--eventCard--uk.png"
+    },
+    {
+      "group": "storage-checkup",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "language": "ur",
+      "file": "by-language/storage-checkup--eventCard--ur.png"
+    },
+    {
+      "group": "storage-checkup",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "language": "vi",
+      "file": "by-language/storage-checkup--eventCard--vi.png"
+    },
+    {
+      "group": "storage-checkup",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
       "language": "zh-Hans",
       "file": "by-language/storage-checkup--eventCard--zh-Hans.png"
+    },
+    {
+      "group": "storage-checkup",
+      "spec": "eventCard",
+      "specLabel": "In-App Event card",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "language": "zh-Hant",
+      "file": "by-language/storage-checkup--eventCard--zh-Hant.png"
     },
     {
       "group": "storage-checkup",
@@ -1088,8 +1838,28 @@
       "ratio": "9:16",
       "width": 1080,
       "height": 1920,
+      "language": "cs",
+      "file": "by-language/storage-checkup--eventDetails--cs.png"
+    },
+    {
+      "group": "storage-checkup",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
       "language": "de",
       "file": "by-language/storage-checkup--eventDetails--de.png"
+    },
+    {
+      "group": "storage-checkup",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "language": "el",
+      "file": "by-language/storage-checkup--eventDetails--el.png"
     },
     {
       "group": "storage-checkup",
@@ -1158,6 +1928,16 @@
       "ratio": "9:16",
       "width": 1080,
       "height": 1920,
+      "language": "id",
+      "file": "by-language/storage-checkup--eventDetails--id.png"
+    },
+    {
+      "group": "storage-checkup",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
       "language": "it",
       "file": "by-language/storage-checkup--eventDetails--it.png"
     },
@@ -1218,8 +1998,48 @@
       "ratio": "9:16",
       "width": 1080,
       "height": 1920,
+      "language": "ms",
+      "file": "by-language/storage-checkup--eventDetails--ms.png"
+    },
+    {
+      "group": "storage-checkup",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "language": "nl",
+      "file": "by-language/storage-checkup--eventDetails--nl.png"
+    },
+    {
+      "group": "storage-checkup",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "language": "or",
+      "file": "by-language/storage-checkup--eventDetails--or.png"
+    },
+    {
+      "group": "storage-checkup",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
       "language": "pa",
       "file": "by-language/storage-checkup--eventDetails--pa.png"
+    },
+    {
+      "group": "storage-checkup",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "language": "pl",
+      "file": "by-language/storage-checkup--eventDetails--pl.png"
     },
     {
       "group": "storage-checkup",
@@ -1238,8 +2058,28 @@
       "ratio": "9:16",
       "width": 1080,
       "height": 1920,
+      "language": "ro",
+      "file": "by-language/storage-checkup--eventDetails--ro.png"
+    },
+    {
+      "group": "storage-checkup",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
       "language": "ru",
       "file": "by-language/storage-checkup--eventDetails--ru.png"
+    },
+    {
+      "group": "storage-checkup",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "language": "sv",
+      "file": "by-language/storage-checkup--eventDetails--sv.png"
     },
     {
       "group": "storage-checkup",
@@ -1268,8 +2108,68 @@
       "ratio": "9:16",
       "width": 1080,
       "height": 1920,
+      "language": "th",
+      "file": "by-language/storage-checkup--eventDetails--th.png"
+    },
+    {
+      "group": "storage-checkup",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "language": "tr",
+      "file": "by-language/storage-checkup--eventDetails--tr.png"
+    },
+    {
+      "group": "storage-checkup",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "language": "uk",
+      "file": "by-language/storage-checkup--eventDetails--uk.png"
+    },
+    {
+      "group": "storage-checkup",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "language": "ur",
+      "file": "by-language/storage-checkup--eventDetails--ur.png"
+    },
+    {
+      "group": "storage-checkup",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "language": "vi",
+      "file": "by-language/storage-checkup--eventDetails--vi.png"
+    },
+    {
+      "group": "storage-checkup",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
       "language": "zh-Hans",
       "file": "by-language/storage-checkup--eventDetails--zh-Hans.png"
+    },
+    {
+      "group": "storage-checkup",
+      "spec": "eventDetails",
+      "specLabel": "In-App Event details",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "language": "zh-Hant",
+      "file": "by-language/storage-checkup--eventDetails--zh-Hant.png"
     }
   ]
 }

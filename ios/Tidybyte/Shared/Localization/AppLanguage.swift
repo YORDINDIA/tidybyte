@@ -39,6 +39,21 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
     case russian = "ru"
     case arabic = "ar"
     case hebrew = "he"
+    case chineseTraditional = "zh-Hant"
+    case indonesian = "id"
+    case vietnamese = "vi"
+    case thai = "th"
+    case turkish = "tr"
+    case polish = "pl"
+    case dutch = "nl"
+    case ukrainian = "uk"
+    case malay = "ms"
+    case romanian = "ro"
+    case czech = "cs"
+    case greek = "el"
+    case swedish = "sv"
+    case urdu = "ur"
+    case odia = "or"
 
     var id: String { rawValue }
 
@@ -82,6 +97,21 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
         case .russian: "Русский"
         case .arabic: "العربية"
         case .hebrew: "עברית"
+        case .chineseTraditional: "繁體中文"
+        case .indonesian: "Bahasa Indonesia"
+        case .vietnamese: "Tiếng Việt"
+        case .thai: "ไทย"
+        case .turkish: "Türkçe"
+        case .polish: "Polski"
+        case .dutch: "Nederlands"
+        case .ukrainian: "Українська"
+        case .malay: "Bahasa Melayu"
+        case .romanian: "Română"
+        case .czech: "Čeština"
+        case .greek: "Ελληνικά"
+        case .swedish: "Svenska"
+        case .urdu: "اردو"
+        case .odia: "ଓଡ଼ିଆ"
         }
     }
 
@@ -89,7 +119,7 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
     /// injects at the root; see `LanguageStore.layoutDirection`.
     var isRightToLeft: Bool {
         switch self {
-        case .arabic, .hebrew: true
+        case .arabic, .hebrew, .urdu: true
         default: false
         }
     }
@@ -98,9 +128,8 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
     /// language TidyByte does not ship.
     ///
     /// Matching walks the device's full preference list, so a device set to
-    /// `["pt-PT", "en-GB"]` lands on English rather than falling back to
-    /// English by accident — and a device set to `["pt-PT"]` alone correctly
-    /// reports "not supported" so Settings can say so.
+    /// an unsupported language followed by French lands on French. If none
+    /// match, Settings can show that the device languages are unsupported.
     static func matchingDeviceLanguage(preferred: [String] = Locale.preferredLanguages) -> AppLanguage? {
         for identifier in preferred {
             if let match = match(identifier: identifier) { return match }
@@ -115,12 +144,9 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
     ///
     /// - `pt-BR` is the only Portuguese we ship, so every Portuguese variant
     ///   resolves to it.
-    /// - Chinese resolves by script *and* by region. `zh-Hant`, `zh-TW`,
-    ///   `zh-HK` and `zh-MO` are Traditional and deliberately do not match:
-    ///   showing Simplified to a Traditional reader is worse than falling back
-    ///   to English, which at least is a language they may read. An explicit
-    ///   `Hans` script outranks the region, so `zh-Hans-HK` and `zh-Hans-TW`
-    ///   resolve to Simplified rather than falling back.
+    /// - Chinese resolves by script, then by region. An explicit script wins.
+    ///   Otherwise Taiwan, Hong Kong, and Macao resolve to Traditional; other
+    ///   Chinese preferences resolve to Simplified.
     static func match(identifier: String) -> AppLanguage? {
         let tag = identifier.replacingOccurrences(of: "_", with: "-")
         let parts = tag.split(separator: "-").map(String.init)
@@ -130,15 +156,12 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
             // A singleton starts an extension or private-use suffix. Its values
             // cannot select the language’s script or region.
             let subtags = parts.dropFirst().prefix { $0.count > 1 }.map { $0.lowercased() }
-            if subtags.contains("hant") { return nil }
-            // An explicit script wins over the region. `zh-Hans-HK`,
-            // `zh-Hans-MO` and `zh-Hans-TW` name Simplified directly, so the
-            // Traditional-region rule below must not override them into the
-            // English fallback.
+            if subtags.contains("hant") { return .chineseTraditional }
+            // An explicit script wins over the region, including zh-Hans-HK.
             if subtags.contains("hans") { return .chineseSimplified }
             // Regions that imply Traditional even without a script subtag.
             let traditionalRegions: Set<String> = ["tw", "hk", "mo"]
-            if subtags.contains(where: { traditionalRegions.contains($0) }) { return nil }
+            if subtags.contains(where: { traditionalRegions.contains($0) }) { return .chineseTraditional }
             return .chineseSimplified
         }
 
@@ -163,6 +186,20 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
         case "ru": return .russian
         case "ar": return .arabic
         case "he": return .hebrew
+        case "id": return .indonesian
+        case "vi": return .vietnamese
+        case "th": return .thai
+        case "tr": return .turkish
+        case "pl": return .polish
+        case "nl": return .dutch
+        case "uk": return .ukrainian
+        case "ms": return .malay
+        case "ro": return .romanian
+        case "cs": return .czech
+        case "el": return .greek
+        case "sv": return .swedish
+        case "ur": return .urdu
+        case "or": return .odia
         default: return nil
         }
     }

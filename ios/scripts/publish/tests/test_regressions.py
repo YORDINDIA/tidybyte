@@ -133,6 +133,30 @@ class ReleaseRegressions(unittest.TestCase):
                              cwd=IOS, capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
 
+    def test_new_storefronts_are_planned_for_both_resources_without_writes(self):
+        # The iOS development-region codes aren't all legal storefront codes.
+        expansion = ("zh-Hant", "id", "vi", "th", "tr", "pl", "nl-NL", "uk",
+                     "ms", "ro", "cs", "el", "sv", "ur-PK", "or-IN", "es-MX")
+        seed = dict(state=EDITABLE[0], versionRows=[dict(id="en", attributes=dict(locale="en-US"))],
+                    infoRows=[dict(id="en-info", attributes=dict(locale="en-US"))])
+        prepare = run_cli("publish", ["prepare", "--dry-run"], **seed)
+        self.assertEqual(prepare.returncode, 0, prepare.stderr)
+        for locale in expansion:
+            for resource in ("appStoreVersionLocalizations", "appInfoLocalizations"):
+                self.assertIn(f"[dry-run] POST /v1/{resource}  {locale}", prepare.stdout)
+        self.assertNotRegex(prepare.stdout, r"(?m)^WRITE ")
+
+        details = run_cli("publish", ["details", "--dry-run", "--create"], **seed)
+        self.assertEqual(details.returncode, 0, details.stderr)
+        self.assertIn("[dry-run] PATCH /v1/appStoreVersionLocalizations/en", details.stdout)
+        self.assertIn("Use publish:prepare", details.stdout)
+        self.assertNotRegex(details.stdout, r"(?m)^WRITE ")
+
+        unavailable = run_cli("publish", ["details", "--dry-run", "--create"], state="READY_FOR_DISTRIBUTION")
+        self.assertNotEqual(unavailable.returncode, 0)
+        self.assertIn("No editable version", unavailable.stderr)
+        self.assertNotRegex(unavailable.stdout, r"(?m)^WRITE ")
+
     def test_details_repairs_required_urls_only_on_the_localizations_that_need_them(self):
         # PR #5, 75ad79c8. App Review reports a missing support URL per version localization.
         listings = json.loads((IOS / "docs/appstore/listings.json").read_text())
@@ -183,7 +207,7 @@ class ReleaseRegressions(unittest.TestCase):
             root = pathlib.Path(tmp)
             scripts = root / "scripts/localization"
             scripts.mkdir(parents=True)
-            for name in ("check-listings.mjs", "plural-categories.mjs"):
+            for name in ("check-listings.mjs", "app-store-locales.mjs"):
                 shutil.copy(IOS / "scripts/localization" / name, scripts)
             listing = root / "docs/appstore/listings.json"
             listing.parent.mkdir(parents=True)
@@ -198,6 +222,8 @@ class ReleaseRegressions(unittest.TestCase):
                     self.assertNotEqual(run.returncode, 0)
                     self.assertIn(f"missing:    {code}", run.stderr)
             self.assertIn("unexpected: unknown", check(dict(shipped, unknown=shipped["en"])).stderr)
+            self.assertIn("zh-Hant.keywords exceeds 100 UTF-8 bytes",
+                          check(dict(shipped, **{"zh-Hant": dict(shipped["zh-Hant"], keywords="圖" * 34)})).stderr)
             for code, word in [("en", "storage"), ("gu", "ગુજરાતી"), ("ml", "മലയാളം")]:
                 for keywords in ("one, two", "same,same", word):
                     with self.subTest(locale=code, keywords=keywords):
@@ -245,6 +271,9 @@ class ReleaseRegressions(unittest.TestCase):
             scripts.mkdir(parents=True)
             for name in ("publish.mjs", "asc.mjs", "plan.mjs"):
                 shutil.copy(HERE.parent / name, scripts)
+            localization = root / "scripts/localization"
+            localization.mkdir()
+            shutil.copy(IOS / "scripts/localization/app-store-locales.mjs", localization)
             shutil.copy(IOS / "project.yml", root)
             gallery = root / "docs/screenshots/ipad"
             gallery.mkdir(parents=True)

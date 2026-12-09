@@ -38,8 +38,28 @@
       "ratio": "3:2",
       "width": 2400,
       "height": 1600,
+      "language": "cs",
+      "file": "by-language/duplicate-photos--searchResults--cs.png"
+    },
+    {
+      "group": "duplicate-photos",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
       "language": "de",
       "file": "by-language/duplicate-photos--searchResults--de.png"
+    },
+    {
+      "group": "duplicate-photos",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "el",
+      "file": "by-language/duplicate-photos--searchResults--el.png"
     },
     {
       "group": "duplicate-photos",
@@ -108,6 +128,16 @@
       "ratio": "3:2",
       "width": 2400,
       "height": 1600,
+      "language": "id",
+      "file": "by-language/duplicate-photos--searchResults--id.png"
+    },
+    {
+      "group": "duplicate-photos",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
       "language": "it",
       "file": "by-language/duplicate-photos--searchResults--it.png"
     },
@@ -168,8 +198,48 @@
       "ratio": "3:2",
       "width": 2400,
       "height": 1600,
+      "language": "ms",
+      "file": "by-language/duplicate-photos--searchResults--ms.png"
+    },
+    {
+      "group": "duplicate-photos",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "nl",
+      "file": "by-language/duplicate-photos--searchResults--nl.png"
+    },
+    {
+      "group": "duplicate-photos",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "or",
+      "file": "by-language/duplicate-photos--searchResults--or.png"
+    },
+    {
+      "group": "duplicate-photos",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
       "language": "pa",
       "file": "by-language/duplicate-photos--searchResults--pa.png"
+    },
+    {
+      "group": "duplicate-photos",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "pl",
+      "file": "by-language/duplicate-photos--searchResults--pl.png"
     },
     {
       "group": "duplicate-photos",
@@ -188,8 +258,28 @@
       "ratio": "3:2",
       "width": 2400,
       "height": 1600,
+      "language": "ro",
+      "file": "by-language/duplicate-photos--searchResults--ro.png"
+    },
+    {
+      "group": "duplicate-photos",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
       "language": "ru",
       "file": "by-language/duplicate-photos--searchResults--ru.png"
+    },
+    {
+      "group": "duplicate-photos",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "sv",
+      "file": "by-language/duplicate-photos--searchResults--sv.png"
     },
     {
       "group": "duplicate-photos",
@@ -218,8 +308,68 @@
       "ratio": "3:2",
       "width": 2400,
       "height": 1600,
+      "language": "th",
+      "file": "by-language/duplicate-photos--searchResults--th.png"
+    },
+    {
+      "group": "duplicate-photos",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "tr",
+      "file": "by-language/duplicate-photos--searchResults--tr.png"
+    },
+    {
+      "group": "duplicate-photos",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "uk",
+      "file": "by-language/duplicate-photos--searchResults--uk.png"
+    },
+    {
+      "group": "duplicate-photos",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "ur",
+      "file": "by-language/duplicate-photos--searchResults--ur.png"
+    },
+    {
+      "group": "duplicate-photos",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "vi",
+      "file": "by-language/duplicate-photos--searchResults--vi.png"
+    },
+    {
+      "group": "duplicate-photos",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
       "language": "zh-Hans",
       "file": "by-language/duplicate-photos--searchResults--zh-Hans.png"
+    },
+    {
+      "group": "duplicate-photos",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "zh-Hant",
+      "file": "by-language/duplicate-photos--searchResults--zh-Hant.png"
     },
     {
       "group": "screenshot-cleaner",
@@ -248,8 +398,28 @@
       "ratio": "3:2",
       "width": 2400,
       "height": 1600,
+      "language": "cs",
+      "file": "by-language/screenshot-cleaner--searchResults--cs.png"
+    },
+    {
+      "group": "screenshot-cleaner",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
       "language": "de",
       "file": "by-language/screenshot-cleaner--searchResults--de.png"
+    },
+    {
+      "group": "screenshot-cleaner",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "el",
+      "file": "by-language/screenshot-cleaner--searchResults--el.png"
     },
     {
       "group": "screenshot-cleaner",
@@ -318,6 +488,16 @@
       "ratio": "3:2",
       "width": 2400,
       "height": 1600,
+      "language": "id",
+      "file": "by-language/screenshot-cleaner--searchResults--id.png"
+    },
+    {
+      "group": "screenshot-cleaner",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
       "language": "it",
       "file": "by-language/screenshot-cleaner--searchResults--it.png"
     },
@@ -378,8 +558,48 @@
       "ratio": "3:2",
       "width": 2400,
       "height": 1600,
+      "language": "ms",
+      "file": "by-language/screenshot-cleaner--searchResults--ms.png"
+    },
+    {
+      "group": "screenshot-cleaner",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "nl",
+      "file": "by-language/screenshot-cleaner--searchResults--nl.png"
+    },
+    {
+      "group": "screenshot-cleaner",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "or",
+      "file": "by-language/screenshot-cleaner--searchResults--or.png"
+    },
+    {
+      "group": "screenshot-cleaner",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
       "language": "pa",
       "file": "by-language/screenshot-cleaner--searchResults--pa.png"
+    },
+    {
+      "group": "screenshot-cleaner",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "pl",
+      "file": "by-language/screenshot-cleaner--searchResults--pl.png"
     },
     {
       "group": "screenshot-cleaner",
@@ -398,8 +618,28 @@
       "ratio": "3:2",
       "width": 2400,
       "height": 1600,
+      "language": "ro",
+      "file": "by-language/screenshot-cleaner--searchResults--ro.png"
+    },
+    {
+      "group": "screenshot-cleaner",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
       "language": "ru",
       "file": "by-language/screenshot-cleaner--searchResults--ru.png"
+    },
+    {
+      "group": "screenshot-cleaner",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "sv",
+      "file": "by-language/screenshot-cleaner--searchResults--sv.png"
     },
     {
       "group": "screenshot-cleaner",
@@ -428,8 +668,68 @@
       "ratio": "3:2",
       "width": 2400,
       "height": 1600,
+      "language": "th",
+      "file": "by-language/screenshot-cleaner--searchResults--th.png"
+    },
+    {
+      "group": "screenshot-cleaner",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "tr",
+      "file": "by-language/screenshot-cleaner--searchResults--tr.png"
+    },
+    {
+      "group": "screenshot-cleaner",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "uk",
+      "file": "by-language/screenshot-cleaner--searchResults--uk.png"
+    },
+    {
+      "group": "screenshot-cleaner",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "ur",
+      "file": "by-language/screenshot-cleaner--searchResults--ur.png"
+    },
+    {
+      "group": "screenshot-cleaner",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "vi",
+      "file": "by-language/screenshot-cleaner--searchResults--vi.png"
+    },
+    {
+      "group": "screenshot-cleaner",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
       "language": "zh-Hans",
       "file": "by-language/screenshot-cleaner--searchResults--zh-Hans.png"
+    },
+    {
+      "group": "screenshot-cleaner",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "zh-Hant",
+      "file": "by-language/screenshot-cleaner--searchResults--zh-Hant.png"
     },
     {
       "group": "storage-dashboard",
@@ -458,8 +758,28 @@
       "ratio": "3:2",
       "width": 2400,
       "height": 1600,
+      "language": "cs",
+      "file": "by-language/storage-dashboard--searchResults--cs.png"
+    },
+    {
+      "group": "storage-dashboard",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
       "language": "de",
       "file": "by-language/storage-dashboard--searchResults--de.png"
+    },
+    {
+      "group": "storage-dashboard",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "el",
+      "file": "by-language/storage-dashboard--searchResults--el.png"
     },
     {
       "group": "storage-dashboard",
@@ -528,6 +848,16 @@
       "ratio": "3:2",
       "width": 2400,
       "height": 1600,
+      "language": "id",
+      "file": "by-language/storage-dashboard--searchResults--id.png"
+    },
+    {
+      "group": "storage-dashboard",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
       "language": "it",
       "file": "by-language/storage-dashboard--searchResults--it.png"
     },
@@ -588,8 +918,48 @@
       "ratio": "3:2",
       "width": 2400,
       "height": 1600,
+      "language": "ms",
+      "file": "by-language/storage-dashboard--searchResults--ms.png"
+    },
+    {
+      "group": "storage-dashboard",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "nl",
+      "file": "by-language/storage-dashboard--searchResults--nl.png"
+    },
+    {
+      "group": "storage-dashboard",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "or",
+      "file": "by-language/storage-dashboard--searchResults--or.png"
+    },
+    {
+      "group": "storage-dashboard",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
       "language": "pa",
       "file": "by-language/storage-dashboard--searchResults--pa.png"
+    },
+    {
+      "group": "storage-dashboard",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "pl",
+      "file": "by-language/storage-dashboard--searchResults--pl.png"
     },
     {
       "group": "storage-dashboard",
@@ -608,8 +978,28 @@
       "ratio": "3:2",
       "width": 2400,
       "height": 1600,
+      "language": "ro",
+      "file": "by-language/storage-dashboard--searchResults--ro.png"
+    },
+    {
+      "group": "storage-dashboard",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
       "language": "ru",
       "file": "by-language/storage-dashboard--searchResults--ru.png"
+    },
+    {
+      "group": "storage-dashboard",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "sv",
+      "file": "by-language/storage-dashboard--searchResults--sv.png"
     },
     {
       "group": "storage-dashboard",
@@ -638,8 +1028,68 @@
       "ratio": "3:2",
       "width": 2400,
       "height": 1600,
+      "language": "th",
+      "file": "by-language/storage-dashboard--searchResults--th.png"
+    },
+    {
+      "group": "storage-dashboard",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "tr",
+      "file": "by-language/storage-dashboard--searchResults--tr.png"
+    },
+    {
+      "group": "storage-dashboard",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "uk",
+      "file": "by-language/storage-dashboard--searchResults--uk.png"
+    },
+    {
+      "group": "storage-dashboard",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "ur",
+      "file": "by-language/storage-dashboard--searchResults--ur.png"
+    },
+    {
+      "group": "storage-dashboard",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "vi",
+      "file": "by-language/storage-dashboard--searchResults--vi.png"
+    },
+    {
+      "group": "storage-dashboard",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
       "language": "zh-Hans",
       "file": "by-language/storage-dashboard--searchResults--zh-Hans.png"
+    },
+    {
+      "group": "storage-dashboard",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "zh-Hant",
+      "file": "by-language/storage-dashboard--searchResults--zh-Hant.png"
     },
     {
       "group": "swipe-cleanup",
@@ -668,8 +1118,28 @@
       "ratio": "3:2",
       "width": 2400,
       "height": 1600,
+      "language": "cs",
+      "file": "by-language/swipe-cleanup--searchResults--cs.png"
+    },
+    {
+      "group": "swipe-cleanup",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
       "language": "de",
       "file": "by-language/swipe-cleanup--searchResults--de.png"
+    },
+    {
+      "group": "swipe-cleanup",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "el",
+      "file": "by-language/swipe-cleanup--searchResults--el.png"
     },
     {
       "group": "swipe-cleanup",
@@ -738,6 +1208,16 @@
       "ratio": "3:2",
       "width": 2400,
       "height": 1600,
+      "language": "id",
+      "file": "by-language/swipe-cleanup--searchResults--id.png"
+    },
+    {
+      "group": "swipe-cleanup",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
       "language": "it",
       "file": "by-language/swipe-cleanup--searchResults--it.png"
     },
@@ -798,8 +1278,48 @@
       "ratio": "3:2",
       "width": 2400,
       "height": 1600,
+      "language": "ms",
+      "file": "by-language/swipe-cleanup--searchResults--ms.png"
+    },
+    {
+      "group": "swipe-cleanup",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "nl",
+      "file": "by-language/swipe-cleanup--searchResults--nl.png"
+    },
+    {
+      "group": "swipe-cleanup",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "or",
+      "file": "by-language/swipe-cleanup--searchResults--or.png"
+    },
+    {
+      "group": "swipe-cleanup",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
       "language": "pa",
       "file": "by-language/swipe-cleanup--searchResults--pa.png"
+    },
+    {
+      "group": "swipe-cleanup",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "pl",
+      "file": "by-language/swipe-cleanup--searchResults--pl.png"
     },
     {
       "group": "swipe-cleanup",
@@ -818,8 +1338,28 @@
       "ratio": "3:2",
       "width": 2400,
       "height": 1600,
+      "language": "ro",
+      "file": "by-language/swipe-cleanup--searchResults--ro.png"
+    },
+    {
+      "group": "swipe-cleanup",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
       "language": "ru",
       "file": "by-language/swipe-cleanup--searchResults--ru.png"
+    },
+    {
+      "group": "swipe-cleanup",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "sv",
+      "file": "by-language/swipe-cleanup--searchResults--sv.png"
     },
     {
       "group": "swipe-cleanup",
@@ -848,8 +1388,68 @@
       "ratio": "3:2",
       "width": 2400,
       "height": 1600,
+      "language": "th",
+      "file": "by-language/swipe-cleanup--searchResults--th.png"
+    },
+    {
+      "group": "swipe-cleanup",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "tr",
+      "file": "by-language/swipe-cleanup--searchResults--tr.png"
+    },
+    {
+      "group": "swipe-cleanup",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "uk",
+      "file": "by-language/swipe-cleanup--searchResults--uk.png"
+    },
+    {
+      "group": "swipe-cleanup",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "ur",
+      "file": "by-language/swipe-cleanup--searchResults--ur.png"
+    },
+    {
+      "group": "swipe-cleanup",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "vi",
+      "file": "by-language/swipe-cleanup--searchResults--vi.png"
+    },
+    {
+      "group": "swipe-cleanup",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
       "language": "zh-Hans",
       "file": "by-language/swipe-cleanup--searchResults--zh-Hans.png"
+    },
+    {
+      "group": "swipe-cleanup",
+      "spec": "searchResults",
+      "specLabel": "Search results creative",
+      "ratio": "3:2",
+      "width": 2400,
+      "height": 1600,
+      "language": "zh-Hant",
+      "file": "by-language/swipe-cleanup--searchResults--zh-Hant.png"
     }
   ]
 }

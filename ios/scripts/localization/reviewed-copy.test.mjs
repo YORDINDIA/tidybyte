@@ -169,3 +169,36 @@ test('batch summaries place completed and total counts in the order their langua
     }
   }
 });
+
+test('right-to-left onboarding describes the same physical delete and keep directions as the swipe deck', () => {
+  const key = 'Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.';
+  const instructions = {
+    ar: /يمينًا لتحديدها للحذف.*يسارًا للاحتفاظ/,
+    he: /ימינה כדי לסמן למחיקה.*שמאלה כדי לשמור/,
+    ur: /حذف کے لیے نشان لگانے کو دائیں.*رکھنے کو بائیں/,
+  };
+  for (const [language, expected] of Object.entries(instructions)) {
+    assert.match(unit(key, language), expected, language);
+  }
+});
+
+test('deselection and group unmarking describe removing the selection, not deleting a photo', () => {
+  const deselectionKeys = ['Deselect All', 'Deselect %@', 'Deselect photo', 'Deselect video'];
+  for (const [language, phrase] of [['or', /ଚୟନ ହଟାନ୍ତୁ/], ['ur', /انتخاب ختم کریں/]]) {
+    for (const key of deselectionKeys) {
+      const value = unit(key, language);
+      assert.match(value, phrase, language + ': ' + key);
+      assert.ok(argumentsMatch(key, value));
+    }
+  }
+  const removal = {
+    el: /Καταργεί τη σήμανση/,
+    nl: /Verwijdert de markering/,
+    or: /ଚିହ୍ନ ହଟାଏ/,
+    ro: /Elimină marcajul/,
+    ur: /سے نشان ہٹا/,
+  };
+  for (const [language, phrase] of Object.entries(removal)) {
+    assert.match(unit('Unmarks every photo in this group', language), phrase, language);
+  }
+});

@@ -59,6 +59,11 @@ const EXPECTED_CATEGORIES = {
   ru: ['one', 'few', 'many', 'other'],
   ar: ['zero', 'one', 'two', 'few', 'many', 'other'],
   he: ['one', 'two', 'other'],
+  'zh-Hant': ['other'], id: ['other'], vi: ['other'], th: ['other'],
+  tr: ['one', 'other'], pl: ['one', 'few', 'many', 'other'], nl: ['one', 'other'],
+  uk: ['one', 'few', 'many', 'other'], ms: ['other'], ro: ['one', 'few', 'other'],
+  cs: ['one', 'few', 'many', 'other'], el: ['one', 'other'], sv: ['one', 'other'],
+  ur: ['one', 'other'], or: ['one', 'other'],
 };
 
 const strict = process.argv.includes('--strict');

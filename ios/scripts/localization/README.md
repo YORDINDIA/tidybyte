@@ -1,7 +1,7 @@
 # Localization pipeline
 
-TidyByte ships 20 languages besides English. Three surfaces are translated and
-each has its own pipeline. The iOS app and App Store listing pipelines live here,
+The iOS app includes 35 languages besides English; App Store copy also has a
+Mexican Spanish storefront variant. Each surface has its own pipeline. The iOS app and App Store listing pipelines live here,
 in `ios/scripts/localization/`, and run from `ios/`. The website pipeline lives in
 `website/scripts/localization/site/` and runs from `website/`.
 
@@ -122,7 +122,7 @@ node scripts/localization/make-listings.mjs [--out <path>] [--force]
 ```
 
 It rebuilds the file from the English copy in `docs/APP_STORE_LISTING.md` §1–§4
-and §12. Only the `en` entry comes from the doc. The 20 translated entries are
+and §12. Only the `en` entry comes from the doc. Existing translated entries are
 read back from the file on disk and carried forward field by field, so rerunning
 it after an English edit leaves every translation untouched. An empty scaffold
 value never replaces text that is already in the file, and `--force` is the only
@@ -218,3 +218,38 @@ next batch does not re-decide it.
 glossary, placeholder parity, and structural checks catch mechanical errors;
 they cannot catch register, gender agreement, or a term that is technically
 correct but unused in a market.
+
+## Release review for the language expansion
+
+The expansion adds Traditional Chinese, Indonesian, Vietnamese, Thai, Turkish,
+Polish, Dutch, Ukrainian, Malay, Romanian, Czech, Greek, Swedish, Urdu, and Odia.
+Mexican Spanish is App Store metadata only. The Mac app and marketing website
+have their own locale lists and are not expanded by this change.
+
+Before submitting a binary or publishing new storefront metadata:
+
+1. Have fluent reviewers check the new copy in context, starting with the
+   Keep/Delete controls, originals/replacement prompts, Recently Deleted,
+   compressed-size results, and limited Photos access.
+2. Check device-language matching, Settings overrides, and widget copy. Use
+   Taiwan and Hong Kong Traditional Chinese, Urdu RTL, and enlarged text for
+   representative cases; confirm every screen still shows the correct action
+   and swipe direction. App Shortcut snippets do not imply system Siri
+   availability for every locale.
+3. Run strict catalog and listing checks, native tests, and visual review of
+   localized media. Capture localized App Store screenshots for priority
+   storefronts; the generated creative plans are not device screenshots.
+4. Preview metadata with `npm run publish:prepare -- --dry-run`. Publish the
+   metadata alongside a version that contains the corresponding UI. This does
+   not require a separate Spanish app bundle for the Mexico storefront.
+
+Drafting aids were run locally and do not ship in the app or add runtime
+dependencies. Catalogs combine offline drafts with edited UI terminology,
+hand-authored plural forms and permission/shortcut copy, and still need fluent
+review. Model credits: Meta's [M2M-100](https://huggingface.co/facebook/m2m100_418M)
+(MIT); [OpenCC](https://github.com/BYVoid/OpenCC) (Apache-2.0);
+[Helsinki-NLP OPUS-MT](https://github.com/Helsinki-NLP/Opus-MT) archives
+(CC BY 4.0) used directly and through [Argos Translate](https://github.com/argosopentech/argos-translate);
+[the Greek OPUS-MT conversion](https://huggingface.co/Sams200/opus-mt-en-el)
+(CC BY 4.0); and UDGAM's [Paar Urdu](https://huggingface.co/udgamlabs/Paar-en-ur)
+and [Paar Odia](https://huggingface.co/udgamlabs/Paar-en-or) models (Apache-2.0).
