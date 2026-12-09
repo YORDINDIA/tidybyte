@@ -159,7 +159,7 @@ private extension CleanupTool {
 final class ScanRunner {
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var generation = 0
-    @ObservationIgnored private let interruptionGuard: ScanInterruptionGuard?
+    private let interruptionGuard: ScanInterruptionGuard?
 
     /// The user paused this scan. The scan stops at its next `pace()` and waits
     /// there, keeping everything it has found; `resume()` lets it go on.

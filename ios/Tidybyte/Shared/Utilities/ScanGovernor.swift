@@ -15,7 +15,7 @@ final class ScanGovernor {
 
     private(set) var level: ScanPacing.Level = .normal
 
-    @ObservationIgnored private let processInfo: ProcessInfo
+    private let processInfo: ProcessInfo
     @ObservationIgnored private var memoryPressureUntil: ContinuousClock.Instant?
     @ObservationIgnored private var memoryTimer: Task<Void, Never>?
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
@@ -51,7 +51,7 @@ final class ScanGovernor {
 
     /// iOS warned that memory is short: scans slow down for a while.
     func memoryWarningReceived() {
-        memoryPressureUntil = .now + ScanPacing.memoryPressureWindow
+        memoryPressureUntil = ContinuousClock.now + ScanPacing.memoryPressureWindow
         refresh()
         memoryTimer?.cancel()
         memoryTimer = Task { [weak self] in

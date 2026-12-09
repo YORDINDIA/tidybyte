@@ -58,6 +58,9 @@ New strings with self-written translations in all 20 languages
 | O10 | Scan-start planning runs on the main actor | `ScanResume.processedIds`, `BlurryScanPlan.make` (sorts the library), `ScanWindow.cutIndex`: a few ms each (estimate). |
 | O11 | Each window re-fetches candidate summaries | Relies on `ResourceCache`; Text Photos and Smart Categories. |
 | O12 | Downgrade caveat | An older build reading a new Duplicates checkpoint may fail to decode (the `assetIds` key was dropped). Unverified. |
+| O13 | Smart Categories Start Over | `savedScanIsPartial` is set only by `saveScan()`. A new view model that auto-resumed an interrupted run and is then reset with Start Over removes the checkpoint but leaves the partial saved scan on disk. It comes back at next launch with a Scan More footer and costs redundant rescans, not data. |
+| O14 | Smart Categories cancel gap | Cancelling during the first `await` of `scan()` saves the previous run's checkpoint fields, so a cancelled Scan More window can turn a `window` checkpoint into a `categorize` one and auto-resume instead of showing the saved result. |
+| O15 | Selection save ordering | `saveSelection` coalescing skips an earlier queued save when a newer one is queued before it runs, so a load queued between the two reads the older file. No caller does this today. |
 
 ## 5. Not started
 
