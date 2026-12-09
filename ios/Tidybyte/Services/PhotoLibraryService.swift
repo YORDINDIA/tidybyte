@@ -1671,16 +1671,28 @@ private actor SummaryBuilder {
             ? resources.staleRefreshBudget(limit)
             : ResourceCache.StaleRefreshBudget(remaining: limit, readAtOrBefore: .distantFuture)
         var seen = Set<String>()
+        #if TIDYBYTE_STORAGE_BENCHMARK && targetEnvironment(simulator)
+        var readIDsByCause: [String: [String]] = [:]
+        #endif
         let summaries = PhotoLibraryService.buildSummaries(from: fetchResult.value, excluding: excluding, sort: sort) { [resources] asset in
             if isFullLibrary { seen.insert(asset.localIdentifier) }
             if isRefresh, staleRefreshes.remaining > 0, ContinuousClock.now - start > Self.refreshTimeBox {
                 staleRefreshes.remaining = 0
             }
+            let onRead: ((ResourceCache.ReadCause) -> Void)?
+            #if TIDYBYTE_STORAGE_BENCHMARK && targetEnvironment(simulator)
+            onRead = isFullLibrary && excluding.isEmpty ? { cause in
+                readIDsByCause[cause.rawValue, default: []].append(asset.localIdentifier)
+            } : nil
+            #else
+            onRead = nil
+            #endif
             return resources.resources(
                 id: asset.localIdentifier,
                 modifiedAt: asset.modificationDate,
                 stamp: stamp,
-                staleRefreshes: &staleRefreshes
+                staleRefreshes: &staleRefreshes,
+                onRead: onRead
             ) {
                 reads += 1
                 if ContinuousClock.now - lastLoopSave > Self.saveInterval {
@@ -1708,7 +1720,10 @@ private actor SummaryBuilder {
             let filename = "summary-\(ProcessInfo.processInfo.processIdentifier)-\(DispatchTime.now().uptimeNanoseconds).tsv"
             let file = FileManager.default.temporaryDirectory.appendingPathComponent(filename)
             do {
-                let coverage = resources.benchmarkCoverage(of: seen, stamp: stamp)
+                var coverage = resources.benchmarkCoverage(of: seen, stamp: stamp)
+                for cause in ResourceCache.ReadCause.allCases {
+                    coverage[cause.rawValue] = readIDsByCause[cause.rawValue, default: []].sorted()
+                }
                 try JSONEncoder().encode(coverage).write(to: file.deletingPathExtension().appendingPathExtension("json"), options: .atomic)
                 try "\(summaries.count)\t\(reads)\t\(milliseconds)".write(to: file, atomically: true, encoding: .utf8)
             } catch {
@@ -1886,6 +1901,10 @@ final class ResourceCache: @unchecked Sendable {
         return resources(id: id, modifiedAt: modificationDate, stamp: stamp, staleRefreshes: &unlimited, orRead: read)
     }
 
+    enum ReadCause: String, CaseIterable, Sendable {
+        case cacheMiss, versionChanged, staleRefresh
+    }
+
     /// An entry past `maxAge` is read again only while the budget lasts and
     /// only if it is among the oldest reads the budget picked; otherwise the
     /// old read is returned. A build passes a small budget, so a launch after
@@ -1896,6 +1915,7 @@ final class ResourceCache: @unchecked Sendable {
         modifiedAt modificationDate: Date?,
         stamp: Int,
         staleRefreshes budget: inout StaleRefreshBudget,
+        onRead: ((ReadCause) -> Void)? = nil,
         orRead read: () -> ResourceFacts
     ) -> ResourceFacts {
         let cached = lock.withLock { entries[id] }
@@ -1903,6 +1923,9 @@ final class ResourceCache: @unchecked Sendable {
             let isFresh = now().timeIntervalSince(cached.readAt) < Self.maxAge
             guard !isFresh, budget.remaining > 0, cached.readAt <= budget.readAtOrBefore else { return cached.facts }
             budget.remaining -= 1
+            onRead?(.staleRefresh)
+        } else {
+            onRead?(cached == nil ? .cacheMiss : .versionChanged)
         }
         let readAt = now()
         let facts = read()

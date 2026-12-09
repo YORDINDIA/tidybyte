@@ -70,6 +70,23 @@ def checkpoint_coverage(fetch, cache):
     }
 
 
+READ_CAUSES = ("cacheMiss", "versionChanged", "staleRefresh")
+
+
+def import_read_breakdown(fetch, previous_ids, total_reads):
+    """Compare actual read events with membership from the warm launch."""
+    counts = {}
+    for cause in READ_CAUSES:
+        ids = fetch[cause]
+        counts[cause] = {
+            "new": sum(asset not in previous_ids for asset in ids),
+            "existing": sum(asset in previous_ids for asset in ids),
+        }
+    if sum(sum(bucket.values()) for bucket in counts.values()) != total_reads:
+        raise ValueError("PhotoKit read attribution does not match the measured read total")
+    return counts
+
+
 def main():
     out = Path(os.environ.get("RUNNER_TEMP", tempfile.gettempdir())) / "photokit-27000"
     out.mkdir(exist_ok=True)
@@ -170,6 +187,8 @@ def main():
         sim("addmedia", udid, str(extra))
         changed, changed_fetch = measure(udid, warm_pid, "library-change", out, count + 1)
         record("One import with Storage open", warm_pid, changed)
+        breakdown = import_read_breakdown(changed_fetch, set(warm_fetch["assets"]), changed[1])
+        report(f"Import read causes (new versus existing assets): `{json.dumps(breakdown, sort_keys=True)}`")
         changed_ids = set(changed_fetch["assets"])
         if not expected_ids < changed_ids or len(changed_ids) != count + 1 or changed[1] > 1:
             errors.append(f"Import expected the original library plus one asset and at most one read; saw {changed[1]} reads")

@@ -232,6 +232,23 @@ the pull request.
 A slow or read-heavy `Summary build` line is logged at notice level, so it is in
 a user's device log too. Ask a user who reports slow loading for those lines.
 
+### Automated 27,000-photo benchmark
+
+On GitHub, open Actions → Mac app → Run workflow, select the exact candidate
+branch, and enable the PhotoKit benchmark input. The run uses a disposable
+Release simulator and preserves the hard limit of one resource read for one
+import. The JSON sample lists reads by cause (missing cache entry, changed
+version, or stale refresh). The job summary splits each cause between new and
+existing assets. A miss for an existing ID can reflect an earlier invalidation;
+the cause counts do not by themselves attribute it to a specific notification.
+These per-asset details are emitted only by the benchmark simulator build.
+
+As a historical baseline, [run 47844781664](https://github.com/YORDINDIA/tidybyte/actions/runs/47844781664)
+at `eba2df9` saw 453.37 s and 27,006 reads cold, 3.28 s and zero reads on relaunch,
+and 2.91 s and four reads on the first import pass. The import budget failed;
+the next same-count sample recorded zero reads. The PID column is not a timing.
+This run predates the later scan-resume changes and is not a device benchmark.
+
 ### Results of the 1.2.1 fix
 
 iPhone 18 Pro simulator, Release build, 27,015 items:

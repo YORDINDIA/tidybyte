@@ -333,6 +333,31 @@ final class UtilityAndStorageTests: XCTestCase {
         }
     }
 
+    func testReadDiagnosticsDistinguishFreshMissEditedAndStale() {
+        let clock = TestClock()
+        let cache = ResourceCache(now: { clock.now })
+        let initial = clock.now
+        let edited = initial.addingTimeInterval(10)
+        var budget = ResourceCache.StaleRefreshBudget.unlimited
+        var causes: [ResourceCache.ReadCause] = []
+        let stamp = cache.stamp()
+        defer { cache.release(stamp) }
+
+        func read(_ date: Date) {
+            _ = cache.resources(
+                id: "photo", modifiedAt: date, stamp: stamp, staleRefreshes: &budget,
+                onRead: { causes.append($0) }
+            ) { facts() }
+        }
+
+        read(initial)
+        read(initial)
+        read(edited)
+        clock.now += ResourceCache.maxAge + 1
+        read(edited)
+        XCTAssertEqual(causes, [.cacheMiss, .versionChanged, .staleRefresh])
+    }
+
     func testStaleEntriesAreRefreshedWithinTheBudgetOnly() {
         let clock = TestClock()
         let cache = ResourceCache(now: { clock.now })

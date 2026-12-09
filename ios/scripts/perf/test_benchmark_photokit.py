@@ -31,3 +31,23 @@ class CheckpointTests(unittest.TestCase):
                 self.assertEqual(set(result["missingWithoutObservedInvalidation"]), (absent | memory) - invalidated)
                 self.assertEqual(result["unexpectedOnDisk"], ["extra"])
                 self.assertEqual(result["duplicateDiskIDs"], 1)
+
+
+class ImportReadBreakdownTests(unittest.TestCase):
+    def test_separates_one_new_miss_from_existing_asset_rereads(self):
+        result = benchmark.import_read_breakdown(
+            {"cacheMiss": ["new", "known"], "versionChanged": ["edited"], "staleRefresh": ["known"]},
+            {"known", "edited"},
+            4,
+        )
+        self.assertEqual(result, {
+            "cacheMiss": {"new": 1, "existing": 1},
+            "versionChanged": {"new": 0, "existing": 1},
+            "staleRefresh": {"new": 0, "existing": 1},
+        })
+
+    def test_rejects_incomplete_attribution(self):
+        with self.assertRaises(ValueError):
+            benchmark.import_read_breakdown(
+                {"cacheMiss": ["new"], "versionChanged": [], "staleRefresh": []}, set(), 2
+            )
