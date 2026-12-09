@@ -1,0 +1,129 @@
+package com.sakshammittal.tidybyte.feature.cleanup.motionphotos
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
+import com.sakshammittal.tidybyte.core.analysis.api.AnalysisEngine
+import com.sakshammittal.tidybyte.core.analysis.api.MotionPhotoInfo
+import com.sakshammittal.tidybyte.core.data.db.CompressionMediaType
+import com.sakshammittal.tidybyte.core.media.api.CleanupTool
+import com.sakshammittal.tidybyte.core.media.api.MediaItem
+import com.sakshammittal.tidybyte.core.media.api.MediaQueries
+import com.sakshammittal.tidybyte.core.media.api.MediaRepository
+import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
+import com.sakshammittal.tidybyte.core.work.compression.CompressionRunner
+import com.sakshammittal.tidybyte.core.work.compression.Encoder
+import com.sakshammittal.tidybyte.feature.cleanup.common.CompressionRow
+import com.sakshammittal.tidybyte.feature.cleanup.common.CompressionSession
+import com.sakshammittal.tidybyte.feature.cleanup.common.ItemSort
+import com.sakshammittal.tidybyte.feature.cleanup.common.ItemToolViewModel
+import java.io.File
+import java.io.IOException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/**
+ * Motion Photos (AND-34, iOS `LivePhotosConverterViewModel`). The list is a name-rule query, and the parser confirms each
+ * item before it is listed. The batch runs in [compression], so it outlives this screen. Delete Originals lives in the
+ * handle: it holds for this session only.
+ */
+class MotionPhotoViewModel(
+    private val handle: SavedStateHandle,
+    media: MediaRepository,
+    deleteFlow: CleanupDeleteFlow,
+    appScope: CoroutineScope,
+    compression: CompressionRunner,
+    private val encoder: Encoder,
+    private val analysis: AnalysisEngine,
+    private val preview: suspend (MediaItem, MotionPhotoInfo) -> File,
+) : ItemToolViewModel(handle, media, deleteFlow, TOOL, appScope, ItemSort.Largest, {
+    MotionPhotoPolicy.listed(query(MediaQueries.photos), compression.ownCopies() + compression.alreadyCompressed())
+}) {
+    val session = CompressionSession(compression, CompressionMediaType.MotionPhoto, viewModelScope)
+
+    private val confirmed = MutableStateFlow<Map<String, MotionPhotoInfo>>(emptyMap())
+
+    /** The parsed Motion Photos by key. Each row's estimate is its `videoLength`. */
+    val infos: StateFlow<Map<String, MotionPhotoInfo>> = confirmed.asStateFlow()
+
+    val rows: StateFlow<Map<String, CompressionRow>> = session.rows(flowOf(null)).stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
+    val deleteOriginals: StateFlow<Boolean> = handle.getStateFlow(DELETE, true)
+
+    /** The cache file of the video that the player shows, or null when no player is open. */
+    private val playing = MutableStateFlow<File?>(null)
+    val playingFile: StateFlow<File?> = playing.asStateFlow()
+
+    /** True when a preview could not be written. The screen shows the message once, then [dismissPlayError] clears it. */
+    private val playFailed = MutableStateFlow(false)
+    val playError: StateFlow<Boolean> = playFailed.asStateFlow()
+
+    override val visible: StateFlow<List<MediaItem>?> =
+        combine(items, sort, confirmed) { items, sort, infos -> sorted(items?.filter { it.key in infos }, sort) }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    init {
+        viewModelScope.launch {
+            items.collectLatest { list ->
+                for (item in list.orEmpty()) {
+                    if (item.key in confirmed.value) continue
+                    analysis.motionPhoto(item)?.let { info -> confirmed.update { it + (item.key to info) } }
+                }
+            }
+        }
+    }
+
+    fun setDeleteOriginals(value: Boolean) {
+        handle[DELETE] = value
+    }
+
+    /** Converts [selected]. An item the parser has not confirmed is left out. */
+    fun convert(selected: List<MediaItem>) {
+        session.start(selected.filter { it.key in confirmed.value }, encoder, deleteOriginals.value)
+    }
+
+    /** Converts the items with these keys. The swipe review (Forward = Convert) calls this. Keys that are not listed are ignored. */
+    fun convert(keys: Collection<String>) {
+        val wanted = keys.toSet()
+        convert(items.value.orEmpty().filter { it.key in wanted })
+    }
+
+    /** Convert All: every listed item. */
+    fun convertAll() = convert(visible.value.orEmpty())
+
+    fun stop() = session.stop()
+
+    /** Extracts the video of [item] and opens the player. A failed write sets [playError]. */
+    fun play(item: MediaItem) {
+        val info = confirmed.value[item.key] ?: return
+        viewModelScope.launch {
+            try {
+                playing.value = preview(item, info)
+            } catch (_: IOException) {
+                playFailed.value = true
+            }
+        }
+    }
+
+    /** Closes the player. The cache file stays until the next play overwrites it. */
+    fun closePlayer() {
+        playing.value = null
+    }
+
+    fun dismissPlayError() {
+        playFailed.value = false
+    }
+
+    companion object {
+        val TOOL = CleanupTool.MotionPhotos
+        private const val DELETE = "motionPhotos.deleteOriginals"
+    }
+}

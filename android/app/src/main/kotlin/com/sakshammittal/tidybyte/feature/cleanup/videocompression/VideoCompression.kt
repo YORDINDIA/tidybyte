@@ -62,11 +62,17 @@ object VideoCompressionPolicy {
         return VideoTarget(preset, shortSide, bitrate)
     }
 
+    /** iOS `estimateSize` on the export's own, capped bitrate: the bitrate / 8 x the length in seconds (at least 1). */
+    fun estimate(item: MediaItem, selected: VideoPreset): Long = target(item, selected).bitrate / 8L * max(1L, item.durationMs / 1000)
+
     /**
-     * iOS `estimateSize`: the preset's bitrate / 8 x the length in seconds (at least 1). Not capped at the source, as
-     * on iOS: a source under the preset's bitrate then gets an estimate over its size, and the row shows none.
+     * The row promises a saving only when the export's bitrate is under the source's and the estimate is under the size.
+     * Whole seconds can put a capped estimate a few bytes under the size, so the bitrate test comes first.
      */
-    fun estimate(item: MediaItem, selected: VideoPreset): Long = effectivePreset(item, selected).bitrate / 8L * max(1L, item.durationMs / 1000)
+    fun showsEstimate(item: MediaItem, selected: VideoPreset): Boolean {
+        val source = sourceBitrate(item) ?: return false
+        return target(item, selected).bitrate < source && estimate(item, selected) < item.sizeBytes
+    }
 }
 
 /** D5: HEVC when the device has an HEVC encoder ([encoderTypes] lower case), else H.264. The file is always MP4. */
