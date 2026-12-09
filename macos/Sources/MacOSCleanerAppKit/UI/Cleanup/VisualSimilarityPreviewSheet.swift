@@ -95,26 +95,13 @@ struct VisualSimilarityPreviewSheet: View {
     }
 
     private func analyze(request id: UUID) async {
-        guard let result = currentResult else {
-            if request == id { request = nil }
-            return
-        }
+        defer { if request == id { request = nil } }
+        guard let result = currentResult else { return }
         let requestedSensitivity = sensitivity
-        let roots = model.scope.roots
-        var grants: [URL] = []
         pairs = nil
         failed = false
-        defer {
-            for grant in grants { grant.stopAccessingSecurityScopedResource() }
-            if request == id { request = nil }
-        }
         do {
-            for root in roots {
-                try Task.checkCancellation()
-                grants.append(try await model.access.acquire(root))
-            }
-            let matches = try await VisualSimilarityPreview().analyze(
-                items: result.items, approvedRoots: grants, photos: model.photos, sensitivity: requestedSensitivity)
+            let matches = try await measure(result.items, roots: model.scope.roots, sensitivity: requestedSensitivity)
             guard !Task.isCancelled, request == id,
                 currentResult?.generation == result.generation, requestedSensitivity == sensitivity
             else { return }
@@ -129,6 +116,19 @@ struct VisualSimilarityPreviewSheet: View {
         } catch {
             if request == id { failed = true }
         }
+    }
+
+    private func measure(
+        _ items: [ReviewItem], roots: [URL], sensitivity: VisualPreviewSensitivity
+    ) async throws -> VisualPreviewResult {
+        var grants: [URL] = []
+        defer { for grant in grants { grant.stopAccessingSecurityScopedResource() } }
+        for root in roots {
+            try Task.checkCancellation()
+            grants.append(try await model.access.acquire(root))
+        }
+        return try await VisualSimilarityPreview().analyze(
+            items: items, approvedRoots: grants, photos: model.photos, sensitivity: sensitivity)
     }
 
     private static func resolve(_ matches: [VisualPreviewPair], in items: [ReviewItem]) -> [DisplayPair] {

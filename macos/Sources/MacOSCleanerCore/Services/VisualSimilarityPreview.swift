@@ -99,7 +99,7 @@ public actor VisualSimilarityPreview {
 
     private func fingerprint(
         _ item: ReviewItem, roots: [URL], photos: PhotoLibraryService
-    ) async throws -> (observation: VNFeaturePrintObservation, hash: UInt64, thumbnail: CGImage?)? {
+    ) async throws -> VisualFingerprintMeasurement? {
         if let file = item.url {
             let resolved = file.resolvingSymlinksInPath()
             guard ReviewSafety.isAllowed(resolved),
@@ -159,12 +159,16 @@ public actor VisualSimilarityPreview {
     }
 }
 
+struct VisualFingerprintMeasurement {
+    let observation: VNFeaturePrintObservation
+    let hash: UInt64
+    let thumbnail: CGImage?
+}
+
 extension ImageQualityAnalysis {
     /// The manual preview needs only a local thumbnail and a feature print, not OCR,
     /// classification, quality scoring or existing cleanup recommendations.
-    static func visualFingerprint(_ url: URL)
-        throws -> (observation: VNFeaturePrintObservation, hash: UInt64, thumbnail: CGImage?)?
-    {
+    static func visualFingerprint(_ url: URL) throws -> VisualFingerprintMeasurement? {
         try autoreleasepool {
             let options: [CFString: Any] = [
                 kCGImageSourceCreateThumbnailFromImageAlways: true,
@@ -185,7 +189,8 @@ extension ImageQualityAnalysis {
                 data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
                 space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
             context?.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
-            return (observation, perceptualHash64(of: image), context?.makeImage())
+            return VisualFingerprintMeasurement(
+                observation: observation, hash: perceptualHash64(of: image), thumbnail: context?.makeImage())
         }
     }
 }

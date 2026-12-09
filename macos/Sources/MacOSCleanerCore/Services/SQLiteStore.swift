@@ -125,9 +125,9 @@ public actor SQLiteStore {
     private let databaseURL: URL
     /// Temporary fallback can still scan and keep session-local state, but must
     /// never be the sole history for a filesystem or PhotoKit mutation.
-    public nonisolated let allowsFileMutations: Bool
+    nonisolated public let allowsFileMutations: Bool
 
-    public nonisolated func requireMutationHistory() throws {
+    nonisolated public func requireMutationHistory() throws {
         guard allowsFileMutations else { throw DatabaseError.durableHistoryUnavailable }
     }
     // SAFETY: `database` is an unsafe pointer that cannot conform to Sendable.
