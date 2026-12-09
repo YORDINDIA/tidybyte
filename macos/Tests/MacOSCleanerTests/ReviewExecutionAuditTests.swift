@@ -63,11 +63,14 @@ final class ReviewExecutionAuditTests: XCTestCase {
         let photos = ReviewAuditPhotos(folder)
         let store = try SQLiteStore.inMemory()
         let executor = ReviewExecutor(store: store, access: FolderAccess(store: store), photos: photos, trash: FixtureTrash())
-        let events = await Task {
-            await executor.convertLivePhotosToStills([Self.item("live")]) { _, _ in
-                withUnsafeCurrentTask { $0?.cancel() }
-            }
-        }.value
+        let item = Self.item("live")
+        let cancelAfterImport: @Sendable (Int, Int) async -> Void = { _, _ in
+            withUnsafeCurrentTask { $0?.cancel() }
+        }
+        let operation = Task.detached {
+            await executor.convertLivePhotosToStills([item], progress: cancelAfterImport)
+        }
+        let events = await operation.value
         let result = try XCTUnwrap(events.first)
         XCTAssertEqual(result.state, .interrupted)
         XCTAssertEqual(result.replacementPhotoID, "replacement-live")
