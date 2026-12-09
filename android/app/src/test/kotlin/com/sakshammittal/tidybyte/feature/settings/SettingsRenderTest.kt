@@ -44,6 +44,7 @@ class SettingsRenderTest {
     private val actions = RecordingActions()
     private val toggled = mutableListOf<Boolean>()
     private val opened = mutableListOf<String>()
+    private var dismissed = 0
 
     private fun show(
         settings: AppSettings = AppSettings(),
@@ -51,6 +52,10 @@ class SettingsRenderTest {
         rtl: Boolean = false,
         fontScale: Float = 1f,
         googlePhotos: Boolean = false,
+        canNotify: Boolean = true,
+        notificationsBlocked: Boolean = false,
+        rateAvailable: Boolean = true,
+        feedbackAvailable: Boolean = true,
     ) {
         composeRule.setContent {
             val density = LocalDensity.current
@@ -62,7 +67,7 @@ class SettingsRenderTest {
                     SettingsContent(
                         actions = actions,
                         settings = settings,
-                        access = AccessState(MediaAccess.Partial, canManageMedia = false, canNotify = true),
+                        access = AccessState(MediaAccess.Partial, canManageMedia = false, canNotify = canNotify),
                         language = "",
                         snackbar = remember { SnackbarHostState() },
                         onLanguage = {},
@@ -74,6 +79,12 @@ class SettingsRenderTest {
                         onOpenGooglePhotos = if (googlePhotos) ({ opened += "google" }) else null,
                         videoPresets = listOf(PresetChoice("1080p", R.string.cleanup_preset_1080p), PresetChoice("720p", R.string.cleanup_preset_720p)),
                         photoPresetIds = listOf("high", "balanced", "space"),
+                        notificationsBlocked = notificationsBlocked,
+                        rateAvailable = rateAvailable,
+                        feedbackAvailable = feedbackAvailable,
+                        onDismissNotificationsBlocked = { dismissed++ },
+                        onOpenNotificationSettings = { opened += "notifications" },
+                        onOpenLicenses = { opened += "licenses" },
                         onRate = { opened += "rate" },
                         onShare = { opened += "share" },
                         onFeedback = { opened += "feedback" },
@@ -214,6 +225,8 @@ class SettingsRenderTest {
         override fun setLargeFileThreshold(megabytes: Double) = Unit
         override fun setReminders(enabled: Boolean) = Unit
         override fun setReminderDay(day: Int) = Unit
+        override fun reminderPermissionAnswered(granted: Boolean) = Unit
+        override fun dismissNotificationsBlocked() = Unit
         override fun resetSwipeSessions() {
             resets++
         }
@@ -221,5 +234,47 @@ class SettingsRenderTest {
         override fun clearSavedScans() {
             clears++
         }
+    }
+
+    @Test
+    fun blockedNotificationsShowTheDialogAndItsOpenSettingsAction() {
+        show(notificationsBlocked = true)
+        composeRule.onNodeWithText(context.getString(R.string.settings_notifications_disabled_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.settings_notifications_disabled_text)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.settings_open_notification_settings)).performClick()
+        assertEquals(listOf("notifications"), opened)
+        assertEquals(1, dismissed)
+    }
+
+    @Test
+    fun cancelOnTheBlockedDialogOnlyDismissesIt() {
+        show(notificationsBlocked = true)
+        composeRule.onNodeWithText(context.getString(R.string.cancel)).performClick()
+        assertEquals(1, dismissed)
+        assertTrue(opened.isEmpty())
+    }
+
+    @Test
+    fun aBlockedReminderRowOffersOpenSettings() {
+        show(settings = AppSettings(cleanupRemindersEnabled = true), canNotify = false)
+        assertRowShows(R.string.settings_reminders_blocked)
+        composeRule.onNodeWithText(context.getString(R.string.settings_open_notification_settings)).performClick()
+        assertEquals(listOf("notifications"), opened)
+    }
+
+    @Test
+    fun rateAndFeedbackRowsAreHiddenWhenNoAppTakesTheIntent() {
+        show(rateAvailable = false, feedbackAvailable = false)
+        assertRowShows(R.string.share_tidybyte)
+        assertTrue(composeRule.onAllNodesWithText(context.getString(R.string.settings_rate)).fetchSemanticsNodes().isEmpty())
+        assertTrue(composeRule.onAllNodesWithText(context.getString(R.string.settings_send_feedback)).fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test
+    fun theLicensesRowOpensTheLicensesScreen() {
+        show()
+        assertRowShows(R.string.settings_open_source_licenses)
+        composeRule.onNodeWithText(context.getString(R.string.settings_open_source_licenses)).performClick()
+        assertEquals(listOf("licenses"), opened)
     }
 }

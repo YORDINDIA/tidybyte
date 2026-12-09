@@ -79,7 +79,7 @@ import kotlin.math.roundToInt
 internal const val SETTINGS_LIST_TAG = "settings.list"
 
 /** Matches `res/xml/locales_config.xml`, which `scripts/localization/build.mjs` writes. */
-private val LANGUAGE_TAGS = listOf(
+internal val LANGUAGE_TAGS = listOf(
     "en", "ar", "bn", "de", "es", "fr", "gu", "iw", "hi", "it", "ja", "kn", "ko", "ml", "mr", "pa", "pt-BR", "ru", "ta", "te", "zh-Hans",
 )
 
@@ -96,6 +96,7 @@ fun SettingsScreen(
     onOpenSwipeGuide: () -> Unit,
     onOpenRecentlyDeleted: () -> Unit,
     onOpenGooglePhotos: (() -> Unit)?,
+    onOpenLicenses: () -> Unit,
     videoPresets: List<PresetChoice>,
     photoPresetIds: List<String>,
 ) {
@@ -108,7 +109,13 @@ fun SettingsScreen(
     val context = LocalContext.current
     val resources = LocalResources.current
     LaunchedEffect(vm) { vm.messages.collect { snackbar.showSnackbar(resources.getString(it.text)) } }
-    val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { vm.setReminders(true) }
+    val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        vm.reminderPermissionAnswered(granted)
+    }
+    val notificationsBlocked by vm.notificationsBlocked.collectAsStateWithLifecycle()
+    // Checked once per visit. The intents need the <queries> entries in the manifest on API 30+.
+    val rateAvailable = remember { StoreLinks.rateIntent(context.packageName) { it.isHandled(context) }.isHandled(context) }
+    val feedbackAvailable = remember { feedbackMail(context).isHandled(context) }
     var language by remember { mutableStateOf(AppCompatDelegate.getApplicationLocales().toLanguageTags()) }
 
     SettingsContent(
@@ -118,6 +125,14 @@ fun SettingsScreen(
         language = language,
         videoPresets = videoPresets,
         photoPresetIds = photoPresetIds,
+        notificationsBlocked = notificationsBlocked,
+        rateAvailable = rateAvailable,
+        feedbackAvailable = feedbackAvailable,
+        onDismissNotificationsBlocked = vm::dismissNotificationsBlocked,
+        onOpenNotificationSettings = {
+            startSafely(context, Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
+        },
+        onOpenLicenses = onOpenLicenses,
         snackbar = snackbar,
         onLanguage = { tag ->
             // Empty = Automatic: the system locale again.
@@ -133,7 +148,7 @@ fun SettingsScreen(
             context.startActivity(Intent(Settings.ACTION_REQUEST_MANAGE_MEDIA, Uri.parse("package:${context.packageName}")))
         },
         onReminderToggle = { enabled ->
-            // Android 13+ needs the notification permission before a reminder can show. The answer does not block the schedule.
+            // Android 13+ asks first. A denial keeps the toggle off and shows why (iOS SettingsView:384-402).
             if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !permissions.canNotify) {
                 notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
             } else {
@@ -149,6 +164,9 @@ fun SettingsScreen(
         onSupport = { startSafely(context, Intent(Intent.ACTION_VIEW, Uri.parse(Feedback.SUPPORT_URL))) },
     )
 }
+
+/** Whether an app on this device takes this intent. Needs the manifest `<queries>` entries on API 30+. */
+private fun Intent.isHandled(context: Context): Boolean = resolveActivity(context.packageManager) != null
 
 /** Opens [intent], or does nothing when no app takes it (for example, no mail app). */
 private fun startSafely(context: Context, intent: Intent) {
@@ -174,6 +192,12 @@ fun SettingsContent(
     onOpenGooglePhotos: (() -> Unit)?,
     videoPresets: List<PresetChoice>,
     photoPresetIds: List<String>,
+    notificationsBlocked: Boolean,
+    rateAvailable: Boolean,
+    feedbackAvailable: Boolean,
+    onDismissNotificationsBlocked: () -> Unit,
+    onOpenNotificationSettings: () -> Unit,
+    onOpenLicenses: () -> Unit,
     onRate: () -> Unit,
     onShare: () -> Unit,
     onFeedback: () -> Unit,
@@ -339,6 +363,15 @@ fun SettingsContent(
                     onChange = onReminderToggle,
                 )
             }
+            if (settings.cleanupRemindersEnabled && !access.canNotify) {
+                item {
+                    SettingRow(
+                        title = stringResource(R.string.settings_open_notification_settings),
+                        value = null,
+                        onClick = onOpenNotificationSettings,
+                    )
+                }
+            }
             if (settings.cleanupRemindersEnabled) {
                 item {
                     SettingRow(
@@ -366,8 +399,12 @@ fun SettingsContent(
             }
 
             item { Header(R.string.feedback) }
-            item { SettingRow(title = stringResource(R.string.settings_send_feedback), value = null, onClick = onFeedback) }
-            item { SettingRow(title = stringResource(R.string.settings_rate), value = null, onClick = onRate) }
+            if (feedbackAvailable) {
+                item { SettingRow(title = stringResource(R.string.settings_send_feedback), value = null, onClick = onFeedback) }
+            }
+            if (rateAvailable) {
+                item { SettingRow(title = stringResource(R.string.settings_rate), value = null, onClick = onRate) }
+            }
             item { SettingRow(title = stringResource(R.string.share_tidybyte), value = null, onClick = onShare) }
             if (Feedback.SHOW_SUPPORT_LINK) {
                 item { SettingRow(title = stringResource(R.string.settings_support), value = null, onClick = onSupport) }
@@ -376,7 +413,23 @@ fun SettingsContent(
             item { Header(R.string.about) }
             item { SettingRow(title = stringResource(R.string.version), value = BuildConfig.VERSION_NAME, onClick = null) }
             item { SettingRow(title = stringResource(R.string.build), value = BuildConfig.VERSION_CODE.toString(), onClick = null) }
+            item { SettingRow(title = stringResource(R.string.settings_open_source_licenses), value = null, onClick = onOpenLicenses) }
         }
+    }
+
+    if (notificationsBlocked) {
+        AlertDialog(
+            onDismissRequest = onDismissNotificationsBlocked,
+            title = { Text(stringResource(R.string.settings_notifications_disabled_title)) },
+            text = { Text(stringResource(R.string.settings_notifications_disabled_text)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    onDismissNotificationsBlocked()
+                    onOpenNotificationSettings()
+                }) { Text(stringResource(R.string.settings_open_notification_settings)) }
+            },
+            dismissButton = { TextButton(onClick = onDismissNotificationsBlocked) { Text(stringResource(R.string.cancel)) } },
+        )
     }
 
     when (dialog) {
@@ -648,6 +701,12 @@ private fun SettingsPreview() {
                 PresetChoice("480p", R.string.cleanup_preset_480p),
             ),
             photoPresetIds = listOf("high", "balanced", "space"),
+            notificationsBlocked = false,
+            rateAvailable = true,
+            feedbackAvailable = true,
+            onDismissNotificationsBlocked = {},
+            onOpenNotificationSettings = {},
+            onOpenLicenses = {},
             onRate = {},
             onShare = {},
             onFeedback = {},
@@ -663,6 +722,8 @@ internal object PreviewActions : SettingsActions {
     override fun setLargeFileThreshold(megabytes: Double) = Unit
     override fun setReminders(enabled: Boolean) = Unit
     override fun setReminderDay(day: Int) = Unit
+    override fun reminderPermissionAnswered(granted: Boolean) = Unit
+    override fun dismissNotificationsBlocked() = Unit
     override fun resetSwipeSessions() = Unit
     override fun clearSavedScans() = Unit
 }

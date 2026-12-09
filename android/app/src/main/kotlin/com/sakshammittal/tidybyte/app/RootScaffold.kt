@@ -62,6 +62,7 @@ import com.sakshammittal.tidybyte.feature.googlephotos.GooglePhotosPlaceholder
 import com.sakshammittal.tidybyte.feature.onboarding.OnboardingScreen
 import com.sakshammittal.tidybyte.feature.cleanup.photocompression.PhotoPreset
 import com.sakshammittal.tidybyte.feature.cleanup.videocompression.VideoPreset
+import com.sakshammittal.tidybyte.feature.settings.LicensesScreen
 import com.sakshammittal.tidybyte.feature.settings.PresetChoice
 import com.sakshammittal.tidybyte.feature.settings.SettingsScreen
 import com.sakshammittal.tidybyte.feature.settings.review.ReviewMilestoneOnResume
@@ -157,6 +158,7 @@ private fun Destination(route: Route, navigator: Navigator, access: AccessGateSt
             )
         }
         is Route.Tool -> Gated(access) { ToolDestination(route.tool, navigator, access) }
+        Route.Licenses -> LicensesScreen(back)
         Route.CompressionHistory -> {
             val c = LocalAppContainer.current
             CompressionHistoryScreen(c.db.compression().history(), back)
@@ -192,6 +194,7 @@ private fun Destination(route: Route, navigator: Navigator, access: AccessGateSt
                 onOpenSwipeGuide = { navigator.push(Route.Onboarding) },
                 onOpenRecentlyDeleted = { navigator.push(Route.RecentlyDeleted) },
                 onOpenGooglePhotos = { navigator.push(Route.GooglePhotos) }.takeIf { BuildConfig.GOOGLE_OAUTH_CLIENT_ID.isNotEmpty() },
+                onOpenLicenses = { navigator.push(Route.Licenses) },
                 videoPresets = VideoPreset.entries.map { PresetChoice(it.id, it.label) },
                 photoPresetIds = PhotoPreset.qualities.map { it.id },
             )

@@ -32,4 +32,8 @@
     <string name="settings_share_message" tools:ignore="MissingTranslation">I\'m cleaning up my photo library with TidyByte, a private cleanup app that runs on this device. %1$s</string>
     <string name="settings_feedback_subject" tools:ignore="MissingTranslation">TidyByte Feedback</string>
     <string name="settings_feedback_prompt" tools:ignore="MissingTranslation">What got in the way:\n\nWhat would make TidyByte better:</string>
+    <string name="settings_open_source_licenses" tools:ignore="MissingTranslation">Open-source licenses</string>
+    <string name="settings_open_notification_settings" tools:ignore="MissingTranslation">Open Settings</string>
+    <string name="settings_notifications_disabled_title" tools:ignore="MissingTranslation">Notifications Disabled</string>
+    <string name="settings_notifications_disabled_text" tools:ignore="MissingTranslation">Enable notifications for TidyByte in Settings to receive cleanup reminders.</string>
 </resources>

@@ -4,8 +4,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.core.data.prefs.AppSettings
 import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
 import com.sakshammittal.tidybyte.core.data.prefs.Preferences
+import com.sakshammittal.tidybyte.core.media.api.AccessState
 import com.sakshammittal.tidybyte.core.media.api.BlurSensitivity
 import com.sakshammittal.tidybyte.core.media.api.CategorySensitivity
+import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
 import com.sakshammittal.tidybyte.core.media.api.deckKey
 import com.sakshammittal.tidybyte.fakes.FakeAccessRepository
@@ -19,6 +21,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.flow.first
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -46,9 +49,12 @@ class SettingsTest {
     @After
     fun tearDown() = appScope.cancel()
 
-    private fun viewModel(): SettingsViewModel = SettingsViewModel(
+    private fun fakeAccess(canNotify: Boolean) =
+        FakeAccessRepository(AccessState(MediaAccess.Full, canManageMedia = false, canNotify = canNotify))
+
+    private fun viewModel(access: FakeAccessRepository = fakeAccess(canNotify = true)): SettingsViewModel = SettingsViewModel(
         preferences = preferences,
-        access = FakeAccessRepository(),
+        access = access,
         resetSwipeHistory = {
             swipeResets++
             if (resetFails) error("db closed")
@@ -173,5 +179,53 @@ class SettingsTest {
         until { messages.isNotEmpty() }
         assertEquals(1, scanClears)
         assertEquals(listOf(SettingsMessage.SavedScansCleared), messages)
+    }
+
+    @Test
+    fun reminderWithoutPermissionIsRefusedAndNothingIsScheduled() {
+        val vm = viewModel(fakeAccess(canNotify = false))
+        vm.setReminders(true)
+        until { vm.notificationsBlocked.value }
+        assertEquals(false, settings().cleanupRemindersEnabled)
+        assertTrue("nothing scheduled", applied.isEmpty())
+    }
+
+    @Test
+    fun aDenialKeepsRemindersOffAndShowsWhy() {
+        val vm = viewModel(fakeAccess(canNotify = false))
+        vm.reminderPermissionAnswered(granted = false)
+        until { vm.notificationsBlocked.value }
+        assertEquals(false, settings().cleanupRemindersEnabled)
+        assertTrue("nothing scheduled", applied.isEmpty())
+        vm.dismissNotificationsBlocked()
+        assertFalse(vm.notificationsBlocked.value)
+    }
+
+    @Test
+    fun aGrantTurnsRemindersOnAndSchedulesTheStoredDay() {
+        val access = fakeAccess(canNotify = false)
+        val vm = viewModel(access)
+        vm.write(PrefKeys.reminderWeekday, 2)
+        until { settings().reminderWeekday == 2 }
+        access.current.value = AccessState(MediaAccess.Full, canManageMedia = false, canNotify = true)
+        vm.reminderPermissionAnswered(granted = true)
+        until { applied.isNotEmpty() }
+        assertEquals(listOf(true to 2), applied)
+        assertEquals(true, settings().cleanupRemindersEnabled)
+        assertFalse(vm.notificationsBlocked.value)
+    }
+
+    @Test
+    fun aDayChangeIsRefusedWhenPermissionWasRevokedWhileOn() {
+        val access = fakeAccess(canNotify = true)
+        val vm = viewModel(access)
+        vm.setReminders(true)
+        until { applied.size == 1 }
+        val day = settings().reminderWeekday
+        access.current.value = AccessState(MediaAccess.Full, canManageMedia = false, canNotify = false)
+        vm.setReminderDay((day + 1) % 7)
+        until { vm.notificationsBlocked.value }
+        assertEquals("the day is not stored", day, settings().reminderWeekday)
+        assertEquals("no reschedule", 1, applied.size)
     }
 }

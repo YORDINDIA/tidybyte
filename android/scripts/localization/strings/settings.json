@@ -126,5 +126,21 @@
   "settings_feedback_prompt": {
     "draft": true,
     "en": "What got in the way:\n\nWhat would make TidyByte better:"
+  },
+  "settings_open_source_licenses": {
+    "draft": true,
+    "en": "Open-source licenses"
+  },
+  "settings_open_notification_settings": {
+    "draft": true,
+    "en": "Open Settings"
+  },
+  "settings_notifications_disabled_title": {
+    "draft": true,
+    "en": "Notifications Disabled"
+  },
+  "settings_notifications_disabled_text": {
+    "draft": true,
+    "en": "Enable notifications for TidyByte in Settings to receive cleanup reminders."
   }
 }

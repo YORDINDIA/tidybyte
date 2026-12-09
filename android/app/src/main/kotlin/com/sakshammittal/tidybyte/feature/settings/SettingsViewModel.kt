@@ -14,10 +14,12 @@ import com.sakshammittal.tidybyte.core.media.api.AccessState
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -29,11 +31,16 @@ interface SettingsActions {
     /** Writes the threshold, then the snapshot, because the library figures depend on it (PRD §7). */
     fun setLargeFileThreshold(megabytes: Double)
 
-    /** Turns the weekly reminder on or off and reschedules it. */
+    /** Turns the weekly reminder on or off and reschedules it. Refused, with [notificationsBlocked], while notifications are blocked. */
     fun setReminders(enabled: Boolean)
 
     /** Stores the reminder day and reschedules the reminder when it is on. */
     fun setReminderDay(day: Int)
+
+    /** The answer to the POST_NOTIFICATIONS request. A grant turns reminders on; a denial shows [notificationsBlocked]. */
+    fun reminderPermissionAnswered(granted: Boolean)
+
+    fun dismissNotificationsBlocked()
 
     fun resetSwipeSessions()
 
@@ -53,7 +60,7 @@ enum class SettingsMessage(@StringRes val text: Int) {
  */
 class SettingsViewModel(
     private val preferences: Preferences,
-    access: AccessRepository,
+    private val access: AccessRepository,
     private val resetSwipeHistory: suspend () -> Unit,
     private val removeSavedScans: suspend () -> Unit,
     private val writeSnapshot: suspend () -> Unit,
@@ -64,6 +71,11 @@ class SettingsViewModel(
         preferences.settings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AppSettings())
 
     val permissions: StateFlow<AccessState> = access.state
+
+    private val blocked = MutableStateFlow(false)
+
+    /** True while a reminder cannot show because notifications are blocked. Drives the "Notifications Disabled" dialog. */
+    val notificationsBlocked: StateFlow<Boolean> = blocked.asStateFlow()
 
     private val messageFlow = MutableSharedFlow<SettingsMessage>(extraBufferCapacity = 4)
     val messages: SharedFlow<SettingsMessage> = messageFlow.asSharedFlow()
@@ -81,6 +93,11 @@ class SettingsViewModel(
 
     override fun setReminders(enabled: Boolean) {
         appScope.launch {
+            // A reminder that cannot show is never scheduled (iOS SettingsView:384-402).
+            if (enabled && !access.state.value.canNotify) {
+                blocked.value = true
+                return@launch
+            }
             preferences.set(PrefKeys.cleanupRemindersEnabled, enabled)
             applyReminders(enabled, preferences.settings.first().reminderWeekday)
         }
@@ -88,10 +105,23 @@ class SettingsViewModel(
 
     override fun setReminderDay(day: Int) {
         appScope.launch {
-            preferences.set(PrefKeys.reminderWeekday, day)
             val current = preferences.settings.first()
-            if (current.cleanupRemindersEnabled) applyReminders(true, current.reminderWeekday)
+            if (current.cleanupRemindersEnabled && !access.state.value.canNotify) {
+                blocked.value = true
+                return@launch
+            }
+            preferences.set(PrefKeys.reminderWeekday, day)
+            if (current.cleanupRemindersEnabled) applyReminders(true, day)
         }
+    }
+
+    override fun reminderPermissionAnswered(granted: Boolean) {
+        access.refresh()
+        if (granted) setReminders(true) else blocked.value = true
+    }
+
+    override fun dismissNotificationsBlocked() {
+        blocked.value = false
     }
 
     override fun resetSwipeSessions() {
