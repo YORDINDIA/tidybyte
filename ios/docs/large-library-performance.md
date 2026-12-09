@@ -329,9 +329,11 @@ from killing the app. `ScanResilienceTests` and `SavedScanStoreTests` pin them.
   instead of running four passes over the list. Originals are still deleted in
   one PhotoKit call, so there is one system prompt, not one per chunk.
 
-- Opening a scan reads only the checkpoint header (`SavedScanStore.loadCheckpointHeader`)
-  to decide whether to restore, resume or wait; the payload is decoded only
-  when a run actually resumes. Selection saves are sorted and encoded off the
+- Opening a Blurry, Text Photos or Smart Categories scan reads only the
+  checkpoint header (`SavedScanStore.loadCheckpointHeader`) to decide whether to
+  restore, resume or wait; the payload is decoded only when a run actually
+  resumes. Similar and Duplicates still decode the whole checkpoint once to
+  check it exists and again when they resume, off the main actor. Selection saves are sorted and encoded off the
   main actor, and a burst of changes collapses into one write.
 - The footer's `autoScan` is off in an empty state, during a label search, and
   after the crash-loop guard (`ScanRunner.mayAutoResume`) stopped auto-resume;
