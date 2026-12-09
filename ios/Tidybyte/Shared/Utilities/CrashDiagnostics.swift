@@ -93,26 +93,26 @@ enum CrashDiagnosticsFormat {
         var result: [DiagnosticEntry] = []
         for diagnostic in payload.crashDiagnostics ?? [] {
             let detail = "signal=\(number(diagnostic.signal)) type=\(number(diagnostic.exceptionType)) code=\(number(diagnostic.exceptionCode))"
-            result.append(entry("crash", date, diagnostic, detail))
+            result.append(entry("crash", date, diagnostic, diagnostic.callStackTree, detail))
         }
         for diagnostic in payload.hangDiagnostics ?? [] {
             let seconds = diagnostic.hangDuration.converted(to: .seconds).value
-            result.append(entry("hang", date, diagnostic, "duration=\(String(format: "%.1f", seconds))s"))
+            result.append(entry("hang", date, diagnostic, diagnostic.callStackTree, "duration=\(String(format: "%.1f", seconds))s"))
         }
         for diagnostic in payload.cpuExceptionDiagnostics ?? [] {
             let cpu = diagnostic.totalCPUTime.converted(to: .seconds).value
             let sampled = diagnostic.totalSampledTime.converted(to: .seconds).value
-            result.append(entry("cpu", date, diagnostic, "cpu=\(String(format: "%.0f", cpu))s sampled=\(String(format: "%.0f", sampled))s"))
+            result.append(entry("cpu", date, diagnostic, diagnostic.callStackTree, "cpu=\(String(format: "%.0f", cpu))s sampled=\(String(format: "%.0f", sampled))s"))
         }
         for diagnostic in payload.diskWriteExceptionDiagnostics ?? [] {
             let megabytes = diagnostic.totalWritesCaused.converted(to: .megabytes).value
-            result.append(entry("disk", date, diagnostic, "writes=\(String(format: "%.0f", megabytes))MB"))
+            result.append(entry("disk", date, diagnostic, diagnostic.callStackTree, "writes=\(String(format: "%.0f", megabytes))MB"))
         }
         return result
     }
 
-    private static func entry(_ kind: String, _ date: Date, _ diagnostic: MXDiagnostic, _ detail: String) -> DiagnosticEntry {
-        let tree = diagnostic.callStackTree.jsonRepresentation()
+    private static func entry(_ kind: String, _ date: Date, _ diagnostic: MXDiagnostic, _ callStackTree: MXCallStackTree, _ detail: String) -> DiagnosticEntry {
+        let tree = callStackTree.jsonRepresentation()
         return DiagnosticEntry(
             kind: kind,
             date: date,
