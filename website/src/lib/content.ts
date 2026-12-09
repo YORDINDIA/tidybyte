@@ -11,9 +11,10 @@ import homeSource from "../components/HomeMain.astro?raw";
 import type { PageMeta } from "../data/page-meta";
 import { PAGES } from "../data/pages";
 import appStore from "../data/app-store-releases.json";
-import { IOS_VERSION, MAC_DOWNLOAD_URL, MAC_VERSION } from "../data/releases";
+import { IOS_VERSION, MAC_RELEASE } from "../data/releases";
 import { blogCards, blogFilters, blogPosts, categoryLabel, dateLabel, relatedPosts } from "./blog-index";
 import { renderBlogSections } from "./blog-sections";
+import { MAC_SOURCE_URL } from "./mac-release.mjs";
 import { escapeHtml } from "./escape-html.mjs";
 import { sanitizeEvidenceHtml } from "./evidence-claims.mjs";
 
@@ -42,8 +43,15 @@ export function authoredBody(contentFile: string): string {
  */
 export function bodyFor(contentFile: string): string {
   const raw = authoredBody(contentFile);
-  let body = raw.replaceAll("{{MAC_DOWNLOAD_URL}}", MAC_DOWNLOAD_URL).replaceAll("{{MAC_VERSION}}", MAC_VERSION)
-    .replaceAll("{iosVersion}", IOS_VERSION);
+  let body = raw.replaceAll("{iosVersion}", IOS_VERSION);
+  if (body.includes("<!-- MAC_RELEASE_CTA -->")) {
+    const cta = MAC_RELEASE
+      ? `<a href="${escapeHtml(MAC_RELEASE.downloadUrl)}" class="btn-primary px-6 py-3 text-base" data-mac-download>Download for Mac</a>
+         <p class="text-sm text-muted" data-mac-release>Status: Direct v${escapeHtml(MAC_RELEASE.version)}, signed and notarized.</p>`
+      : `<p class="font-semibold text-ink" data-mac-release>The Mac app is not available to download yet.</p>
+         <a href="${MAC_SOURCE_URL}" class="btn-primary px-6 py-3 text-base">View Mac source on GitHub</a>`;
+    body = body.replace("<!-- MAC_RELEASE_CTA -->", () => cta);
+  }
   if (contentFile === "changelog") {
     const entries = appStore.releases.map(({ version, date, notes }, index) => `
         <article>
@@ -56,7 +64,10 @@ export function bodyFor(contentFile: string): string {
           ${index === 0 ? `<p class="mt-3"><a class="link" href="${escapeHtml(appStore.source)}">App Store version history</a></p>` : ""}
         </article>
         <hr class="my-12 border-hairline">`);
-    body = body.replace("<!-- APP_STORE_RELEASES -->", () => entries.join("\n"));
+    body = body.replace("<!-- APP_STORE_RELEASES -->", () => entries.join("\n"))
+      .replace("<!-- MAC_RELEASE_STATUS -->", () => MAC_RELEASE
+        ? `<span class="badge">Mac Direct v${escapeHtml(MAC_RELEASE.version)}</span>`
+        : '<span class="badge">Mac &middot; Unreleased</span>');
   }
   const meta = PAGES.find((page) => page.contentFile === contentFile);
   if (meta?.blog) {

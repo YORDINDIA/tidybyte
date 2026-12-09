@@ -14,7 +14,7 @@ import supportBody from "../content/pages/support.html?raw";
 import macBody from "../content/pages/mac.html?raw";
 import monitorBody from "../content/pages/activity-monitor-alternative.html?raw";
 import { TOOL_PAGES } from "./tools";
-import { IOS_VERSION, MAC_DOWNLOAD_URL, MAC_VERSION } from "./releases";
+import { IOS_VERSION, MAC_RELEASE } from "./releases";
 
 export type { PageMeta };
 
@@ -238,7 +238,6 @@ const CORE_PAGES: PageMeta[] = [
       "price": "0",
       "priceCurrency": "USD"
     },
-    "softwareVersion": "${MAC_VERSION}",
     "softwareRequirements": "macOS 26 or later on a Mac with Apple silicon",
     "screenshot": [
       "https://tidybyte.site/assets/img/mac/01-overview-1200.webp"
@@ -258,7 +257,8 @@ const CORE_PAGES: PageMeta[] = [
     ],
     "isAccessibleForFree": true,
     "url": "https://tidybyte.site/mac",
-    "downloadUrl": "${MAC_DOWNLOAD_URL}",
+${MAC_RELEASE ? `    "downloadUrl": ${JSON.stringify(MAC_RELEASE.downloadUrl)},
+    "softwareVersion": ${JSON.stringify(MAC_RELEASE.version)},` : ""}
     "author": {
       "@type": "Organization",
       "name": "TidyByte",
@@ -306,7 +306,6 @@ ${breadcrumbScript("/mac", "TidyByte for Mac")}${pageFaqScript(macBody, { label:
       "price": "0",
       "priceCurrency": "USD"
     },
-    "softwareVersion": "${MAC_VERSION}",
     "softwareRequirements": "macOS 26 or later on a Mac with Apple silicon (Direct release)",
     "featureList": [
       "Thirteen dashboards: Overview, CPU, Memory, Disk, Network, GPU, Neural, Battery, Sound, Bluetooth, Projects, Agents, Containers",
@@ -327,7 +326,8 @@ ${breadcrumbScript("/mac", "TidyByte for Mac")}${pageFaqScript(macBody, { label:
     "howto": "https://tidybyte.site/activity-monitor-alternative#how-to",
     "isAccessibleForFree": true,
     "url": "https://tidybyte.site/activity-monitor-alternative",
-    "downloadUrl": "${MAC_DOWNLOAD_URL}",
+${MAC_RELEASE ? `    "downloadUrl": ${JSON.stringify(MAC_RELEASE.downloadUrl)},
+    "softwareVersion": ${JSON.stringify(MAC_RELEASE.version)},` : ""}
     "author": {
       "@type": "Organization",
       "name": "TidyByte",
@@ -351,13 +351,13 @@ ${breadcrumbScript("/activity-monitor-alternative", "TidyByte Monitor", { name: 
     "@type": "HowTo",
     "@id": "https://tidybyte.site/activity-monitor-alternative#how-to",
     "name": "How to use TidyByte Monitor",
-    "description": "Four steps from downloading TidyByte for Mac to watching a live metric in the menu bar.",
+    "description": "Four steps to a live number in your menu bar with a Direct build.",
     "step": [
       {
         "@type": "HowToStep",
         "position": 1,
-        "name": "Download and open TidyByte",
-        "text": "Get the Direct disk image from GitHub and drag TidyByte to Applications. It is signed, notarized, and updates with Sparkle (system-wide Monitor requires the Direct build, not the sandboxed App Store build)."
+        "name": "Open the Direct build",
+        "text": "When the verified Direct download is available, open the disk image and drag TidyByte to Applications. System-wide Monitor requires the Direct build, not the sandboxed App Store build."
       },
       {
         "@type": "HowToStep",
