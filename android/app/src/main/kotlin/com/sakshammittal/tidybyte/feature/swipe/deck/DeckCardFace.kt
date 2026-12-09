@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -49,12 +50,14 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -70,6 +73,7 @@ import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
 import com.sakshammittal.tidybyte.core.platform.Formatters
+import kotlin.math.roundToInt
 
 /** One card: the item plus what only the session knows about it. `MediaItem` has no burst or motion-photo field. */
 @Immutable
@@ -91,6 +95,7 @@ internal fun DeckCardFace(
     retry: Int,
     onRetry: () -> Unit,
     drag: () -> Offset,
+    drawn: () -> Offset,
     zoom: ZoomState,
     player: Player?,
     onPlay: () -> Unit,
@@ -176,7 +181,7 @@ internal fun DeckCardFace(
             }
             BottomLine(item)
         }
-        Stamps(drag)
+        Stamps(drag, drawn)
     }
 }
 
@@ -289,12 +294,16 @@ private fun BottomLine(item: MediaItem) {
     }
 }
 
+internal const val ALBUM_STAMP_TAG = "album_stamp"
+
 /**
  * KEEP and DELETE follow the full drag, mirrored in RTL like the commit (`SwipeCardDeck.swift:98-108`); ALBUM
  * follows an up-drag. Each reads [drag] in the draw phase, so a drag frame does not recompose the card.
+ * [drawn] is the card's drawn offset: the ALBUM stamp moves back by it, so it holds its place while the card
+ * rises past the top of the deck. [drawn] is [drag] in a preview with no card layer.
  */
 @Composable
-internal fun Stamps(drag: () -> Offset) {
+internal fun Stamps(drag: () -> Offset, drawn: () -> Offset = drag) {
     val colors = LocalTidyColors.current
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val fullPx = with(LocalDensity.current) { SwipeMotion.STAMP_FULL_DP.dp.toPx() }
@@ -329,7 +338,11 @@ internal fun Stamps(drag: () -> Offset) {
         )
         Stamp(
             stringResource(R.string.album), R.drawable.ic_create_new_folder, colors.actionFill, MaterialTheme.typography.titleLarge, stampMax,
-            Modifier.align(Alignment.TopCenter).graphicsLayer { alpha = albumStampOpacity(drag().y, fullPx) },
+            Modifier
+                .align(Alignment.TopCenter)
+                .offset { IntOffset(0, -drawn().y.coerceAtMost(0f).roundToInt()) }
+                .graphicsLayer { alpha = albumStampOpacity(drag().y, fullPx) }
+                .testTag(ALBUM_STAMP_TAG),
         )
     }
 }
