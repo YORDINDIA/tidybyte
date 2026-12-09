@@ -815,7 +815,7 @@ ${pageFaqScript(monitorBody, { label: MAC_FAQ_LABEL, id: "https://tidybyte.site/
       heading: "How to Find Duplicate Photos on iPhone Without an App",
       imageAlt: "Clay illustration: a clay magnifying glass held over a smartphone showing two identical photo thumbnails",
       categories: ["tutorials"],
-      readingMinutes: 9,
+      readingMinutes: 2,
       related: [
         { slug: "find-delete-duplicate-photos-iphone" },
         { slug: "how-to-stop-duplicate-photos-iphone" },
@@ -823,7 +823,7 @@ ${pageFaqScript(monitorBody, { label: MAC_FAQ_LABEL, id: "https://tidybyte.site/
       ],
     },
     title: "Find Duplicate Photos Without an App | TidyByte",
-    description: "Learn how to delete duplicate photos on iPhone without app using the built-in Duplicates album, and discover what it misses.",
+    description: "Find Duplicates in Apple Photos, merge copies safely, and learn when to review similar shots instead. Includes steps for a missing Duplicates collection.",
   }),
   blogPage("how-to-find-large-files-in-iphone-photo-library", BLOG_LAUNCH, {
     blog: {
