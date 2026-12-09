@@ -56,35 +56,49 @@ final class IOSCleanupBScanTests: XCTestCase {
     // MARK: - Stall deadline (VID-03, round 2)
 
     func testStallDeadlineFailsOnlyAfterLimitWithoutProgress() {
-        let deadline = StallDeadline(limit: 20, startedAt: 100)
-        XCTAssertEqual(deadline.remaining(at: 100), 20)
-        XCTAssertEqual(deadline.remaining(at: 115), 5)
-        XCTAssertEqual(deadline.remaining(at: 120), 0)
+        let deadline = StallDeadline(limit: .seconds(20), startedAt: .seconds(100))
+        XCTAssertEqual(deadline.remaining(at: .seconds(100)), .seconds(20))
+        XCTAssertEqual(deadline.remaining(at: .seconds(115)), .seconds(5))
+        XCTAssertEqual(deadline.remaining(at: .seconds(120)), .seconds(0))
     }
 
     func testProgressMovesStallDeadlineForward() {
-        var deadline = StallDeadline(limit: 20, startedAt: 100)
-        deadline.recordProgress(at: 115)
-        XCTAssertEqual(deadline.remaining(at: 120), 15)
-        XCTAssertEqual(deadline.remaining(at: 134), 1)
-        XCTAssertEqual(deadline.remaining(at: 135), 0)
+        var deadline = StallDeadline(limit: .seconds(20), startedAt: .seconds(100))
+        deadline.recordProgress(at: .seconds(115))
+        XCTAssertEqual(deadline.remaining(at: .seconds(120)), .seconds(15))
+        XCTAssertEqual(deadline.remaining(at: .seconds(134)), .seconds(1))
+        XCTAssertEqual(deadline.remaining(at: .seconds(135)), .seconds(0))
     }
 
     func testLateOlderProgressDoesNotMoveStallDeadlineBack() {
-        var deadline = StallDeadline(limit: 20, startedAt: 100)
-        deadline.recordProgress(at: 130)
-        deadline.recordProgress(at: 110)
-        XCTAssertEqual(deadline.lastProgress, 130)
+        var deadline = StallDeadline(limit: .seconds(20), startedAt: .seconds(100))
+        deadline.recordProgress(at: .seconds(130))
+        deadline.recordProgress(at: .seconds(110))
+        XCTAssertEqual(deadline.lastProgress, .seconds(130))
     }
 
     func testSlowButSteadyDownloadNeverStalls() {
-        var deadline = StallDeadline(limit: 20, startedAt: 0)
-        var now = 0.0
+        var deadline = StallDeadline(limit: .seconds(20), startedAt: .seconds(0))
+        var now = Duration.zero
         for _ in 0..<50 {
-            now += 15
+            now += .seconds(15)
             deadline.recordProgress(at: now)
-            XCTAssertGreaterThan(deadline.remaining(at: now), 0, "Progress every 15 s must keep a 20 s stall limit alive")
+            XCTAssertGreaterThan(deadline.remaining(at: now), .zero, "Progress every 15 s must keep a 20 s stall limit alive")
         }
+    }
+
+    func testFractionalProgressExpiresAtTheExactDeadline() {
+        let origin = Duration(secondsComponent: 9, attosecondsComponent: 123_456_789_123_456_789)
+        let tick = Duration(secondsComponent: 0, attosecondsComponent: 1)
+        var deadline = StallDeadline(limit: .seconds(20), startedAt: origin)
+        let progress = origin + .seconds(9) + tick
+        deadline.recordProgress(at: progress)
+        deadline.recordProgress(at: progress - tick)
+        let expiry = progress + .seconds(20)
+
+        XCTAssertEqual(deadline.remaining(at: expiry - tick), tick)
+        XCTAssertEqual(deadline.remaining(at: expiry), .zero)
+        XCTAssertEqual(deadline.remaining(at: expiry + tick), .zero)
     }
 
     /// The stall clock must never run backwards, or a deadline could move back.
@@ -93,7 +107,7 @@ final class IOSCleanupBScanTests: XCTestCase {
         for progress in [0, 5, 9] {
             for sleeping in [0, 6, 8, 12, 16, 17, 20, 45] {
                 let instant = LockedValue(origin)
-                let watch = StallWatch(limit: 20, clock: { instant.withValue { $0 } })
+                let watch = StallWatch(limit: .seconds(20), clock: { instant.withValue { $0 } })
                 // An older callback delivered last cannot move the deadline back.
                 for timestamp in [progress, 0] {
                     await watch.recordProgress(at: LoadStall.now(at: origin.advanced(by: .seconds(timestamp))))
@@ -101,9 +115,9 @@ final class IOSCleanupBScanTests: XCTestCase {
                 // Twelve seconds awake followed by a device-sleep interval. No
                 // callbacks arrive while asleep. The continuous clock advances.
                 instant.withValue { $0 = origin.advanced(by: .seconds(12 + sleeping)) }
-                let expected = Double(max(0, progress + 20 - 12 - sleeping))
+                let expected = Duration.seconds(max(0, progress + 20 - 12 - sleeping))
                 let remaining = await watch.remaining()
-                XCTAssertEqual(remaining, expected, accuracy: 0.000_001)
+                XCTAssertEqual(remaining, expected)
                 let sleeps = LockedValue<[Duration]>([])
                 let fired = LockedValue(0)
                 let task = watchForStall(watch, sleep: { duration in
@@ -117,12 +131,7 @@ final class IOSCleanupBScanTests: XCTestCase {
                 }) { fired.withValue { $0 += 1 } }
                 await task.value
                 let pending = sleeps.withValue { $0 }
-                XCTAssertEqual(pending.count, expected == 0 ? 0 : 1)
-                if let sleep = pending.first {
-                    let components = sleep.components
-                    XCTAssertEqual(Double(components.seconds) + Double(components.attoseconds) / 1e18,
-                                   expected, accuracy: 0.000_001)
-                }
+                XCTAssertEqual(pending, expected == .zero ? [] : [expected])
                 XCTAssertEqual(fired.withValue { $0 }, 1)
             }
         }
