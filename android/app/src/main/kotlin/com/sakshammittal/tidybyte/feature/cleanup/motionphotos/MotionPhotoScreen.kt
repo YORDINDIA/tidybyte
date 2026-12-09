@@ -1,6 +1,7 @@
 package com.sakshammittal.tidybyte.feature.cleanup.motionphotos
 
 import android.net.Uri
+import android.view.TextureView
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,10 +31,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem as Media3MediaItem
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.ui.compose.PlayerSurface
 import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.analysis.api.MotionPhotoInfo
 import com.sakshammittal.tidybyte.core.designsystem.component.MediaThumbnail
@@ -228,9 +229,15 @@ private fun MotionPlayerDialog(file: File, onDismiss: () -> Unit) {
     DisposableEffect(player) { onDispose { player.release() } }
     AlertDialog(
         onDismissRequest = onDismiss,
-        text = { PlayerSurface(player, Modifier.fillMaxWidth().height(360.dp)) },
+        text = { PlayerTexture(player, Modifier.fillMaxWidth().height(360.dp)) },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cleanup_motion_close)) } },
     )
+}
+
+/** The frame, drawn on a TextureView so it clips and moves like the rest of the dialog. */
+@Composable
+private fun PlayerTexture(player: ExoPlayer, modifier: Modifier) {
+    AndroidView(modifier = modifier, factory = { TextureView(it) }, update = { player.setVideoTextureView(it) })
 }
 
 private val previewItems = listOf(
