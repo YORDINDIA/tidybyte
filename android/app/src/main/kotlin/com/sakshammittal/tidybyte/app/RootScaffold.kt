@@ -55,7 +55,8 @@ import com.sakshammittal.tidybyte.core.media.api.CleanupTool
 import com.sakshammittal.tidybyte.feature.cleanup.ToolPlaceholder
 import com.sakshammittal.tidybyte.feature.googlephotos.GooglePhotosPlaceholder
 import com.sakshammittal.tidybyte.feature.onboarding.OnboardingScreen
-import com.sakshammittal.tidybyte.feature.settings.SettingsPlaceholder
+import com.sakshammittal.tidybyte.feature.settings.SettingsScreen
+import com.sakshammittal.tidybyte.feature.settings.review.ReviewMilestoneOnResume
 import com.sakshammittal.tidybyte.feature.storage.RecentlyDeletedScreen
 import com.sakshammittal.tidybyte.feature.storage.StorageDashboard
 import com.sakshammittal.tidybyte.core.work.snapshot.StatsManagerStorage
@@ -88,6 +89,7 @@ private val Tab.label: Int
 @Composable
 fun RootScaffold(navigator: Navigator, modifier: Modifier = Modifier, access: AccessGateState? = null) {
     val state = navigator.state
+    ReviewMilestoneOnResume(LocalAppContainer.current.preferences)
     NavigationSuiteScaffold(
         navigationItems = {
             Tab.entries.forEach { tab ->
@@ -174,11 +176,17 @@ private fun Destination(route: Route, navigator: Navigator, access: AccessGateSt
                 appScope = c.appScope, onBack = back,
             )
         }
-        Route.Settings -> SettingsPlaceholder(
-            onOpenSwipeGuide = { navigator.push(Route.Onboarding) },
-            onOpenRecentlyDeleted = { navigator.push(Route.RecentlyDeleted) },
-            onOpenGooglePhotos = { navigator.push(Route.GooglePhotos) }.takeIf { BuildConfig.GOOGLE_OAUTH_CLIENT_ID.isNotEmpty() },
-        )
+        Route.Settings -> {
+            val c = LocalAppContainer.current
+            SettingsScreen(
+                preferences = c.preferences, access = c.access,
+                resetSwipeHistory = { c.db.deck().clearHistory() }, removeSavedScans = { c.savedScans.clear() },
+                writeSnapshot = { c.snapshotWriter.write() }, applyReminders = c.reminders::apply, appScope = c.appScope,
+                onOpenSwipeGuide = { navigator.push(Route.Onboarding) },
+                onOpenRecentlyDeleted = { navigator.push(Route.RecentlyDeleted) },
+                onOpenGooglePhotos = { navigator.push(Route.GooglePhotos) }.takeIf { BuildConfig.GOOGLE_OAUTH_CLIENT_ID.isNotEmpty() },
+            )
+        }
         Route.Onboarding -> {
             val c = LocalAppContainer.current
             OnboardingScreen(c.access, access?.request, c.preferences, c.appScope, onDone = back, gesturePreview = { SwipeGesturePreview() })
