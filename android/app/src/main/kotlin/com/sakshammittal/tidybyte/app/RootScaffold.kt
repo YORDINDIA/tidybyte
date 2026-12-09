@@ -2,12 +2,12 @@ package com.sakshammittal.tidybyte.app
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -25,6 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
 import com.sakshammittal.tidybyte.BuildConfig
@@ -34,6 +36,9 @@ import com.sakshammittal.tidybyte.app.navigation.Navigator
 import com.sakshammittal.tidybyte.app.navigation.Route
 import com.sakshammittal.tidybyte.app.navigation.Tab
 import com.sakshammittal.tidybyte.app.navigation.toEntries
+import com.sakshammittal.tidybyte.core.analysis.motion.MotionPreviews
+import com.sakshammittal.tidybyte.core.media.api.CleanupTool
+import com.sakshammittal.tidybyte.core.work.snapshot.StatsManagerStorage
 import com.sakshammittal.tidybyte.feature.access.AccessGateState
 import com.sakshammittal.tidybyte.feature.access.AccessGated
 import com.sakshammittal.tidybyte.feature.activity.ActivityScreen
@@ -43,16 +48,16 @@ import com.sakshammittal.tidybyte.feature.cleanup.chatmedia.ChatMediaScreen
 import com.sakshammittal.tidybyte.feature.cleanup.duplicates.DuplicatesScreen
 import com.sakshammittal.tidybyte.feature.cleanup.home.CleanupHomeScreen
 import com.sakshammittal.tidybyte.feature.cleanup.largefiles.LargeFilesScreen
+import com.sakshammittal.tidybyte.feature.cleanup.motionphotos.MotionPhotoScreen
+import com.sakshammittal.tidybyte.feature.cleanup.motionphotos.MotionPhotoViewModel
+import com.sakshammittal.tidybyte.feature.cleanup.photocompression.PhotoCompressionScreen
 import com.sakshammittal.tidybyte.feature.cleanup.screenrecordings.ScreenRecordingsScreen
 import com.sakshammittal.tidybyte.feature.cleanup.screenshots.ScreenshotsScreen
 import com.sakshammittal.tidybyte.feature.cleanup.similar.SimilarScreen
-import com.sakshammittal.tidybyte.feature.cleanup.photocompression.PhotoCompressionScreen
 import com.sakshammittal.tidybyte.feature.cleanup.smartcategories.SmartCategoriesScreen
 import com.sakshammittal.tidybyte.feature.cleanup.textphotos.TextPhotosScreen
 import com.sakshammittal.tidybyte.feature.cleanup.videocompression.CompressionHistoryScreen
 import com.sakshammittal.tidybyte.feature.cleanup.videocompression.VideoCompressionScreen
-import com.sakshammittal.tidybyte.core.media.api.CleanupTool
-import com.sakshammittal.tidybyte.feature.cleanup.ToolPlaceholder
 import com.sakshammittal.tidybyte.feature.googlephotos.GooglePhotosPlaceholder
 import com.sakshammittal.tidybyte.feature.onboarding.OnboardingScreen
 import com.sakshammittal.tidybyte.feature.cleanup.photocompression.PhotoPreset
@@ -62,7 +67,6 @@ import com.sakshammittal.tidybyte.feature.settings.SettingsScreen
 import com.sakshammittal.tidybyte.feature.settings.review.ReviewMilestoneOnResume
 import com.sakshammittal.tidybyte.feature.storage.RecentlyDeletedScreen
 import com.sakshammittal.tidybyte.feature.storage.StorageDashboard
-import com.sakshammittal.tidybyte.core.work.snapshot.StatsManagerStorage
 import com.sakshammittal.tidybyte.feature.swipe.deck.SwipeGesturePreview
 import com.sakshammittal.tidybyte.feature.swipe.home.SwipeHomeScreen
 import com.sakshammittal.tidybyte.feature.swipe.session.SwipeSessionScreen
@@ -287,6 +291,19 @@ private fun ToolDestination(tool: CleanupTool, navigator: Navigator, access: Acc
             onOpenHistory = { navigator.push(Route.CompressionHistory) },
             partialAccess = access.isPartial, onSelectMore = selectMore,
         )
-        else -> ToolPlaceholder(tool, back, onOpenHistory = { navigator.push(Route.CompressionHistory) })
+        CleanupTool.MotionPhotos -> {
+            val app = LocalContext.current.applicationContext
+            val previews = remember(app) { MotionPreviews(app, app.cacheDir) }
+            MotionPhotoScreen(
+                viewModel {
+                    MotionPhotoViewModel(
+                        createSavedStateHandle(), c.media, c.cleanupDelete, c.appScope, c.compression,
+                        c.motionEncoder, c.analysis, previews::extract,
+                    )
+                },
+                c.thumbnails, back, onOpenHistory = { navigator.push(Route.CompressionHistory) },
+                partialAccess = access.isPartial, onSelectMore = selectMore,
+            )
+        }
     }
 }

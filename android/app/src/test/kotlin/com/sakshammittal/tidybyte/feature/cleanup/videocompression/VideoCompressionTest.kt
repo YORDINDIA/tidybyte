@@ -153,15 +153,20 @@ class VideoCompressionTest {
         }
     }
 
-    /** iOS `estimateSize`: the effective preset's bitrate / 8 x whole seconds, at least 1. */
+    /** iOS `estimateSize` on the capped bitrate: the export's bitrate / 8 x whole seconds, at least 1. */
     @Test
     fun estimateIsTheBitrateTimesTheLength() {
         assertEquals(10_000_000, VideoCompressionPolicy.estimate(video(1, 50.0), VideoPreset.Hd1080))
         assertEquals(5_000_000, VideoCompressionPolicy.estimate(video(1, 50.0), VideoPreset.Hd720))
-        assertEquals("Not capped at the source: over its size, so not shown", 10_000_000, VideoCompressionPolicy.estimate(video(1, 2.0), VideoPreset.Hd1080))
+        assertEquals("Capped at the source bitrate (1.6 Mbit/s)", 2_000_000, VideoCompressionPolicy.estimate(video(1, 2.0), VideoPreset.Hd1080))
         assertEquals("After the fallback", 5_000_000, VideoCompressionPolicy.estimate(video(1, 50.0, 1280, 720), VideoPreset.Hd1080))
         assertEquals("Under 1 s counts as 1 s", 250_000, VideoCompressionPolicy.estimate(video(1, 9.0, seconds = 0.5), VideoPreset.Sd480))
         assertEquals(1_600_000L, VideoCompressionPolicy.sourceBitrate(video(1, 2.0)))
+        // COMP-10: the row promises a saving only when the export is under the source (a capped source shows none).
+        assertTrue(VideoCompressionPolicy.showsEstimate(video(1, 50.0), VideoPreset.Hd1080))
+        assertFalse("A 2 MB, 10 s source at 1.6 Mbit/s", VideoCompressionPolicy.showsEstimate(video(1, 2.0), VideoPreset.Hd1080))
+        assertFalse("Rounding: 9.998 s, the export is the source", VideoCompressionPolicy.showsEstimate(video(1, 2.0, seconds = 9.999), VideoPreset.Hd1080))
+        assertFalse("Unknown length", VideoCompressionPolicy.showsEstimate(video(1, 2.0, seconds = 0.0), VideoPreset.Hd1080))
         assertNull(VideoCompressionPolicy.sourceBitrate(video(1, 0.0)))
         assertNull(VideoCompressionPolicy.sourceBitrate(video(1, 2.0, seconds = 0.0)))
     }

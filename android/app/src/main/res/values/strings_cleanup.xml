@@ -27,4 +27,9 @@
     <string name="cleanup_preset_480p" translatable="false">480p</string>
     <string name="cleanup_dimensions" translatable="false">%1$d × %2$d</string>
     <string name="cleanup_chat_media_notice" tools:ignore="MissingTranslation">These files belong to the chat app. Deleting moves them to the trash, and the chat shows them as missing. Your messages are not deleted.</string>
+    <string name="cleanup_motion_explainer" tools:ignore="MissingTranslation">TidyByte saves a new, still copy of each motion photo without its video, and keeps the original.</string>
+    <string name="cleanup_motion_empty" tools:ignore="MissingTranslation">You don\'t have any motion photos in your library.</string>
+    <string name="cleanup_motion_convert" tools:ignore="MissingTranslation">Convert</string>
+    <string name="cleanup_motion_saves_x" tools:ignore="MissingTranslation">Saves %1$s</string>
+    <string name="cleanup_motion_close" tools:ignore="MissingTranslation">Close</string>
 </resources>
