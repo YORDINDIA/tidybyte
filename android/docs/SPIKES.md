@@ -967,3 +967,109 @@ Suggested fix to test (not applied):
 Restore, per the brief: tb36 `show_touches 0`, `animator_duration_scale` deleted (it was null), the harness pair uninstalled from tb36 and tb36aosp, app locale reset.
 
 **Result:** PARTIAL. The harness passes text, labels and faces under R8 on both AVDs. `zap` lines are 0 on tb36aosp. `MlKitDeviceTest` could not run as a harness. The plain release check is OPEN: a live telemetry path in `zzrd` is not covered by any rule.
+
+## Waves 3-5 QA
+
+Pass: W3-QA. Base commit `146ba3a` (merge of `feat/android`, which includes `faf7ff9`). Device: tb36 (`emulator-5580`). Evidence folder: `/private/tmp/claude-501/s/364389975306/scratchpad/w35qa/`.
+
+Scope of this pass: items 1 and 6 (the Text Photos part) were run. Items 2 to 5, and the rest of item 6 and item 7, are NOT RUN. See the last subsection.
+
+Release signing: the plain release APKs were signed with `~/.android/debug.keystore` (alias `androiddebugkey`). `keystore.properties` was not read.
+
+### 1. Plain release telemetry (146ba3a, tb36)
+
+Commands:
+
+1. `./gradlew :app:assembleStandardRelease` in `android/`
+2. `adb install -r <apk>`, then `pm clear com.sakshammittal.tidybyte`, then grant `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `POST_NOTIFICATIONS`.
+3. `logcat -c`, then `logcat -v threadtime` in the background.
+4. Poll `dumpsys activity services com.google.android.gms` every 3 s for 2 min. Grep for `sakshammittal`, `telemetry`, `BoundBroker`.
+5. Start `com.sakshammittal.tidybyte/.app.MainActivity`. Open Cleanup, scroll, open the "Old notes, tickets and receipts" card (Text Photos), tap Start Scan. Wait 60 s.
+
+Runs (fresh app data for each run):
+
+| Run | Build | ML Kit registrar failures | `telemetry` log lines | Result | App lines in `dumpsys` poll |
+| --- | --- | --- | --- | --- | --- |
+| A2 | `146ba3a` (log calls present) | 6 | 0 | "Nothing found" | 0 |
+| B | `3f16a93d` (log rule) | 6 | 0 | "Nothing found" | 0 |
+| D | `2e1b4938` (registrar rule only) | 0 | 0 | "7 text photos" | 0 |
+| C | `742bd3b7` (both rules) | 0 | 0 | "7 text photos" | 0 |
+
+Bytecode evidence (dexdump of the release APKs):
+
+- `146ba3a`: `GoogleApiManager.handleMessage` calls `TelemetryLoggingClient.log(TelemetryData)` (obfuscated `zao.b`) at 3 sites. The returned `Task` is not used at any site. The call site is live.
+- `3f16a93d`: 0 `log` call sites. The client constructors and the `GoogleApi.zae` calls remain. The `zae` calls belong to the ModuleInstall module-availability check that ML Kit runs, not to telemetry.
+
+Bind result: NOT CONFIRMED. The `telemetry` log count was 0 and the app did not appear in any `dumpsys` poll, in all four runs. The unattributed bind from the earlier W2 run (onRebind 23:22:00, onUnbind 23:22:05) did not reproduce. The BoundBroker lines that appear are GMS internal intents (`BIND_SHARED_PREFS`, `IFeedbackService`, `GMS_MODULE_RESTORE`).
+
+Permissions: `aapt2 dump permissions` on `146ba3a` shows no `android.permission.INTERNET`. **PASS.**
+
+Candidate rule (branch `android/w0-qa-scratch-telemetry`, commit `3f16a93d`; not merged):
+
+```
++# Scratch candidate (W3-QA item 1): GoogleApiManager.handleMessage discards the Task from zao.log(TelemetryData).
++-assumenosideeffects class com.google.android.gms.common.internal.service.zao { *** log(...); }
+```
+
+The first candidate in the earlier scratch (`zao { *** b(...); *** c(...); }`, branch `android/w0-qa-scratch-telemetry-b`) matched nothing. R8 matches original names, and `b` and `c` are obfuscated names.
+
+Status: OPEN. The rule removes the call sites (dex verified). The bind is not reproduced, so the runtime effect is unknown. Decide whether ML Kit telemetry must be off in release. If yes, merge the rule after a human review.
+
+### 1b. ML Kit component registrars under plain R8 (146ba3a, tb36): FAIL
+
+Log line in every fresh start of the plain release:
+
+```
+W ComponentDiscovery: n82: Could not instantiate com.google.mlkit.vision.face.internal.FaceRegistrar
+Caused by: java.lang.NoSuchMethodException: com.google.mlkit.vision.face.internal.FaceRegistrar.<init> []
+```
+
+Six registrars fail: `CommonComponentRegistrar`, `VisionCommonRegistrar`, `FaceRegistrar`, `BundledLabelRegistrar`, `TextRegistrar`, `VkpRegistrar`.
+
+Bytecode: in the `146ba3a` dex, each registrar class keeps only its static `a` method. The no-arg `<init>` is gone. `MlKitInitProvider` loads the classes by name, so it cannot create them.
+
+Effect: the fresh Text Photos scan on the seed reports "Nothing found" and "No photos full of text are this old." The seed has 7 text photos. The missing `TextRegistrar` is the likely cause. The Smart Categories label path (`BundledLabelRegistrar`) is probably affected too. Not verified.
+
+The `MlKitDeviceTest` harness passed because `release-test.init.gradle` sets `-dontobfuscate`. The harness never ran the R8 path that removes the constructor.
+
+Candidate fix (branch `android/w0-qa-scratch-keep-only`, commit `2e1b4938`; not merged):
+
+```
++# Scratch candidate (W3-QA item 6): ComponentDiscovery instantiates ML Kit registrars by name. R8 drops their no-arg constructor.
++-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }
+```
+
+Result: registrar failures 0. The fresh Text Photos scan reports "7 text photos", which matches the seed. Dex check: `TextRegistrar` and `FaceRegistrar` have an `<init>` method.
+
+Status: FAIL on `146ba3a`. Fix verified on tb36. The fix is not merged.
+
+Suggested fix: add the keep rule above to `app/proguard-rules.pro` on `feat/android`. Add a release check that fails when `Could not instantiate` appears in the logcat of a fresh plain-release start. This check catches a regression that the `-dontobfuscate` harness cannot see.
+
+### 2. Wave 2 items 2 and 7 on faf7ff9 (tb36): NOT RUN
+
+The access dialog (Back, Deny, Deny) and the six review reasons were not re-run in this pass. The time went to item 1 and to the registrar defect in 1b.
+
+### 3. Instrumented tests (tb36, seeded): NOT RUN
+
+No instrumented class was run in this pass.
+
+### 4. SP9 HEIF and SP10 foreground type (tb34, tb36): NOT RUN
+
+No run on tb34 or tb36 for `PhotoCompressionDeviceTest` or `VideoCompressionDeviceTest`.
+
+### 5. Swipe session on device (W3-A): NOT RUN
+
+The 10-step script, zoom, video, `animator_duration_scale 0`, TalkBack, SAFE-13 and the `am kill` checks were not run.
+
+### 6. Tool scripts W4-B, W4-C, W5-A, W5-D (tb36): PARTIAL
+
+Text Photos: the "Nothing found" result is the registrar defect in 1b. With the fix (run D), the scan reports 7 text photos. The rest of the scripts (W4-B, W4-C other steps, W5-A, W5-D, LTR, Arabic, 200 % font, screenshots) were NOT RUN.
+
+### 7. Thumbnail cache in grids (tb36): NOT RUN
+
+No `dumpsys gfxinfo` run and no fling test.
+
+### Emulator end state
+
+- `tb36` (`emulator-5580`): the `2e1b4938` plain release (candidate) was installed. No settings were changed in this pass.
+- Note: the app package was removed and the emulator was stopped at the end of the pass. See the report.
