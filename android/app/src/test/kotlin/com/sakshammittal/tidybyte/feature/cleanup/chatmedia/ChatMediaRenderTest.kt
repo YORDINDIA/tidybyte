@@ -38,7 +38,6 @@ import com.sakshammittal.tidybyte.fakes.FakeAccessRepository
 import com.sakshammittal.tidybyte.fakes.FakeCleanupLedger
 import com.sakshammittal.tidybyte.fakes.FakeMediaMutations
 import com.sakshammittal.tidybyte.fakes.FakeMediaRepository
-import com.sakshammittal.tidybyte.fakes.FakeScanRepository
 import com.sakshammittal.tidybyte.fakes.FakeThumbnailLoader
 import com.sakshammittal.tidybyte.fakes.mediaItem
 import com.sakshammittal.tidybyte.fakes.testPreferences
@@ -79,7 +78,6 @@ class ChatMediaRenderTest {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val prefsScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val preferences by lazy { testPreferences(tmp.root, prefsScope) }
-    private val scans = FakeScanRepository(scope)
     private val access = FakeAccessRepository()
 
     private val whatsapp = "Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Images/"
@@ -142,7 +140,7 @@ class ChatMediaRenderTest {
 
     private fun render(name: String, appearance: Appearance) {
         fail = true
-        val vm = ChatMediaViewModel(SavedStateHandle(), media, flow, scope, scans, preferences)
+        val vm = ChatMediaViewModel(SavedStateHandle(), media, flow, scope, preferences)
         var partial by mutableStateOf(false)
         composeRule.setContent { TidyTheme(appearance) { ChatMediaScreen(vm, thumbnails, onBack = {}, partialAccess = partial) } }
 

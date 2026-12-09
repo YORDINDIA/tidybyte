@@ -2,7 +2,6 @@ package com.sakshammittal.tidybyte.feature.cleanup.chatmedia
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import com.sakshammittal.tidybyte.core.data.api.ScanRepository
 import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
 import com.sakshammittal.tidybyte.core.data.prefs.Preferences
 import com.sakshammittal.tidybyte.core.media.api.Album
@@ -26,7 +25,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -45,7 +43,6 @@ class ChatMediaViewModel(
     private val media: MediaRepository,
     flow: CleanupDeleteFlow,
     appScope: CoroutineScope,
-    private val scans: ScanRepository,
     private val preferences: Preferences,
 ) : ItemToolViewModel(handle, media, flow, TOOL, appScope, ItemSort.Largest, {
     // shortcut: MediaQuery has no bucket-name rule, so the whole library is read and filtered here; add one to
@@ -86,8 +83,6 @@ class ChatMediaViewModel(
     val albumsDraft: StateFlow<List<String>?> = handle.getStateFlow<ArrayList<String>?>(DRAFT, null)
 
     init {
-        // The home badge: a count from the live list, also after a delete (iOS `ScanResults.record`).
-        viewModelScope.launch { items.filterNotNull().collect { scans.recordCount(TOOL, it.size) } }
         viewModelScope.launch {
             preferences.settings.map { it.chatAlbumIDs }.distinctUntilChanged().drop(1).collect { reload() }
         }

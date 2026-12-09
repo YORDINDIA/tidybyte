@@ -18,6 +18,7 @@ import com.sakshammittal.tidybyte.core.designsystem.component.LimitedAccessBanne
 import com.sakshammittal.tidybyte.core.designsystem.component.MovesWaitingBanner
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.media.api.MediaAccess
+import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
 import com.sakshammittal.tidybyte.core.media.api.deckKey
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
@@ -156,6 +157,7 @@ private fun Destination(route: Route, navigator: Navigator, access: AccessGateSt
                 onOpenTool = { navigator.push(Route.Tool(it)) },
                 onOpenActivity = { navigator.push(Route.Activity) },
                 onOpenRecentlyDeleted = { navigator.push(Route.RecentlyDeleted) },
+                onOpenSwipe = { keys -> navigator.push(Route.SwipeSession(SwipeFilter.Custom(c.handoff.put(keys)), null)) },
                 onSelectMore = { access?.request?.request() },
             )
         }
@@ -251,7 +253,7 @@ private fun ToolDestination(tool: CleanupTool, navigator: Navigator, access: Acc
             onReviewInSwipe = navigator::push, partialAccess = access.isPartial, onSelectMore = selectMore,
         )
         CleanupTool.ChatMedia -> ChatMediaScreen(
-            c.media, c.cleanupDelete, c.thumbnails, c.scans, c.preferences, c.appScope, back,
+            c.media, c.cleanupDelete, c.thumbnails, c.preferences, c.appScope, back,
             partialAccess = access.isPartial, onSelectMore = selectMore,
         )
         CleanupTool.PhotoCompression -> PhotoCompressionScreen(

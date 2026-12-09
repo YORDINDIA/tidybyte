@@ -27,6 +27,13 @@ class StorageBucketerTest {
     }
 
     @Test
+    fun rowKeysHoldEveryItemOnce() {
+        val rows = StorageBucketer.bySource(storageLibrary)
+        assertEquals(rows.map { it.count }, rows.map { it.keys.size })
+        assertEquals(storageLibrary.map { it.key }.toSet(), rows.flatMap { it.keys }.toSet())
+    }
+
+    @Test
     fun emptyLibraryHasNoRows() {
         assertEquals(emptyList<StorageGroup>(), StorageBucketer.byYear(emptyList()))
         assertEquals(emptyList<StorageGroup>(), StorageBucketer.bySource(emptyList()))

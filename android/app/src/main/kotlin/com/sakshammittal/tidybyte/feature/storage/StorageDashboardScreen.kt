@@ -91,6 +91,7 @@ fun StorageDashboard(
     onOpenTool: (CleanupTool) -> Unit,
     onOpenActivity: () -> Unit,
     onOpenRecentlyDeleted: () -> Unit,
+    onOpenSwipe: (List<String>) -> Unit,
     onSelectMore: () -> Unit,
 ) {
     val viewModel = viewModel {
@@ -106,6 +107,7 @@ fun StorageDashboard(
             onOpenTool = onOpenTool,
             onOpenActivity = onOpenActivity,
             onOpenRecentlyDeleted = onOpenRecentlyDeleted,
+            onOpenSwipe = onOpenSwipe,
             onOpenStorageSettings = { openStorageSettings(context) },
             onSelectMore = onSelectMore,
             modifier = Modifier.padding(padding),
@@ -126,6 +128,7 @@ fun StorageDashboardContent(
     onOpenTool: (CleanupTool) -> Unit,
     onOpenActivity: () -> Unit,
     onOpenRecentlyDeleted: () -> Unit,
+    onOpenSwipe: (List<String>) -> Unit,
     onOpenStorageSettings: () -> Unit,
     onSelectMore: () -> Unit,
     modifier: Modifier = Modifier,
@@ -142,12 +145,12 @@ fun StorageDashboardContent(
             item { DeviceSection(state, onOpenStorageSettings) }
             state.figures?.let { figures ->
                 item { LibrarySection(figures, onOpenTool) }
-                item { WinsSection(figures.stats.buckets, onOpenTool) }
+                item { WinsSection(figures.stats.buckets, onOpenTool, onOpenSwipe) }
             }
             item { SavingsRow(state, onOpenActivity) }
             item { TrashRow(state, onOpenRecentlyDeleted) }
             state.figures?.let { figures ->
-                item { WhereSection(figures, state.mode, onSetMode) }
+                item { WhereSection(figures, state.mode, onSetMode, onOpenSwipe) }
             }
             item { TrendSection(state.history) }
             item {
@@ -277,9 +280,12 @@ private fun LibraryLegendRow(part: LibraryPart, onOpenTool: (CleanupTool) -> Uni
     }
 }
 
-/** The "You Could Free" wins, largest first (iOS `makeWins`). Saved from Apps has no tool, so no button. */
+/**
+ * The "You Could Free" wins, largest first (iOS `makeWins`). Saved from Apps opens its items as a Swipe deck; the other
+ * wins open their tool.
+ */
 @Composable
-private fun WinsSection(buckets: List<ReclaimBucket>, onOpenTool: (CleanupTool) -> Unit) {
+private fun WinsSection(buckets: List<ReclaimBucket>, onOpenTool: (CleanupTool) -> Unit, onOpenSwipe: (List<String>) -> Unit) {
     if (buckets.isEmpty()) return
     Column(Modifier.padding(horizontal = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         Text(stringResource(R.string.storage_you_could_free), style = MaterialTheme.typography.titleMedium)
@@ -293,8 +299,12 @@ private fun WinsSection(buckets: List<ReclaimBucket>, onOpenTool: (CleanupTool) 
                 headlineContent = { Text(win.title) },
                 supportingContent = { Text(win.detail) },
                 trailingContent = {
-                    win.tool?.let { tool ->
-                        TextButton(onClick = { onOpenTool(tool) }) { Text(stringResource(R.string.storage_review_now)) }
+                    if (bucket.kind == ReclaimKind.SavedFromApps) {
+                        TextButton(onClick = { onOpenSwipe(bucket.keys) }) { Text(stringResource(R.string.storage_review_now)) }
+                    } else {
+                        win.tool?.let { tool ->
+                            TextButton(onClick = { onOpenTool(tool) }) { Text(stringResource(R.string.storage_review_now)) }
+                        }
                     }
                 },
             )
@@ -373,10 +383,15 @@ private fun TrashRow(state: StorageDashboardState, onOpenRecentlyDeleted: () -> 
     )
 }
 
-/** Where your storage goes, by year or by source. Rows are for reading; the decks of iOS have no Android equivalent. */
+/** Where your storage goes, by year or by source. Each row opens its items as a Swipe deck. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun WhereSection(figures: LibraryFigures, mode: BreakdownMode, onSetMode: (BreakdownMode) -> Unit) {
+private fun WhereSection(
+    figures: LibraryFigures,
+    mode: BreakdownMode,
+    onSetMode: (BreakdownMode) -> Unit,
+    onOpenSwipe: (List<String>) -> Unit,
+) {
     val groups = if (mode == BreakdownMode.Year) figures.byYear else figures.bySource
     Column(Modifier.padding(horizontal = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         Text(stringResource(R.string.storage_where_goes), style = MaterialTheme.typography.titleMedium)
@@ -392,7 +407,10 @@ private fun WhereSection(figures: LibraryFigures, mode: BreakdownMode, onSetMode
             }
         }
         groups.forEach { group ->
-            Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.fillMaxWidth().height(48.dp).clickable { onOpenSwipe(group.keys) },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(groupLabel(group.key), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                 Text(
                     pluralStringResource(R.plurals.storage_items, group.count, group.count),
@@ -480,6 +498,7 @@ private fun StorageDashboardPreview() {
         onOpenTool = {},
         onOpenActivity = {},
         onOpenRecentlyDeleted = {},
+        onOpenSwipe = {},
         onOpenStorageSettings = {},
         onSelectMore = {},
     )
