@@ -560,6 +560,7 @@ struct SettingsView: View {
                     )
                 }
             )
+            .modifier(RootLanguageEnvironment(languageStore: languageStore))
         }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active {
