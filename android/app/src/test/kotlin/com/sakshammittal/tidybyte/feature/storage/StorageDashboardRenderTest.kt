@@ -137,7 +137,7 @@ class StorageDashboardRenderTest {
         val buttons = composeRule.onAllNodesWithText(text(R.string.storage_review_now))
         assertEquals(4, buttons.fetchSemanticsNodes().size)
         repeat(4) { i -> buttons[i].performClick() }
-        // Largest first: video, motion, screenshots, then large files. Saved from Apps has no tool and no button.
+        // Largest first: video, motion, screenshots, then large files. Saved from Apps opens its deck, not a tool.
         assertEquals(
             setOf(CleanupTool.VideoCompression, CleanupTool.MotionPhotos, CleanupTool.Screenshots, CleanupTool.LargeFiles),
             opened.toSet(),
