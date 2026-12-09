@@ -158,6 +158,7 @@ public struct StyleLearningExample: Codable, Equatable, Identifiable, Sendable {
 
 public struct TidyUpCandidate: Equatable, Identifiable, Sendable {
     public var id: String
+    public let previewIdentity: FileIdentity?
     public var url: URL
     public var currentFileName: String
     public var proposedTitle: String
@@ -182,9 +183,11 @@ public struct TidyUpCandidate: Equatable, Identifiable, Sendable {
         sizeBytes: Int64 = 0,
         ocrSnippet: String? = nil,
         visionLabels: [String] = [],
-        usedAppleIntelligence: Bool = false
+        usedAppleIntelligence: Bool = false,
+        previewIdentity: FileIdentity? = nil
     ) {
         self.id = id
+        self.previewIdentity = previewIdentity ?? (try? ReviewSafety.identity(at: url))
         self.url = url.standardizedFileURL
         self.currentFileName = currentFileName
         self.proposedTitle = proposedTitle

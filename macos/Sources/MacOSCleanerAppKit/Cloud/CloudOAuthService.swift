@@ -97,9 +97,11 @@ final class CloudOAuthService: NSObject, ASWebAuthenticationPresentationContextP
     }
 
     func cachedAccount(for provider: CloudProvider) async -> CloudAccount? {
-        guard let data = try? await keychain.loadSecret(account: provider.accountKeychainAccount),
+        guard (try? await loadToken(for: provider)) != nil,
+              let data = try? await keychain.loadSecret(account: provider.accountKeychainAccount),
               let encoded = Data(base64Encoded: data),
-              let account = try? JSONDecoder().decode(CloudAccount.self, from: encoded) else {
+              let account = try? JSONDecoder().decode(CloudAccount.self, from: encoded),
+              account.provider == provider else {
             return nil
         }
         return account

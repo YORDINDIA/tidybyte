@@ -193,7 +193,6 @@ public actor ScanOrchestrator {
                 return try await scanSystemCleanSection(
                     section: section,
                     session: session,
-                    roots: roots,
                     providerSettings: providerSettings,
                     includeAI: includeAI,
                     partial: &partial,
@@ -325,7 +324,6 @@ public actor ScanOrchestrator {
             return try await finalizeScan(
                 session: &session,
                 files: crawl.files,
-                roots: roots,
                 findings: partial.findings,
                 recommendations: partial.recommendations,
                 plan: plan,
@@ -420,7 +418,6 @@ public actor ScanOrchestrator {
                 let (partialOutcome, partialPlan) = try await finalizeScan(
                     session: &session,
                     files: partial.files,
-                    roots: roots,
                     findings: partial.findings,
                     recommendations: partial.recommendations,
                     plan: plan,
@@ -458,7 +455,6 @@ public actor ScanOrchestrator {
     private func finalizeScan(
         session: inout ScanSession,
         files: [FileRecord],
-        roots: [URL],
         findings: [Finding],
         recommendations: [Recommendation],
         plan: Plan,
@@ -475,28 +471,9 @@ public actor ScanOrchestrator {
     ) async throws -> (outcome: ScanOutcome, plan: Plan) {
         await notifyProgress(5, String(localized: "Finalizing scan"))
 
-        let snapshot = StorageSnapshot(
-            id: UUID().uuidString,
-            createdAt: Date(),
-            totalBytes: files.reduce(Int64(0)) { $0 + max(0, $1.sizeBytes) },
-            bytesByCategory: Dictionary(grouping: findings, by: \.category)
-                .mapValues { $0.reduce(Int64(0)) { $0 + $1.bytesReclaimable } },
-            bytesByRootPath: Dictionary(roots.map { root in
-                let prefix = root.path + "/"
-                let bytes = files.filter { $0.displayPath == root.path || $0.displayPath.hasPrefix(prefix) }.reduce(Int64(0)) { $0 + $1.sizeBytes }
-                return (root.path, bytes)
-            }, uniquingKeysWith: +),
-            bytesByProject: {
-                var bytesByProject: [String: Int64] = [:]
-                for project in projects {
-                    bytesByProject[project.name, default: 0] += project.totalBytes
-                }
-                return bytesByProject
-            }(),
-            removedBytesThroughApp: 0
-        )
-
         session.completedAt = Date()
+        let snapshot = StorageSnapshot.forScan(session, files: files, findings: findings, projects: projects)
+
         session.status = wasCancelled ? .cancelled : .completed
         session.totalFilesSeen = files.count
         session.totalBytesSeen = snapshot.totalBytes
@@ -562,7 +539,6 @@ public actor ScanOrchestrator {
     private func scanSystemCleanSection(
         section: MoCleanScanner.SystemCleanSection,
         session: ScanSession,
-        roots: [URL],
         providerSettings: ProviderSettings,
         includeAI: Bool,
         partial: inout AccumulatedScan,
@@ -628,7 +604,6 @@ public actor ScanOrchestrator {
         return try await finalizeScan(
             session: &session,
             files: files,
-            roots: roots,
             findings: result.findings,
             recommendations: memoryAdjustedRecommendations,
             plan: plan,

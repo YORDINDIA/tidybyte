@@ -98,6 +98,7 @@ public struct UndoRestoreBatchResult: Sendable {
 
 public actor UndoManagerService {
     private let store: SQLiteStore
+    private var activeRestores: Set<String> = []
     private let memory: MemoryEngine
     private let fileManager: FileManager
     private let trash: any TrashService
@@ -175,13 +176,22 @@ public actor UndoManagerService {
 
     public func restore(_ undo: UndoRecord, regretReason: String? = nil) async throws -> UndoRecord {
         try store.requireMutationHistory()
-        try await validateUndo(undo)
-        try await performUndo(undo)
-
-        var restored = undo
+        guard undo.status == .available, activeRestores.insert(undo.id).inserted else {
+            throw UndoManagerServiceError.undoUnavailable
+        }
+        defer { activeRestores.remove(undo.id) }
+        // UI and MCP may hold an earlier value. A replay must not replace
+        // a durable restored status with failed, or mutate the file again.
+        let siblings = try await store.loadUndoRecords(operationLogID: undo.operationLogID)
+        let current = siblings.first { $0.id == undo.id } ?? undo
+        try await validateUndo(current)
+        var restored = current
+        if let destination = try await performUndo(current) {
+            restored.restoreURL = destination
+        }
         restored.status = .restored
         try await store.saveUndoRecord(restored)
-        try await recordRegretIfNeeded(for: undo, reason: regretReason)
+        try await recordRegretIfNeeded(for: restored, reason: regretReason)
         return restored
     }
 
@@ -256,9 +266,11 @@ public actor UndoManagerService {
     /// afterState["moved_identity"]). Legacy records without it restore as before.
     private func verifyMoveSourceIdentity(of undo: UndoRecord, currentURL: URL) async throws {
         let log = try await store.loadOperationLog(id: undo.operationLogID)
-        guard let identityString = log?.afterState["moved_identity"] ?? log?.afterState["artifact_identity"],
-              let expected = FileArtifactIdentity.decode(identityString) else {
-            return
+        guard let identityString = log?.afterState["moved_identity"] ?? log?.afterState["artifact_identity"] else {
+            return // Legacy logs do not contain a recorded identity.
+        }
+        guard let expected = FileArtifactIdentity.decode(identityString) else {
+            throw UndoManagerServiceError.trashArtifactIdentityUnknown(currentURL)
         }
         guard let actual = FileArtifactIdentity.capture(at: currentURL), actual == expected else {
             throw UndoManagerServiceError.trashArtifactIdentityMismatch(currentURL)
@@ -362,12 +374,12 @@ private extension UndoManagerService {
         }
     }
 
-    func performUndo(_ undo: UndoRecord) async throws {
+    func performUndo(_ undo: UndoRecord) async throws -> URL? {
         switch undo.inverseAction {
         case .restore:
             try await restoreTrashedItem(undo)
         case .move, .rename:
-            try await moveUndoItem(undo)
+            return try await moveUndoItem(undo)
         case .tag:
             try await restoreTags(undo)
         case .moveToTrash:
@@ -377,6 +389,7 @@ private extension UndoManagerService {
         case .cloneDeduplicate, .offloadLocalCopy, .createAlias, .createSymlink, .archive, .runProviderCleanup, .runPackageManagerCleanup, .inspectOnly:
             throw UndoManagerServiceError.undoUnavailable
         }
+        return nil
     }
 
     func restoreTrashedItem(_ undo: UndoRecord) async throws {
@@ -391,7 +404,7 @@ private extension UndoManagerService {
         try fileManager.moveItem(at: trashURL, to: restoreURL)
     }
 
-    func moveUndoItem(_ undo: UndoRecord) async throws {
+    func moveUndoItem(_ undo: UndoRecord) async throws -> URL {
         guard let currentURL = undo.trashURL, let restoreURL = undo.restoreURL else {
             throw UndoManagerServiceError.undoUnavailable
         }
@@ -402,6 +415,7 @@ private extension UndoManagerService {
         try await verifyMoveSourceIdentity(of: undo, currentURL: currentURL)
         try ensureParentDirectory(for: destination)
         try fileManager.moveItem(at: currentURL, to: destination)
+        return destination
     }
 
     func validateUndo(_ undo: UndoRecord) async throws {
@@ -434,7 +448,7 @@ private extension UndoManagerService {
             throw UndoManagerServiceError.undoUnavailable
         }
         let currentTags = Set(try FinderTagHelper.read(from: restoreURL))
-        let merged = currentTags.subtracting(addedTags).union(originalTags)
+        let merged = currentTags.subtracting(Set(addedTags).subtracting(originalTags))
         try FinderTagHelper.write(Array(merged).sorted(), to: restoreURL)
     }
 

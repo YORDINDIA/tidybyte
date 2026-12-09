@@ -35,6 +35,12 @@ final class AutoScanTests: XCTestCase {
         XCTAssertFalse(conditions.isDue(lastRun: nil, idleSeconds: 900, onACPower: false, batteryPercent: 49))
     }
 
+    func testRunRejectsInvalidIdleAndBatteryReadings() {
+        let conditions = AutoScanConditions.standard
+        XCTAssertFalse(conditions.isDue(lastRun: nil, idleSeconds: .infinity, onACPower: true, batteryPercent: 80))
+        XCTAssertFalse(conditions.isDue(lastRun: nil, idleSeconds: 900, onACPower: false, batteryPercent: 101))
+    }
+
     // MARK: - LaunchAgent plist
 
     func testBundledAgentPlistShape() throws {
@@ -124,5 +130,35 @@ final class AutoScanTests: XCTestCase {
 
         XCTAssertEqual(code, 1)
         XCTAssertNil(defaults.object(forKey: AutoScanRunner.lastRunKey))
+    }
+
+    func testUnavailableLockFailsWithoutRunningMaintenance() async {
+        let defaults = makeIsolatedDefaults()
+        let exitCode = await AutoScanRunner.runPass(defaults: defaults) {
+            try await AutoScanRunner.runLocked(
+                acquire: { nil },
+                release: { _ in XCTFail("No lock to release") },
+                pass: {
+                    XCTFail("Unattended maintenance must not run without a lock")
+                    return .init(foldCount: 0, failureCount: 0, freedBytes: 0)
+                }
+            )
+        }
+
+        XCTAssertEqual(exitCode, 1)
+        XCTAssertNil(defaults.object(forKey: AutoScanRunner.lastRunKey))
+    }
+
+    func testContendedLockSkipsWithoutRunningMaintenance() async throws {
+        let result = try await AutoScanRunner.runLocked(
+            acquire: { -1 },
+            release: { _ in XCTFail("No lock to release") },
+            pass: {
+                XCTFail("An existing owner must keep exclusive access")
+                return .init(foldCount: 0, failureCount: 0, freedBytes: 0)
+            }
+        )
+
+        XCTAssertTrue(result.skipped)
     }
 }

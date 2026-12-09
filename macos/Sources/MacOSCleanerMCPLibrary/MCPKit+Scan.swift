@@ -3,9 +3,19 @@ import Foundation
 import MacOSCleanerCore
 
 extension MCPKit {
+    static func finding(matching id: String, in findings: [Finding]) throws -> Finding {
+        if let exact = findings.first(where: { $0.id == id }) { return exact }
+        let matches = findings.lazy.filter { $0.id.hasPrefix(id) }.prefix(2)
+        guard let finding = matches.first else { throw MCPError.unknownFinding(id) }
+        guard matches.count == 1 else { throw MCPError.ambiguousFindingID(id) }
+        return finding
+    }
+
     func toolScan(_ arguments: [String: Any]) async throws -> String {
-        let rawPaths = try Self.stringArrayArgument(arguments, "paths") ?? []
-        let expanded = rawPaths.map { ($0 as NSString).expandingTildeInPath }
+        let rawPaths = try Self.stringArrayArgument(arguments, "paths")
+        // Only omission opts into scanning the whole home folder.
+        if let rawPaths, rawPaths.isEmpty { throw MCPError.invalidArgument("paths") }
+        let expanded = (rawPaths ?? []).map { ($0 as NSString).expandingTildeInPath }
         guard expanded.allSatisfy({ $0.hasPrefix("/") }) else { throw MCPError.invalidArgument("paths") }
         let policy = PathSafetyPolicy()
         let paths = try expanded.map { try Self.validatedScanRoot($0, policy: policy) }
@@ -21,6 +31,7 @@ extension MCPKit {
             posture: .conservative,
             duplicateStrategy: Self.strategy(from: strategyName)
         )
+        try Task.checkCancellation()
         var filesByID: [String: FileRecord] = [:]
         var filesByParent: [String: [FileRecord]] = [:]
         for record in outcome.files {
@@ -29,14 +40,18 @@ extension MCPKit {
             filesByParent[parentPath, default: []].append(record)
         }
         let state = ScanState(outcome: outcome, plan: plan, filesByID: filesByID, filesByParent: filesByParent)
+        // A cancelled request has no reply, so its partial results must not
+        // silently replace the plan the caller last saw.
+        try Task.checkCancellation()
         lastScan = state
 
         let duplicateFindings = outcome.findings.filter { $0.category == .duplicate }
         let duplicateBytes = plan.actions
             .filter { $0.actionType == .cloneDeduplicate || $0.actionType == .moveToTrash }
             .reduce(Int64(0)) { $0 + estimatedBytes(for: $1, in: state) }
+        let fileCount = outcome.files.lazy.filter { $0.kind != .directory }.count
         var lines = [
-            "Scan finished: \(outcome.files.count) files looked at, "
+            "Scan finished: \(fileCount) files looked at, "
                 + "\(outcome.findings.count) findings (\(duplicateFindings.count) duplicate groups).",
             "Plan proposes \(plan.actions.count) actions reclaiming about \(duplicateBytes.formattedByteCount).",
             "Next: list_findings, then show_plan for a group, then check_finding before execute."
@@ -119,10 +134,8 @@ extension MCPKit {
         guard offset >= 0 else { throw MCPError.invalidArgument("offset") }
         guard let lastScan else { throw MCPError.noScan }
 
-        let actions = lastScan.plan.actions.filter { action in
-            guard let findingID else { return true }
-            return action.findingID?.hasPrefix(findingID) == true
-        }
+        let exactID = try findingID.map { try Self.finding(matching: $0, in: lastScan.outcome.findings).id }
+        let actions = lastScan.plan.actions.filter { exactID == nil || $0.findingID == exactID }
         guard !actions.isEmpty else { return "No plan actions for this query." }
         let page = Array(actions.dropFirst(offset).prefix(limit))
         guard !page.isEmpty else { return "No plan actions at offset \(offset) (total \(actions.count))." }
@@ -284,11 +297,12 @@ extension MCPKit {
         """
     }
 
-    func updatedPlanAfterExecution(
+    static func updatedPlanAfterExecution(
         plan: Plan, approved: [PlannedAction], summary: ExecutionSummary
     ) -> Plan {
         var updated = plan
-        let stamped = Set(approved.map(\.id))
+        let finished = Set(summary.logs.map(\.plannedActionID)).union(summary.failedActionIDs)
+        let stamped = Set(approved.map(\.id)).intersection(finished)
         let now = Date()
         for index in updated.actions.indices where stamped.contains(updated.actions[index].id) {
             let actionID = updated.actions[index].id

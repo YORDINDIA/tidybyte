@@ -11,7 +11,8 @@ extension SQLiteStore {
     }
 
     public func loadScreenshotRenames(limit: Int = 500) throws -> [ScreenshotRenameRecord] {
-        try selectJSON(
+        try reconcileScreenshotMove(cancelUnstarted: false)
+        return try selectJSON(
             "SELECT json FROM \(SQLiteTable.screenshotRenames.rawValue) ORDER BY created_at DESC LIMIT ?",
             values: [.integer(Int64(max(1, limit)))],
             as: ScreenshotRenameRecord.self
@@ -19,7 +20,8 @@ extension SQLiteStore {
     }
 
     public func loadScreenshotRenameBatch(batchID: String) throws -> [ScreenshotRenameRecord] {
-        try selectJSON(
+        try reconcileScreenshotMove(cancelUnstarted: false)
+        return try selectJSON(
             "SELECT json FROM \(SQLiteTable.screenshotRenames.rawValue) WHERE batch_id = ? ORDER BY created_at DESC",
             values: [.text(batchID)],
             as: ScreenshotRenameRecord.self
@@ -47,6 +49,7 @@ extension SQLiteStore {
 
     public func clearScreenshotHistory() throws {
         try withTransaction {
+            try reconcileScreenshotMove()
             try execute("DELETE FROM \(SQLiteTable.screenshotRenames.rawValue)", values: [])
             try execute("DELETE FROM \(SQLiteTable.screenshotStyleExamples.rawValue)", values: [])
         }

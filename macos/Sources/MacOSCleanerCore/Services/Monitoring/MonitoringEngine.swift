@@ -149,7 +149,8 @@ public actor MonitoringEngine {
         let memory = HostProbes.memoryReading(previous: previousMemoryCounters, interval: elapsed)
         previousMemoryCounters = memory.counters
 
-        let disk = sampleDisk(processes: processes, interval: elapsed)
+        let disk = Self.diskReading(
+            counters: DiskProbe.sampleCounters(), previous: &previousDiskCounters, processes: processes, interval: elapsed)
 
         let networkCounters = NetworkProbe.sampleCounters()
         let network = NetworkProbe.reading(
@@ -186,12 +187,13 @@ public actor MonitoringEngine {
         return snapshot
     }
 
-    private func sampleDisk(processes: [ProcessSample], interval: TimeInterval) -> DiskIOReading {
-        if let counters = DiskProbe.sampleCounters() {
-            let reading = DiskProbe.reading(previous: previousDiskCounters, current: counters, interval: interval)
-            previousDiskCounters = counters
-            return reading
-        }
+    static func diskReading(
+        counters: DiskProbe.DiskCounters?, previous: inout DiskProbe.DiskCounters?,
+        processes: [ProcessSample], interval: TimeInterval
+    ) -> DiskIOReading {
+        // The interval covers one tick, so never compare across missing probe samples.
+        defer { previous = counters }
+        if let counters { return DiskProbe.reading(previous: previous, current: counters, interval: interval) }
         let diskRate = DiskActivity.rate(processes: processes)
         return DiskIOReading(
             readBytesPerSecond: diskRate.read,

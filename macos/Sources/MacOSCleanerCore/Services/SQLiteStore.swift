@@ -390,7 +390,7 @@ public actor SQLiteStore {
 
     public func deleteAllData() throws {
         try withTransaction {
-            for table in SQLiteTable.allCases.reversed() {
+            for table in try screenshotSafeResetTables() {
                 try execute("DELETE FROM \(table.rawValue)", values: [])
             }
         }

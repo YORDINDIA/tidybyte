@@ -121,7 +121,7 @@ public actor ReviewExecutor {
         var event = ActivityEvent(
             tool: .livePhotos, item: item, action: deleteOriginal ? "keepComponent" : "keepBoth")
         guard store.allowsFileMutations else { return rejectedMutation(event) }
-        let opID = "livePhoto:" + item.id
+        let opID = "livePhoto:" + (item.photoID ?? item.id)
         guard activeOperations.insert(opID).inserted else {
             event.state = .failed
             event.error = String(localized: "This operation is already running. Check Activity for its result.")
@@ -334,7 +334,7 @@ extension ReviewExecutor {
 
     private func prepareLivePhotoReplacement(_ item: ReviewItem, event: inout ActivityEvent) async throws {
         try Task.checkCancellation()
-        guard item.canEditLocally, item.photoID != nil else {
+        guard item.canEditLocally, MediaAnalysisService.isLivePhoto(item) else {
             throw CleanupError.message(String(localized: "This Photos item is not available for changes."))
         }
         guard let stillIndex = Self.preferredStillResourceIndex(for: item) else {
@@ -371,11 +371,18 @@ extension ReviewExecutor {
             }
         }
         var pendingOriginals: [(index: Int, item: ReviewItem)] = []
+        var reserved = Set<String>()
+        defer { activeOperations.subtract(reserved) }
         for (index, item) in items.enumerated() {
             if Task.isCancelled { break }
             var event = ActivityEvent(
                 tool: .livePhotos, item: item, action: deleteOriginals ? "keepComponent" : "keepBoth")
             do {
+                let key = "livePhoto:" + (item.photoID ?? item.id)
+                guard activeOperations.insert(key).inserted else {
+                    throw CleanupError.message(String(localized: "This operation is already running. Check Activity for its result."))
+                }
+                reserved.insert(key)
                 try await prepareLivePhotoReplacement(item, event: &event)
                 if deleteOriginals {
                     pendingOriginals.append((events.count, item))
@@ -401,6 +408,7 @@ extension ReviewExecutor {
         _ pending: [(index: Int, item: ReviewItem)], events: inout [ActivityEvent]
     ) async {
         do {
+            try Task.checkCancellation()
             try await photos.delete(pending.map(\.item))
             for entry in pending {
                 events[entry.index].state = .complete
@@ -486,17 +494,5 @@ extension SQLiteStore {
             dismissed += 1
         }
         return dismissed
-    }
-}
-
-public struct FileSystemTrashProvider: TrashService {
-    public init() {}
-    public func trashItem(at url: URL) throws -> URL? {
-        guard NSClassFromString("XCTestCase") == nil else {
-            throw CocoaError(.featureUnsupported, userInfo: [NSFilePathErrorKey: url.path])
-        }
-        var result: NSURL?
-        try FileManager.default.trashItem(at: url, resultingItemURL: &result)
-        return result as URL?
     }
 }

@@ -81,14 +81,14 @@ public actor FileCrawler {
         // dropped with a log line only, indistinguishable from a clean folder.
         var skippedRootNotices: [ScanNotice] = []
         var folders: [(url: URL, tier: Int)] = []
-        let closed = FullDiskAccess.closedAppDataFolders()
+        let scope = CrawlTraversalScope(roots: rootURLs, closed: FullDiskAccess.closedAppDataFolders())
         let policy = policy
         // Expanding a Library folder records its direct children, so the
         // recursion is bounded: a Library inside a Library is expanded once
         // more at most, and deeper ones stay ordinary work units.
         func expand(_ root: URL, depth: Int, childTier: Int?) {
             if Task.isCancelled { return }
-            let expansion = Self.expandRoot(root, sessionID: sessionID, policy: policy, closed: closed)
+            let expansion = Self.expandRoot(root, sessionID: sessionID, policy: policy, scope: scope)
             records += expansion.records
             errors += expansion.errors
             if depth == 0, expansion.skippedRoot != nil {
@@ -106,7 +106,7 @@ public actor FileCrawler {
                 }
             }
         }
-        for root in rootURLs {
+        for root in scope.roots {
             if Task.isCancelled { break }
             expand(root, depth: 0, childTier: nil)
         }
@@ -136,7 +136,7 @@ public actor FileCrawler {
                     guard !Task.isCancelled, let folder = pending.popFirst() else { return }
                     group.addTask {
                         Self.crawlFolder(
-                            folder.url, sessionID: sessionID, policy: policy, closed: closed,
+                            folder.url, sessionID: sessionID, policy: policy, scope: scope,
                             budget: budget, counter: counter)
                     }
                 }
@@ -231,10 +231,10 @@ public actor FileCrawler {
     /// folders so they can be crawled in parallel. A root that is a package is
     /// entered: the person chose it. Symlinks are never followed, roots included.
     private static func expandRoot(
-        _ root: URL, sessionID: String, policy: PathSafetyPolicy, closed: Set<String>
+        _ root: URL, sessionID: String, policy: PathSafetyPolicy, scope: CrawlTraversalScope
     ) -> RootExpansion {
         // A protected root (.ssh, SIP path, Trash) is never crawled at all.
-        if policy.shouldSkipTraversal(of: root) || FullDiskAccess.isClosed(root.standardizedFileURL.path, in: closed) {
+        if policy.shouldSkipTraversal(of: root) || FullDiskAccess.isClosed(root.standardizedFileURL.path, in: scope.closed) {
             logger.warning("Skipping protected scan root: \(root.path, privacy: .public)")
             return RootExpansion(skippedRoot: true)
         }
@@ -252,17 +252,17 @@ public actor FileCrawler {
             return RootExpansion(errors: 1)
         }
         var expansion = RootExpansion(records: [rootRecord])
-        for child in children {
+        for child in children where !scope.startsSeparateWalk(child) {
             guard let record = makeRecord(for: child, sessionID: sessionID, policy: policy) else {
                 expansion.errors += 1
                 continue
             }
-            if record.kind == .directory, !policy.shouldSkipTraversal(of: child), !FullDiskAccess.isClosed(child.path, in: closed) {
+            if record.kind == .directory, !policy.shouldSkipTraversal(of: child), !FullDiskAccess.isClosed(child.path, in: scope.closed) {
                 expansion.folders.append(child)
             } else if record.kind == .package {
                 // Packages are containers (see crawlFolder): measure the
                 // subtree instead of trusting the directory-entry size.
-                let summary = rolledUp(record, sessionID: sessionID, policy: policy, closed: closed)
+                let summary = rolledUp(record, sessionID: sessionID, policy: policy, scope: scope)
                 expansion.records += summary.records
                 expansion.errors += summary.errors
             } else {
@@ -274,7 +274,7 @@ public actor FileCrawler {
 
     /// The folder itself plus everything below it, packages not descended.
     private static func crawlFolder(
-        _ folder: URL, sessionID: String, policy: PathSafetyPolicy, closed: Set<String>,
+        _ folder: URL, sessionID: String, policy: PathSafetyPolicy, scope: CrawlTraversalScope,
         budget: RecordBudget, counter: CrawlCounter
     ) -> ([FileRecord], Int) {
         var output: [FileRecord] = []
@@ -284,7 +284,7 @@ public actor FileCrawler {
         if let record = makeRecord(for: folder, sessionID: sessionID, policy: policy) {
             // The budget may be spent before this folder starts; it then costs one record.
             guard budget.take(), !rollsUp(folder) else {
-                let summary = rolledUp(record, sessionID: sessionID, policy: policy, closed: closed)
+                let summary = rolledUp(record, sessionID: sessionID, policy: policy, scope: scope)
                 return (summary.records, summary.errors)
             }
             output.append(record)
@@ -310,7 +310,7 @@ public actor FileCrawler {
             autoreleasepool {
                 // Cooperative cancellation: stop enumerating here; the caller
                 // keeps the records collected so far.
-                guard !Task.isCancelled, let url = enumerator.nextObject() as? URL else {
+                guard !Task.isCancelled, let url = scope.nextEntry(in: enumerator) else {
                     finished = true
                     return
                 }
@@ -319,7 +319,7 @@ public actor FileCrawler {
                     counter.add(batch, folderName: nil)
                     batch = 0
                 }
-                let skipped = policy.shouldSkipTraversal(of: url) || FullDiskAccess.isClosed(url.path, in: closed)
+                let skipped = policy.shouldSkipTraversal(of: url) || FullDiskAccess.isClosed(url.path, in: scope.closed)
                 if skipped { enumerator.skipDescendants() }
                 guard let record = makeRecord(for: url, sessionID: sessionID, policy: policy) else {
                     errors += 1
@@ -332,7 +332,7 @@ public actor FileCrawler {
                 // trash estimate see the package's real footprint.
                 // A package is one record however large its subtree, so it is always measured.
                 if record.kind == .package {
-                    let summary = rolledUp(record, sessionID: sessionID, policy: policy, closed: closed)
+                    let summary = rolledUp(record, sessionID: sessionID, policy: policy, scope: scope)
                     output += summary.records
                     errors += summary.errors
                     counter.add(1 + (summary.records.first?.rolledUpItemCount ?? 0), folderName: nil)
@@ -340,7 +340,7 @@ public actor FileCrawler {
                 }
                 if record.kind == .directory, !skipped, !withinBudget || rollsUp(url) {
                     enumerator.skipDescendants()
-                    let summary = rolledUp(record, sessionID: sessionID, policy: policy, closed: closed)
+                    let summary = rolledUp(record, sessionID: sessionID, policy: policy, scope: scope)
                     output += summary.records
                     errors += summary.errors
                     counter.add(1 + (summary.records.first?.rolledUpItemCount ?? 0), folderName: nil)
@@ -443,7 +443,7 @@ public actor FileCrawler {
     /// it frees nothing (see `ReclaimableBytes`). `errors` counts the entries
     /// that could not be read, which the total then leaves out.
     static func rolledUp(
-        _ folder: FileRecord, sessionID: String, policy: PathSafetyPolicy, closed: Set<String>
+        _ folder: FileRecord, sessionID: String, policy: PathSafetyPolicy, scope: CrawlTraversalScope
     ) -> (records: [FileRecord], errors: Int) {
         var record = folder
         var kept: [FileRecord] = []
@@ -461,18 +461,18 @@ public actor FileCrawler {
             var finished = false
             while !finished {
                 autoreleasepool {
-                    guard !Task.isCancelled, let url = enumerator.nextObject() as? URL else {
+                    guard !Task.isCancelled, let url = scope.nextEntry(in: enumerator) else {
                         finished = true
                         return
                     }
-                    if policy.shouldSkipTraversal(of: url) || FullDiskAccess.isClosed(url.path, in: closed) {
+                    if policy.shouldSkipTraversal(of: url) || FullDiskAccess.isClosed(url.path, in: scope.closed) {
                         enumerator.skipDescendants()
                         return
                     }
                     if enumerator.level == 1, cacheFolderNames.contains(url.lastPathComponent.lowercased()),
                         let child = makeRecord(for: url, sessionID: sessionID, policy: policy), child.kind == .directory {
                         enumerator.skipDescendants()
-                        let summary = rolledUp(child, sessionID: sessionID, policy: policy, closed: closed)
+                        let summary = rolledUp(child, sessionID: sessionID, policy: policy, scope: scope)
                         kept += summary.records
                         errors += summary.errors
                         return
@@ -592,5 +592,38 @@ public actor FileCrawler {
         case "OneDrive": .oneDriveLocal
         default: .local
         }
+    }
+}
+
+// The nearest explicitly selected root owns each entry, including inside a rollup.
+struct CrawlTraversalScope: Sendable {
+    let roots: [URL]
+    let closed: Set<String>
+    private let separateRoots: Set<String>
+
+    init(roots: [URL], closed: Set<String>) {
+        self.closed = closed
+        var paths = Set<String>()
+        self.roots = roots.filter { paths.insert($0.standardizedFileURL.path).inserted }
+        // Disjoint roots add no per-item path normalization.
+        separateRoots = Set(paths.filter { path in
+            guard paths.count > 1, path != "/" else { return false }
+            return paths.contains("/") || path.indices.dropFirst().contains { index in
+                path[index] == "/" && paths.contains(String(path[..<index]))
+            }
+        })
+    }
+
+    func startsSeparateWalk(_ url: URL) -> Bool {
+        !separateRoots.isEmpty && separateRoots.contains(url.standardizedFileURL.path)
+    }
+
+    func nextEntry(in enumerator: FileManager.DirectoryEnumerator) -> URL? {
+        if separateRoots.isEmpty { return enumerator.nextObject() as? URL }
+        while !Task.isCancelled, let url = enumerator.nextObject() as? URL {
+            if !startsSeparateWalk(url) { return url }
+            enumerator.skipDescendants()
+        }
+        return nil
     }
 }
