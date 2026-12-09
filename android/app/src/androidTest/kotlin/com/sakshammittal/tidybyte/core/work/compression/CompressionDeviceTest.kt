@@ -24,6 +24,7 @@ import com.sakshammittal.tidybyte.core.media.write.MediaWriter
 import com.sakshammittal.tidybyte.spike.Answer
 import com.sakshammittal.tidybyte.spike.Consent
 import com.sakshammittal.tidybyte.spike.Spike
+import com.sakshammittal.tidybyte.testing.markOnboarded
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -112,6 +113,7 @@ class CompressionDeviceTest {
     fun threeCopiesInTheSameFolderThenOneTrashDialog() = runBlocking {
         Spike.ctx.deleteDatabase(DB_NAME)
         val originals = favorites()
+        markOnboarded()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             val consent = Consent(scenario)
             val calls = mutableListOf<String>()
@@ -146,6 +148,7 @@ class CompressionDeviceTest {
     fun killAtCopy3(): Unit = runBlocking {
         Spike.ctx.deleteDatabase(DB_NAME)
         val originals = favorites()
+        markOnboarded()
         val runner = runner(Consent(ActivityScenario.launch(MainActivity::class.java)), mutableListOf())
         // Copies 1 and 2 are saved and journaled; the process dies as copy 3 starts, as `am kill` would end it.
         runner.start(originals, HalfSizeJpeg { if (it == 3) Process.killProcess(Process.myPid()) }, replaceOriginals = true)
@@ -157,6 +160,7 @@ class CompressionDeviceTest {
     fun afterTheKillReconcileKeepsTwoAndFailsOne() = runBlocking {
         assumeTrue("Run killAtCopy3 first", File(Spike.ctx.getDatabasePath(DB_NAME).path).exists())
         val originals = favorites()
+        markOnboarded()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             val calls = mutableListOf<String>()
             val consent = Consent(scenario)

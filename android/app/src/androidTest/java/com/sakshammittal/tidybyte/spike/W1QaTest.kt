@@ -24,6 +24,7 @@ import com.sakshammittal.tidybyte.core.media.api.MediaQueries
 import com.sakshammittal.tidybyte.core.media.mutation.MediaStoreMutations
 import com.sakshammittal.tidybyte.core.media.store.MediaStoreRepository
 import com.sakshammittal.tidybyte.core.media.thumbnail.LruThumbnailLoader
+import com.sakshammittal.tidybyte.testing.markOnboarded
 import java.io.File
 import java.util.Collections
 import java.util.regex.Pattern
@@ -117,6 +118,7 @@ class W1QaTest {
         val pushed = repo.query(MediaQueries.album("Pictures/TBSeed/SP5/")).sortedBy { it.displayName }
         Spike.log("W1QA sp5 pushed keys=${pushed.map { it.key }} manageMedia=${Spike.canManageMedia()} full=${access.state.value.media == MediaAccess.Full}")
         // The engine launches the request even with MANAGE_MEDIA (it returns at once), so it needs an activity.
+        markOnboarded()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             val consent = Consent(scenario)
             var n = 0
@@ -226,6 +228,7 @@ class W1QaTest {
     /** Item 9 on API 34: ask through the system dialog, choose "Select photos and videos", pick 3 photos. */
     @Test
     fun requestSelectedPhotos() {
+        markOnboarded()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity {
                 it.requestPermissions(

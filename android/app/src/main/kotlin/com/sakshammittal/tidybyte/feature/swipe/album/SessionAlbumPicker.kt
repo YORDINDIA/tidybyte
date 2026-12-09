@@ -48,6 +48,7 @@ import com.sakshammittal.tidybyte.core.designsystem.theme.LocalTidyColors
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.media.api.Album
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
+import com.sakshammittal.tidybyte.core.media.api.MediaQueries
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 
 private const val PICTURES = "Pictures/"
@@ -74,13 +75,13 @@ internal fun newAlbumPath(name: String, folders: List<String>): String {
     return folders.firstOrNull { folderName(it).equals(trimmed, ignoreCase = true) } ?: "$PICTURES$trimmed/"
 }
 
-// shortcut: a local copy of the PRD §3.2 chat buckets, move it to core with Chat Media (AND-32).
-private val CHAT_BUCKETS = mapOf(
-    "whatsapp images" to "WhatsApp", "whatsapp video" to "WhatsApp", "whatsapp animated gifs" to "WhatsApp", "whatsapp" to "WhatsApp",
-    "whatsapp business images" to "WhatsApp Business", "whatsapp business video" to "WhatsApp Business",
-    "telegram images" to "Telegram", "telegram video" to "Telegram", "telegram" to "Telegram",
-    "signal" to "Signal", "messenger" to "Messenger", "line" to "LINE", "weixin" to "WeChat", "wechat" to "WeChat",
-    "viber images" to "Viber", "viber videos" to "Viber",
+// shortcut: the app label of each default bucket; the match is MediaQueries.chatBucket. Move the labels with Chat Media (AND-32).
+private val CHAT_APP_LABELS = mapOf(
+    "WhatsApp Images" to "WhatsApp", "WhatsApp Video" to "WhatsApp", "WhatsApp Animated Gifs" to "WhatsApp", "WhatsApp" to "WhatsApp",
+    "WhatsApp Business Images" to "WhatsApp Business", "WhatsApp Business Video" to "WhatsApp Business",
+    "Telegram Images" to "Telegram", "Telegram Video" to "Telegram", "Telegram" to "Telegram",
+    "Signal" to "Signal", "Messenger" to "Messenger", "LINE" to "LINE", "WeiXin" to "WeChat", "WeChat" to "WeChat",
+    "Viber Images" to "Viber", "Viber Videos" to "Viber",
 )
 
 /**
@@ -88,9 +89,9 @@ private val CHAT_BUCKETS = mapOf(
  * default buckets, matched on the bucket name or the last folder of the path.
  */
 internal fun chatApp(item: MediaItem, chatFolders: Set<String>?): String? {
-    val known = CHAT_BUCKETS[item.bucketName.lowercase()] ?: CHAT_BUCKETS[folderName(item.relativePath).lowercase()]
+    val known = MediaQueries.chatBucket(item, MediaQueries.DEFAULT_CHAT_BUCKETS)?.let { CHAT_APP_LABELS[it] ?: it }
     if (chatFolders == null) return known
-    val chosen = chatFolders.any { item.relativePath.startsWith(it, ignoreCase = true) }
+    val chosen = MediaQueries.chatBucket(item, chatFolders) != null
     return if (chosen) known ?: item.bucketName.ifEmpty { folderName(item.relativePath) } else null
 }
 

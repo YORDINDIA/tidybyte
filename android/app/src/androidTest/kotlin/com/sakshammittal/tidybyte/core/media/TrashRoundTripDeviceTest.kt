@@ -14,6 +14,7 @@ import com.sakshammittal.tidybyte.core.media.store.MediaStoreRepository
 import com.sakshammittal.tidybyte.spike.Answer
 import com.sakshammittal.tidybyte.spike.Consent
 import com.sakshammittal.tidybyte.spike.Spike
+import com.sakshammittal.tidybyte.testing.markOnboarded
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assume.assumeTrue
@@ -37,6 +38,7 @@ class TrashRoundTripDeviceTest {
         val items = media.query(MediaQueries.album("Pictures/TBSeed/Bulk/")).takeLast(50)
         assumeTrue("seed.py bulk set missing", items.size == 50)
 
+        markOnboarded()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             val consent = Consent(scenario)
             var step = 0

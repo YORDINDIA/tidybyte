@@ -9,6 +9,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.app.MainActivity
 import com.sakshammittal.tidybyte.spike.Spike.cr
 import com.sakshammittal.tidybyte.spike.Spike.log
+import com.sakshammittal.tidybyte.testing.markOnboarded
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -28,6 +29,7 @@ class Sp3MoveTest {
         log("SP3 start img id=${img.id} owner=${img.owner} data=${img.data}; vid id=${vid.id} owner=${vid.owner} data=${vid.data}")
 
         val failures = mutableListOf<String>()
+        markOnboarded()
         ActivityScenario.launch(MainActivity::class.java).use { sc ->
             val noGrant = runCatching { move(img, "Pictures/SpikeAlbum/") }
             log("SP3 update without grant -> ${noGrant.exceptionOrNull()?.javaClass?.name ?: "returned ${noGrant.getOrNull()}"}")

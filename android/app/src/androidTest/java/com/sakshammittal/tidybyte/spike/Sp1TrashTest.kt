@@ -10,6 +10,7 @@ import com.sakshammittal.tidybyte.app.MainActivity
 import com.sakshammittal.tidybyte.spike.Spike.cr
 import com.sakshammittal.tidybyte.spike.Spike.images
 import com.sakshammittal.tidybyte.spike.Spike.log
+import com.sakshammittal.tidybyte.testing.markOnboarded
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -50,6 +51,7 @@ class Sp1TrashTest {
 
         val chunk = visible.take(2000)
         val uris = chunk.map { it.uri }
+        markOnboarded()
         ActivityScenario.launch(MainActivity::class.java).use { sc ->
             val consent = Consent(sc)
             val deny = consent.run(MediaStore.createTrashRequest(cr, uris, true).intentSender, "sp1-api${Build.VERSION.SDK_INT}-deny", Answer.Deny)
@@ -109,6 +111,7 @@ class Sp1TrashTest {
     fun c_restoreFromQuery() {
         val only = query(images, sel, bulk, MediaStore.MATCH_ONLY)
         log("SP1c trashed to restore=${only.size}")
+        markOnboarded()
         ActivityScenario.launch(MainActivity::class.java).use { sc ->
             val consent = Consent(sc)
             only.chunked(2000).forEachIndexed { i, part ->

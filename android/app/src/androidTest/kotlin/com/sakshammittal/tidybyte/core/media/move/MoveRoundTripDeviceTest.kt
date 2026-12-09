@@ -17,6 +17,7 @@ import com.sakshammittal.tidybyte.core.media.store.MediaStoreRepository
 import com.sakshammittal.tidybyte.spike.Answer
 import com.sakshammittal.tidybyte.spike.Consent
 import com.sakshammittal.tidybyte.spike.Spike
+import com.sakshammittal.tidybyte.testing.markOnboarded
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assume.assumeTrue
@@ -45,6 +46,7 @@ class MoveRoundTripDeviceTest {
             db.deck().record(null, AssetFingerprint.of(it), DeckDecision.Album, target, it.relativePath, "device", 1)
         }
 
+        markOnboarded()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             val consent = Consent(scenario)
             var step = 0
