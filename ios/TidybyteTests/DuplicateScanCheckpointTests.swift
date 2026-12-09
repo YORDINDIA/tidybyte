@@ -121,6 +121,24 @@ final class DuplicateScanCheckpointTests: XCTestCase {
         XCTAssertEqual(kept?.cursor, 4)
     }
 
+    func testReportsKeepVersionedWorkAfterALibraryChange() async throws {
+        let run = try startRun()
+        defer { run.runner.cancel() }
+        let pendingReport = report(run, cursor: 4)
+        ScanResults.invalidate()
+        run.model.receiveCheckpoint(pendingReport)
+        let periodic = await loadCheckpoint()
+        XCTAssertEqual(periodic?.cursor, 4)
+
+        let cancelReport = report(run, cursor: 7)
+        ScanResults.invalidate()
+        run.model.cancelScan()
+        run.model.receiveCheckpoint(cancelReport)
+        let kept = await loadCheckpoint()
+        XCTAssertEqual(kept?.cursor, 7)
+        XCTAssertEqual(kept?.runID, run.runID)
+    }
+
     func testAKeptRunWritesNothingOnceTheAccessScopeChanged() async throws {
         let run = try startRun()
         defer { run.runner.cancel() }

@@ -393,7 +393,11 @@ final class SavedScanStoreTests: XCTestCase {
     }
 
     private func frame(_ id: String) -> AssetSummary {
-        AssetSummary(id: id, mediaType: .photo, creationDate: nil, modificationDate: nil,
+        frame(id, modified: nil)
+    }
+
+    private func frame(_ id: String, modified: Date?) -> AssetSummary {
+        AssetSummary(id: id, mediaType: .photo, creationDate: nil, modificationDate: modified,
                      pixelWidth: 640, pixelHeight: 480, duration: 0, fileSize: 100_000_000, filename: nil,
                      isFavorite: false, isBurst: true, burstIdentifier: nil, isLivePhoto: false,
                      isScreenshot: false, isLocallyAvailable: true)
@@ -475,6 +479,29 @@ final class SavedScanStoreTests: XCTestCase {
                 }
             }
         }
+    }
+
+    func testSimilarRestoreDropsEditedMembersAndTheirSavedPicks() async {
+        SavedScanStore.canPersistScan = { false }
+        let version = Date(timeIntervalSince1970: 100)
+        let edited = Date(timeIntervalSince1970: 120)
+        let name = SimilarPhotosViewModel.savedName
+        let saved = SimilarPhotosViewModel.SavedScan(scannedAt: Date(timeIntervalSince1970: 130), groups: [
+            .init(id: "trio", assetIds: ["a", "b", "c"], bestAssetId: "a", qualityScores: [:],
+                  bestReason: .favorite, modificationDates: [version, version, nil]),
+            .init(id: "pair", assetIds: ["d", "e"], bestAssetId: "d", qualityScores: [:],
+                  bestReason: .favorite, modificationDates: [version, nil])
+        ])
+        SavedScanStore.save(saved, name: name, stamp: String(60.0))
+        SavedScanStore.saveSelection(["b", "c", "e"], name: name)
+        let photos = [frame("a", modified: version), frame("b", modified: edited), frame("c"),
+                      frame("d", modified: version), frame("e", modified: edited)]
+        let indexed = Dictionary(uniqueKeysWithValues: photos.map { ($0.id, $0) })
+        let model = SimilarPhotosViewModel()
+        await model.restoreSavedScan(timeWindow: 60) { _ in indexed }
+        XCTAssertEqual(model.groups.map(\.id), ["trio"])
+        XCTAssertEqual(model.groups.first?.assets.map(\.id), ["a", "c"])
+        XCTAssertEqual(model.selectedForDeletion, ["c"])
     }
 
     func testLateSummaryReadsCannotReplaceAClosedOrNewScan() async {

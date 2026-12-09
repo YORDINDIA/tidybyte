@@ -590,6 +590,23 @@ final class SimilarPhotosViewModel {
         let bestAssetId: String
         let qualityScores: [String: AssetQuality]
         let bestReason: BestReason
+        /// Versions of the assets at analysis time, in assetIds order.
+        /// Nil on older saved scans, which only have the scan completion date.
+        var modificationDates: [Date?]? = nil
+
+        func currentAssets(in summaries: [String: AssetSummary], scannedAt: Date) -> [AssetSummary] {
+            if let modificationDates, modificationDates.count != assetIds.count { return [] }
+            return assetIds.enumerated().compactMap { index, id in
+                guard let asset = summaries[id] else { return nil }
+                if let modificationDates {
+                    return SavedScanStore.sameModification(modificationDates[index], asset.modificationDate)
+                        ? asset : nil
+                }
+                // Legacy files cannot prove the version analyzed. At least reject
+                // known edits after the saved scan, as Duplicates does.
+                return (asset.modificationDate ?? .distantPast) <= scannedAt ? asset : nil
+            }
+        }
     }
 
     struct SavedScan: Codable, Sendable {
@@ -764,12 +781,13 @@ final class SimilarPhotosViewModel {
         guard SavedScanStore.canTrustLibrary() else { return }
         let saved = groups.map {
             SavedGroup(id: $0.id, assetIds: $0.assets.map(\.id), bestAssetId: $0.bestAssetId,
-                       qualityScores: $0.qualityScores, bestReason: $0.bestReason)
+                       qualityScores: $0.qualityScores, bestReason: $0.bestReason,
+                       modificationDates: $0.assets.map(\.modificationDate))
         }
         SavedScanStore.save(SavedScan(scannedAt: scannedAt, groups: saved), name: Self.savedName, stamp: Self.stamp(scanTimeWindow))
     }
 
-    /// Shows the last saved scan when nothing is on screen. Photos deleted since
+    /// Shows the last saved scan when nothing is on screen. Deleted or edited photos
     /// drop out, a group left with one photo goes, and picks that are no longer
     /// listed are dropped. The saved picks are used as they are (no suggestion
     /// runs over them), except that a keeper is never checked. A group whose
@@ -792,7 +810,7 @@ final class SimilarPhotosViewModel {
         // The user left, or started a scan meanwhile: that wins.
         guard !Task.isCancelled, !scanRunner.isRunning, scanState == .idle, groups.isEmpty else { return }
         let restored: [SimilarGroup] = saved.payload.groups.compactMap { group in
-            let assets = group.assetIds.compactMap { summaries[$0] }
+            let assets = group.currentAssets(in: summaries, scannedAt: saved.payload.scannedAt)
             guard assets.count >= 2 else { return nil }
             // The saved keeper stays. One that is gone is replaced by the best
             // of the photos left, as after a library change (`rebuiltGroup`).

@@ -422,6 +422,49 @@ final class SmartCategoriesWindowedScanTests: XCTestCase {
 
     /// Cancel keeps both files: the checkpoint resumes the window, and the saved
     /// scan is what the screen shows until it does.
+    func testStartOverDuringAutoResumeClearsPartialResultsBeforeTheyWereLoaded() async throws {
+        try await saveScan(scanned: 1_000, total: 4_000)
+        await saveWindowCheckpoint(phase: "categorize")
+        let model = SmartCategoriesViewModel()
+        await model.restoreSavedScan { _ in self.library(["a", "b"]) }
+
+        SavedScanStore.removeCheckpoint(name: SmartCategoriesViewModel.savedName)
+        model.cancelScan(persistCheckpoint: false)
+
+        let next = SmartCategoriesViewModel()
+        await next.restoreSavedScan { _ in self.library(["a", "b"]) }
+        XCTAssertEqual(next.scanState, .idle)
+        XCTAssertFalse(next.hasMore)
+        XCTAssertTrue(next.categorizedPhotos.isEmpty)
+    }
+
+    func testStartOverWithLimitedAccessPreservesTheFullLibraryPartialScan() async throws {
+        try await saveScan(scanned: 1_000, total: 4_000)
+        SavedScanStore.canTrustLibrary = { false }
+        SmartCategoriesViewModel().discardSavedPartialScan()
+
+        let saved = await SavedScanStore.load(
+            SmartCategoriesViewModel.SavedScan.self, name: SmartCategoriesViewModel.savedName, stamp: currentStamp
+        )
+        XCTAssertEqual(saved?.payload.scannedCount, 1_000)
+        XCTAssertEqual(saved?.payload.libraryTotal, 4_000)
+        XCTAssertEqual(saved?.payload.photos.map(\.id), ["a", "b"])
+    }
+
+    func testCancelBeforeTheNextWindowStartsPreservesTheWindowCheckpoint() async throws {
+        try await saveScan(scanned: 1_000, total: 4_000)
+        await saveWindowCheckpoint(phase: "window")
+        let model = SmartCategoriesViewModel()
+        await model.restoreSavedScan { _ in self.library(["a", "b"]) }
+        model.scanMore()
+        model.cancelScan()
+
+        let checkpoint = await SavedScanStore.loadCheckpointHeader(
+            name: SmartCategoriesViewModel.savedName, stamp: currentStamp
+        )
+        XCTAssertEqual(checkpoint?.phase, "window")
+    }
+
     func testCancelOnTheBannerKeepsThePartialScan() async throws {
         try await saveScan(scanned: 1_000, total: 4_000)
         let model = SmartCategoriesViewModel()
