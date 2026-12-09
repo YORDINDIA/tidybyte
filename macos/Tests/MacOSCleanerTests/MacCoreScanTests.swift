@@ -748,7 +748,7 @@ final class MacCoreScanTests: XCTestCase {
     func testCheckReportStatesWhatWasCompared() {
         let hashed = MCPKit.checkReport(total: 2, verified: 2, hashed: 2, missing: [], changed: [])
         XCTAssertTrue(hashed.contains("byte-identical to the scan"))
-        XCTAssertTrue(hashed.contains("The plan is still safe to execute."))
+        XCTAssertTrue(hashed.contains("The checked finding matches the scan."))
 
         let identityOnly = MCPKit.checkReport(total: 2, verified: 2, hashed: nil, missing: [], changed: [])
         XCTAssertTrue(identityOnly.contains("file bytes were not compared"))

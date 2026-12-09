@@ -121,6 +121,9 @@ public actor ScreenshotRenameService {
         guard VagueFilenameDetector.isEligibleVagueImage(at: sourceURL, policy: policy, fileManager: fileManager) else {
             throw ScreenshotRenameError.unsafeTarget(sourceURL)
         }
+        guard let expected = try? ReviewSafety.identity(at: sourceURL) else {
+            throw ScreenshotRenameError.missingFile(sourceURL)
+        }
         let examples = (try? await store.loadStyleExamples(limit: 20)) ?? []
         let generated = await generator.generateTitle(
             for: sourceURL,
@@ -128,6 +131,10 @@ public actor ScreenshotRenameService {
             learnedExamples: examples,
             useAppleIntelligence: useAppleIntelligence
         )
+        try Task.checkCancellation()
+        guard (try? ReviewSafety.identity(at: sourceURL)) == expected else {
+            throw ScreenshotRenameError.identityMismatch(sourceURL)
+        }
         return try await renameFile(
             at: sourceURL,
             toFileName: generated.formattedFileName,
@@ -151,7 +158,11 @@ public actor ScreenshotRenameService {
         let batchID = UUID().uuidString
         var applied: [ScreenshotRenameRecord] = []
         for candidate in selected {
-            guard fileManager.fileExists(atPath: candidate.url.path) else { continue }
+            try Task.checkCancellation()
+            guard let expected = candidate.previewIdentity,
+                  (try? ReviewSafety.identity(at: candidate.url)) == expected else {
+                throw ScreenshotRenameError.identityMismatch(candidate.url)
+            }
             let targetFileName = ScreenshotNameFormatter.fileName(
                 fromFormattedTitle: candidate.proposedTitle,
                 originalExtension: candidate.url.pathExtension
@@ -239,13 +250,7 @@ public actor ScreenshotRenameService {
         guard fileManager.fileExists(atPath: currentURL.path) else {
             throw ScreenshotRenameError.missingFile(currentURL)
         }
-        if let expectedDevice = record.deviceID, let expectedInode = record.inodeID {
-            guard let actual = FileArtifactIdentity.capture(at: currentURL),
-                  actual.deviceID == expectedDevice,
-                  actual.inodeID == expectedInode else {
-                throw ScreenshotRenameError.identityMismatch(currentURL)
-            }
-        }
+        try verifyIdentity(of: record, at: currentURL)
 
         let targetURL = ScreenshotNameFormatter.collisionFreeURL(
             forFileName: record.originalFileName,
@@ -273,27 +278,6 @@ public actor ScreenshotRenameService {
     }
 
     @discardableResult
-    public func undoBatch(batchID: String) async throws -> [ScreenshotRenameRecord] {
-        try store.requireMutationHistory()
-        let batch = try await store.loadScreenshotRenameBatch(batchID: batchID)
-            .filter { $0.status != .reverted }
-        guard !batch.isEmpty else {
-            throw ScreenshotRenameError.nothingToUndo
-        }
-        var reverted: [ScreenshotRenameRecord] = []
-        for record in batch {
-            if let done = try? await undo(record: record) {
-                reverted.append(done)
-            }
-        }
-        if reverted.isEmpty {
-            throw ScreenshotRenameError.nothingToUndo
-        }
-        return reverted
-    }
-
-    /// Renames a previously renamed file to a user-provided filename AND records
-    /// a `StyleLearningExample` so future screenshots follow the user's lead.
     public func learnAndRenameInApp(
         record: ScreenshotRenameRecord,
         newUserTitle: String
@@ -303,11 +287,8 @@ public actor ScreenshotRenameService {
         guard fileManager.fileExists(atPath: currentURL.path) else {
             throw ScreenshotRenameError.missingFile(currentURL)
         }
-        guard let expectedDevice = record.deviceID, let expectedInode = record.inodeID,
-              let actual = FileArtifactIdentity.capture(at: currentURL),
-              actual.deviceID == expectedDevice, actual.inodeID == expectedInode else {
-            throw ScreenshotRenameError.identityMismatch(currentURL)
-        }
+        guard record.status != .reverted else { throw ScreenshotRenameError.alreadyReverted }
+        try verifyIdentity(of: record, at: currentURL)
         let targetFileName = ScreenshotNameFormatter.fileName(
             fromFormattedTitle: newUserTitle,
             originalExtension: currentURL.pathExtension
@@ -335,6 +316,8 @@ public actor ScreenshotRenameService {
         record: ScreenshotRenameRecord,
         newURL: URL
     ) async throws -> (record: ScreenshotRenameRecord, example: StyleLearningExample) {
+        guard record.status != .reverted else { throw ScreenshotRenameError.alreadyReverted }
+        try verifyIdentity(of: record, at: newURL)
         let suggestedStem = URL(fileURLWithPath: record.newFileName).deletingPathExtension().lastPathComponent
         let userStem = newURL.deletingPathExtension().lastPathComponent
         let keywords = (record.ocrSnippet ?? "")
@@ -353,16 +336,44 @@ public actor ScreenshotRenameService {
         updated.status = .userOverridden
         updated.currentURL = newURL.standardizedFileURL
         updated.newFileName = newURL.lastPathComponent
-        if let identity = FileArtifactIdentity.capture(at: newURL) {
-            updated.deviceID = identity.deviceID
-            updated.inodeID = identity.inodeID
-        }
         try await store.saveScreenshotRename(updated)
         return (updated, example)
     }
 }
 
 extension ScreenshotRenameService {
+    public func undoBatch(batchID: String) async throws -> [ScreenshotRenameRecord] {
+        try store.requireMutationHistory()
+        let batch = try await store.loadScreenshotRenameBatch(batchID: batchID)
+            .filter { $0.status != .reverted }
+        guard !batch.isEmpty else {
+            throw ScreenshotRenameError.nothingToUndo
+        }
+        var reverted: [ScreenshotRenameRecord] = []
+        var firstFailure: (any Error)?
+        for record in batch {
+            try Task.checkCancellation()
+            do {
+                let done = try await undo(record: record)
+                reverted.append(done)
+            } catch {
+                if firstFailure == nil { firstFailure = error }
+            }
+        }
+        if let firstFailure { throw firstFailure }
+        return reverted
+    }
+
+    /// Renames a previously renamed file to a user-provided filename AND records
+    /// a `StyleLearningExample` so future screenshots follow the user's lead.
+    private func verifyIdentity(of record: ScreenshotRenameRecord, at url: URL) throws {
+        guard let device = record.deviceID, let inode = record.inodeID,
+              let actual = FileArtifactIdentity.capture(at: url),
+              actual.deviceID == device, actual.inodeID == inode else {
+            throw ScreenshotRenameError.identityMismatch(url)
+        }
+    }
+
     private func buildTidyUpSummary(
         urls: [URL],
         rootFolder: URL,
@@ -410,13 +421,14 @@ extension ScreenshotRenameService {
         useAppleIntelligence: Bool
     ) async -> [TidyUpCandidate] {
         let maxConcurrent = 3
-        return await withTaskGroup(of: (Int, TidyUpCandidate).self) { group in
+        return await withTaskGroup(of: (Int, TidyUpCandidate?).self) { group in
             var byIndex: [Int: TidyUpCandidate] = [:]
             var iterator = urls.enumerated().makeIterator()
 
             func enqueueNext() -> Bool {
                 guard let (idx, url) = iterator.next() else { return false }
                 group.addTask {
+                    guard let identity = try? ReviewSafety.identity(at: url) else { return (idx, nil) }
                     let generated = await self.generator.generateTitle(
                         for: url,
                         style: style,
@@ -436,7 +448,8 @@ extension ScreenshotRenameService {
                         sizeBytes: size,
                         ocrSnippet: generated.ocrSnippet,
                         visionLabels: generated.visionLabels,
-                        usedAppleIntelligence: generated.usedAppleIntelligence
+                        usedAppleIntelligence: generated.usedAppleIntelligence,
+                        previewIdentity: identity
                     )
                     return (idx, candidate)
                 }

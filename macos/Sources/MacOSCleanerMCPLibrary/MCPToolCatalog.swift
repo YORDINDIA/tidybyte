@@ -19,7 +19,7 @@ enum MCPCleanupTool: String, CaseIterable {
                     + "Changes nothing. Default duplicate strategy folds exact duplicates into APFS "
                     + "clones, which deletes nothing.",
                 [
-                    "paths": MCPKit.stringArray("Folders to scan. Omit to scan the whole home folder."),
+                    "paths": MCPKit.stringArray("Nonempty list of folders to scan. Omit to scan the whole home folder."),
                     "duplicate_strategy": MCPKit.string("apfs_clone (default, deletes nothing) or move_to_trash.")
                 ],
                 annotations: MCPKit.readOnlyAnnotations

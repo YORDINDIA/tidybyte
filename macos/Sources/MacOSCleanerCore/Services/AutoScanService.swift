@@ -40,13 +40,13 @@ public struct AutoScanConditions: Sendable {
         if let lastRun, now.timeIntervalSince(lastRun) < interval {
             return false
         }
-        guard let idleSeconds, idleSeconds >= idleThreshold else {
+        guard let idleSeconds, idleSeconds.isFinite, idleSeconds >= idleThreshold else {
             return false
         }
         if onACPower == true {
             return true
         }
-        if let batteryPercent, batteryPercent >= minimumBatteryPercent {
+        if let batteryPercent, (0...100).contains(batteryPercent), batteryPercent >= minimumBatteryPercent {
             return true
         }
         return false
@@ -302,22 +302,39 @@ public enum AutoScanRunner {
         return fd
     }
 
+    // This failure is only reported to the headless runner's log.
+    enum RunLockError: Error {
+        case unavailable
+    }
+
+    static func runLocked(
+        acquire: () -> Int32?,
+        release: (Int32) -> Void,
+        pass: () async throws -> MaintenanceSummary
+    ) async throws -> MaintenanceSummary {
+        guard let fd = acquire() else { throw RunLockError.unavailable }
+        if fd == -1 {
+            return MaintenanceSummary(foldCount: 0, failureCount: 0, freedBytes: 0, skipped: true)
+        }
+
+        defer { release(fd) }
+        return try await pass()
+    }
+
+    private static func releaseRunLock(_ fd: Int32) {
+        // Closing the owning descriptor releases its POSIX advisory lock.
+        _ = Darwin.close(fd)
+    }
+
     /// One unattended pass: lock -> fail-closed SQLite -> scan -> approve ONLY
     /// clone-fold actions in bounded batches.
     private static func runMaintenancePass() async throws -> MaintenanceSummary {
-        let lockFD = acquireRunLock()
-        if lockFD == -1 {
-            return MaintenanceSummary(foldCount: 0, failureCount: 0, freedBytes: 0, skipped: true)
+        try await runLocked(acquire: acquireRunLock, release: releaseRunLock) {
+            try await scanAndFold()
         }
-        defer {
-            if let fd = lockFD, fd >= 0 {
-                var unlock = Darwin.flock()
-                unlock.l_type = Int16(F_UNLCK)
-                unlock.l_whence = Int16(SEEK_SET)
-                _ = Darwin.fcntl(fd, F_SETLK, &unlock)
-                _ = Darwin.close(fd)
-            }
-        }
+    }
+
+    private static func scanAndFold() async throws -> MaintenanceSummary {
         // Fail closed if primary storage cannot open: unattended runs must never
         // discard UndoRecords in an ephemeral /tmp database.
         let store = try SQLiteStore()

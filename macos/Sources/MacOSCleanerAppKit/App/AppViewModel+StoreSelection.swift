@@ -14,18 +14,14 @@ extension AppViewModel {
 
     static func resolveStore(
         primary: () throws -> SQLiteStore,
-        tempURL: URL = FileManager.default.temporaryDirectory
-            .appendingPathComponent("MacOSCleaner.sqlite", isDirectory: false)
+        tempURL: URL? = nil, temporaryDirectory: URL = FileManager.default.temporaryDirectory
     ) -> ResolvedStore {
         if let store = try? primary() {
             return ResolvedStore(store: store, usedTempDatabase: false)
         }
-        if let store = try? SQLiteStore(databaseURL: tempURL, allowsFileMutations: false) {
-            return ResolvedStore(store: store, usedTempDatabase: true)
-        }
-        let uniqueURL = FileManager.default.temporaryDirectory
-            .appendingPathComponent("MacOSCleaner-\(UUID().uuidString).sqlite", isDirectory: false)
-        if let store = try? SQLiteStore(databaseURL: uniqueURL, allowsFileMutations: false) {
+        // Never reopen another launch's incomplete scan history as our own.
+        let fallbackURL = tempURL ?? temporaryDirectory.appendingPathComponent("MacOSCleaner-\(UUID().uuidString).sqlite")
+        if let store = try? SQLiteStore(databaseURL: fallbackURL, allowsFileMutations: false) {
             return ResolvedStore(store: store, usedTempDatabase: true)
         }
         let fallback = (try? SQLiteStore.inMemory(allowsFileMutations: false)) ?? SQLiteStore.unavailable
@@ -96,8 +92,13 @@ extension AppViewModel {
             return
         }
         let normalized = folder.standardizedFileURL
-        guard FileManager.default.fileExists(atPath: normalized.path) else {
+        var isDirectory: ObjCBool = false
+        guard folder.isFileURL, FileManager.default.fileExists(atPath: normalized.path, isDirectory: &isDirectory) else {
             errorMessage = L10n.string("The selected folder no longer exists.", language: override)
+            return
+        }
+        guard isDirectory.boolValue, FileManager.default.isReadableFile(atPath: normalized.path) else {
+            errorMessage = PermissionError.folderUnavailable(normalized).localizedDescription
             return
         }
         selectedFolders = mergeSelectedFolders(with: [normalized])

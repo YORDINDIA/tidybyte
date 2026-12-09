@@ -16,6 +16,7 @@ enum MCPError: Error, LocalizedError {
     case undoRequiresApp
     case ambiguousOperationID(String)
     case ambiguousActionID(String)
+    case ambiguousFindingID(String)
     case processNotFound(Int)
 
     var errorDescription: String? {
@@ -48,6 +49,8 @@ enum MCPError: Error, LocalizedError {
             "Id \(id) matches more than one recorded operation. Nothing changed."
         case .ambiguousActionID(let id):
             "Id \(id) matches more than one pending action. Nothing changed."
+        case .ambiguousFindingID(let id):
+            "Id \(id) matches more than one finding. Use a longer id."
         case .processNotFound(let pid):
             "No live process found with PID \(pid)."
         }
@@ -183,9 +186,7 @@ public actor MCPKit {
     private func toolCheckFinding(_ arguments: [String: Any]) async throws -> String {
         let id = try Self.validatedIDPrefix(Self.stringArgument(arguments, "finding_id"))
         guard let lastScan else { throw MCPError.noScan }
-        guard let finding = lastScan.outcome.findings.first(where: { $0.id.hasPrefix(id) }) else {
-            throw MCPError.unknownFinding(id)
-        }
+        let finding = try Self.finding(matching: id, in: lastScan.outcome.findings)
         var verified = 0
         var hashed = 0
         var missing: [String] = []
@@ -264,14 +265,15 @@ public actor MCPKit {
             approved.append(approvedAction)
         }
         let summary = await executor.execute(actions: approved, filesByID: lastScan.filesByID)
-        let updatedPlan = updatedPlanAfterExecution(plan: lastScan.plan, approved: approved, summary: summary)
+        let updatedPlan = Self.updatedPlanAfterExecution(plan: lastScan.plan, approved: approved, summary: summary)
         self.lastScan = ScanState(
             outcome: lastScan.outcome, plan: updatedPlan,
             filesByID: lastScan.filesByID, filesByParent: lastScan.filesByParent)
         try await store.savePlan(updatedPlan)
 
+        let completedCount = Set(summary.logs.map(\.plannedActionID)).subtracting(summary.failedActionIDs).count
         var lines = [
-            "Executed \(approved.count) actions: \(summary.undoRecords.count) undo records created, "
+            "Completed \(completedCount) of \(approved.count) approved actions: \(summary.undoRecords.count) undo records created, "
                 + "\(summary.failures.count) failures."
         ]
         for failure in summary.failures.prefix(10) {
@@ -322,6 +324,7 @@ public actor MCPKit {
         var restored = 0
         var failures: [String] = []
         for record in restorable {
+            try Task.checkCancellation()
             do {
                 _ = try await undoService.restore(record)
                 restored += 1
@@ -453,7 +456,7 @@ extension MCPKit {
                 + changed.joined(separator: ", "))
         }
         if missing.isEmpty && changed.isEmpty {
-            lines.append("The plan is still safe to execute.")
+            lines.append("The checked finding matches the scan. This does not verify other findings or approve execution.")
         } else {
             lines.append("Re-scan before executing: the stale plan no longer matches the disk.")
         }

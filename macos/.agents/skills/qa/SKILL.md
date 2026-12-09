@@ -21,7 +21,7 @@ This is a local-first macOS desktop app with no remote environments. The QA targ
 
 - Build the app: `swift build` (from `macos/`)
 - The built binary is `macos/.build/debug/Tidybyte`
-- Build the launchable bundle with `Scripts/build-app.sh direct` (from `macos/`), then launch `macos/.build/Tidybyte.app` for GUI testing via agent-browser
+- Build the launchable bundle with `NO_SPARKLE=1 Scripts/build-app.sh direct` (from `macos/`), then launch `macos/.build/Tidybyte.app` for GUI testing via agent-browser
 
 **CRITICAL: This app has no web deployment.** All testing happens against the locally built binary from the current branch code. Never test against a different version.
 
@@ -31,7 +31,6 @@ Run `git diff` to determine what changed. Map changed files to apps using the pa
 
 | Path pattern | App |
 |---|---|
-| `Sources/MacOSCleanerAppKit/**` | desktop |
 | `Sources/MacOSCleanerAppKit/**` | desktop |
 | `Sources/MacOSCleanerCore/**` | desktop |
 | `Package.swift` | desktop |
@@ -52,7 +51,7 @@ Run pre-flight checks for the desktop app:
 
 1. **Build the app:** `swift build` from `macos/`
 2. **Verify the binary exists:** `macos/.build/debug/Tidybyte`
-3. **Build the bundle:** `Scripts/build-app.sh direct` from `macos/` (GUI flows need the `.app` bundle)
+3. **Build the bundle:** `NO_SPARKLE=1 Scripts/build-app.sh direct` from `macos/` (GUI flows need the `.app` bundle)
 4. **Launch the app** via agent-browser or `open .build/Tidybyte.app`
 5. **Wait for the app window** to appear (check for the "Tidybyte" title)
 

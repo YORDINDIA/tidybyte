@@ -10,7 +10,7 @@ public actor MetricsHistoryStore {
     nonisolated(unsafe) private var database: OpaquePointer?
     private var databaseURL: URL
     private var lastRollupAt: Date?
-    private var lastPruneAt: Date?
+    private var lastPrune: (date: Date, days: Int)?
 
     static let rawSampleWindow: TimeInterval = 48 * 3600
     public static let minimumRetentionDays = 7
@@ -157,9 +157,9 @@ public actor MetricsHistoryStore {
     }
 
     public func pruneIfExpired(retentionDays: Int, now: Date) {
-        if let last = lastPruneAt, now.timeIntervalSince(last) < 86_400 { return }
-        prune(olderThanDays: retentionDays, now: now)
-        lastPruneAt = now
+        let days = max(retentionDays, Self.minimumRetentionDays)
+        if let lastPrune, days >= lastPrune.days, (0..<86_400).contains(now.timeIntervalSince(lastPrune.date)) { return }
+        prune(olderThanDays: days, now: now)
     }
 
     public func prune(olderThanDays days: Int, now: Date = .now) {
@@ -177,6 +177,7 @@ public actor MetricsHistoryStore {
             _ = exec("ROLLBACK")
             return
         }
+        lastPrune = (now, max(days, Self.minimumRetentionDays))
     }
 
     // MARK: - Queries

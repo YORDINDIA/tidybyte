@@ -70,11 +70,18 @@ public actor AlertEngine {
     }
 
     public func updateThresholds(_ thresholds: AlertThresholds) {
+        if settings.isEnabled && !thresholds.isEnabled {
+            cpuWindows.removeAll()
+            memoryBaselines.removeAll()
+        }
         settings = thresholds
     }
 
     public func evaluate(_ snapshot: SystemSnapshot) async {
-        guard settings.isEnabled, !snapshot.groups.isEmpty else { return }
+        guard settings.isEnabled else { return }
+        Self.pruneStaleState(
+            cpuWindows: &cpuWindows, memoryBaselines: &memoryBaselines, lastRaised: &lastRaised,
+            groups: snapshot.groups, now: snapshot.timestamp)
         let findings = Self.findings(
             in: snapshot, thresholds: settings,
             cpuWindows: &cpuWindows, memoryBaselines: &memoryBaselines, now: snapshot.timestamp)
@@ -82,9 +89,6 @@ public actor AlertEngine {
             lastRaised[cooldownKey(finding)] = snapshot.timestamp
             await notifier.raise(finding)
         }
-        Self.pruneStaleState(
-            cpuWindows: &cpuWindows, memoryBaselines: &memoryBaselines, lastRaised: &lastRaised,
-            groups: snapshot.groups, now: snapshot.timestamp)
     }
 
     static func groupKey(for group: AppProcessGroup) -> String {

@@ -442,7 +442,11 @@ extension CleanupModel {
     }
 
     func keepResource(_ item: ReviewItem, index: Int) {
-        guard !isBusy, result?.isFresh == true, result?.scopeID == scope.id else { return }
+        guard !isBusy else { return }
+        guard validatesPhotoConfirmation([item], tool: .formatPairs), item.resources.indices.contains(index) else {
+            error = String(localized: "The selection changed. Review it again before continuing.")
+            return
+        }
         guard checkMutationHistory() else { return }
         isBusy = true
         beginSelfMutation()

@@ -246,13 +246,14 @@ final class MonitorModel {
     private func runLoop(engine: MonitoringEngine) async {
         while !Task.isCancelled, isConsumerAttached() {
             let interval = max(1, settings.intervalSeconds)
-            let snapshot = await engine.sample(interval: interval)
-            guard !Task.isCancelled else { break }
-            apply(snapshot: snapshot)
             if let alertEngine {
                 await alertEngine.updateThresholds(freshThresholds())
             }
             await engine.setRetentionDays(settings.historyRetentionDays)
+            guard !Task.isCancelled else { break }
+            let snapshot = await engine.sample(interval: interval)
+            guard !Task.isCancelled else { break }
+            apply(snapshot: snapshot)
             try? await Task.sleep(for: .seconds(interval))
         }
     }

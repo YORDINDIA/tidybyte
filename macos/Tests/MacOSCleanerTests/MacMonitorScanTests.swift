@@ -157,7 +157,7 @@ final class MacMonitorScanTests: XCTestCase {
 
         let untouched = try await check(findingID)
         XCTAssertTrue(untouched.contains("byte-identical"), "Got: \(untouched)")
-        XCTAssertTrue(untouched.contains("safe to execute"), "Got: \(untouched)")
+        XCTAssertTrue(untouched.contains("The checked finding matches the scan."), "Got: \(untouched)")
 
         // Same size, different bytes: the hash check must catch it.
         try Data(repeating: 0x41, count: payload.count).write(to: first)

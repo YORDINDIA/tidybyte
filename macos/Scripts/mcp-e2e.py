@@ -273,8 +273,10 @@ def run_fixture(root, canary, root_id, canary_id):
             inspect_text,
         )
 
+        is_error, text = client.call("scan", {"paths": []})
+        check("empty explicit paths do not start a home scan", is_error and "paths" in text, text)
         is_error, text = client.call("scan", {"paths": scan_paths})
-        check("scan succeeds", not is_error, text)
+        check("scan succeeds and reports only files", not is_error and "2 files looked at" in text, text)
 
         after_summary_text = client.request(
             "resources/read", {"uri": "tidybyte://scan/summary"}
@@ -303,7 +305,8 @@ def run_fixture(root, canary, root_id, canary_id):
             is_error, check_text = client.call("check_finding", {"finding_id": finding_match.group(1)})
             check(
                 "check_finding verifies duplicate bytes on disk",
-                not is_error and "byte-identical to the scan" in check_text and "safe to execute" in check_text,
+                not is_error and "byte-identical to the scan" in check_text
+                and "does not verify other findings" in check_text,
                 check_text,
             )
 

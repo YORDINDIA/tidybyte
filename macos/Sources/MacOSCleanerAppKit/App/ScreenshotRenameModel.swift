@@ -240,7 +240,7 @@ final class ScreenshotRenameModel {
         do {
             let reverted = try await renameService.undo(record: record)
             await reloadFromStore()
-            lastStatusText = L10n.format("Restored original name: %@", language: override, reverted.originalFileName)
+            lastStatusText = L10n.format("Restored %@", language: override, reverted.currentURL.lastPathComponent)
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -256,9 +256,12 @@ final class ScreenshotRenameModel {
             let reverted = try await renameService.undoBatch(batchID: batchID)
             await reloadFromStore()
             lastStatusText = reverted.count == 1
-                ? L10n.format("Restored %@", language: override, reverted[0].originalFileName)
+                ? L10n.format("Restored %@", language: override, reverted[0].currentURL.lastPathComponent)
                 : L10n.format("Restored %lld original filenames.", language: override, reverted.count)
         } catch {
+            // Earlier batch items may already be committed and undoable.
+            await reloadFromStore()
+            lastStatusText = nil
             errorMessage = error.localizedDescription
         }
     }
@@ -325,6 +328,9 @@ extension ScreenshotRenameModel {
                 lastStatusText = L10n.format("Tidied %lld files in %@.", language: override, applied.count, folderName)
             }
         } catch {
+            // Earlier batch items may already be committed and undoable.
+            await reloadFromStore()
+            lastStatusText = nil
             errorMessage = error.localizedDescription
         }
     }

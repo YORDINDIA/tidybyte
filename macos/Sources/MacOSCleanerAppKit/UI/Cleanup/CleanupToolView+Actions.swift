@@ -322,12 +322,10 @@ extension CleanupToolView {
             .buttonStyle(.glassProminent)
             .disabled(selected.isEmpty)
         } else if tool == .livePhotos {
-            let localAll = items.filter { $0.canEditLocally && $0.photoID != nil }
-            let localSelected = selected.filter { $0.canEditLocally && $0.photoID != nil }
-            let targetSet = localSelected.isEmpty ? localAll : localSelected
+            let targetSet = CleanupModel.liveConversionTargets(items: items, selected: selected)
             let reclaimable = targetSet.reduce(Int64(0)) { $0 + model.livePhotoRecoverableBytes(for: $1) }
                 .formattedByteCount
-            let title = localSelected.isEmpty
+            let title = selected.isEmpty
                 ? String(localized: "Convert All (\(targetSet.count)) · \(reclaimable)…")
                 : String(localized: "Convert Selected (\(targetSet.count)) · \(reclaimable)…")
             Button(title) {
