@@ -1,4 +1,4 @@
-package com.sakshammittal.tidybyte.feature.cleanup.motionphotos
+package com.sakshammittal.tidybyte.core.work.compression
 
 import android.content.Context
 import com.sakshammittal.tidybyte.core.analysis.motion.ByteSource
@@ -7,8 +7,6 @@ import com.sakshammittal.tidybyte.core.analysis.motion.MotionPhotoStrip
 import com.sakshammittal.tidybyte.core.analysis.motion.withMotionBytes
 import com.sakshammittal.tidybyte.core.data.db.CompressionMediaType
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
-import com.sakshammittal.tidybyte.core.work.compression.EncodeResult
-import com.sakshammittal.tidybyte.core.work.compression.Encoder
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive

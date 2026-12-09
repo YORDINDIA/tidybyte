@@ -31,6 +31,7 @@ import org.junit.runner.RunWith
 class MotionPhotoStripTest {
     @get:Rule val tmp = TemporaryFolder()
 
+    /** SAFE-10: the still is the original minus the video, byte for byte; its length is smaller by the video length. */
     @Test
     fun pixelStripRemovesExactlyTheVideo() {
         val video = video(40)

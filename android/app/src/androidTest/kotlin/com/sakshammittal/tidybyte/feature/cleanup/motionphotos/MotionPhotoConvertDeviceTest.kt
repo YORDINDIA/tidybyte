@@ -19,6 +19,7 @@ import com.sakshammittal.tidybyte.core.data.db.TidyDatabase
 import com.sakshammittal.tidybyte.core.media.NoLibraryChanges
 import com.sakshammittal.tidybyte.core.media.api.MediaQueries
 import com.sakshammittal.tidybyte.core.media.store.MediaStoreRepository
+import com.sakshammittal.tidybyte.core.work.compression.MotionPhotoEncoder
 import com.sakshammittal.tidybyte.spike.Spike
 import java.io.File
 import java.io.RandomAccessFile

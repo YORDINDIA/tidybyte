@@ -27,6 +27,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -132,6 +133,7 @@ class MotionPhotoConvertTest {
         assertEquals(listOf(confirmed.key), encoder.calls)
     }
 
+    /** SAFE-08: a declined trash keeps the original and the row offers Retry, which asks for the consent again. */
     @Test
     fun aDeclinedTrashKeepsTheOriginalAndRetryTrashesIt() {
         val (confirmed) = runBlocking { f.seed(motion(1, "PXL_1.MP.jpg")) }
@@ -148,6 +150,22 @@ class MotionPhotoConvertTest {
         vm.session.tryAgain()
         runBlocking { f.settle(runner) }
         until { vm.rows.value[confirmed.key] == CompressionRow.Completed }
+    }
+
+    /** SAFE-04: the original leaves the library through the runner's one trash consent. Nothing is deleted. */
+    @Test
+    fun safe04_aConvertTrashesTheOriginalThroughTheRunnerAndDeletesNothing() {
+        val (confirmed) = runBlocking { f.seed(motion(1, "PXL_1.MP.jpg")) }
+        analysis.motionPhotos[confirmed.key] = info(3_200_000)
+        val runner = f.runner()
+        val vm = model(runner)
+        until { vm.infos.value.containsKey(confirmed.key) }
+        vm.convert(listOf(confirmed))
+        runBlocking { f.settle(runner) }
+        until { vm.rows.value[confirmed.key] == CompressionRow.Completed }
+        assertEquals(1, f.mutations.calls.size)
+        assertEquals(1, f.trashed(confirmed.key))
+        assertTrue(f.store.deleted.isEmpty())
     }
 
     @Test

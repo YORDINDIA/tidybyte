@@ -111,7 +111,7 @@ fun MotionPhotoScreen(
     if (kept.isNotEmpty() && !running) {
         OriginalsKeptDialog(kept.size, vm.session::tryAgain, vm.session::removeCopies, vm.session::keepBoth)
     }
-    message?.let { CompressionMessageDialog(it, R.string.there_isn_t_enough_free_space_to_compress_the_selected_video, vm.session::dismissMessage) }
+    message?.let { CompressionMessageDialog(it, R.string.there_isn_t_enough_free_space_to_compress_the_selected_photo, vm.session::dismissMessage) }
     playing?.let { MotionPlayerDialog(it, vm::closePlayer) }
     if (playError) {
         AlertDialog(

@@ -1,9 +1,8 @@
-package com.sakshammittal.tidybyte.feature.cleanup.motionphotos
+package com.sakshammittal.tidybyte.core.work.compression
 
 import com.sakshammittal.tidybyte.core.analysis.motion.MotionPhotoFixtures
 import com.sakshammittal.tidybyte.core.analysis.motion.MotionPhotoFixtures.ArraySource
 import com.sakshammittal.tidybyte.core.data.db.CompressionMediaType
-import com.sakshammittal.tidybyte.core.work.compression.EncodeResult
 import com.sakshammittal.tidybyte.fakes.mediaItem
 import java.io.File
 import java.io.IOException
@@ -26,6 +25,7 @@ class MotionPhotoEncoderTest {
         assertEquals("still", encoder.preset(mediaItem(1)))
     }
 
+    /** SAFE-10: the still is the original minus the video, so it is smaller by the video length. */
     @Test
     fun writesTheStillWithoutTheVideo() = runTest {
         val video = MotionPhotoFixtures.video(40)
