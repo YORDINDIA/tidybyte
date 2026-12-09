@@ -29,6 +29,7 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
 import com.sakshammittal.tidybyte.BuildConfig
 import com.sakshammittal.tidybyte.R
+import com.sakshammittal.tidybyte.app.navigation.DeepLink
 import com.sakshammittal.tidybyte.app.navigation.Navigator
 import com.sakshammittal.tidybyte.app.navigation.Route
 import com.sakshammittal.tidybyte.app.navigation.Tab
@@ -53,11 +54,12 @@ import com.sakshammittal.tidybyte.feature.cleanup.videocompression.VideoCompress
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
 import com.sakshammittal.tidybyte.feature.cleanup.ToolPlaceholder
 import com.sakshammittal.tidybyte.feature.googlephotos.GooglePhotosPlaceholder
-import com.sakshammittal.tidybyte.feature.onboarding.OnboardingPlaceholder
+import com.sakshammittal.tidybyte.feature.onboarding.OnboardingScreen
 import com.sakshammittal.tidybyte.feature.settings.SettingsPlaceholder
 import com.sakshammittal.tidybyte.feature.storage.RecentlyDeletedScreen
 import com.sakshammittal.tidybyte.feature.storage.StorageDashboard
 import com.sakshammittal.tidybyte.core.work.snapshot.StatsManagerStorage
+import com.sakshammittal.tidybyte.feature.swipe.deck.SwipeGesturePreview
 import com.sakshammittal.tidybyte.feature.swipe.home.SwipeHomeScreen
 import com.sakshammittal.tidybyte.feature.swipe.session.SwipeSessionScreen
 
@@ -129,6 +131,9 @@ private fun Destination(route: Route, navigator: Navigator, access: AccessGateSt
                 route.filter, route.deckKey, c.media, c.db.deck(), c.db.moves(), c.mutations, c.cleanupDelete, c.access,
                 c.preferences, c.appScope, c.thumbnails, onExit = back, customKeys = c.handoff::take,
                 reviewReason = { c.reviewReasons.reason(it)?.text(app, it) },
+                gate = c.gate,
+                onReplayParked = navigator::replayParked,
+                onOpenCleanup = { navigator.handle(DeepLink.CleanupHome) },
             )
         }
         Route.Cleanup -> Gated(access) {
@@ -174,7 +179,10 @@ private fun Destination(route: Route, navigator: Navigator, access: AccessGateSt
             onOpenRecentlyDeleted = { navigator.push(Route.RecentlyDeleted) },
             onOpenGooglePhotos = { navigator.push(Route.GooglePhotos) }.takeIf { BuildConfig.GOOGLE_OAUTH_CLIENT_ID.isNotEmpty() },
         )
-        Route.Onboarding -> OnboardingPlaceholder(back)
+        Route.Onboarding -> {
+            val c = LocalAppContainer.current
+            OnboardingScreen(c.access, access?.request, c.preferences, c.appScope, onDone = back, gesturePreview = { SwipeGesturePreview() })
+        }
         Route.GooglePhotos -> GooglePhotosPlaceholder(back)
     }
 }

@@ -303,8 +303,8 @@ class SwipeSessionTest {
         val vm = harness().started()
         repeat(3) { vm.swipe(DeckAction.Delete) }
         vm.swipe(DeckAction.Keep)
-        vm.requestExit()
-        assertTrue(vm.exitDialog)
+        vm.back()
+        assertEquals(ExitReason.Back, vm.exitDialog)
         vm.cancelExit()
         vm.idle()
         assertTrue(h.mutations.calls.none { it is Call.Trash })
@@ -462,8 +462,8 @@ class SwipeSessionTest {
         vm.file("Pictures/Trips/")
         vm.requestExit()
         vm.idle()
-        assertTrue(vm.exited)
-        assertFalse(vm.exitDialog)
+        assertEquals(ExitTarget.Home, vm.exitTo)
+        assertNull(vm.exitDialog)
         assertEquals(listOf<Call>(Call.ApplyMoves(vm.sessionId)), h.mutations.calls)
     }
 
@@ -475,7 +475,7 @@ class SwipeSessionTest {
         vm.requestExit()
         vm.keepAll()
         vm.idle()
-        assertTrue(vm.exited)
+        assertEquals(ExitTarget.Home, vm.exitTo)
         assertTrue(h.deck.markedKeys("allMedia").isEmpty())
         assertTrue(h.mutations.calls.none { it is Call.Trash })
     }
@@ -487,7 +487,7 @@ class SwipeSessionTest {
         vm.requestExit()
         vm.keepForLater()
         vm.idle()
-        assertTrue(vm.exited)
+        assertEquals(ExitTarget.Home, vm.exitTo)
         assertEquals(listOf(keys[0]), h.deck.markedKeys("allMedia"))
     }
 
@@ -497,7 +497,7 @@ class SwipeSessionTest {
         vm.swipe(DeckAction.Delete)
         vm.requestExit()
         vm.keepForLater()
-        assertFalse(vm.exited)
+        assertNull(vm.exitTo)
     }
 
     // Zoom tip

@@ -11,5 +11,13 @@
   "swipe_n_changed_not_deleted": { "draft": true, "quantity": true, "en": { "one": "%d item changed since you marked it and was not deleted.", "other": "%d items changed since you marked them and were not deleted." } },
   "swipe_n_changed_not_moved": { "draft": true, "quantity": true, "en": { "one": "%d item changed since you filed it and was not moved.", "other": "%d items changed since you filed them and were not moved." } },
   "swipe_move_back_cancelled": { "draft": true, "en": "The move back was cancelled." },
-  "swipe_start_over_after_moves": { "draft": true, "en": "Start Over turns on after the waiting moves finish." }
+  "swipe_start_over_after_moves": { "draft": true, "en": "Start Over turns on after the waiting moves finish." },
+  "swipe_n_items_to_move": { "draft": true, "quantity": true, "en": { "one": "%d item to move", "other": "%d items to move" } },
+  "swipe_moves_into": { "draft": true, "en": "Into %s" },
+  "swipe_deck_gone_title": { "draft": true, "en": "Deck No Longer Available" },
+  "swipe_deck_gone_body": { "draft": true, "en": "The list for this deck closed with the app. Open it again from the tool that made it." },
+  "swipe_go_back": { "draft": true, "en": "Go Back" },
+  "swipe_album_partial": { "draft": true, "en": "TidyByte sees only the photos you selected, so some folders may be missing here." },
+  "swipe_album_name_rule": { "draft": true, "en": "Use a name with no / that does not start with a period." },
+  "swipe_album_chat_warning": { "draft": true, "en": "This file belongs to %s. After the move, the chat may show it as missing." }
 }
