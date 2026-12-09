@@ -12,3 +12,7 @@
 # Creating the client alone makes Play services bind the telemetry service. With the calls above gone,
 # the client is never read, so R8 also drops its creation.
 -assumenosideeffects class com.google.android.gms.common.internal.TelemetryLogging { public static *** getClient(...); }
+
+# ComponentDiscovery instantiates ML Kit registrars by name. R8 drops their no-arg constructor without this rule,
+# and every ML Kit tool (Text Photos, Smart Categories, Worst Shots) then finds nothing in release.
+-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }
