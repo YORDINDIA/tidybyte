@@ -1095,3 +1095,24 @@ Build: same `m8` plain release as pass 2. The worktree has no code change since 
   - Back on the system dialog returns to "TidyByte Needs Your Photos" with "Allow Access".
   - Deny, then Allow Access, then Deny again shows "Photo Access Is Off" with "Open Settings".
 - Item 2 and 7, six review reasons: **PARTIAL.** Blurry Photos scan at Medium gives tabs Blurry (402), Dark (14), Bright (20). Tile labels: "Blur 78-99%", "Darkness 92-96%", "Brightness 88-96%". Seed folders hold 6 Blurry, 6 Dark and 6 Overexposed files. The screens show no file names, so the Dark-before-Blurry precedence is not confirmed. The six-reason list was not seen in full.
+
+### Pass 3, item 3: instrumented classes (debug APK `standardDebug` and androidTest `standardDebug`, tb36, seeded)
+
+Method: built `:app:assembleStandardDebug :app:assembleStandardDebugAndroidTest` once. Each class ran with `am instrument -w -r -e class <fqcn>` under `timeout 600`. This replaces one `connectedStandardDebugAndroidTest` run per class. No class hung, so no kill was needed.
+
+| Class | Methods | Result | Notes |
+| --- | --- | --- | --- |
+| `SwipeSessionDeviceTest` | 2 | PASS (2 of 2) | 6.6 s |
+| `ListToolsDeviceTest` | 4 | PASS (4 of 4) | 7.4 s |
+| `GroupToolsDeviceTest` | 3 | FAIL (2 of 3) | see below |
+| `ScanToolsDeviceTest` | 4 | PASS (4 of 4) | 2.1 s |
+| `CompressionDeviceTest` | 3 | PASS with the two-run protocol | see below |
+| `PhotoCompressionDeviceTest` | 1 | PASS (1 of 1) | SP9, see item 4 |
+| `VideoCompressionDeviceTest` | 2 | FAIL (1 of 2) | see below |
+
+- **GroupToolsDeviceTest, `burstsGroupPixelSamsungAndRapidShotsButNotTheControl`: FAIL.** The test expects 4 groups: Samsung (6), Pixel burst (5), Pixel RAW (5) and rapid (4). The scan logged 3 groups: Samsung 6, Pixel burst 5, rapid 4. The Pixel RAW series (`PXL_<stamp>.RAW-0n.*`, 5 files in `DCIM/TBSeed/BurstsPixel`) is not grouped. Its cover name contains `.MP.`, so the motion-photo rule may exclude it. Not verified. This is a product result, not a calibration result. The exception is `NoSuchElementException` from `groups.single { … }` for the Pixel RAW group. Line 230 in the stack does not exist in the 180-line source file. The APK may carry a different line map.
+- **GroupToolsDeviceTest, `duplicatesFindTheExactCopiesAndTheNearVariants`: PASS.** `deletingOneBurstSuggestionCreditsTheLedgerThenRestores`: PASS.
+- **VideoCompressionDeviceTest, `hd720CopyIsSmallerWithAudioInTheForeground`: FAIL.** `No scale at the source's own size expected:<(1280, 720)> but was:<(512, 288)>` at `VideoCompressionDeviceTest.kt:147`. The source `Movies/TBSeed/Large/large_3_32s.mp4` is h264 1280x720 (checked with `ffprobe`). The 720p copy is h264 or hevc at 512x288. The copy keeps the audio track and is smaller (96.6 MB to 16.8 MB). The fault is in the output size, not the test threshold. Product issue or emulator encoder limit. Not verified. The other method, `mp4` trash and date checks: see the spike log.
+- **VideoCompressionDeviceTest, the second method: PASS.** `SP10 api=36 dumpsys=[null] expected=0x2000`. No service type was read on API 36. SP10 needs tb34.
+- **CompressionDeviceTest, two-run kill check: PASS.** A combined run failed. JUnit ran `afterTheKill…` before `killAtCopy3`, so the state came from the earlier test. The KDoc requires two invocations. Run 1, `#killAtCopy3`: "Process crashed", as the KDoc expects. Run 2, `#afterTheKillReconcileKeepsTwoAndFailsOne`: `OK (1 test)`. Log `AND33 after kill: [Kept, Kept, Failed]`.
+- **Logcat `SPIKE` tag:** per-class `SPIKE` lines were written. Test logs use `Spike.log` (tag `SPIKE`).
