@@ -225,11 +225,11 @@ The probe in `Sp7NoNetworkTest` reads `dumpsys activity services com.google.andr
 | release, final rules | no (2 runs) | 0 | 0 | 8 blocks / 11 / 3 |
 
 - A host-side poll of `dumpsys activity services` (all services, every 200 ms during the test) found no binding from the app on the final-rules build. On the no-rule build it found only the telemetry service. (An earlier poll also paired the app with `advancedprotection.service.SYNC_SERVICE`; that was a parse error that matched a client line to the wrong `intent=` line, and it did not occur with the corrected parser.) On the final-rules build the in-test probe saw 4 other processes bound to the telemetry service (Photos, Messages and others), so its empty result for this app is not an unreadable dump.
-- The `zzc`-only build still bound when the text recognizer loaded, before the first detection. So creating the client is enough to bind. The `getClient` rule removes the creation.
+- The `zzc`-only build still bound when the text recognizer loaded, before the first detection. So creating the client is enough to bind. The `getClient` rule does not remove every creation (see the static check below).
 - `TrafficStats` for the app UID stayed 0 in every run, as in SP7.
 - Static check with `dexdump -d` on the release APK:
   - No rule: `zao.log` and `MethodInvocation.<init>` in `TextRecognizerTaskWithResource.zzf`, the label `zze.zzf`, the face `zzbq.zzc` and one more class that R8 merged. `new zao` in the constructors of the text, label and both face classes.
-  - Final rules: no ML Kit class creates `zao` or calls `log`. The only callers left are in `GoogleApiManager.handleMessage` and `zacd`. That is Play services' own telemetry for `GoogleApi` calls. The bundled detectors made no such call in these runs; I did not examine this path further.
+  - Final rules (release dex, `dexdump -d`): two ML Kit classes still create `zao`: `zztd.b` (ML Kit text common, with `TelemetryLogging.getClient` inlined) and `OptionalModuleUtils` (ML Kit common). No ML Kit class calls `zao.log` (`log(TelemetryData)`, obfuscated `b(Lob5;)Lkm9;`). The only callers of `log` are in `GoogleApiManager`. Those calls are Play services' own telemetry for `GoogleApi` calls. Runtime result: pending the QA recheck on the plain release build.
 
 Not observed:
 
