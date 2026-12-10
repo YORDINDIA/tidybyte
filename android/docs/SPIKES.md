@@ -1116,3 +1116,16 @@ Method: built `:app:assembleStandardDebug :app:assembleStandardDebugAndroidTest`
 - **VideoCompressionDeviceTest, the second method: PASS.** `SP10 api=36 dumpsys=[null] expected=0x2000`. No service type was read on API 36. SP10 needs tb34.
 - **CompressionDeviceTest, two-run kill check: PASS.** A combined run failed. JUnit ran `afterTheKill…` before `killAtCopy3`, so the state came from the earlier test. The KDoc requires two invocations. Run 1, `#killAtCopy3`: "Process crashed", as the KDoc expects. Run 2, `#afterTheKillReconcileKeepsTwoAndFailsOne`: `OK (1 test)`. Log `AND33 after kill: [Kept, Kept, Failed]`.
 - **Logcat `SPIKE` tag:** per-class `SPIKE` lines were written. Test logs use `Spike.log` (tag `SPIKE`).
+
+### Pass 3, item 5: swipe session on tb36 (debug APK, All Media, 4,683 items)
+
+Method: taps on the deck buttons (Delete, Skip, Keep, Add to Album, Undo). The position counter in the top bar was read after each step.
+
+1. Top bar `4 of 4683`, `Exit`, no trash count at start: **PASS.**
+2. Three Delete taps: trash count `3`, "Review Marked Items, 3 items marked for deletion". The toast had timed out before the tap. The toolbar Undo gave `3` after one extra mark, so the Undo path works. Toast Undo itself: **not verified.** Status: PARTIAL.
+3. Keep (`4` to `5`), Skip (`5` to `6`), Undo, Undo (`6` to `5` to `4`). Marks stay at `3`: **PASS.**
+4. Add to Album, Screenshots: the card leaves (`4` to `5`). Undo: back to `4`. No queued move check. Status: PASS, with the queue check not run.
+5. Trash count opens the "Review Marked Items" list. The script expects an exit dialog here. The exit dialog opens from Exit (`Review Changes`: Delete N items, Keep All Items, Resume Session). Delete 3 items, then the system dialog "Allow TidyByte to move 3 videos to trash?", then Allow: snackbar "Moved 3 items to trash" with Restore, and 3 `.trashed-` files on disk. The snackbar timed out before my Restore tap, so the in-app Restore is **not verified**. The three videos were moved back with `mv` at file level, and MediaStore rescanned. Status: PARTIAL (deviation in the first step, Restore not verified).
+6. Two marks, Exit, Resume Session. `am kill` with the app in background (HOME first). Relaunch: trash count `2`, deck position `6 of 4686`. The script says "Keep for Later". This build's dialog has no such button. Status: PASS for mark persistence, with the label deviation.
+9. SAFE-13 (rotate during the trash dialog): the system dialog "Allow TidyByte to move 2 videos to trash?" stayed open after rotation to `ROTATION_90`. Denied, so 0 files were trashed. Status: PASS for the trash dialog. Rotation during the exit dialog and the album picker: NOT RUN.
+7, 8, 10 (All Caught Up, All Photos Reviewed, Arabic and 200 %), zoom, video, `animator_duration_scale 0`, TalkBack: **NOT RUN.** Time.
