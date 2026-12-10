@@ -57,7 +57,7 @@
     <string name="storage_by_year">വർഷം അനുസരിച്ച്</string>
     <string name="storage_by_source">ഉറവിടം അനുസരിച്ച്</string>
     <string name="storage_source_camera">ക്യാമറ</string>
-    <string name="storage_source_saved_from_apps">ആപ്പുകളിൽ നിന്ന് സേവ് ചെയ്തത്</string>
+    <string name="storage_source_saved_from_apps">ആപ്പുകളിൽ നിന്ന്</string>
     <string name="storage_unknown">അജ്ഞാതം</string>
     <string name="storage_trend">ലൈബ്രറിയുടെ വലിപ്പം, കഴിഞ്ഞ 30 ദിവസം</string>
     <string name="storage_trend_empty">ഇതുവരെ മതിയായ ഡാറ്റയില്ല. നിങ്ങൾ ആപ്പ് തുറക്കുമ്പോൾ TidyByte ദിവസത്തിൽ ഒരിക്കൽ വലിപ്പം രേഖപ്പെടുത്തുന്നു.</string>
