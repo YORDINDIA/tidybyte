@@ -21,6 +21,7 @@ import com.sakshammittal.tidybyte.fakes.FakeMediaRepository
 import com.sakshammittal.tidybyte.fakes.mediaItem
 import java.io.File
 import java.io.IOException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -57,10 +58,14 @@ class MotionPhotoConvertTest {
         val calls = mutableListOf<String>()
         var fail = false
 
+        /** Set before a convert to keep the encoder running until the test releases it. */
+        var hold: CompletableDeferred<Unit>? = null
+
         override fun preset(item: MediaItem) = "still"
 
         override suspend fun encode(original: MediaItem, out: File): EncodeResult? {
             calls += original.key
+            hold?.await()
             if (fail) throw IOException("cannot read the original")
             out.writeBytes(jpegBytes(40))
             return EncodeResult("image/jpeg")
@@ -227,9 +232,12 @@ class MotionPhotoConvertTest {
         val runner = f.runner()
         val vm = model(runner, library)
         until { vm.visible.value?.size == 1 }
+        // Without the hold the convert can finish before the removal, and the row never leaves the list.
+        encoder.hold = CompletableDeferred()
         vm.convert(listOf(confirmed))
         runBlocking { library.emitChange(removedKeys = setOf(confirmed.key)) }
         until { vm.visible.value?.isEmpty() == true }
+        encoder.hold!!.complete(Unit)
         runBlocking { f.settle(runner) }
         until { vm.rows.value[confirmed.key] == CompressionRow.Completed }
         until { vm.visible.value?.map { it.key } == listOf(confirmed.key) }
