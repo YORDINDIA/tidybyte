@@ -619,7 +619,8 @@ class FontScaleFitTest {
                 fixture.runner(),
                 encoder,
                 analysis,
-            ) { _, _ -> error("no preview in renders") }
+                preview = { _, _ -> error("no preview in renders") },
+            )
             setAt13 { MotionPhotoScreen(vm, FakeThumbnailLoader(), onBack = {}, onOpenHistory = {}) }
             waitForText(context.getString(R.string.cleanup_motion_saves_x, Formatters.fileSize(context, 3_200_000)))
             val scan = ClipScan(FONT)

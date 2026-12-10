@@ -162,7 +162,18 @@ jobs:
           adb shell wm dismiss-keyguard
 
       - name: Seed one synthetic Motion Photo
-        run: /usr/bin/python3 scripts/fixtures/seed.py --sets motion
+        run: |
+          # Boot completion can precede the emulated external storage accepting writes.
+          # Retry only seeding; a missing fixture still fails this job.
+          for attempt in 1 2 3 4; do
+            if adb shell 'mkdir -p /sdcard/DCIM/TBSeed/MotionPhotos && test -w /sdcard/DCIM/TBSeed/MotionPhotos' &&
+              /usr/bin/python3 scripts/fixtures/seed.py --sets motion; then
+              exit 0
+            fi
+            if [[ "$attempt" != 4 ]]; then sleep 5; fi
+          done
+          echo "::error::Could not seed the emulator's Motion Photo"
+          exit 1
 
       - name: Run Motion Photos device tests
         run: |
