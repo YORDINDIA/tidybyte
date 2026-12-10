@@ -1295,3 +1295,26 @@ NOT RUN in this pass. Time and load: the machine load average was 14 to 45 durin
 - **AVD:** tb36 only (API 36, port 5580, cold boot with `-no-snapshot-load -no-snapshot-save`, no data wipe). Boot took about 20 s.
 - **Baseline at start:** rotation 0, `animator_duration_scale` unset, locale en-US, font 1.0, `auto_time` 1, no accessibility services. MediaStore: 4,500 Bulk, 4,692 images and 10 videos in total. QA5 recorded 4,682 images; the 10 extra rows are not yet traced.
 - **Evidence:** `/private/tmp/claude-501/s/364389975306/scratchpad/qa6/`.
+
+### Item 1, part A: swipe deck gestures, buttons and keys (release m10, tb36, LTR)
+
+Method: `ui.py labels` for the "N of M" counter, the mark count and the sheet labels. Screenshots at 540 px wide. Start state: pm clear, grants re-applied, onboarding finished, Not Swiped Yet deck (4,693 undecided).
+
+| Check | Command | Result |
+|---|---|---|
+| Zoom hint shows once on the first photo card | `pm clear`, open deck, poll labels | PASS. Snackbar "Pinch or double-tap a photo to inspect it" seen on polls 1 and 2. Absent after leave and re-enter. |
+| Double-tap zoom in, then out | `input tap 540 1088; sleep 0.1; input tap 540 1088` | PASS (visual). Fit view, then zoomed centre, then fit view again. Screenshots `qa6/s-deck-dtap1-s.png`, `s-deck-dtap2-s.png`, `s-deck-zoomout-s.png`. |
+| Pan does not decide | `input swipe 700 1000 250 1000 900` while zoomed | PASS for "no decision" (counter stays 1 of 4693). Pan motion not captured on screen. |
+| Right drag = Keep | `input swipe 150 1000 900 1000 900` | PASS. Counter 1 to 3. |
+| Left drag = Delete | `input swipe 900 1000 150 1000 900` | PASS. "1 item marked for deletion". |
+| Up drag = Album | `input swipe 540 1500 540 700 900` | PASS. Sheet with New Album, All Albums, Keep Without Album. |
+| Back closes the sheet, no decision | `KEYCODE_BACK` | PASS. Counter unchanged. |
+| Short slow drag snaps back | 270 px in 1500 ms | PASS. Counter unchanged. |
+| Short fast flick commits | 330 px in 90 ms | PASS. Counter +1. |
+| Buttons Delete, Skip, Undo, Keep | `ui.py tap <label>` | PASS. Delete adds a mark, Skip advances, Undo reverses the Skip, Keep advances. Undo is dimmed before the first decision (screenshot `s-deck-dtap1-s.png`). |
+| Keys 22 keep, 21 mark, 20 skip | `input keyevent` | PASS. Counter +1 each, marks +1 on 21. |
+| Ctrl+Z | `input keycombination 113 54` | PASS. Undoes the last skip. |
+| Key 19 opens the album sheet | `input keyevent 19` | PASS. |
+
+Finding: `input swipe` drags of 750 px in 900 ms register (QA5 saw no effect with short drags). Drags shorter than about 330 px did not commit unless fast.
+Not run yet in this block: video play glyph, one player, the Delete gate, `animator_duration_scale 0`, Arabic, TalkBack.
