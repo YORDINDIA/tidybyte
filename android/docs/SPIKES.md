@@ -1381,3 +1381,22 @@ The tool lists them largest first (Aug 2, Aug 1, Aug 3). MediaStore `_id` 100004
 
 Result: PASS. In LTR a right drag converts and a left drag keeps. In `ar` both directions reverse. The grid buttons are Convert Now, Keep for Later, Discard and Start Over (Convert Now was not tapped). Locale and font are back to `en` and 1.0.
 Note: the end grid appears only after the last card. The per-card action is therefore read from the grid, not from the card.
+
+### Item 3: thumbnail grid and the Storage widget script (release m10, tb36)
+
+**Thumbnail cache in grids (W3-QA item 7): NOT VALID.** Large Files was opened with the default 10 MB minimum, not 5 MB. It lists 6 files (287 MB), so the list cannot scroll. Flings (3 down, 3 up, `input swipe 540 1800 540 300 120`) gave `dumpsys gfxinfo` "Total frames rendered: 0". The frame counts are not valid. The Duplicates and 4,500-photo grid needs a scan and was not run. Tile reload on the way back: not checked.
+
+**Storage widget (`qa/manual-w6.md`):**
+
+| Step | Result | Evidence |
+|---|---|---|
+| 1. Add 2x2, headline and bar | PASS | Widget "Up to 334 MB to free on this device", "63% used", bar about 63 %. Screenshot `qa6/w-home-1-s.png`. |
+| 2. Resize to 4x2; large-file rows | PASS | "8 screenshots, 1.2 MB", "6 large files, 287 MB", "Cleaned up 97 MB so far". `qa6/w-resize-s.png`. |
+| 3. Taps: screenshot row, freed line, empty area | PASS | Screenshot row opens the Screenshots tool ("8 screenshots · 1.22 MB"). Freed line opens "97 MB freed" (Activity). Headline area opens Storage. |
+| 4. Dark mode colours; wallpaper change | PARTIAL | Dark mode (`cmd uimode night yes`): widget surface samples (26, 27, 32). Wallpaper change not run. |
+| 5. Font scale 2 | PASS for wrap and no clipped glyphs. Observation: the "Cleaned up" line is dropped at 200 %. `qa6/w-font2-crop.png`. |
+| 6. Fresh install, "Open TidyByte to see your storage" | NOT VERIFIED | `pm clear`, then an `APPWIDGET_UPDATE` broadcast (result=0). The widget still showed the old values. Either the widget did not re-render, or the empty state did not show. Needs a remove-and-re-add on a clean install. |
+| 7. Delete a screenshot, widget updates in about 2 s | FAIL (against the 2 s target) | `Screenshot_20240619-170000.png` removed, `MEDIA_SCANNER_SCAN_FILE` broadcast. Widget showed "7 screenshots, 1.1 MB" after about 15 s (polling resolution about 2 s). |
+| 8. Clock +1 day "Updated 1 day ago"; +7 days "Open TidyByte to refresh" | NOT VERIFIED | `auto_time` 0, `date` set to Dec 19 (+9 days). No freshness label. An APPWIDGET_UPDATE broadcast did not add one. `StorageWidget.kt` `ageLabel` reads `snapshot.capturedAt`. A clock change may trigger a new snapshot, which would reset the age. Not confirmed. |
+
+Steps 6 and 8 changed the clock and the app data. Restored: `auto_time` 1 (device and host clock agree to 1 s). `adb root` was needed to set the clock (`restarting adbd as root`): the emulator now runs adbd as root.
