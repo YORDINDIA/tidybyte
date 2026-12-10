@@ -19,19 +19,36 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.R
+import com.sakshammittal.tidybyte.core.data.prefs.AppSettings
+import com.sakshammittal.tidybyte.core.data.scan.DefaultScanRepository
+import com.sakshammittal.tidybyte.core.data.scan.SavedScanStore
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
+import com.sakshammittal.tidybyte.core.designsystem.titleRes
+import com.sakshammittal.tidybyte.core.media.api.CleanupTool
 import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
+import com.sakshammittal.tidybyte.feature.cleanup.home.CleanupHomeScreen
 import com.sakshammittal.tidybyte.feature.swipe.deck.DECK
 import com.sakshammittal.tidybyte.feature.swipe.deck.DeckAction
 import com.sakshammittal.tidybyte.feature.swipe.deck.DeckHarness
 import com.sakshammittal.tidybyte.feature.swipe.deck.topCard
 import com.sakshammittal.tidybyte.feature.swipe.home.SwipeHomeContent
 import com.sakshammittal.tidybyte.feature.swipe.home.SwipeHomeCounts
+import com.sakshammittal.tidybyte.fakes.FakeAccessRepository
+import com.sakshammittal.tidybyte.fakes.FakeMediaRepository
 import com.sakshammittal.tidybyte.fakes.mediaItem
+import java.io.File
+import kotlin.math.abs
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
@@ -137,4 +154,44 @@ class RtlScreensTest {
         val keep = composeRule.onNodeWithContentDescription(context.getString(R.string.keep_2)).fetchSemanticsNode().boundsInRoot
         assertTrue("delete ${delete.left} should be right of keep ${keep.left}", delete.left > keep.left)
     }
+
+    @get:Rule
+    val tmp = TemporaryFolder()
+
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val scans by lazy { DefaultScanRepository(appScope, SavedScanStore(File(tmp.root, "scans")), media, FakeAccessRepository()) }
+    private val media = FakeMediaRepository()
+    private val settings = MutableStateFlow(AppSettings())
+
+    @After
+    fun tearDown() = appScope.cancel()
+
+    private fun card(tool: CleanupTool) =
+        composeRule.onNode(hasText(context.getString(tool.titleRes)) and hasClickAction()).fetchSemanticsNode().boundsInRoot
+
+    /**
+     * AND-22 (PRD §3.1): in Arabic and Hebrew the Free Up Space tools fill a row from the right. Duplicates is the first
+     * tool of the group, so its card sits on the right of Similar, and both share one top edge.
+     */
+    private fun assertCleanupHomeInRtl() {
+        val direction = setContentReadingDirection {
+            TidyTheme { CleanupHomeScreen(media, scans, settings, onOpen = {}) }
+        }
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodes(hasText(context.getString(R.string.not_scanned))).fetchSemanticsNodes().isNotEmpty()
+        }
+        assertEquals(LayoutDirection.Rtl, direction)
+        val duplicates = card(CleanupTool.Duplicates)
+        val similar = card(CleanupTool.Similar)
+        assertTrue("cards are not in one row", abs(duplicates.top - similar.top) < 1f)
+        assertTrue("Duplicates is not on the right of Similar", duplicates.left > similar.left)
+    }
+
+    @Test
+    @Config(qualifiers = "ar-w412dp-h915dp")
+    fun and22CleanupHomeLaysOutRightToLeftInArabic() = assertCleanupHomeInRtl()
+
+    @Test
+    @Config(qualifiers = "iw-w412dp-h915dp")
+    fun and22CleanupHomeLaysOutRightToLeftInHebrew() = assertCleanupHomeInRtl()
 }
