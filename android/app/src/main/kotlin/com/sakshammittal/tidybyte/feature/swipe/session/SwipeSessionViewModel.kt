@@ -36,6 +36,8 @@ import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
 import com.sakshammittal.tidybyte.core.media.delete.DeleteOutcome
 import com.sakshammittal.tidybyte.feature.swipe.deck.DeckAction
 import com.sakshammittal.tidybyte.feature.swipe.deck.DeckCard
+import com.sakshammittal.tidybyte.feature.swipe.decks.WorstShotsScanner
+import com.sakshammittal.tidybyte.feature.swipe.decks.worstShotCandidates
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -110,6 +112,7 @@ class SwipeSessionViewModel(
     private val clock: () -> Long = System::currentTimeMillis,
     private val customKeys: (String) -> List<String>? = { null },
     private val reviewReason: suspend (MediaItem) -> String? = { null },
+    private val worstShots: WorstShotsScanner? = null,
 ) : ViewModel(), GatedSession {
     val sessionId: String = handle[SESSION] ?: UUID.randomUUID().toString().also { handle[SESSION] = it }
 
@@ -184,6 +187,14 @@ class SwipeSessionViewModel(
     var handoffLost by mutableStateOf(false)
         private set
 
+    /** Worst Shots scoring progress, 0 to 1; null when no scan runs (PRD §2.12). */
+    var analysisProgress by mutableStateOf<Float?>(null)
+        private set
+
+    /** The library changed during the Worst Shots scan: the deck stays empty until Try Again (iOS `errorMessage`). */
+    var libraryChanged by mutableStateOf(false)
+        private set
+
     /** "Keep for Later" in a saved deck: the marks no longer block an exit or a deep link (`SwipeSessionViewModel.swift:104-108`). */
     private var savedForLater by mutableStateOf(handle[LATER] ?: false)
 
@@ -208,6 +219,9 @@ class SwipeSessionViewModel(
     private val writes = Mutex()
     private var base: Map<String, DeckCard> = emptyMap()
     private var customCache: List<String>? = null
+
+    /** The scored Worst Shots deck. [load] fills it before [loadNow] reads it, as [customCache] does for Custom. */
+    private var worstCards: List<DeckCard>? = null
     private var marksRestored = false
     private var undoHints: Int? = null
     private var reasonKey: String? = null
@@ -216,7 +230,12 @@ class SwipeSessionViewModel(
     /** Builds the deck again: the first load, Try Again. */
     fun load(): Job {
         upcoming = null
-        return serial(viewModelScope) { loadNow() }
+        // Worst Shots scores before the lock, so a minutes-long scan never holds the writes (commit, leave).
+        if (filter != SwipeFilter.WorstShots) return serial(viewModelScope) { loadNow() }
+        return viewModelScope.launch {
+            scoreWorstShots()
+            serial(viewModelScope) { loadNow() }.join()
+        }
     }
 
     fun decide(item: MediaItem, action: DeckAction): Job? = when (action) {
@@ -433,7 +452,32 @@ class SwipeSessionViewModel(
         show(cards.filterNot { it.item.key in hidden })
     }
 
+    /**
+     * Scores the library for Worst Shots (iOS `SwipeSessionViewModel.swift:247-275`). A library change during the scan
+     * drops the result and sets [libraryChanged].
+     */
+    private suspend fun scoreWorstShots() {
+        worstCards = null
+        libraryChanged = false
+        val scanner = worstShots ?: return
+        val epoch = media.epoch.value
+        val cards = withContext(Dispatchers.Default) { deckCards(media.query(MediaQueries.photos), emptySet()) }
+        analysisProgress = 0f
+        val worst = try {
+            scanner.scan(worstShotCandidates(cards), full = access.state.value.media == MediaAccess.Full) { analysisProgress = it }
+        } finally {
+            analysisProgress = null
+        }
+        if (media.epoch.value != epoch) {
+            libraryChanged = true
+            return
+        }
+        val byKey = cards.associateBy { it.item.key }
+        worstCards = worst.mapNotNull { byKey[it.item.key] }
+    }
+
     private suspend fun cards(): List<DeckCard> {
+        if (filter == SwipeFilter.WorstShots) return worstCards.orEmpty()
         val items = when (filter) {
             is SwipeFilter.Custom -> {
                 // The handoff gives its list once; Try Again and Start Over reuse it. Null: it died with the process.
@@ -441,8 +485,6 @@ class SwipeSessionViewModel(
                 val found = media.items(keys)
                 keys.mapNotNull(found::get)
             }
-            // AND-20 (Wave 5) scores Worst Shots; until then the screen shows a placeholder.
-            SwipeFilter.WorstShots -> return emptyList()
             else -> media.query(checkNotNull(filter.toQuery()))
         }
         val unswiped = filter == SwipeFilter.NotSwipedYet || filter == SwipeFilter.LargestFirst
