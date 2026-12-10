@@ -1,386 +1,2553 @@
 {
   "platform_n_live_photo_to_convert": {
-    "draft": true,
     "quantity": true,
     "en": {
       "one": "%d motion photo to convert",
       "other": "%d motion photos to convert"
+    },
+    "hi": {
+      "one": "कन्वर्ट करने के लिए %d मोशन फ़ोटो",
+      "other": "कन्वर्ट करने के लिए %d मोशन फ़ोटो"
+    },
+    "bn": {
+      "one": "রূপান্তর করার জন্য %dটি মোশন ফটো",
+      "other": "রূপান্তর করার জন্য %dটি মোশন ফটো"
+    },
+    "ta": {
+      "one": "மாற்ற வேண்டிய %d மோஷன் புகைப்படம்",
+      "other": "மாற்ற வேண்டிய %d மோஷன் புகைப்படங்கள்"
+    },
+    "te": {
+      "one": "మార్చాల్సిన %d మోషన్ ఫోటో",
+      "other": "మార్చాల్సిన %d మోషన్ ఫోటోలు"
+    },
+    "mr": {
+      "one": "रूपांतरित करायचा %d मोशन फोटो",
+      "other": "रूपांतरित करायचे %d मोशन फोटो"
+    },
+    "gu": {
+      "one": "કન્વર્ટ કરવાનો %d મોશન ફોટો",
+      "other": "કન્વર્ટ કરવાના %d મોશન ફોટો"
+    },
+    "kn": {
+      "one": "ಪರಿವರ್ತಿಸಬೇಕಾದ %d ಮೋಷನ್ ಫೋಟೋ",
+      "other": "ಪರಿವರ್ತಿಸಬೇಕಾದ %d ಮೋಷನ್ ಫೋಟೋಗಳು"
+    },
+    "ml": {
+      "one": "മാറ്റേണ്ട %d മോഷൻ ഫോട്ടോ",
+      "other": "മാറ്റേണ്ട %d മോഷൻ ഫോട്ടോകൾ"
+    },
+    "pa": {
+      "one": "ਬਦਲਣ ਲਈ %d ਮੋਸ਼ਨ ਫ਼ੋਟੋ",
+      "other": "ਬਦਲਣ ਲਈ %d ਮੋਸ਼ਨ ਫ਼ੋਟੋ"
+    },
+    "es": {
+      "one": "%d foto en movimiento por convertir",
+      "many": "%d fotos en movimiento por convertir",
+      "other": "%d fotos en movimiento por convertir"
+    },
+    "fr": {
+      "one": "%d photo animée à convertir",
+      "many": "%d photos animées à convertir",
+      "other": "%d photos animées à convertir"
+    },
+    "de": {
+      "one": "%d Bewegungsfoto zum Konvertieren",
+      "other": "%d Bewegungsfotos zum Konvertieren"
+    },
+    "pt-BR": {
+      "one": "%d foto em movimento para converter",
+      "many": "%d fotos em movimento para converter",
+      "other": "%d fotos em movimento para converter"
+    },
+    "it": {
+      "one": "%d foto in movimento da convertire",
+      "many": "%d foto in movimento da convertire",
+      "other": "%d foto in movimento da convertire"
+    },
+    "ja": {
+      "other": "%d 件のモーションフォトを変換"
+    },
+    "ko": {
+      "other": "변환할 모션 사진 %d장"
+    },
+    "zh-Hans": {
+      "other": "待转换的动态照片 %d 张"
+    },
+    "ru": {
+      "one": "%d фото с движением для конвертации",
+      "few": "%d фото с движением для конвертации",
+      "many": "%d фото с движением для конвертации",
+      "other": "%d фото с движением для конвертации"
+    },
+    "ar": {
+      "zero": "%d صورة متحركة للتحويل",
+      "one": "%d صورة متحركة للتحويل",
+      "two": "%d صورتان متحركتان للتحويل",
+      "few": "%d صور متحركة للتحويل",
+      "many": "%d صورة متحركة للتحويل",
+      "other": "%d صورة متحركة للتحويل"
+    },
+    "he": {
+      "one": "%d תמונה נעה להמרה",
+      "two": "%d תמונות נעות להמרה",
+      "other": "%d תמונות נעות להמרה"
     }
   },
   "platform_n_live_photos": {
-    "draft": true,
     "quantity": true,
     "en": {
       "one": "%d motion photo",
       "other": "%d motion photos"
+    },
+    "hi": {
+      "one": "%d मोशन फ़ोटो",
+      "other": "%d मोशन फ़ोटो"
+    },
+    "bn": {
+      "one": "%dটি মোশন ফটো",
+      "other": "%dটি মোশন ফটো"
+    },
+    "ta": {
+      "one": "%d மோஷன் புகைப்படம்",
+      "other": "%d மோஷன் புகைப்படங்கள்"
+    },
+    "te": {
+      "one": "%d మోషన్ ఫోటో",
+      "other": "%d మోషన్ ఫోటోలు"
+    },
+    "mr": {
+      "one": "%d मोशन फोटो",
+      "other": "%d मोशन फोटो"
+    },
+    "gu": {
+      "one": "%d મોશન ફોટો",
+      "other": "%d મોશન ફોટો"
+    },
+    "kn": {
+      "one": "%d ಮೋಷನ್ ಫೋಟೋ",
+      "other": "%d ಮೋಷನ್ ಫೋಟೋಗಳು"
+    },
+    "ml": {
+      "one": "%d മോഷൻ ഫോട്ടോ",
+      "other": "%d മോഷൻ ഫോട്ടോകൾ"
+    },
+    "pa": {
+      "one": "%d ਮੋਸ਼ਨ ਫ਼ੋਟੋ",
+      "other": "%d ਮੋਸ਼ਨ ਫ਼ੋਟੋਆਂ"
+    },
+    "es": {
+      "one": "%d foto en movimiento",
+      "many": "%d fotos en movimiento",
+      "other": "%d fotos en movimiento"
+    },
+    "fr": {
+      "one": "%d photo animée",
+      "many": "%d photos animées",
+      "other": "%d photos animées"
+    },
+    "de": {
+      "one": "%d Bewegungsfoto",
+      "other": "%d Bewegungsfotos"
+    },
+    "pt-BR": {
+      "one": "%d foto em movimento",
+      "many": "%d fotos em movimento",
+      "other": "%d fotos em movimento"
+    },
+    "it": {
+      "one": "%d foto in movimento",
+      "many": "%d foto in movimento",
+      "other": "%d foto in movimento"
+    },
+    "ja": {
+      "other": "%d 件のモーションフォト"
+    },
+    "ko": {
+      "other": "모션 사진 %d장"
+    },
+    "zh-Hans": {
+      "other": "%d 张动态照片"
+    },
+    "ru": {
+      "one": "%d фото с движением",
+      "few": "%d фото с движением",
+      "many": "%d фото с движением",
+      "other": "%d фото с движением"
+    },
+    "ar": {
+      "zero": "%d صورة متحركة",
+      "one": "%d صورة متحركة",
+      "two": "%d صورتان متحركتان",
+      "few": "%d صور متحركة",
+      "many": "%d صورة متحركة",
+      "other": "%d صورة متحركة"
+    },
+    "he": {
+      "one": "%d תמונה נעה",
+      "two": "%d תמונות נעות",
+      "other": "%d תמונות נעות"
     }
   },
   "platform_s_1_tidybyte_saves_x_2_when_all_copies_are_saved_ios_asks_yo": {
-    "draft": true,
-    "en": "1. TidyByte saves %1$s.\n2. When all copies are saved, Android asks you to move %2$s to the trash.\n\nIf you don't allow it, you keep both versions. Originals stay in the trash for 30 days."
+    "en": "1. TidyByte saves %1$s.\n2. When all copies are saved, Android asks you to move %2$s to the trash.\n\nIf you don't allow it, you keep both versions. Originals stay in the trash for 30 days.",
+    "hi": "1. TidyByte %1$s सहेजता है।\n2. जब सभी कॉपी सहेज ली जाती हैं, तो Android आपसे %2$s को ट्रैश में ले जाने के लिए कहता है।\n\nअगर आप इसकी अनुमति नहीं देते, तो दोनों वर्शन बने रहते हैं। ओरिजिनल 30 दिनों तक ट्रैश में रहते हैं।",
+    "bn": "1. TidyByte %1$s সংরক্ষণ করে।\n2. সব কপি সংরক্ষিত হলে Android আপনাকে %2$s ট্র্যাশে সরানোর অনুমতি চায়।\n\nআপনি অনুমতি না দিলে দুটি সংস্করণই থাকবে। মূল ফাইলগুলো ৩০ দিন ট্র্যাশে থাকবে।",
+    "ta": "1. TidyByte %1$s சேமிக்கிறது.\n2. எல்லா நகல்களும் சேமிக்கப்பட்டதும், %2$s ஐக் குப்பைத் தொட்டிக்கு நகர்த்த Android உங்களிடம் கேட்கும்.\n\nஅனுமதிக்காவிட்டால், இரண்டு பதிப்புகளும் இருக்கும். அசல்கள் 30 நாட்கள் குப்பைத் தொட்டியில் இருக்கும்.",
+    "te": "1. TidyByte %1$s సేవ్ చేస్తుంది.\n2. అన్ని కాపీలు సేవ్ అయినప్పుడు, %2$s ను ట్రాష్‌కు తరలించమని Android అడుగుతుంది.\n\nమీరు అనుమతించకపోతే, రెండు వెర్షన్లూ ఉంటాయి. ఒరిజినల్స్ 30 రోజుల పాటు ట్రాష్‌లో ఉంటాయి.",
+    "mr": "1. TidyByte %1$s जतन करते.\n2. सर्व प्रती जतन झाल्यावर, %2$s ट्रॅशमध्ये हलवण्यास Android तुम्हाला विचारते.\n\nतुम्ही परवानगी दिली नाही, तर दोन्ही आवृत्त्या राहतील. मूळ फाइल्स 30 दिवस ट्रॅशमध्ये राहतील.",
+    "gu": "1. TidyByte %1$s સાચવે છે.\n2. બધી નકલો સચવાઈ જાય, ત્યારે Android તમને %2$s ને ટ્રૅશમાં ખસેડવાનું પૂછે છે.\n\nજો તમે મંજૂરી ન આપો, તો બંને વર્ઝન રહેશે. ઓરિજિનલ 30 દિવસ ટ્રૅશમાં રહેશે.",
+    "kn": "1. TidyByte %1$s ಉಳಿಸುತ್ತದೆ.\n2. ಎಲ್ಲಾ ಪ್ರತಿಗಳನ್ನು ಉಳಿಸಿದ ನಂತರ, %2$s ಅನ್ನು ಟ್ರ್ಯಾಶ್‌ಗೆ ಸರಿಸಲು Android ಕೇಳುತ್ತದೆ.\n\nನೀವು ಅನುಮತಿಸದಿದ್ದರೆ, ಎರಡೂ ಆವೃತ್ತಿಗಳು ಉಳಿಯುತ್ತವೆ. ಮೂಲ ಫೈಲ್‌ಗಳು 30 ದಿನಗಳವರೆಗೆ ಟ್ರ್ಯಾಶ್‌ನಲ್ಲಿರುತ್ತವೆ.",
+    "ml": "1. TidyByte %1$s സംരക്ഷിക്കുന്നു.\n2. എല്ലാ പകർപ്പുകളും സംരക്ഷിച്ചാൽ, %2$s ട്രാഷിലേക്ക് മാറ്റാൻ Android നിങ്ങളോട് ആവശ്യപ്പെടും.\n\nഅനുവദിച്ചില്ലെങ്കിൽ രണ്ട് പതിപ്പുകളും നിലനിൽക്കും. ഒറിജിനലുകൾ 30 ദിവസം ട്രാഷിൽ തുടരും.",
+    "pa": "1. TidyByte %1$s ਸੰਭਾਲਦਾ ਹੈ।\n2. ਜਦੋਂ ਸਾਰੀਆਂ ਕਾਪੀਆਂ ਸੰਭਾਲੀਆਂ ਜਾਂਦੀਆਂ ਹਨ, ਤਾਂ Android ਤੁਹਾਨੂੰ %2$s ਨੂੰ ਟ੍ਰੈਸ਼ ਵਿੱਚ ਲਿਜਾਣ ਲਈ ਪੁੱਛਦਾ ਹੈ।\n\nਜੇ ਤੁਸੀਂ ਇਜਾਜ਼ਤ ਨਹੀਂ ਦਿੰਦੇ, ਤਾਂ ਦੋਵੇਂ ਵਰਜਨ ਰਹਿਣਗੇ। ਅਸਲ ਫ਼ਾਈਲਾਂ 30 ਦਿਨਾਂ ਲਈ ਟ੍ਰੈਸ਼ ਵਿੱਚ ਰਹਿਣਗੀਆਂ।",
+    "es": "1. TidyByte guarda %1$s.\n2. Cuando se guardan todas las copias, Android te pide mover %2$s a la papelera.\n\nSi no lo permites, conservas ambas versiones. Los originales permanecen en la papelera durante 30 días.",
+    "fr": "1. TidyByte enregistre %1$s.\n2. Une fois toutes les copies enregistrées, Android vous demande de déplacer %2$s vers la corbeille.\n\nSi vous refusez, vous conservez les deux versions. Les originaux restent dans la corbeille pendant 30 jours.",
+    "de": "1. TidyByte speichert %1$s.\n2. Wenn alle Kopien gespeichert sind, fragt Android, ob du %2$s in den Papierkorb verschieben möchtest.\n\nWenn du das nicht erlaubst, behältst du beide Versionen. Originale bleiben 30 Tage im Papierkorb.",
+    "pt-BR": "1. O TidyByte salva %1$s.\n2. Quando todas as cópias forem salvas, o Android pede para mover %2$s para a lixeira.\n\nSe você não permitir, as duas versões são mantidas. Os originais ficam na lixeira por 30 dias.",
+    "it": "1. TidyByte salva %1$s.\n2. Quando tutte le copie sono salvate, Android chiede di spostare %2$s nel cestino.\n\nSe non lo consenti, restano entrambe le versioni. Gli originali restano nel cestino per 30 giorni.",
+    "ja": "1. TidyByte が %1$s を保存します。\n2. すべてのコピーが保存されると、Android から %2$s をゴミ箱へ移動するよう確認があります。\n\n許可しない場合は、両方のバージョンが残ります。元のファイルは 30 日間ゴミ箱に残ります。",
+    "ko": "1. TidyByte가 %1$s을(를) 저장합니다.\n2. 모든 사본이 저장되면 Android가 %2$s을(를) 휴지통으로 옮길지 묻습니다.\n\n허용하지 않으면 두 버전이 모두 남습니다. 원본은 30일 동안 휴지통에 남습니다.",
+    "zh-Hans": "1. TidyByte 会保存 %1$s。\n2. 所有副本保存后，Android 会询问是否将 %2$s 移到回收站。\n\n如果不允许，两个版本都会保留。原件会在回收站中保留 30 天。",
+    "ru": "1. TidyByte сохраняет %1$s.\n2. Когда все копии сохранены, Android предлагает переместить %2$s в корзину.\n\nЕсли вы не разрешите, останутся обе версии. Оригиналы хранятся в корзине 30 дней.",
+    "ar": "1. يحفظ TidyByte %1$s.\n2. بعد حفظ جميع النسخ، يطلب Android نقل %2$s إلى سلة المهملات.\n\nإذا لم تسمح بذلك، تحتفظ بالنسختين. تبقى الأصول في سلة المهملات لمدة 30 يومًا.",
+    "he": "1. TidyByte שומר את %1$s.\n2. כשכל העותקים נשמרים, Android מבקש ממך להעביר את %2$s לפח האשפה.\n\nאם לא תאשר, יישארו שתי הגרסאות. המקוריים נשארים בפח האשפה למשך 30 ימים."
   },
   "platform_automatic_follows_your_device_tidybyte_changes_immediately_s": {
-    "draft": true,
-    "en": "Automatic follows your phone. TidyByte changes immediately; some system dialogs follow on the next launch."
+    "en": "Automatic follows your phone. TidyByte changes immediately; some system dialogs follow on the next launch.",
+    "hi": "स्वचालित आपके फ़ोन का अनुसरण करता है। TidyByte तुरंत बदलता है; कुछ सिस्टम डायलॉग अगली बार लॉन्च होने पर बदलते हैं।",
+    "bn": "স্বয়ংক্রিয় আপনার ফোন অনুসরণ করে। TidyByte সঙ্গে সঙ্গে বদলায়; কিছু সিস্টেম ডায়ালগ পরের বার চালুর সময় বদলায়।",
+    "ta": "தானியங்கி உங்கள் ஃபோனைப் பின்பற்றும். TidyByte உடனே மாறும்; சில சிஸ்டம் உரையாடல்கள் அடுத்த முறை திறக்கும்போது மாறும்.",
+    "te": "ఆటోమేటిక్ మీ ఫోన్‌ను అనుసరిస్తుంది. TidyByte వెంటనే మారుతుంది; కొన్ని సిస్టమ్ డైలాగ్‌లు తదుపరిసారి ప్రారంభించినప్పుడు మారుతాయి.",
+    "mr": "स्वयंचलित तुमच्या फोनचे अनुसरण करते. TidyByte लगेच बदलतो; काही सिस्टम डायलॉग पुढील लॉन्चवर बदलतात.",
+    "gu": "સ્વચાલિત તમારા ફોનને અનુસરે છે. TidyByte તરત બદલાય છે; કેટલાક સિસ્ટમ ડાયલોગ આગળના લૉન્ચ પર બદલાય છે.",
+    "kn": "ಸ್ವಯಂಚಾಲಿತವು ನಿಮ್ಮ ಫೋನ್ ಅನ್ನು ಅನುಸರಿಸುತ್ತದೆ. TidyByte ತಕ್ಷಣ ಬದಲಾಗುತ್ತದೆ; ಕೆಲವು ಸಿಸ್ಟಮ್ ಡಯಲಾಗ್‌ಗಳು ಮುಂದಿನ ಬಾರಿ ಆರಂಭವಾದಾಗ ಬದಲಾಗುತ್ತವೆ.",
+    "ml": "സ്വയമേവ നിങ്ങളുടെ ഫോണിനെ പിന്തുടരുന്നു. TidyByte ഉടൻ മാറും; ചില സിസ്റ്റം ഡയലോഗുകൾ അടുത്ത തവണ തുറക്കുമ്പോൾ മാറും.",
+    "pa": "ਆਟੋਮੈਟਿਕ ਤੁਹਾਡੇ ਫ਼ੋਨ ਦੀ ਪਾਲਣਾ ਕਰਦਾ ਹੈ। TidyByte ਵਿੱਚ ਬਦਲਾਅ ਤੁਰੰਤ ਲਾਗੂ ਹੁੰਦੇ ਹਨ; ਕੁਝ ਸਿਸਟਮ ਡਾਇਲਾਗ ਅਗਲੀ ਵਾਰ ਖੋਲ੍ਹਣ ਤੇ ਬਦਲਦੇ ਹਨ।",
+    "es": "Automático sigue a tu teléfono. TidyByte cambia al instante; algunos cuadros de diálogo del sistema se actualizan en el siguiente inicio.",
+    "fr": "Automatique suit votre téléphone. Les changements de TidyByte sont immédiats ; certaines boîtes de dialogue système se mettent à jour au prochain lancement.",
+    "de": "Automatisch folgt deinem Telefon. Änderungen in TidyByte wirken sofort; einige Systemdialoge folgen beim nächsten Start.",
+    "pt-BR": "Automático segue o seu telefone. O TidyByte muda imediatamente; alguns diálogos do sistema seguem na próxima abertura.",
+    "it": "Automatico segue il telefono. TidyByte cambia subito; alcune finestre di dialogo di sistema si aggiornano al prossimo avvio.",
+    "ja": "「自動」は端末の設定に従います。TidyByte はすぐに切り替わり、一部のシステムダイアログは次回起動時に反映されます。",
+    "ko": "자동은 휴대전화 설정을 따릅니다. TidyByte는 즉시 바뀌며, 일부 시스템 대화상자는 다음 실행 때 바뀝니다.",
+    "zh-Hans": "自动跟随手机设置。TidyByte 会立即更改；部分系统对话框会在下次启动时更新。",
+    "ru": "Автоматически следует за телефоном. TidyByte меняется сразу; некоторые системные диалоги обновляются при следующем запуске.",
+    "ar": "يتبع التلقائي هاتفك. يتغير TidyByte فورًا، وتتبع بعض مربعات حوار النظام ذلك عند التشغيل التالي.",
+    "he": "אוטומטי עוקב אחר הטלפון. TidyByte משתנה מיד; חלק מתיבות הדו-שיח של המערכת מתעדכנות בהפעלה הבאה."
   },
   "platform_convert_all_live_photos": {
-    "draft": true,
-    "en": "Convert All Motion Photos"
+    "en": "Convert All Motion Photos",
+    "hi": "सभी मोशन फ़ोटो कन्वर्ट करें",
+    "bn": "সব মোশন ফটো রূপান্তর করুন",
+    "ta": "எல்லா மோஷன் புகைப்படங்களையும் மாற்று",
+    "te": "అన్ని మోషన్ ఫోటోలను మార్చు",
+    "mr": "सर्व मोशन फोटो रूपांतरित करा",
+    "gu": "બધા મોશન ફોટો કન્વર્ટ કરો",
+    "kn": "ಎಲ್ಲಾ ಮೋಷನ್ ಫೋಟೋಗಳನ್ನು ಪರಿವರ್ತಿಸಿ",
+    "ml": "എല്ലാ മോഷൻ ഫോട്ടോകളും മാറ്റുക",
+    "pa": "ਸਾਰੀਆਂ ਮੋਸ਼ਨ ਫ਼ੋਟੋਆਂ ਬਦਲੋ",
+    "es": "Convertir todas las fotos en movimiento",
+    "fr": "Convertir toutes les photos animées",
+    "de": "Alle Bewegungsfotos konvertieren",
+    "pt-BR": "Converter todas as fotos em movimento",
+    "it": "Converti tutte le foto in movimento",
+    "ja": "すべてのモーションフォトを変換",
+    "ko": "모든 모션 사진 변환",
+    "zh-Hans": "转换全部动态照片",
+    "ru": "Конвертировать все фото с движением",
+    "ar": "تحويل كل الصور المتحركة",
+    "he": "המרת כל התמונות הנעות"
   },
   "platform_converting_live_photos": {
-    "draft": true,
-    "en": "Converting Motion Photos"
+    "en": "Converting Motion Photos",
+    "hi": "मोशन फ़ोटो कन्वर्ट हो रही हैं",
+    "bn": "মোশন ফটো রূপান্তর হচ্ছে",
+    "ta": "மோஷன் புகைப்படங்கள் மாற்றப்படுகின்றன",
+    "te": "మోషన్ ఫోటోలు మార్చబడుతున్నాయి",
+    "mr": "मोशन फोटो रूपांतरित होत आहेत",
+    "gu": "મોશન ફોટો કન્વર્ટ થઈ રહ્યા છે",
+    "kn": "ಮೋಷನ್ ಫೋಟೋಗಳನ್ನು ಪರಿವರ್ತಿಸಲಾಗುತ್ತಿದೆ",
+    "ml": "മോഷൻ ഫോട്ടോകൾ മാറ്റുന്നു",
+    "pa": "ਮੋਸ਼ਨ ਫ਼ੋਟੋਆਂ ਬਦਲੀਆਂ ਜਾ ਰਹੀਆਂ ਹਨ",
+    "es": "Convirtiendo fotos en movimiento",
+    "fr": "Conversion des photos animées en cours",
+    "de": "Bewegungsfotos werden konvertiert",
+    "pt-BR": "Convertendo fotos em movimento",
+    "it": "Conversione delle foto in movimento",
+    "ja": "モーションフォトを変換中",
+    "ko": "모션 사진 변환 중",
+    "zh-Hans": "正在转换动态照片",
+    "ru": "Конвертация фото с движением",
+    "ar": "جارٍ تحويل الصور المتحركة",
+    "he": "ממירים תמונות נעות"
   },
   "platform_could_not_find_still_image_in_live_photo": {
-    "draft": true,
-    "en": "Could not find the still image in this motion photo."
+    "en": "Could not find the still image in this motion photo.",
+    "hi": "इस मोशन फ़ोटो में स्थिर छवि नहीं मिली।",
+    "bn": "এই মোশন ফটোতে স্থির ছবিটি খুঁজে পাওয়া যায়নি।",
+    "ta": "இந்த மோஷன் புகைப்படத்தில் நிலையான படத்தைக் கண்டறிய முடியவில்லை.",
+    "te": "ఈ మోషన్ ఫోటోలో స్టిల్ ఇమేజ్ కనుగొనలేకపోయాం.",
+    "mr": "या मोशन फोटोमधील स्थिर प्रतिमा सापडली नाही.",
+    "gu": "આ મોશન ફોટોમાં સ્થિર છબી મળી નથી.",
+    "kn": "ಈ ಮೋಷನ್ ಫೋಟೋದಲ್ಲಿ ಸ್ಥಿರ ಚಿತ್ರ ಸಿಗಲಿಲ್ಲ.",
+    "ml": "ഈ മോഷൻ ഫോട്ടോയിലെ നിശ്ചല ചിത്രം കണ്ടെത്താനായില്ല.",
+    "pa": "ਇਸ ਮੋਸ਼ਨ ਫ਼ੋਟੋ ਵਿੱਚ ਸਥਿਰ ਤਸਵੀਰ ਨਹੀਂ ਮਿਲੀ।",
+    "es": "No se encontró la imagen fija de esta foto en movimiento.",
+    "fr": "Impossible de trouver l'image fixe de cette photo animée.",
+    "de": "Das Standbild dieses Bewegungsfotos wurde nicht gefunden.",
+    "pt-BR": "Não foi possível encontrar a imagem fixa desta foto em movimento.",
+    "it": "Impossibile trovare l'immagine fissa di questa foto in movimento.",
+    "ja": "このモーションフォトの静止画が見つかりません。",
+    "ko": "이 모션 사진에서 정지 이미지를 찾을 수 없습니다.",
+    "zh-Hans": "未找到此动态照片的静态图像。",
+    "ru": "Не удалось найти неподвижное изображение в этом фото с движением.",
+    "ar": "تعذّر العثور على الصورة الثابتة في هذه الصورة المتحركة.",
+    "he": "לא נמצאה התמונה הסטילס בתמונה הנעה הזו."
   },
   "platform_couldn_t_download_this_photo_from_icloud": {
-    "draft": true,
-    "en": "Couldn't load this photo."
+    "en": "Couldn't load this photo.",
+    "hi": "यह फ़ोटो लोड नहीं हो सकी.",
+    "bn": "এই ফটো লোড করা যায়নি.",
+    "ta": "இந்தப் புகைப்படத்தை ஏற்ற முடியவில்லை.",
+    "te": "ఈ ఫోటోను లోడ్ చేయలేకపోయాం.",
+    "mr": "हा फोटो लोड करता आला नाही.",
+    "gu": "આ ફોટો લોડ કરી શકાયો નથી.",
+    "kn": "ಈ ಫೋಟೋ ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
+    "ml": "ഈ ഫോട്ടോ ലോഡ് ചെയ്യാനായില്ല.",
+    "pa": "ਇਹ ਫ਼ੋਟੋ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ.",
+    "es": "No se pudo cargar esta foto.",
+    "fr": "Impossible de charger cette photo.",
+    "de": "Dieses Foto konnte nicht geladen werden.",
+    "pt-BR": "Não foi possível carregar esta foto.",
+    "it": "Impossibile caricare questa foto.",
+    "ja": "この写真を読み込めませんでした。",
+    "ko": "이 사진을 불러오지 못했습니다.",
+    "zh-Hans": "无法载入这张照片。",
+    "ru": "Не удалось загрузить это фото.",
+    "ar": "تعذر تحميل هذه الصورة.",
+    "he": "לא ניתן היה לטעון את התמונה הזו."
   },
   "platform_couldn_t_download_this_video_from_icloud": {
-    "draft": true,
-    "en": "Couldn't load this video."
+    "en": "Couldn't load this video.",
+    "hi": "यह वीडियो लोड नहीं हो सका.",
+    "bn": "এই ভিডিও লোড করা যায়নি.",
+    "ta": "இந்த வீடியோவை ஏற்ற முடியவில்லை.",
+    "te": "ఈ వీడియోను లోడ్ చేయలేకపోయాం.",
+    "mr": "हा व्हिडिओ लोड करता आला नाही.",
+    "gu": "આ વિડિયો લોડ કરી શકાયો નથી.",
+    "kn": "ಈ ವೀಡಿಯೊ ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
+    "ml": "ഈ വീഡിയോ ലോഡ് ചെയ്യാനായില്ല.",
+    "pa": "ਇਹ ਵੀਡੀਓ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ.",
+    "es": "No se pudo cargar este vídeo.",
+    "fr": "Impossible de charger cette vidéo.",
+    "de": "Dieses Video konnte nicht geladen werden.",
+    "pt-BR": "Não foi possível carregar este vídeo.",
+    "it": "Impossibile caricare questo video.",
+    "ja": "このビデオを読み込めませんでした。",
+    "ko": "이 동영상을 불러오지 못했습니다.",
+    "zh-Hans": "无法载入这个视频。",
+    "ru": "Не удалось загрузить это видео.",
+    "ar": "تعذر تحميل هذا الفيديو.",
+    "he": "לא ניתן היה לטעון את הסרטון הזה."
   },
   "platform_couldn_t_load_the_video_it_may_still_be_in_icloud_please_try": {
-    "draft": true,
-    "en": "Couldn't load the video. Please try again."
+    "en": "Couldn't load the video. Please try again.",
+    "hi": "वीडियो लोड नहीं हो सका। कृपया फिर से कोशिश करें।",
+    "bn": "ভিডিও লোড করা যায়নি। আবার চেষ্টা করুন।",
+    "ta": "வீடியோவை ஏற்ற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+    "te": "వీడియో లోడ్ చేయలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి.",
+    "mr": "व्हिडिओ लोड करता आला नाही. कृपया पुन्हा प्रयत्न करा.",
+    "gu": "વિડિયો લોડ કરી શકાયો નથી. કૃપા કરીને ફરી પ્રયાસ કરો.",
+    "kn": "ವೀಡಿಯೊ ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೊಮ್ಮೆ ಪ್ರಯತ್ನಿಸಿ.",
+    "ml": "വീഡിയോ ലോഡ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
+    "pa": "ਵੀਡੀਓ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+    "es": "No se pudo cargar el vídeo. Vuelve a intentarlo.",
+    "fr": "Impossible de charger la vidéo. Réessayez.",
+    "de": "Video konnte nicht geladen werden. Bitte versuche es erneut.",
+    "pt-BR": "Não foi possível carregar o vídeo. Tente novamente.",
+    "it": "Impossibile caricare il video. Riprova.",
+    "ja": "動画を読み込めませんでした。もう一度お試しください。",
+    "ko": "동영상을 불러오지 못했습니다. 다시 시도해 주세요.",
+    "zh-Hans": "无法载入视频。请重试。",
+    "ru": "Не удалось загрузить видео. Повторите попытку.",
+    "ar": "تعذّر تحميل الفيديو. يُرجى المحاولة مرة أخرى.",
+    "he": "לא ניתן לטעון את הסרטון. נסה שוב."
   },
   "platform_deleted_items_go_to_recently_deleted_in_photos_for_30_days": {
-    "draft": true,
-    "en": "Deleted items go to the trash for 30 days."
+    "en": "Deleted items go to the trash for 30 days.",
+    "hi": "हटाए गए आइटम 30 दिनों के लिए ट्रैश में जाते हैं।",
+    "bn": "মুছে ফেলা আইটেম ৩০ দিনের জন্য ট্র্যাশে যায়।",
+    "ta": "நீக்கிய உருப்படிகள் 30 நாட்களுக்குக் குப்பைத் தொட்டிக்குச் செல்லும்.",
+    "te": "తొలగించిన ఐటెమ్‌లు 30 రోజుల పాటు ట్రాష్‌కు వెళ్తాయి.",
+    "mr": "हटवलेले आयटम 30 दिवसांसाठी ट्रॅशमध्ये जातात.",
+    "gu": "કાઢી નાખેલી આઇટમ 30 દિવસ માટે ટ્રૅશમાં જાય છે.",
+    "kn": "ಅಳಿಸಿದ ಐಟಂಗಳು 30 ದಿನಗಳವರೆಗೆ ಟ್ರ್ಯಾಶ್‌ಗೆ ಹೋಗುತ್ತವೆ.",
+    "ml": "ഇല്ലാതാക്കിയ ഇനങ്ങൾ 30 ദിവസത്തേക്ക് ട്രാഷിലേക്ക് പോകും.",
+    "pa": "ਮਿਟਾਈਆਂ ਆਈਟਮਾਂ 30 ਦਿਨਾਂ ਲਈ ਟ੍ਰੈਸ਼ ਵਿੱਚ ਜਾਂਦੀਆਂ ਹਨ।",
+    "es": "Los elementos eliminados van a la papelera durante 30 días.",
+    "fr": "Les éléments supprimés vont dans la corbeille pendant 30 jours.",
+    "de": "Gelöschte Objekte landen 30 Tage im Papierkorb.",
+    "pt-BR": "Os itens excluídos vão para a lixeira por 30 dias.",
+    "it": "Gli elementi eliminati vanno nel cestino per 30 giorni.",
+    "ja": "削除した項目は 30 日間ゴミ箱に保存されます。",
+    "ko": "삭제된 항목은 30일 동안 휴지통에 보관됩니다.",
+    "zh-Hans": "已删除的项目会保存在回收站中 30 天。",
+    "ru": "Удалённые элементы попадают в корзину на 30 дней.",
+    "ar": "تنتقل العناصر المحذوفة إلى سلة المهملات لمدة 30 يومًا.",
+    "he": "פריטים שנמחקו עוברים לפח האשפה למשך 30 ימים."
   },
   "platform_deleted_items_go_to_recently_deleted_in_photos_where_you_can": {
-    "draft": true,
-    "en": "Deleted items go to the trash, where you can restore them for 30 days."
+    "en": "Deleted items go to the trash, where you can restore them for 30 days.",
+    "hi": "हटाए गए आइटम ट्रैश में जाते हैं, जहाँ से आप इन्हें 30 दिनों तक वापस ला सकते हैं।",
+    "bn": "মুছে ফেলা আইটেম ট্র্যাশে যায়, যেখান থেকে আপনি ৩০ দিন পর্যন্ত সেগুলো ফিরিয়ে আনতে পারেন।",
+    "ta": "நீக்கிய உருப்படிகள் குப்பைத் தொட்டிக்குச் செல்லும், அங்கிருந்து 30 நாட்கள் வரை மீட்டெடுக்கலாம்.",
+    "te": "తొలగించిన ఐటెమ్‌లు ట్రాష్‌కు వెళ్తాయి; అక్కడి నుంచి 30 రోజుల వరకు వాటిని పునరుద్ధరించవచ్చు.",
+    "mr": "हटवलेले आयटम ट्रॅशमध्ये जातात, जिथून तुम्ही 30 दिवसांपर्यंत ते पुनर्संचयित करू शकता.",
+    "gu": "કાઢી નાખેલી આઇટમ ટ્રૅશમાં જાય છે, જ્યાંથી તમે 30 દિવસ સુધી તેને પાછી લાવી શકો છો.",
+    "kn": "ಅಳಿಸಿದ ಐಟಂಗಳು ಟ್ರ್ಯಾಶ್‌ಗೆ ಹೋಗುತ್ತವೆ; ಅಲ್ಲಿಂದ 30 ದಿನಗಳವರೆಗೆ ಅವುಗಳನ್ನು ಮರುಸ್ಥಾಪಿಸಬಹುದು.",
+    "ml": "ഇല്ലാതാക്കിയ ഇനങ്ങൾ ട്രാഷിലേക്ക് പോകും; അവിടെനിന്ന് 30 ദിവസം വരെ വീണ്ടെടുക്കാം.",
+    "pa": "ਮਿਟਾਈਆਂ ਆਈਟਮਾਂ ਟ੍ਰੈਸ਼ ਵਿੱਚ ਜਾਂਦੀਆਂ ਹਨ, ਜਿੱਥੋਂ ਤੁਸੀਂ 30 ਦਿਨਾਂ ਤੱਕ ਉਹਨਾਂ ਨੂੰ ਵਾਪਸ ਲਿਆ ਸਕਦੇ ਹੋ।",
+    "es": "Los elementos eliminados van a la papelera, desde donde puedes restaurarlos durante 30 días.",
+    "fr": "Les éléments supprimés vont dans la corbeille, où vous pouvez les restaurer pendant 30 jours.",
+    "de": "Gelöschte Objekte landen im Papierkorb, aus dem du sie 30 Tage lang wiederherstellen kannst.",
+    "pt-BR": "Os itens excluídos vão para a lixeira, onde você pode restaurá-los por 30 dias.",
+    "it": "Gli elementi eliminati vanno nel cestino, da cui puoi ripristinarli per 30 giorni.",
+    "ja": "削除した項目はゴミ箱に移動し、30 日間は元に戻せます。",
+    "ko": "삭제된 항목은 휴지통으로 이동하며, 30일 동안 복원할 수 있습니다.",
+    "zh-Hans": "已删除的项目会移至回收站，你可以在 30 天内将其还原。",
+    "ru": "Удалённые элементы попадают в корзину, где их можно восстановить в течение 30 дней.",
+    "ar": "تنتقل العناصر المحذوفة إلى سلة المهملات، ويمكنك استعادتها خلال 30 يومًا.",
+    "he": "פריטים שנמחקו עוברים לפח האשפה, שממנו אפשר לשחזר אותם למשך 30 ימים."
   },
   "platform_every_live_photo_shows_again_including_the_ones_you_kept": {
-    "draft": true,
-    "en": "Every motion photo shows again, including the ones you kept."
+    "en": "Every motion photo shows again, including the ones you kept.",
+    "hi": "हर मोशन फ़ोटो फिर से दिखेगी, उनमें वे भी शामिल हैं जो आपने रखी थीं।",
+    "bn": "সব মোশন ফটো আবার দেখাবে, যেগুলো আপনি রেখেছিলেন সেগুলোও।",
+    "ta": "நீங்கள் வைத்திருந்தவை உட்பட, எல்லா மோஷன் புகைப்படங்களும் மீண்டும் தெரியும்.",
+    "te": "మీరు ఉంచుకున్నవి కూడా కలిపి, అన్ని మోషన్ ఫోటోలు మళ్లీ కనిపిస్తాయి.",
+    "mr": "तुम्ही ठेवलेल्यांसह, प्रत्येक मोशन फोटो पुन्हा दिसेल.",
+    "gu": "તમે રાખેલી સહિત, દરેક મોશન ફોટો ફરી દેખાશે.",
+    "kn": "ನೀವು ಉಳಿಸಿಕೊಂಡಿದ್ದವುಗಳನ್ನೂ ಸೇರಿಸಿ, ಎಲ್ಲಾ ಮೋಷನ್ ಫೋಟೋಗಳು ಮತ್ತೆ ತೋರಿಸುತ್ತವೆ.",
+    "ml": "നിങ്ങൾ സൂക്ഷിച്ചവ ഉൾപ്പെടെ എല്ലാ മോഷൻ ഫോട്ടോകളും വീണ്ടും കാണിക്കും.",
+    "pa": "ਤੁਹਾਡੀਆਂ ਰੱਖੀਆਂ ਹੋਈਆਂ ਸਮੇਤ, ਹਰ ਮੋਸ਼ਨ ਫ਼ੋਟੋ ਮੁੜ ਦਿਖਾਈ ਦੇਵੇਗੀ।",
+    "es": "Todas las fotos en movimiento vuelven a aparecer, incluidas las que conservaste.",
+    "fr": "Toutes les photos animées réapparaissent, y compris celles que vous avez conservées.",
+    "de": "Alle Bewegungsfotos werden wieder angezeigt, auch die, die du behalten hast.",
+    "pt-BR": "Todas as fotos em movimento voltam a aparecer, incluindo as que você manteve.",
+    "it": "Tutte le foto in movimento tornano visibili, comprese quelle che hai mantenuto.",
+    "ja": "保持した分を含め、すべてのモーションフォトが再び表示されます。",
+    "ko": "유지한 사진을 포함해 모든 모션 사진이 다시 표시됩니다.",
+    "zh-Hans": "所有动态照片都会重新显示，包括您保留的那些。",
+    "ru": "Все фото с движением снова появятся, включая те, что вы сохранили.",
+    "ar": "تظهر كل الصور المتحركة مرة أخرى، بما فيها تلك التي أبقيتها.",
+    "he": "כל התמונות הנעות יופיעו שוב, כולל אלה ששמרת."
   },
   "platform_items_in_recently_deleted_still_use_space_until_photos_empti": {
-    "draft": true,
-    "en": "Items in the trash still use space until the trash is emptied, so \"Apps, system & other\" can grow right after a cleanup."
+    "en": "Items in the trash still use space until the trash is emptied, so \"Apps, system & other\" can grow right after a cleanup.",
+    "hi": "ट्रैश खाली होने तक आइटम अब भी जगह घेरते हैं, इसलिए सफ़ाई के तुरंत बाद \"Apps, system & other\" बढ़ सकता है।",
+    "bn": "ট্র্যাশ খালি না হওয়া পর্যন্ত আইটেম এখনও জায়গা নেয়, তাই পরিষ্কারের পরপরই \"Apps, system & other\" বাড়তে পারে।",
+    "ta": "குப்பைத் தொட்டி காலியாகும் வரை உருப்படிகள் இடத்தை எடுத்துக்கொள்ளும்; அதனால் சுத்தம் செய்த உடனேயே \"Apps, system & other\" அதிகரிக்கலாம்.",
+    "te": "ట్రాష్ ఖాళీ అయ్యే వరకు ఐటెమ్‌లు ఇంకా స్థలాన్ని తీసుకుంటాయి; అందువల్ల క్లీనప్ తర్వాత వెంటనే \"Apps, system & other\" పెరగవచ్చు.",
+    "mr": "ट्रॅश रिकामा होईपर्यंत आयटम जागा वापरत राहतात, त्यामुळे क्लीनअपनंतर लगेच \"Apps, system & other\" वाढू शकते.",
+    "gu": "ટ્રૅશ ખાલી થાય ત્યાં સુધી આઇટમ જગ્યા રોકે છે, તેથી ક્લીનઅપ પછી તરત \"Apps, system & other\" વધી શકે છે.",
+    "kn": "ಟ್ರ್ಯಾಶ್ ಖಾಲಿಯಾಗುವವರೆಗೆ ಐಟಂಗಳು ಸ್ಥಳ ಬಳಸುತ್ತವೆ; ಆದ್ದರಿಂದ ಕ್ಲೀನಪ್ ನಂತರ \"Apps, system & other\" ತಕ್ಷಣ ಹೆಚ್ಚಬಹುದು.",
+    "ml": "ട്രാഷ് ശൂന്യമാക്കുന്നതുവരെ ഇനങ്ങൾ സ്ഥലം ഉപയോഗിക്കും; അതിനാൽ ക്ലീനപ്പിന് ശേഷം \"Apps, system & other\" ഉടൻ വർധിച്ചേക്കാം.",
+    "pa": "ਟ੍ਰੈਸ਼ ਖਾਲੀ ਹੋਣ ਤੱਕ ਆਈਟਮਾਂ ਥਾਂ ਵਰਤਦੀਆਂ ਰਹਿੰਦੀਆਂ ਹਨ, ਇਸ ਲਈ ਸਫ਼ਾਈ ਤੋਂ ਤੁਰੰਤ ਬਾਅਦ \"Apps, system & other\" ਵਧ ਸਕਦਾ ਹੈ।",
+    "es": "Los elementos de la papelera siguen ocupando espacio hasta que se vacía, así que \"Apps, system & other\" puede aumentar justo después de una limpieza.",
+    "fr": "Les éléments de la corbeille occupent de l'espace jusqu'à ce qu'elle soit vidée ; \"Apps, system & other\" peut donc augmenter juste après un nettoyage.",
+    "de": "Elemente im Papierkorb belegen weiterhin Speicher, bis der Papierkorb geleert ist. Daher kann \"Apps, system & other\" direkt nach einer Bereinigung steigen.",
+    "pt-BR": "Os itens na lixeira continuam ocupando espaço até que ela seja esvaziada, então \"Apps, system & other\" pode aumentar logo após uma limpeza.",
+    "it": "Gli elementi nel cestino occupano ancora spazio finché il cestino non viene svuotato, quindi \"Apps, system & other\" può aumentare subito dopo una pulizia.",
+    "ja": "ゴミ箱を空にするまで、項目は引き続き容量を使用します。そのため、クリーンアップ直後に\"Apps, system & other\"が増えることがあります。",
+    "ko": "휴지통을 비울 때까지 항목이 여전히 용량을 차지하므로, 정리 직후 \"Apps, system & other\"가 늘어날 수 있습니다.",
+    "zh-Hans": "回收站清空之前，项目仍会占用空间，因此清理后 \"Apps, system & other\" 可能会立即增加。",
+    "ru": "Элементы в корзине занимают место, пока её не очистят, поэтому сразу после очистки \"Apps, system & other\" может вырасти.",
+    "ar": "تظل العناصر في سلة المهملات تشغل مساحة حتى تُفرَّغ السلة، لذلك قد يزداد \"Apps, system & other\" مباشرة بعد التنظيف.",
+    "he": "פריטים בפח האשפה ממשיכים לתפוס מקום עד שמרוקנים את הפח, ולכן \"Apps, system & other\" עשוי לגדול מיד אחרי ניקוי."
   },
   "platform_kept_iphone_s_pick": {
-    "draft": true,
-    "en": "Kept: camera's pick"
+    "en": "Kept: camera's pick",
+    "hi": "रखा गया: कैमरा की पसंद",
+    "bn": "রাখা হয়েছে: ক্যামেরার পছন্দ",
+    "ta": "வைக்கப்பட்டது: கேமராவின் தேர்வு",
+    "te": "ఉంచినవి: కెమెరా ఎంపిక",
+    "mr": "ठेवलेले: कॅमेऱ्याची निवड",
+    "gu": "રાખેલું: કૅમેરાની પસંદ",
+    "kn": "ಉಳಿಸಲಾಗಿದೆ: ಕ್ಯಾಮೆರಾದ ಆಯ್ಕೆ",
+    "ml": "സൂക്ഷിച്ചത്: ക്യാമറയുടെ തിരഞ്ഞെടുപ്പ്",
+    "pa": "ਰੱਖਿਆ: ਕੈਮਰੇ ਦੀ ਚੋਣ",
+    "es": "Conservada: elegida por la cámara",
+    "fr": "Conservée : choix de l'appareil photo",
+    "de": "Behalten: Auswahl der Kamera",
+    "pt-BR": "Mantida: escolha da câmera",
+    "it": "Mantenuta: scelta della fotocamera",
+    "ja": "保持: カメラが選んだ写真",
+    "ko": "유지됨: 카메라가 고른 사진",
+    "zh-Hans": "已保留：相机选择的照片",
+    "ru": "Оставлено: выбор камеры",
+    "ar": "محفوظة: اختيار الكاميرا",
+    "he": "נשמרה: הבחירה של המצלמה"
   },
   "platform_live_photo": {
-    "draft": true,
-    "en": "Motion Photo"
+    "en": "Motion Photo",
+    "hi": "मोशन फ़ोटो",
+    "bn": "মোশন ফটো",
+    "ta": "மோஷன் புகைப்படம்",
+    "te": "మోషన్ ఫోటో",
+    "mr": "मोशन फोटो",
+    "gu": "મોશન ફોટો",
+    "kn": "ಮೋಷನ್ ಫೋಟೋ",
+    "ml": "മോഷൻ ഫോട്ടോ",
+    "pa": "ਮੋਸ਼ਨ ਫ਼ੋਟੋ",
+    "es": "Foto en movimiento",
+    "fr": "Photo animée",
+    "de": "Bewegungsfoto",
+    "pt-BR": "Foto em movimento",
+    "it": "Foto in movimento",
+    "ja": "モーションフォト",
+    "ko": "모션 사진",
+    "zh-Hans": "动态照片",
+    "ru": "Фото с движением",
+    "ar": "صورة متحركة",
+    "he": "תמונה נעה"
   },
   "platform_live_photo_not_found": {
-    "draft": true,
-    "en": "Motion photo not found."
+    "en": "Motion photo not found.",
+    "hi": "मोशन फ़ोटो नहीं मिली।",
+    "bn": "মোশন ফটো পাওয়া যায়নি।",
+    "ta": "மோஷன் புகைப்படம் கிடைக்கவில்லை.",
+    "te": "మోషన్ ఫోటో కనుగొనబడలేదు.",
+    "mr": "मोशन फोटो सापडली नाही.",
+    "gu": "મોશન ફોટો મળ્યો નથી.",
+    "kn": "ಮೋಷನ್ ಫೋಟೋ ಸಿಗಲಿಲ್ಲ.",
+    "ml": "മോഷൻ ഫോട്ടോ കണ്ടെത്തിയില്ല.",
+    "pa": "ਮੋਸ਼ਨ ਫ਼ੋਟੋ ਨਹੀਂ ਮਿਲੀ।",
+    "es": "No se encontró la foto en movimiento.",
+    "fr": "Photo animée introuvable.",
+    "de": "Bewegungsfoto nicht gefunden.",
+    "pt-BR": "Foto em movimento não encontrada.",
+    "it": "Foto in movimento non trovata.",
+    "ja": "モーションフォトが見つかりません。",
+    "ko": "모션 사진을 찾을 수 없습니다.",
+    "zh-Hans": "未找到动态照片。",
+    "ru": "Фото с движением не найдено.",
+    "ar": "لم يتم العثور على الصورة المتحركة.",
+    "he": "התמונה הנעה לא נמצאה."
   },
   "platform_live_photo_2": {
-    "draft": true,
-    "en": "Motion photo."
+    "en": "Motion photo.",
+    "hi": "मोशन फ़ोटो।",
+    "bn": "মোশন ফটো।",
+    "ta": "மோஷன் புகைப்படம்.",
+    "te": "మోషన్ ఫోటో.",
+    "mr": "मोशन फोटो.",
+    "gu": "મોશન ફોટો.",
+    "kn": "ಮೋಷನ್ ಫೋಟೋ.",
+    "ml": "മോഷൻ ഫോട്ടോ.",
+    "pa": "ਮੋਸ਼ਨ ਫ਼ੋਟੋ।",
+    "es": "Foto en movimiento.",
+    "fr": "Photo animée.",
+    "de": "Bewegungsfoto.",
+    "pt-BR": "Foto em movimento.",
+    "it": "Foto in movimento.",
+    "ja": "モーションフォト。",
+    "ko": "모션 사진.",
+    "zh-Hans": "动态照片。",
+    "ru": "Фото с движением.",
+    "ar": "صورة متحركة.",
+    "he": "תמונה נעה."
   },
   "platform_live_photos": {
-    "draft": true,
-    "en": "Motion Photos"
+    "en": "Motion Photos",
+    "hi": "मोशन फ़ोटो",
+    "bn": "মোশন ফটো",
+    "ta": "மோஷன் புகைப்படங்கள்",
+    "te": "మోషన్ ఫోటోలు",
+    "mr": "मोशन फोटो",
+    "gu": "મોશન ફોટો",
+    "kn": "ಮೋಷನ್ ಫೋಟೋಗಳು",
+    "ml": "മോഷൻ ഫോട്ടോകൾ",
+    "pa": "ਮੋਸ਼ਨ ਫ਼ੋਟੋਆਂ",
+    "es": "Fotos en movimiento",
+    "fr": "Photos animées",
+    "de": "Bewegungsfotos",
+    "pt-BR": "Fotos em movimento",
+    "it": "Foto in movimento",
+    "ja": "モーションフォト",
+    "ko": "모션 사진",
+    "zh-Hans": "动态照片",
+    "ru": "Фото с движением",
+    "ar": "الصور المتحركة",
+    "he": "תמונות נעות"
   },
   "platform_live_photos_and_large_videos_count_at_about_half_their_size": {
-    "draft": true,
-    "en": "Motion photos and large videos count at about half their size. A scan for duplicates, similar and blurry photos usually finds more."
+    "en": "Motion photos and large videos count at about half their size. A scan for duplicates, similar and blurry photos usually finds more.",
+    "hi": "मोशन फ़ोटो और बड़े वीडियो लगभग आधे आकार के रूप में गिने जाते हैं। डुप्लिकेट, मिलती-जुलती और धुंधली फ़ोटो की जाँच आम तौर पर और ज़्यादा ढूँढती है।",
+    "bn": "মোশন ফটো ও বড় ভিডিও প্রায় অর্ধেক আকারে গণনা হয়। ডুপ্লিকেট, একই রকম ও ঝাপসা ছবির স্ক্যানে সাধারণত আরও বেশি পাওয়া যায়।",
+    "ta": "மோஷன் புகைப்படங்களும் பெரிய வீடியோக்களும் அவற்றின் அளவில் ஏறத்தாழ பாதியாகக் கணக்கிடப்படும். நகல், ஒத்த, மங்கலான புகைப்படங்களுக்கான ஸ்கேன் பொதுவாக இன்னும் அதிகமானவற்றைக் கண்டறியும்.",
+    "te": "మోషన్ ఫోటోలు, పెద్ద వీడియోలు వాటి పరిమాణంలో దాదాపు సగంగా లెక్కించబడతాయి. నకిలీ, ఒకేలా ఉండే, అస్పష్ట ఫోటోల కోసం స్కాన్ సాధారణంగా ఇంకా ఎక్కువ కనుగొంటుంది.",
+    "mr": "मोशन फोटो आणि मोठे व्हिडिओ त्यांच्या आकाराच्या सुमारे निम्म्या आकारात मोजले जातात. डुप्लिकेट, सारख्या आणि अस्पष्ट फोटोंचे स्कॅन सहसा आणखी जास्त शोधते.",
+    "gu": "મોશન ફોટો અને મોટા વિડિયો તેમના કદના લગભગ અડધા કદ તરીકે ગણાય છે. ડુપ્લિકેટ, સમાન અને ઝાંખા ફોટા માટેનું સ્કેન સામાન્ય રીતે વધુ શોધે છે.",
+    "kn": "ಮೋಷನ್ ಫೋಟೋಗಳು ಮತ್ತು ದೊಡ್ಡ ವೀಡಿಯೊಗಳು ತಮ್ಮ ಗಾತ್ರದ ಸುಮಾರು ಅರ್ಧದಷ್ಟು ಎಣಿಕೆಯಾಗುತ್ತವೆ. ನಕಲಿ, ಹೋಲುವ ಮತ್ತು ಮಸುಕಾದ ಫೋಟೋಗಳ ಸ್ಕ್ಯಾನ್ ಸಾಮಾನ್ಯವಾಗಿ ಹೆಚ್ಚಿನವುಗಳನ್ನು ಕಂಡುಹಿಡಿಯುತ್ತದೆ.",
+    "ml": "മോഷൻ ഫോട്ടോകളും വലിയ വീഡിയോകളും അവയുടെ വലുപ്പത്തിന്റെ ഏകദേശം പകുതിയായി കണക്കാക്കുന്നു. ഡ്യൂപ്ലിക്കേറ്റ്, സമാനമായ, മങ്ങിയ ഫോട്ടോകൾക്കായുള്ള സ്കാൻ സാധാരണയായി കൂടുതൽ കണ്ടെത്തും.",
+    "pa": "ਮੋਸ਼ਨ ਫ਼ੋਟੋਆਂ ਅਤੇ ਵੱਡੀਆਂ ਵੀਡੀਓ ਆਪਣੇ ਆਕਾਰ ਦਾ ਲਗਭਗ ਅੱਧਾ ਗਿਣੇ ਜਾਂਦੇ ਹਨ। ਡੁਪਲੀਕੇਟ, ਮਿਲਦੀਆਂ-ਜੁਲਦੀਆਂ ਅਤੇ ਧੁੰਦਲੀਆਂ ਫ਼ੋਟੋਆਂ ਦਾ ਸਕੈਨ ਆਮ ਤੌਰ 'ਤੇ ਹੋਰ ਵੀ ਲੱਭਦਾ ਹੈ।",
+    "es": "Las fotos en movimiento y los vídeos grandes cuentan como aproximadamente la mitad de su tamaño. Un análisis de duplicadas, similares y borrosas suele encontrar más.",
+    "fr": "Les photos animées et les grosses vidéos comptent pour environ la moitié de leur taille. Une analyse des doublons, des photos similaires et floues en trouve généralement davantage.",
+    "de": "Bewegungsfotos und große Videos zählen etwa halb so viel wie ihre Größe. Eine Suche nach Duplikaten, ähnlichen und unscharfen Fotos findet meist mehr.",
+    "pt-BR": "Fotos em movimento e vídeos grandes contam cerca de metade do tamanho. Uma verificação de duplicadas, semelhantes e desfocadas costuma encontrar mais.",
+    "it": "Le foto in movimento e i video grandi contano circa la metà delle loro dimensioni. Una scansione di duplicate, simili e sfocate di solito trova di più.",
+    "ja": "モーションフォトと大きな動画は、実際のサイズの約半分として集計されます。重複、類似、ぼやけた写真のスキャンでは、通常さらに多くが見つかります。",
+    "ko": "모션 사진과 큰 동영상은 실제 크기의 약 절반으로 집계됩니다. 중복, 유사, 흐린 사진을 검사하면 보통 더 많이 찾아집니다.",
+    "zh-Hans": "动态照片和大视频按其大小的约一半计算。扫描重复、相似和模糊照片通常能找到更多。",
+    "ru": "Фото с движением и большие видео учитываются примерно как половина их размера. Поиск дубликатов, похожих и размытых фото обычно находит больше.",
+    "ar": "تُحسب الصور المتحركة ومقاطع الفيديو الكبيرة بنحو نصف حجمها. وعادةً ما يجد الفحص عن المكرر والمتشابه والضبابي المزيد.",
+    "he": "תמונות נעות וסרטונים גדולים נספרים בערך כחצי מגודלם. סריקה של תמונות כפולות, דומות ומטושטשות בדרך כלל מוצאת יותר."
   },
   "platform_moved_to_recently_deleted": {
-    "draft": true,
-    "en": "Moved to trash"
+    "en": "Moved to trash",
+    "hi": "ट्रैश में ले जाया गया",
+    "bn": "ট্র্যাশে সরানো হয়েছে",
+    "ta": "குப்பைத் தொட்டிக்கு நகர்த்தப்பட்டது",
+    "te": "ట్రాష్‌కు తరలించబడింది",
+    "mr": "ट्रॅशमध्ये हलवले",
+    "gu": "ટ્રૅશમાં ખસેડ્યું",
+    "kn": "ಟ್ರ್ಯಾಶ್‌ಗೆ ಸರಿಸಲಾಗಿದೆ",
+    "ml": "ട്രാഷിലേക്ക് മാറ്റി",
+    "pa": "ਟ੍ਰੈਸ਼ ਵਿੱਚ ਲਿਜਾਇਆ ਗਿਆ",
+    "es": "Movido a la papelera",
+    "fr": "Déplacé vers la corbeille",
+    "de": "In den Papierkorb verschoben",
+    "pt-BR": "Movido para a lixeira",
+    "it": "Spostato nel cestino",
+    "ja": "ゴミ箱に移動しました",
+    "ko": "휴지통으로 이동됨",
+    "zh-Hans": "已移至回收站",
+    "ru": "Перемещено в корзину",
+    "ar": "تم النقل إلى سلة المهملات",
+    "he": "הועבר לפח האשפה"
   },
   "platform_no_live_photos": {
-    "draft": true,
-    "en": "No Motion Photos"
+    "en": "No Motion Photos",
+    "hi": "कोई मोशन फ़ोटो नहीं",
+    "bn": "কোনো মোশন ফটো নেই",
+    "ta": "மோஷன் புகைப்படங்கள் இல்லை",
+    "te": "మోషన్ ఫోటోలు లేవు",
+    "mr": "मोशन फोटो नाहीत",
+    "gu": "કોઈ મોશન ફોટો નથી",
+    "kn": "ಮೋಷನ್ ಫೋಟೋಗಳಿಲ್ಲ",
+    "ml": "മോഷൻ ഫോട്ടോകളില്ല",
+    "pa": "ਕੋਈ ਮੋਸ਼ਨ ਫ਼ੋਟੋ ਨਹੀਂ",
+    "es": "Sin fotos en movimiento",
+    "fr": "Aucune photo animée",
+    "de": "Keine Bewegungsfotos",
+    "pt-BR": "Nenhuma foto em movimento",
+    "it": "Nessuna foto in movimento",
+    "ja": "モーションフォトはありません",
+    "ko": "모션 사진 없음",
+    "zh-Hans": "没有动态照片",
+    "ru": "Нет фото с движением",
+    "ar": "لا توجد صور متحركة",
+    "he": "אין תמונות נעות"
   },
   "platform_nothing_measurable_yet_items_stored_only_in_icloud_don_t_rep": {
-    "draft": true,
-    "en": "Nothing measurable yet."
+    "en": "Nothing measurable yet.",
+    "hi": "अभी तक मापने योग्य कुछ नहीं।",
+    "bn": "এখনও পরিমাপযোগ্য কিছু নেই।",
+    "ta": "இதுவரை அளவிடக்கூடியது எதுவும் இல்லை.",
+    "te": "ఇంకా కొలవగలిగినది ఏమీ లేదు.",
+    "mr": "अद्याप मोजता येईल असे काही नाही.",
+    "gu": "હજી માપી શકાય એવું કંઈ નથી.",
+    "kn": "ಇನ್ನೂ ಅಳೆಯಬಹುದಾದದ್ದು ಏನೂ ಇಲ್ಲ.",
+    "ml": "ഇതുവരെ അളക്കാവുന്നത് ഒന്നുമില്ല.",
+    "pa": "ਅਜੇ ਮਾਪਣ ਯੋਗ ਕੁਝ ਨਹੀਂ।",
+    "es": "Aún no hay nada que medir.",
+    "fr": "Rien à mesurer pour l'instant.",
+    "de": "Noch nichts messbar.",
+    "pt-BR": "Nada mensurável ainda.",
+    "it": "Nulla di misurabile per ora.",
+    "ja": "まだ計測できるものはありません。",
+    "ko": "아직 측정할 항목이 없습니다.",
+    "zh-Hans": "暂无可测量的内容。",
+    "ru": "Пока нечего измерить.",
+    "ar": "لا يوجد شيء قابل للقياس بعد.",
+    "he": "עדיין אין מה למדוד."
   },
   "platform_nothing_to_free_on_iphone": {
-    "draft": true,
-    "en": "Nothing to free on this phone"
+    "en": "Nothing to free on this phone",
+    "hi": "इस फ़ोन पर खाली करने के लिए कुछ नहीं",
+    "bn": "এই ফোনে খালি করার মতো কিছু নেই",
+    "ta": "இந்த ஃபோனில் காலி செய்ய எதுவும் இல்லை",
+    "te": "ఈ ఫోన్‌లో ఖాళీ చేయడానికి ఏమీ లేదు",
+    "mr": "या फोनवर मोकळे करण्यासारखे काही नाही",
+    "gu": "આ ફોનમાં ખાલી કરવા જેવું કંઈ નથી",
+    "kn": "ಈ ಫೋನ್‌ನಲ್ಲಿ ಖಾಲಿ ಮಾಡಲು ಏನೂ ಇಲ್ಲ",
+    "ml": "ഈ ഫോണിൽ ഒഴിവാക്കാൻ ഒന്നുമില്ല",
+    "pa": "ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਖਾਲੀ ਕਰਨ ਲਈ ਕੁਝ ਨਹੀਂ",
+    "es": "Nada que liberar en este teléfono",
+    "fr": "Rien à libérer sur ce téléphone",
+    "de": "Auf diesem Telefon gibt es nichts zu befreien",
+    "pt-BR": "Nada para liberar neste telefone",
+    "it": "Nulla da liberare su questo telefono",
+    "ja": "この端末で空けられる容量はありません",
+    "ko": "이 휴대전화에서 확보할 공간이 없습니다",
+    "zh-Hans": "此手机上没有可释放的空间",
+    "ru": "На этом телефоне нечего освобождать",
+    "ar": "لا توجد مساحة يمكن تحريرها على هذا الهاتف",
+    "he": "אין מה לפנות בטלפון הזה"
   },
   "platform_on_this_device_from_x_screenshots_live_photos_large_videos_p": {
-    "draft": true,
-    "en": "On this device, from %s: screenshots, motion photos, large videos, photos saved from apps and large files."
+    "en": "On this device, from %s: screenshots, motion photos, large videos, photos saved from apps and large files.",
+    "hi": "इस डिवाइस पर, %s से: स्क्रीनशॉट, मोशन फ़ोटो, बड़े वीडियो, ऐप से सहेजी गई फ़ोटो और बड़ी फ़ाइलें।",
+    "bn": "এই ডিভাইসে, %s থেকে: স্ক্রিনশট, মোশন ফটো, বড় ভিডিও, অ্যাপ থেকে সংরক্ষিত ফটো এবং বড় ফাইল।",
+    "ta": "இந்தச் சாதனத்தில், %s இலிருந்து: ஸ்கிரீன்ஷாட்கள், மோஷன் புகைப்படங்கள், பெரிய வீடியோக்கள், ஆப்ஸிலிருந்து சேமித்த புகைப்படங்கள் மற்றும் பெரிய கோப்புகள்.",
+    "te": "ఈ పరికరంలో, %s నుండి: స్క్రీన్‌షాట్‌లు, మోషన్ ఫోటోలు, పెద్ద వీడియోలు, యాప్‌ల నుండి సేవ్ చేసిన ఫోటోలు, పెద్ద ఫైల్‌లు.",
+    "mr": "या डिव्हाइसवर, %s वरून: स्क्रीनशॉट, मोशन फोटो, मोठे व्हिडिओ, अ‍ॅप्समधून जतन केलेले फोटो आणि मोठ्या फाइल्स.",
+    "gu": "આ ડિવાઇસ પર, %s માંથી: સ્ક્રીનશોટ, મોશન ફોટો, મોટા વિડિયો, ઍપમાંથી સાચવેલા ફોટો અને મોટી ફાઇલો.",
+    "kn": "ಈ ಸಾಧನದಲ್ಲಿ, %s ನಿಂದ: ಸ್ಕ್ರೀನ್‌ಶಾಟ್‌ಗಳು, ಮೋಷನ್ ಫೋಟೋಗಳು, ದೊಡ್ಡ ವೀಡಿಯೊಗಳು, ಆ್ಯಪ್‌ಗಳಿಂದ ಉಳಿಸಿದ ಫೋಟೋಗಳು ಮತ್ತು ದೊಡ್ಡ ಫೈಲ್‌ಗಳು.",
+    "ml": "ഈ ഉപകരണത്തിൽ, %s-ൽ നിന്ന്: സ്ക്രീൻഷോട്ടുകൾ, മോഷൻ ഫോട്ടോകൾ, വലിയ വീഡിയോകൾ, ആപ്പുകളിൽ നിന്ന് സേവ് ചെയ്ത ഫോട്ടോകൾ, വലിയ ഫയലുകൾ.",
+    "pa": "ਇਸ ਡੀਵਾਈਸ 'ਤੇ, %s ਤੋਂ: ਸਕਰੀਨਸ਼ਾਟ, ਮੋਸ਼ਨ ਫ਼ੋਟੋਆਂ, ਵੱਡੀਆਂ ਵੀਡੀਓ, ਐਪਾਂ ਤੋਂ ਸੇਵ ਕੀਤੀਆਂ ਫ਼ੋਟੋਆਂ ਅਤੇ ਵੱਡੀਆਂ ਫ਼ਾਈਲਾਂ।",
+    "es": "En este dispositivo, de %s: capturas de pantalla, fotos en movimiento, vídeos grandes, fotos guardadas desde apps y archivos grandes.",
+    "fr": "Sur cet appareil, depuis %s : captures d'écran, photos animées, grosses vidéos, photos enregistrées depuis des applications et gros fichiers.",
+    "de": "Auf diesem Gerät, aus %s: Screenshots, Bewegungsfotos, große Videos, aus Apps gespeicherte Fotos und große Dateien.",
+    "pt-BR": "Neste dispositivo, de %s: capturas de tela, fotos em movimento, vídeos grandes, fotos salvas de apps e arquivos grandes.",
+    "it": "Su questo dispositivo, da %s: screenshot, foto in movimento, video grandi, foto salvate dalle app e file di grandi dimensioni.",
+    "ja": "この端末の %s から: スクリーンショット、モーションフォト、大きな動画、アプリから保存された写真、大きなファイル。",
+    "ko": "이 기기의 %s 항목: 스크린샷, 모션 사진, 큰 동영상, 앱에서 저장한 사진, 큰 파일.",
+    "zh-Hans": "此设备上，来自 %s：截屏、动态照片、大视频、应用保存的照片和大文件。",
+    "ru": "На этом устройстве, из %s: скриншоты, фото с движением, большие видео, фото, сохранённые из приложений, и большие файлы.",
+    "ar": "على هذا الجهاز، من %s: لقطات الشاشة، والصور المتحركة، ومقاطع الفيديو الكبيرة، والصور المحفوظة من التطبيقات، والملفات الكبيرة.",
+    "he": "במכשיר הזה, מתוך %s: צילומי מסך, תמונות נעות, סרטונים גדולים, תמונות שנשמרו מאפליקציות וקבצים גדולים."
   },
   "platform_on_this_iphone_live_photos_and_large_videos_count_at_about_h": {
-    "draft": true,
-    "en": "On this phone. Motion photos and large videos count at about half their size."
+    "en": "On this phone. Motion photos and large videos count at about half their size.",
+    "hi": "इस फ़ोन पर। मोशन फ़ोटो और बड़े वीडियो लगभग आधे आकार के रूप में गिने जाते हैं।",
+    "bn": "এই ফোনে। মোশন ফটো ও বড় ভিডিও প্রায় অর্ধেক আকারে গণনা হয়।",
+    "ta": "இந்த ஃபோனில். மோஷன் புகைப்படங்களும் பெரிய வீடியோக்களும் அவற்றின் அளவில் ஏறத்தாழ பாதியாகக் கணக்கிடப்படும்.",
+    "te": "ఈ ఫోన్‌లో. మోషన్ ఫోటోలు, పెద్ద వీడియోలు వాటి పరిమాణంలో దాదాపు సగంగా లెక్కించబడతాయి.",
+    "mr": "या फोनवर. मोशन फोटो आणि मोठे व्हिडिओ त्यांच्या आकाराच्या सुमारे निम्म्या आकारात मोजले जातात.",
+    "gu": "આ ફોન પર. મોશન ફોટો અને મોટા વિડિયો તેમના કદના લગભગ અડધા કદ તરીકે ગણાય છે.",
+    "kn": "ಈ ಫೋನ್‌ನಲ್ಲಿ. ಮೋಷನ್ ಫೋಟೋಗಳು ಮತ್ತು ದೊಡ್ಡ ವೀಡಿಯೊಗಳು ತಮ್ಮ ಗಾತ್ರದ ಸುಮಾರು ಅರ್ಧದಷ್ಟು ಎಣಿಕೆಯಾಗುತ್ತವೆ.",
+    "ml": "ഈ ഫോണിൽ. മോഷൻ ഫോട്ടോകളും വലിയ വീഡിയോകളും അവയുടെ വലുപ്പത്തിന്റെ ഏകദേശം പകുതിയായി കണക്കാക്കുന്നു.",
+    "pa": "ਇਸ ਫ਼ੋਨ 'ਤੇ। ਮੋਸ਼ਨ ਫ਼ੋਟੋਆਂ ਅਤੇ ਵੱਡੀਆਂ ਵੀਡੀਓ ਆਪਣੇ ਆਕਾਰ ਦਾ ਲਗਭਗ ਅੱਧਾ ਗਿਣੇ ਜਾਂਦੇ ਹਨ।",
+    "es": "En este teléfono. Las fotos en movimiento y los vídeos grandes cuentan como aproximadamente la mitad de su tamaño.",
+    "fr": "Sur ce téléphone. Les photos animées et les grosses vidéos comptent pour environ la moitié de leur taille.",
+    "de": "Auf diesem Telefon. Bewegungsfotos und große Videos zählen etwa halb so viel wie ihre Größe.",
+    "pt-BR": "Neste telefone. Fotos em movimento e vídeos grandes contam cerca de metade do tamanho.",
+    "it": "Su questo telefono. Le foto in movimento e i video grandi contano circa la metà delle loro dimensioni.",
+    "ja": "この端末の容量。モーションフォトと大きな動画は、実際のサイズの約半分として集計されます。",
+    "ko": "이 휴대전화 기준. 모션 사진과 큰 동영상은 실제 크기의 약 절반으로 집계됩니다.",
+    "zh-Hans": "此手机上。动态照片和大视频按其大小的约一半计算。",
+    "ru": "На этом телефоне. Фото с движением и большие видео учитываются примерно как половина их размера.",
+    "ar": "على هذا الهاتف. تُحسب الصور المتحركة ومقاطع الفيديو الكبيرة بنحو نصف حجمها.",
+    "he": "בטלפון הזה. תמונות נעות וסרטונים גדולים נספרים בערך כחצי מגודלם."
   },
   "platform_only_the_first_25_are_listed_space_freed_by_cleaning_items_s": {
-    "draft": true,
-    "en": "Only the first 25 are listed."
+    "en": "Only the first 25 are listed.",
+    "hi": "केवल पहले 25 दिखाए गए हैं।",
+    "bn": "শুধু প্রথম ২৫টি তালিকাভুক্ত করা হয়েছে।",
+    "ta": "முதல் 25 மட்டுமே பட்டியலிடப்பட்டுள்ளன.",
+    "te": "మొదటి 25 మాత్రమే జాబితా చేయబడ్డాయి.",
+    "mr": "फक्त पहिले 25 सूचीबद्ध आहेत.",
+    "gu": "ફક્ત પહેલા 25 સૂચિબદ્ધ છે.",
+    "kn": "ಮೊದಲ 25 ಮಾತ್ರ ಪಟ್ಟಿ ಮಾಡಲಾಗಿದೆ.",
+    "ml": "ആദ്യത്തെ 25 മാത്രമേ പട്ടികപ്പെടുത്തിയിട്ടുള്ളൂ.",
+    "pa": "ਸਿਰਫ਼ ਪਹਿਲੀਆਂ 25 ਸੂਚੀਬੱਧ ਹਨ।",
+    "es": "Solo se muestran los primeros 25.",
+    "fr": "Seuls les 25 premiers sont affichés.",
+    "de": "Es werden nur die ersten 25 angezeigt.",
+    "pt-BR": "Somente os 25 primeiros são listados.",
+    "it": "Sono elencati solo i primi 25.",
+    "ja": "最初の 25 件のみ表示されています。",
+    "ko": "처음 25개만 표시됩니다.",
+    "zh-Hans": "仅列出前 25 项。",
+    "ru": "Показаны только первые 25.",
+    "ar": "لا يُعرض سوى أول 25 عنصرًا.",
+    "he": "מוצגים רק 25 הראשונים."
   },
   "platform_open_photos_find_recently_deleted_under_utilities_then_unloc": {
-    "draft": true,
-    "en": "Open the trash in your gallery app, then delete the items you no longer need."
+    "en": "Open the trash in your gallery app, then delete the items you no longer need.",
+    "hi": "अपने गैलरी ऐप में ट्रैश खोलें, फिर उन आइटम को हटाएँ जिनकी आपको अब ज़रूरत नहीं है।",
+    "bn": "আপনার গ্যালারি অ্যাপে ট্র্যাশ খুলুন, তারপর যে আইটেমগুলো আর দরকার নেই সেগুলো মুছে ফেলুন।",
+    "ta": "உங்கள் கேலரி ஆப்ஸில் குப்பைத் தொட்டியைத் திறந்து, இனி தேவையில்லாத உருப்படிகளை நீக்குங்கள்.",
+    "te": "మీ గ్యాలరీ యాప్‌లో ట్రాష్‌ను తెరిచి, మీకు అవసరం లేని ఐటెమ్‌లను తొలగించండి.",
+    "mr": "तुमच्या गॅलरी अ‍ॅपमधील ट्रॅश उघडा, नंतर ज्या आयटमची गरज नाही ते हटवा.",
+    "gu": "તમારી ગેલેરી ઍપમાં ટ્રૅશ ખોલો, પછી જેની હવે જરૂર નથી તે આઇટમ કાઢી નાખો.",
+    "kn": "ನಿಮ್ಮ ಗ್ಯಾಲರಿ ಆ್ಯಪ್‌ನಲ್ಲಿ ಟ್ರ್ಯಾಶ್ ತೆರೆಯಿರಿ, ನಂತರ ಇನ್ನು ಬೇಕಿಲ್ಲದ ಐಟಂಗಳನ್ನು ಅಳಿಸಿ.",
+    "ml": "നിങ്ങളുടെ ഗാലറി ആപ്പിൽ ട്രാഷ് തുറക്കുക, തുടർന്ന് ഇനി ആവശ്യമില്ലാത്ത ഇനങ്ങൾ ഇല്ലാതാക്കുക.",
+    "pa": "ਆਪਣੀ ਗੈਲਰੀ ਐਪ ਵਿੱਚ ਟ੍ਰੈਸ਼ ਖੋਲ੍ਹੋ, ਫਿਰ ਜਿਨ੍ਹਾਂ ਆਈਟਮਾਂ ਦੀ ਲੋੜ ਨਹੀਂ, ਉਹਨਾਂ ਨੂੰ ਮਿਟਾਓ।",
+    "es": "Abre la papelera en tu app de galería y elimina los elementos que ya no necesites.",
+    "fr": "Ouvrez la corbeille dans votre application Galerie, puis supprimez les éléments dont vous n'avez plus besoin.",
+    "de": "Öffne den Papierkorb in deiner Galerie-App und lösche die Objekte, die du nicht mehr brauchst.",
+    "pt-BR": "Abra a lixeira no seu app de galeria e exclua os itens que você não precisa mais.",
+    "it": "Apri il cestino nell'app Galleria ed elimina gli elementi che non ti servono più.",
+    "ja": "ギャラリーアプリでゴミ箱を開き、不要になった項目を削除してください。",
+    "ko": "갤러리 앱에서 휴지통을 열고 더 이상 필요하지 않은 항목을 삭제하세요.",
+    "zh-Hans": "在相册应用中打开回收站，然后删除不再需要的项目。",
+    "ru": "Откройте корзину в приложении «Галерея» и удалите ненужные элементы.",
+    "ar": "افتح سلة المهملات في تطبيق المعرض، ثم احذف العناصر التي لم تعد تحتاجها.",
+    "he": "פתח את פח האשפה באפליקציית הגלריה, ומחק את הפריטים שאינך צריך עוד."
   },
   "platform_open_settings_general_iphone_storage": {
-    "draft": true,
-    "en": "Open Settings > Storage"
+    "en": "Open Settings > Storage",
+    "hi": "सेटिंग > स्टोरेज खोलें",
+    "bn": "সেটিংস > স্টোরেজ খুলুন",
+    "ta": "அமைப்புகள் > சேமிப்பிடம் திறக்கவும்",
+    "te": "సెట్టింగ్‌లు > స్టోరేజ్ తెరవండి",
+    "mr": "सेटिंग्ज > स्टोरेज उघडा",
+    "gu": "સેટિંગ્સ > સ્ટોરેજ ખોલો",
+    "kn": "ಸೆಟ್ಟಿಂಗ್ಸ್ > ಸ್ಟೋರೇಜ್ ತೆರೆಯಿರಿ",
+    "ml": "ക്രമീകരണം > സ്റ്റോറേജ് തുറക്കുക",
+    "pa": "ਸੈਟਿੰਗਾਂ > ਸਟੋਰੇਜ ਖੋਲ੍ਹੋ",
+    "es": "Abre Ajustes > Almacenamiento",
+    "fr": "Ouvrez Paramètres > Stockage",
+    "de": "Öffne Einstellungen > Speicher",
+    "pt-BR": "Abra Configurações > Armazenamento",
+    "it": "Apri Impostazioni > Spazio di archiviazione",
+    "ja": "設定 > ストレージ を開く",
+    "ko": "설정 > 저장공간 열기",
+    "zh-Hans": "打开“设置”>“存储空间”",
+    "ru": "Откройте «Настройки» > «Память»",
+    "ar": "افتح الإعدادات > التخزين",
+    "he": "פתח הגדרות > אחסון"
   },
   "platform_open_ios_settings": {
-    "draft": true,
-    "en": "Open Settings"
+    "en": "Open Settings",
+    "hi": "सेटिंग्स खोलें",
+    "bn": "সেটিংস খুলুন",
+    "ta": "அமைப்புகளைத் திற",
+    "te": "సెట్టింగ్లు తెరువు",
+    "mr": "सेटिंग्ज उघडा",
+    "gu": "સેટિંગ્સ ખોલો",
+    "kn": "ಸೆಟ್ಟಿಂಗ್ಗಳನ್ನು ತೆರೆಯಿರಿ",
+    "ml": "സെറ്റിംഗ്സ് തുറക്കുക",
+    "pa": "ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ",
+    "es": "Abrir Ajustes",
+    "fr": "Ouvrir Réglages",
+    "de": "Einstellungen öffnen",
+    "pt-BR": "Abrir Ajustes",
+    "it": "Apri Impostazioni",
+    "ja": "設定を開く",
+    "ko": "설정 열기",
+    "zh-Hans": "打开“设置”",
+    "ru": "Открыть «Настройки»",
+    "ar": "فتح «الإعدادات»",
+    "he": "פתח את הגדרות"
   },
   "platform_open_the_photos_app_and_check_that_your_photos_are_still_the": {
-    "draft": true,
-    "en": "Open your gallery app and check that your photos are still there."
+    "en": "Open your gallery app and check that your photos are still there.",
+    "hi": "अपना गैलरी ऐप खोलें और जाँचें कि आपकी फ़ोटो अब भी वहाँ हैं।",
+    "bn": "আপনার গ্যালারি অ্যাপ খুলে দেখুন আপনার ছবিগুলো এখনও আছে কি না।",
+    "ta": "உங்கள் கேலரி ஆப்ஸைத் திறந்து, உங்கள் புகைப்படங்கள் இன்னும் இருக்கின்றனவா எனச் சரிபார்க்கவும்.",
+    "te": "మీ గ్యాలరీ యాప్‌ను తెరిచి, మీ ఫోటోలు ఇంకా ఉన్నాయో లేదో చూడండి.",
+    "mr": "तुमचे गॅलरी अ‍ॅप उघडा आणि तुमचे फोटो अजूनही आहेत का ते तपासा.",
+    "gu": "તમારી ગેલેરી ઍપ ખોલો અને ચકાસો કે તમારા ફોટો હજી ત્યાં છે.",
+    "kn": "ನಿಮ್ಮ ಗ್ಯಾಲರಿ ಆ್ಯಪ್ ತೆರೆದು, ನಿಮ್ಮ ಫೋಟೋಗಳು ಇನ್ನೂ ಇವೆಯೇ ಎಂದು ಪರಿಶೀಲಿಸಿ.",
+    "ml": "നിങ്ങളുടെ ഗാലറി ആപ്പ് തുറന്ന് ഫോട്ടോകൾ ഇപ്പോഴും ഉണ്ടോയെന്ന് പരിശോധിക്കുക.",
+    "pa": "ਆਪਣੀ ਗੈਲਰੀ ਐਪ ਖੋਲ੍ਹੋ ਅਤੇ ਜਾਂਚੋ ਕਿ ਤੁਹਾਡੀਆਂ ਫ਼ੋਟੋਆਂ ਅਜੇ ਵੀ ਮੌਜੂਦ ਹਨ।",
+    "es": "Abre tu app de galería y comprueba que tus fotos siguen ahí.",
+    "fr": "Ouvrez votre application Galerie et vérifiez que vos photos sont toujours là.",
+    "de": "Öffne deine Galerie-App und prüfe, ob deine Fotos noch da sind.",
+    "pt-BR": "Abra seu app de galeria e confira se suas fotos ainda estão lá.",
+    "it": "Apri l'app Galleria e verifica che le tue foto ci siano ancora.",
+    "ja": "ギャラリーアプリを開いて、写真がまだあるか確認してください。",
+    "ko": "갤러리 앱을 열어 사진이 그대로 있는지 확인하세요.",
+    "zh-Hans": "打开相册应用，确认您的照片仍然存在。",
+    "ru": "Откройте приложение «Галерея» и убедитесь, что ваши фото на месте.",
+    "ar": "افتح تطبيق المعرض وتأكد من أن صورك ما تزال موجودة.",
+    "he": "פתח את אפליקציית הגלריה ובדוק שהתמונות שלך עדיין שם."
   },
   "platform_opens_ios_settings_where_you_can_turn_photo_access_back_on": {
-    "draft": true,
-    "en": "Opens Settings, where you can turn photo access back on"
+    "en": "Opens Settings, where you can turn photo access back on",
+    "hi": "सेटिंग खुलती है, जहाँ आप फ़ोटो की अनुमति फिर से चालू कर सकते हैं",
+    "bn": "সেটিংস খোলে, যেখানে আপনি ফটোর অনুমতি আবার চালু করতে পারেন",
+    "ta": "அமைப்புகளைத் திறக்கும், அங்கு புகைப்பட அணுகலை மீண்டும் இயக்கலாம்",
+    "te": "సెట్టింగ్‌లు తెరుచుకుంటాయి, అక్కడ ఫోటో యాక్సెస్‌ను మళ్లీ ఆన్ చేయవచ్చు",
+    "mr": "सेटिंग्ज उघडते, जिथे तुम्ही फोटो अ‍ॅक्सेस पुन्हा सुरू करू शकता",
+    "gu": "સેટિંગ્સ ખુલે છે, જ્યાં તમે ફોટો ઍક્સેસ ફરી ચાલુ કરી શકો છો",
+    "kn": "ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯುತ್ತದೆ, ಅಲ್ಲಿ ಫೋಟೋ ಪ್ರವೇಶವನ್ನು ಮತ್ತೆ ಆನ್ ಮಾಡಬಹುದು",
+    "ml": "ക്രമീകരണം തുറക്കും, അവിടെ ഫോട്ടോ ആക്സസ് വീണ്ടും ഓണാക്കാം",
+    "pa": "ਸੈਟਿੰਗਾਂ ਖੁੱਲ੍ਹਦੀਆਂ ਹਨ, ਜਿੱਥੇ ਤੁਸੀਂ ਫ਼ੋਟੋ ਐਕਸੈਸ ਮੁੜ ਚਾਲੂ ਕਰ ਸਕਦੇ ਹੋ",
+    "es": "Abre Ajustes, donde puedes volver a activar el acceso a las fotos",
+    "fr": "Ouvre Paramètres, où vous pouvez réactiver l'accès aux photos",
+    "de": "Öffnet die Einstellungen, wo du den Fotozugriff wieder aktivieren kannst",
+    "pt-BR": "Abre as Configurações, onde você pode reativar o acesso às fotos",
+    "it": "Apre Impostazioni, dove puoi riattivare l'accesso alle foto",
+    "ja": "設定を開き、写真へのアクセスを再度オンにできます",
+    "ko": "설정을 열어 사진 접근 권한을 다시 켤 수 있습니다",
+    "zh-Hans": "打开“设置”，您可以在其中重新开启照片访问权限",
+    "ru": "Открывает настройки, где можно снова разрешить доступ к фото",
+    "ar": "يفتح الإعدادات، حيث يمكنك إعادة تفعيل الوصول إلى الصور",
+    "he": "פותח הגדרות, שבהן אפשר להפעיל מחדש את הגישה לתמונות"
   },
   "platform_opens_the_ios_permission_prompt": {
-    "draft": true,
-    "en": "Opens the Android permission prompt"
+    "en": "Opens the Android permission prompt",
+    "hi": "Android की अनुमति वाला संवाद खोलता है",
+    "bn": "Android-এর অনুমতির প্রম্পট খোলে",
+    "ta": "Android அனுமதிக் கோரிக்கையைத் திறக்கும்",
+    "te": "Android అనుమతి ప్రాంప్ట్‌ను తెరుస్తుంది",
+    "mr": "Android परवानगी प्रॉम्प्ट उघडतो",
+    "gu": "Android પરવાનગીનો પ્રોમ્પ્ટ ખોલે છે",
+    "kn": "Android ಅನುಮತಿ ಪ್ರಾಂಪ್ಟ್ ತೆರೆಯುತ್ತದೆ",
+    "ml": "Android അനുമതി പ്രോംപ്റ്റ് തുറക്കും",
+    "pa": "Android ਇਜਾਜ਼ਤ ਪ੍ਰੋਮਪਟ ਖੋਲ੍ਹਦਾ ਹੈ",
+    "es": "Abre el aviso de permisos de Android",
+    "fr": "Ouvre la demande d'autorisation Android",
+    "de": "Öffnet die Berechtigungsabfrage von Android",
+    "pt-BR": "Abre a solicitação de permissão do Android",
+    "it": "Apre la richiesta di autorizzazione di Android",
+    "ja": "Android の権限の確認画面を開きます",
+    "ko": "Android 권한 요청 창을 엽니다",
+    "zh-Hans": "打开 Android 权限提示",
+    "ru": "Открывает запрос разрешения Android",
+    "ar": "يفتح مطالبة الإذن في Android",
+    "he": "פותח את בקשת ההרשאה של Android"
   },
   "platform_opens_the_ios_permission_prompt_for_your_photo_library": {
-    "draft": true,
-    "en": "Opens the Android permission prompt for your photos and videos"
+    "en": "Opens the Android permission prompt for your photos and videos",
+    "hi": "आपकी फ़ोटो और वीडियो के लिए Android की अनुमति वाला संवाद खोलता है",
+    "bn": "আপনার ছবি ও ভিডিওর জন্য Android-এর অনুমতির প্রম্পট খোলে",
+    "ta": "உங்கள் புகைப்படங்களுக்கும் வீடியோக்களுக்குமான Android அனுமதிக் கோரிக்கையைத் திறக்கும்",
+    "te": "మీ ఫోటోలు, వీడియోల కోసం Android అనుమతి ప్రాంప్ట్‌ను తెరుస్తుంది",
+    "mr": "तुमच्या फोटो आणि व्हिडिओंसाठी Android परवानगी प्रॉम्प्ट उघडतो",
+    "gu": "તમારા ફોટો અને વિડિયો માટે Android પરવાનગીનો પ્રોમ્પ્ટ ખોલે છે",
+    "kn": "ನಿಮ್ಮ ಫೋಟೋಗಳು ಮತ್ತು ವೀಡಿಯೊಗಳಿಗಾಗಿ Android ಅನುಮತಿ ಪ್ರಾಂಪ್ಟ್ ತೆರೆಯುತ್ತದೆ",
+    "ml": "നിങ്ങളുടെ ഫോട്ടോകൾക്കും വീഡിയോകൾക്കുമുള്ള Android അനുമതി പ്രോംപ്റ്റ് തുറക്കും",
+    "pa": "ਤੁਹਾਡੀਆਂ ਫ਼ੋਟੋਆਂ ਅਤੇ ਵੀਡੀਓ ਲਈ Android ਇਜਾਜ਼ਤ ਪ੍ਰੋਮਪਟ ਖੋਲ੍ਹਦਾ ਹੈ",
+    "es": "Abre el aviso de permisos de Android para tus fotos y vídeos",
+    "fr": "Ouvre la demande d'autorisation Android pour vos photos et vidéos",
+    "de": "Öffnet die Berechtigungsabfrage von Android für deine Fotos und Videos",
+    "pt-BR": "Abre a solicitação de permissão do Android para suas fotos e vídeos",
+    "it": "Apre la richiesta di autorizzazione di Android per le tue foto e i tuoi video",
+    "ja": "写真と動画へのアクセスについて Android の権限の確認画面を開きます",
+    "ko": "사진 및 동영상에 대한 Android 권한 요청 창을 엽니다",
+    "zh-Hans": "打开 Android 权限提示，以访问您的照片和视频",
+    "ru": "Открывает запрос разрешения Android на доступ к фото и видео",
+    "ar": "يفتح مطالبة الإذن في Android للوصول إلى صورك ومقاطع الفيديو الخاصة بك",
+    "he": "פותח את בקשת ההרשאה של Android לתמונות ולסרטונים שלך"
   },
   "platform_plays_or_pauses_live_photo_motion": {
-    "draft": true,
-    "en": "Plays or pauses the motion photo"
+    "en": "Plays or pauses the motion photo",
+    "hi": "मोशन फ़ोटो चलाता या रोकता है",
+    "bn": "মোশন ফটো চালায় বা থামায়",
+    "ta": "மோஷன் புகைப்படத்தை இயக்கும் அல்லது நிறுத்தும்",
+    "te": "మోషన్ ఫోటోను ప్లే లేదా పాజ్ చేస్తుంది",
+    "mr": "मोशन फोटो प्ले किंवा पॉझ करते",
+    "gu": "મોશન ફોટો ચલાવે કે થોભાવે છે",
+    "kn": "ಮೋಷನ್ ಫೋಟೋವನ್ನು ಪ್ಲೇ ಅಥವಾ ವಿರಾಮಗೊಳಿಸುತ್ತದೆ",
+    "ml": "മോഷൻ ഫോട്ടോ പ്ലേ ചെയ്യുകയോ നിർത്തുകയോ ചെയ്യും",
+    "pa": "ਮੋਸ਼ਨ ਫ਼ੋਟੋ ਚਲਾਉਂਦਾ ਜਾਂ ਰੋਕਦਾ ਹੈ",
+    "es": "Reproduce o pausa la foto en movimiento",
+    "fr": "Lance ou met en pause la photo animée",
+    "de": "Spielt das Bewegungsfoto ab oder pausiert es",
+    "pt-BR": "Reproduz ou pausa a foto em movimento",
+    "it": "Riproduce o mette in pausa la foto in movimento",
+    "ja": "モーションフォトを再生または一時停止します",
+    "ko": "모션 사진을 재생하거나 일시 정지합니다",
+    "zh-Hans": "播放或暂停动态照片",
+    "ru": "Воспроизводит или приостанавливает фото с движением",
+    "ar": "يشغّل الصورة المتحركة أو يوقفها مؤقتًا",
+    "he": "מפעיל או משהה את התמונה הנעה"
   },
   "platform_rate_tidybyte_on_the_app_store": {
-    "draft": true,
-    "en": "Rate TidyByte on Google Play"
+    "en": "Rate TidyByte on Google Play",
+    "hi": "Google Play पर TidyByte को रेट करें",
+    "bn": "Google Play-তে TidyByte-কে রেট দিন",
+    "ta": "Google Play இல் TidyByte-ஐ மதிப்பிடுங்கள்",
+    "te": "Google Playలో TidyByteకు రేటింగ్ ఇవ్వండి",
+    "mr": "Google Play वर TidyByte ला रेट करा",
+    "gu": "Google Play પર TidyByte ને રેટ કરો",
+    "kn": "Google Play ನಲ್ಲಿ TidyByte ಅನ್ನು ರೇಟ್ ಮಾಡಿ",
+    "ml": "Google Play-ൽ TidyByte-നെ റേറ്റ് ചെയ്യുക",
+    "pa": "Google Play 'ਤੇ TidyByte ਨੂੰ ਰੇਟ ਕਰੋ",
+    "es": "Valora TidyByte en Google Play",
+    "fr": "Notez TidyByte sur Google Play",
+    "de": "TidyByte bei Google Play bewerten",
+    "pt-BR": "Avalie o TidyByte no Google Play",
+    "it": "Valuta TidyByte su Google Play",
+    "ja": "Google Play で TidyByte を評価",
+    "ko": "Google Play에서 TidyByte 평가하기",
+    "zh-Hans": "在 Google Play 上为 TidyByte 评分",
+    "ru": "Оцените TidyByte в Google Play",
+    "ar": "قيّم TidyByte على Google Play",
+    "he": "דרג את TidyByte ב-Google Play"
   },
   "platform_rate_on_the_app_store": {
-    "draft": true,
-    "en": "Rate on Google Play"
+    "en": "Rate on Google Play",
+    "hi": "Google Play पर रेट करें",
+    "bn": "Google Play-তে রেট দিন",
+    "ta": "Google Play இல் மதிப்பிடுங்கள்",
+    "te": "Google Playలో రేటింగ్ ఇవ్వండి",
+    "mr": "Google Play वर रेट करा",
+    "gu": "Google Play પર રેટ કરો",
+    "kn": "Google Play ನಲ್ಲಿ ರೇಟ್ ಮಾಡಿ",
+    "ml": "Google Play-ൽ റേറ്റ് ചെയ്യുക",
+    "pa": "Google Play 'ਤੇ ਰੇਟ ਕਰੋ",
+    "es": "Valorar en Google Play",
+    "fr": "Noter sur Google Play",
+    "de": "Bei Google Play bewerten",
+    "pt-BR": "Avaliar no Google Play",
+    "it": "Valuta su Google Play",
+    "ja": "Google Play で評価",
+    "ko": "Google Play에서 평가하기",
+    "zh-Hans": "在 Google Play 上评分",
+    "ru": "Оценить в Google Play",
+    "ar": "التقييم على Google Play",
+    "he": "דירוג ב-Google Play"
   },
   "platform_recently_deleted": {
-    "draft": true,
-    "en": "Recently Deleted"
+    "en": "Recently Deleted",
+    "hi": "हाल ही में हटाए गए",
+    "bn": "সম্প্রতি মোছা",
+    "ta": "சமீபத்தில் நீக்கியவை",
+    "te": "ఇటీవల తొలగించినవి",
+    "mr": "अलीकडे हटवलेले",
+    "gu": "તાજેતરમાં કાઢી નાખેલા",
+    "kn": "ಇತ್ತೀಚೆಗೆ ಅಳಿಸಿದವು",
+    "ml": "അടുത്തിടെ ഇല്ലാതാക്കിയവ",
+    "pa": "ਹਾਲ ਹੀ ਵਿੱਚ ਮਿਟਾਏ",
+    "es": "Recientemente eliminados",
+    "fr": "Récemment supprimés",
+    "de": "Zuletzt gelöscht",
+    "pt-BR": "Excluídos recentemente",
+    "it": "Eliminati di recente",
+    "ja": "最近削除した項目",
+    "ko": "최근 삭제된 항목",
+    "zh-Hans": "最近删除",
+    "ru": "Недавно удаленные",
+    "ar": "المحذوفة مؤخرًا",
+    "he": "נמחקו לאחרונה"
   },
   "platform_space_comes_back_after_photos_empties_recently_deleted_up_to": {
-    "draft": true,
-    "en": "Space comes back after the trash is emptied (up to 30 days)."
+    "en": "Space comes back after the trash is emptied (up to 30 days).",
+    "hi": "ट्रैश खाली होने के बाद जगह वापस मिलती है (30 दिनों तक)।",
+    "bn": "ট্র্যাশ খালি করার পর জায়গা ফিরে আসে (৩০ দিন পর্যন্ত)।",
+    "ta": "குப்பைத் தொட்டி காலியான பிறகு இடம் திரும்பக் கிடைக்கும் (30 நாட்கள் வரை).",
+    "te": "ట్రాష్ ఖాళీ చేసిన తర్వాత స్థలం తిరిగి వస్తుంది (30 రోజుల వరకు).",
+    "mr": "ट्रॅश रिकामा केल्यानंतर जागा परत मिळते (30 दिवसांपर्यंत).",
+    "gu": "ટ્રૅશ ખાલી કર્યા પછી જગ્યા પાછી મળે છે (30 દિવસ સુધી).",
+    "kn": "ಟ್ರ್ಯಾಶ್ ಖಾಲಿ ಮಾಡಿದ ನಂತರ ಸ್ಥಳ ಮರಳುತ್ತದೆ (30 ದಿನಗಳವರೆಗೆ).",
+    "ml": "ട്രാഷ് ശൂന്യമാക്കിയ ശേഷം സ്ഥലം തിരികെ ലഭിക്കും (30 ദിവസം വരെ).",
+    "pa": "ਟ੍ਰੈਸ਼ ਖਾਲੀ ਕਰਨ ਤੋਂ ਬਾਅਦ ਥਾਂ ਵਾਪਸ ਮਿਲਦੀ ਹੈ (30 ਦਿਨਾਂ ਤੱਕ)।",
+    "es": "El espacio se recupera al vaciar la papelera (hasta 30 días).",
+    "fr": "L'espace revient une fois la corbeille vidée (jusqu'à 30 jours).",
+    "de": "Der Speicher wird frei, sobald der Papierkorb geleert ist (bis zu 30 Tage).",
+    "pt-BR": "O espaço volta depois que a lixeira é esvaziada (em até 30 dias).",
+    "it": "Lo spazio torna disponibile dopo lo svuotamento del cestino (fino a 30 giorni).",
+    "ja": "ゴミ箱を空にすると容量が戻ります（最大 30 日）。",
+    "ko": "휴지통을 비우면 공간이 돌아옵니다(최대 30일).",
+    "zh-Hans": "清空回收站后空间会释放（最多 30 天）。",
+    "ru": "Место освобождается после очистки корзины (до 30 дней).",
+    "ar": "تعود المساحة بعد تفريغ سلة المهملات (حتى 30 يومًا).",
+    "he": "המקום חוזר לאחר ריקון הפח (עד 30 ימים)."
   },
   "platform_step_2_of_2_confirm_in_the_ios_alert_to_delete_the_originals": {
-    "draft": true,
-    "en": "Step 2 of 2 · Confirm to move the originals to trash"
+    "en": "Step 2 of 2 · Confirm to move the originals to trash",
+    "hi": "चरण 2 में से 2 · ओरिजिनल को ट्रैश में ले जाने की पुष्टि करें",
+    "bn": "ধাপ ২/২ · মূল ফাইলগুলো ট্র্যাশে সরাতে নিশ্চিত করুন",
+    "ta": "படி 2 இல் 2 · அசல்களைக் குப்பைத் தொட்டிக்கு நகர்த்த உறுதிப்படுத்தவும்",
+    "te": "దశ 2 లో 2 · ఒరిజినల్స్‌ను ట్రాష్‌కు తరలించడాన్ని నిర్ధారించండి",
+    "mr": "पायरी 2 पैकी 2 · मूळ फाइल्स ट्रॅशमध्ये हलवण्यासाठी पुष्टी करा",
+    "gu": "પગલું 2 માંથી 2 · ઓરિજિનલને ટ્રૅશમાં ખસેડવાની પુષ્ટિ કરો",
+    "kn": "ಹಂತ 2 ರಲ್ಲಿ 2 · ಮೂಲಗಳನ್ನು ಟ್ರ್ಯಾಶ್‌ಗೆ ಸರಿಸಲು ದೃಢೀಕರಿಸಿ",
+    "ml": "ഘട്ടം 2 / 2 · ഒറിജിനലുകൾ ട്രാഷിലേക്ക് മാറ്റാൻ സ്ഥിരീകരിക്കുക",
+    "pa": "ਕਦਮ 2 ਵਿੱਚੋਂ 2 · ਅਸਲ ਫ਼ਾਈਲਾਂ ਨੂੰ ਟ੍ਰੈਸ਼ ਵਿੱਚ ਲਿਜਾਣ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ",
+    "es": "Paso 2 de 2 · Confirma para mover los originales a la papelera",
+    "fr": "Étape 2 sur 2 · Confirmez pour déplacer les originaux vers la corbeille",
+    "de": "Schritt 2 von 2 · Bestätige, um die Originale in den Papierkorb zu verschieben",
+    "pt-BR": "Etapa 2 de 2 · Confirme para mover os originais para a lixeira",
+    "it": "Passaggio 2 di 2 · Conferma per spostare gli originali nel cestino",
+    "ja": "手順 2/2 · 元のファイルをゴミ箱に移動することを確認",
+    "ko": "2단계 중 2단계 · 원본을 휴지통으로 옮기려면 확인하세요",
+    "zh-Hans": "第 2 步（共 2 步）· 确认将原件移到回收站",
+    "ru": "Шаг 2 из 2 · Подтвердите перемещение оригиналов в корзину",
+    "ar": "الخطوة 2 من 2 · أكّد نقل الأصول إلى سلة المهملات",
+    "he": "שלב 2 מתוך 2 · אשר כדי להעביר את המקוריים לפח האשפה"
   },
   "platform_the_on_device_database_for_your_cleanup_history_couldn_t_be": {
-    "draft": true,
-    "en": "The on-device database for your cleanup history couldn't be opened. This is usually temporary. Close TidyByte and open it again. If it keeps happening, restart your phone."
+    "en": "The on-device database for your cleanup history couldn't be opened. This is usually temporary. Close TidyByte and open it again. If it keeps happening, restart your phone.",
+    "hi": "आपके क्लीनअप इतिहास का ऑन-डिवाइस डेटाबेस नहीं खुल सका। यह आम तौर पर अस्थायी होता है। TidyByte बंद करके फिर से खोलें। अगर यह बार-बार हो, तो अपना फ़ोन रीस्टार्ट करें।",
+    "bn": "আপনার ক্লিনআপ ইতিহাসের অন-ডিভাইস ডেটাবেস খোলা যায়নি। এটি সাধারণত সাময়িক। TidyByte বন্ধ করে আবার খুলুন। বারবার হলে আপনার ফোন রিস্টার্ট করুন।",
+    "ta": "உங்கள் சுத்தம் வரலாற்றுக்கான சாதனத்திலுள்ள தரவுத்தளத்தைத் திறக்க முடியவில்லை. இது பொதுவாகத் தற்காலிகமானது. TidyByte-ஐ மூடிவிட்டு மீண்டும் திறக்கவும். தொடர்ந்து நடந்தால், உங்கள் ஃபோனை மறுதொடக்கம் செய்யவும்.",
+    "te": "మీ క్లీనప్ చరిత్ర కోసం పరికరంలోని డేటాబేస్ తెరవలేకపోయాం. ఇది సాధారణంగా తాత్కాలికం. TidyByteను మూసి మళ్లీ తెరవండి. ఇది కొనసాగితే, మీ ఫోన్‌ను రీస్టార్ట్ చేయండి.",
+    "mr": "तुमच्या क्लीनअप इतिहासासाठीचा ऑन-डिव्हाइस डेटाबेस उघडता आला नाही. हे सहसा तात्पुरते असते. TidyByte बंद करून पुन्हा उघडा. असे सतत होत असल्यास, तुमचा फोन रीस्टार्ट करा.",
+    "gu": "તમારા ક્લીનઅપ ઇતિહાસ માટેનો ઑન-ડિવાઇસ ડેટાબેઝ ખોલી શકાયો નથી. આ સામાન્ય રીતે કામચલાઉ હોય છે. TidyByte બંધ કરીને ફરી ખોલો. જો આવું વારંવાર થાય, તો તમારો ફોન રીસ્ટાર્ટ કરો.",
+    "kn": "ನಿಮ್ಮ ಕ್ಲೀನಪ್ ಇತಿಹಾಸದ ಸಾಧನದಲ್ಲಿರುವ ಡೇಟಾಬೇಸ್ ತೆರೆಯಲಾಗಲಿಲ್ಲ. ಇದು ಸಾಮಾನ್ಯವಾಗಿ ತಾತ್ಕಾಲಿಕ. TidyByte ಮುಚ್ಚಿ ಮತ್ತೆ ತೆರೆಯಿರಿ. ಇದು ಮರುಕಳಿಸಿದರೆ, ನಿಮ್ಮ ಫೋನ್ ಅನ್ನು ರೀಸ್ಟಾರ್ಟ್ ಮಾಡಿ.",
+    "ml": "നിങ്ങളുടെ ക്ലീനപ്പ് ചരിത്രത്തിനായുള്ള ഉപകരണത്തിലെ ഡാറ്റാബേസ് തുറക്കാനായില്ല. ഇത് സാധാരണയായി താൽക്കാലികമാണ്. TidyByte അടച്ച് വീണ്ടും തുറക്കുക. ഇത് തുടർന്നാൽ, ഫോൺ റീസ്റ്റാർട്ട് ചെയ്യുക.",
+    "pa": "ਤੁਹਾਡੀ ਸਫ਼ਾਈ ਦੇ ਇਤਿਹਾਸ ਲਈ ਡੀਵਾਈਸ ਦਾ ਡੇਟਾਬੇਸ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕਿਆ। ਇਹ ਆਮ ਤੌਰ 'ਤੇ ਅਸਥਾਈ ਹੁੰਦਾ ਹੈ। TidyByte ਬੰਦ ਕਰਕੇ ਦੁਬਾਰਾ ਖੋਲ੍ਹੋ। ਜੇ ਇਹ ਵਾਰ-ਵਾਰ ਹੋਵੇ, ਤਾਂ ਆਪਣਾ ਫ਼ੋਨ ਰੀਸਟਾਰਟ ਕਰੋ।",
+    "es": "No se pudo abrir la base de datos del dispositivo con tu historial de limpieza. Suele ser temporal. Cierra TidyByte y vuelve a abrirlo. Si sigue ocurriendo, reinicia el teléfono.",
+    "fr": "La base de données locale de votre historique de nettoyage n'a pas pu être ouverte. Le problème est généralement temporaire. Fermez TidyByte, puis rouvrez-le. Si cela se reproduit, redémarrez votre téléphone.",
+    "de": "Die lokale Datenbank für deinen Bereinigungsverlauf konnte nicht geöffnet werden. Das ist meist nur vorübergehend. Schließe TidyByte und öffne es erneut. Tritt das wieder auf, starte dein Telefon neu.",
+    "pt-BR": "O banco de dados no dispositivo do seu histórico de limpeza não pôde ser aberto. Isso geralmente é temporário. Feche o TidyByte e abra-o novamente. Se continuar acontecendo, reinicie o telefone.",
+    "it": "Impossibile aprire il database sul dispositivo della cronologia delle pulizie. Di solito il problema è temporaneo. Chiudi TidyByte e riaprilo. Se succede ancora, riavvia il telefono.",
+    "ja": "クリーンアップ履歴のデバイス内データベースを開けませんでした。通常は一時的な問題です。TidyByte を終了してから再度開いてください。繰り返す場合は、端末を再起動してください。",
+    "ko": "정리 기록용 기기 내 데이터베이스를 열 수 없습니다. 보통 일시적인 문제입니다. TidyByte를 종료한 후 다시 여세요. 계속 발생하면 휴대전화를 다시 시작하세요.",
+    "zh-Hans": "无法打开设备上的清理历史数据库。这通常是暂时性问题。请关闭 TidyByte 后重新打开。如果问题持续，请重启手机。",
+    "ru": "Не удалось открыть локальную базу данных истории очистки. Обычно это временная проблема. Закройте TidyByte и откройте его снова. Если это повторяется, перезапустите телефон.",
+    "ar": "تعذّر فتح قاعدة البيانات على الجهاز الخاصة بسجل التنظيف. عادةً ما تكون هذه المشكلة مؤقتة. أغلق TidyByte ثم أعد فتحه. إذا استمرت المشكلة، فأعد تشغيل الهاتف.",
+    "he": "לא ניתן לפתוח את מסד הנתונים במכשיר עבור היסטוריית הניקוי. בדרך כלל הבעיה זמנית. סגור את TidyByte ופתח אותו שוב. אם זה ממשיך לקרות, הפעל מחדש את הטלפון."
   },
   "platform_this_cleanup_moved_x_to_recently_deleted_open_photos_to_empt": {
-    "draft": true,
-    "en": "This cleanup moved %s to the trash. Open your gallery app to empty it."
+    "en": "This cleanup moved %s to the trash. Open your gallery app to empty it.",
+    "hi": "इस क्लीनअप से %s ट्रैश में चले गए। उन्हें खाली करने के लिए अपना गैलरी ऐप खोलें।",
+    "bn": "এই ক্লিনআপ %s ট্র্যাশে সরিয়েছে। খালি করতে আপনার গ্যালারি অ্যাপ খুলুন।",
+    "ta": "இந்தச் சுத்தம் %s ஐக் குப்பைத் தொட்டிக்கு நகர்த்தியது. அதைக் காலி செய்ய உங்கள் கேலரி ஆப்ஸைத் திறக்கவும்.",
+    "te": "ఈ క్లీనప్ %s ను ట్రాష్‌కు తరలించింది. దాన్ని ఖాళీ చేయడానికి మీ గ్యాలరీ యాప్‌ను తెరవండి.",
+    "mr": "या क्लीनअपमुळे %s ट्रॅशमध्ये हलवले गेले. ते रिकामे करण्यासाठी तुमचे गॅलरी अ‍ॅप उघडा.",
+    "gu": "આ ક્લીનઅપે %s ને ટ્રૅશમાં ખસેડ્યું. તેને ખાલી કરવા માટે તમારી ગેલેરી ઍપ ખોલો.",
+    "kn": "ಈ ಕ್ಲೀನಪ್ %s ಅನ್ನು ಟ್ರ್ಯಾಶ್‌ಗೆ ಸರಿಸಿದೆ. ಅದನ್ನು ಖಾಲಿ ಮಾಡಲು ನಿಮ್ಮ ಗ್ಯಾಲರಿ ಆ್ಯಪ್ ತೆರೆಯಿರಿ.",
+    "ml": "ഈ ക്ലീനപ്പ് %s ട്രാഷിലേക്ക് മാറ്റി. അത് ശൂന്യമാക്കാൻ നിങ്ങളുടെ ഗാലറി ആപ്പ് തുറക്കുക.",
+    "pa": "ਇਸ ਸਫ਼ਾਈ ਨੇ %s ਨੂੰ ਟ੍ਰੈਸ਼ ਵਿੱਚ ਲਿਜਾਇਆ। ਇਸਨੂੰ ਖਾਲੀ ਕਰਨ ਲਈ ਆਪਣੀ ਗੈਲਰੀ ਐਪ ਖੋਲ੍ਹੋ।",
+    "es": "Esta limpieza movió %s a la papelera. Abre tu app de galería para vaciarla.",
+    "fr": "Ce nettoyage a déplacé %s vers la corbeille. Ouvrez votre application Galerie pour la vider.",
+    "de": "Diese Bereinigung hat %s in den Papierkorb verschoben. Öffne deine Galerie-App, um ihn zu leeren.",
+    "pt-BR": "Esta limpeza moveu %s para a lixeira. Abra seu app de galeria para esvaziá-la.",
+    "it": "Questa pulizia ha spostato %s nel cestino. Apri l'app Galleria per svuotarlo.",
+    "ja": "このクリーンアップで %s がゴミ箱に移動されました。ゴミ箱を空にするには、ギャラリーアプリを開いてください。",
+    "ko": "이번 정리로 %s이(가) 휴지통으로 이동되었습니다. 비우려면 갤러리 앱을 여세요.",
+    "zh-Hans": "此次清理已将 %s 移至回收站。请打开相册应用将其清空。",
+    "ru": "Эта очистка переместила %s в корзину. Откройте приложение «Галерея», чтобы очистить её.",
+    "ar": "نقلت هذه العملية %s إلى سلة المهملات. افتح تطبيق المعرض لتفريغها.",
+    "he": "הניקוי הזה העביר את %s לפח האשפה. פתח את אפליקציית הגלריה כדי לרוקן אותו."
   },
   "platform_this_clears_your_swipe_history_and_every_saved_swipe_session": {
-    "draft": true,
-    "en": "This clears your swipe history and every saved swipe session, including the motion photo review. Photos marked for deletion are unmarked; no photo is deleted. All photos appear as \"Not Swiped Yet\" again. This cannot be undone."
+    "en": "This clears your swipe history and every saved swipe session, including the motion photo review. Photos marked for deletion are unmarked; no photo is deleted. All photos appear as \"Not Swiped Yet\" again. This cannot be undone.",
+    "hi": "इससे आपका स्वाइप इतिहास और हर सहेजा गया स्वाइप सत्र साफ़ हो जाता है, जिसमें मोशन फ़ोटो की समीक्षा भी शामिल है। हटाने के लिए चिह्नित फ़ोटो का चिह्न हट जाता है; कोई फ़ोटो नहीं हटाई जाती। सभी फ़ोटो फिर से \"अभी स्वाइप नहीं किया गया\" दिखेंगी। यह वापस नहीं लिया जा सकता।",
+    "bn": "এতে আপনার সোয়াইপের ইতিহাস এবং সংরক্ষিত প্রতিটি সোয়াইপ সেশন মুছে যায়, মোশন ফটোর পর্যালোচনাও এর মধ্যে আছে। মুছে ফেলার জন্য চিহ্নিত ছবির চিহ্ন সরে যায়; কোনো ছবি মুছে যায় না। সব ছবি আবার \"এখনও সোয়াইপ করা হয়নি\" হিসেবে দেখাবে। এটি পূর্বাবস্থায় ফেরানো যাবে না।",
+    "ta": "இது உங்கள் ஸ்வைப் வரலாற்றையும் சேமிக்கப்பட்ட ஒவ்வொரு ஸ்வைப் அமர்வையும் அழிக்கும், மோஷன் புகைப்படங்களின் மதிப்பாய்வும் இதில் அடங்கும். நீக்குவதற்காகக் குறிக்கப்பட்ட புகைப்படங்களின் குறி நீக்கப்படும்; எந்தப் புகைப்படமும் நீக்கப்படாது. எல்லா புகைப்படங்களும் மீண்டும் \"இன்னும் ஸ்வைப் செய்யவில்லை\" எனத் தோன்றும். இதைத் திரும்பப் பெற முடியாது.",
+    "te": "ఇది మీ స్వైప్ చరిత్రను, సేవ్ చేసిన ప్రతి స్వైప్ సెషన్‌ను తొలగిస్తుంది; మోషన్ ఫోటోల సమీక్ష కూడా ఇందులో ఉంటుంది. తొలగింపు కోసం గుర్తించిన ఫోటోల గుర్తు తొలగిపోతుంది; ఏ ఫోటోనూ తొలగించరు. అన్ని ఫోటోలు మళ్లీ \"ఇంకా స్వైప్ చేయలేదు\" గా కనిపిస్తాయి. దీన్ని రద్దు చేయలేరు.",
+    "mr": "यामुळे तुमचा स्वाइप इतिहास आणि जतन केलेले प्रत्येक स्वाइप सत्र साफ होईल, मोशन फोटोंचे पुनरावलोकनदेखील यात येते. हटवण्यासाठी चिन्हांकित केलेल्या फोटोंवरील चिन्ह काढले जाते; कोणताही फोटो हटवला जात नाही. सर्व फोटो पुन्हा \"अजून स्वाइप केलेले नाही\" म्हणून दिसतील. हे पूर्ववत करता येणार नाही.",
+    "gu": "આ તમારો સ્વાઇપ ઇતિહાસ અને સાચવેલું દરેક સ્વાઇપ સત્ર સાફ કરે છે, જેમાં મોશન ફોટોની સમીક્ષા પણ સામેલ છે. કાઢી નાખવા માટે ચિહ્નિત ફોટાનું ચિહ્ન હટી જાય છે; કોઈ ફોટો કાઢી નાખવામાં આવતો નથી. બધા ફોટો ફરી \"હજી સ્વાઇપ કર્યું નથી\" તરીકે દેખાશે. આ પાછું લઈ શકાતું નથી.",
+    "kn": "ಇದು ನಿಮ್ಮ ಸ್ವೈಪ್ ಇತಿಹಾಸ ಮತ್ತು ಉಳಿಸಿದ ಪ್ರತಿಯೊಂದು ಸ್ವೈಪ್ ಸೆಷನ್ ಅನ್ನು ತೆರವುಗೊಳಿಸುತ್ತದೆ, ಮೋಷನ್ ಫೋಟೋ ಪರಿಶೀಲನೆಯೂ ಸೇರಿದೆ. ಅಳಿಸಲು ಗುರುತಿಸಲಾದ ಫೋಟೋಗಳ ಗುರುತು ತೆಗೆಯಲಾಗುತ್ತದೆ; ಯಾವುದೇ ಫೋಟೋ ಅಳಿಸುವುದಿಲ್ಲ. ಎಲ್ಲಾ ಫೋಟೋಗಳು ಮತ್ತೆ \"ಇನ್ನೂ ಸ್ವೈಪ್ ಮಾಡಿಲ್ಲ\" ಎಂದು ಕಾಣಿಸುತ್ತವೆ. ಇದನ್ನು ರದ್ದುಗೊಳಿಸಲಾಗುವುದಿಲ್ಲ.",
+    "ml": "ഇത് നിങ്ങളുടെ സ്വൈപ്പ് ചരിത്രവും സംരക്ഷിച്ച ഓരോ സ്വൈപ്പ് സെഷനും മായ്ക്കും; മോഷൻ ഫോട്ടോ അവലോകനവും ഇതിൽ ഉൾപ്പെടുന്നു. ഇല്ലാതാക്കാൻ അടയാളപ്പെടുത്തിയ ഫോട്ടോകളുടെ അടയാളം നീക്കും; ഒരു ഫോട്ടോയും ഇല്ലാതാകില്ല. എല്ലാ ഫോട്ടോകളും വീണ്ടും \"ഇതുവരെ സ്വൈപ്പ് ചെയ്തിട്ടില്ല\" എന്ന് കാണിക്കും. ഇത് പഴയപടിയാക്കാനാകില്ല.",
+    "pa": "ਇਸ ਨਾਲ ਤੁਹਾਡਾ ਸਵਾਈਪ ਇਤਿਹਾਸ ਅਤੇ ਸੇਵ ਕੀਤਾ ਹਰ ਸਵਾਈਪ ਸੈਸ਼ਨ ਸਾਫ਼ ਹੋ ਜਾਂਦਾ ਹੈ, ਮੋਸ਼ਨ ਫ਼ੋਟੋ ਦੀ ਸਮੀਖਿਆ ਸਮੇਤ। ਮਿਟਾਉਣ ਲਈ ਚਿੰਨ੍ਹਿਤ ਫ਼ੋਟੋਆਂ ਦਾ ਨਿਸ਼ਾਨ ਹਟ ਜਾਂਦਾ ਹੈ; ਕੋਈ ਫ਼ੋਟੋ ਨਹੀਂ ਮਿਟਾਈ ਜਾਂਦੀ। ਸਾਰੀਆਂ ਫ਼ੋਟੋਆਂ ਮੁੜ \"ਅਜੇ ਸਵਾਈਪ ਨਹੀਂ ਕੀਤਾ\" ਵਜੋਂ ਦਿਖਾਈ ਦੇਣਗੀਆਂ। ਇਹ ਵਾਪਸ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ।",
+    "es": "Esto borra tu historial de deslizamientos y cada sesión guardada, incluida la revisión de fotos en movimiento. Las fotos marcadas para borrar dejan de estarlo; no se borra ninguna foto. Todas las fotos vuelven a aparecer como \"Aún sin deslizar\". Esta acción no se puede deshacer.",
+    "fr": "Cela efface votre historique de balayage et toutes les sessions de balayage enregistrées, y compris la revue des photos animées. Les photos marquées pour suppression ne le sont plus ; aucune photo n'est supprimée. Toutes les photos réapparaissent comme « Pas encore balayée ». Cette action est irréversible.",
+    "de": "Dadurch werden dein Wischverlauf und alle gespeicherten Wischsitzungen gelöscht, einschließlich der Prüfung der Bewegungsfotos. Zum Löschen markierte Fotos werden nicht mehr markiert; kein Foto wird gelöscht. Alle Fotos erscheinen wieder als „Noch nicht gewischt“. Dies kann nicht rückgängig gemacht werden.",
+    "pt-BR": "Isso limpa seu histórico de deslizamentos e todas as sessões salvas, incluindo a revisão das fotos em movimento. As fotos marcadas para exclusão são desmarcadas; nenhuma foto é excluída. Todas as fotos voltam a aparecer como \"Ainda não deslizada\". Isso não pode ser desfeito.",
+    "it": "Questa operazione cancella la cronologia degli scorrimenti e tutte le sessioni salvate, inclusa la revisione delle foto in movimento. Le foto contrassegnate per l'eliminazione non lo sono più; nessuna foto viene eliminata. Tutte le foto tornano come \"Non ancora scorsa\". Non è reversibile.",
+    "ja": "スワイプ履歴と保存されたすべてのスワイプセッションを消去します。モーションフォトの確認も含まれます。削除対象の印は解除されますが、写真は削除されません。すべての写真は再び「まだスワイプしていません」と表示されます。この操作は取り消せません。",
+    "ko": "스와이프 기록과 저장된 모든 스와이프 세션(모션 사진 검토 포함)을 지웁니다. 삭제 표시된 사진의 표시는 해제되지만 사진은 삭제되지 않습니다. 모든 사진이 다시 \"아직 스와이프하지 않음\"으로 표시됩니다. 이 작업은 되돌릴 수 없습니다.",
+    "zh-Hans": "这将清除您的滑动记录以及所有已保存的滑动会话，包括动态照片的检视。标记为待删除的照片将取消标记；不会删除任何照片。所有照片都会重新显示为“尚未滑动”。此操作无法撤销。",
+    "ru": "Это очистит историю просмотров и все сохранённые сеансы, включая просмотр фото с движением. Отметки на фото для удаления снимаются; ни одно фото не удаляется. Все фото снова получат статус «Ещё не просмотрено». Это действие нельзя отменить.",
+    "ar": "سيؤدي هذا إلى مسح سجل السحب وكل جلسة سحب محفوظة، بما في ذلك مراجعة الصور المتحركة. تُزال العلامات عن الصور المحددة للحذف؛ ولا تُحذف أي صورة. وتظهر جميع الصور مرة أخرى بوصف \"لم يتم السحب بعد\". لا يمكن التراجع عن هذا الإجراء.",
+    "he": "פעולה זו מוחקת את היסטוריית ההחלקות וכל סשן החלקה שמור, כולל הסקירה של התמונות הנעות. תמונות שסומנו למחיקה יוסרו מהסימון; אף תמונה לא תימחק. כל התמונות יופיעו שוב כ\"עדיין לא הוחלקו\". אי אפשר לבטל פעולה זו."
   },
   "platform_this_is_library_size_not_free_space_on_the_iphone": {
-    "draft": true,
-    "en": "This is library size, not free space on this phone."
+    "en": "This is library size, not free space on this phone.",
+    "hi": "यह लाइब्रेरी का आकार है, इस फ़ोन पर खाली जगह नहीं।",
+    "bn": "এটি লাইব্রেরির আকার, এই ফোনের খালি জায়গা নয়।",
+    "ta": "இது நூலகத்தின் அளவு, இந்த ஃபோனின் காலி இடம் அல்ல.",
+    "te": "ఇది లైబ్రరీ పరిమాణం, ఈ ఫోన్‌లోని ఖాళీ స్థలం కాదు.",
+    "mr": "हा लायब्ररीचा आकार आहे, या फोनवरील मोकळी जागा नाही.",
+    "gu": "આ લાઇબ્રેરીનું કદ છે, આ ફોન પરની ખાલી જગ્યા નહીં.",
+    "kn": "ಇದು ಲೈಬ್ರರಿಯ ಗಾತ್ರ, ಈ ಫೋನ್‌ನಲ್ಲಿನ ಖಾಲಿ ಸ್ಥಳವಲ್ಲ.",
+    "ml": "ഇത് ലൈബ്രറിയുടെ വലുപ്പമാണ്, ഈ ഫോണിലെ ഒഴിവു സ്ഥലമല്ല.",
+    "pa": "ਇਹ ਲਾਇਬ੍ਰੇਰੀ ਦਾ ਆਕਾਰ ਹੈ, ਇਸ ਫ਼ੋਨ ਦੀ ਖਾਲੀ ਥਾਂ ਨਹੀਂ।",
+    "es": "Es el tamaño de la biblioteca, no el espacio libre de este teléfono.",
+    "fr": "Il s'agit de la taille de la bibliothèque, pas de l'espace libre sur ce téléphone.",
+    "de": "Das ist die Größe der Mediathek, nicht der freie Speicher auf diesem Telefon.",
+    "pt-BR": "Este é o tamanho da biblioteca, não o espaço livre neste telefone.",
+    "it": "Questa è la dimensione della libreria, non lo spazio libero su questo telefono.",
+    "ja": "これはライブラリのサイズであり、この端末の空き容量ではありません。",
+    "ko": "이것은 라이브러리 크기이며, 이 휴대전화의 남은 공간이 아닙니다.",
+    "zh-Hans": "这是媒体库大小，而非此手机的剩余空间。",
+    "ru": "Это размер медиатеки, а не свободное место на этом телефоне.",
+    "ar": "هذا حجم المكتبة، وليس المساحة الحرة على هذا الهاتف.",
+    "he": "זהו גודל הספרייה, לא שטח פנוי בטלפון הזה."
   },
   "platform_tidybyte_can_see_your_photos_but_not_your_albums_with_limite": {
-    "draft": true,
-    "en": "TidyByte can see only the photos you selected. To file photos into an album, allow access to all photos in Settings."
+    "en": "TidyByte can see only the photos you selected. To file photos into an album, allow access to all photos in Settings.",
+    "hi": "TidyByte केवल वही फ़ोटो देख सकता है जो आपने चुनी हैं। फ़ोटो को किसी एलबम में रखने के लिए, सेटिंग में सभी फ़ोटो तक पहुँच की अनुमति दें।",
+    "bn": "TidyByte শুধু আপনার বেছে নেওয়া ছবিগুলো দেখতে পারে। কোনো অ্যালবামে ছবি রাখতে, সেটিংসে সব ছবিতে অ্যাক্সেসের অনুমতি দিন।",
+    "ta": "TidyByte நீங்கள் தேர்ந்தெடுத்த புகைப்படங்களை மட்டுமே பார்க்க முடியும். புகைப்படங்களை ஆல்பத்தில் சேர்க்க, அமைப்புகளில் எல்லா புகைப்படங்களுக்கும் அணுகலை அனுமதிக்கவும்.",
+    "te": "TidyByte మీరు ఎంచుకున్న ఫోటోలను మాత్రమే చూడగలదు. ఫోటోలను ఆల్బమ్‌లో ఉంచడానికి, సెట్టింగ్‌లలో అన్ని ఫోటోలకు యాక్సెస్ అనుమతించండి.",
+    "mr": "TidyByte फक्त तुम्ही निवडलेले फोटो पाहू शकते. फोटो अल्बममध्ये ठेवण्यासाठी, सेटिंग्जमध्ये सर्व फोटोंना प्रवेश द्या.",
+    "gu": "TidyByte ફક્ત તમે પસંદ કરેલા ફોટો જોઈ શકે છે. ફોટોને આલ્બમમાં મૂકવા માટે, સેટિંગ્સમાં બધા ફોટો માટે ઍક્સેસની મંજૂરી આપો.",
+    "kn": "TidyByte ನೀವು ಆಯ್ಕೆ ಮಾಡಿದ ಫೋಟೋಗಳನ್ನು ಮಾತ್ರ ನೋಡಬಹುದು. ಫೋಟೋಗಳನ್ನು ಆಲ್ಬಮ್‌ಗೆ ಸೇರಿಸಲು, ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ ಎಲ್ಲಾ ಫೋಟೋಗಳ ಪ್ರವೇಶಕ್ಕೆ ಅನುಮತಿ ನೀಡಿ.",
+    "ml": "നിങ്ങൾ തിരഞ്ഞെടുത്ത ഫോട്ടോകൾ മാത്രമേ TidyByte-ന് കാണാനാകൂ. ഫോട്ടോകൾ ഒരു ആൽബത്തിലേക്ക് ചേർക്കാൻ, ക്രമീകരണത്തിൽ എല്ലാ ഫോട്ടോകളിലേക്കും ആക്സസ് അനുവദിക്കുക.",
+    "pa": "TidyByte ਸਿਰਫ਼ ਉਹ ਫ਼ੋਟੋਆਂ ਦੇਖ ਸਕਦਾ ਹੈ ਜੋ ਤੁਸੀਂ ਚੁਣੀਆਂ ਹਨ। ਫ਼ੋਟੋਆਂ ਨੂੰ ਕਿਸੇ ਐਲਬਮ ਵਿੱਚ ਪਾਉਣ ਲਈ, ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਸਾਰੀਆਂ ਫ਼ੋਟੋਆਂ ਦੀ ਐਕਸੈਸ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ।",
+    "es": "TidyByte solo puede ver las fotos que has seleccionado. Para añadir fotos a un álbum, permite el acceso a todas las fotos en Ajustes.",
+    "fr": "TidyByte ne voit que les photos que vous avez sélectionnées. Pour classer des photos dans un album, autorisez l'accès à toutes les photos dans Paramètres.",
+    "de": "TidyByte sieht nur die Fotos, die du ausgewählt hast. Um Fotos in ein Album zu legen, erlaube in den Einstellungen den Zugriff auf alle Fotos.",
+    "pt-BR": "O TidyByte vê apenas as fotos que você selecionou. Para colocar fotos em um álbum, permita o acesso a todas as fotos nas Configurações.",
+    "it": "TidyByte vede solo le foto che hai selezionato. Per inserire foto in un album, consenti l'accesso a tutte le foto in Impostazioni.",
+    "ja": "TidyByte が見られるのは、選択した写真のみです。写真をアルバムに追加するには、設定ですべての写真へのアクセスを許可してください。",
+    "ko": "TidyByte는 선택한 사진만 볼 수 있습니다. 사진을 앨범에 추가하려면 설정에서 모든 사진에 대한 접근을 허용하세요.",
+    "zh-Hans": "TidyByte 只能看到您选择的照片。若要将照片归入相册，请在“设置”中允许访问所有照片。",
+    "ru": "TidyByte видит только выбранные вами фото. Чтобы добавлять фото в альбом, разрешите доступ ко всем фото в настройках.",
+    "ar": "يمكن لـ TidyByte رؤية الصور التي حددتها فقط. لإضافة الصور إلى ألبوم، اسمح بالوصول إلى كل الصور في الإعدادات.",
+    "he": "TidyByte רואה רק את התמונות שבחרת. כדי להוסיף תמונות לאלבום, אפשר גישה לכל התמונות בהגדרות."
   },
   "platform_tidybyte_can_t_list_single_apps_ios_keeps_that_private_manag": {
-    "draft": true,
-    "en": "TidyByte doesn't list single apps. Manage them in Settings."
+    "en": "TidyByte doesn't list single apps. Manage them in Settings.",
+    "hi": "TidyByte अलग-अलग ऐप की सूची नहीं दिखाता। उन्हें सेटिंग में प्रबंधित करें।",
+    "bn": "TidyByte আলাদা অ্যাপের তালিকা দেখায় না। সেটিংসে সেগুলো পরিচালনা করুন।",
+    "ta": "TidyByte தனிப்பட்ட ஆப்ஸ்களைப் பட்டியலிடாது. அமைப்புகளில் அவற்றை நிர்வகிக்கவும்.",
+    "te": "TidyByte ఒక్కో యాప్‌ను జాబితా చేయదు. సెట్టింగ్‌లలో వాటిని నిర్వహించండి.",
+    "mr": "TidyByte वैयक्तिक अ‍ॅप्सची यादी दाखवत नाही. ती सेटिंग्जमध्ये व्यवस्थापित करा.",
+    "gu": "TidyByte એક-એક ઍપની યાદી બતાવતું નથી. તેમને સેટિંગ્સમાં મેનેજ કરો.",
+    "kn": "TidyByte ಪ್ರತ್ಯೇಕ ಆ್ಯಪ್‌ಗಳನ್ನು ಪಟ್ಟಿ ಮಾಡುವುದಿಲ್ಲ. ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ ಅವುಗಳನ್ನು ನಿರ್ವಹಿಸಿ.",
+    "ml": "TidyByte ഒറ്റ ആപ്പുകൾ പട്ടികപ്പെടുത്തുന്നില്ല. ക്രമീകരണത്തിൽ അവ നിയന്ത്രിക്കുക.",
+    "pa": "TidyByte ਇਕੱਲੀਆਂ ਐਪਾਂ ਦੀ ਸੂਚੀ ਨਹੀਂ ਦਿਖਾਉਂਦਾ। ਉਹਨਾਂ ਨੂੰ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਪ੍ਰਬੰਧਿਤ ਕਰੋ।",
+    "es": "TidyByte no muestra apps por separado. Gestiónalas en Ajustes.",
+    "fr": "TidyByte n'affiche pas les applications une par une. Gérez-les dans Paramètres.",
+    "de": "TidyByte listet einzelne Apps nicht auf. Verwalte sie in den Einstellungen.",
+    "pt-BR": "O TidyByte não lista apps individualmente. Gerencie-os nas Configurações.",
+    "it": "TidyByte non elenca le singole app. Gestiscile in Impostazioni.",
+    "ja": "TidyByte では個別のアプリは一覧表示されません。設定から管理してください。",
+    "ko": "TidyByte는 개별 앱을 나열하지 않습니다. 설정에서 관리하세요.",
+    "zh-Hans": "TidyByte 不列出单个应用。请在“设置”中管理。",
+    "ru": "TidyByte не показывает отдельные приложения. Управляйте ими в настройках.",
+    "ar": "لا يعرض TidyByte التطبيقات بشكل فردي. أدِرها من الإعدادات.",
+    "he": "TidyByte אינו מציג אפליקציות בודדות. נהל אותן בהגדרות."
   },
   "platform_tidybyte_has_full_photo_access_but_the_library_returned_no_p": {
-    "draft": true,
-    "en": "TidyByte has full photo access, but the library returned no photos. If your gallery app shows photos, that is a permissions problem, and the steps below reset it."
+    "en": "TidyByte has full photo access, but the library returned no photos. If your gallery app shows photos, that is a permissions problem, and the steps below reset it.",
+    "hi": "TidyByte के पास फ़ोटो की पूरी अनुमति है, पर लाइब्रेरी से कोई फ़ोटो नहीं मिली। अगर आपका गैलरी ऐप फ़ोटो दिखाता है, तो यह अनुमति की समस्या है, और नीचे दिए चरण इसे रीसेट करते हैं।",
+    "bn": "TidyByte-এর ছবিতে পূর্ণ অ্যাক্সেস আছে, কিন্তু লাইব্রেরি কোনো ছবি ফেরত দেয়নি। আপনার গ্যালারি অ্যাপ ছবি দেখালে, এটি অনুমতির সমস্যা, এবং নিচের ধাপগুলো তা পুনরায় সেট করে।",
+    "ta": "TidyByte-க்கு புகைப்படங்களுக்கான முழு அணுகல் உள்ளது, ஆனால் நூலகம் எந்தப் புகைப்படத்தையும் தரவில்லை. உங்கள் கேலரி ஆப்ஸ் புகைப்படங்களைக் காட்டினால், அது அனுமதிச் சிக்கல்; கீழே உள்ள படிகள் அதை மீட்டமைக்கும்.",
+    "te": "TidyByteకు ఫోటోలకు పూర్తి యాక్సెస్ ఉంది, కానీ లైబ్రరీ ఏ ఫోటోలనూ ఇవ్వలేదు. మీ గ్యాలరీ యాప్ ఫోటోలు చూపిస్తే, అది అనుమతి సమస్య; కింది దశలు దాన్ని రీసెట్ చేస్తాయి.",
+    "mr": "TidyByte ला फोटोंचा पूर्ण प्रवेश आहे, पण लायब्ररीने एकही फोटो दिला नाही. तुमचे गॅलरी अ‍ॅप फोटो दाखवत असल्यास, ही परवानगीची समस्या आहे, आणि खालील पायऱ्या ती रीसेट करतात.",
+    "gu": "TidyByte પાસે ફોટોની સંપૂર્ણ ઍક્સેસ છે, પરંતુ લાઇબ્રેરીએ કોઈ ફોટો આપ્યા નથી. જો તમારી ગેલેરી ઍપ ફોટો બતાવે છે, તો તે પરવાનગીની સમસ્યા છે, અને નીચેના પગલાં તેને રીસેટ કરે છે.",
+    "kn": "TidyByte ಗೆ ಫೋಟೋಗಳ ಸಂಪೂರ್ಣ ಪ್ರವೇಶವಿದೆ, ಆದರೆ ಲೈಬ್ರರಿ ಯಾವುದೇ ಫೋಟೋ ನೀಡಲಿಲ್ಲ. ನಿಮ್ಮ ಗ್ಯಾಲರಿ ಆ್ಯಪ್ ಫೋಟೋ ತೋರಿಸಿದರೆ, ಅದು ಅನುಮತಿ ಸಮಸ್ಯೆ; ಕೆಳಗಿನ ಹಂತಗಳು ಅದನ್ನು ಮರುಹೊಂದಿಸುತ್ತವೆ.",
+    "ml": "TidyByte-ന് ഫോട്ടോകളിലേക്ക് പൂർണ്ണ ആക്സസ് ഉണ്ട്, പക്ഷേ ലൈബ്രറി ഫോട്ടോകളൊന്നും നൽകിയില്ല. നിങ്ങളുടെ ഗാലറി ആപ്പ് ഫോട്ടോകൾ കാണിക്കുന്നുവെങ്കിൽ, അത് അനുമതി പ്രശ്നമാണ്; താഴെയുള്ള ഘട്ടങ്ങൾ അത് പുനഃസജ്ജമാക്കും.",
+    "pa": "TidyByte ਕੋਲ ਫ਼ੋਟੋਆਂ ਦੀ ਪੂਰੀ ਐਕਸੈਸ ਹੈ, ਪਰ ਲਾਇਬ੍ਰੇਰੀ ਨੇ ਕੋਈ ਫ਼ੋਟੋ ਨਹੀਂ ਦਿੱਤੀ। ਜੇ ਤੁਹਾਡੀ ਗੈਲਰੀ ਐਪ ਫ਼ੋਟੋਆਂ ਦਿਖਾਉਂਦੀ ਹੈ, ਤਾਂ ਇਹ ਇਜਾਜ਼ਤ ਦੀ ਸਮੱਸਿਆ ਹੈ, ਅਤੇ ਹੇਠਾਂ ਦਿੱਤੇ ਕਦਮ ਇਸਨੂੰ ਰੀਸੈੱਟ ਕਰਦੇ ਹਨ।",
+    "es": "TidyByte tiene acceso completo a las fotos, pero la biblioteca no devolvió ninguna. Si tu app de galería muestra fotos, es un problema de permisos, y los pasos siguientes lo restablecen.",
+    "fr": "TidyByte a un accès complet aux photos, mais la bibliothèque n'en a renvoyé aucune. Si votre application Galerie affiche des photos, il s'agit d'un problème d'autorisations, que les étapes ci-dessous réinitialisent.",
+    "de": "TidyByte hat vollen Fotozugriff, aber die Mediathek hat keine Fotos zurückgegeben. Zeigt deine Galerie-App Fotos an, liegt ein Berechtigungsproblem vor, und die folgenden Schritte setzen es zurück.",
+    "pt-BR": "O TidyByte tem acesso total às fotos, mas a biblioteca não retornou nenhuma. Se o seu app de galeria mostra fotos, é um problema de permissões, e os passos abaixo o redefinem.",
+    "it": "TidyByte ha accesso completo alle foto, ma la libreria non ha restituito nessuna foto. Se la tua app Galleria mostra foto, si tratta di un problema di autorizzazioni, che i passaggi seguenti ripristinano.",
+    "ja": "TidyByte には写真への完全なアクセス権がありますが、ライブラリから写真が返されませんでした。ギャラリーアプリで写真が表示される場合は権限の問題で、以下の手順でリセットできます。",
+    "ko": "TidyByte에 사진 전체 접근 권한이 있지만 라이브러리에서 사진을 가져오지 못했습니다. 갤러리 앱에서 사진이 보인다면 권한 문제이며, 아래 단계로 재설정할 수 있습니다.",
+    "zh-Hans": "TidyByte 已获得完整照片访问权限，但媒体库未返回任何照片。如果您的相册应用能显示照片，则说明是权限问题，下列步骤可以将其重置。",
+    "ru": "TidyByte имеет полный доступ к фото, но медиатека не вернула ни одного. Если приложение «Галерея» показывает фото, проблема в разрешениях; шаги ниже её сбрасывают.",
+    "ar": "لدى TidyByte وصول كامل إلى الصور، لكن المكتبة لم تُرجع أي صور. إذا كان تطبيق المعرض يعرض الصور، فالمشكلة تتعلق بالأذونات، والخطوات أدناه تعيد ضبطها.",
+    "he": "ל-TidyByte יש גישה מלאה לתמונות, אבל הספרייה לא החזירה תמונות. אם אפליקציית הגלריה שלך מציגה תמונות, מדובר בבעיית הרשאות, והשלבים שלהלן מאפסים אותה."
   },
   "platform_tidybyte_reads_your_library_to_find_duplicates_blurry_shots": {
-    "draft": true,
-    "en": "TidyByte reads your library to find duplicates, blurry shots, and oversized files. It only ever changes what you approve. Android will ask for permission next."
+    "en": "TidyByte reads your library to find duplicates, blurry shots, and oversized files. It only ever changes what you approve. Android will ask for permission next.",
+    "hi": "TidyByte आपकी लाइब्रेरी पढ़कर डुप्लिकेट, धुंधली तस्वीरें और बहुत बड़ी फ़ाइलें ढूँढता है। यह केवल वही बदलता है जिसे आप मंज़ूरी देते हैं। इसके बाद Android अनुमति माँगेगा।",
+    "bn": "TidyByte আপনার লাইব্রেরি পড়ে ডুপ্লিকেট, ঝাপসা ছবি ও বড় ফাইল খুঁজে বের করে। আপনি যা অনুমোদন করেন, শুধু সেটাই বদলায়। এরপর Android অনুমতি চাইবে।",
+    "ta": "TidyByte உங்கள் நூலகத்தைப் படித்து, நகல்கள், மங்கலான படங்கள் மற்றும் பெரிய கோப்புகளைக் கண்டறியும். நீங்கள் அங்கீகரிப்பதை மட்டுமே அது மாற்றும். அடுத்து Android அனுமதி கேட்கும்.",
+    "te": "TidyByte మీ లైబ్రరీని చదివి నకిలీలు, అస్పష్ట షాట్లు, పెద్ద ఫైళ్లను కనుగొంటుంది. మీరు ఆమోదించినవాటినే అది మారుస్తుంది. తర్వాత Android అనుమతి అడుగుతుంది.",
+    "mr": "TidyByte तुमची लायब्ररी वाचून डुप्लिकेट, अस्पष्ट शॉट्स आणि मोठ्या फाइल्स शोधते. तुम्ही मंजूर केलेलेच ते बदलते. पुढे Android परवानगी मागेल.",
+    "gu": "TidyByte તમારી લાઇબ્રેરી વાંચીને ડુપ્લિકેટ, ઝાંખા શોટ અને મોટી ફાઇલો શોધે છે. તે ફક્ત તમે મંજૂર કરો તે જ બદલે છે. આગળ Android પરવાનગી માંગશે.",
+    "kn": "TidyByte ನಿಮ್ಮ ಲೈಬ್ರರಿಯನ್ನು ಓದಿ ನಕಲಿ, ಮಸುಕಾದ ಶಾಟ್‌ಗಳು ಮತ್ತು ದೊಡ್ಡ ಫೈಲ್‌ಗಳನ್ನು ಹುಡುಕುತ್ತದೆ. ನೀವು ಅನುಮೋದಿಸಿದ್ದನ್ನು ಮಾತ್ರ ಅದು ಬದಲಾಯಿಸುತ್ತದೆ. ಮುಂದೆ Android ಅನುಮತಿ ಕೇಳುತ್ತದೆ.",
+    "ml": "TidyByte നിങ്ങളുടെ ലൈബ്രറി വായിച്ച് ഡ്യൂപ്ലിക്കേറ്റുകൾ, മങ്ങിയ ഷോട്ടുകൾ, വലിയ ഫയലുകൾ എന്നിവ കണ്ടെത്തുന്നു. നിങ്ങൾ അംഗീകരിക്കുന്നത് മാത്രമേ അത് മാറ്റൂ. അടുത്തതായി Android അനുമതി ചോദിക്കും.",
+    "pa": "TidyByte ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਪੜ੍ਹ ਕੇ ਡੁਪਲੀਕੇਟ, ਧੁੰਦਲੀਆਂ ਤਸਵੀਰਾਂ ਅਤੇ ਵੱਡੀਆਂ ਫ਼ਾਈਲਾਂ ਲੱਭਦਾ ਹੈ। ਇਹ ਸਿਰਫ਼ ਉਹੀ ਬਦਲਦਾ ਹੈ ਜੋ ਤੁਸੀਂ ਮਨਜ਼ੂਰ ਕਰਦੇ ਹੋ। ਅਗਲੀ ਵਾਰ Android ਇਜਾਜ਼ਤ ਮੰਗੇਗਾ।",
+    "es": "TidyByte lee tu biblioteca para encontrar duplicadas, fotos borrosas y archivos muy grandes. Solo cambia lo que apruebas. Después, Android pedirá permiso.",
+    "fr": "TidyByte analyse votre bibliothèque pour trouver les doublons, les photos floues et les fichiers volumineux. Il ne modifie que ce que vous approuvez. Android vous demandera ensuite l'autorisation.",
+    "de": "TidyByte liest deine Mediathek, um Duplikate, unscharfe Fotos und übergroße Dateien zu finden. Es ändert nur, was du bestätigst. Als Nächstes fragt Android nach der Berechtigung.",
+    "pt-BR": "O TidyByte lê sua biblioteca para encontrar duplicadas, fotos desfocadas e arquivos muito grandes. Ele só altera o que você aprova. Em seguida, o Android pedirá permissão.",
+    "it": "TidyByte legge la tua libreria per trovare duplicati, foto sfocate e file troppo grandi. Modifica solo ciò che approvi. Poi Android chiederà l'autorizzazione.",
+    "ja": "TidyByte はライブラリを読み取り、重複、ぼやけた写真、大きすぎるファイルを検出します。変更されるのは、承認したものだけです。次に Android から権限の確認が表示されます。",
+    "ko": "TidyByte는 라이브러리를 읽어 중복 사진, 흐린 사진, 지나치게 큰 파일을 찾습니다. 승인한 항목만 변경됩니다. 다음으로 Android가 권한을 요청합니다.",
+    "zh-Hans": "TidyByte 会读取您的媒体库，查找重复照片、模糊照片和过大的文件。它只会更改您批准的内容。接下来，Android 会请求权限。",
+    "ru": "TidyByte читает медиатеку, чтобы найти дубликаты, размытые снимки и слишком большие файлы. Он меняет только то, что вы подтвердили. Далее Android запросит разрешение.",
+    "ar": "يقرأ TidyByte مكتبتك للعثور على المكرر والصور الضبابية والملفات كبيرة الحجم. ولا يغيّر إلا ما توافق عليه. وبعد ذلك سيطلب Android الإذن.",
+    "he": "TidyByte קורא את הספרייה שלך כדי למצוא כפילויות, תמונות מטושטשות וקבצים גדולים מדי. הוא משנה רק את מה שאתה מאשר. לאחר מכן Android יבקש הרשאה."
   },
   "platform_tidybyte_reviews_your_library_on_this_device_to_find_what_s": {
-    "draft": true,
-    "en": "TidyByte reviews your library on this device to find what's worth cleaning up. Nothing is uploaded, and nothing changes without your say-so. Android will ask for access next."
+    "en": "TidyByte reviews your library on this device to find what's worth cleaning up. Nothing is uploaded, and nothing changes without your say-so. Android will ask for access next.",
+    "hi": "TidyByte इस डिवाइस पर आपकी लाइब्रेरी की जाँच करता है, ताकि पता चले कि किसे साफ़ करना चाहिए। कुछ भी अपलोड नहीं होता, और आपकी मंज़ूरी के बिना कुछ नहीं बदलता। इसके बाद Android पहुँच की अनुमति माँगेगा।",
+    "bn": "TidyByte এই ডিভাইসেই আপনার লাইব্রেরি দেখে, কী পরিষ্কার করা উচিত তা খুঁজে বের করে। কিছুই আপলোড হয় না, এবং আপনার সম্মতি ছাড়া কিছু বদলায় না। এরপর Android অ্যাক্সেসের অনুমতি চাইবে।",
+    "ta": "TidyByte இந்தச் சாதனத்திலேயே உங்கள் நூலகத்தை ஆய்வு செய்து, எதைச் சுத்தம் செய்யலாம் என்று கண்டறியும். எதுவும் பதிவேற்றப்படாது; உங்கள் ஒப்புதல் இல்லாமல் எதுவும் மாறாது. அடுத்து Android அணுகலைக் கேட்கும்.",
+    "te": "TidyByte ఈ పరికరంలోనే మీ లైబ్రరీని పరిశీలించి, దేన్ని శుభ్రం చేయవచ్చో కనుగొంటుంది. ఏదీ అప్‌లోడ్ కాదు, మీ అనుమతి లేకుండా ఏదీ మారదు. తర్వాత Android యాక్సెస్ అడుగుతుంది.",
+    "mr": "TidyByte या डिव्हाइसवरच तुमची लायब्ररी तपासते आणि कशाची साफसफाई करावी ते शोधते. काहीही अपलोड होत नाही, आणि तुमच्या संमतीशिवाय काहीही बदलत नाही. पुढे Android प्रवेशाची परवानगी मागेल.",
+    "gu": "TidyByte આ ડિવાઇસ પર જ તમારી લાઇબ્રેરી તપાસે છે અને શું સાફ કરવા જેવું છે તે શોધે છે. કંઈ અપલોડ થતું નથી, અને તમારી સંમતિ વિના કંઈ બદલાતું નથી. આગળ Android ઍક્સેસ માંગશે.",
+    "kn": "TidyByte ಈ ಸಾಧನದಲ್ಲೇ ನಿಮ್ಮ ಲೈಬ್ರರಿಯನ್ನು ಪರಿಶೀಲಿಸಿ, ಯಾವುದನ್ನು ಸ್ವಚ್ಛಗೊಳಿಸಬೇಕು ಎಂದು ಹುಡುಕುತ್ತದೆ. ಏನನ್ನೂ ಅಪ್‌ಲೋಡ್ ಮಾಡುವುದಿಲ್ಲ, ನಿಮ್ಮ ಒಪ್ಪಿಗೆ ಇಲ್ಲದೆ ಏನೂ ಬದಲಾಗುವುದಿಲ್ಲ. ಮುಂದೆ Android ಪ್ರವೇಶ ಕೇಳುತ್ತದೆ.",
+    "ml": "TidyByte ഈ ഉപകരണത്തിൽ വെച്ചുതന്നെ നിങ്ങളുടെ ലൈബ്രറി പരിശോധിച്ച്, എന്ത് വൃത്തിയാക്കാമെന്ന് കണ്ടെത്തുന്നു. ഒന്നും അപ്‌ലോഡ് ചെയ്യില്ല; നിങ്ങളുടെ അനുമതിയില്ലാതെ ഒന്നും മാറില്ല. അടുത്തതായി Android ആക്സസ് ചോദിക്കും.",
+    "pa": "TidyByte ਇਸ ਡੀਵਾਈਸ 'ਤੇ ਹੀ ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਦੀ ਜਾਂਚ ਕਰਦਾ ਹੈ, ਤਾਂ ਜੋ ਪਤਾ ਲੱਗੇ ਕਿ ਕੀ ਸਾਫ਼ ਕਰਨਾ ਚਾਹੀਦਾ ਹੈ। ਕੁਝ ਵੀ ਅੱਪਲੋਡ ਨਹੀਂ ਹੁੰਦਾ, ਅਤੇ ਤੁਹਾਡੀ ਮਨਜ਼ੂਰੀ ਤੋਂ ਬਿਨਾਂ ਕੁਝ ਨਹੀਂ ਬਦਲਦਾ। ਅਗਲੀ ਵਾਰ Android ਪਹੁੰਚ ਮੰਗੇਗਾ।",
+    "es": "TidyByte revisa tu biblioteca en este dispositivo para encontrar lo que vale la pena limpiar. No se sube nada, y nada cambia sin tu consentimiento. Después, Android pedirá acceso.",
+    "fr": "TidyByte examine votre bibliothèque sur cet appareil pour repérer ce qui mérite d'être nettoyé. Rien n'est envoyé en ligne, et rien ne change sans votre accord. Android demandera ensuite l'accès.",
+    "de": "TidyByte prüft deine Mediathek auf diesem Gerät, um zu finden, was sich zu bereinigen lohnt. Es wird nichts hochgeladen, und nichts ändert sich ohne deine Zustimmung. Als Nächstes fragt Android nach dem Zugriff.",
+    "pt-BR": "O TidyByte analisa sua biblioteca neste dispositivo para encontrar o que vale a pena limpar. Nada é enviado, e nada muda sem a sua confirmação. Em seguida, o Android pedirá acesso.",
+    "it": "TidyByte esamina la tua libreria su questo dispositivo per trovare ciò che vale la pena pulire. Non viene caricato nulla e nulla cambia senza il tuo consenso. Poi Android chiederà l'accesso.",
+    "ja": "TidyByte はこの端末内でライブラリを確認し、整理すべき項目を見つけます。何もアップロードされず、ユーザーの同意なしに変更されることはありません。次に Android からアクセス許可の確認が表示されます。",
+    "ko": "TidyByte는 이 기기에서 라이브러리를 검토해 정리할 항목을 찾습니다. 아무것도 업로드되지 않으며, 사용자의 동의 없이는 아무것도 변경되지 않습니다. 다음으로 Android가 접근 권한을 요청합니다.",
+    "zh-Hans": "TidyByte 会在本设备上检查您的媒体库，找出值得清理的内容。不会上传任何内容，未经您同意不会更改任何内容。接下来，Android 会请求访问权限。",
+    "ru": "TidyByte проверяет медиатеку прямо на этом устройстве и находит то, что стоит очистить. Ничего не загружается, и без вашего согласия ничего не меняется. Далее Android запросит доступ.",
+    "ar": "يفحص TidyByte مكتبتك على هذا الجهاز ليجد ما يستحق التنظيف. لا يُرفع أي شيء، ولا يتغير أي شيء دون موافقتك. وبعد ذلك سيطلب Android الوصول.",
+    "he": "TidyByte בודק את הספרייה שלך במכשיר הזה כדי למצוא מה כדאי לנקות. שום דבר לא מועלה, ושום דבר לא משתנה בלי אישורך. לאחר מכן Android יבקש גישה."
   },
   "platform_timed_out_loading_the_photo_it_may_still_be_in_icloud_please": {
-    "draft": true,
-    "en": "Timed out loading the photo. Please try again."
+    "en": "Timed out loading the photo. Please try again.",
+    "hi": "फ़ोटो लोड होने में समय समाप्त हो गया। कृपया फिर से कोशिश करें।",
+    "bn": "ছবি লোড হতে সময় শেষ হয়ে গেছে। আবার চেষ্টা করুন।",
+    "ta": "புகைப்படத்தை ஏற்றும் நேரம் முடிந்தது. மீண்டும் முயற்சிக்கவும்.",
+    "te": "ఫోటో లోడ్ అవ్వడానికి సమయం మించిపోయింది. దయచేసి మళ్లీ ప్రయత్నించండి.",
+    "mr": "फोटो लोड होण्यास वेळ संपला. कृपया पुन्हा प्रयत्न करा.",
+    "gu": "ફોટો લોડ થવામાં સમય વીતી ગયો. કૃપા કરીને ફરી પ્રયાસ કરો.",
+    "kn": "ಫೋಟೋ ಲೋಡ್ ಮಾಡಲು ಸಮಯ ಮೀರಿತು. ದಯವಿಟ್ಟು ಮತ್ತೊಮ್ಮೆ ಪ್ರಯತ್ನಿಸಿ.",
+    "ml": "ഫോട്ടോ ലോഡ് ചെയ്യാൻ സമയം കഴിഞ്ഞു. വീണ്ടും ശ്രമിക്കുക.",
+    "pa": "ਫ਼ੋਟੋ ਲੋਡ ਕਰਨ ਦਾ ਸਮਾਂ ਖਤਮ ਹੋ ਗਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+    "es": "Se agotó el tiempo al cargar la foto. Vuelve a intentarlo.",
+    "fr": "Le délai de chargement de la photo a expiré. Réessayez.",
+    "de": "Das Laden des Fotos hat das Zeitlimit überschritten. Bitte versuche es erneut.",
+    "pt-BR": "Tempo esgotado ao carregar a foto. Tente novamente.",
+    "it": "Tempo scaduto durante il caricamento della foto. Riprova.",
+    "ja": "写真の読み込みがタイムアウトしました。もう一度お試しください。",
+    "ko": "사진을 불러오는 시간이 초과되었습니다. 다시 시도해 주세요.",
+    "zh-Hans": "加载照片超时。请重试。",
+    "ru": "Время загрузки фото истекло. Повторите попытку.",
+    "ar": "انتهت مهلة تحميل الصورة. يُرجى المحاولة مرة أخرى.",
+    "he": "טעינת התמונה חרגה מזמן ההמתנה. נסה שוב."
   },
   "platform_up_to_x_to_free_on_iphone": {
-    "draft": true,
-    "en": "Up to %s to free on this phone"
+    "en": "Up to %s to free on this phone",
+    "hi": "इस फ़ोन पर %s तक खाली हो सकता है",
+    "bn": "এই ফোনে %s পর্যন্ত খালি করা যাবে",
+    "ta": "இந்த ஃபோனில் %s வரை காலி செய்யலாம்",
+    "te": "ఈ ఫోన్‌లో %s వరకు ఖాళీ చేయవచ్చు",
+    "mr": "या फोनवर %s पर्यंत मोकळे होऊ शकते",
+    "gu": "આ ફોનમાં %s સુધી ખાલી થઈ શકે છે",
+    "kn": "ಈ ಫೋನ್‌ನಲ್ಲಿ %s ವರೆಗೆ ಖಾಲಿ ಮಾಡಬಹುದು",
+    "ml": "ഈ ഫോണിൽ %s വരെ ഒഴിവാക്കാം",
+    "pa": "ਇਸ ਫ਼ੋਨ ਵਿੱਚ %s ਤੱਕ ਖਾਲੀ ਹੋ ਸਕਦਾ ਹੈ",
+    "es": "Hasta %s para liberar en este teléfono",
+    "fr": "Jusqu'à %s à libérer sur ce téléphone",
+    "de": "Bis zu %s auf diesem Telefon freigeben",
+    "pt-BR": "Até %s para liberar neste telefone",
+    "it": "Fino a %s da liberare su questo telefono",
+    "ja": "この端末で最大 %s 空けられます",
+    "ko": "이 휴대전화에서 최대 %s 확보 가능",
+    "zh-Hans": "此手机最多可释放 %s",
+    "ru": "Можно освободить до %s на этом телефоне",
+    "ar": "يمكن تحرير حتى %s على هذا الهاتف",
+    "he": "עד %s לפינוי בטלפון הזה"
   },
   "platform_you_don_t_have_any_live_photos_in_your_library": {
-    "draft": true,
-    "en": "You don't have any motion photos in your library."
+    "en": "You don't have any motion photos in your library.",
+    "hi": "आपकी लाइब्रेरी में कोई मोशन फ़ोटो नहीं है।",
+    "bn": "আপনার লাইব্রেরিতে কোনো মোশন ফটো নেই।",
+    "ta": "உங்கள் நூலகத்தில் மோஷன் புகைப்படங்கள் எதுவும் இல்லை.",
+    "te": "మీ లైబ్రరీలో మోషన్ ఫోటోలు ఏవీ లేవు.",
+    "mr": "तुमच्या लायब्ररीत एकही मोशन फोटो नाही.",
+    "gu": "તમારી લાઇબ્રેરીમાં કોઈ મોશન ફોટો નથી.",
+    "kn": "ನಿಮ್ಮ ಲೈಬ್ರರಿಯಲ್ಲಿ ಯಾವುದೇ ಮೋಷನ್ ಫೋಟೋಗಳಿಲ್ಲ.",
+    "ml": "നിങ്ങളുടെ ലൈബ്രറിയിൽ മോഷൻ ഫോട്ടോകളൊന്നുമില്ല.",
+    "pa": "ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਕੋਈ ਮੋਸ਼ਨ ਫ਼ੋਟੋ ਨਹੀਂ ਹੈ।",
+    "es": "No tienes fotos en movimiento en tu biblioteca.",
+    "fr": "Vous n'avez aucune photo animée dans votre bibliothèque.",
+    "de": "Du hast keine Bewegungsfotos in deiner Mediathek.",
+    "pt-BR": "Você não tem fotos em movimento na sua biblioteca.",
+    "it": "Non hai foto in movimento nella tua libreria.",
+    "ja": "ライブラリにモーションフォトはありません。",
+    "ko": "라이브러리에 모션 사진이 없습니다.",
+    "zh-Hans": "您的媒体库中没有动态照片。",
+    "ru": "В вашей медиатеке нет фото с движением.",
+    "ar": "لا توجد صور متحركة في مكتبتك.",
+    "he": "אין לך תמונות נעות בספרייה."
   },
   "platform_converted_n_live_photo": {
-    "draft": true,
     "quantity": true,
     "en": {
       "one": "converted %d motion photo",
       "other": "converted %d motion photos"
+    },
+    "hi": {
+      "one": "%d मोशन फ़ोटो कन्वर्ट हुई",
+      "other": "%d मोशन फ़ोटो कन्वर्ट हुईं"
+    },
+    "bn": {
+      "one": "%dটি মোশন ফটো রূপান্তরিত হয়েছে",
+      "other": "%dটি মোশন ফটো রূপান্তরিত হয়েছে"
+    },
+    "ta": {
+      "one": "%d மோஷன் புகைப்படம் மாற்றப்பட்டது",
+      "other": "%d மோஷன் புகைப்படங்கள் மாற்றப்பட்டன"
+    },
+    "te": {
+      "one": "%d మోషన్ ఫోటో మార్చబడింది",
+      "other": "%d మోషన్ ఫోటోలు మార్చబడ్డాయి"
+    },
+    "mr": {
+      "one": "%d मोशन फोटो रूपांतरित झाला",
+      "other": "%d मोशन फोटो रूपांतरित झाले"
+    },
+    "gu": {
+      "one": "%d મોશન ફોટો કન્વર્ટ થયો",
+      "other": "%d મોશન ફોટો કન્વર્ટ થયા"
+    },
+    "kn": {
+      "one": "%d ಮೋಷನ್ ಫೋಟೋ ಪರಿವರ್ತಿಸಲಾಗಿದೆ",
+      "other": "%d ಮೋಷನ್ ಫೋಟೋಗಳನ್ನು ಪರಿವರ್ತಿಸಲಾಗಿದೆ"
+    },
+    "ml": {
+      "one": "%d മോഷൻ ഫോട്ടോ മാറ്റി",
+      "other": "%d മോഷൻ ഫോട്ടോകൾ മാറ്റി"
+    },
+    "pa": {
+      "one": "%d ਮੋਸ਼ਨ ਫ਼ੋਟੋ ਬਦਲੀ ਗਈ",
+      "other": "%d ਮੋਸ਼ਨ ਫ਼ੋਟੋਆਂ ਬਦਲੀਆਂ ਗਈਆਂ"
+    },
+    "es": {
+      "one": "%d foto en movimiento convertida",
+      "many": "%d fotos en movimiento convertidas",
+      "other": "%d fotos en movimiento convertidas"
+    },
+    "fr": {
+      "one": "%d photo animée convertie",
+      "many": "%d photos animées converties",
+      "other": "%d photos animées converties"
+    },
+    "de": {
+      "one": "%d Bewegungsfoto konvertiert",
+      "other": "%d Bewegungsfotos konvertiert"
+    },
+    "pt-BR": {
+      "one": "%d foto em movimento convertida",
+      "many": "%d fotos em movimento convertidas",
+      "other": "%d fotos em movimento convertidas"
+    },
+    "it": {
+      "one": "%d foto in movimento convertita",
+      "many": "%d foto in movimento convertite",
+      "other": "%d foto in movimento convertite"
+    },
+    "ja": {
+      "other": "%d 件のモーションフォトを変換しました"
+    },
+    "ko": {
+      "other": "모션 사진 %d장을 변환했습니다"
+    },
+    "zh-Hans": {
+      "other": "已转换 %d 张动态照片"
+    },
+    "ru": {
+      "one": "Конвертировано %d фото",
+      "few": "Конвертировано %d фото",
+      "many": "Конвертировано %d фото",
+      "other": "Конвертировано %d фото"
+    },
+    "ar": {
+      "zero": "تم تحويل %d صورة متحركة",
+      "one": "تم تحويل %d صورة متحركة",
+      "two": "تم تحويل %d صورتان متحركتان",
+      "few": "تم تحويل %d صور متحركة",
+      "many": "تم تحويل %d صورة متحركة",
+      "other": "تم تحويل %d صورة متحركة"
+    },
+    "he": {
+      "one": "%d תמונה נעה הומרה",
+      "two": "%d תמונות נעות הומרו",
+      "other": "%d תמונות נעות הומרו"
     }
   },
   "platform_ios_asks_for_photo_access_only_once_and_this_is_that_ask_tid": {
-    "draft": true,
-    "en": "Android will now ask for photo access. TidyByte then reviews your library on this device. Nothing is uploaded, and nothing changes without your review."
+    "en": "Android will now ask for photo access. TidyByte then reviews your library on this device. Nothing is uploaded, and nothing changes without your review.",
+    "hi": "अब Android फ़ोटो की अनुमति माँगेगा। इसके बाद TidyByte इस डिवाइस पर आपकी लाइब्रेरी की जाँच करता है। कुछ भी अपलोड नहीं होता, और आपकी समीक्षा के बिना कुछ नहीं बदलता।",
+    "bn": "এখন Android ফটোর অ্যাক্সেসের অনুমতি চাইবে। এরপর TidyByte এই ডিভাইসেই আপনার লাইব্রেরি দেখে। কিছুই আপলোড হয় না, এবং আপনার পর্যালোচনা ছাড়া কিছু বদলায় না।",
+    "ta": "இப்போது Android புகைப்பட அணுகலைக் கேட்கும். அதன் பிறகு TidyByte இந்தச் சாதனத்திலேயே உங்கள் நூலகத்தை ஆய்வு செய்யும். எதுவும் பதிவேற்றப்படாது; உங்கள் மதிப்பாய்வு இல்லாமல் எதுவும் மாறாது.",
+    "te": "ఇప్పుడు Android ఫోటోల యాక్సెస్ అడుగుతుంది. తర్వాత TidyByte ఈ పరికరంలోనే మీ లైబ్రరీని పరిశీలిస్తుంది. ఏదీ అప్‌లోడ్ కాదు, మీ సమీక్ష లేకుండా ఏదీ మారదు.",
+    "mr": "आता Android फोटो प्रवेशाची परवानगी मागेल. त्यानंतर TidyByte या डिव्हाइसवरच तुमची लायब्ररी तपासते. काहीही अपलोड होत नाही, आणि तुमच्या पुनरावलोकनाशिवाय काहीही बदलत नाही.",
+    "gu": "હવે Android ફોટોની ઍક્સેસ માંગશે. ત્યારબાદ TidyByte આ ડિવાઇસ પર જ તમારી લાઇબ્રેરી તપાસે છે. કંઈ અપલોડ થતું નથી, અને તમારી સમીક્ષા વિના કંઈ બદલાતું નથી.",
+    "kn": "ಈಗ Android ಫೋಟೋ ಪ್ರವೇಶ ಕೇಳುತ್ತದೆ. ನಂತರ TidyByte ಈ ಸಾಧನದಲ್ಲೇ ನಿಮ್ಮ ಲೈಬ್ರರಿಯನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ. ಏನನ್ನೂ ಅಪ್‌ಲೋಡ್ ಮಾಡುವುದಿಲ್ಲ, ನಿಮ್ಮ ಪರಿಶೀಲನೆ ಇಲ್ಲದೆ ಏನೂ ಬದಲಾಗುವುದಿಲ್ಲ.",
+    "ml": "ഇനി Android ഫോട്ടോ ആക്സസ് ചോദിക്കും. തുടർന്ന് TidyByte ഈ ഉപകരണത്തിൽ വെച്ചുതന്നെ നിങ്ങളുടെ ലൈബ്രറി പരിശോധിക്കുന്നു. ഒന്നും അപ്‌ലോഡ് ചെയ്യില്ല; നിങ്ങളുടെ പരിശോധനയില്ലാതെ ഒന്നും മാറില്ല.",
+    "pa": "ਹੁਣ Android ਫ਼ੋਟੋ ਐਕਸੈਸ ਦੀ ਇਜਾਜ਼ਤ ਮੰਗੇਗਾ। ਫਿਰ TidyByte ਇਸ ਡੀਵਾਈਸ 'ਤੇ ਹੀ ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਦੀ ਸਮੀਖਿਆ ਕਰਦਾ ਹੈ। ਕੁਝ ਵੀ ਅੱਪਲੋਡ ਨਹੀਂ ਹੁੰਦਾ, ਅਤੇ ਤੁਹਾਡੀ ਸਮੀਖਿਆ ਤੋਂ ਬਿਨਾਂ ਕੁਝ ਨਹੀਂ ਬਦਲਦਾ।",
+    "es": "Android pedirá ahora el acceso a las fotos. Después, TidyByte revisa tu biblioteca en este dispositivo. No se sube nada, y nada cambia sin tu revisión.",
+    "fr": "Android va maintenant demander l'accès aux photos. TidyByte examine ensuite votre bibliothèque sur cet appareil. Rien n'est envoyé en ligne, et rien ne change sans votre validation.",
+    "de": "Android fragt jetzt nach dem Fotozugriff. Danach prüft TidyByte deine Mediathek auf diesem Gerät. Es wird nichts hochgeladen, und nichts ändert sich ohne deine Prüfung.",
+    "pt-BR": "O Android agora pedirá acesso às fotos. Em seguida, o TidyByte analisa sua biblioteca neste dispositivo. Nada é enviado, e nada muda sem a sua revisão.",
+    "it": "Android chiederà ora l'accesso alle foto. Poi TidyByte esamina la tua libreria su questo dispositivo. Non viene caricato nulla e nulla cambia senza la tua revisione.",
+    "ja": "次に Android から写真へのアクセス許可を求められます。その後、TidyByte がこの端末内でライブラリを確認します。何もアップロードされず、確認なしに変更されることはありません。",
+    "ko": "이제 Android가 사진 접근 권한을 요청합니다. 그다음 TidyByte가 이 기기에서 라이브러리를 검토합니다. 아무것도 업로드되지 않으며, 사용자의 검토 없이는 아무것도 변경되지 않습니다.",
+    "zh-Hans": "接下来，Android 会请求照片访问权限。之后，TidyByte 会在本设备上检查您的媒体库。不会上传任何内容，未经您审阅不会更改任何内容。",
+    "ru": "Сейчас Android запросит доступ к фото. Затем TidyByte проверит медиатеку на этом устройстве. Ничего не загружается, и без вашей проверки ничего не меняется.",
+    "ar": "سيطلب Android الآن الوصول إلى الصور. ثم يفحص TidyByte مكتبتك على هذا الجهاز. لا يُرفع أي شيء، ولا يتغير أي شيء دون مراجعتك.",
+    "he": "Android יבקש עכשיו גישה לתמונות. לאחר מכן TidyByte בודק את הספרייה שלך במכשיר הזה. שום דבר לא מועלה, ושום דבר לא משתנה בלי הבדיקה שלך."
   },
   "platform_ios_is_blocking_tidybyte_from_your_library_and_it_will_not_a": {
-    "draft": true,
-    "en": "Android is blocking TidyByte from your library, and it will not ask again. Settings is the only way back: turn photo access on there and everything here starts working again."
+    "en": "Android is blocking TidyByte from your library, and it will not ask again. Settings is the only way back: turn photo access on there and everything here starts working again.",
+    "hi": "Android आपकी लाइब्रेरी तक TidyByte की पहुँच रोक रहा है, और वह दोबारा नहीं पूछेगा। वापस जाने का एकमात्र रास्ता सेटिंग है: वहाँ फ़ोटो की अनुमति चालू करें, और यहाँ सब कुछ फिर से काम करने लगेगा।",
+    "bn": "Android আপনার লাইব্রেরিতে TidyByte-এর প্রবেশ আটকে দিয়েছে, এবং সে আর জিজ্ঞাসা করবে না। ফিরে যাওয়ার একমাত্র উপায় সেটিংস: সেখানে ফটোর অনুমতি চালু করুন, তাহলে এখানকার সবকিছু আবার কাজ করবে।",
+    "ta": "Android உங்கள் நூலகத்துக்கான TidyByte அணுகலைத் தடுத்துள்ளது, மீண்டும் கேட்காது. திரும்பும் ஒரே வழி அமைப்புகள்: அங்கே புகைப்பட அணுகலை இயக்குங்கள்; இங்குள்ள அனைத்தும் மீண்டும் வேலை செய்யத் தொடங்கும்.",
+    "te": "Android మీ లైబ్రరీకి TidyByte యాక్సెస్‌ను బ్లాక్ చేసింది, మళ్లీ అడగదు. తిరిగి వెళ్లే ఏకైక మార్గం సెట్టింగ్‌లు: అక్కడ ఫోటో యాక్సెస్‌ను ఆన్ చేయండి; ఇక్కడ ప్రతిదీ మళ్లీ పనిచేయడం మొదలవుతుంది.",
+    "mr": "Android तुमच्या लायब्ररीमधील TidyByte चा प्रवेश अडवत आहे, आणि ते पुन्हा विचारणार नाही. परत जाण्याचा एकमेव मार्ग सेटिंग्ज आहे: तिथे फोटो प्रवेश सुरू करा, आणि इथले सर्व काही पुन्हा सुरू होईल.",
+    "gu": "Android તમારી લાઇબ્રેરીમાંથી TidyByte ને અવરોધે છે, અને તે ફરી પૂછશે નહીં. પાછા જવાનો એકમાત્ર રસ્તો સેટિંગ્સ છે: ત્યાં ફોટોની ઍક્સેસ ચાલુ કરો, પછી અહીંનું બધું ફરી કામ કરવાનું શરૂ કરશે.",
+    "kn": "Android ನಿಮ್ಮ ಲೈಬ್ರರಿಯಿಂದ TidyByte ಅನ್ನು ತಡೆಹಿಡಿದಿದೆ, ಮತ್ತು ಅದು ಮತ್ತೆ ಕೇಳುವುದಿಲ್ಲ. ಹಿಂತಿರುಗಲು ಇರುವ ಏಕೈಕ ದಾರಿ ಸೆಟ್ಟಿಂಗ್ಸ್: ಅಲ್ಲಿ ಫೋಟೋ ಪ್ರವೇಶವನ್ನು ಆನ್ ಮಾಡಿ; ಇಲ್ಲಿನ ಎಲ್ಲವೂ ಮತ್ತೆ ಕೆಲಸ ಮಾಡಲು ಪ್ರಾರಂಭಿಸುತ್ತದೆ.",
+    "ml": "നിങ്ങളുടെ ലൈബ്രറിയിലേക്കുള്ള TidyByte-ന്റെ ആക്സസ് Android തടഞ്ഞിരിക്കുന്നു; അത് വീണ്ടും ചോദിക്കില്ല. തിരികെ പോകാനുള്ള ഏക വഴി ക്രമീകരണമാണ്: അവിടെ ഫോട്ടോ ആക്സസ് ഓണാക്കുക; ഇവിടെയുള്ളതെല്ലാം വീണ്ടും പ്രവർത്തിച്ചു തുടങ്ങും.",
+    "pa": "Android ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਤੱਕ TidyByte ਦੀ ਪਹੁੰਚ ਰੋਕ ਰਿਹਾ ਹੈ, ਅਤੇ ਉਹ ਦੁਬਾਰਾ ਨਹੀਂ ਪੁੱਛੇਗਾ। ਵਾਪਸ ਜਾਣ ਦਾ ਇਕੋ ਰਸਤਾ ਸੈਟਿੰਗਾਂ ਹਨ: ਉੱਥੇ ਫ਼ੋਟੋ ਐਕਸੈਸ ਚਾਲੂ ਕਰੋ, ਫਿਰ ਇੱਥੇ ਸਭ ਕੁਝ ਮੁੜ ਕੰਮ ਕਰਨ ਲੱਗੇਗਾ।",
+    "es": "Android bloquea el acceso de TidyByte a tu biblioteca y no volverá a preguntar. Ajustes es la única vía: activa allí el acceso a las fotos y todo lo de aquí volverá a funcionar.",
+    "fr": "Android bloque l'accès de TidyByte à votre bibliothèque et ne demandera plus. Paramètres est le seul moyen de revenir en arrière : activez-y l'accès aux photos, et tout ici refonctionnera.",
+    "de": "Android blockiert den Zugriff von TidyByte auf deine Mediathek und fragt nicht erneut. Der einzige Weg zurück sind die Einstellungen: Aktiviere dort den Fotozugriff, dann funktioniert hier alles wieder.",
+    "pt-BR": "O Android está bloqueando o acesso do TidyByte à sua biblioteca, e não vai perguntar de novo. Só é possível voltar pelas Configurações: ative lá o acesso às fotos, e tudo aqui volta a funcionar.",
+    "it": "Android sta bloccando l'accesso di TidyByte alla tua libreria e non chiederà di nuovo. L'unico modo per tornare indietro sono le Impostazioni: attiva lì l'accesso alle foto e tutto qui tornerà a funzionare.",
+    "ja": "Android によって TidyByte のライブラリへのアクセスがブロックされており、再び確認されることはありません。元に戻す方法は設定のみです。そこで写真へのアクセスをオンにすると、ここの機能がすべて再び動作します。",
+    "ko": "Android가 라이브러리에 대한 TidyByte의 접근을 차단했으며, 다시 묻지 않습니다. 되돌릴 방법은 설정뿐입니다. 거기서 사진 접근을 켜면 여기의 모든 기능이 다시 작동합니다.",
+    "zh-Hans": "Android 已阻止 TidyByte 访问您的媒体库，且不会再次询问。唯一的恢复方式是“设置”：在那里开启照片访问权限，此处的所有功能便会恢复正常。",
+    "ru": "Android блокирует доступ TidyByte к медиатеке и больше не будет спрашивать. Вернуть доступ можно только в настройках: включите там доступ к фото, и всё здесь снова заработает.",
+    "ar": "يحظر Android وصول TidyByte إلى مكتبتك، ولن يطلب الإذن مرة أخرى. الطريق الوحيد للعودة هو الإعدادات: فعّل هناك الوصول إلى الصور، وسيعمل كل شيء هنا مرة أخرى.",
+    "he": "Android חוסם את הגישה של TidyByte לספרייה שלך, והוא לא ישאל שוב. הדרך היחידה לחזור היא דרך ההגדרות: הפעל שם את הגישה לתמונות, וכל מה שכאן יתחיל לעבוד שוב."
   },
   "platform_ios_will_ask_you_to_confirm_deleted_items_go_to_recently_del": {
-    "draft": true,
-    "en": "Android will ask you to confirm. Deleted items go to the trash, where you can restore them for 30 days."
+    "en": "Android will ask you to confirm. Deleted items go to the trash, where you can restore them for 30 days.",
+    "hi": "Android आपसे पुष्टि माँगेगा। हटाए गए आइटम ट्रैश में जाते हैं, जहाँ से आप इन्हें 30 दिनों तक वापस ला सकते हैं।",
+    "bn": "Android আপনার কাছে নিশ্চিতকরণ চাইবে। মুছে ফেলা আইটেম ট্র্যাশে যায়, যেখান থেকে আপনি ৩০ দিন পর্যন্ত সেগুলো ফিরিয়ে আনতে পারেন।",
+    "ta": "Android உங்களிடம் உறுதிப்படுத்தக் கேட்கும். நீக்கிய உருப்படிகள் குப்பைத் தொட்டிக்குச் செல்லும், அங்கிருந்து 30 நாட்கள் வரை மீட்டெடுக்கலாம்.",
+    "te": "Android మిమ్మల్ని నిర్ధారించమని అడుగుతుంది. తొలగించిన ఐటెమ్‌లు ట్రాష్‌కు వెళ్తాయి; అక్కడి నుంచి 30 రోజుల వరకు వాటిని పునరుద్ధరించవచ్చు.",
+    "mr": "Android तुम्हाला पुष्टी करण्यास सांगेल. हटवलेले आयटम ट्रॅशमध्ये जातात, जिथून तुम्ही 30 दिवसांपर्यंत ते पुनर्संचयित करू शकता.",
+    "gu": "Android તમને પુષ્ટિ કરવા માટે કહેશે. કાઢી નાખેલી આઇટમ ટ્રૅશમાં જાય છે, જ્યાંથી તમે 30 દિવસ સુધી તેને પાછી લાવી શકો છો.",
+    "kn": "Android ನಿಮ್ಮನ್ನು ದೃಢೀಕರಿಸಲು ಕೇಳುತ್ತದೆ. ಅಳಿಸಿದ ಐಟಂಗಳು ಟ್ರ್ಯಾಶ್‌ಗೆ ಹೋಗುತ್ತವೆ; ಅಲ್ಲಿಂದ 30 ದಿನಗಳವರೆಗೆ ಅವುಗಳನ್ನು ಮರುಸ್ಥಾಪಿಸಬಹುದು.",
+    "ml": "ഉറപ്പാക്കാൻ Android നിങ്ങളോട് ചോദിക്കും. ഇല്ലാതാക്കിയ ഇനങ്ങൾ ട്രാഷിലേക്ക് പോകും; അവിടെനിന്ന് 30 ദിവസം വരെ വീണ്ടെടുക്കാം.",
+    "pa": "Android ਤੁਹਾਨੂੰ ਪੁਸ਼ਟੀ ਕਰਨ ਲਈ ਕਹੇਗਾ। ਮਿਟਾਈਆਂ ਆਈਟਮਾਂ ਟ੍ਰੈਸ਼ ਵਿੱਚ ਜਾਂਦੀਆਂ ਹਨ, ਜਿੱਥੋਂ ਤੁਸੀਂ 30 ਦਿਨਾਂ ਤੱਕ ਉਹਨਾਂ ਨੂੰ ਵਾਪਸ ਲਿਆ ਸਕਦੇ ਹੋ।",
+    "es": "Android te pedirá que confirmes. Los elementos eliminados van a la papelera, desde donde puedes restaurarlos durante 30 días.",
+    "fr": "Android vous demandera de confirmer. Les éléments supprimés vont dans la corbeille, où vous pouvez les restaurer pendant 30 jours.",
+    "de": "Android fragt dich zur Bestätigung. Gelöschte Objekte landen im Papierkorb, aus dem du sie 30 Tage lang wiederherstellen kannst.",
+    "pt-BR": "O Android pedirá para você confirmar. Os itens excluídos vão para a lixeira, onde você pode restaurá-los por 30 dias.",
+    "it": "Android ti chiederà di confermare. Gli elementi eliminati vanno nel cestino, da cui puoi ripristinarli per 30 giorni.",
+    "ja": "Android から確認が求められます。削除した項目はゴミ箱に移動し、30 日間は元に戻せます。",
+    "ko": "Android가 확인을 요청합니다. 삭제된 항목은 휴지통으로 이동하며, 30일 동안 복원할 수 있습니다.",
+    "zh-Hans": "Android 会要求您确认。已删除的项目会移至回收站，您可以在 30 天内将其还原。",
+    "ru": "Android попросит подтвердить действие. Удалённые элементы попадают в корзину, где их можно восстановить в течение 30 дней.",
+    "ar": "سيطلب Android منك التأكيد. تنتقل العناصر المحذوفة إلى سلة المهملات، ويمكنك استعادتها خلال 30 يومًا.",
+    "he": "Android יבקש ממך לאשר. פריטים שנמחקו עוברים לפח האשפה, שממנו אפשר לשחזר אותם למשך 30 ימים."
   },
   "platform_iphone": {
-    "draft": true,
-    "en": "This phone"
+    "en": "This phone",
+    "hi": "यह फ़ोन",
+    "bn": "এই ফোন",
+    "ta": "இந்த ஃபோன்",
+    "te": "ఈ ఫోన్",
+    "mr": "हा फोन",
+    "gu": "આ ફોન",
+    "kn": "ಈ ಫೋನ್",
+    "ml": "ഈ ഫോൺ",
+    "pa": "ਇਹ ਫ਼ੋਨ",
+    "es": "Este teléfono",
+    "fr": "Ce téléphone",
+    "de": "Dieses Telefon",
+    "pt-BR": "Este telefone",
+    "it": "Questo telefono",
+    "ja": "この端末",
+    "ko": "이 휴대전화",
+    "zh-Hans": "此手机",
+    "ru": "Этот телефон",
+    "ar": "هذا الهاتف",
+    "he": "הטלפון הזה"
   },
   "platform_the_live_photos": {
-    "draft": true,
-    "en": "the motion photos"
+    "en": "the motion photos",
+    "hi": "मोशन फ़ोटो",
+    "bn": "মোশন ফটোগুলো",
+    "ta": "மோஷன் புகைப்படங்கள்",
+    "te": "మోషన్ ఫోటోలు",
+    "mr": "मोशन फोटो",
+    "gu": "મોશન ફોટો",
+    "kn": "ಮೋಷನ್ ಫೋಟೋಗಳು",
+    "ml": "മോഷൻ ഫോട്ടോകൾ",
+    "pa": "ਮੋਸ਼ਨ ਫ਼ੋਟੋਆਂ",
+    "es": "las fotos en movimiento",
+    "fr": "les photos animées",
+    "de": "die Bewegungsfotos",
+    "pt-BR": "as fotos em movimento",
+    "it": "le foto in movimento",
+    "ja": "モーションフォト",
+    "ko": "모션 사진",
+    "zh-Hans": "动态照片",
+    "ru": "фото с движением",
+    "ar": "الصور المتحركة",
+    "he": "התמונות הנעות"
   },
   "platform_the_still_image_of_each_live_photo_as_a_new_photo": {
-    "draft": true,
-    "en": "the still image of each motion photo as a new photo"
+    "en": "the still image of each motion photo as a new photo",
+    "hi": "हर मोशन फ़ोटो की स्थिर छवि को नई फ़ोटो के रूप में",
+    "bn": "প্রতিটি মোশন ফটোর স্থির ছবি নতুন ফটো হিসেবে",
+    "ta": "ஒவ்வொரு மோஷன் புகைப்படத்தின் நிலையான படத்தைப் புதிய புகைப்படமாக",
+    "te": "ప్రతి మోషన్ ఫోటో యొక్క స్టిల్ ఇమేజ్‌ను కొత్త ఫోటోగా",
+    "mr": "प्रत्येक मोशन फोटोची स्थिर प्रतिमा नवीन फोटो म्हणून",
+    "gu": "દરેક મોશન ફોટોની સ્થિર છબી નવા ફોટો તરીકે",
+    "kn": "ಪ್ರತಿ ಮೋಷನ್ ಫೋಟೋದ ಸ್ಥಿರ ಚಿತ್ರವನ್ನು ಹೊಸ ಫೋಟೋವಾಗಿ",
+    "ml": "ഓരോ മോഷൻ ഫോട്ടോയുടെയും നിശ്ചല ചിത്രം പുതിയ ഫോട്ടോയായി",
+    "pa": "ਹਰ ਮੋਸ਼ਨ ਫ਼ੋਟੋ ਦੀ ਸਥਿਰ ਤਸਵੀਰ ਨਵੀਂ ਫ਼ੋਟੋ ਵਜੋਂ",
+    "es": "la imagen fija de cada foto en movimiento como foto nueva",
+    "fr": "l'image fixe de chaque photo animée, en tant que nouvelle photo",
+    "de": "das Standbild jedes Bewegungsfotos als neues Foto",
+    "pt-BR": "a imagem fixa de cada foto em movimento como uma nova foto",
+    "it": "l'immagine fissa di ogni foto in movimento come nuova foto",
+    "ja": "各モーションフォトの静止画を新しい写真として",
+    "ko": "각 모션 사진의 정지 이미지를 새 사진으로",
+    "zh-Hans": "将每张动态照片的静态图像保存为新照片",
+    "ru": "неподвижное изображение каждого фото с движением как новое фото",
+    "ar": "الصورة الثابتة لكل صورة متحركة كصورة جديدة",
+    "he": "התמונה הסטילס של כל תמונה נעה כתמונה חדשה"
   },
   "platform_x_of_media_will_be_deleted_from_photos": {
-    "draft": true,
-    "en": "%s of media will be moved to the trash."
+    "en": "%s of media will be moved to the trash.",
+    "hi": "%s मीडिया ट्रैश में ले जाया जाएगा।",
+    "bn": "%s মিডিয়া ট্র্যাশে সরানো হবে।",
+    "ta": "%s மீடியா குப்பைத் தொட்டிக்கு நகர்த்தப்படும்.",
+    "te": "%s మీడియా ట్రాష్‌కు తరలించబడుతుంది.",
+    "mr": "%s मीडिया ट्रॅशमध्ये हलवले जाईल.",
+    "gu": "%s મીડિયા ટ્રૅશમાં ખસેડવામાં આવશે.",
+    "kn": "%s ಮಾಧ್ಯಮವನ್ನು ಟ್ರ್ಯಾಶ್‌ಗೆ ಸರಿಸಲಾಗುತ್ತದೆ.",
+    "ml": "%s മീഡിയ ട്രാഷിലേക്ക് മാറ്റും.",
+    "pa": "%s ਮੀਡੀਆ ਟ੍ਰੈਸ਼ ਵਿੱਚ ਲਿਜਾਇਆ ਜਾਵੇਗਾ।",
+    "es": "%s de contenido se moverá a la papelera.",
+    "fr": "%s de médias seront déplacés vers la corbeille.",
+    "de": "%s Medien werden in den Papierkorb verschoben.",
+    "pt-BR": "%s de mídia serão movidos para a lixeira.",
+    "it": "%s di contenuti verranno spostati nel cestino.",
+    "ja": "%s のメディアをゴミ箱に移動します。",
+    "ko": "%s의 미디어가 휴지통으로 이동됩니다.",
+    "zh-Hans": "将移动 %s 媒体到回收站。",
+    "ru": "%s медиафайлов будут перемещены в корзину.",
+    "ar": "سيتم نقل %s من الوسائط إلى سلة المهملات.",
+    "he": "%s מדיה יועברו לפח האשפה."
   },
   "platform_n_photo_could_not_be_scored_from_a_local_image": {
-    "draft": true,
     "quantity": true,
     "en": {
       "one": "%d photo could not be scored.",
       "other": "%d photos could not be scored."
+    },
+    "hi": {
+      "one": "%d फ़ोटो का स्कोर नहीं हो सका।",
+      "other": "%d फ़ोटो का स्कोर नहीं हो सका।"
+    },
+    "bn": {
+      "one": "%dটি ছবির স্কোর করা যায়নি।",
+      "other": "%dটি ছবির স্কোর করা যায়নি।"
+    },
+    "ta": {
+      "one": "%d புகைப்படத்தை மதிப்பிட முடியவில்லை.",
+      "other": "%d புகைப்படங்களை மதிப்பிட முடியவில்லை."
+    },
+    "te": {
+      "one": "%d ఫోటోకు స్కోర్ చేయలేకపోయాం.",
+      "other": "%d ఫోటోలకు స్కోర్ చేయలేకపోయాం."
+    },
+    "mr": {
+      "one": "%d फोटोचा स्कोअर काढता आला नाही.",
+      "other": "%d फोटोंचा स्कोअर काढता आला नाही."
+    },
+    "gu": {
+      "one": "%d ફોટોનો સ્કોર કરી શકાયો નથી.",
+      "other": "%d ફોટાનો સ્કોર કરી શકાયો નથી."
+    },
+    "kn": {
+      "one": "%d ಫೋಟೋಗೆ ಸ್ಕೋರ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
+      "other": "%d ಫೋಟೋಗಳಿಗೆ ಸ್ಕೋರ್ ಮಾಡಲಾಗಲಿಲ್ಲ."
+    },
+    "ml": {
+      "one": "%d ഫോട്ടോയ്ക്ക് സ്കോർ നൽകാനായില്ല.",
+      "other": "%d ഫോട്ടോകൾക്ക് സ്കോർ നൽകാനായില്ല."
+    },
+    "pa": {
+      "one": "%d ਫ਼ੋਟੋ ਦਾ ਸਕੋਰ ਨਹੀਂ ਹੋ ਸਕਿਆ।",
+      "other": "%d ਫ਼ੋਟੋਆਂ ਦਾ ਸਕੋਰ ਨਹੀਂ ਹੋ ਸਕਿਆ।"
+    },
+    "es": {
+      "one": "%d foto no se pudo puntuar.",
+      "many": "%d fotos no se pudieron puntuar.",
+      "other": "%d fotos no se pudieron puntuar."
+    },
+    "fr": {
+      "one": "%d photo n'a pas pu être évaluée.",
+      "many": "%d photos n'ont pas pu être évaluées.",
+      "other": "%d photos n'ont pas pu être évaluées."
+    },
+    "de": {
+      "one": "%d Foto konnte nicht bewertet werden.",
+      "other": "%d Fotos konnten nicht bewertet werden."
+    },
+    "pt-BR": {
+      "one": "%d foto não pôde ser avaliada.",
+      "many": "%d fotos não puderam ser avaliadas.",
+      "other": "%d fotos não puderam ser avaliadas."
+    },
+    "it": {
+      "one": "%d foto non è stata valutata.",
+      "many": "%d foto non sono state valutate.",
+      "other": "%d foto non sono state valutate."
+    },
+    "ja": {
+      "other": "%d 枚の写真を評価できませんでした。"
+    },
+    "ko": {
+      "other": "사진 %d장을 평가하지 못했습니다."
+    },
+    "zh-Hans": {
+      "other": "有 %d 张照片无法评分。"
+    },
+    "ru": {
+      "one": "Не удалось оценить %d фото.",
+      "few": "Не удалось оценить %d фото.",
+      "many": "Не удалось оценить %d фото.",
+      "other": "Не удалось оценить %d фото."
+    },
+    "ar": {
+      "zero": "تعذّر تقييم %d صورة.",
+      "one": "تعذّر تقييم %d صورة.",
+      "two": "تعذّر تقييم %d صورتين.",
+      "few": "تعذّر تقييم %d صور.",
+      "many": "تعذّر تقييم %d صورة.",
+      "other": "تعذّر تقييم %d صورة."
+    },
+    "he": {
+      "one": "לא ניתן היה לדרג %d תמונה.",
+      "two": "לא ניתן היה לדרג %d תמונות.",
+      "other": "לא ניתן היה לדרג %d תמונות."
     }
   },
   "platform_n_photo_had_no_local_analysis_image": {
-    "draft": true,
     "quantity": true,
     "en": {
       "one": "%d photo had no image to analyze.",
       "other": "%d photos had no image to analyze."
+    },
+    "hi": {
+      "one": "%d फ़ोटो में विश्लेषण के लिए कोई छवि नहीं थी।",
+      "other": "%d फ़ोटो में विश्लेषण के लिए कोई छवि नहीं थी।"
+    },
+    "bn": {
+      "one": "%dটি ছবিতে বিশ্লেষণের জন্য কোনো ছবি ছিল না।",
+      "other": "%dটি ছবিতে বিশ্লেষণের জন্য কোনো ছবি ছিল না।"
+    },
+    "ta": {
+      "one": "%d புகைப்படத்தில் பகுப்பாய்வு செய்ய படம் இல்லை.",
+      "other": "%d புகைப்படங்களில் பகுப்பாய்வு செய்ய படம் இல்லை."
+    },
+    "te": {
+      "one": "%d ఫోటోలో విశ్లేషించడానికి చిత్రం లేదు.",
+      "other": "%d ఫోటోలలో విశ్లేషించడానికి చిత్రం లేదు."
+    },
+    "mr": {
+      "one": "%d फोटोमध्ये विश्लेषणासाठी प्रतिमा नव्हती.",
+      "other": "%d फोटोंमध्ये विश्लेषणासाठी प्रतिमा नव्हती."
+    },
+    "gu": {
+      "one": "%d ફોટોમાં વિશ્લેષણ માટે છબી નહોતી.",
+      "other": "%d ફોટામાં વિશ્લેષણ માટે છબી નહોતી."
+    },
+    "kn": {
+      "one": "%d ಫೋಟೋದಲ್ಲಿ ವಿಶ್ಲೇಷಣೆಗೆ ಚಿತ್ರ ಇರಲಿಲ್ಲ.",
+      "other": "%d ಫೋಟೋಗಳಲ್ಲಿ ವಿಶ್ಲೇಷಣೆಗೆ ಚಿತ್ರ ಇರಲಿಲ್ಲ."
+    },
+    "ml": {
+      "one": "%d ഫോട്ടോയിൽ വിശകലനം ചെയ്യാൻ ചിത്രമില്ല.",
+      "other": "%d ഫോട്ടോകളിൽ വിശകലനം ചെയ്യാൻ ചിത്രമില്ല."
+    },
+    "pa": {
+      "one": "%d ਫ਼ੋਟੋ ਵਿੱਚ ਵਿਸ਼ਲੇਸ਼ਣ ਲਈ ਕੋਈ ਤਸਵੀਰ ਨਹੀਂ ਸੀ।",
+      "other": "%d ਫ਼ੋਟੋਆਂ ਵਿੱਚ ਵਿਸ਼ਲੇਸ਼ਣ ਲਈ ਕੋਈ ਤਸਵੀਰ ਨਹੀਂ ਸੀ।"
+    },
+    "es": {
+      "one": "%d foto no tenía imagen para analizar.",
+      "many": "%d fotos no tenían imagen para analizar.",
+      "other": "%d fotos no tenían imagen para analizar."
+    },
+    "fr": {
+      "one": "%d photo n'avait pas d'image à analyser.",
+      "many": "%d photos n'avaient pas d'image à analyser.",
+      "other": "%d photos n'avaient pas d'image à analyser."
+    },
+    "de": {
+      "one": "%d Foto hatte kein Bild zur Analyse.",
+      "other": "%d Fotos hatten kein Bild zur Analyse."
+    },
+    "pt-BR": {
+      "one": "%d foto não tinha imagem para analisar.",
+      "many": "%d fotos não tinham imagem para analisar.",
+      "other": "%d fotos não tinham imagem para analisar."
+    },
+    "it": {
+      "one": "%d foto non aveva un'immagine da analizzare.",
+      "many": "%d foto non avevano un'immagine da analizzare.",
+      "other": "%d foto non avevano un'immagine da analizzare."
+    },
+    "ja": {
+      "other": "%d 枚の写真に分析用の画像がありませんでした。"
+    },
+    "ko": {
+      "other": "사진 %d장에 분석할 이미지가 없었습니다."
+    },
+    "zh-Hans": {
+      "other": "有 %d 张照片没有可供分析的图像。"
+    },
+    "ru": {
+      "one": "У %d фото не было изображения для анализа.",
+      "few": "У %d фото не было изображения для анализа.",
+      "many": "У %d фото не было изображения для анализа.",
+      "other": "У %d фото не было изображения для анализа."
+    },
+    "ar": {
+      "zero": "لا توجد صورة للتحليل في %d صورة.",
+      "one": "لا توجد صورة للتحليل في %d صورة.",
+      "two": "لا توجد صورة للتحليل في %d صورتين.",
+      "few": "لا توجد صورة للتحليل في %d صور.",
+      "many": "لا توجد صورة للتحليل في %d صورة.",
+      "other": "لا توجد صورة للتحليل في %d صورة."
+    },
+    "he": {
+      "one": "%d תמונה לא כללה תמונה לניתוח.",
+      "two": "%d תמונות לא כללו תמונה לניתוח.",
+      "other": "%d תמונות לא כללו תמונה לניתוח."
     }
   },
   "platform_n_photos_could_not_be_indexed_from_a_local_image": {
-    "draft": true,
     "quantity": true,
     "en": {
       "one": "%d photo could not be indexed.",
       "other": "%d photos could not be indexed."
+    },
+    "hi": {
+      "one": "%d फ़ोटो को इंडेक्स नहीं किया जा सका।",
+      "other": "%d फ़ोटो को इंडेक्स नहीं किया जा सका।"
+    },
+    "bn": {
+      "one": "%dটি ছবি ইনডেক্স করা যায়নি।",
+      "other": "%dটি ছবি ইনডেক্স করা যায়নি।"
+    },
+    "ta": {
+      "one": "%d புகைப்படத்தை அட்டவணைப்படுத்த முடியவில்லை.",
+      "other": "%d புகைப்படங்களை அட்டவணைப்படுத்த முடியவில்லை."
+    },
+    "te": {
+      "one": "%d ఫోటోను ఇండెక్స్ చేయలేకపోయాం.",
+      "other": "%d ఫోటోలను ఇండెక్స్ చేయలేకపోయాం."
+    },
+    "mr": {
+      "one": "%d फोटो इंडेक्स करता आला नाही.",
+      "other": "%d फोटो इंडेक्स करता आले नाहीत."
+    },
+    "gu": {
+      "one": "%d ફોટો ઇન્ડેક્સ કરી શકાયો નથી.",
+      "other": "%d ફોટા ઇન્ડેક્સ કરી શકાયા નથી."
+    },
+    "kn": {
+      "one": "%d ಫೋಟೋವನ್ನು ಇಂಡೆಕ್ಸ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
+      "other": "%d ಫೋಟೋಗಳನ್ನು ಇಂಡೆಕ್ಸ್ ಮಾಡಲಾಗಲಿಲ್ಲ."
+    },
+    "ml": {
+      "one": "%d ഫോട്ടോ ഇൻഡെക്സ് ചെയ്യാനായില്ല.",
+      "other": "%d ഫോട്ടോകൾ ഇൻഡെക്സ് ചെയ്യാനായില്ല."
+    },
+    "pa": {
+      "one": "%d ਫ਼ੋਟੋ ਇੰਡੈਕਸ ਨਹੀਂ ਹੋ ਸਕੀ।",
+      "other": "%d ਫ਼ੋਟੋਆਂ ਇੰਡੈਕਸ ਨਹੀਂ ਹੋ ਸਕੀਆਂ।"
+    },
+    "es": {
+      "one": "%d foto no se pudo indexar.",
+      "many": "%d fotos no se pudieron indexar.",
+      "other": "%d fotos no se pudieron indexar."
+    },
+    "fr": {
+      "one": "%d photo n'a pas pu être indexée.",
+      "many": "%d photos n'ont pas pu être indexées.",
+      "other": "%d photos n'ont pas pu être indexées."
+    },
+    "de": {
+      "one": "%d Foto konnte nicht indexiert werden.",
+      "other": "%d Fotos konnten nicht indexiert werden."
+    },
+    "pt-BR": {
+      "one": "%d foto não pôde ser indexada.",
+      "many": "%d fotos não puderam ser indexadas.",
+      "other": "%d fotos não puderam ser indexadas."
+    },
+    "it": {
+      "one": "%d foto non è stata indicizzata.",
+      "many": "%d foto non sono state indicizzate.",
+      "other": "%d foto non sono state indicizzate."
+    },
+    "ja": {
+      "other": "%d 枚の写真をインデックス化できませんでした。"
+    },
+    "ko": {
+      "other": "사진 %d장을 색인하지 못했습니다."
+    },
+    "zh-Hans": {
+      "other": "有 %d 张照片无法建立索引。"
+    },
+    "ru": {
+      "one": "Не удалось проиндексировать %d фото.",
+      "few": "Не удалось проиндексировать %d фото.",
+      "many": "Не удалось проиндексировать %d фото.",
+      "other": "Не удалось проиндексировать %d фото."
+    },
+    "ar": {
+      "zero": "تعذّرت فهرسة %d صورة.",
+      "one": "تعذّرت فهرسة %d صورة.",
+      "two": "تعذّرت فهرسة %d صورتين.",
+      "few": "تعذّرت فهرسة %d صور.",
+      "many": "تعذّرت فهرسة %d صورة.",
+      "other": "تعذّرت فهرسة %d صورة."
+    },
+    "he": {
+      "one": "לא ניתן היה לאנדקס %d תמונה.",
+      "two": "לא ניתן היה לאנדקס %d תמונות.",
+      "other": "לא ניתן היה לאנדקס %d תמונות."
     }
   },
   "platform_albums_need_full_access": {
-    "draft": true,
-    "en": "Albums Need Access to All Photos"
+    "en": "Albums Need Access to All Photos",
+    "hi": "एलबम के लिए सभी फ़ोटो तक पहुँच चाहिए",
+    "bn": "অ্যালবামের জন্য সব ছবিতে অ্যাক্সেস দরকার",
+    "ta": "ஆல்பங்களுக்கு எல்லாப் புகைப்படங்களுக்கும் அணுகல் தேவை",
+    "te": "ఆల్బమ్‌లకు అన్ని ఫోటోలకు యాక్సెస్ కావాలి",
+    "mr": "अल्बमसाठी सर्व फोटोंचा प्रवेश आवश्यक",
+    "gu": "આલ્બમ માટે બધા ફોટોની ઍક્સેસ જરૂરી છે",
+    "kn": "ಆಲ್ಬಮ್‌ಗಳಿಗೆ ಎಲ್ಲಾ ಫೋಟೋಗಳ ಪ್ರವೇಶ ಬೇಕು",
+    "ml": "ആൽബങ്ങൾക്ക് എല്ലാ ഫോട്ടോകളിലേക്കും ആക്സസ് വേണം",
+    "pa": "ਐਲਬਮਾਂ ਲਈ ਸਾਰੀਆਂ ਫ਼ੋਟੋਆਂ ਦੀ ਐਕਸੈਸ ਚਾਹੀਦੀ ਹੈ",
+    "es": "Los álbumes necesitan acceso a todas las fotos",
+    "fr": "Les albums ont besoin d'accéder à toutes les photos",
+    "de": "Alben benötigen Zugriff auf alle Fotos",
+    "pt-BR": "Os álbuns precisam de acesso a todas as fotos",
+    "it": "Gli album richiedono l'accesso a tutte le foto",
+    "ja": "アルバムにはすべての写真へのアクセスが必要です",
+    "ko": "앨범에는 모든 사진에 대한 접근 권한이 필요합니다",
+    "zh-Hans": "相册需要访问所有照片",
+    "ru": "Для альбомов нужен доступ ко всем фото",
+    "ar": "تحتاج الألبومات إلى الوصول إلى كل الصور",
+    "he": "אלבומים דורשים גישה לכל התמונות"
   },
   "platform_albums_group_this_media_their_names_do_not_verify_which_app": {
-    "draft": true,
-    "en": "Albums group this media; their names do not verify which app saved it. Deleting moves these files to the trash, so the chat app can no longer show them."
+    "en": "Albums group this media; their names do not verify which app saved it. Deleting moves these files to the trash, so the chat app can no longer show them.",
+    "hi": "एलबम इस मीडिया को समूहित करते हैं; उनके नाम यह सत्यापित नहीं करते कि इसे किस ऐप ने सहेजा। इन फ़ाइलों को हटाने से ये ट्रैश में चली जाती हैं, इसलिए चैट ऐप इन्हें अब नहीं दिखा पाएगा।",
+    "bn": "অ্যালবাম এই মিডিয়াকে গোষ্ঠীবদ্ধ করে; তাদের নাম যাচাই করে না কোন অ্যাপ এটি সংরক্ষণ করেছে। এই ফাইলগুলো মুছলে সেগুলো ট্র্যাশে যাবে, তাই চ্যাট অ্যাপ আর সেগুলো দেখাতে পারবে না।",
+    "ta": "ஆல்பங்கள் இந்த மீடியாவைத் தொகுக்கின்றன; அவற்றின் பெயர்கள் எந்த ஆப் இதைச் சேமித்தது என்பதை உறுதிப்படுத்தாது. இந்தக் கோப்புகளை நீக்கினால் அவை குப்பைத் தொட்டிக்குச் செல்லும், அதனால் சாட் ஆப் இனி அவற்றைக் காட்ட முடியாது.",
+    "te": "ఆల్బమ్‌లు ఈ మీడియాను సమూహపరుస్తాయి; వాటి పేర్లు ఏ యాప్ దీన్ని సేవ్ చేసిందో నిర్ధారించవు. ఈ ఫైళ్లను తొలగిస్తే అవి ట్రాష్‌కు వెళ్తాయి, కాబట్టి చాట్ యాప్ వాటిని ఇక చూపించలేదు.",
+    "mr": "अल्बम हा मीडिया गटबद्ध करतात; त्यांची नावे कोणत्या अ‍ॅपने तो जतन केला हे पडताळत नाहीत. या फाइल्स हटवल्यास त्या ट्रॅशमध्ये जातील, त्यामुळे चॅट अ‍ॅप त्या आता दाखवू शकणार नाही.",
+    "gu": "આલ્બમ આ મીડિયાને જૂથબદ્ધ કરે છે; તેમના નામ ચકાસતા નથી કે કઈ ઍપે તેને સાચવ્યું હતું. આ ફાઇલો કાઢી નાખવાથી તે ટ્રૅશમાં જશે, તેથી ચેટ ઍપ હવે તેમને બતાવી શકશે નહીં.",
+    "kn": "ಆಲ್ಬಮ್‌ಗಳು ಈ ಮಾಧ್ಯಮವನ್ನು ಗುಂಪು ಮಾಡುತ್ತವೆ; ಅವುಗಳ ಹೆಸರುಗಳು ಯಾವ ಆ್ಯಪ್ ಇದನ್ನು ಉಳಿಸಿದೆ ಎಂದು ಪರಿಶೀಲಿಸುವುದಿಲ್ಲ. ಇವುಗಳನ್ನು ಅಳಿಸಿದರೆ ಫೈಲ್‌ಗಳು ಟ್ರ್ಯಾಶ್‌ಗೆ ಹೋಗುತ್ತವೆ, ಆದ್ದರಿಂದ ಚಾಟ್ ಆ್ಯಪ್ ಅವುಗಳನ್ನು ಇನ್ನು ತೋರಿಸಲಾಗುವುದಿಲ್ಲ.",
+    "ml": "ആൽബങ്ങൾ ഈ മീഡിയയെ ഗ്രൂപ്പ് ചെയ്യുന്നു; അവയുടെ പേരുകൾ ഏത് ആപ്പാണ് ഇത് സേവ് ചെയ്തതെന്ന് സ്ഥിരീകരിക്കുന്നില്ല. ഇവ ഇല്ലാതാക്കിയാൽ ഫയലുകൾ ട്രാഷിലേക്ക് പോകും; അതോടെ ചാറ്റ് ആപ്പിന് അവ ഇനി കാണിക്കാനാകില്ല.",
+    "pa": "ਐਲਬਮਾਂ ਇਸ ਮੀਡੀਆ ਨੂੰ ਸਮੂਹ ਕਰਦੀਆਂ ਹਨ; ਉਹਨਾਂ ਦੇ ਨਾਮ ਇਹ ਪੁਸ਼ਟੀ ਨਹੀਂ ਕਰਦੇ ਕਿ ਇਸਨੂੰ ਕਿਸ ਐਪ ਨੇ ਸੇਵ ਕੀਤਾ। ਇਹਨਾਂ ਫ਼ਾਈਲਾਂ ਨੂੰ ਮਿਟਾਉਣ ਨਾਲ ਇਹ ਟ੍ਰੈਸ਼ ਵਿੱਚ ਜਾਣਗੀਆਂ, ਇਸ ਲਈ ਚੈਟ ਐਪ ਇਹਨਾਂ ਨੂੰ ਹੁਣ ਨਹੀਂ ਦਿਖਾ ਸਕੇਗੀ।",
+    "es": "Los álbumes agrupan este contenido; sus nombres no confirman qué app lo guardó. Al eliminar, estos archivos van a la papelera, por lo que la app de chat ya no podrá mostrarlos.",
+    "fr": "Les albums regroupent ces médias ; leurs noms ne permettent pas de savoir quelle application les a enregistrés. La suppression envoie ces fichiers vers la corbeille, et l'application de messagerie ne pourra plus les afficher.",
+    "de": "Alben gruppieren diese Medien; ihre Namen zeigen nicht, welche App sie gespeichert hat. Beim Löschen landen diese Dateien im Papierkorb, sodass die Chat-App sie nicht mehr anzeigen kann.",
+    "pt-BR": "Os álbuns agrupam esta mídia; os nomes deles não confirmam qual app a salvou. Ao excluir, estes arquivos vão para a lixeira, e o app de mensagens não poderá mais exibi-los.",
+    "it": "Gli album raggruppano questi contenuti; i loro nomi non dicono quale app li ha salvati. Eliminando, questi file finiscono nel cestino e l'app di chat non potrà più mostrarli.",
+    "ja": "アルバムはこのメディアをまとめますが、名前から保存元のアプリは確認できません。これらのファイルを削除するとゴミ箱に移動し、チャットアプリで表示できなくなります。",
+    "ko": "앨범은 이 미디어를 묶어 보여주지만, 앨범 이름으로는 어떤 앱이 저장했는지 확인할 수 없습니다. 이 파일을 삭제하면 휴지통으로 이동하므로 채팅 앱에서 더 이상 표시되지 않습니다.",
+    "zh-Hans": "相册会对这些媒体进行分组；相册名称无法确认是哪个应用保存的。删除后，这些文件会移至回收站，因此聊天应用将无法再显示它们。",
+    "ru": "Альбомы объединяют эти файлы; их названия не показывают, какое приложение сохранило файлы. При удалении файлы попадут в корзину, и приложение для чатов больше не сможет их показать.",
+    "ar": "تجمع الألبومات هذه الوسائط؛ ولا تؤكد أسماؤها أي تطبيق حفظها. وعند الحذف تنتقل هذه الملفات إلى سلة المهملات، فلن يتمكن تطبيق الدردشة من عرضها بعد الآن.",
+    "he": "אלבומים מקבצים את המדיה הזו; השמות שלהם לא מאשרים איזו אפליקציה שמרה אותה. מחיקה תעביר את הקבצים האלה לפח האשפה, ואפליקציית הצ'אט לא תוכל יותר להציג אותם."
   },
   "platform_copies_kept_both_versions_are_in_your_library_delete_either": {
-    "draft": true,
-    "en": "Copies kept. Both versions are in your library; delete either one in your gallery app."
+    "en": "Copies kept. Both versions are in your library; delete either one in your gallery app.",
+    "hi": "कॉपी रखी गईं। दोनों वर्शन आपकी लाइब्रेरी में हैं; अपने गैलरी ऐप में कोई भी एक हटाएँ।",
+    "bn": "কপি রাখা হয়েছে। দুটি সংস্করণই আপনার লাইব্রেরিতে আছে; আপনার গ্যালারি অ্যাপে যেকোনো একটি মুছুন।",
+    "ta": "நகல்கள் வைக்கப்பட்டன. இரண்டு பதிப்புகளும் உங்கள் நூலகத்தில் உள்ளன; உங்கள் கேலரி ஆப்ஸில் ஏதாவது ஒன்றை நீக்குங்கள்.",
+    "te": "కాపీలు ఉంచబడ్డాయి. రెండు వెర్షన్లూ మీ లైబ్రరీలో ఉన్నాయి; మీ గ్యాలరీ యాప్‌లో ఏదో ఒకటి తొలగించండి.",
+    "mr": "प्रती ठेवल्या. दोन्ही आवृत्त्या तुमच्या लायब्ररीत आहेत; तुमच्या गॅलरी अ‍ॅपमध्ये यापैकी एक हटवा.",
+    "gu": "નકલો રાખવામાં આવી. બંને વર્ઝન તમારી લાઇબ્રેરીમાં છે; તમારી ગેલેરી ઍપમાં એક કાઢી નાખો.",
+    "kn": "ಪ್ರತಿಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ. ಎರಡೂ ಆವೃತ್ತಿಗಳು ನಿಮ್ಮ ಲೈಬ್ರರಿಯಲ್ಲಿವೆ; ನಿಮ್ಮ ಗ್ಯಾಲರಿ ಆ್ಯಪ್‌ನಲ್ಲಿ ಒಂದನ್ನು ಅಳಿಸಿ.",
+    "ml": "പകർപ്പുകൾ സൂക്ഷിച്ചു. രണ്ട് പതിപ്പുകളും നിങ്ങളുടെ ലൈബ്രറിയിലുണ്ട്; ഗാലറി ആപ്പിൽ ഒന്ന് ഇല്ലാതാക്കുക.",
+    "pa": "ਕਾਪੀਆਂ ਰੱਖੀਆਂ ਗਈਆਂ। ਦੋਵੇਂ ਵਰਜਨ ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਹਨ; ਆਪਣੀ ਗੈਲਰੀ ਐਪ ਵਿੱਚੋਂ ਕੋਈ ਇੱਕ ਮਿਟਾਓ।",
+    "es": "Copias conservadas. Ambas versiones están en tu biblioteca; elimina una de ellas en tu app de galería.",
+    "fr": "Copies conservées. Les deux versions sont dans votre bibliothèque ; supprimez l'une des deux dans votre application Galerie.",
+    "de": "Kopien behalten. Beide Versionen sind in deiner Mediathek; lösche eine davon in deiner Galerie-App.",
+    "pt-BR": "Cópias mantidas. As duas versões estão na sua biblioteca; exclua uma delas no seu app de galeria.",
+    "it": "Copie conservate. Entrambe le versioni sono nella tua libreria; elimina una delle due nell'app Galleria.",
+    "ja": "コピーを保持しました。両方のバージョンがライブラリにあります。ギャラリーアプリでどちらか一方を削除してください。",
+    "ko": "사본을 유지했습니다. 두 버전 모두 라이브러리에 있습니다. 갤러리 앱에서 하나를 삭제하세요.",
+    "zh-Hans": "已保留副本。两个版本都在您的媒体库中；请在相册应用中删除其中一个。",
+    "ru": "Копии сохранены. Обе версии есть в медиатеке; удалите любую из них в приложении «Галерея».",
+    "ar": "تم الاحتفاظ بالنسخ. النسختان موجودتان في مكتبتك؛ احذف إحداهما من تطبيق المعرض.",
+    "he": "העותקים נשמרו. שתי הגרסאות נמצאות בספרייה שלך; מחק אחת מהן באפליקציית הגלריה."
   },
   "platform_delete_n_items_from_photos": {
-    "draft": true,
     "quantity": true,
     "en": {
       "one": "Move %d item to trash?",
       "other": "Move %d items to trash?"
+    },
+    "hi": {
+      "one": "%d आइटम ट्रैश में ले जाएँ?",
+      "other": "%d आइटम ट्रैश में ले जाएँ?"
+    },
+    "bn": {
+      "one": "%dটি আইটেম ট্র্যাশে সরাবেন?",
+      "other": "%dটি আইটেম ট্র্যাশে সরাবেন?"
+    },
+    "ta": {
+      "one": "%d உருப்படியைக் குப்பைத் தொட்டிக்கு நகர்த்தவா?",
+      "other": "%d உருப்படிகளைக் குப்பைத் தொட்டிக்கு நகர்த்தவா?"
+    },
+    "te": {
+      "one": "%d ఐటెమ్‌ను ట్రాష్‌కు తరలించాలా?",
+      "other": "%d ఐటెమ్‌లను ట్రాష్‌కు తరలించాలా?"
+    },
+    "mr": {
+      "one": "%d आयटम ट्रॅशमध्ये हलवायचा?",
+      "other": "%d आयटम ट्रॅशमध्ये हलवायचे?"
+    },
+    "gu": {
+      "one": "%d આઇટમ ટ્રૅશમાં ખસેડવી છે?",
+      "other": "%d આઇટમ ટ્રૅશમાં ખસેડવી છે?"
+    },
+    "kn": {
+      "one": "%d ಐಟಂ ಅನ್ನು ಟ್ರ್ಯಾಶ್‌ಗೆ ಸರಿಸಬೇಕೇ?",
+      "other": "%d ಐಟಂಗಳನ್ನು ಟ್ರ್ಯಾಶ್‌ಗೆ ಸರಿಸಬೇಕೇ?"
+    },
+    "ml": {
+      "one": "%d ഇനം ട്രാഷിലേക്ക് മാറ്റണോ?",
+      "other": "%d ഇനങ്ങൾ ട്രാഷിലേക്ക് മാറ്റണോ?"
+    },
+    "pa": {
+      "one": "%d ਆਈਟਮ ਟ੍ਰੈਸ਼ ਵਿੱਚ ਲਿਜਾਈਏ?",
+      "other": "%d ਆਈਟਮਾਂ ਟ੍ਰੈਸ਼ ਵਿੱਚ ਲਿਜਾਈਏ?"
+    },
+    "es": {
+      "one": "¿Mover %d elemento a la papelera?",
+      "many": "¿Mover %d elementos a la papelera?",
+      "other": "¿Mover %d elementos a la papelera?"
+    },
+    "fr": {
+      "one": "Déplacer %d élément vers la corbeille ?",
+      "many": "Déplacer %d éléments vers la corbeille ?",
+      "other": "Déplacer %d éléments vers la corbeille ?"
+    },
+    "de": {
+      "one": "%d Objekt in den Papierkorb verschieben?",
+      "other": "%d Objekte in den Papierkorb verschieben?"
+    },
+    "pt-BR": {
+      "one": "Mover %d item para a lixeira?",
+      "many": "Mover %d itens para a lixeira?",
+      "other": "Mover %d itens para a lixeira?"
+    },
+    "it": {
+      "one": "Spostare %d elemento nel cestino?",
+      "many": "Spostare %d elementi nel cestino?",
+      "other": "Spostare %d elementi nel cestino?"
+    },
+    "ja": {
+      "other": "%d 件の項目をゴミ箱に移動しますか？"
+    },
+    "ko": {
+      "other": "항목 %d개를 휴지통으로 이동하시겠습니까?"
+    },
+    "zh-Hans": {
+      "other": "要将 %d 项移到回收站吗？"
+    },
+    "ru": {
+      "one": "Переместить %d элемент в корзину?",
+      "few": "Переместить %d элемента в корзину?",
+      "many": "Переместить %d элементов в корзину?",
+      "other": "Переместить %d элементов в корзину?"
+    },
+    "ar": {
+      "zero": "هل تريد نقل %d عنصر إلى سلة المهملات؟",
+      "one": "هل تريد نقل %d عنصر إلى سلة المهملات؟",
+      "two": "هل تريد نقل %d عنصرين إلى سلة المهملات؟",
+      "few": "هل تريد نقل %d عناصر إلى سلة المهملات؟",
+      "many": "هل تريد نقل %d عنصر إلى سلة المهملات؟",
+      "other": "هل تريد نقل %d عنصر إلى سلة المهملات؟"
+    },
+    "he": {
+      "one": "להעביר %d פריט לפח האשפה?",
+      "two": "להעביר %d פריטים לפח האשפה?",
+      "other": "להעביר %d פריטים לפח האשפה?"
     }
   },
   "platform_full_access": {
-    "draft": true,
-    "en": "Allow all"
+    "en": "Allow all",
+    "hi": "सभी की अनुमति दें",
+    "bn": "সবকিছুর অনুমতি দিন",
+    "ta": "அனைத்தையும் அனுமதி",
+    "te": "అన్నింటికీ అనుమతించు",
+    "mr": "सर्वांना परवानगी द्या",
+    "gu": "બધાને મંજૂરી આપો",
+    "kn": "ಎಲ್ಲವನ್ನೂ ಅನುಮತಿಸಿ",
+    "ml": "എല്ലാം അനുവദിക്കുക",
+    "pa": "ਸਭ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ",
+    "es": "Permitir todo",
+    "fr": "Tout autoriser",
+    "de": "Alle zulassen",
+    "pt-BR": "Permitir tudo",
+    "it": "Consenti tutto",
+    "ja": "すべて許可",
+    "ko": "모두 허용",
+    "zh-Hans": "全部允许",
+    "ru": "Разрешить все",
+    "ar": "السماح بالكل",
+    "he": "אפשר הכול"
   },
   "platform_in_settings_tap_photos_and_choose_full_access": {
-    "draft": true,
-    "en": "In Settings, tap Permissions > Photos and videos, then choose Allow all."
+    "en": "In Settings, tap Permissions > Photos and videos, then choose Allow all.",
+    "hi": "सेटिंग में जाकर अनुमतियाँ > फ़ोटो और वीडियो पर टैप करें, फिर सभी की अनुमति दें चुनें।",
+    "bn": "সেটিংসে গিয়ে অনুমতি > ছবি ও ভিডিওতে ট্যাপ করুন, তারপর সবকিছুর অনুমতি দিন বেছে নিন।",
+    "ta": "அமைப்புகளில், அனுமதிகள் > புகைப்படங்கள் மற்றும் வீடியோக்களைத் தட்டி, அனைத்தையும் அனுமதி என்பதைத் தேர்வுசெய்க.",
+    "te": "సెట్టింగ్‌లలో, అనుమతులు > ఫోటోలు, వీడియోలను ట్యాప్ చేసి, అన్నింటికీ అనుమతించు ఎంచుకోండి.",
+    "mr": "सेटिंग्जमध्ये, परवानग्या > फोटो आणि व्हिडिओ यावर टॅप करा, नंतर सर्वांना परवानगी द्या निवडा.",
+    "gu": "સેટિંગ્સમાં, પરવાનગીઓ > ફોટો અને વિડિયો પર ટૅપ કરો, પછી બધાને મંજૂરી આપો પસંદ કરો.",
+    "kn": "ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ, ಅನುಮತಿಗಳು > ಫೋಟೋಗಳು ಮತ್ತು ವೀಡಿಯೊಗಳನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ, ನಂತರ ಎಲ್ಲವನ್ನೂ ಅನುಮತಿಸಿ ಆಯ್ಕೆಮಾಡಿ.",
+    "ml": "ക്രമീകരണത്തിൽ, അനുമതികൾ > ഫോട്ടോകളും വീഡിയോകളും ടാപ്പ് ചെയ്ത് എല്ലാം അനുവദിക്കുക തിരഞ്ഞെടുക്കുക.",
+    "pa": "ਸੈਟਿੰਗਾਂ ਵਿੱਚ, ਇਜਾਜ਼ਤਾਂ > ਫ਼ੋਟੋਆਂ ਅਤੇ ਵੀਡੀਓ 'ਤੇ ਟੈਪ ਕਰੋ, ਫਿਰ ਸਭ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ ਚੁਣੋ।",
+    "es": "En Ajustes, toca Permisos > Fotos y vídeos y elige Permitir todo.",
+    "fr": "Dans Paramètres, appuyez sur Autorisations > Photos et vidéos, puis choisissez Tout autoriser.",
+    "de": "Tippe in den Einstellungen auf Berechtigungen > Fotos und Videos und wähle Alle zulassen.",
+    "pt-BR": "Em Configurações, toque em Permissões > Fotos e vídeos e escolha Permitir tudo.",
+    "it": "In Impostazioni, tocca Autorizzazioni > Foto e video, quindi scegli Consenti tutto.",
+    "ja": "設定で「権限」>「写真と動画」をタップし、「すべて許可」を選択します。",
+    "ko": "설정에서 권한 > 사진 및 동영상을 탭한 다음 모두 허용을 선택하세요.",
+    "zh-Hans": "在“设置”中，点按“权限”>“照片和视频”，然后选择“全部允许”。",
+    "ru": "В настройках откройте «Разрешения» > «Фото и видео» и выберите «Разрешить все».",
+    "ar": "في الإعدادات، اضغط على الأذونات > الصور والفيديو، ثم اختر السماح بالكل.",
+    "he": "בהגדרות, הקש על הרשאות > תמונות וסרטונים, ובחר אפשר הכול."
   },
   "platform_in_settings_turn_tidybyte_s_photos_access_off_then_on_again": {
-    "draft": true,
-    "en": "In Settings, tap Permissions > Photos and videos. Choose Don't allow, then choose Allow all."
+    "en": "In Settings, tap Permissions > Photos and videos. Choose Don't allow, then choose Allow all.",
+    "hi": "सेटिंग में जाकर अनुमतियाँ > फ़ोटो और वीडियो पर टैप करें। अनुमति न दें चुनें, फिर सभी की अनुमति दें चुनें।",
+    "bn": "সেটিংসে গিয়ে অনুমতি > ছবি ও ভিডিওতে ট্যাপ করুন। অনুমতি দেবেন না বেছে নিন, তারপর সবকিছুর অনুমতি দিন বেছে নিন।",
+    "ta": "அமைப்புகளில், அனுமதிகள் > புகைப்படங்கள் மற்றும் வீடியோக்களைத் தட்டவும். அனுமதிக்க வேண்டாம் என்பதைத் தேர்வுசெய்து, பின்னர் அனைத்தையும் அனுமதி என்பதைத் தேர்வுசெய்க.",
+    "te": "సెట్టింగ్‌లలో, అనుమతులు > ఫోటోలు, వీడియోలను ట్యాప్ చేయండి. అనుమతించవద్దు ఎంచుకోండి, తర్వాత అన్నింటికీ అనుమతించు ఎంచుకోండి.",
+    "mr": "सेटिंग्जमध्ये, परवानग्या > फोटो आणि व्हिडिओ यावर टॅप करा. परवानगी देऊ नका निवडा, नंतर सर्वांना परवानगी द्या निवडा.",
+    "gu": "સેટિંગ્સમાં, પરવાનગીઓ > ફોટો અને વિડિયો પર ટૅપ કરો. મંજૂરી ન આપો પસંદ કરો, પછી બધાને મંજૂરી આપો પસંદ કરો.",
+    "kn": "ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ, ಅನುಮತಿಗಳು > ಫೋಟೋಗಳು ಮತ್ತು ವೀಡಿಯೊಗಳನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ. ಅನುಮತಿಸಬೇಡ ಆಯ್ಕೆಮಾಡಿ, ನಂತರ ಎಲ್ಲವನ್ನೂ ಅನುಮತಿಸಿ ಆಯ್ಕೆಮಾಡಿ.",
+    "ml": "ക്രമീകരണത്തിൽ, അനുമതികൾ > ഫോട്ടോകളും വീഡിയോകളും ടാപ്പ് ചെയ്യുക. അനുവദിക്കരുത് തിരഞ്ഞെടുക്കുക, തുടർന്ന് എല്ലാം അനുവദിക്കുക തിരഞ്ഞെടുക്കുക.",
+    "pa": "ਸੈਟਿੰਗਾਂ ਵਿੱਚ, ਇਜਾਜ਼ਤਾਂ > ਫ਼ੋਟੋਆਂ ਅਤੇ ਵੀਡੀਓ 'ਤੇ ਟੈਪ ਕਰੋ। ਇਜਾਜ਼ਤ ਨਾ ਦਿਓ ਚੁਣੋ, ਫਿਰ ਸਭ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ ਚੁਣੋ।",
+    "es": "En Ajustes, toca Permisos > Fotos y vídeos. Elige No permitir y, después, Permitir todo.",
+    "fr": "Dans Paramètres, appuyez sur Autorisations > Photos et vidéos. Choisissez Ne pas autoriser, puis Tout autoriser.",
+    "de": "Tippe in den Einstellungen auf Berechtigungen > Fotos und Videos. Wähle Nicht erlauben und dann Alle zulassen.",
+    "pt-BR": "Em Configurações, toque em Permissões > Fotos e vídeos. Escolha Não permitir e, depois, Permitir tudo.",
+    "it": "In Impostazioni, tocca Autorizzazioni > Foto e video. Scegli Non consentire, quindi Consenti tutto.",
+    "ja": "設定で「権限」>「写真と動画」をタップします。「許可しない」を選択してから、「すべて許可」を選択します。",
+    "ko": "설정에서 권한 > 사진 및 동영상을 탭합니다. 허용 안 함을 선택한 다음 모두 허용을 선택하세요.",
+    "zh-Hans": "在“设置”中，点按“权限”>“照片和视频”。选择“不允许”，然后选择“全部允许”。",
+    "ru": "В настройках откройте «Разрешения» > «Фото и видео». Выберите «Не разрешать», затем «Разрешить все».",
+    "ar": "في الإعدادات، اضغط على الأذونات > الصور والفيديو. اختر عدم السماح، ثم اختر السماح بالكل.",
+    "he": "בהגדרות, הקש על הרשאות > תמונות וסרטונים. בחר לא לאשר, ואז בחר אפשר הכול."
   },
   "platform_limited_access": {
-    "draft": true,
-    "en": "Allow limited access"
+    "en": "Allow limited access",
+    "hi": "सीमित पहुँच की अनुमति दें",
+    "bn": "সীমিত অ্যাক্সেসের অনুমতি দিন",
+    "ta": "குறைந்த அணுகலை அனுமதி",
+    "te": "పరిమిత యాక్సెస్‌ను అనుమతించు",
+    "mr": "मर्यादित प्रवेशास परवानगी द्या",
+    "gu": "મર્યાદિત ઍક્સેસની મંજૂરી આપો",
+    "kn": "ಸೀಮಿತ ಪ್ರವೇಶವನ್ನು ಅನುಮತಿಸಿ",
+    "ml": "പരിമിത ആക്സസ് അനുവദിക്കുക",
+    "pa": "ਸੀਮਤ ਐਕਸੈਸ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ",
+    "es": "Permitir acceso limitado",
+    "fr": "Autoriser un accès limité",
+    "de": "Eingeschränkten Zugriff zulassen",
+    "pt-BR": "Permitir acesso limitado",
+    "it": "Consenti accesso limitato",
+    "ja": "制限付きアクセスを許可",
+    "ko": "제한된 접근 허용",
+    "zh-Hans": "允许有限访问",
+    "ru": "Разрешить ограниченный доступ",
+    "ar": "السماح بوصول محدود",
+    "he": "אפשר גישה מוגבלת"
   },
   "platform_no_mail_account": {
-    "draft": true,
-    "en": "No Email App"
+    "en": "No Email App",
+    "hi": "कोई ईमेल ऐप नहीं",
+    "bn": "কোনো ইমেল অ্যাপ নেই",
+    "ta": "ஈமெயில் ஆப் இல்லை",
+    "te": "ఇమెయిల్ యాప్ లేదు",
+    "mr": "ईमेल अ‍ॅप नाही",
+    "gu": "ઈમેઇલ ઍપ નથી",
+    "kn": "ಇಮೇಲ್ ಆ್ಯಪ್ ಇಲ್ಲ",
+    "ml": "ഇമെയിൽ ആപ്പ് ഇല്ല",
+    "pa": "ਕੋਈ ਈਮੇਲ ਐਪ ਨਹੀਂ",
+    "es": "No hay app de correo",
+    "fr": "Aucune application de messagerie",
+    "de": "Keine E-Mail-App",
+    "pt-BR": "Nenhum app de e-mail",
+    "it": "Nessuna app di posta",
+    "ja": "メールアプリがありません",
+    "ko": "이메일 앱 없음",
+    "zh-Hans": "没有邮件应用",
+    "ru": "Нет приложения для почты",
+    "ar": "لا يوجد تطبيق بريد",
+    "he": "אין אפליקציית דואר"
   },
   "platform_no_accessible_user_albums": {
-    "draft": true,
-    "en": "No accessible albums."
+    "en": "No accessible albums.",
+    "hi": "कोई सुलभ एलबम नहीं।",
+    "bn": "কোনো অ্যাক্সেসযোগ্য অ্যালবাম নেই।",
+    "ta": "அணுகக்கூடிய ஆல்பங்கள் எதுவும் இல்லை.",
+    "te": "యాక్సెస్ చేయగల ఆల్బమ్‌లు లేవు.",
+    "mr": "प्रवेश करता येईल असे अल्बम नाहीत.",
+    "gu": "ઍક્સેસ કરી શકાય એવા આલ્બમ નથી.",
+    "kn": "ಪ್ರವೇಶಿಸಬಹುದಾದ ಆಲ್ಬಮ್‌ಗಳಿಲ್ಲ.",
+    "ml": "ആക്സസ് ചെയ്യാവുന്ന ആൽബങ്ങളില്ല.",
+    "pa": "ਕੋਈ ਪਹੁੰਚਯੋਗ ਐਲਬਮ ਨਹੀਂ।",
+    "es": "No hay álbumes accesibles.",
+    "fr": "Aucun album accessible.",
+    "de": "Keine zugänglichen Alben.",
+    "pt-BR": "Nenhum álbum acessível.",
+    "it": "Nessun album accessibile.",
+    "ja": "利用可能なアルバムはありません。",
+    "ko": "접근 가능한 앨범이 없습니다.",
+    "zh-Hans": "没有可访问的相册。",
+    "ru": "Нет доступных альбомов.",
+    "ar": "لا توجد ألبومات متاحة.",
+    "he": "אין אלבומים זמינים."
   },
   "platform_no_email_account_is_set_up_on_this_device_please_email_us_at": {
-    "draft": true,
-    "en": "No email app is set up on this device. Please email us at %s."
+    "en": "No email app is set up on this device. Please email us at %s.",
+    "hi": "इस डिवाइस पर कोई ईमेल ऐप सेट नहीं है। कृपया %s पर हमें ईमेल करें।",
+    "bn": "এই ডিভাইসে কোনো ইমেল অ্যাপ সেট করা নেই। অনুগ্রহ করে %s-এ আমাদের ইমেল করুন।",
+    "ta": "இந்தச் சாதனத்தில் ஈமெயில் ஆப் அமைக்கப்படவில்லை. தயவுசெய்து %s க்கு எங்களுக்கு மின்னஞ்சல் அனுப்புங்கள்.",
+    "te": "ఈ పరికరంలో ఇమెయిల్ యాప్ సెటప్ చేయబడలేదు. దయచేసి %s కు మాకు ఇమెయిల్ పంపండి.",
+    "mr": "या डिव्हाइसवर ईमेल अ‍ॅप सेट केलेले नाही. कृपया %s वर आम्हाला ईमेल करा.",
+    "gu": "આ ડિવાઇસ પર ઈમેઇલ ઍપ સેટ કરેલી નથી. કૃપા કરીને %s પર અમને ઈમેઇલ કરો.",
+    "kn": "ಈ ಸಾಧನದಲ್ಲಿ ಇಮೇಲ್ ಆ್ಯಪ್ ಹೊಂದಿಸಿಲ್ಲ. ದಯವಿಟ್ಟು %s ಗೆ ನಮಗೆ ಇಮೇಲ್ ಮಾಡಿ.",
+    "ml": "ഈ ഉപകരണത്തിൽ ഇമെയിൽ ആപ്പ് സജ്ജീകരിച്ചിട്ടില്ല. ദയവായി %s-ലേക്ക് ഞങ്ങൾക്ക് ഇമെയിൽ അയയ്ക്കുക.",
+    "pa": "ਇਸ ਡੀਵਾਈਸ 'ਤੇ ਕੋਈ ਈਮੇਲ ਐਪ ਸੈੱਟ ਨਹੀਂ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ %s 'ਤੇ ਸਾਨੂੰ ਈਮੇਲ ਕਰੋ।",
+    "es": "No hay ninguna app de correo configurada en este dispositivo. Escríbenos a %s.",
+    "fr": "Aucune application de messagerie n'est configurée sur cet appareil. Écrivez-nous à %s.",
+    "de": "Auf diesem Gerät ist keine E-Mail-App eingerichtet. Bitte schreib uns an %s.",
+    "pt-BR": "Nenhum app de e-mail está configurado neste dispositivo. Envie um e-mail para %s.",
+    "it": "Su questo dispositivo non è configurata nessuna app di posta. Scrivici a %s.",
+    "ja": "この端末にはメールアプリが設定されていません。%s までメールでお問い合わせください。",
+    "ko": "이 기기에 설정된 이메일 앱이 없습니다. %s(으)로 이메일을 보내 주세요.",
+    "zh-Hans": "此设备上未设置邮件应用。请发送邮件至 %s。",
+    "ru": "На этом устройстве не настроено приложение для почты. Напишите нам на %s.",
+    "ar": "لم يتم إعداد تطبيق بريد على هذا الجهاز. يُرجى مراسلتنا على %s.",
+    "he": "לא הוגדרה אפליקציית דואר במכשיר הזה. אנא שלח לנו דואר ל-%s."
   },
   "platform_no_mail_account_is_set_up_on_this_device_email_us_at_x": {
-    "draft": true,
-    "en": "No email app is set up on this device. Email us at %s."
+    "en": "No email app is set up on this device. Email us at %s.",
+    "hi": "इस डिवाइस पर कोई ईमेल ऐप सेट नहीं है। %s पर हमें ईमेल करें।",
+    "bn": "এই ডিভাইসে কোনো ইমেল অ্যাপ সেট করা নেই। %s-এ আমাদের ইমেল করুন।",
+    "ta": "இந்தச் சாதனத்தில் ஈமெயில் ஆப் அமைக்கப்படவில்லை. %s க்கு மின்னஞ்சல் அனுப்புங்கள்.",
+    "te": "ఈ పరికరంలో ఇమెయిల్ యాప్ సెటప్ చేయబడలేదు. %s కు ఇమెయిల్ చేయండి.",
+    "mr": "या डिव्हाइसवर ईमेल अ‍ॅप सेट केलेले नाही. %s वर ईमेल करा.",
+    "gu": "આ ડિવાઇસ પર ઈમેઇલ ઍપ સેટ કરેલી નથી. %s પર ઈમેઇલ કરો.",
+    "kn": "ಈ ಸಾಧನದಲ್ಲಿ ಇಮೇಲ್ ಆ್ಯಪ್ ಹೊಂದಿಸಿಲ್ಲ. %s ಗೆ ಇಮೇಲ್ ಮಾಡಿ.",
+    "ml": "ഈ ഉപകരണത്തിൽ ഇമെയിൽ ആപ്പ് സജ്ജീകരിച്ചിട്ടില്ല. %s-ലേക്ക് ഇമെയിൽ അയയ്ക്കുക.",
+    "pa": "ਇਸ ਡੀਵਾਈਸ 'ਤੇ ਕੋਈ ਈਮੇਲ ਐਪ ਸੈੱਟ ਨਹੀਂ ਹੈ। %s 'ਤੇ ਈਮੇਲ ਕਰੋ।",
+    "es": "No hay ninguna app de correo configurada en este dispositivo. Escríbenos a %s.",
+    "fr": "Aucune application de messagerie n'est configurée sur cet appareil. Écrivez-nous à %s.",
+    "de": "Auf diesem Gerät ist keine E-Mail-App eingerichtet. Schreib uns an %s.",
+    "pt-BR": "Nenhum app de e-mail está configurado neste dispositivo. Envie um e-mail para %s.",
+    "it": "Su questo dispositivo non è configurata nessuna app di posta. Scrivici a %s.",
+    "ja": "この端末にはメールアプリが設定されていません。%s までメールでお問い合わせください。",
+    "ko": "이 기기에 설정된 이메일 앱이 없습니다. %s(으)로 이메일을 보내 주세요.",
+    "zh-Hans": "此设备上未设置邮件应用。请发送邮件至 %s。",
+    "ru": "На этом устройстве не настроено приложение для почты. Напишите нам на %s.",
+    "ar": "لم يتم إعداد تطبيق بريد على هذا الجهاز. راسلنا على %s.",
+    "he": "לא הוגדרה אפליקציית דואר במכשיר הזה. שלח לנו דואר ב-%s."
   },
   "platform_no_photos_over_n_mb_are_left_to_compress_heic_photos_are_alr": {
-    "draft": true,
-    "en": "No photos over %d MB are left to compress. HEIF photos are already small."
+    "en": "No photos over %d MB are left to compress. HEIF photos are already small.",
+    "hi": "%d MB से बड़ी कोई फ़ोटो कंप्रेस करने के लिए नहीं बची है। HEIF फ़ोटो पहले से ही छोटी हैं।",
+    "bn": "%d MB-এর বড় কোনো ছবি কমপ্রেস করার জন্য বাকি নেই। HEIF ছবিগুলো আগে থেকেই ছোট।",
+    "ta": "%d MB ஐ விடப் பெரிய புகைப்படங்கள் எதுவும் சுருக்கப்பட மீதமில்லை. HEIF புகைப்படங்கள் ஏற்கனவே சிறியவை.",
+    "te": "%d MB కంటే పెద్ద ఫోటోలు ఏవీ కుదించడానికి మిగలలేదు. HEIF ఫోటోలు ఇప్పటికే చిన్నవి.",
+    "mr": "%d MB पेक्षा मोठे कोणतेही फोटो कॉम्प्रेस करण्यासाठी उरलेले नाहीत. HEIF फोटो आधीच लहान आहेत.",
+    "gu": "%d MB થી મોટા કોઈ ફોટો કોમ્પ્રેસ કરવા માટે બાકી નથી. HEIF ફોટો પહેલેથી નાના છે.",
+    "kn": "%d MB ಗಿಂತ ದೊಡ್ಡ ಯಾವುದೇ ಫೋಟೋಗಳು ಸಂಕುಚಿಸಲು ಉಳಿದಿಲ್ಲ. HEIF ಫೋಟೋಗಳು ಈಗಾಗಲೇ ಚಿಕ್ಕವು.",
+    "ml": "%d MB-യിൽ കൂടുതലുള്ള ഫോട്ടോകളൊന്നും കംപ്രസ് ചെയ്യാനില്ല. HEIF ഫോട്ടോകൾ ഇതിനകം ചെറുതാണ്.",
+    "pa": "%d MB ਤੋਂ ਵੱਡੀਆਂ ਕੋਈ ਫ਼ੋਟੋਆਂ ਕੰਪ੍ਰੈਸ ਕਰਨ ਲਈ ਬਾਕੀ ਨਹੀਂ ਹਨ। HEIF ਫ਼ੋਟੋਆਂ ਪਹਿਲਾਂ ਹੀ ਛੋਟੀਆਂ ਹਨ।",
+    "es": "No queda ninguna foto de más de %d MB por comprimir. Las fotos HEIF ya ocupan poco.",
+    "fr": "Aucune photo de plus de %d MB à compresser. Les photos HEIF sont déjà petites.",
+    "de": "Keine Fotos über %d MB mehr zum Komprimieren übrig. HEIF-Fotos sind bereits klein.",
+    "pt-BR": "Nenhuma foto acima de %d MB restou para comprimir. As fotos HEIF já são pequenas.",
+    "it": "Nessuna foto oltre %d MB da comprimere. Le foto HEIF sono già piccole.",
+    "ja": "%d MB を超える写真は圧縮対象がありません。HEIF 写真はすでに小さいサイズです。",
+    "ko": "%d MB를 초과하는 사진이 더 이상 압축할 대상이 없습니다. HEIF 사진은 이미 용량이 작습니다.",
+    "zh-Hans": "没有超过 %d MB 的照片可供压缩。HEIF 照片本身已经很小。",
+    "ru": "Не осталось фото больше %d MB для сжатия. Фото HEIF уже небольшие.",
+    "ar": "لا توجد صور أكبر من %d MB متبقية للضغط. صور HEIF صغيرة الحجم أصلًا.",
+    "he": "לא נותרו תמונות מעל %d MB לכיווץ. תמונות HEIF כבר קטנות."
   },
   "platform_not_in_any_user_album": {
-    "draft": true,
-    "en": "Not in Any Album"
+    "en": "Not in Any Album",
+    "hi": "किसी एलबम में नहीं",
+    "bn": "কোনো অ্যালবামে নেই",
+    "ta": "எந்த ஆல்பத்திலும் இல்லை",
+    "te": "ఏ ఆల్బమ్‌లోనూ లేదు",
+    "mr": "कोणत्याही अल्बममध्ये नाही",
+    "gu": "કોઈ આલ્બમમાં નથી",
+    "kn": "ಯಾವುದೇ ಆಲ್ಬಮ್‌ನಲ್ಲಿಲ್ಲ",
+    "ml": "ഒരു ആൽബത്തിലുമില്ല",
+    "pa": "ਕਿਸੇ ਐਲਬਮ ਵਿੱਚ ਨਹੀਂ",
+    "es": "En ningún álbum",
+    "fr": "Dans aucun album",
+    "de": "In keinem Album",
+    "pt-BR": "Em nenhum álbum",
+    "it": "In nessun album",
+    "ja": "どのアルバムにも含まれていません",
+    "ko": "앨범에 없음",
+    "zh-Hans": "不在任何相册中",
+    "ru": "Не входит ни в один альбом",
+    "ar": "ليست في أي ألبوم",
+    "he": "לא באף אלבום"
   },
   "platform_open_photos": {
-    "draft": true,
-    "en": "Open Gallery App"
+    "en": "Open Gallery App",
+    "hi": "गैलरी ऐप खोलें",
+    "bn": "গ্যালারি অ্যাপ খুলুন",
+    "ta": "கேலரி ஆப்ஸைத் திறக்கவும்",
+    "te": "గ్యాలరీ యాప్‌ను తెరవండి",
+    "mr": "गॅलरी अ‍ॅप उघडा",
+    "gu": "ગેલેરી ઍપ ખોલો",
+    "kn": "ಗ್ಯಾಲರಿ ಆ್ಯಪ್ ತೆರೆಯಿರಿ",
+    "ml": "ഗാലറി ആപ്പ് തുറക്കുക",
+    "pa": "ਗੈਲਰੀ ਐਪ ਖੋਲ੍ਹੋ",
+    "es": "Abrir la app de galería",
+    "fr": "Ouvrir l'application Galerie",
+    "de": "Galerie-App öffnen",
+    "pt-BR": "Abrir app de galeria",
+    "it": "Apri l'app Galleria",
+    "ja": "ギャラリーアプリを開く",
+    "ko": "갤러리 앱 열기",
+    "zh-Hans": "打开相册应用",
+    "ru": "Открыть приложение «Галерея»",
+    "ar": "فتح تطبيق المعرض",
+    "he": "פתח את אפליקציית הגלריה"
   },
   "platform_re_encode_to_heic_full_resolution": {
-    "draft": true,
-    "en": "Re-encode at full resolution"
+    "en": "Re-encode at full resolution",
+    "hi": "पूरे रिज़ॉल्यूशन पर फिर से एन्कोड करें",
+    "bn": "পূর্ণ রেজোলিউশনে পুনরায় এনকোড করুন",
+    "ta": "முழு தெளிவுத்திறனில் மீண்டும் குறியாக்கு",
+    "te": "పూర్తి రిజల్యూషన్‌లో మళ్లీ ఎన్‌కోడ్ చేయండి",
+    "mr": "पूर्ण रिझोल्यूशनमध्ये पुन्हा एन्कोड करा",
+    "gu": "સંપૂર્ણ રિઝોલ્યુશનમાં ફરી એન્કોડ કરો",
+    "kn": "ಪೂರ್ಣ ರೆಸಲ್ಯೂಷನ್‌ನಲ್ಲಿ ಮರು-ಎನ್‌ಕೋಡ್ ಮಾಡಿ",
+    "ml": "പൂർണ്ണ റെസല്യൂഷനിൽ വീണ്ടും എൻകോഡ് ചെയ്യുക",
+    "pa": "ਪੂਰੇ ਰੈਜ਼ੋਲਿਊਸ਼ਨ ਵਿੱਚ ਦੁਬਾਰਾ ਐਨਕੋਡ ਕਰੋ",
+    "es": "Volver a codificar a resolución completa",
+    "fr": "Réencoder en pleine résolution",
+    "de": "In voller Auflösung neu kodieren",
+    "pt-BR": "Recodificar em resolução total",
+    "it": "Ricodifica a piena risoluzione",
+    "ja": "フル解像度で再エンコード",
+    "ko": "전체 해상도로 다시 인코딩",
+    "zh-Hans": "以完整分辨率重新编码",
+    "ru": "Перекодировать в полном разрешении",
+    "ar": "إعادة الترميز بالدقة الكاملة",
+    "he": "קידוד מחדש ברזולוציה מלאה"
   },
   "platform_the_selected_items_will_be_deleted_from_photos": {
-    "draft": true,
-    "en": "The selected items will be moved to the trash."
+    "en": "The selected items will be moved to the trash.",
+    "hi": "चुने गए आइटम ट्रैश में ले जाए जाएँगे।",
+    "bn": "নির্বাচিত আইটেমগুলো ট্র্যাশে সরানো হবে।",
+    "ta": "தேர்ந்தெடுக்கப்பட்ட உருப்படிகள் குப்பைத் தொட்டிக்கு நகர்த்தப்படும்.",
+    "te": "ఎంచుకున్న ఐటెమ్‌లు ట్రాష్‌కు తరలించబడతాయి.",
+    "mr": "निवडलेले आयटम ट्रॅशमध्ये हलवले जातील.",
+    "gu": "પસંદ કરેલી આઇટમ ટ્રૅશમાં ખસેડવામાં આવશે.",
+    "kn": "ಆಯ್ಕೆ ಮಾಡಿದ ಐಟಂಗಳನ್ನು ಟ್ರ್ಯಾಶ್‌ಗೆ ಸರಿಸಲಾಗುತ್ತದೆ.",
+    "ml": "തിരഞ്ഞെടുത്ത ഇനങ്ങൾ ട്രാഷിലേക്ക് മാറ്റും.",
+    "pa": "ਚੁਣੀਆਂ ਆਈਟਮਾਂ ਟ੍ਰੈਸ਼ ਵਿੱਚ ਲਿਜਾਈਆਂ ਜਾਣਗੀਆਂ।",
+    "es": "Los elementos seleccionados se moverán a la papelera.",
+    "fr": "Les éléments sélectionnés seront déplacés vers la corbeille.",
+    "de": "Die ausgewählten Objekte werden in den Papierkorb verschoben.",
+    "pt-BR": "Os itens selecionados serão movidos para a lixeira.",
+    "it": "Gli elementi selezionati verranno spostati nel cestino.",
+    "ja": "選択した項目はゴミ箱に移動されます。",
+    "ko": "선택한 항목이 휴지통으로 이동됩니다.",
+    "zh-Hans": "所选项目将移至回收站。",
+    "ru": "Выбранные элементы будут перемещены в корзину.",
+    "ar": "سيتم نقل العناصر المحددة إلى سلة المهملات.",
+    "he": "הפריטים שנבחרו יועברו לפח האשפה."
   },
   "platform_the_selected_photos_will_be_deleted_from_photos": {
-    "draft": true,
-    "en": "The selected photos will be moved to the trash."
+    "en": "The selected photos will be moved to the trash.",
+    "hi": "चुनी गई फ़ोटो ट्रैश में ले जाई जाएँगी।",
+    "bn": "নির্বাচিত ছবিগুলো ট্র্যাশে সরানো হবে।",
+    "ta": "தேர்ந்தெடுக்கப்பட்ட புகைப்படங்கள் குப்பைத் தொட்டிக்கு நகர்த்தப்படும்.",
+    "te": "ఎంచుకున్న ఫోటోలు ట్రాష్‌కు తరలించబడతాయి.",
+    "mr": "निवडलेले फोटो ट्रॅशमध्ये हलवले जातील.",
+    "gu": "પસંદ કરેલા ફોટો ટ્રૅશમાં ખસેડવામાં આવશે.",
+    "kn": "ಆಯ್ಕೆ ಮಾಡಿದ ಫೋಟೋಗಳನ್ನು ಟ್ರ್ಯಾಶ್‌ಗೆ ಸರಿಸಲಾಗುತ್ತದೆ.",
+    "ml": "തിരഞ്ഞെടുത്ത ഫോട്ടോകൾ ട്രാഷിലേക്ക് മാറ്റും.",
+    "pa": "ਚੁਣੀਆਂ ਫ਼ੋਟੋਆਂ ਟ੍ਰੈਸ਼ ਵਿੱਚ ਲਿਜਾਈਆਂ ਜਾਣਗੀਆਂ।",
+    "es": "Las fotos seleccionadas se moverán a la papelera.",
+    "fr": "Les photos sélectionnées seront déplacées vers la corbeille.",
+    "de": "Die ausgewählten Fotos werden in den Papierkorb verschoben.",
+    "pt-BR": "As fotos selecionadas serão movidas para a lixeira.",
+    "it": "Le foto selezionate verranno spostate nel cestino.",
+    "ja": "選択した写真はゴミ箱に移動されます。",
+    "ko": "선택한 사진이 휴지통으로 이동됩니다.",
+    "zh-Hans": "所选照片将移至回收站。",
+    "ru": "Выбранные фото будут перемещены в корзину.",
+    "ar": "سيتم نقل الصور المحددة إلى سلة المهملات.",
+    "he": "התמונות שנבחרו יועברו לפח האשפה."
   },
   "platform_the_selected_screenshots_will_be_deleted_from_photos": {
-    "draft": true,
-    "en": "The selected screenshots will be moved to the trash."
+    "en": "The selected screenshots will be moved to the trash.",
+    "hi": "चुने गए स्क्रीनशॉट ट्रैश में ले जाए जाएँगे।",
+    "bn": "নির্বাচিত স্ক্রিনশটগুলো ট্র্যাশে সরানো হবে।",
+    "ta": "தேர்ந்தெடுக்கப்பட்ட ஸ்கிரீன்ஷாட்கள் குப்பைத் தொட்டிக்கு நகர்த்தப்படும்.",
+    "te": "ఎంచుకున్న స్క్రీన్‌షాట్‌లు ట్రాష్‌కు తరలించబడతాయి.",
+    "mr": "निवडलेले स्क्रीनशॉट ट्रॅशमध्ये हलवले जातील.",
+    "gu": "પસંદ કરેલા સ્ક્રીનશોટ ટ્રૅશમાં ખસેડવામાં આવશે.",
+    "kn": "ಆಯ್ಕೆ ಮಾಡಿದ ಸ್ಕ್ರೀನ್‌ಶಾಟ್‌ಗಳನ್ನು ಟ್ರ್ಯಾಶ್‌ಗೆ ಸರಿಸಲಾಗುತ್ತದೆ.",
+    "ml": "തിരഞ്ഞെടുത്ത സ്ക്രീൻഷോട്ടുകൾ ട്രാഷിലേക്ക് മാറ്റും.",
+    "pa": "ਚੁਣੇ ਸਕਰੀਨਸ਼ਾਟ ਟ੍ਰੈਸ਼ ਵਿੱਚ ਲਿਜਾਏ ਜਾਣਗੇ।",
+    "es": "Las capturas de pantalla seleccionadas se moverán a la papelera.",
+    "fr": "Les captures d'écran sélectionnées seront déplacées vers la corbeille.",
+    "de": "Die ausgewählten Screenshots werden in den Papierkorb verschoben.",
+    "pt-BR": "As capturas de tela selecionadas serão movidas para a lixeira.",
+    "it": "Gli screenshot selezionati verranno spostati nel cestino.",
+    "ja": "選択したスクリーンショットはゴミ箱に移動されます。",
+    "ko": "선택한 스크린샷이 휴지통으로 이동됩니다.",
+    "zh-Hans": "所选截屏将移至回收站。",
+    "ru": "Выбранные скриншоты будут перемещены в корзину.",
+    "ar": "سيتم نقل لقطات الشاشة المحددة إلى سلة المهملات.",
+    "he": "צילומי המסך שנבחרו יועברו לפח האשפה."
   },
   "platform_this_build_has_no_google_client_id_see_ios_docs_google_photo": {
-    "draft": true,
-    "en": "This build has no Google client ID."
+    "en": "This build has no Google client ID.",
+    "hi": "इस बिल्ड में Google क्लाइंट ID नहीं है।",
+    "bn": "এই বিল্ডে কোনো Google ক্লায়েন্ট ID নেই।",
+    "ta": "இந்த பில்டில் Google கிளையன்ட் ID இல்லை.",
+    "te": "ఈ బిల్డ్‌లో Google క్లయింట్ ID లేదు.",
+    "mr": "या बिल्डमध्ये Google क्लायंट ID नाही.",
+    "gu": "આ બિલ્ડમાં Google ક્લાયન્ટ ID નથી.",
+    "kn": "ಈ ಬಿಲ್ಡ್‌ನಲ್ಲಿ Google ಕ್ಲೈಂಟ್ ID ಇಲ್ಲ.",
+    "ml": "ഈ ബിൽഡിൽ Google ക്ലയന്റ് ID ഇല്ല.",
+    "pa": "ਇਸ ਬਿਲਡ ਵਿੱਚ Google ਕਲਾਇੰਟ ID ਨਹੀਂ ਹੈ।",
+    "es": "Esta compilación no tiene ID de cliente de Google.",
+    "fr": "Cette version ne contient pas d'ID client Google.",
+    "de": "Dieser Build hat keine Google-Client-ID.",
+    "pt-BR": "Esta compilação não tem um ID de cliente do Google.",
+    "it": "Questa build non ha un ID client Google.",
+    "ja": "このビルドには Google クライアント ID がありません。",
+    "ko": "이 빌드에는 Google 클라이언트 ID가 없습니다.",
+    "zh-Hans": "此版本没有 Google 客户端 ID。",
+    "ru": "В этой сборке нет идентификатора клиента Google.",
+    "ar": "لا يحتوي هذا الإصدار على معرّف عميل Google.",
+    "he": "לבנייה הזו אין מזהה לקוח של Google."
   },
   "platform_this_item_will_be_deleted_from_photos": {
-    "draft": true,
-    "en": "This item will be moved to the trash."
+    "en": "This item will be moved to the trash.",
+    "hi": "यह आइटम ट्रैश में ले जाया जाएगा।",
+    "bn": "এই আইটেমটি ট্র্যাশে সরানো হবে।",
+    "ta": "இந்த உருப்படி குப்பைத் தொட்டிக்கு நகர்த்தப்படும்.",
+    "te": "ఈ ఐటెమ్ ట్రాష్‌కు తరలించబడుతుంది.",
+    "mr": "हा आयटम ट्रॅशमध्ये हलवला जाईल.",
+    "gu": "આ આઇટમ ટ્રૅશમાં ખસેડવામાં આવશે.",
+    "kn": "ಈ ಐಟಂ ಅನ್ನು ಟ್ರ್ಯಾಶ್‌ಗೆ ಸರಿಸಲಾಗುತ್ತದೆ.",
+    "ml": "ഈ ഇനം ട്രാഷിലേക്ക് മാറ്റും.",
+    "pa": "ਇਹ ਆਈਟਮ ਟ੍ਰੈਸ਼ ਵਿੱਚ ਲਿਜਾਈ ਜਾਵੇਗੀ।",
+    "es": "Este elemento se moverá a la papelera.",
+    "fr": "Cet élément sera déplacé vers la corbeille.",
+    "de": "Dieses Objekt wird in den Papierkorb verschoben.",
+    "pt-BR": "Este item será movido para a lixeira.",
+    "it": "Questo elemento verrà spostato nel cestino.",
+    "ja": "この項目はゴミ箱に移動されます。",
+    "ko": "이 항목이 휴지통으로 이동됩니다.",
+    "zh-Hans": "此项目将移至回收站。",
+    "ru": "Этот элемент будет перемещён в корзину.",
+    "ar": "سيتم نقل هذا العنصر إلى سلة المهملات.",
+    "he": "הפריט הזה יועבר לפח האשפה."
   },
   "platform_this_photo_will_be_deleted_from_photos": {
-    "draft": true,
-    "en": "This photo will be moved to the trash."
+    "en": "This photo will be moved to the trash.",
+    "hi": "यह फ़ोटो ट्रैश में ले जाई जाएगी।",
+    "bn": "এই ছবিটি ট্র্যাশে সরানো হবে।",
+    "ta": "இந்தப் புகைப்படம் குப்பைத் தொட்டிக்கு நகர்த்தப்படும்.",
+    "te": "ఈ ఫోటో ట్రాష్‌కు తరలించబడుతుంది.",
+    "mr": "हा फोटो ट्रॅशमध्ये हलवला जाईल.",
+    "gu": "આ ફોટો ટ્રૅશમાં ખસેડવામાં આવશે.",
+    "kn": "ಈ ಫೋಟೋ ಅನ್ನು ಟ್ರ್ಯಾಶ್‌ಗೆ ಸರಿಸಲಾಗುತ್ತದೆ.",
+    "ml": "ഈ ഫോട്ടോ ട്രാഷിലേക്ക് മാറ്റും.",
+    "pa": "ਇਹ ਫ਼ੋਟੋ ਟ੍ਰੈਸ਼ ਵਿੱਚ ਲਿਜਾਈ ਜਾਵੇਗੀ।",
+    "es": "Esta foto se moverá a la papelera.",
+    "fr": "Cette photo sera déplacée vers la corbeille.",
+    "de": "Dieses Foto wird in den Papierkorb verschoben.",
+    "pt-BR": "Esta foto será movida para a lixeira.",
+    "it": "Questa foto verrà spostata nel cestino.",
+    "ja": "この写真はゴミ箱に移動されます。",
+    "ko": "이 사진이 휴지통으로 이동됩니다.",
+    "zh-Hans": "此照片将移至回收站。",
+    "ru": "Это фото будет перемещено в корзину.",
+    "ar": "سيتم نقل هذه الصورة إلى سلة المهملات.",
+    "he": "התמונה הזו תועבר לפח האשפה."
   },
   "platform_this_screenshot_will_be_deleted_from_photos": {
-    "draft": true,
-    "en": "This screenshot will be moved to the trash."
+    "en": "This screenshot will be moved to the trash.",
+    "hi": "यह स्क्रीनशॉट ट्रैश में ले जाया जाएगा।",
+    "bn": "এই স্ক্রিনশটটি ট্র্যাশে সরানো হবে।",
+    "ta": "இந்த ஸ்கிரீன்ஷாட் குப்பைத் தொட்டிக்கு நகர்த்தப்படும்.",
+    "te": "ఈ స్క్రీన్‌షాట్ ట్రాష్‌కు తరలించబడుతుంది.",
+    "mr": "हा स्क्रीनशॉट ट्रॅशमध्ये हलवला जाईल.",
+    "gu": "આ સ્ક્રીનશોટ ટ્રૅશમાં ખસેડવામાં આવશે.",
+    "kn": "ಈ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಅನ್ನು ಟ್ರ್ಯಾಶ್‌ಗೆ ಸರಿಸಲಾಗುತ್ತದೆ.",
+    "ml": "ഈ സ്ക്രീൻഷോട്ട് ട്രാഷിലേക്ക് മാറ്റും.",
+    "pa": "ਇਹ ਸਕਰੀਨਸ਼ਾਟ ਟ੍ਰੈਸ਼ ਵਿੱਚ ਲਿਜਾਇਆ ਜਾਵੇਗਾ।",
+    "es": "Esta captura de pantalla se moverá a la papelera.",
+    "fr": "Cette capture d'écran sera déplacée vers la corbeille.",
+    "de": "Dieser Screenshot wird in den Papierkorb verschoben.",
+    "pt-BR": "Esta captura de tela será movida para a lixeira.",
+    "it": "Questo screenshot verrà spostato nel cestino.",
+    "ja": "このスクリーンショットはゴミ箱に移動されます。",
+    "ko": "이 스크린샷이 휴지통으로 이동됩니다.",
+    "zh-Hans": "此截屏将移至回收站。",
+    "ru": "Этот скриншот будет перемещён в корзину.",
+    "ar": "سيتم نقل لقطة الشاشة هذه إلى سلة المهملات.",
+    "he": "צילום המסך הזה יועבר לפח האשפה."
   },
   "platform_tidybyte_has_access_to_some_of_your_photos_but_none_are_shar": {
-    "draft": true,
-    "en": "TidyByte has access to some of your photos, but none are shared with it yet, so there are no albums to list. Pick the photos it can see, or allow access to all photos in Settings."
+    "en": "TidyByte has access to some of your photos, but none are shared with it yet, so there are no albums to list. Pick the photos it can see, or allow access to all photos in Settings.",
+    "hi": "TidyByte के पास आपकी कुछ फ़ोटो की पहुँच है, पर अभी उसके साथ कोई साझा नहीं की गई है, इसलिए दिखाने के लिए कोई एलबम नहीं है। वे फ़ोटो चुनें जिन्हें वह देख सकता है, या सेटिंग में सभी फ़ोटो तक पहुँच की अनुमति दें।",
+    "bn": "TidyByte আপনার কিছু ছবিতে অ্যাক্সেস পেয়েছে, কিন্তু এখনও কোনোটি তার সঙ্গে শেয়ার করা হয়নি, তাই দেখানোর মতো কোনো অ্যালবাম নেই। যে ছবিগুলো সে দেখতে পারে সেগুলো বেছে নিন, অথবা সেটিংসে সব ছবিতে অ্যাক্সেসের অনুমতি দিন।",
+    "ta": "TidyByte உங்கள் சில புகைப்படங்களுக்கான அணுகலைப் பெற்றுள்ளது, ஆனால் இன்னும் எதுவும் அதனுடன் பகிரப்படவில்லை; எனவே பட்டியலிட ஆல்பங்கள் இல்லை. அது பார்க்கக்கூடிய புகைப்படங்களைத் தேர்ந்தெடுங்கள், அல்லது அமைப்புகளில் எல்லா புகைப்படங்களுக்கும் அணுகலை அனுமதியுங்கள்.",
+    "te": "TidyByteకు మీ కొన్ని ఫోటోలకు యాక్సెస్ ఉంది, కానీ ఇంకా ఏవీ దానితో షేర్ చేయబడలేదు; కాబట్టి జాబితా చేయడానికి ఆల్బమ్‌లు లేవు. అది చూడగల ఫోటోలను ఎంచుకోండి, లేదా సెట్టింగ్‌లలో అన్ని ఫోటోలకు యాక్సెస్ అనుమతించండి.",
+    "mr": "TidyByte ला तुमच्या काही फोटोंचा प्रवेश आहे, पण अजून एकही त्याच्याशी शेअर झालेला नाही, त्यामुळे दाखवण्यासाठी अल्बम नाहीत. ते पाहू शकणारे फोटो निवडा, किंवा सेटिंग्जमध्ये सर्व फोटोंना प्रवेश द्या.",
+    "gu": "TidyByte પાસે તમારા કેટલાક ફોટોની ઍક્સેસ છે, પરંતુ હજી સુધી એકેય તેની સાથે શેર થયા નથી, તેથી યાદી બતાવવા માટે કોઈ આલ્બમ નથી. તે જોઈ શકે તેવા ફોટો પસંદ કરો, અથવા સેટિંગ્સમાં બધા ફોટો માટે ઍક્સેસની મંજૂરી આપો.",
+    "kn": "TidyByte ಗೆ ನಿಮ್ಮ ಕೆಲವು ಫೋಟೋಗಳ ಪ್ರವೇಶವಿದೆ, ಆದರೆ ಇನ್ನೂ ಯಾವುದೂ ಅದರೊಂದಿಗೆ ಹಂಚಿಕೊಂಡಿಲ್ಲ; ಆದ್ದರಿಂದ ಪಟ್ಟಿ ಮಾಡಲು ಆಲ್ಬಮ್‌ಗಳಿಲ್ಲ. ಅದು ನೋಡಬಹುದಾದ ಫೋಟೋಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ, ಅಥವಾ ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ ಎಲ್ಲಾ ಫೋಟೋಗಳ ಪ್ರವೇಶಕ್ಕೆ ಅನುಮತಿ ನೀಡಿ.",
+    "ml": "നിങ്ങളുടെ ചില ഫോട്ടോകളിലേക്ക് TidyByte-ന് ആക്സസ് ഉണ്ട്, പക്ഷേ ഇതുവരെ ഒന്നും അതുമായി പങ്കിട്ടിട്ടില്ല; അതിനാൽ പട്ടികപ്പെടുത്താൻ ആൽബങ്ങളില്ല. അതിന് കാണാനാകുന്ന ഫോട്ടോകൾ തിരഞ്ഞെടുക്കുക, അല്ലെങ്കിൽ ക്രമീകരണത്തിൽ എല്ലാ ഫോട്ടോകളിലേക്കും ആക്സസ് അനുവദിക്കുക.",
+    "pa": "TidyByte ਕੋਲ ਤੁਹਾਡੀਆਂ ਕੁਝ ਫ਼ੋਟੋਆਂ ਦੀ ਐਕਸੈਸ ਹੈ, ਪਰ ਅਜੇ ਤੱਕ ਕੋਈ ਵੀ ਇਸ ਨਾਲ ਸਾਂਝੀ ਨਹੀਂ ਹੋਈ, ਇਸ ਲਈ ਸੂਚੀ ਬਣਾਉਣ ਲਈ ਕੋਈ ਐਲਬਮ ਨਹੀਂ ਹੈ। ਉਹ ਫ਼ੋਟੋਆਂ ਚੁਣੋ ਜਿਹੜੀਆਂ ਇਹ ਦੇਖ ਸਕਦਾ ਹੈ, ਜਾਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਸਾਰੀਆਂ ਫ਼ੋਟੋਆਂ ਦੀ ਐਕਸੈਸ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ।",
+    "es": "TidyByte tiene acceso a algunas de tus fotos, pero todavía no se ha compartido ninguna con la app, así que no hay álbumes que mostrar. Elige las fotos que puede ver o permite el acceso a todas las fotos en Ajustes.",
+    "fr": "TidyByte a accès à certaines de vos photos, mais aucune ne lui est encore partagée, donc il n'y a pas d'album à afficher. Choisissez les photos auxquelles il peut accéder, ou autorisez l'accès à toutes les photos dans Paramètres.",
+    "de": "TidyByte hat Zugriff auf einige deiner Fotos, aber noch keine davon ist mit der App geteilt, daher gibt es keine Alben zum Anzeigen. Wähle die Fotos aus, die die App sehen kann, oder erlaube in den Einstellungen den Zugriff auf alle Fotos.",
+    "pt-BR": "O TidyByte tem acesso a algumas das suas fotos, mas nenhuma foi compartilhada com ele ainda, então não há álbuns para listar. Escolha as fotos que ele pode ver ou permita o acesso a todas as fotos nas Configurações.",
+    "it": "TidyByte ha accesso ad alcune delle tue foto, ma nessuna è ancora condivisa con l'app, quindi non ci sono album da elencare. Scegli le foto che può vedere oppure consenti l'accesso a tutte le foto in Impostazioni.",
+    "ja": "TidyByte はあなたの一部の写真にアクセスできますが、まだ共有された写真がないため、表示するアルバムがありません。表示する写真を選択するか、設定ですべての写真へのアクセスを許可してください。",
+    "ko": "TidyByte가 일부 사진에 접근할 수 있지만 아직 공유된 사진이 없어 표시할 앨범이 없습니다. 볼 수 있는 사진을 선택하거나, 설정에서 모든 사진에 대한 접근을 허용하세요.",
+    "zh-Hans": "TidyByte 可以访问您的部分照片，但目前尚未共享任何照片，因此没有可列出的相册。请选择它可以访问的照片，或在“设置”中允许访问所有照片。",
+    "ru": "TidyByte имеет доступ к некоторым вашим фото, но ни одно из них ещё не предоставлено приложению, поэтому альбомов для показа нет. Выберите фото, которые приложение может видеть, или разрешите доступ ко всем фото в настройках.",
+    "ar": "يملك TidyByte وصولًا إلى بعض صورك، لكن لم تتم مشاركة أي منها معه بعد، لذلك لا توجد ألبومات لعرضها. اختر الصور التي يمكنه رؤيتها، أو اسمح بالوصول إلى كل الصور في الإعدادات.",
+    "he": "ל-TidyByte יש גישה לחלק מהתמונות שלך, אבל עדיין לא שותפה איתו אף תמונה, ולכן אין אלבומים להצגה. בחר את התמונות שהוא יכול לראות, או אפשר גישה לכל התמונות בהגדרות."
   },
   "platform_tidybyte_has_permission_to_see_some_of_your_photos_but_none": {
-    "draft": true,
-    "en": "TidyByte has permission to see some of your photos, but none are shared with it right now, so there is nothing to review. Pick the photos it can see, or allow access to all photos in Settings."
+    "en": "TidyByte has permission to see some of your photos, but none are shared with it right now, so there is nothing to review. Pick the photos it can see, or allow access to all photos in Settings.",
+    "hi": "TidyByte को आपकी कुछ फ़ोटो देखने की अनुमति है, पर इस समय उनमें से कोई उसके साथ साझा नहीं है, इसलिए समीक्षा के लिए कुछ नहीं है। वे फ़ोटो चुनें जिन्हें वह देख सकता है, या सेटिंग में सभी फ़ोटो तक पहुँच की अनुमति दें।",
+    "bn": "TidyByte আপনার কিছু ছবি দেখার অনুমতি পেয়েছে, কিন্তু এই মুহূর্তে কোনোটিই তার সঙ্গে শেয়ার করা নেই, তাই পর্যালোচনা করার কিছু নেই। যে ছবিগুলো সে দেখতে পারে সেগুলো বেছে নিন, অথবা সেটিংসে সব ছবিতে অ্যাক্সেসের অনুমতি দিন।",
+    "ta": "TidyByte உங்கள் சில புகைப்படங்களைப் பார்க்க அனுமதி பெற்றுள்ளது, ஆனால் இப்போது எதுவும் அதனுடன் பகிரப்படவில்லை; எனவே மதிப்பாய்வு செய்ய எதுவும் இல்லை. அது பார்க்கக்கூடிய புகைப்படங்களைத் தேர்ந்தெடுங்கள், அல்லது அமைப்புகளில் எல்லா புகைப்படங்களுக்கும் அணுகலை அனுமதியுங்கள்.",
+    "te": "TidyByteకు మీ కొన్ని ఫోటోలను చూడడానికి అనుమతి ఉంది, కానీ ఇప్పుడు ఏవీ దానితో షేర్ చేయబడలేదు; కాబట్టి సమీక్షించడానికి ఏమీ లేదు. అది చూడగల ఫోటోలను ఎంచుకోండి, లేదా సెట్టింగ్‌లలో అన్ని ఫోటోలకు యాక్సెస్ అనుమతించండి.",
+    "mr": "TidyByte ला तुमचे काही फोटो पाहण्याची परवानगी आहे, पण सध्या एकही त्याच्याशी शेअर झालेला नाही, त्यामुळे पुनरावलोकनासाठी काहीही नाही. ते पाहू शकणारे फोटो निवडा, किंवा सेटिंग्जमध्ये सर्व फोटोंना प्रवेश द्या.",
+    "gu": "TidyByte ને તમારા કેટલાક ફોટો જોવાની પરવાનગી છે, પરંતુ અત્યારે એકેય તેની સાથે શેર થયા નથી, તેથી સમીક્ષા માટે કંઈ નથી. તે જોઈ શકે તેવા ફોટો પસંદ કરો, અથવા સેટિંગ્સમાં બધા ફોટો માટે ઍક્સેસની મંજૂરી આપો.",
+    "kn": "TidyByte ಗೆ ನಿಮ್ಮ ಕೆಲವು ಫೋಟೋಗಳನ್ನು ನೋಡುವ ಅನುಮತಿ ಇದೆ, ಆದರೆ ಈಗ ಯಾವುದೂ ಅದರೊಂದಿಗೆ ಹಂಚಿಕೊಂಡಿಲ್ಲ; ಆದ್ದರಿಂದ ಪರಿಶೀಲಿಸಲು ಏನೂ ಇಲ್ಲ. ಅದು ನೋಡಬಹುದಾದ ಫೋಟೋಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ, ಅಥವಾ ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ ಎಲ್ಲಾ ಫೋಟೋಗಳ ಪ್ರವೇಶಕ್ಕೆ ಅನುಮತಿ ನೀಡಿ.",
+    "ml": "നിങ്ങളുടെ ചില ഫോട്ടോകൾ കാണാൻ TidyByte-ന് അനുമതിയുണ്ട്, പക്ഷേ ഇപ്പോൾ ഒന്നും അതുമായി പങ്കിട്ടിട്ടില്ല; അതിനാൽ അവലോകനം ചെയ്യാൻ ഒന്നുമില്ല. അതിന് കാണാനാകുന്ന ഫോട്ടോകൾ തിരഞ്ഞെടുക്കുക, അല്ലെങ്കിൽ ക്രമീകരണത്തിൽ എല്ലാ ഫോട്ടോകളിലേക്കും ആക്സസ് അനുവദിക്കുക.",
+    "pa": "TidyByte ਨੂੰ ਤੁਹਾਡੀਆਂ ਕੁਝ ਫ਼ੋਟੋਆਂ ਦੇਖਣ ਦੀ ਇਜਾਜ਼ਤ ਹੈ, ਪਰ ਇਸ ਵੇਲੇ ਕੋਈ ਵੀ ਇਸ ਨਾਲ ਸਾਂਝੀ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਸਮੀਖਿਆ ਕਰਨ ਲਈ ਕੁਝ ਨਹੀਂ ਹੈ। ਉਹ ਫ਼ੋਟੋਆਂ ਚੁਣੋ ਜਿਹੜੀਆਂ ਇਹ ਦੇਖ ਸਕਦਾ ਹੈ, ਜਾਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਸਾਰੀਆਂ ਫ਼ੋਟੋਆਂ ਦੀ ਐਕਸੈਸ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ।",
+    "es": "TidyByte tiene permiso para ver algunas de tus fotos, pero ahora mismo no se ha compartido ninguna con la app, así que no hay nada que revisar. Elige las fotos que puede ver o permite el acceso a todas las fotos en Ajustes.",
+    "fr": "TidyByte est autorisé à voir certaines de vos photos, mais aucune ne lui est partagée pour le moment, donc il n'y a rien à examiner. Choisissez les photos qu'il peut voir, ou autorisez l'accès à toutes les photos dans Paramètres.",
+    "de": "TidyByte darf einige deiner Fotos sehen, aber derzeit ist keines davon mit der App geteilt, daher gibt es nichts zu prüfen. Wähle die Fotos aus, die die App sehen kann, oder erlaube in den Einstellungen den Zugriff auf alle Fotos.",
+    "pt-BR": "O TidyByte tem permissão para ver algumas das suas fotos, mas no momento nenhuma foi compartilhada com ele, então não há nada para revisar. Escolha as fotos que ele pode ver ou permita o acesso a todas as fotos nas Configurações.",
+    "it": "TidyByte ha il permesso di vedere alcune delle tue foto, ma al momento nessuna è condivisa con l'app, quindi non c'è nulla da rivedere. Scegli le foto che può vedere oppure consenti l'accesso a tutte le foto in Impostazioni.",
+    "ja": "TidyByte にはあなたの一部の写真を表示する許可がありますが、現在共有された写真がないため、確認できるものがありません。表示する写真を選択するか、設定ですべての写真へのアクセスを許可してください。",
+    "ko": "TidyByte에 일부 사진을 볼 수 있는 권한이 있지만, 현재 공유된 사진이 없어 검토할 항목이 없습니다. 볼 수 있는 사진을 선택하거나, 설정에서 모든 사진에 대한 접근을 허용하세요.",
+    "zh-Hans": "TidyByte 有权查看您的部分照片，但目前没有共享给它的照片，因此没有可供审阅的内容。请选择它可以查看的照片，或在“设置”中允许访问所有照片。",
+    "ru": "TidyByte имеет разрешение на просмотр некоторых ваших фото, но сейчас ни одно из них ему не предоставлено, поэтому проверять нечего. Выберите фото, которые приложение может видеть, или разрешите доступ ко всем фото в настройках.",
+    "ar": "يملك TidyByte إذنًا بعرض بعض صورك، لكن لا توجد حاليًا أي صورة مشتركة معه، لذلك لا يوجد شيء لمراجعته. اختر الصور التي يمكنه رؤيتها، أو اسمح بالوصول إلى كل الصور في الإعدادات.",
+    "he": "ל-TidyByte יש הרשאה לראות חלק מהתמונות שלך, אבל כרגע אף תמונה לא שותפה איתו, ולכן אין מה לבדוק. בחר את התמונות שהוא יכול לראות, או אפשר גישה לכל התמונות בהגדרות."
   },
   "platform_tidybyte_is_built_only_with_apple_frameworks_it_includes_no": {
-    "draft": true,
-    "en": "TidyByte uses open-source libraries. Their licenses are listed below."
+    "en": "TidyByte uses open-source libraries. Their licenses are listed below.",
+    "hi": "TidyByte ओपन-सोर्स लाइब्रेरी इस्तेमाल करता है। उनके लाइसेंस नीचे सूचीबद्ध हैं।",
+    "bn": "TidyByte ওপেন-সোর্স লাইব্রেরি ব্যবহার করে। তাদের লাইসেন্স নিচে তালিকাভুক্ত।",
+    "ta": "TidyByte திறந்த மூல நூலகங்களைப் பயன்படுத்துகிறது. அவற்றின் உரிமங்கள் கீழே பட்டியலிடப்பட்டுள்ளன.",
+    "te": "TidyByte ఓపెన్-సోర్స్ లైబ్రరీలను ఉపయోగిస్తుంది. వాటి లైసెన్స్‌లు క్రింద జాబితా చేయబడ్డాయి.",
+    "mr": "TidyByte ओपन-सोर्स लायब्ररी वापरते. त्यांचे परवाने खाली सूचीबद्ध आहेत.",
+    "gu": "TidyByte ઓપન-સોર્સ લાઇબ્રેરી વાપરે છે. તેમના લાઇસન્સ નીચે સૂચિબદ્ધ છે.",
+    "kn": "TidyByte ಓಪನ್-ಸೋರ್ಸ್ ಲೈಬ್ರರಿಗಳನ್ನು ಬಳಸುತ್ತದೆ. ಅವುಗಳ ಪರವಾನಗಿಗಳನ್ನು ಕೆಳಗೆ ಪಟ್ಟಿ ಮಾಡಲಾಗಿದೆ.",
+    "ml": "TidyByte ഓപ്പൺ-സോഴ്സ് ലൈബ്രറികൾ ഉപയോഗിക്കുന്നു. അവയുടെ ലൈസൻസുകൾ താഴെ പട്ടികപ്പെടുത്തിയിരിക്കുന്നു.",
+    "pa": "TidyByte ਓਪਨ-ਸੋਰਸ ਲਾਇਬ੍ਰੇਰੀਆਂ ਵਰਤਦਾ ਹੈ। ਉਹਨਾਂ ਦੇ ਲਾਇਸੈਂਸ ਹੇਠਾਂ ਸੂਚੀਬੱਧ ਹਨ।",
+    "es": "TidyByte usa bibliotecas de código abierto. Sus licencias aparecen a continuación.",
+    "fr": "TidyByte utilise des bibliothèques open source. Leurs licences sont indiquées ci-dessous.",
+    "de": "TidyByte verwendet Open-Source-Bibliotheken. Ihre Lizenzen sind unten aufgeführt.",
+    "pt-BR": "O TidyByte usa bibliotecas de código aberto. As licenças estão listadas abaixo.",
+    "it": "TidyByte usa librerie open source. Le relative licenze sono elencate di seguito.",
+    "ja": "TidyByte はオープンソースのライブラリを使用しています。ライセンスは以下に記載しています。",
+    "ko": "TidyByte는 오픈 소스 라이브러리를 사용합니다. 라이선스는 아래에 나열되어 있습니다.",
+    "zh-Hans": "TidyByte 使用开源库。其许可证列于下方。",
+    "ru": "TidyByte использует библиотеки с открытым исходным кодом. Их лицензии перечислены ниже.",
+    "ar": "يستخدم TidyByte مكتبات مفتوحة المصدر. تُدرج تراخيصها أدناه.",
+    "he": "TidyByte משתמש בספריות קוד פתוח. הרישיונות שלהן מופיעים למטה."
   }
 }

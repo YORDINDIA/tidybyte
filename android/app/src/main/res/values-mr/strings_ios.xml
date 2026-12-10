@@ -15,7 +15,7 @@
     <string name="x_of_n_reviewed">%1$s पैकी %2$d पुनरावलोकन केले</string>
     <string name="x_total">%s एकूण</string>
     <string name="x_used">%s वापरले</string>
-    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s TidyByte सोबत — एक खाजगी, डिव्हाइसवर चालणारे फोटो क्लीनअप अ‍ॅप. %2$s</string>
+    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%s TidyByte सोबत: एक खाजगी, डिव्हाइसवर चालणारे फोटो क्लीनअप अ‍ॅप. %s</string>
     <plurals name="x_n_items_cleaned">
         <item quantity="one">%1$s · %2$d आयटम स्वच्छ केला</item>
         <item quantity="other">%1$s · %2$d आयटम स्वच्छ केले</item>
@@ -252,7 +252,7 @@
     <string name="by_year">वर्षानुसार</string>
     <string name="camera">कॅमेरा</string>
     <string name="can_t_fit">बसवता येत नाही</string>
-    <string name="can_t_reach_the_size_limit_kept_original">आकार मर्यादेपर्यंत पोहोचता आले नाही — मूळ ठेवले</string>
+    <string name="can_t_reach_the_size_limit_kept_original">आकार मर्यादेपर्यंत पोहोचता आले नाही, मूळ ठेवले</string>
     <string name="cancel">रद्द करा</string>
     <string name="cancel_compression">कंप्रेशन रद्द करा</string>
     <string name="cancel_new_album">नवीन अल्बम रद्द करा</string>
@@ -302,7 +302,7 @@
     <string name="convert_to_stills_save_space">स्टिलमध्ये रूपांतरित करा आणि जागा वाचवा</string>
     <string name="converted_n_of_n_n_failed">%1$d पैकी %2$d रूपांतरित केले. %3$d रूपांतरित करता आले नाहीत.</string>
     <string name="copy_saved">प्रत सेव्ह केली</string>
-    <string name="copy_saved_x_original_kept">प्रत सेव्ह केली (%s) — मूळ ठेवले</string>
+    <string name="copy_saved_x_original_kept">प्रत सेव्ह केली (%s), मूळ ठेवले</string>
     <string name="could_not_clear_swipe_history_please_try_again">स्वाइप इतिहास साफ करता आला नाही. कृपया पुन्हा प्रयत्न करा.</string>
     <string name="could_not_open_the_sign_in_page">साइन इन पेज उघडता आले नाही.</string>
     <string name="couldn_t_send_feedback">अभिप्राय पाठवता आला नाही</string>
@@ -379,7 +379,7 @@
     <string name="deselect_photo">फोटोची निवड रद्द करा</string>
     <string name="deselect_video">व्हिडिओची निवड रद्द करा</string>
     <string name="detect_low_quality_photos">कमी दर्जाचे फोटो ओळखा</string>
-    <string name="detected_by_file_name_heuristics_may_include_some_camera_pho">फाइल नावाच्या अंदाजावरून ओळखले — त्यात काही कॅमेरा फोटो असू शकतात</string>
+    <string name="detected_by_file_name_heuristics_may_include_some_camera_pho">फाइल नावाच्या अंदाजावरून ओळखले, त्यात काही कॅमेरा फोटो असू शकतात</string>
     <string name="device_storage">डिव्हाइस स्टोरेज</string>
     <string name="discard">टाकून द्या</string>
     <string name="dismiss">बंद करा</string>
@@ -556,7 +556,7 @@
     <string name="no_photos_in_this_category">या श्रेणीत फोटो नाहीत.</string>
     <string name="no_photos_larger_than_n_mb_lower_the_threshold_or_switch_to">%d MB पेक्षा मोठे फोटो नाहीत. मर्यादा कमी करा किंवा सर्व/व्हिडिओ वर जा.</string>
     <string name="no_savings">बचत नाही</string>
-    <string name="no_savings_kept_original">बचत नाही — मूळ ठेवले</string>
+    <string name="no_savings_kept_original">बचत नाही, मूळ ठेवले</string>
     <string name="no_screen_recordings_were_found">कोणतेही स्क्रीन रेकॉर्डिंग आढळले नाहीत.</string>
     <string name="no_videos_larger_than_n_mb_lower_the_threshold_or_switch_to">%d MB पेक्षा मोठे व्हिडिओ नाहीत. मर्यादा कमी करा किंवा सर्व/फोटो वर जा.</string>
     <string name="none">काहीही नाही</string>
@@ -596,7 +596,7 @@
     <string name="opens_the_photo_full_screen">फोटो पूर्ण स्क्रीनवर उघडते</string>
     <string name="opens_the_side_by_side_comparison">शेजारी-शेजारी तुलना उघडते</string>
     <string name="organize_by_content">सामग्रीनुसार व्यवस्थित करा</string>
-    <string name="original_kept_both_versions_in_your_library">मूळ ठेवले — दोन्ही आवृत्त्या तुमच्या लायब्ररीत आहेत</string>
+    <string name="original_kept_both_versions_in_your_library">मूळ ठेवले, दोन्ही आवृत्त्या तुमच्या लायब्ररीत आहेत</string>
     <string name="originals_kept">मूळ प्रत ठेवली</string>
     <string name="other">इतर</string>
     <string name="out_of_focus_poorly_lit">फोकसबाहेर आणि कमी प्रकाशातील</string>
@@ -677,7 +677,7 @@
     <string name="review_low_scoring_photos_lowest_first">कमी गुण मिळालेले फोटो तपासा, सर्वात कमी गुणांचे आधी</string>
     <string name="review_media_in_chat_albums">चॅट अल्बममधील मीडियाचे पुनरावलोकन करा</string>
     <string name="review_now">आता पुनरावलोकन करा</string>
-    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">एका वेळी एक फोटो पहा. हटवण्यासाठी डावीकडे, ठेवण्यासाठी उजवीकडे किंवा अल्बममध्ये ठेवण्यासाठी वर स्वाइप करा — आणि चुकून केलेले काहीही पूर्ववत करा.</string>
+    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">एका वेळी एक फोटो पहा. हटवण्यासाठी डावीकडे, ठेवण्यासाठी उजवीकडे किंवा अल्बममध्ये ठेवण्यासाठी वर स्वाइप करा, आणि चुकून केलेले काहीही पूर्ववत करा.</string>
     <string name="review_photos_and_videos_taken_on_or_before_a_date">एका तारखेला किंवा त्यापूर्वी काढलेले फोटो आणि व्हिडिओ तपासा</string>
     <string name="review_photos_from_a_specific_album">विशिष्ट अल्बममधील फोटो तपासा</string>
     <string name="review_progress">पुनरावलोकन प्रगती</string>
@@ -783,7 +783,7 @@
     <string name="start_this_deck_over">हा डेक सुरुवातीपासून सुरू करायचा?</string>
     <string name="start_with_x">%s ने सुरू करा</string>
     <string name="step_1_of_2_saving_copy_n_of_n">टप्पा 1 / 2 · %1$d/%2$d प्रत सेव्ह होत आहे</string>
-    <string name="still_adding_please_wait_a_moment_and_try_again">अजून जोडत आहे — कृपया थोडा वेळ थांबा आणि पुन्हा प्रयत्न करा.</string>
+    <string name="still_adding_please_wait_a_moment_and_try_again">अजून जोडत आहे, कृपया थोडा वेळ थांबा आणि पुन्हा प्रयत्न करा.</string>
     <string name="still_image">स्टिल फोटो</string>
     <string name="stop">थांबा</string>
     <string name="storage">स्टोरेज</string>

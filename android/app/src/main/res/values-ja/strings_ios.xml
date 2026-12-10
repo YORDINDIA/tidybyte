@@ -15,7 +15,7 @@
     <string name="x_of_n_reviewed">%2$d中%1$sを確認済み</string>
     <string name="x_total">合計 %s</string>
     <string name="x_used">%s使用中</string>
-    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s — 写真を端末内だけで整理できるプライベートなアプリ、TidyByteで。 %2$s</string>
+    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%s：写真を端末内だけで整理できるプライベートなアプリ、TidyByteで。 %s</string>
     <plurals name="x_n_items_cleaned">
         <item quantity="other">%1$s · %2$d個の項目をクリーンアップ</item>
     </plurals>
@@ -212,7 +212,7 @@
     <string name="by_year">年別</string>
     <string name="camera">カメラ</string>
     <string name="can_t_fit">上限に収まりません</string>
-    <string name="can_t_reach_the_size_limit_kept_original">サイズの上限に達しません — 元を保持</string>
+    <string name="can_t_reach_the_size_limit_kept_original">サイズの上限に達しません：元を保持</string>
     <string name="cancel">キャンセル</string>
     <string name="cancel_compression">圧縮をキャンセル</string>
     <string name="cancel_new_album">新しいアルバムをキャンセル</string>
@@ -260,7 +260,7 @@
     <string name="convert_to_stills_save_space">静止画に変換して容量を節約</string>
     <string name="converted_n_of_n_n_failed">%1$d個中%2$d個を変換しました。%3$d個は変換できませんでした。</string>
     <string name="copy_saved">コピーを保存しました</string>
-    <string name="copy_saved_x_original_kept">コピーを保存しました (%s) — 元を保持</string>
+    <string name="copy_saved_x_original_kept">コピーを保存しました (%s)：元を保持</string>
     <string name="could_not_clear_swipe_history_please_try_again">スワイプ履歴を消去できませんでした。もう一度お試しください。</string>
     <string name="could_not_open_the_sign_in_page">サインインページを開けませんでした。</string>
     <string name="couldn_t_send_feedback">フィードバックを送信できませんでした</string>
@@ -331,7 +331,7 @@
     <string name="deselect_photo">写真の選択を解除</string>
     <string name="deselect_video">ビデオの選択を解除</string>
     <string name="detect_low_quality_photos">低品質な写真を検出</string>
-    <string name="detected_by_file_name_heuristics_may_include_some_camera_pho">ファイル名からの推定で検出 — カメラで撮影した写真が含まれる場合があります</string>
+    <string name="detected_by_file_name_heuristics_may_include_some_camera_pho">ファイル名からの推定で検出：カメラで撮影した写真が含まれる場合があります</string>
     <string name="device_storage">デバイスのストレージ</string>
     <string name="discard">破棄</string>
     <string name="dismiss">閉じる</string>
@@ -507,7 +507,7 @@
     <string name="no_photos_in_this_category">このカテゴリには写真がありません。</string>
     <string name="no_photos_larger_than_n_mb_lower_the_threshold_or_switch_to">サイズが%d MBを超える写真はありません。しきい値を下げるか、「すべて」/「ビデオ」に切り替えてください。</string>
     <string name="no_savings">節約なし</string>
-    <string name="no_savings_kept_original">節約なし — 元のまま残しました</string>
+    <string name="no_savings_kept_original">節約なし：元のまま残しました</string>
     <string name="no_screen_recordings_were_found">画面収録が見つかりませんでした。</string>
     <string name="no_videos_larger_than_n_mb_lower_the_threshold_or_switch_to">サイズが%d MBを超えるビデオはありません。しきい値を下げるか、「すべて」/「写真」に切り替えてください。</string>
     <string name="none">なし</string>
@@ -547,7 +547,7 @@
     <string name="opens_the_photo_full_screen">写真を全画面で開きます</string>
     <string name="opens_the_side_by_side_comparison">並べて比較する画面を開きます</string>
     <string name="organize_by_content">内容で整理</string>
-    <string name="original_kept_both_versions_in_your_library">元のまま残しました — 両方のバージョンがライブラリにあります</string>
+    <string name="original_kept_both_versions_in_your_library">元のまま残しました：両方のバージョンがライブラリにあります</string>
     <string name="originals_kept">元のファイルを保持</string>
     <string name="other">その他</string>
     <string name="out_of_focus_poorly_lit">ピントが合っていない、暗い</string>
@@ -734,7 +734,7 @@
     <string name="start_this_deck_over">このデッキを最初からやり直しますか？</string>
     <string name="start_with_x">%sから開始</string>
     <string name="step_1_of_2_saving_copy_n_of_n">ステップ 1/2 · コピー %1$d/%2$d を保存中</string>
-    <string name="still_adding_please_wait_a_moment_and_try_again">追加中です — 少し待ってからもう一度お試しください。</string>
+    <string name="still_adding_please_wait_a_moment_and_try_again">追加中です。少し待ってからもう一度お試しください。</string>
     <string name="still_image">静止画</string>
     <string name="stop">停止</string>
     <string name="storage">ストレージ</string>

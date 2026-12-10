@@ -15,7 +15,7 @@
     <string name="x_of_n_reviewed">%1$s de %2$d revisados</string>
     <string name="x_total">%s no total</string>
     <string name="x_used">%s usados</string>
-    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s com o TidyByte — um app privado de limpeza de fotos no dispositivo. %2$s</string>
+    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%s com o TidyByte: um app privado de limpeza de fotos no dispositivo. %s</string>
     <plurals name="x_n_items_cleaned">
         <item quantity="one">%1$s · %2$d item limpo</item>
         <item quantity="many">%1$s · %2$d itens limpos</item>
@@ -292,7 +292,7 @@
     <string name="by_year">Por ano</string>
     <string name="camera">Câmera</string>
     <string name="can_t_fit">Não cabe</string>
-    <string name="can_t_reach_the_size_limit_kept_original">Não foi possível atingir o limite de tamanho — original mantido</string>
+    <string name="can_t_reach_the_size_limit_kept_original">Não foi possível atingir o limite de tamanho: original mantido</string>
     <string name="cancel">Cancelar</string>
     <string name="cancel_compression">Cancelar compressão</string>
     <string name="cancel_new_album">Cancelar novo álbum</string>
@@ -344,7 +344,7 @@
     <string name="convert_to_stills_save_space">Converta em fotos estáticas e libere espaço</string>
     <string name="converted_n_of_n_n_failed">Convertidos %1$d de %2$d. Não foi possível converter %3$d.</string>
     <string name="copy_saved">Cópia salva</string>
-    <string name="copy_saved_x_original_kept">Cópia salva (%s) — original mantido</string>
+    <string name="copy_saved_x_original_kept">Cópia salva (%s): original mantido</string>
     <string name="could_not_clear_swipe_history_please_try_again">Não foi possível limpar o histórico de deslizes. Tente novamente.</string>
     <string name="could_not_open_the_sign_in_page">Não foi possível abrir a página de login.</string>
     <string name="couldn_t_send_feedback">Não foi possível enviar o feedback</string>
@@ -427,7 +427,7 @@
     <string name="deselect_photo">Desmarcar foto</string>
     <string name="deselect_video">Desmarcar vídeo</string>
     <string name="detect_low_quality_photos">Detectar fotos de baixa qualidade</string>
-    <string name="detected_by_file_name_heuristics_may_include_some_camera_pho">Detectadas por heurística de nome de arquivo — pode incluir algumas fotos da câmera</string>
+    <string name="detected_by_file_name_heuristics_may_include_some_camera_pho">Detectadas por heurística de nome de arquivo: podem incluir algumas fotos da câmera</string>
     <string name="device_storage">Armazenamento do dispositivo</string>
     <string name="discard">Descartar</string>
     <string name="dismiss">Dispensar</string>
@@ -605,7 +605,7 @@
     <string name="no_photos_in_this_category">Nenhuma foto nesta categoria.</string>
     <string name="no_photos_larger_than_n_mb_lower_the_threshold_or_switch_to">Nenhuma foto acima de %d MB. Reduza o limite ou mude para Tudo/Vídeos.</string>
     <string name="no_savings">Sem economia</string>
-    <string name="no_savings_kept_original">Sem economia — original mantido</string>
+    <string name="no_savings_kept_original">Sem economia: original mantido</string>
     <string name="no_screen_recordings_were_found">Nenhuma gravação de tela foi encontrada.</string>
     <string name="no_videos_larger_than_n_mb_lower_the_threshold_or_switch_to">Nenhum vídeo acima de %d MB. Reduza o limite ou mude para Tudo/Fotos.</string>
     <string name="none">Nenhum</string>
@@ -645,7 +645,7 @@
     <string name="opens_the_photo_full_screen">Abre a foto em tela cheia</string>
     <string name="opens_the_side_by_side_comparison">Abre a comparação lado a lado</string>
     <string name="organize_by_content">Organizar por conteúdo</string>
-    <string name="original_kept_both_versions_in_your_library">Original mantido — as duas versões estão na sua biblioteca</string>
+    <string name="original_kept_both_versions_in_your_library">Original mantido: as duas versões estão na sua biblioteca</string>
     <string name="originals_kept">Originais mantidos</string>
     <string name="other">Outros</string>
     <string name="out_of_focus_poorly_lit">Fora de foco e com pouca luz</string>
@@ -726,7 +726,7 @@
     <string name="review_low_scoring_photos_lowest_first">Revise as fotos com a pontuação mais baixa, das menores primeiro</string>
     <string name="review_media_in_chat_albums">Revise mídias em álbuns de chat</string>
     <string name="review_now">Revisar agora</string>
-    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">Revise uma foto por vez. Deslize para a esquerda para apagar, para a direita para manter, ou para cima para arquivá-la em um álbum — e desfaça qualquer engano.</string>
+    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">Revise uma foto por vez. Deslize para a esquerda para apagar, para a direita para manter, ou para cima para arquivá-la em um álbum, e desfaça qualquer engano.</string>
     <string name="review_photos_and_videos_taken_on_or_before_a_date">Revise as fotos e os vídeos tirados em uma data ou antes</string>
     <string name="review_photos_from_a_specific_album">Revise as fotos de um álbum específico</string>
     <string name="review_progress">Progresso da revisão</string>
@@ -832,7 +832,7 @@
     <string name="start_this_deck_over">Recomeçar este conjunto?</string>
     <string name="start_with_x">Começar com %s</string>
     <string name="step_1_of_2_saving_copy_n_of_n">Etapa 1 de 2 · Salvando cópia %1$d de %2$d</string>
-    <string name="still_adding_please_wait_a_moment_and_try_again">Ainda adicionando — aguarde um momento e tente novamente.</string>
+    <string name="still_adding_please_wait_a_moment_and_try_again">Ainda adicionando. Aguarde um momento e tente novamente.</string>
     <string name="still_image">Foto estática</string>
     <string name="stop">Parar</string>
     <string name="storage">Armazenamento</string>

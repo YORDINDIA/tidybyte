@@ -15,7 +15,7 @@
     <string name="x_of_n_reviewed">%1$s ರಲ್ಲಿ %2$d ಪರಿಶೀಲಿಸಲಾಗಿದೆ</string>
     <string name="x_total">ಒಟ್ಟು %s</string>
     <string name="x_used">%s ಬಳಸಲಾಗಿದೆ</string>
-    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s — TidyByte ನೊಂದಿಗೆ, ಖಾಸಗಿಯಾಗಿ ನಿಮ್ಮ ಸಾಧನದಲ್ಲೇ ಕೆಲಸ ಮಾಡುವ ಫೋಟೋ ಕ್ಲೀನ್ಅಪ್ ಆ್ಯಪ್. %2$s</string>
+    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%s TidyByte ನೊಂದಿಗೆ, ಖಾಸಗಿಯಾಗಿ ನಿಮ್ಮ ಸಾಧನದಲ್ಲೇ ಕೆಲಸ ಮಾಡುವ ಫೋಟೋ ಕ್ಲೀನ್ಅಪ್ ಆ್ಯಪ್. %s</string>
     <plurals name="x_n_items_cleaned">
         <item quantity="one">%1$s · %2$d ಐಟಂ ಸ್ವಚ್ಛಗೊಳಿಸಲಾಗಿದೆ</item>
         <item quantity="other">%1$s · %2$d ಐಟಂಗಳನ್ನು ಸ್ವಚ್ಛಗೊಳಿಸಲಾಗಿದೆ</item>
@@ -252,7 +252,7 @@
     <string name="by_year">ವರ್ಷದ ಪ್ರಕಾರ</string>
     <string name="camera">ಕ್ಯಾಮೆರಾ</string>
     <string name="can_t_fit">ಹೊಂದಿಸಲಾಗದು</string>
-    <string name="can_t_reach_the_size_limit_kept_original">ಗಾತ್ರ ಮಿತಿಯನ್ನು ತಲುಪಲಾಗಲಿಲ್ಲ — ಮೂಲ ಇರಿಸಲಾಗಿದೆ</string>
+    <string name="can_t_reach_the_size_limit_kept_original">ಗಾತ್ರ ಮಿತಿಯನ್ನು ತಲುಪಲಾಗಲಿಲ್ಲ, ಮೂಲ ಇರಿಸಲಾಗಿದೆ</string>
     <string name="cancel">ರದ್ದುಮಾಡಿ</string>
     <string name="cancel_compression">ಸಂಕೋಚನ ರದ್ದುಮಾಡಿ</string>
     <string name="cancel_new_album">ಹೊಸ ಆಲ್ಬಮ್ ರದ್ದುಮಾಡಿ</string>
@@ -302,7 +302,7 @@
     <string name="convert_to_stills_save_space">ಸ್ಟಿಲ್ಗಳಾಗಿ ಪರಿವರ್ತಿಸಿ ಮತ್ತು ಜಾಗ ಉಳಿಸಿ</string>
     <string name="converted_n_of_n_n_failed">%1$d ರಲ್ಲಿ %2$d ಪರಿವರ್ತಿಸಲಾಗಿದೆ. %3$d ಪರಿವರ್ತಿಸಲಾಗಲಿಲ್ಲ.</string>
     <string name="copy_saved">ಪ್ರತಿ ಉಳಿಸಲಾಗಿದೆ</string>
-    <string name="copy_saved_x_original_kept">ಪ್ರತಿ ಉಳಿಸಲಾಗಿದೆ (%s) — ಮೂಲ ಇರಿಸಲಾಗಿದೆ</string>
+    <string name="copy_saved_x_original_kept">ಪ್ರತಿ ಉಳಿಸಲಾಗಿದೆ (%s), ಮೂಲ ಇರಿಸಲಾಗಿದೆ</string>
     <string name="could_not_clear_swipe_history_please_try_again">ಸ್ವೈಪ್ ಇತಿಹಾಸವನ್ನು ತೆರವುಗೊಳಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="could_not_open_the_sign_in_page">ಸೈನ್ ಇನ್ ಪುಟ ತೆರೆಯಲಾಗಲಿಲ್ಲ.</string>
     <string name="couldn_t_send_feedback">ಪ್ರತಿಕ್ರಿಯೆ ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ</string>
@@ -379,7 +379,7 @@
     <string name="deselect_photo">ಫೋಟೋ ಆಯ್ಕೆ ರದ್ದುಮಾಡಿ</string>
     <string name="deselect_video">ವೀಡಿಯೊ ಆಯ್ಕೆ ರದ್ದುಮಾಡಿ</string>
     <string name="detect_low_quality_photos">ಕಡಿಮೆ ಗುಣಮಟ್ಟದ ಫೋಟೋಗಳನ್ನು ಪತ್ತೆ ಮಾಡಿ</string>
-    <string name="detected_by_file_name_heuristics_may_include_some_camera_pho">ಫೈಲ್ ಹೆಸರಿನ ಅಂದಾಜಿನಿಂದ ಪತ್ತೆಯಾಗಿದೆ — ಇದರಲ್ಲಿ ಕೆಲವು ಕ್ಯಾಮೆರಾ ಫೋಟೋಗಳು ಇರಬಹುದು</string>
+    <string name="detected_by_file_name_heuristics_may_include_some_camera_pho">ಫೈಲ್ ಹೆಸರಿನ ಅಂದಾಜಿನಿಂದ ಪತ್ತೆಯಾಗಿದೆ, ಇದರಲ್ಲಿ ಕೆಲವು ಕ್ಯಾಮೆರಾ ಫೋಟೋಗಳು ಇರಬಹುದು</string>
     <string name="device_storage">ಸಾಧನದ ಸಂಗ್ರಹಣೆ</string>
     <string name="discard">ತ್ಯಜಿಸಿ</string>
     <string name="dismiss">ವಜಾಗೊಳಿಸಿ</string>
@@ -556,7 +556,7 @@
     <string name="no_photos_in_this_category">ಈ ವರ್ಗದಲ್ಲಿ ಫೋಟೋಗಳಿಲ್ಲ.</string>
     <string name="no_photos_larger_than_n_mb_lower_the_threshold_or_switch_to">%d MB ಗಿಂತ ದೊಡ್ಡ ಫೋಟೋಗಳಿಲ್ಲ. ಮಿತಿ ಕಡಿಮೆ ಮಾಡಿ ಅಥವಾ ಎಲ್ಲಾ/ವೀಡಿಯೊಗಳು ಟ್ಯಾಬ್ಗೆ ಬದಲಿಸಿ.</string>
     <string name="no_savings">ಉಳಿತಾಯ ಇಲ್ಲ</string>
-    <string name="no_savings_kept_original">ಉಳಿತಾಯ ಇಲ್ಲ — ಮೂಲ ಇರಿಸಲಾಗಿದೆ</string>
+    <string name="no_savings_kept_original">ಉಳಿತಾಯ ಇಲ್ಲ, ಮೂಲ ಇರಿಸಲಾಗಿದೆ</string>
     <string name="no_screen_recordings_were_found">ಸ್ಕ್ರೀನ್ ರೆಕಾರ್ಡಿಂಗ್ಗಳು ಯಾವುವೂ ಕಂಡುಬಂದಿಲ್ಲ.</string>
     <string name="no_videos_larger_than_n_mb_lower_the_threshold_or_switch_to">%d MB ಗಿಂತ ದೊಡ್ಡ ವೀಡಿಯೊಗಳಿಲ್ಲ. ಮಿತಿ ಕಡಿಮೆ ಮಾಡಿ ಅಥವಾ ಎಲ್ಲಾ/ಫೋಟೋಗಳು ಟ್ಯಾಬ್ಗೆ ಬದಲಿಸಿ.</string>
     <string name="none">ಯಾವುದೂ ಇಲ್ಲ</string>
@@ -596,7 +596,7 @@
     <string name="opens_the_photo_full_screen">ಫೋಟೋವನ್ನು ಪೂರ್ಣ ಪರದೆಯಲ್ಲಿ ತೆರೆಯುತ್ತದೆ</string>
     <string name="opens_the_side_by_side_comparison">ಅಕ್ಕಪಕ್ಕದ ಹೋಲಿಕೆಯನ್ನು ತೆರೆಯುತ್ತದೆ</string>
     <string name="organize_by_content">ವಿಷಯದ ಪ್ರಕಾರ ವಿಂಗಡಿಸಿ</string>
-    <string name="original_kept_both_versions_in_your_library">ಮೂಲ ಇರಿಸಲಾಗಿದೆ — ಎರಡೂ ಆವೃತ್ತಿಗಳು ನಿಮ್ಮ ಲೈಬ್ರರಿಯಲ್ಲಿವೆ</string>
+    <string name="original_kept_both_versions_in_your_library">ಮೂಲ ಇರಿಸಲಾಗಿದೆ, ಎರಡೂ ಆವೃತ್ತಿಗಳು ನಿಮ್ಮ ಲೈಬ್ರರಿಯಲ್ಲಿವೆ</string>
     <string name="originals_kept">ಮೂಲಗಳನ್ನು ಇರಿಸಲಾಗಿದೆ</string>
     <string name="other">ಇತರೆ</string>
     <string name="out_of_focus_poorly_lit">ಫೋಕಸ್ ಹೊರಗೆ ಮತ್ತು ಕಡಿಮೆ ಬೆಳಕಿನ</string>
@@ -677,7 +677,7 @@
     <string name="review_low_scoring_photos_lowest_first">ಕಡಿಮೆ ಸ್ಕೋರ್ನ ಫೋಟೋಗಳನ್ನು ಪರಿಶೀಲಿಸಿ, ಅತ್ಯಂತ ಕಡಿಮೆ ಇರುವವು ಮೊದಲು</string>
     <string name="review_media_in_chat_albums">ಚಾಟ್ ಆಲ್ಬಮ್ಗಳಲ್ಲಿನ ಮೀಡಿಯಾವನ್ನು ಪರಿಶೀಲಿಸಿ</string>
     <string name="review_now">ಈಗಲೇ ಪರಿಶೀಲಿಸಿ</string>
-    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">ಒಂದು ಬಾರಿಗೆ ಒಂದು ಫೋಟೋವನ್ನು ಪರಿಶೀಲಿಸಿ. ಅಳಿಸಲು ಎಡಕ್ಕೆ, ಇರಿಸಲು ಬಲಕ್ಕೆ, ಅಥವಾ ಆಲ್ಬಮ್ಗೆ ಸೇರಿಸಲು ಮೇಲಕ್ಕೆ ಸ್ವೈಪ್ ಮಾಡಿ — ತಪ್ಪುಗಳನ್ನು ಹಿಂತಿರುಗಿಸಬಹುದು.</string>
+    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">ಒಂದು ಬಾರಿಗೆ ಒಂದು ಫೋಟೋವನ್ನು ಪರಿಶೀಲಿಸಿ. ಅಳಿಸಲು ಎಡಕ್ಕೆ, ಇರಿಸಲು ಬಲಕ್ಕೆ, ಅಥವಾ ಆಲ್ಬಮ್ಗೆ ಸೇರಿಸಲು ಮೇಲಕ್ಕೆ ಸ್ವೈಪ್ ಮಾಡಿ. ತಪ್ಪುಗಳನ್ನು ಹಿಂತಿರುಗಿಸಬಹುದು.</string>
     <string name="review_photos_and_videos_taken_on_or_before_a_date">ಒಂದು ದಿನಾಂಕದಂದು ಅಥವಾ ಅದಕ್ಕೂ ಮೊದಲು ತೆಗೆದ ಫೋಟೋಗಳನ್ನು ಮತ್ತು ವೀಡಿಯೊಗಳನ್ನು ಪರಿಶೀಲಿಸಿ</string>
     <string name="review_photos_from_a_specific_album">ನಿರ್ದಿಷ್ಟ ಆಲ್ಬಮ್ನಿಂದ ಫೋಟೋಗಳನ್ನು ಪರಿಶೀಲಿಸಿ</string>
     <string name="review_progress">ಪರಿಶೀಲನೆ ಪ್ರಗತಿ</string>
@@ -783,7 +783,7 @@
     <string name="start_this_deck_over">ಈ ಡೆಕ್ ಅನ್ನು ಮತ್ತೆ ಪ್ರಾರಂಭಿಸಬೇಕೇ?</string>
     <string name="start_with_x">%s ನೊಂದಿಗೆ ಪ್ರಾರಂಭಿಸಿ</string>
     <string name="step_1_of_2_saving_copy_n_of_n">ಹಂತ 1 / 2 · %1$d/%2$d ಪ್ರತಿ ಉಳಿಸಲಾಗುತ್ತಿದೆ</string>
-    <string name="still_adding_please_wait_a_moment_and_try_again">ಇನ್ನೂ ಸೇರಿಸುತ್ತಿದೆ — ಸ್ವಲ್ಪ ಕಾಯಿರಿ ಮತ್ತು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="still_adding_please_wait_a_moment_and_try_again">ಇನ್ನೂ ಸೇರಿಸುತ್ತಿದೆ, ಸ್ವಲ್ಪ ಕಾಯಿರಿ ಮತ್ತು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="still_image">ಸ್ಟಿಲ್ ಫೋಟೋ</string>
     <string name="stop">ನಿಲ್ಲಿಸಿ</string>
     <string name="storage">ಸಂಗ್ರಹಣೆ</string>

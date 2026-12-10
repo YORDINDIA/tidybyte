@@ -15,7 +15,7 @@
     <string name="x_of_n_reviewed">تمت مراجعة %1$s من %2$d</string>
     <string name="x_total">%s إجمالًا</string>
     <string name="x_used">%s مستخدم</string>
-    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s باستخدام TidyByte — تطبيق خاص لتنظيف الصور على جهازك. %2$s</string>
+    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%s باستخدام TidyByte: تطبيق خاص لتنظيف الصور على جهازك. %s</string>
     <plurals name="x_n_items_cleaned">
         <item quantity="zero">%1$s · تم تنظيف %2$d عناصر</item>
         <item quantity="one">%1$s · تم تنظيف %2$d عنصر</item>
@@ -412,7 +412,7 @@
     <string name="by_year">حسب السنة</string>
     <string name="camera">الكاميرا</string>
     <string name="can_t_fit">لا يتّسع</string>
-    <string name="can_t_reach_the_size_limit_kept_original">تعذّر الوصول إلى حد الحجم — تم الاحتفاظ بالأصل</string>
+    <string name="can_t_reach_the_size_limit_kept_original">تعذّر الوصول إلى حد الحجم، تم الاحتفاظ بالأصل</string>
     <string name="cancel">إلغاء</string>
     <string name="cancel_compression">إلغاء الضغط</string>
     <string name="cancel_new_album">إلغاء الألبوم الجديد</string>
@@ -470,7 +470,7 @@
     <string name="convert_to_stills_save_space">حوّل إلى صور ثابتة ووفّر المساحة</string>
     <string name="converted_n_of_n_n_failed">تم تحويل %1$d من أصل %2$d. تعذر تحويل %3$d.</string>
     <string name="copy_saved">تم حفظ النسخة</string>
-    <string name="copy_saved_x_original_kept">تم حفظ النسخة (%s) — تم الاحتفاظ بالأصل</string>
+    <string name="copy_saved_x_original_kept">تم حفظ النسخة (%s)، تم الاحتفاظ بالأصل</string>
     <string name="could_not_clear_swipe_history_please_try_again">تعذر مسح سجل السحب. حاول مرة أخرى.</string>
     <string name="could_not_open_the_sign_in_page">تعذّر فتح صفحة تسجيل الدخول.</string>
     <string name="couldn_t_send_feedback">تعذر إرسال الملاحظات</string>
@@ -571,7 +571,7 @@
     <string name="deselect_photo">إلغاء تحديد الصورة</string>
     <string name="deselect_video">إلغاء تحديد الفيديو</string>
     <string name="detect_low_quality_photos">اكتشاف الصور منخفضة الجودة</string>
-    <string name="detected_by_file_name_heuristics_may_include_some_camera_pho">تم اكتشافها استنادًا إلى اسم الملف — قد تشمل بعض صور الكاميرا</string>
+    <string name="detected_by_file_name_heuristics_may_include_some_camera_pho">تم اكتشافها استنادًا إلى اسم الملف، قد تشمل بعض صور الكاميرا</string>
     <string name="device_storage">تخزين الجهاز</string>
     <string name="discard">تجاهل</string>
     <string name="dismiss">إغلاق</string>
@@ -752,7 +752,7 @@
     <string name="no_photos_in_this_category">لا توجد صور في هذه الفئة.</string>
     <string name="no_photos_larger_than_n_mb_lower_the_threshold_or_switch_to">لا توجد صور أكبر من %d MB. خفّض الحد أو بدّل إلى «الكل»/«الفيديوهات».</string>
     <string name="no_savings">بلا توفير</string>
-    <string name="no_savings_kept_original">بلا توفير — تم الاحتفاظ بالأصل</string>
+    <string name="no_savings_kept_original">بلا توفير، تم الاحتفاظ بالأصل</string>
     <string name="no_screen_recordings_were_found">لم يُعثر على تسجيلات شاشة.</string>
     <string name="no_videos_larger_than_n_mb_lower_the_threshold_or_switch_to">لا توجد فيديوهات أكبر من %d MB. خفّض الحد أو بدّل إلى «الكل»/«الصور».</string>
     <string name="none">بلا</string>
@@ -792,7 +792,7 @@
     <string name="opens_the_photo_full_screen">يفتح الصورة بملء الشاشة</string>
     <string name="opens_the_side_by_side_comparison">يفتح المقارنة جنبًا إلى جنب</string>
     <string name="organize_by_content">التنظيم حسب المحتوى</string>
-    <string name="original_kept_both_versions_in_your_library">تم الاحتفاظ بالأصل — النسختان في مكتبتك</string>
+    <string name="original_kept_both_versions_in_your_library">تم الاحتفاظ بالأصل، النسختان في مكتبتك</string>
     <string name="originals_kept">الأصول المحتفظ بها</string>
     <string name="other">أخرى</string>
     <string name="out_of_focus_poorly_lit">غير واضحة وإضاءتها ضعيفة</string>
@@ -873,7 +873,7 @@
     <string name="review_low_scoring_photos_lowest_first">راجع الصور ذات التقييم المنخفض، الأدنى أولًا</string>
     <string name="review_media_in_chat_albums">مراجعة الوسائط في ألبومات الدردشة</string>
     <string name="review_now">المراجعة الآن</string>
-    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">راجع صورة واحدة في كل مرة. اسحب يسارًا للحذف، أو يمينًا للاحتفاظ، أو لأعلى لوضعها في ألبوم — ويمكنك التراجع عن أي خطأ.</string>
+    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">راجع صورة واحدة في كل مرة. اسحب يمينًا للحذف، أو يسارًا للاحتفاظ، أو لأعلى لوضعها في ألبوم. يمكنك التراجع عن أي خطأ.</string>
     <string name="review_photos_and_videos_taken_on_or_before_a_date">راجع الصور والفيديوهات الملتقطة في تاريخ معيّن أو قبله</string>
     <string name="review_photos_from_a_specific_album">راجع الصور من ألبوم محدد</string>
     <string name="review_progress">تقدم المراجعة</string>
@@ -979,7 +979,7 @@
     <string name="start_this_deck_over">هل تريد بدء هذه المجموعة من جديد؟</string>
     <string name="start_with_x">ابدأ بـ %s</string>
     <string name="step_1_of_2_saving_copy_n_of_n">الخطوة 1 من 2 · حفظ النسخة %1$d من %2$d</string>
-    <string name="still_adding_please_wait_a_moment_and_try_again">جارٍ الإضافة — انتظر لحظة وحاول مرة أخرى.</string>
+    <string name="still_adding_please_wait_a_moment_and_try_again">جارٍ الإضافة، انتظر لحظة وحاول مرة أخرى.</string>
     <string name="still_image">صورة ثابتة</string>
     <string name="stop">إيقاف</string>
     <string name="storage">التخزين</string>

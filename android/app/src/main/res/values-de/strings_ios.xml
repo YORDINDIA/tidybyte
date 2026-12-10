@@ -15,7 +15,7 @@
     <string name="x_of_n_reviewed">%1$s von %2$d geprüft</string>
     <string name="x_total">%s gesamt</string>
     <string name="x_used">%s belegt</string>
-    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s — mit TidyByte, einer privaten App zum Aufräumen deiner Fotos, die auf dem Gerät arbeitet. %2$s</string>
+    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%s mit TidyByte: einer privaten App zum Aufräumen deiner Fotos, die auf dem Gerät arbeitet. %s</string>
     <plurals name="x_n_items_cleaned">
         <item quantity="one">%1$s · %2$d Objekt bereinigt</item>
         <item quantity="other">%1$s · %2$d Objekte bereinigt</item>
@@ -252,7 +252,7 @@
     <string name="by_year">Nach Jahr</string>
     <string name="camera">Kamera</string>
     <string name="can_t_fit">Passt nicht</string>
-    <string name="can_t_reach_the_size_limit_kept_original">Größenlimit nicht erreichbar — Original behalten</string>
+    <string name="can_t_reach_the_size_limit_kept_original">Größenlimit nicht erreichbar: Original behalten</string>
     <string name="cancel">Abbrechen</string>
     <string name="cancel_compression">Komprimierung abbrechen</string>
     <string name="cancel_new_album">Neues Album abbrechen</string>
@@ -302,7 +302,7 @@
     <string name="convert_to_stills_save_space">In Standbilder konvertieren und Platz sparen</string>
     <string name="converted_n_of_n_n_failed">%1$d von %2$d konvertiert. %3$d konnten nicht konvertiert werden.</string>
     <string name="copy_saved">Kopie gesichert</string>
-    <string name="copy_saved_x_original_kept">Kopie gesichert (%s) — Original behalten</string>
+    <string name="copy_saved_x_original_kept">Kopie gesichert (%s): Original behalten</string>
     <string name="could_not_clear_swipe_history_please_try_again">Der Wischverlauf konnte nicht gelöscht werden. Bitte versuche es erneut.</string>
     <string name="could_not_open_the_sign_in_page">Anmeldeseite konnte nicht geöffnet werden.</string>
     <string name="couldn_t_send_feedback">Feedback konnte nicht gesendet werden</string>
@@ -379,7 +379,7 @@
     <string name="deselect_photo">Foto abwählen</string>
     <string name="deselect_video">Video abwählen</string>
     <string name="detect_low_quality_photos">Fotos mit geringer Qualität finden</string>
-    <string name="detected_by_file_name_heuristics_may_include_some_camera_pho">Anhand von Dateinamen-Heuristiken erkannt — kann einige Kamerafotos enthalten</string>
+    <string name="detected_by_file_name_heuristics_may_include_some_camera_pho">Anhand von Dateinamen-Heuristiken erkannt: kann einige Kamerafotos enthalten</string>
     <string name="device_storage">Gerätespeicher</string>
     <string name="discard">Verwerfen</string>
     <string name="dismiss">Schließen</string>
@@ -556,7 +556,7 @@
     <string name="no_photos_in_this_category">In dieser Kategorie sind keine Fotos.</string>
     <string name="no_photos_larger_than_n_mb_lower_the_threshold_or_switch_to">Keine Fotos über %d MB. Verringere den Schwellenwert oder wechsle zu Alle/Videos.</string>
     <string name="no_savings">Keine Einsparung</string>
-    <string name="no_savings_kept_original">Keine Einsparung — Original behalten</string>
+    <string name="no_savings_kept_original">Keine Einsparung: Original behalten</string>
     <string name="no_screen_recordings_were_found">Es wurden keine Bildschirmaufnahmen gefunden.</string>
     <string name="no_videos_larger_than_n_mb_lower_the_threshold_or_switch_to">Keine Videos über %d MB. Verringere den Schwellenwert oder wechsle zu Alle/Fotos.</string>
     <string name="none">Keine</string>
@@ -596,7 +596,7 @@
     <string name="opens_the_photo_full_screen">Öffnet das Foto im Vollbild</string>
     <string name="opens_the_side_by_side_comparison">Öffnet den direkten Vergleich</string>
     <string name="organize_by_content">Nach Inhalt organisieren</string>
-    <string name="original_kept_both_versions_in_your_library">Original behalten — beide Versionen sind in deiner Mediathek</string>
+    <string name="original_kept_both_versions_in_your_library">Original behalten: beide Versionen sind in deiner Mediathek</string>
     <string name="originals_kept">Originale behalten</string>
     <string name="other">Andere</string>
     <string name="out_of_focus_poorly_lit">Unscharf und schlecht belichtet</string>
@@ -677,7 +677,7 @@
     <string name="review_low_scoring_photos_lowest_first">Prüfe Fotos mit niedriger Bewertung, die schlechtesten zuerst</string>
     <string name="review_media_in_chat_albums">Medien in Chat-Alben prüfen</string>
     <string name="review_now">Jetzt prüfen</string>
-    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">Prüfe ein Foto nach dem anderen. Wische nach links, um zu löschen, nach rechts, um zu behalten, oder nach oben, um es in ein Album abzulegen — und mache Fehler rückgängig.</string>
+    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">Prüfe ein Foto nach dem anderen. Wische nach links, um zu löschen, nach rechts, um zu behalten, oder nach oben, um es in ein Album abzulegen, und mache Fehler rückgängig.</string>
     <string name="review_photos_and_videos_taken_on_or_before_a_date">Prüfe Fotos und Videos, die an oder vor einem Datum aufgenommen wurden</string>
     <string name="review_photos_from_a_specific_album">Prüfe Fotos aus einem bestimmten Album</string>
     <string name="review_progress">Prüfungsfortschritt</string>
@@ -783,7 +783,7 @@
     <string name="start_this_deck_over">Diesen Stapel neu beginnen?</string>
     <string name="start_with_x">Mit %s starten</string>
     <string name="step_1_of_2_saving_copy_n_of_n">Schritt 1 von 2 · Kopie %1$d von %2$d wird gesichert</string>
-    <string name="still_adding_please_wait_a_moment_and_try_again">Wird noch hinzugefügt — warte einen Moment und versuche es erneut.</string>
+    <string name="still_adding_please_wait_a_moment_and_try_again">Wird noch hinzugefügt. Warte einen Moment und versuche es erneut.</string>
     <string name="still_image">Standbild</string>
     <string name="stop">Stoppen</string>
     <string name="storage">Speicher</string>

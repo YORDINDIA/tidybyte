@@ -15,7 +15,7 @@
     <string name="x_of_n_reviewed">%2$d-இல் %1$s பார்க்கப்பட்டது</string>
     <string name="x_total">%s மொத்தம்</string>
     <string name="x_used">%s பயன்படுத்தப்பட்டது</string>
-    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s TidyByte உடன் — தனியுரிமை கொண்ட, சாதனத்திலேயே இயங்கும் புகைப்பட சுத்தம் செய்யும் ஆப். %2$s</string>
+    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%s TidyByte உடன்: தனியுரிமை கொண்ட, சாதனத்திலேயே இயங்கும் புகைப்பட சுத்தம் செய்யும் ஆப். %s</string>
     <plurals name="x_n_items_cleaned">
         <item quantity="one">%1$s · %2$d உருப்படி சுத்தம் செய்யப்பட்டது</item>
         <item quantity="other">%1$s · %2$d உருப்படிகள் சுத்தம் செய்யப்பட்டன</item>
@@ -252,7 +252,7 @@
     <string name="by_year">ஆண்டு வாரியாக</string>
     <string name="camera">கேமரா</string>
     <string name="can_t_fit">பொருந்தவில்லை</string>
-    <string name="can_t_reach_the_size_limit_kept_original">அளவு வரம்பை எட்ட முடியவில்லை — மூலம் வைக்கப்பட்டது</string>
+    <string name="can_t_reach_the_size_limit_kept_original">அளவு வரம்பை எட்ட முடியவில்லை, மூலம் வைக்கப்பட்டது</string>
     <string name="cancel">ரத்து செய்</string>
     <string name="cancel_compression">சுருக்கத்தை ரத்து செய்</string>
     <string name="cancel_new_album">புதிய ஆல்பத்தை ரத்து செய்</string>
@@ -302,7 +302,7 @@
     <string name="convert_to_stills_save_space">நிலைப்படங்களாக மாற்றி இடத்தைச் சேமி</string>
     <string name="converted_n_of_n_n_failed">%1$d-இல் %2$d மாற்றப்பட்டன. %3$d மாற்ற முடியவில்லை.</string>
     <string name="copy_saved">நகல் சேமிக்கப்பட்டது</string>
-    <string name="copy_saved_x_original_kept">நகல் சேமிக்கப்பட்டது (%s) — மூலம் வைக்கப்பட்டது</string>
+    <string name="copy_saved_x_original_kept">நகல் சேமிக்கப்பட்டது (%s), மூலம் வைக்கப்பட்டது</string>
     <string name="could_not_clear_swipe_history_please_try_again">ஸ்வைப் வரலாற்றை அழிக்க முடியவில்லை. மீண்டும் முயற்சி செய்யவும்.</string>
     <string name="could_not_open_the_sign_in_page">உள்நுழைவுப் பக்கத்தைத் திறக்க முடியவில்லை.</string>
     <string name="couldn_t_send_feedback">கருத்தை அனுப்ப முடியவில்லை</string>
@@ -379,7 +379,7 @@
     <string name="deselect_photo">புகைப்படத்தைத் தேர்வுநீக்கு</string>
     <string name="deselect_video">வீடியோவைத் தேர்வுநீக்கு</string>
     <string name="detect_low_quality_photos">தரம் குறைந்த புகைப்படங்களைக் கண்டறி</string>
-    <string name="detected_by_file_name_heuristics_may_include_some_camera_pho">கோப்புப் பெயரின் ஊகத்தால் கண்டறியப்பட்டது — சில கேமரா புகைப்படங்களும் இருக்கலாம்</string>
+    <string name="detected_by_file_name_heuristics_may_include_some_camera_pho">கோப்புப் பெயரின் ஊகத்தால் கண்டறியப்பட்டது, சில கேமரா புகைப்படங்களும் இருக்கலாம்</string>
     <string name="device_storage">சாதனச் சேமிப்பகம்</string>
     <string name="discard">நிராகரி</string>
     <string name="dismiss">நிராகரி</string>
@@ -556,7 +556,7 @@
     <string name="no_photos_in_this_category">இந்த வகையில் புகைப்படங்கள் இல்லை.</string>
     <string name="no_photos_larger_than_n_mb_lower_the_threshold_or_switch_to">%d MB-ஐ விட பெரிய புகைப்படங்கள் இல்லை. வரம்பைக் குறைக்கவும் அல்லது அனைத்தும்/வீடியோக்களுக்கு மாறவும்.</string>
     <string name="no_savings">சேமிப்பு இல்லை</string>
-    <string name="no_savings_kept_original">சேமிப்பு இல்லை — மூலம் வைக்கப்பட்டது</string>
+    <string name="no_savings_kept_original">சேமிப்பு இல்லை, மூலம் வைக்கப்பட்டது</string>
     <string name="no_screen_recordings_were_found">திரைப் பதிவுகள் எதுவும் கிடைக்கவில்லை.</string>
     <string name="no_videos_larger_than_n_mb_lower_the_threshold_or_switch_to">%d MB-ஐ விட பெரிய வீடியோக்கள் இல்லை. வரம்பைக் குறைக்கவும் அல்லது அனைத்தும்/புகைப்படங்களுக்கு மாறவும்.</string>
     <string name="none">எதுவுமில்லை</string>
@@ -596,7 +596,7 @@
     <string name="opens_the_photo_full_screen">புகைப்படத்தை முழுத்திரையில் திறக்கிறது</string>
     <string name="opens_the_side_by_side_comparison">பக்கத்துக்குப் பக்க ஒப்பீட்டைத் திறக்கிறது</string>
     <string name="organize_by_content">உள்ளடக்கத்தின்படி ஒழுங்குபடுத்து</string>
-    <string name="original_kept_both_versions_in_your_library">மூலம் வைக்கப்பட்டது — இரண்டு பதிப்புகளும் உங்கள் நூலகத்தில் உள்ளன</string>
+    <string name="original_kept_both_versions_in_your_library">மூலம் வைக்கப்பட்டது, இரண்டு பதிப்புகளும் உங்கள் நூலகத்தில் உள்ளன</string>
     <string name="originals_kept">மூலங்கள் வைக்கப்பட்டன</string>
     <string name="other">மற்றவை</string>
     <string name="out_of_focus_poorly_lit">கவனம் விலகியது &amp; குறைந்த வெளிச்சம்</string>
@@ -677,7 +677,7 @@
     <string name="review_low_scoring_photos_lowest_first">குறைந்த மதிப்பெண் பெற்ற புகைப்படங்களைப் பாருங்கள், மிகக் குறைவானவை முதலில்</string>
     <string name="review_media_in_chat_albums">அரட்டை ஆல்பங்களில் மீடியாவை மதிப்பாய்வு செய்</string>
     <string name="review_now">இப்போது மதிப்பாய்வு செய்</string>
-    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">ஒரு நேரத்தில் ஒரு புகைப்படத்தைப் பாருங்கள். நீக்க இடது பக்கம், வைத்திருக்க வலது பக்கம், ஆல்பத்தில் சேர்க்க மேல் பக்கம் ஸ்வைப் செய்யுங்கள் — தவறுதலாகச் செய்த எதையும் மீளச் செய்யுங்கள்.</string>
+    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">ஒரு நேரத்தில் ஒரு புகைப்படத்தைப் பாருங்கள். நீக்க இடது பக்கம், வைத்திருக்க வலது பக்கம், ஆல்பத்தில் சேர்க்க மேல் பக்கம் ஸ்வைப் செய்யுங்கள். தவறுதலாகச் செய்த எதையும் மீளச் செய்யுங்கள்.</string>
     <string name="review_photos_and_videos_taken_on_or_before_a_date">ஒரு தேதியில் அல்லது அதற்கு முன் எடுத்த புகைப்படங்களையும் வீடியோக்களையும் பாருங்கள்</string>
     <string name="review_photos_from_a_specific_album">குறிப்பிட்ட ஆல்பத்தின் புகைப்படங்களைப் பாருங்கள்</string>
     <string name="review_progress">மதிப்பாய்வு முன்னேற்றம்</string>
@@ -783,7 +783,7 @@
     <string name="start_this_deck_over">இந்த அடுக்கை மீண்டும் தொடங்கவா?</string>
     <string name="start_with_x">%s-இல் தொடங்கு</string>
     <string name="step_1_of_2_saving_copy_n_of_n">படி 1/2 · நகல் %1$d/%2$d சேமிக்கப்படுகிறது</string>
-    <string name="still_adding_please_wait_a_moment_and_try_again">இன்னும் சேர்க்கிறது — சிறிது நேரம் காத்திருந்து மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="still_adding_please_wait_a_moment_and_try_again">இன்னும் சேர்க்கிறது, சிறிது நேரம் காத்திருந்து மீண்டும் முயற்சிக்கவும்.</string>
     <string name="still_image">நிலைப்படம்</string>
     <string name="stop">நிறுத்து</string>
     <string name="storage">சேமிப்பகம்</string>
