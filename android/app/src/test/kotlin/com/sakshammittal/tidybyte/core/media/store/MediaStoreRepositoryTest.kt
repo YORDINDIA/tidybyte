@@ -20,6 +20,7 @@ import com.sakshammittal.tidybyte.fakes.FakeMediaStore
 import com.sakshammittal.tidybyte.fakes.mediaItem
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
