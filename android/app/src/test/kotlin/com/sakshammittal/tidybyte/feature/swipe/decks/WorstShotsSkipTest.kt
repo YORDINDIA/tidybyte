@@ -14,9 +14,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import kotlin.random.Random
 
 /** Worst Shots skips the engine checks for a photo whose Q lower bound is at or above the edge. The result must not change. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [30]) // Scanner uses framework Trace; plain android.jar stubs throw.
 class WorstShotsSkipTest {
     private val noText = TextAmount(characterCount = 0, lineCount = 0, coverage = 0f)
     private val textHeavy = TextAmount(characterCount = 200, lineCount = 6, coverage = 0.4f)
