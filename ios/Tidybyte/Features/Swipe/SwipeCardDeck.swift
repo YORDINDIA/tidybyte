@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Live drag position of one card. A reference type so a drag frame
 /// invalidates only the views that read `offset` (the top card), not the
@@ -114,6 +115,21 @@ enum SwipeDirection: Equatable {
         case .skip: key = .downArrow
         }
         return KeyboardShortcut(key, modifiers: [], localization: .custom)
+    }
+
+    @MainActor
+    static func keyboardDirection(for input: String, isRightToLeft: Bool) -> Self? {
+        let key: KeyEquivalent
+        switch input {
+        case UIKeyCommand.inputLeftArrow: key = .leftArrow
+        case UIKeyCommand.inputRightArrow: key = .rightArrow
+        case UIKeyCommand.inputUpArrow: key = .upArrow
+        case UIKeyCommand.inputDownArrow: key = .downArrow
+        default: return nil
+        }
+        return [Self.delete, .keep, .album, .skip].first {
+            $0.keyboardShortcut(isRightToLeft: isRightToLeft).key == key
+        }
     }
 
     /// Fraction of the card width a drag must travel to commit.
@@ -259,7 +275,6 @@ struct SwipeCardDeck: View {
     }
 
     @State private var flights = SwipeDeckFlights()
-    @FocusState private var keyboardDeckFocused: Bool
     private var motion: CardMotion { flights.top }
     @State private var deckSize: CGSize = .zero
     /// True while the top card is pinch-zoomed: the swipe drag yields so a
@@ -333,20 +348,6 @@ struct SwipeCardDeck: View {
             // card doesn't span the full width of an iPad. The cap is a no-op on
             // iPhone (screen is narrower than 560pt), preserving the 16pt inset.
             cardStack
-                .focusable()
-                .focused($keyboardDeckFocused)
-                .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow], phases: .down) { press in
-                    // The card stack is a focus target separate from the action buttons.
-                    // When the user tabs to a button, arrows remain native navigation.
-                    guard keyboardDeckFocused, press.modifiers.isEmpty, !decisionsDisabled,
-                          !isTopCardZoomed, !motion.isDragging,
-                          let direction = [SwipeDirection.delete, .keep, .album, .skip].first(where: {
-                              $0.keyboardShortcut(isRightToLeft: isRightToLeft).key == press.key
-                          }) else { return .ignored }
-                    guard direction != .delete || canDeleteTopCard else { return .handled }
-                    commit(direction)
-                    return .handled
-                }
                 .readableWidth(560)
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
@@ -358,13 +359,13 @@ struct SwipeCardDeck: View {
                 .padding(.top, 12)
                 .padding(.bottom, 8)
         }
-        .defaultFocus($keyboardDeckFocused, true, priority: .userInitiated)
-        .task {
-            // Request focus only when opening the deck, not when the card changes
-            // or a user moves focus to an action button.
-            await Task.yield()
-            guard !Task.isCancelled else { return }
-            keyboardDeckFocused = true
+        .background {
+            SwipeArrowCommands(active: !viewModel.showAlbumPicker, canHandle: { keyboardDecision(for: $0) != nil }) { input in
+                guard let direction = keyboardDecision(for: input) else { return }
+                commit(direction)
+            }
+            .frame(width: 0, height: 0)
+            .accessibilityHidden(true)
         }
         .onAppear {
             // Warm the Taptic Engine so the drag-start impact is not the one
@@ -408,6 +409,14 @@ struct SwipeCardDeck: View {
             motion.isDragging = false
             snapBack()
         }
+    }
+
+    private func keyboardDecision(for input: String) -> SwipeDirection? {
+        guard !decisionsDisabled, !viewModel.showAlbumPicker,
+              !isTopCardZoomed, !motion.isDragging,
+              let direction = SwipeDirection.keyboardDirection(for: input, isRightToLeft: isRightToLeft),
+              direction != .delete || canDeleteTopCard else { return nil }
+        return direction
     }
 
     // MARK: - Card Stack
@@ -732,6 +741,106 @@ struct SwipeCardDeck: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
+        }
+    }
+}
+
+/// A responder scoped to the mounted swipe deck, not the app window. Since
+/// iOS 15 ordinary shortcuts and key handlers can lose unmodified arrows to
+/// focus navigation; these four deck commands explicitly take priority.
+private struct SwipeArrowCommands: UIViewRepresentable {
+    let active: Bool
+    let canHandle: (String) -> Bool
+    let onArrow: (String) -> Void
+
+    func makeUIView(context: Context) -> Responder {
+        let view = Responder()
+        view.isAccessibilityElement = false
+        view.accessibilityElementsHidden = true
+        return view
+    }
+
+    func updateUIView(_ view: Responder, context: Context) {
+        view.canHandle = canHandle
+        view.onArrow = onArrow
+        view.active = active && context.environment.isEnabled
+    }
+
+    static func dismantleUIView(_ view: Responder, coordinator: ()) {
+        view.active = false
+        view.canHandle = nil
+        view.onArrow = nil
+    }
+
+    final class Responder: UIView {
+        var canHandle: ((String) -> Bool)?
+        var onArrow: ((String) -> Void)?
+        var active = false {
+            didSet {
+                guard active != oldValue else { return }
+                if active { requestInitialResponder() }
+                else if isFirstResponder { resignFirstResponder() }
+            }
+        }
+
+        override var canBecomeFirstResponder: Bool { active && !assistiveNavigation }
+        private var assistiveNavigation: Bool {
+            UIAccessibility.isVoiceOverRunning || UIAccessibility.isSwitchControlRunning
+        }
+
+        private var acceptsArrow: Bool {
+            guard active, isFirstResponder, !assistiveNavigation,
+                  let window, window.isKeyWindow else { return false }
+            // Never prioritize actions behind a sheet, an alert, or another window.
+            return window.rootViewController?.presentedViewController == nil
+        }
+
+        private lazy var arrows: [UIKeyCommand] = [
+            UIKeyCommand.inputLeftArrow, UIKeyCommand.inputRightArrow,
+            UIKeyCommand.inputUpArrow, UIKeyCommand.inputDownArrow
+        ].map { input in
+            let command = UIKeyCommand(input: input, modifierFlags: [], action: #selector(Responder.handleArrow(_:)))
+            command.wantsPriorityOverSystemBehavior = true
+            command.allowsAutomaticLocalization = false
+            command.allowsAutomaticMirroring = false
+            if #available(iOS 26, *) { command.repeatBehavior = .nonRepeatable }
+            return command
+        }
+
+        override var keyCommands: [UIKeyCommand]? {
+            guard acceptsArrow else { return nil }
+            return arrows.filter { $0.input.map { canHandle?($0) == true } ?? false }
+        }
+
+        override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+            if action == #selector(Responder.handleArrow(_:)) {
+                guard acceptsArrow else { return false }
+                if let input = (sender as? UIKeyCommand)?.input { return canHandle?(input) == true }
+                return true
+            }
+            return super.canPerformAction(action, withSender: sender)
+        }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            if window != nil { requestInitialResponder() }
+            else if isFirstResponder { resignFirstResponder() }
+        }
+
+        private func requestInitialResponder() {
+            // Request once on mount/activation, never on a card update or after
+            // another control takes focus. No Tab/Shift-Tab or text keys are registered.
+            Task { @MainActor [weak self] in
+                guard let self, let window, window.isKeyWindow,
+                      window.rootViewController?.presentedViewController == nil,
+                      canBecomeFirstResponder, !isFirstResponder else { return }
+                becomeFirstResponder()
+            }
+        }
+
+        @objc private func handleArrow(_ command: UIKeyCommand) {
+            guard acceptsArrow, let input = command.input, command.modifierFlags.isEmpty else { return }
+            onArrow?(input)
         }
     }
 }

@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import XCTest
 import SwiftData
 @testable import Tidybyte
@@ -462,13 +463,24 @@ final class SwipeFlowRegressionTests: XCTestCase {
     }
 
     func testPhysicalKeyboardArrowsMatchResolvedSwipesInBothLayouts() {
-        let directions: [(KeyEquivalent, CGSize)] = [
-            (.leftArrow, CGSize(width: -200, height: 0)),
-            (.rightArrow, CGSize(width: 200, height: 0)),
-            (.upArrow, CGSize(width: 0, height: -200))
+        let directions: [(String, CGSize)] = [
+            (UIKeyCommand.inputLeftArrow, CGSize(width: -200, height: 0)),
+            (UIKeyCommand.inputRightArrow, CGSize(width: 200, height: 0)),
+            (UIKeyCommand.inputUpArrow, CGSize(width: 0, height: -200))
         ]
         for rtl in [false, true] {
-            XCTAssertEqual(SwipeDirection.skip.keyboardShortcut(isRightToLeft: rtl).key, .downArrow)
+            let physicalKeys: [(String, KeyEquivalent, SwipeDirection)] = [
+                (UIKeyCommand.inputLeftArrow, .leftArrow, rtl ? .keep : .delete),
+                (UIKeyCommand.inputRightArrow, .rightArrow, rtl ? .delete : .keep),
+                (UIKeyCommand.inputUpArrow, .upArrow, .album),
+                (UIKeyCommand.inputDownArrow, .downArrow, .skip)
+            ]
+            for (input, key, action) in physicalKeys {
+                XCTAssertEqual(SwipeDirection.keyboardDirection(for: input, isRightToLeft: rtl), action)
+                XCTAssertEqual(action.keyboardShortcut(isRightToLeft: rtl),
+                               KeyboardShortcut(key, modifiers: [], localization: .custom))
+            }
+            XCTAssertNil(SwipeDirection.keyboardDirection(for: "\t", isRightToLeft: rtl))
             for (key, drag) in directions {
                 guard let action = SwipeDirection.resolve(
                     translation: drag, predicted: .zero, cardWidth: 300, cardHeight: 300, isRightToLeft: rtl
@@ -476,8 +488,7 @@ final class SwipeFlowRegressionTests: XCTestCase {
                     XCTFail("Unresolved physical direction: \(drag)")
                     continue
                 }
-                XCTAssertEqual(action.keyboardShortcut(isRightToLeft: rtl),
-                               KeyboardShortcut(key, modifiers: [], localization: .custom))
+                XCTAssertEqual(SwipeDirection.keyboardDirection(for: key, isRightToLeft: rtl), action)
             }
         }
     }
