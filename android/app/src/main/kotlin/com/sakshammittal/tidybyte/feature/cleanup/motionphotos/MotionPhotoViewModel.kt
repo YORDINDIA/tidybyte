@@ -15,6 +15,7 @@ import com.sakshammittal.tidybyte.core.work.compression.Encoder
 import com.sakshammittal.tidybyte.feature.cleanup.common.CompressionRow
 import com.sakshammittal.tidybyte.feature.cleanup.common.CompressionSession
 import com.sakshammittal.tidybyte.feature.cleanup.common.ItemSort
+import com.sakshammittal.tidybyte.feature.cleanup.common.KeepReason
 import com.sakshammittal.tidybyte.feature.cleanup.common.ItemToolViewModel
 import java.io.File
 import java.io.IOException
@@ -44,6 +45,7 @@ class MotionPhotoViewModel(
     private val encoder: Encoder,
     private val analysis: AnalysisEngine,
     private val preview: suspend (MediaItem, MotionPhotoInfo) -> File,
+    private val removeConvertedMarks: suspend (Set<String>) -> Unit = {},
 ) : ItemToolViewModel(handle, media, deleteFlow, TOOL, appScope, ItemSort.Largest, keepCompleted = true, query = {
     MotionPhotoPolicy.listed(query(MediaQueries.photos), compression.ownCopies() + compression.alreadyCompressed())
 }) {
@@ -72,7 +74,12 @@ class MotionPhotoViewModel(
 
     init {
         viewModelScope.launch {
-            rows.collect { current -> complete(current.filterValues { it == CompressionRow.Completed }.keys) }
+            rows.collect { current ->
+                complete(current.filterValues { it == CompressionRow.Completed }.keys)
+                val saved = current.filterValues { it == CompressionRow.Completed ||
+                    it == CompressionRow.KeptOriginal(KeepReason.BothVersions) }.keys
+                if (saved.isNotEmpty()) removeConvertedMarks(saved.intersect(compression.alreadyCompressed()))
+            }
         }
         viewModelScope.launch {
             items.collectLatest { list ->
@@ -91,12 +98,6 @@ class MotionPhotoViewModel(
     /** Converts [selected]. An item the parser has not confirmed, or that is already converted, is left out. */
     fun convert(selected: List<MediaItem>) {
         session.start(selected.filter { it.key in confirmed.value && !isKept(it.key) }, encoder, deleteOriginals.value)
-    }
-
-    /** Converts the items with these keys. The swipe review (Forward = Convert) calls this. Keys that are not listed are ignored. */
-    fun convert(keys: Collection<String>) {
-        val wanted = keys.toSet()
-        convert(items.value.orEmpty().filter { it.key in wanted })
     }
 
     /** Convert All: every listed item. */

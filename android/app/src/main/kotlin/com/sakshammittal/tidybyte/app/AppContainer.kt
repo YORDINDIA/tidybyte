@@ -2,6 +2,7 @@ package com.sakshammittal.tidybyte.app
 
 import android.app.Application
 import android.os.storage.StorageManager
+import android.provider.MediaStore
 import android.util.Log
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
@@ -22,6 +23,7 @@ import com.sakshammittal.tidybyte.core.data.journal.CompressionJournal
 import com.sakshammittal.tidybyte.core.data.ledger.RoomCleanupLedger
 import com.sakshammittal.tidybyte.core.data.prefs.Preferences
 import com.sakshammittal.tidybyte.core.data.scan.DefaultScanRepository
+import com.sakshammittal.tidybyte.core.data.scan.MotionReviewQueueStore
 import com.sakshammittal.tidybyte.core.data.scan.SavedScanStore
 import com.sakshammittal.tidybyte.core.media.access.AndroidAccessRepository
 import com.sakshammittal.tidybyte.core.media.api.AccessRepository
@@ -92,6 +94,11 @@ class AppContainer(private val app: Application) {
         MediaStoreChangeMonitor(app, preferences, { keyGuard }, access, appScope)
     }
     val media: MediaRepository by lazy<MediaRepository> { MediaStoreRepository(app, db.moves(), changes) }
+    val motionReviewQueue by lazy {
+        MotionReviewQueueStore(SavedScanStore(File(app.noBackupFilesDir, "motion-review")), media,
+            access = { access.state.value.media }, mediaStoreVersion = { MediaStore.getVersion(app) },
+        )
+    }
     val thumbnails: ThumbnailLoader by lazy<ThumbnailLoader> { LruThumbnailLoader(app) }
     val mutations: MediaMutations by lazy<MediaMutations> {
         MediaStoreMutations(app, access, consent::launch, db.moves(), keyGuard, media)

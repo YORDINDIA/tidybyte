@@ -23,6 +23,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,6 +54,8 @@ import com.sakshammittal.tidybyte.feature.cleanup.common.CompressionRow
 import com.sakshammittal.tidybyte.feature.cleanup.common.CompressionRowLabel
 import com.sakshammittal.tidybyte.feature.cleanup.common.DeleteOriginalsSwitch
 import com.sakshammittal.tidybyte.feature.cleanup.common.ItemToolScreen
+import com.sakshammittal.tidybyte.feature.cleanup.common.KeepReason
+import com.sakshammittal.tidybyte.feature.cleanup.common.ToolPhase
 import com.sakshammittal.tidybyte.feature.cleanup.common.replaceOriginalsExplainer
 import com.sakshammittal.tidybyte.feature.cleanup.common.KeepScreenOn
 import com.sakshammittal.tidybyte.feature.cleanup.common.NoThumbnails
@@ -59,6 +64,8 @@ import com.sakshammittal.tidybyte.feature.cleanup.common.Selection
 import com.sakshammittal.tidybyte.feature.cleanup.common.ThemePreviews
 import com.sakshammittal.tidybyte.feature.cleanup.common.sampleItem
 import java.io.File
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 /** Motion Photos (AND-34, iOS `LivePhotosConverterView`): list, Convert, Convert All, one-player preview. */
 @Composable
 fun MotionPhotoScreen(
@@ -68,8 +75,11 @@ fun MotionPhotoScreen(
     onOpenHistory: () -> Unit,
     partialAccess: Boolean = false,
     onSelectMore: () -> Unit = {},
-    onReviewInSwipe: (List<String>) -> Unit = {},
+    onReviewInSwipe: suspend (List<String>) -> Boolean = { false },
 ) {
+    val scope = rememberCoroutineScope()
+    var openingReview by remember { mutableStateOf(false) }
+    var couldNotOpenReview by remember { mutableStateOf(false) }
     val selection by vm.selection.collectAsStateWithLifecycle()
     val infos by vm.infos.collectAsStateWithLifecycle()
     val rows by vm.rows.collectAsStateWithLifecycle()
@@ -83,7 +93,10 @@ fun MotionPhotoScreen(
     val running = progress?.running == true
     if (running) KeepScreenOn()
     // The swipe review takes the photos not converted yet. Nothing is offered while a batch runs.
-    val reviewable = visibleItems.orEmpty().filter { rows[it.key] != CompressionRow.Completed }
+    val reviewable = visibleItems.orEmpty().filter {
+        val row = rows[it.key]
+        row != CompressionRow.Completed && row != CompressionRow.KeptOriginal(KeepReason.BothVersions)
+    }
     ItemToolScreen(
         model = vm,
         tool = MotionPhotoViewModel.TOOL,
@@ -95,8 +108,24 @@ fun MotionPhotoScreen(
         onBack = onBack,
         partialAccess = partialAccess,
         onSelectMore = onSelectMore,
-        onReviewInSwipe = if (running || reviewable.isEmpty()) null else ({ onReviewInSwipe(reviewable.map { it.key }) }),
+        onReviewInSwipe = if (running || openingReview || reviewable.isEmpty()) null else ({
+            if (!openingReview) {
+                openingReview = true
+                scope.launch {
+                    try {
+                        couldNotOpenReview = !onReviewInSwipe(reviewable.map { it.key })
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        couldNotOpenReview = true
+                    } finally {
+                        openingReview = false
+                    }
+                }
+            }
+        }),
         alwaysActions = { CompressionHistoryButton(onOpenHistory) },
+        phase = ToolPhase.Results.takeIf { running },
         bottomBar = { selected ->
             CompressionBar(selected, progress, onCompress = { vm.convert(selected) }, onCancel = vm::stop, action = R.string.cleanup_motion_convert) {}
         },
@@ -122,6 +151,15 @@ fun MotionPhotoScreen(
     }
     message?.let { CompressionMessageDialog(it, R.string.there_isn_t_enough_free_space_to_compress_the_selected_photo, vm.session::dismissMessage) }
     playing?.let { MotionPlayerDialog(it, vm::closePlayer) }
+    if (couldNotOpenReview) {
+        AlertDialog(
+            onDismissRequest = { couldNotOpenReview = false },
+            text = { Text(stringResource(R.string.something_went_wrong)) },
+            confirmButton = {
+                TextButton(onClick = { couldNotOpenReview = false }) { Text(stringResource(R.string.cleanup_motion_close)) }
+            },
+        )
+    }
     if (playError) {
         AlertDialog(
             onDismissRequest = vm::dismissPlayError,

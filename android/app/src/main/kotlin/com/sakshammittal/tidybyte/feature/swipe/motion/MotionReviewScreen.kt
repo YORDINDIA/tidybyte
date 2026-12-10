@@ -1,6 +1,9 @@
 package com.sakshammittal.tidybyte.feature.swipe.motion
 
 import android.content.res.Configuration
+import android.net.Uri
+import android.view.TextureView
+import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector2D
@@ -30,6 +33,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -89,6 +93,16 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.media3.common.MediaItem as Media3MediaItem
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import com.sakshammittal.tidybyte.app.navigation.SessionGate
+import java.io.File
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.designsystem.component.MediaThumbnail
@@ -102,6 +116,7 @@ import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
 import com.sakshammittal.tidybyte.core.platform.Formatters
 import com.sakshammittal.tidybyte.core.platform.rememberHaptics
 import com.sakshammittal.tidybyte.core.work.compression.CompressionRunner
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /**
@@ -115,6 +130,7 @@ fun MotionReviewScreen(
     onExit: () -> Unit,
     reduceMotion: Boolean,
     hapticsEnabled: Boolean,
+    gate: SessionGate? = null,
 ) {
     val deck by vm.state.collectAsStateWithLifecycle()
     val review by vm.review.collectAsStateWithLifecycle()
@@ -125,6 +141,35 @@ fun MotionReviewScreen(
     val notice by vm.notice.collectAsStateWithLifecycle()
     val startingConversion by vm.startingConversion.collectAsStateWithLifecycle()
     val failedToLoad by vm.failedToLoad.collectAsStateWithLifecycle()
+    val expiredQueue by vm.expiredQueue.collectAsStateWithLifecycle()
+    val confirmExit by vm.confirmExit.collectAsStateWithLifecycle()
+    val playback by vm.currentPlayback.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle, vm) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) vm.closePlayback()
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer); vm.closePlayback() }
+    }
+    fun clearGate() {
+        gate?.let { if (it.active === vm) it.active = null }
+    }
+    DisposableEffect(gate, vm) {
+        gate?.active = vm
+        onDispose { clearGate() }
+    }
+    fun leave() {
+        clearGate()
+        vm.closePlayback()
+        onExit()
+    }
+    fun requestExit() {
+        if (startingConversion) return
+        if (vm.needsDeletionDecision) vm.requestDeletionReview() else leave()
+    }
+    BackHandler { requestExit() }
     val snackbar = remember { SnackbarHostState() }
     val noticeText = notice?.let { stringResource(it.textRes()) }
     LaunchedEffect(notice) {
@@ -143,7 +188,8 @@ fun MotionReviewScreen(
         thumbnails = thumbnails,
         reduceMotion = reduceMotion,
         snackbar = snackbar,
-        onExit = onExit,
+        onExit = ::requestExit,
+        onKeepForLater = ::leave,
         onDecide = { convert ->
             val accepted = vm.decide(convert) != null
             if (accepted) if (convert) haptics.commit() else haptics.tick() else haptics.blocked()
@@ -155,13 +201,47 @@ fun MotionReviewScreen(
         onResume = vm::resume,
         onToggle = { vm.toggle(it) },
         onDeleteOriginals = vm::setDeleteOriginals,
-        onConvertNow = { vm.convertNow(onExit) },
-        onDiscard = { vm.discard(); onExit() },
+        onConvertNow = { vm.convertNow(::leave) },
+        onDiscard = { vm.requestDeletionReview() },
         onStartOver = { vm.startOver() },
         startingConversion = startingConversion,
         failedToLoad = failedToLoad,
         onRetry = vm::reload,
+        expiredQueue = expiredQueue,
+        onPlay = (vm::playMotion).takeIf { vm.canPlayMotion },
     )
+    if (confirmExit) {
+        val count = deck?.markedIds?.size ?: 0
+        AlertDialog(
+            onDismissRequest = vm::cancelExit,
+            title = { Text(pluralStringResource(R.plurals.platform_n_live_photo_to_convert, count, count)) },
+            confirmButton = {
+                TextButton(onClick = { vm.cancelExit(); leave() }) { Text(stringResource(R.string.keep_for_later)) }
+            },
+            dismissButton = {
+                FlowRow {
+                    TextButton(onClick = vm::cancelExit) { Text(stringResource(R.string.cancel)) }
+                    TextButton(onClick = {
+                        scope.launch { if (vm.discardAndConfirm()) leave() }
+                    }) { Text(stringResource(R.string.discard)) }
+                }
+            },
+        )
+    }
+    when (val media = playback) {
+        MotionPlayback.Idle -> Unit
+        MotionPlayback.Loading -> AlertDialog(
+            onDismissRequest = vm::closePlayback,
+            text = { Text(stringResource(R.string.loading_video)) },
+            confirmButton = { TextButton(onClick = vm::closePlayback) { Text(stringResource(R.string.cancel)) } },
+        )
+        MotionPlayback.Failed -> AlertDialog(
+            onDismissRequest = vm::closePlayback,
+            text = { Text(stringResource(R.string.platform_couldn_t_load_the_video_it_may_still_be_in_icloud_please_try)) },
+            confirmButton = { TextButton(onClick = vm::closePlayback) { Text(stringResource(R.string.close)) } },
+        )
+        is MotionPlayback.Playing -> MotionReviewPlayer(media.file, vm::closePlayback)
+    }
 }
 
 /**
@@ -193,6 +273,9 @@ internal fun MotionReviewContent(
     startingConversion: Boolean = false,
     failedToLoad: Boolean = false,
     onRetry: () -> Unit = {},
+    expiredQueue: Boolean = false,
+    onPlay: (() -> Unit)? = null,
+    onKeepForLater: () -> Unit = onExit,
 ) {
     Scaffold(
         topBar = {
@@ -230,7 +313,9 @@ internal fun MotionReviewContent(
         }
         Box(Modifier.padding(padding).fillMaxSize()) {
             when {
-                current.ids.isEmpty() -> EmptyNotice(stringResource(R.string.cleanup_motion_empty))
+                current.ids.isEmpty() -> EmptyNotice(stringResource(
+                    if (expiredQueue) R.string.swipe_deck_gone_body else R.string.cleanup_motion_empty,
+                ))
                 review -> ReviewGrid(
                     deck = current,
                     keys = reviewKeys,
@@ -240,7 +325,7 @@ internal fun MotionReviewContent(
                     onToggle = onToggle,
                     onDeleteOriginals = onDeleteOriginals,
                     onConvertNow = onConvertNow,
-                    onKeepForLater = onExit,
+                    onKeepForLater = onKeepForLater,
                     onDiscard = onDiscard,
                     onStartOver = onStartOver,
                     startingConversion = startingConversion,
@@ -254,6 +339,7 @@ internal fun MotionReviewContent(
                     onDecide = onDecide,
                     onUndo = onUndo,
                     onShown = onShown,
+                    onPlay = onPlay,
                 )
             }
         }
@@ -293,6 +379,7 @@ private fun DeckPanel(
     onDecide: (Boolean) -> Boolean,
     onUndo: () -> Unit,
     onShown: (String, Boolean) -> Unit,
+    onPlay: (() -> Unit)?,
 ) {
     val scope = rememberCoroutineScope()
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -340,6 +427,9 @@ private fun DeckPanel(
     val convertAction = stringResource(R.string.convert)
     val keepAction = stringResource(R.string.keep_2)
     val undoAction = stringResource(R.string.undo)
+    val playAction = stringResource(R.string.swipe_play_motion)
+    val retryAction = stringResource(R.string.try_loading_again)
+    var photoRetry by remember(topKey) { mutableStateOf<(() -> Unit)?>(null) }
 
     Column(Modifier.fillMaxSize().padding(horizontal = Spacing.lg), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
@@ -375,6 +465,7 @@ private fun DeckPanel(
                         isRtl = isRtl,
                         thumbnails = thumbnails,
                         onShown = onShown,
+                        onRetryAvailable = { photoRetry = it },
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(bottom = SwipeMotion.STACK_OFFSET * 2)
@@ -389,7 +480,11 @@ private fun DeckPanel(
                                 customActions = listOf(
                                     CustomAccessibilityAction(convertAction) { commit(true); true },
                                     CustomAccessibilityAction(keepAction) { commit(false); true },
-                                ) + if (deck.canUndo) listOf(CustomAccessibilityAction(undoAction) { onUndo(); true }) else emptyList()
+                                ) + listOfNotNull(
+                                    if (deck.canUndo) CustomAccessibilityAction(undoAction) { onUndo(); true } else null,
+                                    onPlay?.let { play -> CustomAccessibilityAction(playAction) { play(); true } },
+                                    photoRetry?.let { retry -> CustomAccessibilityAction(retryAction) { retry(); true } },
+                                )
                             }
                             .pointerInput(topKey, isRtl, reduceMotion) {
                                 awaitEachGesture {
@@ -446,6 +541,14 @@ private fun DeckPanel(
                         },
                 )
             }
+            if (top != null && onPlay != null) {
+                Button(onClick = onPlay, modifier = Modifier.align(Alignment.TopEnd).fillMaxWidth(0.49f).padding(Spacing.sm)) {
+                    Text(playAction)
+                }
+            }
+            photoRetry?.takeIf { top != null }?.let { retry ->
+                Button(onClick = retry, modifier = Modifier.align(Alignment.Center)) { Text(retryAction) }
+            }
         }
         ReviewButtons(
             canConvert = canConvert,
@@ -477,6 +580,7 @@ private fun MotionCard(
     thumbnails: ThumbnailLoader,
     onShown: (String, Boolean) -> Unit,
     modifier: Modifier,
+    onRetryAvailable: ((() -> Unit)?) -> Unit = {},
 ) {
     val key = item.key
     val colors = LocalTidyColors.current
@@ -486,12 +590,23 @@ private fun MotionCard(
     val locale = LocalConfiguration.current.locales[0]
     var px by remember { mutableIntStateOf(0) }
     var image by remember(key, item.generationModified) { mutableStateOf<ImageBitmap?>(null) }
-    var failed by remember(key) { mutableStateOf(false) }
-    LaunchedEffect(key, item.generationModified, px) {
+    var failed by remember(key, item.generationModified) { mutableStateOf(false) }
+    var attempt by remember(key, item.generationModified) { mutableIntStateOf(0) }
+    LaunchedEffect(key, item.generationModified, px, attempt) {
         if (px == 0 || image != null) return@LaunchedEffect
-        val loaded = thumbnails.load(item, px)
+        val loaded = try {
+            thumbnails.load(item, px)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
         image = loaded
         failed = loaded == null
+    }
+    DisposableEffect(key, item.generationModified, failed) {
+        onRetryAvailable(if (failed) ({ failed = false; attempt++ }) else null)
+        onDispose { onRetryAvailable(null) }
     }
     val bitmap = image
     DisposableEffect(key, bitmap != null) {
@@ -510,7 +625,7 @@ private fun MotionCard(
         } else if (failed) {
             Text(
                 stringResource(R.string.couldn_t_load_this_photo),
-                Modifier.align(Alignment.Center).padding(Spacing.xl),
+                Modifier.align(Alignment.TopCenter).padding(top = 88.dp, start = Spacing.xl, end = Spacing.xl),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -522,7 +637,6 @@ private fun MotionCard(
                 .height(140.dp)
                 .background(Brush.verticalGradient(listOf(Color.Transparent, scrim.copy(alpha = 0.7f)))),
         )
-        // shortcut: the badge does not play the motion, so no card preview ships, add the MotionPreviews player when the iOS card preview is ported.
         Row(
             Modifier
                 .align(Alignment.TopStart)
@@ -740,6 +854,53 @@ private fun ReviewRow(item: MediaItem, thumbnails: ThumbnailLoader, convert: Boo
         }
         Checkbox(checked = convert, onCheckedChange = null, enabled = enabled)
     }
+}
+
+/** The preview opens only on request, and releases its player when dismissed. */
+@Composable
+private fun MotionReviewPlayer(file: File, onClose: () -> Unit) {
+    val context = LocalContext.current
+    var firstFrame by remember(file) { mutableStateOf(false) }
+    var playbackFailed by remember(file) { mutableStateOf(false) }
+    val player = remember(file) { ExoPlayer.Builder(context).build() }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle, player) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) player.pause()
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+    DisposableEffect(player, file) {
+        val listener = object : Player.Listener {
+            override fun onRenderedFirstFrame() { firstFrame = true }
+            override fun onPlayerError(error: PlaybackException) { playbackFailed = true }
+        }
+        player.addListener(listener)
+        player.setMediaItem(Media3MediaItem.fromUri(Uri.fromFile(file)))
+        player.prepare()
+        player.playWhenReady = true
+        onDispose { player.removeListener(listener); player.release() }
+    }
+    AlertDialog(
+        onDismissRequest = onClose,
+        text = {
+            if (playbackFailed) {
+                Text(stringResource(R.string.platform_couldn_t_load_the_video_it_may_still_be_in_icloud_please_try))
+            } else {
+                Box(Modifier.fillMaxWidth().height(240.dp), contentAlignment = Alignment.Center) {
+                    AndroidView(
+                        factory = { TextureView(it) },
+                        modifier = Modifier.fillMaxSize()
+                            .testTag(if (firstFrame) "motion_review_playing_frame" else "motion_review_preparing"),
+                        update = { player.setVideoTextureView(it) },
+                    )
+                    if (!firstFrame) CircularProgressIndicator()
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.close)) } },
+    )
 }
 
 private val previewItems = listOf(

@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -78,6 +79,7 @@ class MotionReviewRenderTest {
         shown: Set<String>,
         reviewKeys: List<String>,
         calls: Calls,
+        onShown: (String, Boolean) -> Unit = { _, _ -> },
     ) {
         composeRule.setContent {
             TidyTheme(appearance) {
@@ -94,7 +96,7 @@ class MotionReviewRenderTest {
                     onExit = {},
                     onDecide = { convert -> calls.decided += convert; calls.decideAccepts },
                     onUndo = {},
-                    onShown = { _, _ -> },
+                    onShown = onShown,
                     onOpenReview = { calls.opened++ },
                     onResume = {},
                     onToggle = { calls.toggled += it },
@@ -144,6 +146,21 @@ class MotionReviewRenderTest {
         button(string(R.string.start_over)).assertIsDisplayed()
         assertInside(string(R.string.convert_now), string(R.string.keep_for_later), string(R.string.discard), string(R.string.start_over))
         assertTrue("$name: two rows", composeRule.onAllNodesWithText(string(R.string.convert)).fetchSemanticsNodes().size >= 2)
+    }
+
+    @Test fun aFailedThumbnailCanBeRetriedWithoutDecidingTheCard() {
+        var shownTop = false
+        val calls = Calls()
+        content(Appearance.Light, fresh, false, emptySet(), emptyList(), calls) { id, shown ->
+            if (id == keys[0]) shownTop = shown
+        }
+        val retry = button(string(R.string.try_loading_again))
+        retry.assertIsDisplayed()
+        composeRule.runOnIdle { thumbnails.thumbnail = { ImageBitmap(8, 8) } }
+        retry.performClick()
+        composeRule.waitForIdle()
+        assertTrue(shownTop)
+        assertEquals(emptyList<Boolean>(), calls.decided)
     }
 
     @Test fun deckLight() = renderDeck("light", Appearance.Light)

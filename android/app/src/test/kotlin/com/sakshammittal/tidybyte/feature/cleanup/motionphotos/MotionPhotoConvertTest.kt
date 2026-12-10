@@ -72,10 +72,10 @@ class MotionPhotoConvertTest {
         }
     }
 
-    private fun model(runner: CompressionRunner, media: MediaRepository = f.repo) = MotionPhotoViewModel(
+    private fun model(runner: CompressionRunner, media: MediaRepository = f.repo, optIn: Boolean = true) = MotionPhotoViewModel(
         SavedStateHandle(), media, CleanupDeleteFlow(f.repo, f.access, f.mutations, FakeCleanupLedger()), appScope, runner, encoder, analysis,
         { item, info -> File(tmp.root, "preview.mp4").apply { writeBytes(ByteArray(info.videoLength.toInt()) { item.id.toByte() }) } },
-    )
+    ).also { if (optIn) it.setDeleteOriginals(true) }
 
     /** The DataStore, the journal and the parser answer on other threads; the ViewModel takes them on the main looper. */
     private fun until(check: () -> Boolean) {
@@ -128,16 +128,18 @@ class MotionPhotoConvertTest {
     }
 
     @Test
-    fun convertByKeysIgnoresKeysThatAreNotListed() {
+    fun byDefaultTheToolSavesAStillAndKeepsTheOriginal() {
         val (confirmed) = runBlocking { f.seed(motion(1, "PXL_1.MP.jpg")) }
         analysis.motionPhotos[confirmed.key] = info(3_200_000)
         val runner = f.runner()
-        val vm = model(runner)
+        val vm = model(runner, optIn = false)
+        assertFalse(vm.deleteOriginals.value)
         until { vm.infos.value.containsKey(confirmed.key) }
-        vm.convert(listOf(confirmed.key, "no-such-key"))
+        vm.convert(listOf(confirmed))
         runBlocking { f.settle(runner) }
-        until { vm.rows.value[confirmed.key] == CompressionRow.Completed }
-        assertEquals(listOf(confirmed.key), encoder.calls)
+        until { vm.rows.value[confirmed.key] == CompressionRow.KeptOriginal(KeepReason.BothVersions) }
+        assertEquals(0, f.trashed(confirmed.key))
+        assertTrue(f.mutations.calls.isEmpty())
     }
 
     /** SAFE-08: a declined trash keeps the original and the row offers Retry, which asks for the consent again. */

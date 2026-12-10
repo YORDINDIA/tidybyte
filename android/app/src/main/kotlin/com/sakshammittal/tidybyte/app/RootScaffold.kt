@@ -147,19 +147,25 @@ private fun Destination(route: Route, navigator: Navigator, access: AccessGateSt
             val app = LocalContext.current.applicationContext
             if (route.deckKey == MotionReviewViewModel.DECK) {
                 val settings by c.preferences.settings.collectAsStateWithLifecycle(null)
+                val token = (route.filter as? SwipeFilter.Custom)?.handoffKey
+                val reviewPreviews = remember(app) { MotionPreviews(app, app.cacheDir, temporary = true) }
                 MotionReviewScreen(
                     viewModel {
                         MotionReviewViewModel(
                             createSavedStateHandle(),
-                            (route.filter as? SwipeFilter.Custom)?.let { c.handoff.take(it.handoffKey) },
-                            c.media, c.db.deck(), c.analysis,
+                            null, c.media, c.db.deck(), c.analysis,
                             excluded = { c.compression.ownCopies() + c.compression.alreadyCompressed() },
                             start = { items, replace -> c.compression.start(items, c.motionEncoder, replace) },
                             appScope = c.appScope,
+                            recover = { token?.let { c.motionReviewQueue.resume(it) } },
+                            access = c.access.state,
+                            preview = reviewPreviews::extract,
+                            removePreview = reviewPreviews::removeTemp,
                         )
                     },
                     c.thumbnails,
                     onExit = back,
+                    gate = c.gate,
                     reduceMotion = reduceSwipeMotion(settings?.reduceSwipeMotion, app),
                     hapticsEnabled = settings?.hapticsEnabled ?: true,
                 )
@@ -362,11 +368,16 @@ private fun ToolDestination(tool: CleanupTool, navigator: Navigator, access: Acc
                     MotionPhotoViewModel(
                         createSavedStateHandle(), c.media, c.cleanupDelete, c.appScope, c.compression,
                         c.motionEncoder, c.analysis, previews::extract,
+                        removeConvertedMarks = { keys -> c.db.deck().remove(keys, MotionReviewViewModel.DECK) },
                     )
                 },
                 c.thumbnails, back, onOpenHistory = { navigator.push(Route.CompressionHistory) },
                 partialAccess = access.isPartial, onSelectMore = selectMore,
-                onReviewInSwipe = { keys -> navigator.push(Route.SwipeSession(SwipeFilter.Custom(c.handoff.put(keys)), MotionReviewViewModel.DECK)) },
+                onReviewInSwipe = { keys ->
+                    val token = c.motionReviewQueue.start(keys)
+                    if (token != null) navigator.push(Route.SwipeSession(SwipeFilter.Custom(token), MotionReviewViewModel.DECK))
+                    token != null
+                },
             )
         }
     }

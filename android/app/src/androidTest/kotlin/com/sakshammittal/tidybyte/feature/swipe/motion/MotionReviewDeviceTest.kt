@@ -8,7 +8,10 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -60,6 +63,10 @@ class MotionReviewDeviceTest {
         val convert = hasRole(Role.Button) and label(R.string.convert) and isEnabled()
         await(convert)
         screenshot("motion-01-review-deck")
+        tap(R.string.swipe_play_motion)
+        await(hasTestTag("motion_review_playing_frame"))
+        screenshot("motion-04-card-playback")
+        compose.onNode(hasText(Spike.ctx.getString(R.string.close)) and hasAnyAncestor(isDialog())).performClick()
         compose.onNode(convert).performClick()
 
         val originalsSwitch = hasRole(Role.Switch) and label(R.string.delete_originals)
@@ -71,8 +78,15 @@ class MotionReviewDeviceTest {
         marked.performClick().assertIsOn()
         screenshot("motion-02-confirm-still")
 
-        // Closing the review must not convert or trash anything; the saved mark is picked up on re-entry.
-        tap(R.string.keep_for_later)
+        // Close must show a decision, and cancel must not leave. Keep for Later stores the mark without converting.
+        tap(R.string.close)
+        val dialog = hasAnyAncestor(isDialog())
+        await(label(R.string.cancel) and dialog)
+        screenshot("motion-05-exit-confirm")
+        compose.onNode(label(R.string.cancel) and dialog).performClick()
+        marked.assertIsOn()
+        tap(R.string.close)
+        compose.onNode(label(R.string.keep_for_later) and dialog).performClick()
         assertTrue(runBlocking { container.db.compression().history().first().none { it.originalKey == original.key } })
         tap(R.string.review_with_swipe)
         await(originalsSwitch)

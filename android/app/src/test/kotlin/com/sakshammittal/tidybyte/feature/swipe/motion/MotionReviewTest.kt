@@ -56,10 +56,15 @@ class MotionReviewTest {
         Dispatchers.resetMain()
     }
 
-    private fun TestScope.vm(handoff: List<String>? = keys, handle: SavedStateHandle = SavedStateHandle()) = MotionReviewViewModel(
-        handle, handoff, media, db.deck(), analysis, excluded = { emptySet() },
+    private fun TestScope.vm(
+        handoff: List<String>? = keys,
+        handle: SavedStateHandle = SavedStateHandle(),
+        recover: (suspend () -> List<MediaItem>?)? = null,
+        excluded: suspend () -> Set<String> = { emptySet() },
+    ) = MotionReviewViewModel(
+        handle, handoff, media, db.deck(), analysis, excluded = excluded,
         start = { items, replace -> starts += items to replace; result },
-        appScope = backgroundScope, clock = { 1_000L },
+        appScope = backgroundScope, clock = { 1_000L }, recover = recover,
     )
 
     /** The VM after its load and its queued writes. */
@@ -232,6 +237,47 @@ class MotionReviewTest {
         val vm = vm(handoff = null).ready()
         assertTrue(vm.state.value!!.ids.isEmpty())
         assertTrue(vm.state.value!!.isFinished)
+    }
+
+    @Test fun recoveredReviewAfterProcessRecreationUsesDurableOrderAndNoSavedStateIds() = runTest {
+        val state = SavedStateHandle()
+        val first = vm(handoff = null, handle = state, recover = { library.reversed() }).ready()
+        first.setShown(keys.last(), true)
+        first.decide(convert = true)?.join()
+        first.openReview()
+        first.idle()
+        assertTrue(state.keys().none { state.get<Any?>(it) is Collection<*> })
+
+        // A new VM has no in-memory handoff or review list but does have the restored route's token callback.
+        val second = vm(handoff = null, handle = state, recover = { library.reversed() }).ready()
+        advanceUntilIdle()
+        assertEquals(keys.reversed(), second.state.value!!.ids)
+        assertEquals(listOf(keys.last()), second.state.value!!.markedIds)
+        assertEquals(listOf(keys.last()), second.reviewKeys.value)
+    }
+
+    @Test fun reviewExitCancelKeepsMarksAndDiscardRemovesOnlyThisDeckQueue() = runTest {
+        val vm = vm(handoff = keys.take(1)).ready()
+        vm.setShown(keys[0], true)
+        vm.decide(convert = true)?.join()
+        assertTrue(vm.needsDeletionDecision)
+        vm.requestDeletionReview()
+        assertTrue(vm.confirmExit.value)
+        vm.cancelExit()
+        assertEquals(mapOf(keys[0] to DeckDecision.Convert), decisions())
+        vm.requestDeletionReview()
+        assertTrue(vm.discardAndConfirm())
+        assertTrue(decisions().isEmpty())
+    }
+
+    @Test fun aVerifiedExistingStillRemovesItsSavedMotionDecision() = runTest {
+        val first = vm().ready()
+        first.setShown(keys[0], true)
+        first.decide(convert = true)?.join()
+
+        val restored = vm(excluded = { setOf(keys[0]) }).ready()
+        assertEquals(keys.drop(1), restored.state.value!!.ids)
+        assertTrue(decisions().isEmpty())
     }
 
     // The end grid

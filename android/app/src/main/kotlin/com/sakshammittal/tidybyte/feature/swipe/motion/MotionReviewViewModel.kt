@@ -3,13 +3,18 @@ package com.sakshammittal.tidybyte.feature.swipe.motion
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sakshammittal.tidybyte.core.analysis.api.MotionPhotoInfo
+import com.sakshammittal.tidybyte.app.navigation.GatedSession
 import com.sakshammittal.tidybyte.core.analysis.api.AnalysisEngine
 import com.sakshammittal.tidybyte.core.data.db.AssetFingerprint
 import com.sakshammittal.tidybyte.core.data.db.DeckDao
+import com.sakshammittal.tidybyte.core.media.api.AccessState
+import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.media.api.DeckDecision
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.work.compression.CompressionRunner
+import java.io.File
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -21,6 +26,9 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -33,8 +41,8 @@ import kotlinx.coroutines.sync.withLock
  * until the photo has shown (SAFE-02). Each decision goes to [deck] under [DECK] in [appScope], so a quit or a process
  * death resumes it (SAFE-13). A decision writes no `swipe_record`.
  *
- * [handoff] holds the keys of the tool, or null when the handoff died with the process. [start] starts a batch, and
- * [excluded] lists the copies this app made, which never convert again.
+ * [recover] resolves a durable, permission-checked queue; [handoff] can supply ordered keys directly for tests.
+ * [start] starts a batch, and [excluded] lists app copies and originals with an existing still.
  */
 class MotionReviewViewModel(
     private val handle: SavedStateHandle,
@@ -46,11 +54,16 @@ class MotionReviewViewModel(
     private val start: (List<MediaItem>, Boolean) -> CompressionRunner.Start,
     private val appScope: CoroutineScope,
     private val clock: () -> Long = System::currentTimeMillis,
-) : ViewModel() {
+    private val recover: (suspend () -> List<MediaItem>?)? = null,
+    private val access: StateFlow<AccessState>? = null,
+    private val preview: (suspend (MediaItem, MotionPhotoInfo) -> File)? = null,
+    private val removePreview: suspend (File) -> Unit = {},
+) : ViewModel(), GatedSession {
     private val sessionId = UUID.randomUUID().toString()
     private val writes = Mutex()
     private val library = MutableStateFlow<Map<String, MediaItem>>(emptyMap())
     private var order: List<String> = emptyList()
+    private var loadRevision = 0
 
     /** The deck, or null until it loads. */
     private val loaded = MutableStateFlow<MotionReviewDeck?>(null)
@@ -62,7 +75,8 @@ class MotionReviewViewModel(
     /** True while the review grid is open. Kept across rotation. */
     val review: StateFlow<Boolean> = handle.getStateFlow(REVIEWING, false)
 
-    private val listed: StateFlow<List<String>> = handle.getStateFlow(LISTED, emptyList<String>())
+    // Unbounded lists never go into SavedStateHandle. Recreated grids seed from durable decisions.
+    private val listed = MutableStateFlow<List<String>>(emptyList())
 
     /** The grid's photos: those listed in this visit that still have a decision (iOS `reviewIds`). */
     val reviewKeys: StateFlow<List<String>> = combine(loaded, listed) { deck, listed ->
@@ -86,30 +100,88 @@ class MotionReviewViewModel(
 
     private val failed = MutableStateFlow(false)
     val failedToLoad: StateFlow<Boolean> = failed.asStateFlow()
+    private val expired = MutableStateFlow(false)
+    val expiredQueue: StateFlow<Boolean> = expired.asStateFlow()
+    private val exit = MutableStateFlow(false)
+    val confirmExit: StateFlow<Boolean> = exit.asStateFlow()
+    override val needsDeletionDecision: Boolean get() = loaded.value?.markedIds?.isNotEmpty() == true
+
+    private val playback = MutableStateFlow<MotionPlayback>(MotionPlayback.Idle)
+    val currentPlayback: StateFlow<MotionPlayback> = playback.asStateFlow()
+    private var previewJob: Job? = null
+    val canPlayMotion: Boolean get() = preview != null
 
     init {
         reload()
-    }
-
-    fun reload() {
-        failed.value = false
-        serialIn(viewModelScope) {
-            try {
-                load(handoff.orEmpty())
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                failed.value = true
+        access?.let { state ->
+            viewModelScope.launch {
+                state.map { it.media }.distinctUntilChanged().drop(1).collect {
+                    clearDisplay()
+                    reload()
+                }
+            }
+            viewModelScope.launch {
+                media.changes.collect { change ->
+                    val affected = library.value.keys.intersect(change.changedKeys + change.removedKeys)
+                    if (change.versionChanged) {
+                        clearDisplay()
+                        reload()
+                    } else if (affected.isNotEmpty()) {
+                        // Never retain a stale or newly hidden thumbnail while resolving the current queue.
+                        clearDisplay()
+                        reload()
+                    }
+                }
             }
         }
     }
 
-    private suspend fun load(keys: List<String>) {
-        val found = media.items(keys)
-        order = keys.filter(found::containsKey)
-        library.value = found
-        val stored = deck.fingerprints(order).associateBy { it.assetKey }
-        val saved = deck.decisions(DECK).mapNotNull { entry ->
+    private fun clearDisplay() {
+        closePlayback()
+        loaded.value = null
+        library.value = emptyMap()
+        listed.value = emptyList()
+        shown.value = emptySet()
+        exit.value = false
+    }
+
+    fun reload() {
+        failed.value = false
+        expired.value = false
+        val scope = access?.value?.media
+        val revision = ++loadRevision
+        serialIn(viewModelScope) {
+            try {
+                val recovered = if (recover != null) recover.invoke() else {
+                    val keys = handoff.orEmpty()
+                    val items = media.items(keys)
+                    keys.mapNotNull(items::get)
+                }
+                if (revision != loadRevision || access?.value?.media != scope) return@serialIn
+                if (recovered == null || scope == MediaAccess.None) {
+                    expired.value = true
+                    loaded.value = MotionReviewDeck.of(emptyList(), emptyMap())
+                    return@serialIn
+                }
+                load(recovered, scope, revision)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                if (revision == loadRevision) failed.value = true
+            }
+        }
+    }
+
+    private suspend fun load(candidates: List<MediaItem>, scope: MediaAccess?, revision: Int) {
+        val exclude = excluded()
+        val allowed = candidates.filterNot { it.key in exclude }
+        val found = allowed.associateBy(MediaItem::key)
+        val keys = allowed.map(MediaItem::key)
+        val stored = deck.fingerprints(keys).associateBy { it.assetKey }
+        val previous = deck.decisions(DECK)
+        val noLongerReviewable = previous.filter { it.assetKey in exclude }.map { it.assetKey }
+        if (noLongerReviewable.isNotEmpty()) deck.remove(noLongerReviewable, DECK)
+        val saved = previous.mapNotNull { entry ->
             val item = found[entry.assetKey] ?: return@mapNotNull null
             if (stored[entry.assetKey] != AssetFingerprint.of(item)) return@mapNotNull null
             when (entry.decision) {
@@ -118,9 +190,12 @@ class MotionReviewViewModel(
                 else -> null
             }
         }.toMap()
-        val current = MotionReviewDeck.of(order, saved)
+        if (revision != loadRevision || access?.value?.media != scope) return
+        val current = MotionReviewDeck.of(keys, saved)
+        order = keys
+        library.value = found
         loaded.value = current
-        if (current.ids.isNotEmpty() && current.isFinished) openReview()
+        if (current.ids.isNotEmpty() && (current.isFinished || review.value)) openReview()
     }
 
     /**
@@ -129,6 +204,7 @@ class MotionReviewViewModel(
      */
     fun decide(convert: Boolean): Job? {
         val current = loaded.value ?: return null
+        closePlayback()
         val id = current.current ?: return null
         if (convert && id !in shown.value) {
             notes.value = MotionNotice.ConvertOff
@@ -164,8 +240,63 @@ class MotionReviewViewModel(
     fun openReview() {
         val current = loaded.value ?: return
         val before = listed.value
-        handle[LISTED] = ArrayList(before + current.markedIds.filter { it !in before })
+        listed.value = before + current.markedIds.filter { it !in before }
         handle[REVIEWING] = true
+    }
+
+    override fun requestDeletionReview() { if (needsDeletionDecision) exit.value = true }
+    fun cancelExit() { exit.value = false }
+
+    fun playMotion() {
+        val extract = preview ?: return
+        val key = loaded.value?.current ?: return
+        val item = library.value[key] ?: return
+        val granted = access?.value?.media
+        if (granted == MediaAccess.None) return
+        if (playback.value == MotionPlayback.Loading || playback.value is MotionPlayback.Playing) return
+        playback.value = MotionPlayback.Loading
+        previewJob = viewModelScope.launch {
+            var extracted: File? = null
+            try {
+                val current = media.items(listOf(key))[key]?.takeIf { sameMotionAsset(it, item) }
+                val info = current?.let { analysis.motionPhoto(it) }
+                if (current == null || info == null || access?.value?.media != granted) {
+                    playback.value = MotionPlayback.Failed
+                    return@launch
+                }
+                val file = extract(current, info).also { extracted = it }
+                val checked = media.items(listOf(key))[key]
+                if (checked != null && loaded.value?.current == key && sameMotionAsset(checked, current) &&
+                    access?.value?.media == granted) {
+                    playback.value = MotionPlayback.Playing(file)
+                } else {
+                    playback.value = MotionPlayback.Failed
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                playback.value = MotionPlayback.Failed
+            } finally {
+                if ((playback.value as? MotionPlayback.Playing)?.file != extracted) deletePreview(extracted)
+            }
+        }
+    }
+
+    fun closePlayback() {
+        previewJob?.cancel()
+        previewJob = null
+        val previous = playback.value
+        playback.value = MotionPlayback.Idle
+        deletePreview((previous as? MotionPlayback.Playing)?.file)
+    }
+
+    private fun deletePreview(file: File?) {
+        if (file != null) appScope.launch { removePreview(file) }
+    }
+
+    override fun onCleared() {
+        closePlayback()
+        super.onCleared()
     }
 
     fun resume() {
@@ -175,10 +306,26 @@ class MotionReviewViewModel(
     /** Discard: the marked photos go back to undecided. */
     fun discard(): Job = serial { deck.removeKinds(listOf(DeckDecision.Convert), DECK) }
 
+    suspend fun discardAndConfirm(): Boolean {
+        val marked = loaded.value?.markedIds.orEmpty()
+        if (marked.isEmpty()) return true
+        return try {
+            writes.withLock { deck.remove(marked, DECK) }
+            exit.value = false
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            exit.value = false
+            notes.value = MotionNotice.PreflightFailed
+            false
+        }
+    }
+
     /** Start Over: every photo shows again from the first one. */
     fun startOver(): Job {
         loaded.value = MotionReviewDeck.of(order, emptyMap())
-        handle[LISTED] = ArrayList<String>()
+        listed.value = emptyList()
         handle[REVIEWING] = false
         return serial { deck.removeKinds(listOf(DeckDecision.Convert, DeckDecision.KeepMotion), DECK) }
     }
@@ -192,6 +339,7 @@ class MotionReviewViewModel(
         if (marked.isEmpty() || !starting.compareAndSet(expect = false, update = true)) return
         val expected = library.value
         val replace = deleteOriginals.value
+        val granted = access?.value?.media
         viewModelScope.launch {
             try {
                 val found = media.items(marked)
@@ -216,6 +364,10 @@ class MotionReviewViewModel(
                 }
                 if (final.size != marked.size) {
                     dropUnavailable(marked.toSet() - final.map { it.key }.toSet())
+                    return@launch
+                }
+                if (access?.value?.media != granted || granted == MediaAccess.None) {
+                    notes.value = MotionNotice.PreflightFailed
                     return@launch
                 }
                 when (val result = start(final, replace)) {
@@ -280,7 +432,6 @@ class MotionReviewViewModel(
         const val DECK = "motionPhotos"
 
         private const val REVIEWING = "motionReview.reviewing"
-        private const val LISTED = "motionReview.listed"
         private const val DELETE_ORIGINALS = "motionReview.deleteOriginals"
     }
 }
@@ -294,4 +445,12 @@ sealed interface MotionNotice {
 
     /** The batch did not start. The decisions stay. */
     data class NotStarted(val result: CompressionRunner.Start) : MotionNotice
+}
+
+/** Explicit playback only; a user can retry a failed read without swiping the card. */
+sealed interface MotionPlayback {
+    data object Idle : MotionPlayback
+    data object Loading : MotionPlayback
+    data object Failed : MotionPlayback
+    data class Playing(val file: File) : MotionPlayback
 }
