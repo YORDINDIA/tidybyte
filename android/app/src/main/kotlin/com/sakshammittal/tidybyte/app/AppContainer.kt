@@ -41,6 +41,8 @@ import com.sakshammittal.tidybyte.core.media.write.MediaWriter
 import com.sakshammittal.tidybyte.core.work.compression.CompressionRunner
 import com.sakshammittal.tidybyte.core.work.compression.CompressionWorker
 import com.sakshammittal.tidybyte.core.work.compression.Encoder
+import com.sakshammittal.tidybyte.feature.googlephotos.GooglePhotosBackend
+import com.sakshammittal.tidybyte.feature.googlephotos.createGooglePhotosBackend
 import com.sakshammittal.tidybyte.core.work.compression.MotionPhotoEncoder
 import com.sakshammittal.tidybyte.core.work.reminder.ReminderScheduler
 import com.sakshammittal.tidybyte.core.work.snapshot.SnapshotScheduler
@@ -122,6 +124,8 @@ class AppContainer(private val app: Application) {
         ) { CompressionWorker.enqueue(WorkManager.getInstance(app)) }
     }
     val motionEncoder: Encoder by lazy { MotionPhotoEncoder.forContext(app) }
+    /** Null in the standard build, in a build with no client ID, and without Play services (PRD §8 Gate). */
+    val googlePhotos: GooglePhotosBackend? by lazy { createGooglePhotosBackend(app) }
     val reminders: ReminderScheduler by lazy { ReminderScheduler(WorkManager.getInstance(app)) }
 
     private val journalSettled = AtomicBoolean(false)

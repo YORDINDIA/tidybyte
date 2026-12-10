@@ -83,9 +83,10 @@ class VideoCompressionRenderTest {
 
     @After
     fun tearDown() {
-        f.close()
-        prefsScope.cancel()
+        // The scopes stop first: a batch that is still committing must not meet a closed database.
         appScope.cancel()
+        prefsScope.cancel()
+        f.close()
     }
 
     private fun video(id: Long, bytes: Long, width: Int, height: Int) =
