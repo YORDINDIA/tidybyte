@@ -32,6 +32,9 @@ sealed interface Route : NavKey {
     /** `google` flavor only. */
     @Serializable data object GooglePhotos : Route
 
+    /** Settings > About > Open-source licenses. */
+    @Serializable data object Licenses : Route
+
     /** First run, and Settings > Swipe Guide. */
     @Serializable data object Onboarding : Route
 }

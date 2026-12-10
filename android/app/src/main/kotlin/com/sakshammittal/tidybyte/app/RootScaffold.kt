@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -21,7 +22,6 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
-import com.sakshammittal.tidybyte.BuildConfig
 import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.app.navigation.DeepLink
 import com.sakshammittal.tidybyte.app.navigation.Navigator
@@ -35,6 +35,7 @@ import com.sakshammittal.tidybyte.core.designsystem.component.MovesWaitingBanner
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
 import com.sakshammittal.tidybyte.core.media.api.MediaAccess
+import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
 import com.sakshammittal.tidybyte.core.media.api.deckKey
 import com.sakshammittal.tidybyte.core.work.snapshot.StatsManagerStorage
 import com.sakshammittal.tidybyte.feature.access.AccessGateState
@@ -49,6 +50,7 @@ import com.sakshammittal.tidybyte.feature.cleanup.largefiles.LargeFilesScreen
 import com.sakshammittal.tidybyte.feature.cleanup.motionphotos.MotionPhotoScreen
 import com.sakshammittal.tidybyte.feature.cleanup.motionphotos.MotionPhotoViewModel
 import com.sakshammittal.tidybyte.feature.cleanup.photocompression.PhotoCompressionScreen
+import com.sakshammittal.tidybyte.feature.cleanup.photocompression.PhotoPreset
 import com.sakshammittal.tidybyte.feature.cleanup.screenrecordings.ScreenRecordingsScreen
 import com.sakshammittal.tidybyte.feature.cleanup.screenshots.ScreenshotsScreen
 import com.sakshammittal.tidybyte.feature.cleanup.similar.SimilarScreen
@@ -56,10 +58,17 @@ import com.sakshammittal.tidybyte.feature.cleanup.smartcategories.SmartCategorie
 import com.sakshammittal.tidybyte.feature.cleanup.textphotos.TextPhotosScreen
 import com.sakshammittal.tidybyte.feature.cleanup.videocompression.CompressionHistoryScreen
 import com.sakshammittal.tidybyte.feature.cleanup.videocompression.VideoCompressionScreen
-import com.sakshammittal.tidybyte.feature.googlephotos.GooglePhotosPlaceholder
+import com.sakshammittal.tidybyte.feature.cleanup.videocompression.VideoPreset
+import com.sakshammittal.tidybyte.feature.googlephotos.GooglePhotosBodyScreen
+import com.sakshammittal.tidybyte.feature.googlephotos.GooglePhotosScreen
+import com.sakshammittal.tidybyte.feature.googlephotos.GooglePhotosViewModel
+import com.sakshammittal.tidybyte.feature.googlephotos.MediaSourceGate
+import com.sakshammittal.tidybyte.feature.googlephotos.mediaSourceOf
 import com.sakshammittal.tidybyte.feature.onboarding.OnboardingScreen
-import com.sakshammittal.tidybyte.feature.settings.SettingsPlaceholder
-import com.sakshammittal.tidybyte.feature.storage.MediaStoreTrash
+import com.sakshammittal.tidybyte.feature.settings.LicensesScreen
+import com.sakshammittal.tidybyte.feature.settings.PresetChoice
+import com.sakshammittal.tidybyte.feature.settings.SettingsScreen
+import com.sakshammittal.tidybyte.feature.settings.review.ReviewMilestoneOnResume
 import com.sakshammittal.tidybyte.feature.storage.RecentlyDeletedScreen
 import com.sakshammittal.tidybyte.feature.storage.StorageDashboard
 import com.sakshammittal.tidybyte.feature.swipe.deck.SwipeGesturePreview
@@ -92,6 +101,7 @@ private val Tab.label: Int
 @Composable
 fun RootScaffold(navigator: Navigator, modifier: Modifier = Modifier, access: AccessGateState? = null) {
     val state = navigator.state
+    ReviewMilestoneOnResume(LocalAppContainer.current.preferences)
     NavigationSuiteScaffold(
         navigationItems = {
             Tab.entries.forEach { tab ->
@@ -140,55 +150,96 @@ private fun Destination(route: Route, navigator: Navigator, access: AccessGateSt
                 onOpenCleanup = { navigator.handle(DeepLink.CleanupHome) },
             )
         }
-        Route.Cleanup -> Gated(access) {
-            val c = LocalAppContainer.current
-            CleanupHomeScreen(
-                c.media,
-                c.scans,
-                c.preferences.settings,
-                onOpen = navigator::push,
-                partialAccess = access.isPartial,
-                onSelectMore = { access?.request?.request() },
-            )
+        Route.Cleanup -> SourceGate(LocalAppContainer.current) {
+            Gated(access) {
+                val c = LocalAppContainer.current
+                CleanupHomeScreen(
+                    c.media,
+                    c.scans,
+                    c.preferences.settings,
+                    onOpen = navigator::push,
+                    partialAccess = access.isPartial,
+                    onSelectMore = { access?.request?.request() },
+                )
+            }
         }
         is Route.Tool -> Gated(access) { ToolDestination(route.tool, navigator, access) }
+        Route.Licenses -> LicensesScreen(back)
         Route.CompressionHistory -> {
             val c = LocalAppContainer.current
             CompressionHistoryScreen(c.db.compression().history(), back)
         }
-        Route.Storage -> Gated(access) {
-            val c = LocalAppContainer.current
-            val app = LocalContext.current.applicationContext
-            StorageDashboard(
-                media = c.media, access = c.access, preferences = c.preferences, storage = c.db.storage(),
-                device = remember(app) { StatsManagerStorage(app) }, ledger = c.ledger, trash = remember(app) { MediaStoreTrash(app) },
-                writeSnapshot = { c.snapshotWriter.write() }, appScope = c.appScope,
-                onOpenTool = { navigator.push(Route.Tool(it)) },
-                onOpenActivity = { navigator.push(Route.Activity) },
-                onOpenRecentlyDeleted = { navigator.push(Route.RecentlyDeleted) },
-                onSelectMore = { access?.request?.request() },
-            )
+        Route.Storage -> SourceGate(LocalAppContainer.current) {
+            Gated(access) {
+                val c = LocalAppContainer.current
+                val app = LocalContext.current.applicationContext
+                StorageDashboard(
+                    media = c.media, access = c.access, preferences = c.preferences, storage = c.db.storage(),
+                    device = remember(app) { StatsManagerStorage(app) }, ledger = c.ledger,
+                    writeSnapshot = { c.snapshotWriter.write() }, appScope = c.appScope,
+                    onOpenTool = { navigator.push(Route.Tool(it)) },
+                    onOpenActivity = { navigator.push(Route.Activity) },
+                    onOpenRecentlyDeleted = { navigator.push(Route.RecentlyDeleted) },
+                    onOpenSwipe = { keys -> navigator.push(Route.SwipeSession(SwipeFilter.Custom(c.handoff.put(keys)), null)) },
+                    onSelectMore = { access?.request?.request() },
+                )
+            }
         }
         Route.Activity -> ActivityScreen(ledger = LocalAppContainer.current.ledger, onBack = back)
         Route.RecentlyDeleted -> Gated(access) {
             val c = LocalAppContainer.current
-            val app = LocalContext.current.applicationContext
             RecentlyDeletedScreen(
-                trash = remember(app) { MediaStoreTrash(app) }, flow = c.cleanupDelete, thumbnails = c.thumbnails,
+                media = c.media, flow = c.cleanupDelete, thumbnails = c.thumbnails,
                 appScope = c.appScope, onBack = back,
             )
         }
-        Route.Settings -> SettingsPlaceholder(
-            onOpenSwipeGuide = { navigator.push(Route.Onboarding) },
-            onOpenRecentlyDeleted = { navigator.push(Route.RecentlyDeleted) },
-            onOpenGooglePhotos = { navigator.push(Route.GooglePhotos) }.takeIf { BuildConfig.GOOGLE_OAUTH_CLIENT_ID.isNotEmpty() },
-        )
+        Route.Settings -> {
+            val c = LocalAppContainer.current
+            SettingsScreen(
+                preferences = c.preferences, access = c.access,
+                resetSwipeHistory = { c.db.deck().clearHistory() }, removeSavedScans = { c.savedScans.clear() },
+                writeSnapshot = { c.snapshotWriter.write() }, applyReminders = c.reminders::apply, appScope = c.appScope,
+                onOpenSwipeGuide = { navigator.push(Route.Onboarding) },
+                onOpenRecentlyDeleted = { navigator.push(Route.RecentlyDeleted) },
+                onOpenGooglePhotos = { navigator.push(Route.GooglePhotos) }.takeIf { c.googlePhotos != null },
+                onOpenLicenses = { navigator.push(Route.Licenses) },
+                videoPresets = VideoPreset.entries.map { PresetChoice(it.id, it.label) },
+                photoPresetIds = PhotoPreset.qualities.map { it.id },
+            )
+        }
         Route.Onboarding -> {
             val c = LocalAppContainer.current
             OnboardingScreen(c.access, access?.request, c.preferences, c.appScope, onDone = back, gesturePreview = { SwipeGesturePreview() })
         }
-        Route.GooglePhotos -> GooglePhotosPlaceholder(back)
+        Route.GooglePhotos -> {
+            val c = LocalAppContainer.current
+            c.googlePhotos?.let { backend ->
+                GooglePhotosScreen(
+                    viewModel { GooglePhotosViewModel(createSavedStateHandle(), backend, c.analysis, c.preferences.settings) },
+                    back,
+                )
+            }
+        }
     }
+}
+
+/**
+ * The "This phone" / "Google Photos" switch around Cleanup and Storage. Without a backend (the standard build, or a
+ * build with no client ID) it shows [content] alone.
+ */
+@Composable
+private fun SourceGate(c: AppContainer, content: @Composable () -> Unit) {
+    val backend = c.googlePhotos ?: return content()
+    val settings by c.preferences.settings.collectAsStateWithLifecycle(null)
+    val scope = rememberCoroutineScope()
+    val photos = viewModel { GooglePhotosViewModel(createSavedStateHandle(), backend, c.analysis, c.preferences.settings) }
+    MediaSourceGate(
+        backend = backend,
+        source = mediaSourceOf(settings?.mediaSource),
+        onSourceChange = { scope.launch { c.preferences.set(PrefKeys.mediaSource, it.name) } },
+        device = content,
+        googlePhotos = { GooglePhotosBodyScreen(photos) },
+    )
 }
 
 /** The screens that read the library wait behind the access gate (PRD §1.4). */
@@ -265,7 +316,7 @@ private fun ToolDestination(tool: CleanupTool, navigator: Navigator, access: Acc
             onReviewInSwipe = navigator::push, partialAccess = access.isPartial, onSelectMore = selectMore,
         )
         CleanupTool.ChatMedia -> ChatMediaScreen(
-            c.media, c.cleanupDelete, c.thumbnails, c.scans, c.preferences, c.appScope, back,
+            c.media, c.cleanupDelete, c.thumbnails, c.preferences, c.appScope, back,
             partialAccess = access.isPartial, onSelectMore = selectMore,
         )
         CleanupTool.PhotoCompression -> PhotoCompressionScreen(

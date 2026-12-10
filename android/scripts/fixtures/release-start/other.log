@@ -1,0 +1,2 @@
+04-12 10:00:03.500  9999  9999 E SomeOtherApp: java.lang.ClassNotFoundException: com.example.Missing
+04-12 10:00:03.600  9999  9999 E SomeOtherApp: NoSuchMethodException: com.example.Missing.run

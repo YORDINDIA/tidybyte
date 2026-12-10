@@ -259,10 +259,15 @@ class CompressionSession(private val runner: CompressionRunner, private val type
     }
 }
 
-/** The MIME types the device can encode, lower case, for the D5 and D6 codec choices. */
-fun deviceEncoderTypes(): Set<String> =
+/**
+ * The MIME types the device can encode, lower case, for the D5 and D6 codec choices. With a [width] and [height], only the
+ * video types whose encoder takes that size: an encoder with a lower limit scales the frame down (SPIKES, Pass 3 item 4).
+ */
+fun deviceEncoderTypes(width: Int = 0, height: Int = 0): Set<String> =
     MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.filter { it.isEncoder }.flatMapTo(HashSet()) { info ->
-        info.supportedTypes.map { it.lowercase() }
+        info.supportedTypes.filter { type ->
+            width <= 0 || info.getCapabilitiesForType(type).videoCapabilities?.isSizeSupported(width, height) != false
+        }.map { it.lowercase() }
     }
 
 /** The state line under a compression row. */

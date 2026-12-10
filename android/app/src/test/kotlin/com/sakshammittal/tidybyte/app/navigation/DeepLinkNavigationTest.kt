@@ -262,8 +262,11 @@ class DeepLinkNavigationTest {
 
     /** The Storage dashboard's "Your savings" row, scrolled into view: the list is lazy and loads after the tab opens. */
     private fun storageSavingsRow(): SemanticsNodeInteraction {
-        composeRule.waitUntil(5_000) { composeRule.onAllNodes(hasTestTag(DASHBOARD_LIST_TAG)).fetchSemanticsNodes().isNotEmpty() }
-        composeRule.onNodeWithTag(DASHBOARD_LIST_TAG).performScrollToNode(hasText(text(R.string.storage_your_savings)))
+        // The list exists before its rows do: the dashboard fills from flows on another dispatcher. Retry the scroll.
+        composeRule.waitUntil(10_000) {
+            composeRule.onAllNodes(hasTestTag(DASHBOARD_LIST_TAG)).fetchSemanticsNodes().isNotEmpty() &&
+                runCatching { composeRule.onNodeWithTag(DASHBOARD_LIST_TAG).performScrollToNode(hasText(text(R.string.storage_your_savings))) }.isSuccess
+        }
         return composeRule.onNodeWithText(text(R.string.storage_your_savings))
     }
 }

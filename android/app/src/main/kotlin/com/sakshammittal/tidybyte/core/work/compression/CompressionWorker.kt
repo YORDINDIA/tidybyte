@@ -5,6 +5,7 @@ import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
 import android.content.pm.ServiceInfo
+import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
@@ -49,11 +50,14 @@ class CompressionWorker(context: Context, params: WorkerParameters) : CoroutineW
         private const val TAG = "CompressionWorker"
 
         /**
-         * The foreground service type, in one place. PENDING SP10 (QA, Wave 4): if `mediaProcessing` fails on API 34
-         * and below, use `FOREGROUND_SERVICE_TYPE_DATA_SYNC` there. The manifest declares both.
+         * The foreground service type, in one place. SP10 (tb34): `mediaProcessing` does not exist before API 35, and
+         * starting with it throws `InvalidForegroundServiceTypeException`. API 34 and below use `dataSync`. The
+         * manifest declares both.
          */
-        @SuppressLint("InlinedApi") // A plain int; SP10 decides whether API 34 and below accept it.
-        val SERVICE_TYPE: Int = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING
+        @SuppressLint("InlinedApi") // Both constants are plain ints; the API check picks the one the OS knows.
+        val SERVICE_TYPE: Int =
+            if (Build.VERSION.SDK_INT >= 35) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING
+            else ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
 
         /** Call only while the app is on screen: a foreground service cannot start from the background. */
         fun enqueue(workManager: WorkManager) {

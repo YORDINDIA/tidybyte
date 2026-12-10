@@ -1,3 +1,25 @@
 {
-  "shell_coming_later": { "draft": true, "en": "Coming in a later build" }
+  "shell_coming_later": {
+    "en": "Coming in a later build",
+    "hi": "अगले वर्शन में आएगा",
+    "bn": "পরবর্তী সংস্করণে আসছে",
+    "ta": "அடுத்த பதிப்பில் வரும்",
+    "te": "తదుపరి వెర్షన్లో వస్తుంది",
+    "mr": "पुढील आवृत्तीत येईल",
+    "gu": "આગામી વર્ઝનમાં આવશે",
+    "kn": "ಮುಂದಿನ ಆವೃತ್ತಿಯಲ್ಲಿ ಬರಲಿದೆ",
+    "ml": "അടുത്ത പതിപ്പിൽ വരും",
+    "pa": "ਅਗਲੇ ਵਰਜਨ ਵਿੱਚ ਆਵੇਗਾ",
+    "es": "Disponible en una versión posterior",
+    "fr": "Disponible dans une prochaine version",
+    "de": "Kommt in einer späteren Version",
+    "pt-BR": "Disponível em uma versão futura",
+    "it": "Disponibile in una versione successiva",
+    "ja": "今後のバージョンで対応予定",
+    "ko": "이후 버전에서 제공 예정",
+    "zh-Hans": "将在后续版本中提供",
+    "ru": "Появится в одной из следующих версий",
+    "ar": "ستتوفر في إصدار لاحق",
+    "he": "יופיע בגרסה עתידית"
+  }
 }

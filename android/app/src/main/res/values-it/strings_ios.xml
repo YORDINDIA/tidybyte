@@ -15,7 +15,7 @@
     <string name="x_of_n_reviewed">%1$s di %2$d esaminati</string>
     <string name="x_total">%s in totale</string>
     <string name="x_used">%s utilizzati</string>
-    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s con TidyByte — un\'app privata per pulire le foto sul dispositivo. %2$s</string>
+    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%s con TidyByte: un\'app privata per pulire le foto sul dispositivo. %s</string>
     <plurals name="x_n_items_cleaned">
         <item quantity="one">%1$s · %2$d elemento pulito</item>
         <item quantity="many">%1$s · %2$d elementi puliti</item>
@@ -292,7 +292,7 @@
     <string name="by_year">Per anno</string>
     <string name="camera">Fotocamera</string>
     <string name="can_t_fit">Non rientra nel limite</string>
-    <string name="can_t_reach_the_size_limit_kept_original">Impossibile raggiungere il limite di dimensione — originale mantenuto</string>
+    <string name="can_t_reach_the_size_limit_kept_original">Impossibile raggiungere il limite di dimensione: originale mantenuto</string>
     <string name="cancel">Annulla</string>
     <string name="cancel_compression">Annulla compressione</string>
     <string name="cancel_new_album">Annulla nuovo album</string>
@@ -344,7 +344,7 @@
     <string name="convert_to_stills_save_space">Converti in foto statiche e risparmia spazio</string>
     <string name="converted_n_of_n_n_failed">Convertiti %1$d su %2$d. Impossibile convertire %3$d.</string>
     <string name="copy_saved">Copia salvata</string>
-    <string name="copy_saved_x_original_kept">Copia salvata (%s) — originale mantenuto</string>
+    <string name="copy_saved_x_original_kept">Copia salvata (%s): originale mantenuto</string>
     <string name="could_not_clear_swipe_history_please_try_again">Impossibile cancellare la cronologia degli scorrimenti. Riprova.</string>
     <string name="could_not_open_the_sign_in_page">Impossibile aprire la pagina di accesso.</string>
     <string name="couldn_t_send_feedback">Impossibile inviare il feedback</string>
@@ -427,7 +427,7 @@
     <string name="deselect_photo">Deseleziona foto</string>
     <string name="deselect_video">Deseleziona video</string>
     <string name="detect_low_quality_photos">Rileva foto di bassa qualità</string>
-    <string name="detected_by_file_name_heuristics_may_include_some_camera_pho">Rilevate tramite euristica sul nome del file — possono includere foto della fotocamera</string>
+    <string name="detected_by_file_name_heuristics_may_include_some_camera_pho">Rilevate tramite euristica sul nome del file: possono includere foto della fotocamera</string>
     <string name="device_storage">Archiviazione dispositivo</string>
     <string name="discard">Annulla scelte</string>
     <string name="dismiss">Ignora</string>
@@ -605,7 +605,7 @@
     <string name="no_photos_in_this_category">Nessuna foto in questa categoria.</string>
     <string name="no_photos_larger_than_n_mb_lower_the_threshold_or_switch_to">Nessuna foto oltre %d MB. Riduci la soglia o passa a Tutti/Video.</string>
     <string name="no_savings">Nessun risparmio</string>
-    <string name="no_savings_kept_original">Nessun risparmio — originale conservato</string>
+    <string name="no_savings_kept_original">Nessun risparmio: originale conservato</string>
     <string name="no_screen_recordings_were_found">Nessuna registrazione schermo trovata.</string>
     <string name="no_videos_larger_than_n_mb_lower_the_threshold_or_switch_to">Nessun video oltre %d MB. Riduci la soglia o passa a Tutti/Foto.</string>
     <string name="none">Nessuno</string>
@@ -645,7 +645,7 @@
     <string name="opens_the_photo_full_screen">Apre la foto a schermo intero</string>
     <string name="opens_the_side_by_side_comparison">Apre il confronto affiancato</string>
     <string name="organize_by_content">Organizza per contenuto</string>
-    <string name="original_kept_both_versions_in_your_library">Originale conservato — entrambe le versioni sono nella tua libreria</string>
+    <string name="original_kept_both_versions_in_your_library">Originale conservato: entrambe le versioni sono nella tua libreria</string>
     <string name="originals_kept">Originali conservati</string>
     <string name="other">Altro</string>
     <string name="out_of_focus_poorly_lit">Fuori fuoco e poco illuminata</string>
@@ -726,7 +726,7 @@
     <string name="review_low_scoring_photos_lowest_first">Esamina le foto con il punteggio più basso, partendo dalle peggiori</string>
     <string name="review_media_in_chat_albums">Esamina i contenuti negli album chat</string>
     <string name="review_now">Esamina ora</string>
-    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">Esamina una foto alla volta. Scorri a sinistra per eliminarla, a destra per tenerla o verso l\'alto per archiviarla in un album — e annulla qualsiasi errore.</string>
+    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">Esamina una foto alla volta. Scorri a sinistra per eliminarla, a destra per tenerla o verso l\'alto per archiviarla in un album, e annulla qualsiasi errore.</string>
     <string name="review_photos_and_videos_taken_on_or_before_a_date">Esamina foto e video scattati a una data o prima</string>
     <string name="review_photos_from_a_specific_album">Esamina le foto di un album specifico</string>
     <string name="review_progress">Avanzamento esame</string>
@@ -832,7 +832,7 @@
     <string name="start_this_deck_over">Ricominciare questo mazzo?</string>
     <string name="start_with_x">Inizia con %s</string>
     <string name="step_1_of_2_saving_copy_n_of_n">Passaggio 1 di 2 · Salvataggio copia %1$d di %2$d</string>
-    <string name="still_adding_please_wait_a_moment_and_try_again">Aggiunta in corso — attendi un momento e riprova.</string>
+    <string name="still_adding_please_wait_a_moment_and_try_again">Aggiunta in corso. Attendi un momento e riprova.</string>
     <string name="still_image">Foto statica</string>
     <string name="stop">Interrompi</string>
     <string name="storage">Archiviazione</string>

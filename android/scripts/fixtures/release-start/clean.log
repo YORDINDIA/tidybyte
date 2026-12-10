@@ -1,0 +1,3 @@
+04-12 10:00:00.100  4242  4242 I ActivityThread: Displayed com.sakshammittal.tidybyte/.app.MainActivity: +812ms
+04-12 10:00:02.300  4242  4290 D TidyByte: scan started
+04-12 10:00:05.000   901   930 I ActivityManager: Start proc com.sakshammittal.tidybyte for activity

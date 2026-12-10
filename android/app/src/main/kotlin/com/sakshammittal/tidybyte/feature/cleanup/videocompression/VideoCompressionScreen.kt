@@ -91,7 +91,7 @@ fun VideoCompressionScreen(
 ) {
     val app = LocalContext.current.applicationContext
     val vm = viewModel {
-        val transcoder = Media3Transcoder(app, videoMimeType(deviceEncoderTypes()))
+        val transcoder = Media3Transcoder(app) { width, height -> deviceEncoderTypes(width, height) }
         VideoCompressionViewModel(
             createSavedStateHandle(), media, deleteFlow, appScope, compression, preferences, transcoder, transcoder.fraction,
         )

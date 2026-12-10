@@ -11,6 +11,11 @@ import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
 import com.sakshammittal.tidybyte.feature.cleanup.common.SavedItem
 import com.sakshammittal.tidybyte.feature.cleanup.common.libraryDigest
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.serialization.Serializable
 
 /** The iOS `PhotoCategory` raw value: the Swipe deck key is `smartCategory.<raw>` (PRD §2.1). */
@@ -48,6 +53,9 @@ data class SmartCheckpoint(
 /** PRD §3.2: a checkpoint (and a progress step) every 10 photos. */
 internal const val SMART_CHECKPOINT_EVERY = 10
 
+/** Photos decoded and labelled at once. shortcut: fixed at 4, calibrate on a device (W7-C bug 3 timing is QA's). */
+internal const val SMART_PARALLEL = 4
+
 /**
  * The Smart Categories scan (PRD §3.2, iOS `PhotoCategorizationService.categorize`): every photo in key order, analysed
  * at 512 px. [analyze] returns null when the photo cannot be decoded. The rules are `LabelTaxonomy.categories`.
@@ -59,20 +67,26 @@ class SmartCategoriesScanner(private val analyze: suspend (MediaItem, CategorySe
         val resume = run.resumeFrom?.takeIf { it.sensitivity == sensitivity && it.library == library }
         val found = resume?.photos.orEmpty().toMutableList()
         var skipped = resume?.skipped ?: 0
-        for (index in (resume?.next ?: 0) until photos.size) {
-            val photo = photos[index]
-            val content = analyze(photo, sensitivity)
-            if (content == null) skipped++
-            val categories = LabelTaxonomy.categories(photo, content, sensitivity)
-            // An unreadable photo stays only for its origin bucket (`PhotoCategorizationService.swift:80-97`).
-            if (categories.isNotEmpty()) {
-                val labels = content?.labels.orEmpty().entries.groupingBy { LabelTaxonomy.normalize(it.key) }.fold(0f) { max, label -> maxOf(max, label.value) }
-                found += CategorizedPhoto(SavedItem.of(photo), categories, labels, analyzed = content != null)
+        val gate = Semaphore(SMART_PARALLEL)
+        for (chunk in (resume?.next ?: 0) until photos.size step SMART_CHECKPOINT_EVERY) {
+            val end = minOf(chunk + SMART_CHECKPOINT_EVERY, photos.size)
+            // Up to SMART_PARALLEL photos decode and label at once. The results are applied in key order below.
+            val contents = coroutineScope {
+                (chunk until end).map { index -> async { gate.withPermit { analyze(photos[index], sensitivity) } } }.awaitAll()
             }
-            val done = index + 1
-            if (done % SMART_CHECKPOINT_EVERY == 0) {
-                run.progress(done.toFloat() / photos.size)
-                run.checkpoint(SmartCheckpoint(sensitivity, library, done, found.toList(), skipped))
+            contents.forEachIndexed { offset, content ->
+                val photo = photos[chunk + offset]
+                if (content == null) skipped++
+                val categories = LabelTaxonomy.categories(photo, content, sensitivity)
+                // An unreadable photo stays only for its origin bucket (`PhotoCategorizationService.swift:80-97`).
+                if (categories.isNotEmpty()) {
+                    val labels = content?.labels.orEmpty().entries.groupingBy { LabelTaxonomy.normalize(it.key) }.fold(0f) { max, label -> maxOf(max, label.value) }
+                    found += CategorizedPhoto(SavedItem.of(photo), categories, labels, analyzed = content != null)
+                }
+            }
+            if (end % SMART_CHECKPOINT_EVERY == 0) {
+                run.progress(end.toFloat() / photos.size)
+                run.checkpoint(SmartCheckpoint(sensitivity, library, end, found.toList(), skipped))
             }
         }
         run.progress(1f)

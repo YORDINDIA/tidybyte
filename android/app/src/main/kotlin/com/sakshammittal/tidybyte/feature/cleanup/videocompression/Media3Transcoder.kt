@@ -32,7 +32,7 @@ import androidx.media3.common.MediaItem as Media3Item
  * re-muxed. One export at a time; build, poll and cancel all run on the main thread, which Transformer needs.
  */
 @OptIn(UnstableApi::class)
-class Media3Transcoder(private val context: Context, private val videoMimeType: String) : VideoTranscoder {
+class Media3Transcoder(private val context: Context, private val encoderTypes: (width: Int, height: Int) -> Set<String>) : VideoTranscoder {
     private val done = MutableStateFlow<Float?>(null)
 
     /** The share of the running export that is done; null between exports. */
@@ -41,7 +41,7 @@ class Media3Transcoder(private val context: Context, private val videoMimeType: 
     override suspend fun transcode(original: MediaItem, target: VideoTarget, out: File): EncodeResult = withContext(Dispatchers.Main) {
         val result = CompletableDeferred<ExportResult>()
         val transformer = Transformer.Builder(context)
-            .setVideoMimeType(videoMimeType)
+            .setVideoMimeType(videoMimeType(encoderTypes(original.width, original.height)))
             .setEncoderFactory(
                 DefaultEncoderFactory.Builder(context)
                     .setEnableFallback(true)

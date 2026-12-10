@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:shortcutId="storage"
+        android:shortcutShortLabel="@string/widget_shortcut_storage"
+        android:shortcutLongLabel="@string/widget_shortcut_storage">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="tidybyte://storage"
+            android:targetPackage="com.sakshammittal.tidybyte"
+            android:targetClass="com.sakshammittal.tidybyte.app.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:shortcutId="activity"
+        android:shortcutShortLabel="@string/widget_shortcut_activity"
+        android:shortcutLongLabel="@string/widget_shortcut_activity">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="tidybyte://activity"
+            android:targetPackage="com.sakshammittal.tidybyte"
+            android:targetClass="com.sakshammittal.tidybyte.app.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:shortcutId="swipe"
+        android:shortcutShortLabel="@string/widget_shortcut_swipe"
+        android:shortcutLongLabel="@string/widget_shortcut_swipe">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="tidybyte://swipe"
+            android:targetPackage="com.sakshammittal.tidybyte"
+            android:targetClass="com.sakshammittal.tidybyte.app.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:shortcutId="cleanup"
+        android:shortcutShortLabel="@string/widget_shortcut_cleanup"
+        android:shortcutLongLabel="@string/widget_shortcut_cleanup">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="tidybyte://cleanup"
+            android:targetPackage="com.sakshammittal.tidybyte"
+            android:targetClass="com.sakshammittal.tidybyte.app.MainActivity" />
+    </shortcut>
+</shortcuts>

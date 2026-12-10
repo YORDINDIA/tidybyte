@@ -1,0 +1,2 @@
+04-12 10:00:03.500  4242  4290 E ComponentDiscovery: ClassNotFoundException: com.google.mlkit.vision.text.internal.TextRegistrar
+04-12 10:00:03.600  4242  4290 W ComponentDiscovery: Could not instantiate com.google.mlkit.vision.face.internal.FaceRegistrar

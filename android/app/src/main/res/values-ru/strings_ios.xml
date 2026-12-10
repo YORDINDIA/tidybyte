@@ -15,7 +15,7 @@
     <string name="x_of_n_reviewed">Просмотрено %1$s из %2$d</string>
     <string name="x_total">Всего %s</string>
     <string name="x_used">Использовано %s</string>
-    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s с TidyByte — приватным приложением для очистки фото, которое работает только на вашем устройстве. %2$s</string>
+    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%s с TidyByte: приватным приложением для очистки фото, которое работает только на вашем устройстве. %s</string>
     <plurals name="x_n_items_cleaned">
         <item quantity="one">%1$s · очищен %2$d объект</item>
         <item quantity="few">%1$s · очищено %2$d объекта</item>
@@ -332,7 +332,7 @@
     <string name="by_year">По годам</string>
     <string name="camera">Камера</string>
     <string name="can_t_fit">Не помещается</string>
-    <string name="can_t_reach_the_size_limit_kept_original">Не удалось уложиться в лимит размера — оригинал сохранен</string>
+    <string name="can_t_reach_the_size_limit_kept_original">Не удалось уложиться в лимит размера: оригинал сохранен</string>
     <string name="cancel">Отмена</string>
     <string name="cancel_compression">Отменить сжатие</string>
     <string name="cancel_new_album">Отменить создание альбома</string>
@@ -386,7 +386,7 @@
     <string name="convert_to_stills_save_space">Преобразуйте в статичные фото и освободите место</string>
     <string name="converted_n_of_n_n_failed">Преобразовано %1$d из %2$d. Не удалось преобразовать %3$d.</string>
     <string name="copy_saved">Копия сохранена</string>
-    <string name="copy_saved_x_original_kept">Копия сохранена (%s) — оригинал сохранен</string>
+    <string name="copy_saved_x_original_kept">Копия сохранена (%s): оригинал сохранен</string>
     <string name="could_not_clear_swipe_history_please_try_again">Не удалось очистить историю свайпов. Повторите попытку.</string>
     <string name="could_not_open_the_sign_in_page">Не удалось открыть страницу входа.</string>
     <string name="couldn_t_send_feedback">Не удалось отправить отзыв</string>
@@ -475,7 +475,7 @@
     <string name="deselect_photo">Снять выбор с фото</string>
     <string name="deselect_video">Снять выбор с видео</string>
     <string name="detect_low_quality_photos">Найти фото низкого качества</string>
-    <string name="detected_by_file_name_heuristics_may_include_some_camera_pho">Определено по имени файла — может включать фото с камеры</string>
+    <string name="detected_by_file_name_heuristics_may_include_some_camera_pho">Определено по имени файла: может включать фото с камеры</string>
     <string name="device_storage">Хранилище устройства</string>
     <string name="discard">Отменить выбор</string>
     <string name="dismiss">Закрыть</string>
@@ -654,7 +654,7 @@
     <string name="no_photos_in_this_category">В этой категории нет фото.</string>
     <string name="no_photos_larger_than_n_mb_lower_the_threshold_or_switch_to">Нет фото больше %d MB. Снизьте порог или переключитесь на «Все»/«Видео».</string>
     <string name="no_savings">Без экономии</string>
-    <string name="no_savings_kept_original">Без экономии — оригинал сохранен</string>
+    <string name="no_savings_kept_original">Без экономии: оригинал сохранен</string>
     <string name="no_screen_recordings_were_found">Записи экрана не найдены.</string>
     <string name="no_videos_larger_than_n_mb_lower_the_threshold_or_switch_to">Нет видео больше %d MB. Снизьте порог или переключитесь на «Все»/«Фото».</string>
     <string name="none">Нет</string>
@@ -694,7 +694,7 @@
     <string name="opens_the_photo_full_screen">Открывает фото на весь экран</string>
     <string name="opens_the_side_by_side_comparison">Открывает сравнение бок о бок</string>
     <string name="organize_by_content">Сортировать по содержимому</string>
-    <string name="original_kept_both_versions_in_your_library">Оригинал сохранен — обе версии в вашей медиатеке</string>
+    <string name="original_kept_both_versions_in_your_library">Оригинал сохранен: обе версии в вашей медиатеке</string>
     <string name="originals_kept">Оригиналы сохранены</string>
     <string name="other">Другое</string>
     <string name="out_of_focus_poorly_lit">Не в фокусе и плохо освещены</string>
@@ -775,7 +775,7 @@
     <string name="review_low_scoring_photos_lowest_first">Просмотрите снимки с низкой оценкой, сначала самые низкие</string>
     <string name="review_media_in_chat_albums">Просмотр медиафайлов в альбомах чатов</string>
     <string name="review_now">Просмотреть сейчас</string>
-    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">Просматривайте фото по одному. Смахните влево, чтобы удалить, вправо, чтобы оставить, или вверх, чтобы поместить в альбом — любую ошибку можно отменить.</string>
+    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">Просматривайте фото по одному. Смахните влево, чтобы удалить, вправо, чтобы оставить, или вверх, чтобы поместить в альбом, а любую ошибку можно отменить.</string>
     <string name="review_photos_and_videos_taken_on_or_before_a_date">Просмотрите фото и видео, снятые в указанную дату или раньше</string>
     <string name="review_photos_from_a_specific_album">Просмотрите фото из определенного альбома</string>
     <string name="review_progress">Прогресс просмотра</string>
@@ -841,7 +841,7 @@
     <string name="shows_the_next_page">Показывает следующую страницу</string>
     <string name="sign_out">Выйти</string>
     <string name="sign_in_with_google">Войти с Google</string>
-    <string name="sign_in_pick_the_photos_and_videos_to_check_and_tidybyte_fin">Войдите, выберите фото и видео для проверки — и TidyByte найдет дубликаты, размытые снимки, скриншоты и большие видео. TidyByte подключается к Google только после входа здесь и читает только выбранные вами объекты. Ничего не отправляется на сервер TidyByte.</string>
+    <string name="sign_in_pick_the_photos_and_videos_to_check_and_tidybyte_fin">Войдите, выберите фото и видео для проверки, и TidyByte найдет дубликаты, размытые снимки, скриншоты и большие видео. TidyByte подключается к Google только после входа здесь и читает только выбранные вами объекты. Ничего не отправляется на сервер TidyByte.</string>
     <string name="sign_in_cancelled">Вход отменен.</string>
     <string name="sign_in_failed">Не удалось войти.</string>
     <string name="similar">Похожие</string>
@@ -881,7 +881,7 @@
     <string name="start_this_deck_over">Начать эту подборку заново?</string>
     <string name="start_with_x">Начать с %s</string>
     <string name="step_1_of_2_saving_copy_n_of_n">Шаг 1 из 2 · Сохранение копии %1$d из %2$d</string>
-    <string name="still_adding_please_wait_a_moment_and_try_again">Еще добавляется — подождите немного и повторите попытку.</string>
+    <string name="still_adding_please_wait_a_moment_and_try_again">Еще добавляется. Подождите немного и повторите попытку.</string>
     <string name="still_image">Статичное фото</string>
     <string name="stop">Остановить</string>
     <string name="storage">Хранилище</string>
@@ -938,7 +938,7 @@
     <string name="tidybyte_saves_a_new_smaller_copy_of_each_photo_and_keeps_th">TidyByte сохраняет новую уменьшенную копию каждого фото и оставляет оригиналы. Обе версии останутся в вашей медиатеке.</string>
     <string name="time_window_n_s">Временное окно: %d с</string>
     <string name="time_for_a_photo_cleanup">Пора очистить фото</string>
-    <string name="time_window_photos_taken_this_close_together_count_as_simila">Временное окно: снимки, сделанные с таким интервалом, считаются похожими. Выше чувствительность к размытию — больше фото отмечается. Широкая сортировка относит больше фото к категориям, но и ошибок больше.</string>
+    <string name="time_window_photos_taken_this_close_together_count_as_simila">Временное окно: снимки, сделанные с таким интервалом, считаются похожими. Чем выше чувствительность к размытию, тем больше фото отмечается. Широкая сортировка относит больше фото к категориям, но и ошибок больше.</string>
     <string name="too_bright">Слишком светлые</string>
     <string name="too_dark">Слишком темные</string>
     <string name="total_saved_x">Всего сэкономлено: %s</string>

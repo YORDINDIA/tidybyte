@@ -41,12 +41,16 @@ import com.sakshammittal.tidybyte.core.media.write.MediaWriter
 import com.sakshammittal.tidybyte.core.work.compression.CompressionRunner
 import com.sakshammittal.tidybyte.core.work.compression.CompressionWorker
 import com.sakshammittal.tidybyte.core.work.compression.Encoder
+import com.sakshammittal.tidybyte.feature.googlephotos.GooglePhotosBackend
+import com.sakshammittal.tidybyte.feature.googlephotos.createGooglePhotosBackend
 import com.sakshammittal.tidybyte.core.work.compression.MotionPhotoEncoder
 import com.sakshammittal.tidybyte.core.work.reminder.ReminderScheduler
 import com.sakshammittal.tidybyte.core.work.snapshot.SnapshotScheduler
 import com.sakshammittal.tidybyte.core.work.snapshot.SnapshotWriter
 import com.sakshammittal.tidybyte.core.work.snapshot.StatsManagerStorage
+import androidx.glance.appwidget.updateAll
 import com.sakshammittal.tidybyte.core.work.snapshot.WidgetSnapshotStore
+import com.sakshammittal.tidybyte.widget.StorageWidget
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
 import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
@@ -102,11 +106,10 @@ class AppContainer(private val app: Application) {
     val journal: CompressionJournal by lazy { CompressionJournal(db.compression(), db.fingerprints(), media, access) }
     val widgetSnapshots: WidgetSnapshotStore by lazy { WidgetSnapshotStore(SavedScanStore(File(app.filesDir, "widget"))) }
 
-    // shortcut: onWidgetSnapshot does nothing until the Glance widget exists, wire its updateAll in Wave 6 (AND-44).
     val snapshotWriter: SnapshotWriter by lazy {
         SnapshotWriter(
             media, access, preferences, db.storage(), ledger, StatsManagerStorage(app), widgetSnapshots,
-            onWidgetSnapshot = {},
+            onWidgetSnapshot = { StorageWidget().updateAll(app) },
         )
     }
     val snapshots: SnapshotScheduler by lazy { SnapshotScheduler(appScope, media, snapshotWriter, WorkManager.getInstance(app)) }
@@ -121,6 +124,8 @@ class AppContainer(private val app: Application) {
         ) { CompressionWorker.enqueue(WorkManager.getInstance(app)) }
     }
     val motionEncoder: Encoder by lazy { MotionPhotoEncoder.forContext(app) }
+    /** Null in the standard build, in a build with no client ID, and without Play services (PRD §8 Gate). */
+    val googlePhotos: GooglePhotosBackend? by lazy { createGooglePhotosBackend(app) }
     val reminders: ReminderScheduler by lazy { ReminderScheduler(WorkManager.getInstance(app)) }
 
     private val journalSettled = AtomicBoolean(false)

@@ -7,6 +7,7 @@ import com.sakshammittal.tidybyte.core.data.prefs.AppSettings
 import com.sakshammittal.tidybyte.core.media.api.AccessState
 import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
+import com.sakshammittal.tidybyte.core.media.api.TrashedItem
 import com.sakshammittal.tidybyte.core.work.snapshot.DeviceStorageSource
 import com.sakshammittal.tidybyte.core.work.snapshot.LibraryStats
 import com.sakshammittal.tidybyte.fakes.FakeAccessRepository
@@ -46,10 +47,7 @@ class StorageDashboardTest {
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val ledger = FakeCleanupLedger()
-    private val trash = object : TrashedItems {
-        var items: List<TrashedItem> = emptyList()
-        override suspend fun list(): List<TrashedItem> = items
-    }
+    private var trashedRows: List<TrashedItem> = emptyList()
     private var snapshotWrites = 0
 
     @After
@@ -63,13 +61,12 @@ class StorageDashboardTest {
     ): StorageDashboardViewModel {
         val vm = StorageDashboardViewModel(
             handle = handle,
-            media = FakeMediaRepository(items),
+            media = FakeMediaRepository(items).apply { trashed = trashedRows },
             access = FakeAccessRepository(access),
             preferences = testPreferences(tmp.root, appScope),
             storage = storage,
             device = DeviceStorageSource { storageDevice },
             ledger = ledger,
-            trash = trash,
             writeSnapshot = { snapshotWrites++ },
             appScope = appScope,
         )
@@ -135,7 +132,7 @@ class StorageDashboardTest {
 
     @Test
     fun trashedItemsAreListed() {
-        trash.items = listOf(TrashedItem(mediaItem(7, "IMG_7.jpg", sizeBytes = 5_000_000), 1_900_000_000L))
+        trashedRows = listOf(TrashedItem(mediaItem(7, "IMG_7.jpg", sizeBytes = 5_000_000), 1_900_000_000L))
         val state = viewModel().await { it.trashed.isNotEmpty() }
         assertEquals(listOf(7L), state.trashed.map { it.item.id })
     }

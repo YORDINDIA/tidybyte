@@ -1,0 +1,7 @@
+# compiler: R8
+com.google.mlkit.vision.text.internal.TextRegistrar -> com.google.mlkit.vision.text.internal.TextRegistrar:
+    1:2:void <init>():1:1 -> <init>
+com.google.android.gms.internal.mlkit_vision_text_common.zzue -> com.google.android.gms.internal.mlkit_vision_text_common.zzue:
+    17:23:void com.google.android.gms.internal.mlkit_vision_text_common.zzue.<init>(android.content.Context,java.lang.String):1:1 -> <init>
+com.google.mlkit.common.sdkinternal.MLTask -> a.b:
+    3:5:void com.google.android.gms.common.internal.TelemetryLogging.getClient(android.content.Context):2:2 -> c
