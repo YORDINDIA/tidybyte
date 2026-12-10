@@ -57,7 +57,7 @@
     <string name="storage_by_year">ஆண்டு வாரியாக</string>
     <string name="storage_by_source">மூலம் வாரியாக</string>
     <string name="storage_source_camera">கேமரா</string>
-    <string name="storage_source_saved_from_apps">ஆப்களிலிருந்து சேமித்தவை</string>
+    <string name="storage_source_saved_from_apps">ஆப்களிலிருந்து</string>
     <string name="storage_unknown">தெரியாதது</string>
     <string name="storage_trend">நூலகத்தின் அளவு, கடந்த 30 நாட்கள்</string>
     <string name="storage_trend_empty">இன்னும் போதுமான தரவு இல்லை. ஆப்பைத் திறக்கும்போது TidyByte நாளுக்கு ஒருமுறை அளவைப் பதிவு செய்யும்.</string>
