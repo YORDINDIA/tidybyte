@@ -1256,3 +1256,35 @@ Method note: no per-step code timing exists. Timings below come from logcat time
    - Note: the Q formula gives values near 0.22 for all 12, because S is near 0 (laplacian variance 1 to 6 against a reference of 300). That is a separate calibration question for W7-C.
 
 5. **Not run (time):** swipe steps 7, 8, 10, zoom, video, `animator_duration_scale 0`, TalkBack; the thumbnail grid (item 7); the Storage widget script; Smart Categories timing on 4,500 images and the first-card trace at 25,000; Motion Photos Arabic and ledger credit.
+
+## QA pass 5 (W7-QA5)
+
+- **Build:** `feat/android` bde100a3 merged into `android/w0-qa` (merge 64349145). Plain release unsigned APK, `zipalign -p 4`, re-signed with the debug key (no `keystore.properties`): `rel-m10.apk`, versionCode 1, versionName 1.0.0. `standardDebug` and `standardDebugAndroidTest` built in the same Gradle run (BUILD SUCCESSFUL, 2m 14s).
+- **AVD:** tb36 (API 36, port 5580) only. Cold boot. Baseline: en-US, rotation 0, `animator_duration_scale` unset, font 1.0, no accessibility services, night mode off, 4,682 images and 10 videos in MediaStore.
+- **Evidence:** `/private/tmp/claude-501/s/364389975306/scratchpad/qa5/` (`build.log`, `m1-*.png`, `ui.py` helper).
+
+### Item 1: Motion Photos tool and review (release m10, tb36)
+
+| Check | Result |
+|---|---|
+| Convert All of 3 photos: one batch dialog ("Allow TidyByte to move 3 photos to trash?") | PASS |
+| All 3 rows show Done and stay listed for 15 s with the screen open (pass 4 defect) | PASS (rows stayed Done at 5, 10 and 15 s) |
+| Leave and reopen: converted rows gone, originals gone from `DCIM/TBSeed/MotionPhotos/`, stills `(1).jpg` written | PASS |
+| Ledger credit up | PARTIAL: the value before the batch was not read. After it the Storage line reads "8.3 MB freed, 4 items cleaned" (4 items at 2.08 MB each, one from pass 3). Pre-batch value not captured. |
+| Tool menu "Review in swipe" | PARTIAL: the button reads "Review with Swipe" (spec says "Review in swipe"). Opens the review. |
+| Convert enabled once the image draws | PASS for the observed state (Convert and Keep enabled, image drawn). Not checked before draw. |
+| Right = Convert, left = Keep (LTR) | NOT VERIFIED. `input swipe` drags did not visibly move the card, and all six copies are identical, so the card does not show progress. Decisions were made with the buttons. |
+| Arabic mirroring of the gestures | NOT RUN |
+| End grid: toggle, Convert Now, Keep for Later, Discard, Start Over | PASS for presence. Layout defect (see bug 2). |
+| Convert Now: trash dialog for 2 photos, Allow: both converted, originals trashed, rows leave the list | PASS |
+| Convert Now: batch shown as converting after going back | Not seen. One row showed Done for a moment before Back. Converted rows left the list on reopen. |
+| Rotate mid-deck: deck survives | PASS (landscape, Keep, Undo, Convert and Close still present; back to portrait) |
+
+Bugs seen in item 1:
+1. Motion review drags (`adb shell input swipe`) did not register visibly. Button decisions did. Not confirmed as an app defect: identical copies hide progress. Re-test with distinct images.
+2. End grid, `Delete Originals` row: the label starts at the left screen edge and the switch is cut off at the right edge (font 1.0, 1080 x 2400). Screenshot `m1-review-reopen.png`. Text needs a margin (rule "text jammed against the edge").
+3. Label mismatch: "Review with Swipe" (app) and "Review in swipe" (brief). Wording only.
+
+### Items 2 to 5
+
+NOT RUN in this pass. Time and load: the machine load average was 14 to 45 during the run, and context ran low after the release build and the Motion Photos checks. Items 2 (swipe steps, TalkBack, Arabic), 3 (thumbnail grid, widget script), 4 (Smart Categories and 25,000 first card) and 5 (Worst Shots second open, library-changed notice) need a new run.
