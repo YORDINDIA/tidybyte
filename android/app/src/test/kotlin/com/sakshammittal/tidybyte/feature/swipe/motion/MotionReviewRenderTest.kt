@@ -1,0 +1,224 @@
+package com.sakshammittal.tidybyte.feature.swipe.motion
+
+import android.content.Context
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.sakshammittal.tidybyte.R
+import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
+import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
+import com.sakshammittal.tidybyte.core.media.api.MediaItem
+import com.sakshammittal.tidybyte.fakes.FakeThumbnailLoader
+import com.sakshammittal.tidybyte.fakes.mediaItem
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * The Motion Photo review on screen (AND-34 part 2): the deck, the Convert gate (SAFE-02), the buttons and the end grid,
+ * in light, dark, Arabic and 200 % font. Each button calls its callback. No screenshot.
+ */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [30], qualifiers = "w412dp-h915dp-xhdpi")
+class MotionReviewRenderTest {
+    @get:Rule
+    val composeRule: ComposeContentTestRule = createComposeRule()
+
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val library: List<MediaItem> = (1L..3L).map { mediaItem(it, "PXL_$it.MP.jpg", sizeBytes = 6_000_000) }
+    private val keys = library.map { it.key }
+    private val items = library.associateBy { it.key }
+    private val thumbnails = FakeThumbnailLoader()
+
+    /** The deck at its first photo. */
+    private val fresh = MotionReviewDeck(ids = keys)
+
+    /** The deck after three decisions: the grid lists the marked photos. */
+    private val finished = MotionReviewDeck.of(keys, mapOf(keys[0] to true, keys[1] to false, keys[2] to true))
+        .copy(index = 3, undoFloor = 3)
+
+    /** Records the callbacks. [decideAccepts] is what [onDecide] answers. */
+    private class Calls {
+        val decided = mutableListOf<Boolean>()
+        val toggled = mutableListOf<String>()
+        var convertNow = 0
+        var startOver = 0
+        var opened = 0
+        var decideAccepts = true
+    }
+
+    private fun content(
+        appearance: Appearance,
+        deck: MotionReviewDeck,
+        review: Boolean,
+        shown: Set<String>,
+        reviewKeys: List<String>,
+        calls: Calls,
+    ) {
+        composeRule.setContent {
+            TidyTheme(appearance) {
+                MotionReviewContent(
+                    deck = deck,
+                    review = review,
+                    reviewKeys = reviewKeys,
+                    items = items,
+                    shown = shown,
+                    deleteOriginals = true,
+                    thumbnails = thumbnails,
+                    reduceMotion = true,
+                    snackbar = SnackbarHostState(),
+                    onExit = {},
+                    onDecide = { convert -> calls.decided += convert; calls.decideAccepts },
+                    onUndo = {},
+                    onShown = { _, _ -> },
+                    onOpenReview = { calls.opened++ },
+                    onResume = {},
+                    onToggle = { calls.toggled += it },
+                    onDeleteOriginals = {},
+                    onConvertNow = { calls.convertNow++ },
+                    onDiscard = {},
+                    onStartOver = { calls.startOver++ },
+                )
+            }
+        }
+    }
+
+    /**
+     * The button of [label]. Its semantics merge, so the label is its text, or its icon's description when the label is
+     * hidden at 200 % font. Stamps carry the same text but no button role.
+     */
+    private fun button(label: String) = composeRule.onNode(
+        SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button) and (hasText(label) or hasContentDescription(label)),
+    )
+
+    /** Every element of the screen fits the window: no text is clipped at the edge (200 % font included). */
+    private fun assertInside(vararg labels: String) {
+        val root = composeRule.onRoot().fetchSemanticsNode().boundsInRoot
+        labels.forEach { label ->
+            composeRule.onAllNodesWithText(label).fetchSemanticsNodes().forEach {
+                assertTrue("'$label' ${it.boundsInRoot} inside $root", it.boundsInRoot.left >= 0f && it.boundsInRoot.right <= root.right)
+            }
+        }
+    }
+
+    private fun string(id: Int) = context.getString(id)
+
+    private fun renderDeck(name: String, appearance: Appearance) {
+        content(appearance, fresh, review = false, shown = setOf(keys[0]), reviewKeys = emptyList(), calls = Calls())
+        composeRule.waitForIdle()
+        button(string(R.string.convert)).assertIsDisplayed()
+        button(string(R.string.keep_2)).assertIsDisplayed()
+        composeRule.onAllNodesWithText(string(R.string.platform_live_photo)).onFirst().assertIsDisplayed()
+        assertInside(string(R.string.convert), string(R.string.keep_2), string(R.string.undo))
+    }
+
+    private fun renderGrid(name: String, appearance: Appearance) {
+        content(appearance, finished, review = true, shown = emptySet(), reviewKeys = listOf(keys[0], keys[2]), calls = Calls())
+        composeRule.waitForIdle()
+        button(string(R.string.convert_now)).assertIsDisplayed()
+        button(string(R.string.keep_for_later)).assertIsDisplayed()
+        button(string(R.string.start_over)).assertIsDisplayed()
+        assertInside(string(R.string.convert_now), string(R.string.keep_for_later), string(R.string.discard), string(R.string.start_over))
+        assertTrue("$name: two rows", composeRule.onAllNodesWithText(string(R.string.convert)).fetchSemanticsNodes().size >= 2)
+    }
+
+    @Test fun deckLight() = renderDeck("light", Appearance.Light)
+    @Test fun deckDark() = renderDeck("dark", Appearance.Dark)
+    @Test @Config(qualifiers = "+ar") fun deckArabic() = renderDeck("ar", Appearance.System)
+    @Test @Config(fontScale = 2f) fun deckLargeFont() = renderDeck("font200", Appearance.Light)
+
+    @Test fun gridLight() = renderGrid("light", Appearance.Light)
+    @Test fun gridDark() = renderGrid("dark", Appearance.Dark)
+    @Test @Config(qualifiers = "+ar") fun gridArabic() = renderGrid("ar", Appearance.System)
+    @Test @Config(fontScale = 2f) fun gridLargeFont() = renderGrid("font200", Appearance.Light)
+
+    // Buttons (SAFE-02 on screen)
+
+    @Test fun convertIsOffUntilTheImageShows() {
+        val calls = Calls()
+        content(Appearance.Light, fresh, review = false, shown = emptySet(), reviewKeys = emptyList(), calls = calls)
+        composeRule.waitForIdle()
+        // The control is disabled. A click on it must not reach the callback.
+        button(string(R.string.convert)).assertIsNotEnabled().performClick()
+        assertTrue(calls.decided.isEmpty())
+    }
+
+    @Test fun convertAndKeepCallTheirDecisionOnceTheImageShows() {
+        val calls = Calls()
+        content(Appearance.Light, fresh, review = false, shown = setOf(keys[0]), reviewKeys = emptyList(), calls = calls)
+        composeRule.waitForIdle()
+        button(string(R.string.convert)).assertIsEnabled().performClick()
+        button(string(R.string.keep_2)).assertIsEnabled().performClick()
+        assertEquals(listOf(true, false), calls.decided)
+    }
+
+    @Test fun aRefusedConvertIsReportedBack() {
+        val calls = Calls().apply { decideAccepts = false }
+        content(Appearance.Light, fresh, review = false, shown = setOf(keys[0]), reviewKeys = emptyList(), calls = calls)
+        composeRule.waitForIdle()
+        button(string(R.string.convert)).performClick()
+        assertEquals(listOf(true), calls.decided)
+    }
+
+    @Test fun doneOpensTheGrid() {
+        val calls = Calls()
+        content(Appearance.Light, fresh, review = false, shown = emptySet(), reviewKeys = emptyList(), calls = calls)
+        composeRule.waitForIdle()
+        button(string(R.string.done)).performClick()
+        assertEquals(1, calls.opened)
+    }
+
+    @Test fun convertNowIsOffWithNothingMarked() {
+        val calls = Calls()
+        val none = MotionReviewDeck.of(keys, mapOf(keys[0] to false, keys[1] to false, keys[2] to false)).copy(index = 3, undoFloor = 3)
+        content(Appearance.Light, none, review = true, shown = emptySet(), reviewKeys = keys, calls = calls)
+        composeRule.waitForIdle()
+        button(string(R.string.convert_now)).assertIsNotEnabled().performClick()
+        assertEquals(0, calls.convertNow)
+    }
+
+    @Test fun convertNowRunsWithMarks() {
+        val calls = Calls()
+        content(Appearance.Light, finished, review = true, shown = emptySet(), reviewKeys = listOf(keys[0], keys[2]), calls = calls)
+        composeRule.waitForIdle()
+        button(string(R.string.convert_now)).assertIsEnabled().performClick()
+        assertEquals(1, calls.convertNow)
+    }
+
+    @Test fun aRowTogglesItsPhoto() {
+        val calls = Calls()
+        content(Appearance.Light, finished, review = true, shown = emptySet(), reviewKeys = listOf(keys[0], keys[2]), calls = calls)
+        composeRule.waitForIdle()
+        composeRule.onAllNodes(
+            SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Checkbox) and hasText(string(R.string.convert), substring = true),
+        ).onFirst().performClick()
+        assertEquals(listOf(keys[0]), calls.toggled)
+    }
+
+    @Test fun startOverRunsItsCallback() {
+        val calls = Calls()
+        content(Appearance.Light, finished, review = true, shown = emptySet(), reviewKeys = listOf(keys[0], keys[2]), calls = calls)
+        composeRule.waitForIdle()
+        button(string(R.string.start_over)).performClick()
+        assertEquals(1, calls.startOver)
+    }
+}
