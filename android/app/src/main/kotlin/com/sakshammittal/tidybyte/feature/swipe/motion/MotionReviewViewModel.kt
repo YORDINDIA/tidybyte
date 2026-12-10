@@ -11,6 +11,7 @@ import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.work.compression.CompressionRunner
 import java.util.UUID
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -37,7 +38,7 @@ import kotlinx.coroutines.sync.withLock
  */
 class MotionReviewViewModel(
     private val handle: SavedStateHandle,
-    handoff: List<String>?,
+    private val handoff: List<String>?,
     private val media: MediaRepository,
     private val deck: DeckDao,
     private val analysis: AnalysisEngine,
@@ -68,34 +69,58 @@ class MotionReviewViewModel(
         deck?.let { current -> listed.filter { it in current.decisions } }.orEmpty()
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    /** The replace switch. On by default, as in the Motion Photos tool. */
-    val deleteOriginals: StateFlow<Boolean> = handle.getStateFlow(DELETE_ORIGINALS, true)
+    /** Saving a still keeps the original unless the person opts in to replacement. */
+    val deleteOriginals: StateFlow<Boolean> = handle.getStateFlow(DELETE_ORIGINALS, false)
 
     /** The keys whose image is on screen. Convert needs one (SAFE-02). */
     private val shown = MutableStateFlow<Set<String>>(emptySet())
     val shownKeys: StateFlow<Set<String>> = shown.asStateFlow()
+
+    private val starting = MutableStateFlow(false)
+    val startingConversion: StateFlow<Boolean> = starting.asStateFlow()
 
     private val notes = MutableStateFlow<MotionNotice?>(null)
 
     /** A message for the screen to show once. */
     val notice: StateFlow<MotionNotice?> = notes.asStateFlow()
 
+    private val failed = MutableStateFlow(false)
+    val failedToLoad: StateFlow<Boolean> = failed.asStateFlow()
+
     init {
-        serialIn(viewModelScope) { load(handoff.orEmpty()) }
+        reload()
+    }
+
+    fun reload() {
+        failed.value = false
+        serialIn(viewModelScope) {
+            try {
+                load(handoff.orEmpty())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                failed.value = true
+            }
+        }
     }
 
     private suspend fun load(keys: List<String>) {
         val found = media.items(keys)
         order = keys.filter(found::containsKey)
         library.value = found
+        val stored = deck.fingerprints(order).associateBy { it.assetKey }
         val saved = deck.decisions(DECK).mapNotNull { entry ->
+            val item = found[entry.assetKey] ?: return@mapNotNull null
+            if (stored[entry.assetKey] != AssetFingerprint.of(item)) return@mapNotNull null
             when (entry.decision) {
                 DeckDecision.Convert -> entry.assetKey to true
                 DeckDecision.KeepMotion -> entry.assetKey to false
                 else -> null
             }
         }.toMap()
-        loaded.value = MotionReviewDeck.of(order, saved)
+        val current = MotionReviewDeck.of(order, saved)
+        loaded.value = current
+        if (current.ids.isNotEmpty() && current.isFinished) openReview()
     }
 
     /**
@@ -164,16 +189,49 @@ class MotionReviewViewModel(
      */
     fun convertNow(onStarted: () -> Unit) {
         val marked = loaded.value?.markedIds.orEmpty()
+        if (marked.isEmpty() || !starting.compareAndSet(expect = false, update = true)) return
+        val expected = library.value
+        val replace = deleteOriginals.value
         viewModelScope.launch {
-            val found = media.items(marked)
-            val skip = excluded()
-            val ready = marked.mapNotNull(found::get).filter { it.key !in skip && analysis.motionPhoto(it) != null }
-            if (ready.isEmpty()) return@launch
-            when (val result = start(ready, deleteOriginals.value)) {
-                CompressionRunner.Start.Started -> onStarted()
-                else -> notes.value = MotionNotice.NotStarted(result)
+            try {
+                val found = media.items(marked)
+                val unchanged = marked.mapNotNull { key ->
+                    val before = expected[key] ?: return@mapNotNull null
+                    found[key]?.takeIf { AssetFingerprint.of(it) == AssetFingerprint.of(before) }
+                }
+                if (unchanged.size != marked.size) {
+                    dropUnavailable(marked.toSet() - unchanged.map { it.key }.toSet())
+                    return@launch
+                }
+                val skip = excluded()
+                val ready = unchanged.filter { it.key !in skip && analysis.motionPhoto(it) != null }
+                if (ready.isEmpty()) {
+                    dropUnavailable(marked.toSet())
+                    return@launch
+                }
+                when (val result = start(ready, replace)) {
+                    CompressionRunner.Start.Started -> onStarted()
+                    else -> notes.value = MotionNotice.NotStarted(result)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                notes.value = MotionNotice.PreflightFailed
+            } finally {
+                starting.value = false
             }
         }
+    }
+
+    private fun dropUnavailable(keys: Set<String>) {
+        val current = loaded.value ?: return
+        order = order.filterNot { it in keys }
+        library.update { it - keys }
+        shown.update { it - keys }
+        val decisions = current.decisions - keys
+        loaded.value = MotionReviewDeck.of(order, decisions)
+        serial { deck.remove(keys.toList(), DECK) }
+        notes.value = MotionNotice.LibraryChanged
     }
 
     /** The card of [key] is on screen with its image (SAFE-02). */
@@ -217,6 +275,8 @@ class MotionReviewViewModel(
 sealed interface MotionNotice {
     /** Convert was pressed on a photo whose image has not shown yet (SAFE-02). */
     data object ConvertOff : MotionNotice
+    data object LibraryChanged : MotionNotice
+    data object PreflightFailed : MotionNotice
 
     /** The batch did not start. The decisions stay. */
     data class NotStarted(val result: CompressionRunner.Start) : MotionNotice

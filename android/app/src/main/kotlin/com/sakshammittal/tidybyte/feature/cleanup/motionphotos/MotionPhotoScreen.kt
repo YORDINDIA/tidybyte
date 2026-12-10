@@ -51,6 +51,7 @@ import com.sakshammittal.tidybyte.feature.cleanup.common.CompressionRow
 import com.sakshammittal.tidybyte.feature.cleanup.common.CompressionRowLabel
 import com.sakshammittal.tidybyte.feature.cleanup.common.DeleteOriginalsSwitch
 import com.sakshammittal.tidybyte.feature.cleanup.common.ItemToolScreen
+import com.sakshammittal.tidybyte.feature.cleanup.common.replaceOriginalsExplainer
 import com.sakshammittal.tidybyte.feature.cleanup.common.KeepScreenOn
 import com.sakshammittal.tidybyte.feature.cleanup.common.NoThumbnails
 import com.sakshammittal.tidybyte.feature.cleanup.common.OriginalsKeptDialog
@@ -86,7 +87,10 @@ fun MotionPhotoScreen(
     ItemToolScreen(
         model = vm,
         tool = MotionPhotoViewModel.TOOL,
-        explainer = stringResource(R.string.cleanup_motion_explainer),
+        explainer = if (deleteOriginals) replaceOriginalsExplainer(
+            stringResource(R.string.a_new_smaller_copy_of_each_photo),
+            stringResource(R.string.the_original_photos),
+        ) else stringResource(R.string.cleanup_motion_explainer),
         emptyBody = stringResource(R.string.cleanup_motion_empty),
         onBack = onBack,
         partialAccess = partialAccess,

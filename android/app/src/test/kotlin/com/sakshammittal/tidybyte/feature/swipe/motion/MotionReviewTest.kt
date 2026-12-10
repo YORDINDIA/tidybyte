@@ -100,7 +100,7 @@ class MotionReviewTest {
         advanceUntilIdle()
         assertTrue(started)
         assertEquals(listOf(keys[0], keys[2]), starts.single().first.map { it.key })
-        assertTrue(starts.single().second)
+        assertFalse(starts.single().second)
     }
 
     @Test fun safe02ConvertIsRefusedUntilTheImageHasShown() = runTest {
@@ -144,6 +144,38 @@ class MotionReviewTest {
         vm.convertNow {}
         advanceUntilIdle()
         assertEquals(listOf(keys[0]), starts.single().first.map { it.key })
+    }
+
+    @Test fun convertNowRefusesAChangedMediaStoreIdentity() = runTest {
+        val vm = vm().ready()
+        vm.setShown(keys[0], true)
+        vm.decide(convert = true)?.join()
+        media.library = library.map { if (it.key == keys[0]) it.copy(sizeBytes = 99_000) else it }
+
+        vm.convertNow { error("changed media must not start conversion") }
+        advanceUntilIdle()
+
+        assertTrue(starts.isEmpty())
+        assertEquals(MotionNotice.LibraryChanged, vm.notice.value)
+        assertFalse(vm.startingConversion.value)
+    }
+
+    @Test fun aReopenedFinishedDeckShowsItsReviewAndNeverTrustsChangedSavedMarks() = runTest {
+        val first = vm().ready()
+        keys.forEach {
+            first.setShown(it, true)
+            first.decide(convert = true)?.join()
+        }
+
+        val finished = vm().ready()
+        assertTrue(finished.review.value)
+        assertEquals(keys, finished.state.value!!.markedIds)
+
+        media.library = library.map { if (it.key == keys[0]) it.copy(sizeBytes = 99_000) else it }
+        val changed = vm().ready()
+        assertFalse(changed.review.value)
+        assertEquals(keys[0], changed.state.value!!.current)
+        assertEquals(keys.drop(1), changed.state.value!!.markedIds)
     }
 
     // Decisions, undo and resume (SAFE-13)

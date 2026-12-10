@@ -650,7 +650,7 @@ class FontScaleFitTest {
     @Test @Config(qualifiers = "ml-w412dp-h915dp") fun malayalamMotionPhotoClip() = motionPhotoClips()
 
     /** Compression history: the totals and a row of every outcome, then the empty history. */
-    private fun compressionHistoryClips(known: Set<String> = emptySet()) {
+    private fun compressionHistoryClips() {
         val records = listOf(
             CompressionRecord(1, "v:1", "v:9", CompressionMediaType.Video, 412_000_000, 96_000_000, "720p", CompressionOutcome.Completed, true, true, 1_733_000_000_000),
             CompressionRecord(2, "v:2", "v:8", CompressionMediaType.Photo, 6_400_000, 1_900_000, "balanced", CompressionOutcome.Kept, true, false, 1_732_000_000_000),
@@ -672,19 +672,18 @@ class FontScaleFitTest {
                 "no_history" to s(R.string.no_history),
                 "compressed_photos_and_videos_will_appear_here" to s(R.string.compressed_photos_and_videos_will_appear_here),
             ),
-            known,
+
         )
     }
 
     @Test @Config(qualifiers = "ar-w412dp-h915dp") fun arabicCompressionHistoryClip() = compressionHistoryClips()
     @Test @Config(qualifiers = "ru-w412dp-h915dp") fun russianCompressionHistoryClip() = compressionHistoryClips()
-    // Known: the ToolScaffold title (ToolScaffold.kt, maxLines 1, ellipsis) clips in de and ta. Not a length-pass fix.
-    @Test @Config(qualifiers = "de-w412dp-h915dp") fun germanCompressionHistoryClip() = compressionHistoryClips(setOf("Komprimierungsverlauf"))
-    @Test @Config(qualifiers = "ta-w412dp-h915dp") fun tamilCompressionHistoryClip() = compressionHistoryClips(setOf("சுருக்க வரலாறு"))
+    @Test @Config(qualifiers = "de-w412dp-h915dp") fun germanCompressionHistoryClip() = compressionHistoryClips()
+    @Test @Config(qualifiers = "ta-w412dp-h915dp") fun tamilCompressionHistoryClip() = compressionHistoryClips()
     @Test @Config(qualifiers = "ml-w412dp-h915dp") fun malayalamCompressionHistoryClip() = compressionHistoryClips()
 
     /** Text Photos: idle, scanning, the one-month results with both notes, and the age menu with nothing this old. */
-    private fun textPhotosClips(known: Set<String> = emptySet()) {
+    private fun textPhotosClips() {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         try {
             var tick = 0L
@@ -755,7 +754,7 @@ class FontScaleFitTest {
                     "all_clear" to s(R.string.all_clear),
                     "no_photos_full_of_text_are_this_old" to s(R.string.no_photos_full_of_text_are_this_old),
                 ),
-                known,
+
             )
         } finally {
             scope.cancel()
@@ -765,9 +764,8 @@ class FontScaleFitTest {
     @Test @Config(qualifiers = "ar-w412dp-h915dp") fun arabicTextPhotosClip() = textPhotosClips()
     @Test @Config(qualifiers = "ru-w412dp-h915dp") fun russianTextPhotosClip() = textPhotosClips()
     @Test @Config(qualifiers = "de-w412dp-h915dp") fun germanTextPhotosClip() = textPhotosClips()
-    // Known: the ToolScaffold title (ToolScaffold.kt, maxLines 1, ellipsis) clips in ta and ml. Not a length-pass fix.
-    @Test @Config(qualifiers = "ta-w412dp-h915dp") fun tamilTextPhotosClip() = textPhotosClips(setOf("உரைப் புகைப்படங்கள்"))
-    @Test @Config(qualifiers = "ml-w412dp-h915dp") fun malayalamTextPhotosClip() = textPhotosClips(setOf("ടെക്സ്റ്റ് ഫോട്ടോകൾ"))
+    @Test @Config(qualifiers = "ta-w412dp-h915dp") fun tamilTextPhotosClip() = textPhotosClips()
+    @Test @Config(qualifiers = "ml-w412dp-h915dp") fun malayalamTextPhotosClip() = textPhotosClips()
 
     /** The group list: one group marked by the suggestion, one not, each with its Compare and Delete actions. */
     private fun groupListClips() {

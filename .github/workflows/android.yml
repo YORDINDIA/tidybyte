@@ -108,3 +108,88 @@ jobs:
             android/app/build/reports/
           if-no-files-found: ignore
           retention-days: 14
+
+  motion-device:
+    name: Motion Photos on an Android emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+        working-directory: android
+    env:
+      ANDROID_SERIAL: emulator-5554
+      SYSTEM_IMAGE: system-images;android-35;google_apis;x86_64
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK and emulator
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools platforms;android-37.1 emulator system-images;android-35;google_apis;x86_64
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+
+      - name: Boot a clean emulator
+        run: |
+          test -c /dev/kvm
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666"' | sudo tee /etc/udev/rules.d/99-android-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          echo no | avdmanager create avd --force --name tidybyte-ci --package "$SYSTEM_IMAGE"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd tidybyte-ci -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader > emulator.log 2>&1 &
+          timeout 300 adb wait-for-device
+          timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = "1" ]; do sleep 2; done'
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+
+      - name: Seed one synthetic Motion Photo
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg python3-pil
+          /usr/bin/python3 scripts/fixtures/seed.py --sets motion
+
+      - name: Run Motion Photos device tests
+        run: |
+          ./gradlew :app:connectedStandardDebugAndroidTest -PTIDY_EMULATOR_X86_64=true \
+            -Pandroid.testInstrumentationRunnerArguments.class=com.sakshammittal.tidybyte.feature.swipe.motion.MotionReviewDeviceTest,com.sakshammittal.tidybyte.feature.cleanup.motionphotos.MotionPhotoConvertDeviceTest
+
+      - name: Collect screenshots and emulator diagnostics
+        if: always()
+        run: |
+          mkdir -p screenshots
+          adb pull /sdcard/Android/data/com.sakshammittal.tidybyte/files/spike/. screenshots/ || true
+          timeout 30 adb logcat -d > emulator-logcat.txt || true
+
+      - name: Require the three in-app screenshots
+        run: |
+          for screenshot in motion-01-review-deck motion-02-confirm-still motion-03-after-conversion; do
+            test -s "screenshots/${screenshot}.png"
+          done
+
+      - name: Upload Motion Photos screenshots and test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-motion-photos-e2e
+          path: |
+            android/screenshots/
+            android/emulator.log
+            android/emulator-logcat.txt
+            android/app/build/reports/androidTests/
+            android/app/build/outputs/androidTest-results/
+          if-no-files-found: ignore
+          retention-days: 14

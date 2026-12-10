@@ -27,10 +27,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -100,6 +102,7 @@ import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
 import com.sakshammittal.tidybyte.core.platform.Formatters
 import com.sakshammittal.tidybyte.core.platform.rememberHaptics
 import com.sakshammittal.tidybyte.core.work.compression.CompressionRunner
+import com.sakshammittal.tidybyte.feature.cleanup.common.replaceOriginalsExplainer
 import kotlinx.coroutines.launch
 
 /**
@@ -121,6 +124,8 @@ fun MotionReviewScreen(
     val shown by vm.shownKeys.collectAsStateWithLifecycle()
     val deleteOriginals by vm.deleteOriginals.collectAsStateWithLifecycle()
     val notice by vm.notice.collectAsStateWithLifecycle()
+    val startingConversion by vm.startingConversion.collectAsStateWithLifecycle()
+    val failedToLoad by vm.failedToLoad.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val noticeText = notice?.let { stringResource(it.textRes()) }
     LaunchedEffect(notice) {
@@ -154,6 +159,9 @@ fun MotionReviewScreen(
         onConvertNow = { vm.convertNow(onExit) },
         onDiscard = { vm.discard(); onExit() },
         onStartOver = { vm.startOver() },
+        startingConversion = startingConversion,
+        failedToLoad = failedToLoad,
+        onRetry = vm::reload,
     )
 }
 
@@ -183,6 +191,9 @@ internal fun MotionReviewContent(
     onConvertNow: () -> Unit,
     onDiscard: () -> Unit,
     onStartOver: () -> Unit,
+    startingConversion: Boolean = false,
+    failedToLoad: Boolean = false,
+    onRetry: () -> Unit = {},
 ) {
     Scaffold(
         topBar = {
@@ -204,7 +215,20 @@ internal fun MotionReviewContent(
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        val current = deck ?: return@Scaffold
+        val current = deck ?: run {
+            Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    if (failedToLoad) {
+                        Text(stringResource(R.string.something_went_wrong), style = MaterialTheme.typography.bodyMedium)
+                        TextButton(onClick = onRetry) { Text(stringResource(R.string.try_again)) }
+                    } else {
+                        CircularProgressIndicator()
+                        Text(stringResource(R.string.loading_media), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+            return@Scaffold
+        }
         Box(Modifier.padding(padding).fillMaxSize()) {
             when {
                 current.ids.isEmpty() -> EmptyNotice(stringResource(R.string.cleanup_motion_empty))
@@ -220,6 +244,7 @@ internal fun MotionReviewContent(
                     onKeepForLater = onExit,
                     onDiscard = onDiscard,
                     onStartOver = onStartOver,
+                    startingConversion = startingConversion,
                 )
                 else -> DeckPanel(
                     deck = current,
@@ -239,6 +264,8 @@ internal fun MotionReviewContent(
 /** The notice of a refused or failed start, as text. */
 @StringRes
 private fun MotionNotice.textRes(): Int = when (this) {
+    MotionNotice.PreflightFailed -> R.string.something_went_wrong
+    MotionNotice.LibraryChanged -> R.string.removed_changed_or_unavailable_photos_scan_again_to_include
     MotionNotice.ConvertOff -> R.string.you_can_skip_it_convert_is_off_until_it_shows
     is MotionNotice.NotStarted -> when (result) {
         CompressionRunner.Start.NotEnoughSpace -> R.string.there_isn_t_enough_free_space_to_compress_the_selected_photo
@@ -623,6 +650,7 @@ private fun ReviewGrid(
     onKeepForLater: () -> Unit,
     onDiscard: () -> Unit,
     onStartOver: () -> Unit,
+    startingConversion: Boolean,
 ) {
     val marked = deck.markedIds.size
     Column(Modifier.fillMaxSize()) {
@@ -639,27 +667,30 @@ private fun ReviewGrid(
             if (keys.isNotEmpty()) {
                 item {
                     Text(
-                        stringResource(R.string.cleanup_motion_explainer),
+                        if (deleteOriginals) replaceOriginalsExplainer(
+                            stringResource(R.string.a_new_smaller_copy_of_each_photo),
+                            stringResource(R.string.the_original_photos),
+                        ) else stringResource(R.string.cleanup_motion_explainer),
                         Modifier.padding(horizontal = Spacing.lg),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    DeleteOriginalsRow(deleteOriginals, onDeleteOriginals)
+                    DeleteOriginalsRow(deleteOriginals, enabled = !startingConversion, onChange = onDeleteOriginals)
                 }
                 items(keys, key = { it }) { key ->
                     val item = byKey[key] ?: return@items
-                    ReviewRow(item, thumbnails, convert = deck.decisions[key] == true) { onToggle(key) }
+                    ReviewRow(item, thumbnails, convert = deck.decisions[key] == true, enabled = !startingConversion) { onToggle(key) }
                 }
             }
         }
         Column(Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            Button(onClick = onConvertNow, enabled = marked > 0, modifier = Modifier.fillMaxWidth()) {
+            Button(onClick = onConvertNow, enabled = marked > 0 && !startingConversion, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.convert_now))
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 TextButton(onClick = onKeepForLater) { Text(stringResource(R.string.keep_for_later)) }
-                TextButton(onClick = onDiscard, enabled = marked > 0) { Text(stringResource(R.string.discard)) }
-                TextButton(onClick = onStartOver) { Text(stringResource(R.string.start_over)) }
+                TextButton(onClick = onDiscard, enabled = marked > 0 && !startingConversion) { Text(stringResource(R.string.discard)) }
+                TextButton(onClick = onStartOver, enabled = !startingConversion) { Text(stringResource(R.string.start_over)) }
             }
         }
     }
@@ -669,29 +700,30 @@ private fun ReviewGrid(
 internal const val DELETE_ORIGINALS_SWITCH_TAG = "delete_originals_switch"
 
 @Composable
-private fun DeleteOriginalsRow(checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun DeleteOriginalsRow(checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .clickable(role = Role.Switch, onClick = { onChange(!checked) })
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
             .padding(horizontal = Spacing.lg),
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(stringResource(R.string.delete_originals), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-        Switch(checked = checked, onCheckedChange = null, modifier = Modifier.testTag(DELETE_ORIGINALS_SWITCH_TAG))
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled, modifier = Modifier.testTag(DELETE_ORIGINALS_SWITCH_TAG))
     }
 }
 
 @Composable
-private fun ReviewRow(item: MediaItem, thumbnails: ThumbnailLoader, convert: Boolean, onToggle: () -> Unit) {
+private fun ReviewRow(item: MediaItem, thumbnails: ThumbnailLoader, convert: Boolean, enabled: Boolean, onToggle: () -> Unit) {
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Checkbox, onClick = onToggle)
+            .heightIn(min = 48.dp)
+            .toggleable(value = convert, enabled = enabled, role = Role.Checkbox, onValueChange = { onToggle() })
             .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
@@ -706,7 +738,7 @@ private fun ReviewRow(item: MediaItem, thumbnails: ThumbnailLoader, convert: Boo
             )
             Text(Formatters.fileSize(context, item.sizeBytes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Checkbox(checked = convert, onCheckedChange = null)
+        Checkbox(checked = convert, onCheckedChange = null, enabled = enabled)
     }
 }
 

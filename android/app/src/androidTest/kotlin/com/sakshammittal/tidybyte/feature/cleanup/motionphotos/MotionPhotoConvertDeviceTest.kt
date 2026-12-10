@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
+import org.junit.Before
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -45,6 +46,9 @@ import org.junit.runner.RunWith
 class MotionPhotoConvertDeviceTest {
     private val db = Room.databaseBuilder(Spike.ctx, TidyDatabase::class.java, DB_NAME).build()
     private val media = MediaStoreRepository(Spike.ctx, db.moves(), NoLibraryChanges)
+
+    @Before
+    fun grantMediaRead() = Spike.grantMediaRead()
 
     @After
     fun tearDown() {

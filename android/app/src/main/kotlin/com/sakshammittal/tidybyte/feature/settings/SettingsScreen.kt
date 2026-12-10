@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.toggleable
 import androidx.annotation.StringRes
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -554,7 +555,7 @@ private fun ToggleRow(title: String, checked: Boolean, onChange: (Boolean) -> Un
         headlineContent = { Text(title) },
         supportingContent = if (supporting != null) ({ Text(supporting) }) else null,
         trailingContent = { Switch(checked = checked, onCheckedChange = null) },
-        modifier = Modifier.clickable(role = Role.Switch, onClick = { onChange(!checked) }),
+        modifier = Modifier.toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
     )
 }
 

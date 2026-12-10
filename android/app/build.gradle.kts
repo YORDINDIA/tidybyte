@@ -55,8 +55,10 @@ android {
 
     buildTypes {
         debug {
-            // Emulators and test phones are arm64; skipping other ABIs cuts the ML Kit libs from the debug APK.
-            ndk { abiFilters += "arm64-v8a" }
+            // Keep the local debug APK small; the hosted emulator uses x86-64.
+            ndk {
+                abiFilters += if (providers.gradleProperty("TIDY_EMULATOR_X86_64").orNull == "true") "x86_64" else "arm64-v8a"
+            }
         }
         release {
             isMinifyEnabled = true

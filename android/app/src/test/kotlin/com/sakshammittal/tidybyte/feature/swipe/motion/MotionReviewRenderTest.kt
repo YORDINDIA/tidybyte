@@ -9,6 +9,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
@@ -149,6 +150,12 @@ class MotionReviewRenderTest {
     @Test fun deckDark() = renderDeck("dark", Appearance.Dark)
     @Test @Config(qualifiers = "+ar") fun deckArabic() = renderDeck("ar", Appearance.System)
     @Test @Config(fontScale = 2f) fun deckLargeFont() = renderDeck("font200", Appearance.Light)
+
+    @Test fun gridAnnouncesCheckedStateOfTheOriginalsSwitchAndReviewRows() {
+        content(Appearance.Light, finished, review = true, shown = emptySet(), reviewKeys = listOf(keys[0]), calls = Calls())
+        composeRule.onNode(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch)).assertIsOn()
+        composeRule.onNode(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Checkbox)).assertIsOn()
+    }
 
     @Test fun gridLight() = renderGrid("light", Appearance.Light)
     @Test fun gridDark() = renderGrid("dark", Appearance.Dark)

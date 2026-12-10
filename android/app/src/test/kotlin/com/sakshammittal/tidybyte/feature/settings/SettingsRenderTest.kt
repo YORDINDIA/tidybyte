@@ -6,6 +6,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -169,7 +171,7 @@ class SettingsRenderTest {
     fun aSwitchRowWritesItsKeyAndTheOppositeValue() {
         show(settings = AppSettings(hapticsEnabled = true))
         assertRowShows(R.string.haptics)
-        composeRule.onNodeWithText(context.getString(R.string.haptics)).performClick()
+        composeRule.onNodeWithText(context.getString(R.string.haptics)).assertIsOn().performClick()
         assertEquals(listOf("hapticsEnabled" to false), actions.writes)
     }
 
@@ -177,7 +179,7 @@ class SettingsRenderTest {
     fun reminderToggleAsksTheScaffoldAndTheDayOnlyShowsWhenOn() {
         show(settings = AppSettings(cleanupRemindersEnabled = false))
         assertRowShows(R.string.cleanup_reminders)
-        composeRule.onNodeWithText(context.getString(R.string.cleanup_reminders)).performClick()
+        composeRule.onNodeWithText(context.getString(R.string.cleanup_reminders)).assertIsOff().performClick()
         assertEquals(listOf(true), toggled)
         assertTrue(composeRule.onAllNodesWithText(context.getString(R.string.reminder_day)).fetchSemanticsNodes().isEmpty())
     }

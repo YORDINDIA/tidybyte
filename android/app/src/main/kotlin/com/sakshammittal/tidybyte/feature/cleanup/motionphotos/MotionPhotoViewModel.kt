@@ -56,7 +56,7 @@ class MotionPhotoViewModel(
 
     val rows: StateFlow<Map<String, CompressionRow>> = session.rows(flowOf(null)).stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
-    val deleteOriginals: StateFlow<Boolean> = handle.getStateFlow(DELETE, true)
+    val deleteOriginals: StateFlow<Boolean> = handle.getStateFlow(DELETE, false)
 
     /** The cache file of the video that the player shows, or null when no player is open. */
     private val playing = MutableStateFlow<File?>(null)
