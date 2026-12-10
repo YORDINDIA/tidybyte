@@ -7,22 +7,15 @@ struct PhotoCompressionView: View {
     @State private var previewStart: PhotoItem?
     @State private var rowToDelete: PhotoItem?
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var isCelebrating = false
     @State private var celebrationStatLine: String?
     private let photoService = PhotoLibraryService.shared
 
-    var body: some View {
-        VStack(spacing: 0) {
-            if !viewModel.isLoading {
-                LimitedLibraryBanner()
-                    .padding(.horizontal, Spacing.lg)
-                    .padding(.top, Spacing.sm)
-            }
-
-            if viewModel.isLoading {
+    func results(isLoading: Bool, isEmpty: Bool, filterHidesPhotos: Bool) -> some View {
+        LimitedLibraryResults(isLoading: isLoading) {
+            if isLoading {
                 loadingView
-            } else if viewModel.photos.isEmpty, viewModel.filterHidesPhotos {
+            } else if isEmpty, filterHidesPhotos {
                 EmptyStateView(
                     icon: CleanupTool.photoCompression.icon,
                     title: "No Large Photos",
@@ -32,7 +25,7 @@ struct PhotoCompressionView: View {
                 ) {
                     viewModel.showAllPhotos = true
                 }
-            } else if viewModel.photos.isEmpty {
+            } else if isEmpty {
                 EmptyStateView(
                     icon: CleanupTool.photoCompression.icon,
                     title: "No Photos",
@@ -43,11 +36,15 @@ struct PhotoCompressionView: View {
                 contentView
             }
         }
+    }
+
+    var body: some View {
+        results(isLoading: viewModel.isLoading, isEmpty: viewModel.listedCount == 0, filterHidesPhotos: viewModel.filterHidesPhotos)
         .localizedNavigationTitle("Photo Compression")
         .happyPathCelebration(isPresented: $isCelebrating, statLine: celebrationStatLine)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
-                if !viewModel.isLoading && !viewModel.photos.isEmpty {
+                if !viewModel.isLoading && viewModel.listedCount > 0 {
                     SelectAllToolbarButton(
                         allSelected: viewModel.allSelected,
                         selectAll: { viewModel.selectAll() },
@@ -134,8 +131,8 @@ struct PhotoCompressionView: View {
             // a delete inside the preview re-renders the pager against the
             // fresh list and `.onChange(of: assets)` fires.
             MediaPreviewView(
-                assetsProvider: { viewModel.sortedPhotos.map(\.asset) },
-                startIndex: viewModel.sortedPhotos.firstIndex { $0.id == start.id } ?? 0,
+                assetsProvider: { viewModel.displayAssets },
+                startIndex: viewModel.sortedIds.firstIndex(of: start.id) ?? 0,
                 photoService: photoService,
                 onDelete: { await viewModel.deletePhoto(id: $0.id) },
                 showOriginalsKept: { !viewModel.keptOriginals.isEmpty },
@@ -189,16 +186,24 @@ struct PhotoCompressionView: View {
         VStack(spacing: 0) {
             filterRow
             List {
-                ForEach(Array(viewModel.sortedPhotos.enumerated()), id: \.element.id) { index, photo in
-                    photoRow(photo)
-                        .fadeSlideIn(delay: Double(index) * 0.03)
+                // Ids, not items: each row reads its own item (`PhotoCompressionRow`),
+                // so a progress tick redraws the visible rows and never walks the list.
+                ForEach(viewModel.sortedIds, id: \.self) { id in
+                    PhotoCompressionRow(
+                        id: id,
+                        viewModel: viewModel,
+                        photoService: photoService,
+                        previewStart: $previewStart,
+                        rowToDelete: $rowToDelete
+                    )
+                    .fadeSlideIn(delay: viewModel.staggerDelay(for: id))
                 }
             }
             .listStyle(.plain)
             .pullToRefresh { await viewModel.refresh(modelContext: modelContext) }
 
             if !viewModel.selectedIds.isEmpty {
-                bottomBar
+                PhotoCompressionBottomBar(viewModel: viewModel, showCompressConfirm: $showCompressConfirm)
             }
         }
     }
@@ -208,8 +213,8 @@ struct PhotoCompressionView: View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             HStack(spacing: Spacing.sm) {
                 Text(viewModel.showAllPhotos
-                     ? "\(viewModel.photos.count) photos"
-                     : "\(viewModel.photos.count) photos over \(PhotoCompressionPolicy.minimumMegabytes) MB that can shrink")
+                     ? "\(viewModel.listedCount) photos"
+                     : "\(viewModel.listedCount) photos over \(PhotoCompressionPolicy.minimumMegabytes) MB that can shrink")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -256,10 +261,31 @@ struct PhotoCompressionView: View {
         }
         .padding(.horizontal, Spacing.lg)
     }
+}
 
-    // MARK: - Photo Row
+// MARK: - Photo Row
 
-    private func photoRow(_ photo: PhotoItem) -> some View {
+/// One row of the list. It is given only the photo's id and reads the current
+/// item from the view model itself, so a progress tick (a write to
+/// `viewModel.photos`) redraws the rows on screen and the screen around the
+/// list is left alone. It can never draw an older copy of the item.
+private struct PhotoCompressionRow: View {
+    let id: String
+    let viewModel: PhotoCompressionViewModel
+    let photoService: PhotoLibraryService
+    @Binding var previewStart: PhotoItem?
+    @Binding var rowToDelete: PhotoItem?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        // A row whose photo just left the list shows nothing until the list
+        // catches up.
+        if let photo = viewModel.item(id: id) {
+            row(photo)
+        }
+    }
+
+    private func row(_ photo: PhotoItem) -> some View {
         // At accessibility sizes the details move below the row. Beside the
         // thumbnail, the Dynamic Type text wraps one word or one character per line.
         let isAX = dynamicTypeSize.isAccessibilitySize
@@ -413,8 +439,15 @@ struct PhotoCompressionView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
+}
 
-    // MARK: - Bottom Bar
+// MARK: - Bottom Bar
+
+/// The bar under the list. It reads the stored selection size, so a progress
+/// change can update the phase without walking all the rows again.
+private struct PhotoCompressionBottomBar: View {
+    let viewModel: PhotoCompressionViewModel
+    @Binding var showCompressConfirm: Bool
 
     /// Copy-only batches have one step, so "Step 1 of 2" would mislead.
     private var phaseText: String {
@@ -424,7 +457,7 @@ struct PhotoCompressionView: View {
         return ReplaceOriginalsNotice.phaseText(viewModel.phase)
     }
 
-    private var bottomBar: some View {
+    var body: some View {
         ActionBarView {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text("\(viewModel.selectedIds.count) selected")

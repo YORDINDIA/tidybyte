@@ -27,3 +27,33 @@ test('maps explicit English positions and formatted widths', () => {
   assert.equal(argumentsMatch('%02d %5.1f %-10s %+d', '%02d %5.1f %-10s'), false);
   assert.deepEqual(scanPlaceholders('%02d %5.1f %-10s %+d').map((x) => x.token), ['d', 'f', 's', 'd']);
 });
+
+test('every permutation preserves source argument positions, field formats and literal percents', () => {
+  const specs = ['@', '05d', 'lld', '.2f'];
+  function* permutations(items) {
+    if (items.length === 0) yield [];
+    for (const item of items) {
+      for (const tail of permutations(items.filter((other) => other !== item))) yield [item, ...tail];
+    }
+  }
+  for (const order of permutations(specs)) {
+    for (const sourceLiteral of ['', '%% ']) {
+      for (const separator of [' / ', ' %% ']) {
+        const english = sourceLiteral + specs.map((spec) => '%' + spec).join(' ');
+        const translation = order.map((spec) => '%' + spec).join(separator);
+        const positional = positionalize(english, translation);
+        const expected = order.every((spec, index) => specs[index] === spec) ? translation :
+          order.map((spec) => `%${specs.indexOf(spec) + 1}$${spec}`).join(separator);
+        assert.equal(positional, expected);
+        assert.ok(argumentsMatch(english, positional));
+        assert.equal(positionalize(english, positional), positional);
+      }
+    }
+  }
+  for (const spec of specs) {
+    const translation = Array(specs.length).fill('%' + spec).join(' ');
+    assert.equal(positionalize('%@ %05d %lld %.2f', translation), translation);
+    assert.equal(argumentsMatch('%@ %05d %lld %.2f', translation), false);
+  }
+  assert.equal(argumentsMatch('%lld', '%d'), false);
+});

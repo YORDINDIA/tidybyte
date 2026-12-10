@@ -5,7 +5,7 @@
 // `<alpha-value>`, so `bg-canvas/80`, `border-hairline`, `text-ink` etc.
 // flip automatically when the theme class changes.
 module.exports = {
-  content: ['./src/**/*.{astro,html,js,ts}', './public/assets/js/*.js'],
+  content: ['./src/**/*.{astro,html,js,ts,svg}', './public/assets/js/*.js'],
   darkMode: 'class',
   theme: {
     extend: {

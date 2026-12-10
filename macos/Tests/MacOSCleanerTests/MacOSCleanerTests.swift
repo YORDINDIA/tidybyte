@@ -3357,17 +3357,16 @@ final class MacOSCleanerTests: XCTestCase {
 
     // MARK: - MemoryEngine: Prefer Archive Rule (ML-05)
 
-    func testMemoryEnginePreferArchiveRule() async throws {
-        let store = try SQLiteStore.inMemory()
-        let memory = MemoryEngine(store: store)
-
-        try await memory.applyCalibrationPreference("Prefer archive over delete for all files", scopeType: "global", scopeValue: "")
-
+    func testArchivePreferenceConvertsOnlyFileTrashRecommendations() async throws {
+        let memory = MemoryEngine(store: try SQLiteStore.inMemory())
+        try await memory.applyCalibrationPreference("Prefer archives", ruleType: .preferArchive)
         let file = makeFileRecord(id: "f1", path: "/tmp/test.txt", sizeBytes: 100)
-        let rec = makeRecommendation(id: "r1", targetID: "f1", action: .moveToTrash, risk: .low, confidence: 0.9)
-        let adjusted = try await memory.applyMemory(to: [rec], filesByID: [file.id: file])
-        XCTAssertEqual(adjusted.first?.actionType, .archive, "Prefer archive rule should change action to archive")
+        let inputs = ActionType.allCases.map { makeRecommendation(id: $0.rawValue, targetID: file.id, action: $0, risk: .low) }
+        let adjusted = try await memory.applyMemory(to: inputs, filesByID: [file.id: file])
+        XCTAssertEqual(adjusted.map(\.id), inputs.map(\.id))
+        XCTAssertEqual(adjusted.map(\.actionType), ActionType.allCases.map { $0 == .moveToTrash ? .archive : $0 })
     }
+
     // MARK: - ActionExecutor: Archive Partial-Failure Handling (EX-05)
 
     func testActionExecutorArchiveContinuesAfterOneTargetFails() async throws {

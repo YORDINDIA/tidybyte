@@ -41,6 +41,10 @@ struct MediaSourceGate<Content: View>: View {
 /// The Google Photos source: split across the two tabs (`Storage` shows quota
 /// and scan savings insights; `Cleanup` handles Pick & Scan, selection, and review).
 struct GooglePhotosHomeView: View {
+    static func dateLabel(_ date: Date) -> Text {
+        Text(date, style: .date)
+    }
+
     var mode: GooglePhotosMode = .cleanup
     /// One model for both tabs, so a scan in Cleanup also shows in Storage.
     @State private var viewModel = GooglePhotosViewModel.shared
@@ -337,29 +341,41 @@ struct GooglePhotosHomeView: View {
     }
 
     private func tile(_ id: String, badge: LocalizedStringKey?) -> some View {
-        let selected = viewModel.selectedIds.contains(id)
         let item = viewModel.item(id)
-        return ZStack(alignment: .topTrailing) {
+        return CloudReviewTile(id: id, item: item, image: viewModel.thumbnail(id), badge: badge,
+                               selected: viewModel.selectedIds.contains(id), preview: {
+            if let item { previewItem = item } else { viewModel.toggle(id) }
+        }, toggle: { viewModel.toggle(id) })
+    }
+}
+
+struct CloudReviewTile: View {
+    let id: String
+    let item: CloudMediaItem?
+    let image: UIImage?
+    let badge: LocalizedStringKey?
+    let selected: Bool
+    let preview: () -> Void
+    let toggle: () -> Void
+
+    var body: some View {
+        ZStack(alignment: .topTrailing) {
             Color.clear
                 .frame(width: 96, height: 96)
                 .overlay {
-                    CloudThumbnail(image: viewModel.thumbnail(id), isVideo: item?.kind == .video)
+                    CloudThumbnail(image: image, isVideo: item?.kind == .video)
                 }
                 .clipShape(RoundedRectangle(cornerRadius: CornerRadius.small))
                 .contentShape(Rectangle())
-                .onTapGesture {
-                    if let item { previewItem = item } else { viewModel.toggle(id) }
-                }
+                .onTapGesture(perform: preview)
                 .accessibilityElement(children: .ignore)
                 .accessibilityAddTraits(.isButton)
                 .accessibilityLabel(tilePreviewAccessibilityLabel(for: item))
-                .accessibilityAction(.default) {
-                    if let item { previewItem = item } else { viewModel.toggle(id) }
-                }
+                .accessibilityAction(.default, preview)
 
             Button {
                 HapticHelper.selection()
-                viewModel.toggle(id)
+                toggle()
             } label: {
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(selected ? Color.blue : Color.white)
@@ -398,6 +414,7 @@ struct GooglePhotosHomeView: View {
             }
         }
     }
+
     private func tilePreviewAccessibilityLabel(for item: CloudMediaItem?) -> String {
         if let size = item?.fileSize?.formattedFileSize {
             return item?.kind == .video
@@ -447,7 +464,7 @@ private struct CloudMediaPreviewSheet: View {
                         .foregroundStyle(.white)
                     HStack {
                         if let date = item.createTime {
-                            Text(date, style: .date)
+                            GooglePhotosHomeView.dateLabel(date)
                         }
                         if let size = item.fileSize?.formattedFileSize {
                             Text(verbatim: size)
@@ -513,7 +530,7 @@ struct GooglePhotosReviewSheet: View {
                             VStack(alignment: .leading, spacing: Spacing.xs) {
                                 Text(item?.filename ?? "").font(.subheadline).lineLimit(1)
                                 if let date = item?.createTime {
-                                    Text(date, style: .date).font(.caption).foregroundStyle(.secondary)
+                                    GooglePhotosHomeView.dateLabel(date).font(.caption).foregroundStyle(.secondary)
                                 }
                             }
                             Spacer()

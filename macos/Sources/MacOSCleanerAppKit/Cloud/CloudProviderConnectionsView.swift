@@ -2,9 +2,10 @@ import MacOSCleanerCore
 import SwiftUI
 
 struct CloudProviderConnectionsView: View {
-    private let service = CloudOAuthService()
+    @State private var service = CloudOAuthService()
     @State private var accounts: [CloudProvider: CloudAccount] = [:]
     @State private var busyProvider: CloudProvider?
+    @State private var hasLoadedAccounts = false
     @State private var errorMessage: String?
     @AppStorage("cloud.clientID.dropbox") private var dropboxClientID = ""
     @AppStorage("cloud.clientID.googleDrive") private var googleDriveClientID = ""
@@ -23,6 +24,7 @@ struct CloudProviderConnectionsView: View {
                 .foregroundStyle(.secondary)
             ForEach(CloudProvider.allCases) { provider in
                 providerRow(provider)
+                    .disabled(!hasLoadedAccounts || busyProvider != nil)
             }
             if let errorMessage {
                 Text(errorMessage)
@@ -89,14 +91,19 @@ struct CloudProviderConnectionsView: View {
     }
 
     private func loadCachedAccounts() async {
+        guard !hasLoadedAccounts else { return }
+        var cached: [CloudProvider: CloudAccount] = [:]
         for provider in CloudProvider.allCases {
-            if let account = await service.cachedAccount(for: provider) {
-                accounts[provider] = account
-            }
+            let account = await service.cachedAccount(for: provider)
+            guard !Task.isCancelled else { return }
+            cached[provider] = account
         }
+        accounts = cached
+        hasLoadedAccounts = true
     }
 
     private func connect(_ provider: CloudProvider) {
+        guard hasLoadedAccounts, busyProvider == nil else { return }
         busyProvider = provider
         errorMessage = nil
         Task {
@@ -111,13 +118,12 @@ struct CloudProviderConnectionsView: View {
     }
 
     private func refresh(_ provider: CloudProvider) {
+        guard hasLoadedAccounts, busyProvider == nil else { return }
         busyProvider = provider
         errorMessage = nil
         Task {
             do {
-                if let account = try await service.account(for: provider, clientID: clientID(for: provider)) {
-                    accounts[provider] = account
-                }
+                accounts[provider] = try await service.account(for: provider, clientID: clientID(for: provider))
             } catch {
                 errorMessage = error.localizedDescription
             }
@@ -126,6 +132,7 @@ struct CloudProviderConnectionsView: View {
     }
 
     private func disconnect(_ provider: CloudProvider) {
+        guard hasLoadedAccounts, busyProvider == nil else { return }
         busyProvider = provider
         errorMessage = nil
         Task {

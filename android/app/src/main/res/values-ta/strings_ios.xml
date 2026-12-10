@@ -289,7 +289,7 @@
     <string name="compress_videos">வீடியோக்களைச் சுருக்கு</string>
     <string name="compress_to_save_x">சுருக்கி ~%s சேமியுங்கள்</string>
     <string name="compress_videos_to_save_space">இடத்தைச் சேமிக்க வீடியோக்களைச் சுருக்கு</string>
-    <string name="compressed_n_of_n_n_failed">%1$d-இல் %2$d சுருக்கப்பட்டன. %3$d சுருக்க முடியவில்லை.</string>
+    <string name="compressed_n_of_n_n_failed">%2$d-இல் %1$d சுருக்கப்பட்டன. %3$d சுருக்க முடியவில்லை.</string>
     <string name="compressed_photos_and_videos_will_appear_here">சுருக்கிய புகைப்படங்களும் வீடியோக்களும் இங்கே தோன்றும்.</string>
     <string name="compressing_photos">புகைப்படங்கள் சுருக்கப்படுகின்றன</string>
     <string name="compressing_videos">வீடியோக்கள் சுருக்கப்படுகின்றன</string>
@@ -300,7 +300,7 @@
     <string name="convert_all">அனைத்தையும் மாற்று</string>
     <string name="convert_now">இப்போது மாற்று</string>
     <string name="convert_to_stills_save_space">நிலைப்படங்களாக மாற்றி இடத்தைச் சேமி</string>
-    <string name="converted_n_of_n_n_failed">%1$d-இல் %2$d மாற்றப்பட்டன. %3$d மாற்ற முடியவில்லை.</string>
+    <string name="converted_n_of_n_n_failed">%2$d-இல் %1$d மாற்றப்பட்டன. %3$d மாற்ற முடியவில்லை.</string>
     <string name="copy_saved">நகல் சேமிக்கப்பட்டது</string>
     <string name="copy_saved_x_original_kept">நகல் சேமிக்கப்பட்டது (%s), மூலம் வைக்கப்பட்டது</string>
     <string name="could_not_clear_swipe_history_please_try_again">ஸ்வைப் வரலாற்றை அழிக்க முடியவில்லை. மீண்டும் முயற்சி செய்யவும்.</string>
@@ -560,6 +560,7 @@
     <string name="no_screen_recordings_were_found">திரைப் பதிவுகள் எதுவும் கிடைக்கவில்லை.</string>
     <string name="no_videos_larger_than_n_mb_lower_the_threshold_or_switch_to">%d MB-ஐ விட பெரிய வீடியோக்கள் இல்லை. வரம்பைக் குறைக்கவும் அல்லது அனைத்தும்/புகைப்படங்களுக்கு மாறவும்.</string>
     <string name="none">எதுவுமில்லை</string>
+    <string name="none_found_in_the_photos_scanned_so_far">இதுவரை ஸ்கேன் செய்த புகைப்படங்களில் எதுவும் கிடைக்கவில்லை.</string>
     <string name="not_asked_yet">இன்னும் கேட்கப்படவில்லை</string>
     <string name="not_enough_space">போதுமான இடம் இல்லை</string>
     <string name="not_now">இப்போது வேண்டாம்</string>
@@ -572,6 +573,7 @@
     <string name="not_scanned">ஸ்கேன் செய்யப்படவில்லை</string>
     <string name="notes_tickets_receipts_and_boards_you_photographed_are_often">நீங்கள் எடுத்த குறிப்புகள், டிக்கெட்டுகள், ரசீதுகள், பலகைகளின் புகைப்படங்கள் சில வாரங்களில் பெரும்பாலும் பழையதாகிவிடும்.</string>
     <string name="nothing_leaves_your_device">எதுவும் உங்கள் சாதனத்தை விட்டு வெளியேறாது</string>
+    <string name="nothing_yet">இன்னும் எதுவும் இல்லை</string>
     <string name="nothing_is_selected_tap_the_circles_to_pick_or_tap_select_al">எதுவும் தேர்ந்தெடுக்கப்படவில்லை. தேர்ந்தெடுக்க வட்டங்களைத் தட்டவும், அல்லது அனைத்தையும் தேர்ந்தெடு என்பதைத் தட்டவும்.</string>
     <string name="nothing_is_selected_tap_the_circles_to_pick">எதுவும் தேர்ந்தெடுக்கப்படவில்லை. தேர்ந்தெடுக்க வட்டங்களைத் தட்டவும்.</string>
     <string name="nothing_marked_to_convert">மாற்றுவதற்கு எதுவும் குறிக்கப்படவில்லை</string>
@@ -602,6 +604,9 @@
     <string name="out_of_focus_poorly_lit">கவனம் விலகியது &amp; குறைந்த வெளிச்சம்</string>
     <string name="overexposed">மிக வெளிச்சமானது</string>
     <string name="page_n_of_n">பக்கம் %1$d / %2$d</string>
+    <string name="pause">இடைநிறுத்து</string>
+    <string name="paused">இடைநிறுத்தப்பட்டது</string>
+    <string name="paused_while_this_device_cools_down">சாதனம் குளிரும் வரை இடைநிறுத்தப்பட்டுள்ளது</string>
     <string name="permissions">அனுமதிகள்</string>
     <string name="pets">செல்லப்பிராணிகள்</string>
     <string name="photo">புகைப்படம்</string>
@@ -616,6 +621,7 @@
     <string name="photos_before_a_date">ஒரு தேதிக்கு முன் எடுத்த புகைப்படங்கள்</string>
     <string name="photos_move_less_and_do_not_tilt_when_you_swipe_after_you_de">ஸ்வைப் செய்யும்போது புகைப்படங்கள் குறைவாக நகரும், சாயாது. நீங்கள் முடிவு செய்த பிறகு புகைப்படம் மெதுவாக மறையும்.</string>
     <string name="photos_not_organized_into_your_albums">உங்கள் ஆல்பங்களில் சேர்க்கப்படாத புகைப்படங்கள்</string>
+    <string name="photos_scanned_n_of_n">ஸ்கேன் செய்த புகைப்படங்கள்: %1$d / %2$d</string>
     <string name="photos_taken_close_together">நெருக்கமாக எடுத்த புகைப்படங்கள்</string>
     <string name="photos_you_haven_t_reviewed_yet">நீங்கள் இன்னும் பார்க்காத புகைப்படங்கள்</string>
     <string name="photos_you_kept_skipped_or_added_to_albums_here_show_again_p">இங்கே நீங்கள் வைத்த, தவிர்த்த அல்லது ஆல்பங்களில் சேர்த்த புகைப்படங்கள் மீண்டும் தோன்றும். நீக்கக் குறிக்கப்பட்ட புகைப்படங்கள் குறிக்கப்பட்டபடியே இருக்கும்.</string>
@@ -664,6 +670,7 @@
     <string name="resize_to_2k_maximum_savings">2K-ஆக அளவு மாற்று, அதிகபட்ச சேமிப்பு</string>
     <string name="resize_to_3k_good_savings">3K-ஆக அளவு மாற்று, நல்ல சேமிப்பு</string>
     <string name="resolution">தெளிவுத்திறன்</string>
+    <string name="resume">தொடரவும்</string>
     <string name="resume_session">அமர்வைத் தொடர்</string>
     <string name="returns_to_the_swipe_home">ஸ்வைப் முகப்பிற்குத் திரும்பும்</string>
     <string name="reverts_your_last_swipe">உங்கள் கடைசி ஸ்வைப்பை மீளச் செய்யும்</string>
@@ -693,6 +700,7 @@
     <string name="saved_scans_cleared">சேமித்த ஸ்கேன்கள் அழிக்கப்பட்டன</string>
     <string name="saving_copy_n_of_n">நகல் %1$d/%2$d சேமிக்கப்படுகிறது</string>
     <string name="scan_again">மீண்டும் ஸ்கேன் செய்</string>
+    <string name="scan_more">மேலும் ஸ்கேன் செய்</string>
     <string name="scan_type">ஸ்கேன் வகை</string>
     <string name="scan_in_cleanup_to_estimate_recoverable_google_photos_storag">மீட்டெடுக்கக்கூடிய Google Photos சேமிப்பகத்தை மதிப்பிட சுத்தம் பிரிவில் ஸ்கேன் செய்யுங்கள்.</string>
     <string name="scan_your_library_for_exact_and_visually_similar_duplicates">சரியான மற்றும் காட்சியில் ஒத்த நகல்களுக்காக உங்கள் நூலகத்தை ஸ்கேன் செய்.</string>
@@ -720,6 +728,7 @@
     <string name="select_album">ஆல்பத்தைத் தேர்ந்தெடு</string>
     <string name="select_all">அனைத்தையும் தேர்ந்தெடு</string>
     <string name="select_extras">கூடுதல் உருப்படிகளைத் தேர்ந்தெடு</string>
+    <string name="select_and_delete_once_the_scan_finishes">ஸ்கேன் முடிந்ததும் தேர்ந்தெடுத்து நீக்கலாம்.</string>
     <string name="select_photo">புகைப்படத்தைத் தேர்ந்தெடு</string>
     <string name="select_video">வீடியோவைத் தேர்ந்தெடு</string>
     <string name="selfies">செல்ஃபிகள்</string>
@@ -757,6 +766,9 @@
     <string name="skip">தவிர்</string>
     <string name="skipped">தவிர்க்கப்பட்டது</string>
     <string name="skips_the_introduction_and_asks_for_photo_access_later">அறிமுகத்தைத் தவிர்த்து புகைப்பட அணுகலைப் பின்னர் கேட்கும்</string>
+    <string name="slowed_down_to_free_up_memory">நினைவகத்தை விடுவிக்க வேகம் குறைக்கப்பட்டது</string>
+    <string name="slowed_down_to_keep_this_device_cool">சாதனத்தை குளிர்ச்சியாக வைக்க வேகம் குறைக்கப்பட்டது</string>
+    <string name="slowed_down_to_save_battery">பேட்டரியைச் சேமிக்க வேகம் குறைக்கப்பட்டது</string>
     <string name="smallest_change_that_fits_the_size_limit">அளவு வரம்பில் பொருந்தும் மிகச் சிறிய மாற்றம்</string>
     <string name="smart_categories">ஸ்மார்ட் வகைகள்</string>
     <string name="smart_category_sensitivity">ஸ்மார்ட் வகை உணர்திறன்</string>
@@ -897,7 +909,6 @@
     <string name="your_savings">உங்கள் சேமிப்பு</string>
     <string name="your_choice">உங்கள் தேர்வு</string>
     <string name="your_device_language_is_not_translated_yet_so_tidybyte_is_us">உங்கள் சாதன மொழி இன்னும் மொழிபெயர்க்கப்படவில்லை, எனவே TidyByte ஆங்கிலத்தைப் பயன்படுத்துகிறது. மாற்ற மேலே ஒரு மொழியைத் தேர்ந்தெடுக்கவும்.</string>
-    <string name="your_library_changed_during_analysis_scan_again_for_current">பரிசோதனையின் போது உங்கள் நூலகம் மாறியது. தற்போதைய முடிவுகளுக்கு மீண்டும் ஸ்கேன் செய்யவும்.</string>
     <string name="your_library_changed_during_analysis_try_worst_shots_again">பரிசோதனையின் போது உங்கள் நூலகம் மாறியது. மோசமான படங்களை மீண்டும் முயற்சிக்கவும்.</string>
     <string name="your_library_changed_scan_again_before_searching">உங்கள் நூலகம் மாறியது. தேடுவதற்கு முன் மீண்டும் ஸ்கேன் செய்யவும்.</string>
     <string name="your_library_is_empty">உங்கள் நூலகம் காலியாக உள்ளது.</string>

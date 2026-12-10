@@ -5,7 +5,6 @@ import SwiftData
 struct SwipeHomeView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(AppNavigation.self) private var appNavigation
-    @Environment(LibraryChangeMonitor.self) private var libraryMonitor
     @State private var selectedRoute: SwipeSessionRoute?
     @State private var showAlbumSelection = false
     @State private var pendingAlbumFilter: SwipeFilter?
@@ -50,17 +49,8 @@ struct SwipeHomeView: View {
         .onChange(of: appNavigation.pendingSwipeFilter) { _, _ in
             consumePendingFilter()
         }
-        .onAppear {
-            consumePendingFilter()
-        }
-        .onChange(of: selectedRoute) { oldRoute, newRoute in
-            if oldRoute != nil, newRoute == nil {
-                Task { await refreshHomeCounts() }
-            }
-        }
-        .task(id: libraryMonitor.generation) {
-            await refreshHomeCounts()
-        }
+        .modifier(SwipeHomeRefresh(selectedRoute: selectedRoute, consumePendingFilter: consumePendingFilter,
+                                   refreshHomeCounts: refreshHomeCounts))
         .sheet(isPresented: $showAlbumSelection, onDismiss: {
             // Start the session only after the sheet has fully dismissed —
             // pushing a navigationDestination while a sheet is dismissing in the
@@ -83,7 +73,7 @@ struct SwipeHomeView: View {
             }
         }) {
             SwipeDateCutoffSheet { cutoff in
-                pendingDateFilter = .allMediaBefore(date: cutoff)
+                pendingDateFilter = .allMediaBefore(date: cutoff, includingWholeDay: true)
             }
         }
     }
@@ -350,23 +340,43 @@ struct SwipeHomeView: View {
     private func refreshHomeCounts() async {
         // Count only marked photos still in the library. With the whole library
         // readable, a missing one was deleted elsewhere: drop it from every deck.
-        let marked = SwipeDeckStore.markedByDeck(context: modelContext)
-        let markedIds = Set(marked.values.joined())
-        let live = markedIds.isEmpty ? [] : await photoService.existingIds(Array(markedIds))
-        if CompressionJournal.canReadLibrary(PHPhotoLibrary.authorizationStatus(for: .readWrite)) {
-            SwipeDeckStore.removeEverywhere(assetIds: markedIds.subtracting(live), context: modelContext)
+        let counts = await Self.liveMarkedCounts(context: modelContext) { ids in
+            await photoService.existingIds(ids)
         }
-        markedCounts = marked.mapValues { $0.intersection(live).count }.filter { $0.value > 0 }
+        guard !Task.isCancelled else { return }
+        markedCounts = counts
         let total = await photoService.totalAssetCount()
-        libraryTotalCount = total
-        let records = (try? modelContext.fetch(FetchDescriptor<SwipeRecord>())) ?? []
-        if records.isEmpty {
-            swipedRecordCount = 0
-        } else {
-            let ids = records.map(\.assetLocalIdentifier)
-            let liveCount = await photoService.existingIds(ids).count
-            swipedRecordCount = min(total, liveCount)
+        // Off the main actor: a long swipe history is tens of thousands of rows,
+        // and this runs after every library change while the tab is open.
+        let identifiers = await SwipeHistoryReader.load(container: modelContext.container)
+        guard !Task.isCancelled else { return }
+        let reviewed = await Self.reviewedCount(identifiers: identifiers, total: total) { ids in
+            await photoService.existingIds(ids)
         }
+        guard !Task.isCancelled else { return }
+        libraryTotalCount = total
+        swipedRecordCount = reviewed
+    }
+
+    static func liveMarkedCounts(
+        context: ModelContext, existingIds: @MainActor ([String]) async -> Set<String>
+    ) async -> [String: Int] {
+        let marked = SwipeDeckStore.markedByDeck(context: context)
+        let requested = Set(marked.values.joined())
+        guard !requested.isEmpty else { return [:] }
+        let hadFullAccess = SavedScanStore.canTrustLibrary()
+        let live = await existingIds(Array(requested))
+        guard !Task.isCancelled else { return [:] }
+        SwipeDeckStore.pruneMissingMarks(requested: requested, found: live, hadFullAccess: hadFullAccess, context: context)
+        return marked.mapValues { $0.intersection(live).count }.filter { $0.value > 0 }
+    }
+
+    static func reviewedCount(
+        identifiers: [String], total: Int, existingIds: @MainActor ([String]) async -> Set<String>
+    ) async -> Int {
+        guard !identifiers.isEmpty else { return 0 }
+        let live = await existingIds(identifiers)
+        return min(total, live.count)
     }
 
     private func startSwipeSession(with filter: SwipeFilter, deckKey: String? = nil) {
@@ -446,9 +456,7 @@ struct SwipeDateCutoffSheet: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Start") {
-                        // The whole chosen day: "on or before this date", and one
-                        // saved deck per day whatever time the picker held.
-                        onStart(Calendar.current.date(bySettingHour: 23, minute: 59, second: 59, of: cutoff) ?? cutoff)
+                        onStart(cutoff)
                         dismiss()
                     }
                     .font(.headline)
@@ -474,5 +482,56 @@ struct SwipeDateCutoffSheet: View {
                 .foregroundStyle(isSelected ? .white : .primary)
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// Reads the swipe history for the home counts without touching the main
+/// actor. It uses its own `ModelContext` on the shared container, so it never
+/// shares model objects with the main context; only plain strings come back.
+/// `SwipeSessionViewModel` saves after every record, so every decision is in
+/// the store by the time a library change refreshes the home screen.
+enum SwipeHistoryReader {
+    /// The distinct asset identifiers with a swipe record, in store order.
+    /// A legacy duplicate record costs nothing extra downstream.
+    static func identifiers(container: ModelContainer) -> [String] {
+        let context = ModelContext(container)
+        guard let records = try? context.fetch(FetchDescriptor<SwipeRecord>()) else { return [] }
+        return distinct(records.map(\.assetLocalIdentifier))
+    }
+
+    /// Runs `identifiers(container:)` on a background thread.
+    static func load(container: ModelContainer) async -> [String] {
+        await Task.detached(priority: .userInitiated) {
+            SwipeHistoryReader.identifiers(container: container)
+        }.value
+    }
+
+    /// The first occurrence of each identifier, order kept.
+    static func distinct(_ identifiers: [String]) -> [String] {
+        var seen = Set<String>()
+        seen.reserveCapacity(identifiers.count)
+        return identifiers.filter { seen.insert($0).inserted }
+    }
+}
+
+struct SwipeHomeRefresh: ViewModifier {
+    @Environment(LibraryChangeMonitor.self) private var libraryMonitor
+    let selectedRoute: SwipeSessionRoute?
+    let consumePendingFilter: () -> Void
+    let refreshHomeCounts: @MainActor () async -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear {
+                consumePendingFilter()
+            }
+            .onChange(of: selectedRoute) { oldRoute, newRoute in
+                if oldRoute != nil, newRoute == nil {
+                    Task { await refreshHomeCounts() }
+                }
+            }
+            .task(id: libraryMonitor.generation) {
+                await refreshHomeCounts()
+            }
     }
 }

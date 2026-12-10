@@ -213,9 +213,9 @@ export function htmlToMarkdown(html: string): string {
     },
   );
   // Block structure.
-  s = s.replace(/<h1[^>]*>([\s\S]*?)<\/h1>/g, "\n# $1\n");
-  s = s.replace(/<h2[^>]*>([\s\S]*?)<\/h2>/g, "\n## $1\n");
-  s = s.replace(/<h3[^>]*>([\s\S]*?)<\/h3>/g, "\n### $1\n");
+  s = s.replace(/<h([123])\b[^>]*>([\s\S]*?)<\/h\1>/g, (_tag, level: string, title: string) =>
+    `\n${"#".repeat(Number(level))} ${title.replace(/\s+/g, " ").trim()}\n`,
+  );
   s = s.replace(/<\/p>/g, "\n\n");
   s = s.replace(/<br\s*\/?>/g, "\n");
   s = s.replace(/<li[^>]*>/g, "\n- ");

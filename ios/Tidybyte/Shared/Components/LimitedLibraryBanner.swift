@@ -77,3 +77,20 @@ struct LimitedLibraryBanner: View {
         }
     }
 }
+
+/// Keep recovery above the results, including both filtered and truly empty lists.
+struct LimitedLibraryResults<Content: View>: View {
+    let isLoading: Bool
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if !isLoading {
+                LimitedLibraryBanner()
+                    .padding(.horizontal, Spacing.lg)
+                    .padding(.top, Spacing.sm)
+            }
+            content()
+        }
+    }
+}

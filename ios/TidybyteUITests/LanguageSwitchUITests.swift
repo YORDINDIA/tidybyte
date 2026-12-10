@@ -196,33 +196,22 @@ final class LanguageSwitchUITests: XCTestCase {
             "the Duplicates tool must be pushed before the language changes"
         )
 
-        // 2. Switch to German from Settings.
-        switchToGerman(in: app)
-
-        // 3. Back on the Cleanup tab the pushed screen is still pushed, and both
-        //    its bar and its body re-resolved. A tree rebuild is what used to
-        //    cost that screen.
-        //
-        //    The bar is the assertion that matters most: it is UIKit-backed and
-        //    only re-applies a title whose *value* changed, so it is the surface
-        //    a stale key leaves behind — this screen's body does not run again
-        //    for a language change, so a title passed as the same
-        //    `LocalizedStringKey` in both languages kept the old one. Every
-        //    `.navigationTitle` call site resolves through `L10n.string` for
-        //    exactly this reason.
-        tabButton(Self.germanCleanupTab, in: app).tap()
-        XCTAssertTrue(
-            app.buttons["BackButton"].waitForExistence(timeout: timeout),
-            "the pushed tool screen must survive the language change: \(app.debugDescription)"
-        )
-        XCTAssertTrue(
-            app.navigationBars[Self.germanDuplicates].waitForExistence(timeout: timeout),
-            "the pushed screen's title must re-resolve in place: \(app.debugDescription)"
-        )
-        XCTAssertTrue(
-            app.staticTexts[Self.germanDuplicatesIdleHeadline].waitForExistence(timeout: timeout),
-            "the pushed screen must re-render its German copy: \(app.debugDescription)"
-        )
+        let locales: [(picker: String, settings: String, cleanup: String, title: String, headline: String)] = [
+            ("English", "Settings", "Cleanup", "Duplicates", "Find Duplicate Photos"),
+            ("Deutsch", Self.germanSettingsTitle, Self.germanCleanupTab,
+             Self.germanDuplicates, Self.germanDuplicatesIdleHeadline),
+            ("Français", "Réglages", "Nettoyage", "Doublons", "Rechercher les photos en doublon")
+        ]
+        for index in locales.indices {
+            let from = locales[index], to = locales[(index + 1) % locales.count]
+            tabButton(from.settings, in: app).tap()
+            selectLanguage(to.picker, in: app)
+            XCTAssertTrue(app.navigationBars[to.settings].waitForExistence(timeout: timeout))
+            tabButton(to.cleanup, in: app).tap()
+            XCTAssertTrue(app.buttons["BackButton"].waitForExistence(timeout: timeout))
+            XCTAssertTrue(app.navigationBars[to.title].waitForExistence(timeout: timeout))
+            XCTAssertTrue(app.staticTexts[to.headline].waitForExistence(timeout: timeout))
+        }
     }
 
     /// The launch reset must clear a stored language *before* the app reads it.

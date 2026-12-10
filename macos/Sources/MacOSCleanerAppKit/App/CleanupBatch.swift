@@ -83,7 +83,10 @@ extension CleanupModel {
 
     /// Verifies at least 2× batch size in free disk space before starting compression.
     static func checkCompressionDiskHeadroom(for items: [ReviewItem]) -> DiskHeadroomCheck {
-        let totalBytes = items.reduce(Int64(0)) { $0 + max(0, $1.bytes) }
+        let totalBytes = items.reduce(Int64(0)) { partial, item in
+            let sum = partial.addingReportingOverflow(max(0, item.bytes))
+            return sum.overflow ? .max : sum.partialValue
+        }
         guard totalBytes > 0 else {
             return DiskHeadroomCheck(isSufficient: true, requiredBytes: 0, availableBytes: nil)
         }
@@ -181,6 +184,7 @@ extension CleanupModel {
 
     func compressSelection(_ batch: CleanupBatch) {
         guard !isBusy, batch.tool.isCompression, validate(batch) else { return }
+        guard checkMutationHistory() else { return }
         let selected = batch.items
         let currentSettings = batch.settings
         progress = CleanupProgress(String(localized: "Compressing media"), completed: 0, total: selected.count)
@@ -249,10 +253,27 @@ extension CleanupModel {
         }
     }
 
-    func convertLivePhotosToStills(_ items: [ReviewItem], deleteOriginals: Bool = true) {
-        guard !isBusy, result?.isFresh == true, result?.scopeID == scope.id else { return }
-        let targets = items.filter { $0.canEditLocally && $0.photoID != nil }
-        guard !targets.isEmpty else { return }
+    static func liveConversionTargets(items: [ReviewItem], selected: [ReviewItem]) -> [ReviewItem] {
+        (selected.isEmpty ? items : selected).filter { $0.canEditLocally && MediaAnalysisService.isLivePhoto($0) }
+    }
+
+    func validatesPhotoConfirmation(_ targets: [ReviewItem], tool: CleanupTool) -> Bool {
+        guard !targets.isEmpty, let result, result.isFresh, result.scopeID == scope.id else { return false }
+        let current = Set(items(for: tool))
+        var seen = Set<String>()
+        return targets.allSatisfy { item in
+            guard let asset = item.photoID, item.canEditLocally, current.contains(item), seen.insert(asset).inserted else { return false }
+            return tool != .livePhotos || MediaAnalysisService.isLivePhoto(item)
+        }
+    }
+
+    func convertLivePhotosToStills(_ targets: [ReviewItem], deleteOriginals: Bool = true) {
+        guard !isBusy else { return }
+        guard validatesPhotoConfirmation(targets, tool: .livePhotos) else {
+            error = String(localized: "The selection changed. Review it again before continuing.")
+            return
+        }
+        guard checkMutationHistory() else { return }
         isBusy = true
         beginSelfMutation()
         notice = nil
@@ -275,7 +296,9 @@ extension CleanupModel {
             }
             let successful = events.filter { $0.state == .complete }.count
             let failed = events.count - successful
-            if failed > 0 {
+            if events.count < targets.count {
+                error = String(localized: "Cancelled. Completed changes remain in Activity; remaining items were not changed.")
+            } else if failed > 0 {
                 error = String(localized: "Converted \(successful) of \(events.count); \(failed) failed. Check Activity.")
             } else if successful > 0 {
                 let reclaimed = events.reduce(Int64(0)) { $0 + $1.savings }.formattedByteCount

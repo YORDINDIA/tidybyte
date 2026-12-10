@@ -54,7 +54,7 @@ DERIVED="${DERIVED_DATA_PATH:-$ROOT/build/LocalizationDerivedData}"
 DESTINATION="${DESTINATION:-platform=iOS Simulator,name=iPhone 18 Pro}"
 
 echo "==> Testing format placeholder handling"
-node --test scripts/localization/format-placeholders.test.mjs
+node --test scripts/localization/*.test.mjs
 
 echo "==> Building to emit .stringsdata"
 # The log is kept, not discarded. `set -e` aborts this script on a failed build,
@@ -99,39 +99,29 @@ while IFS= read -r dir; do
   [ -n "$dir" ] && INTERMEDIATES+=("$dir")
 done < <(find "$DERIVED" -maxdepth 3 -type d -name 'Intermediates.noindex' 2>/dev/null || true)
 
-APP_DATA=""
-WIDGET_DATA=""
-if [ ${#INTERMEDIATES[@]} -gt 0 ]; then
-  APP_DATA=$(find "${INTERMEDIATES[@]}" -name '*.stringsdata' -path '*/Tidybyte.build/*' 2>/dev/null || true)
-  WIDGET_DATA=$(find "${INTERMEDIATES[@]}" -name '*.stringsdata' -path '*/TidybyteWidget.build/*' 2>/dev/null || true)
-fi
-
-if [ -z "$APP_DATA" ]; then
-  echo "FAIL: no app .stringsdata under $DERIVED" >&2
-  echo "      The build succeeded, so there is no build error to read here. What is" >&2
-  echo "      missing is the compiler's string extraction, which means one of:" >&2
-  echo "        - DERIVED_DATA_PATH points somewhere other than a completed build" >&2
-  echo "        - the Tidybyte app target was not built (only the widget or a test)" >&2
-  echo "        - Intermediates.noindex is missing, so the build output is elsewhere" >&2
-  echo "      Found ${#INTERMEDIATES[@]} Intermediates.noindex dir(s) under $DERIVED." >&2
-  echo "      Xcode's keys would be missing from the catalog, so stop here rather" >&2
-  echo "      than merge a partial one." >&2
-  echo "      Last 40 lines of $BUILD_LOG:" >&2
-  tail -40 "$BUILD_LOG" >&2
-  exit 1
-fi
-
-# shellcheck disable=SC2086
-xcrun xcstringstool sync Tidybyte/Resources/Localizable.xcstrings --stringsdata $APP_DATA $WIDGET_DATA > /dev/null
+DATA=()
+for target in Tidybyte TidybyteWidget; do
+  previous=${#DATA[@]}
+  if [ ${#INTERMEDIATES[@]} -gt 0 ]; then
+    while IFS= read -r -d '' file; do DATA+=("$file"); done < <(
+      find "${INTERMEDIATES[@]}" -name '*.stringsdata' -path "*/$target.build/*" -print0
+    )
+  fi
+  if [ ${#DATA[@]} -eq "$previous" ]; then
+    echo "FAIL: missing $target .stringsdata under $DERIVED. Check $BUILD_LOG." >&2
+    exit 1
+  fi
+done
+xcrun xcstringstool sync Tidybyte/Resources/Localizable.xcstrings --stringsdata "${DATA[@]}" > /dev/null
 
 echo "==> Scanning for code-built strings"
-node scripts/localization/extract.mjs | tail -3
+node scripts/localization/extract.mjs --synced-catalog | tail -3
 
 echo "==> Collecting Xcode's key set"
 node scripts/localization/collect-xcode-keys.mjs --derived "$DERIVED"
 
 echo "==> Merging translations"
-node scripts/localization/build-catalog.mjs
+node scripts/localization/build-catalog.mjs --refresh-keys
 
 echo "==> Validating"
 node scripts/localization/check.mjs

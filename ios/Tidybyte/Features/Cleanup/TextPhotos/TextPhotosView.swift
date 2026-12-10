@@ -16,11 +16,34 @@ struct TextPhotosView: View {
     @State private var isCelebrating = false
     @State private var selectedSwipeRoute: SwipeSessionRoute?
     @State private var previewPhoto: TextPhoto?
+    /// The grid being previewed when the preview opened mid-scan. The live
+    /// list keeps growing, which would move the photo under the user; a
+    /// snapshot holds still, and is read-only.
+    @State private var previewSnapshot: [AssetSummary]?
     @State private var pendingSwipeReview = false
     @State private var cellToDelete: TextPhoto?
 
     private let photoService = PhotoLibraryService.shared
     private let columns = ResponsiveGrid.photo()
+
+    private enum Screen {
+        case idle
+        /// A scan with nothing to show yet: the full-screen progress.
+        case scanning(Float)
+        /// A finished scan, or a running one that already has results.
+        case results
+    }
+
+    private var screen: Screen {
+        switch viewModel.scanState {
+        case .idle:
+            return Screen.idle
+        case .scanning(let progress):
+            return viewModel.livePhotos.isEmpty ? Screen.scanning(progress) : Screen.results
+        case .completed:
+            return Screen.results
+        }
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -34,15 +57,17 @@ struct TextPhotosView: View {
                 .padding(.top, Spacing.sm)
             }
 
+            // One results branch for a scan with results and a finished one, so the
+            // grid keeps its scroll position when the next window starts and ends.
             Group {
-                switch viewModel.scanState {
+                switch screen {
                 case .idle:
                     idleView
                         .transition(.stateTransition)
                 case .scanning(let progress):
                     scanningView(progress: progress)
                         .transition(.stateTransition)
-                case .completed:
+                case .results:
                     resultsView
                         .transition(.stateTransition)
                 }
@@ -76,7 +101,7 @@ struct TextPhotosView: View {
                         if !viewModel.visiblePhotos.isEmpty {
                             Button {
                                 HapticHelper.impact(.light)
-                                startSwipeReview()
+                                selectedSwipeRoute = viewModel.swipeReviewRoute
                             } label: {
                                 Label("Review with Swipe", systemImage: "hand.draw")
                             }
@@ -88,7 +113,7 @@ struct TextPhotosView: View {
                         }
                         Button {
                             HapticHelper.impact(.light)
-                            viewModel.scanState = .idle
+                            viewModel.discardForNewScan()
                         } label: {
                             Label("New Scan", systemImage: "arrow.counterclockwise")
                         }
@@ -129,25 +154,21 @@ struct TextPhotosView: View {
             Text(CleanupDeletion.confirmMessage(L10n.string("This photo will be deleted from Photos.")))
         }
         .fullScreenCover(item: $previewPhoto, onDismiss: {
+            previewSnapshot = nil
             if pendingSwipeReview {
                 pendingSwipeReview = false
-                startSwipeReview()
+                selectedSwipeRoute = viewModel.swipeReviewRoute
             }
         }) { photo in
+            let assets = previewAssets()
             MediaPreviewView(
-                assets: viewModel.visiblePhotos.map(\.asset),
-                startIndex: viewModel.visiblePhotos.firstIndex { $0.id == photo.id } ?? 0,
+                assets: assets,
+                startIndex: assets.firstIndex { $0.id == photo.id } ?? 0,
                 photoService: photoService,
-                onDelete: { await viewModel.delete(assetId: $0.id) },
-                accessory: AccessoryAction(title: "Review with Swipe", systemImage: "hand.draw") {
-                    pendingSwipeReview = true
-                }
+                onDelete: previewDeleteHandler(),
+                accessory: previewAccessory()
             )
         }
-    }
-
-    private func startSwipeReview() {
-        selectedSwipeRoute = SwipeSessionRoute(filter: .customAssetIds(viewModel.visiblePhotos.map(\.id)), deckKey: "textPhotos.\(viewModel.age.rawValue)")
     }
 
     // MARK: - Idle
@@ -186,86 +207,152 @@ struct TextPhotosView: View {
             onStartOver: {
                 SavedScanStore.removeCheckpoint(name: TextPhotosViewModel.savedName)
                 viewModel.cancelScan(persistCheckpoint: false)
-            }
+            },
+            isPaused: viewModel.isScanPaused,
+            onTogglePause: { viewModel.toggleScanPause() }
         )
     }
 
     // MARK: - Results
 
+    /// The results, whether the scan is running or finished. A running scan
+    /// shows its status above them and is read-only: the list is still growing,
+    /// so selecting and deleting wait for the end.
     private var resultsView: some View {
-        VStack(spacing: 0) {
-            LimitedLibraryBanner()
-                .padding(.horizontal, Spacing.lg)
-                .padding(.top, Spacing.sm)
+        // The scan's snapshot while it runs, so matches found between two
+        // snapshots do not re-render the grid.
+        let photos = viewModel.isScanning ? viewModel.liveVisiblePhotos() : viewModel.visiblePhotos
+        return VStack(spacing: 0) {
+            if let progress = viewModel.scanProgress {
+                ToolScanningBanner(
+                    tint: CleanupTool.textPhotos.color,
+                    progress: progress,
+                    detail: L10n.format("%lld text photo", fallback: "%lld text photos", photos.count),
+                    isPaused: viewModel.isScanPaused,
+                    onTogglePause: { viewModel.toggleScanPause() },
+                    onCancel: {
+                        HapticHelper.impact(.light)
+                        viewModel.cancelScan()
+                    },
+                    onStartOver: {
+                        SavedScanStore.removeCheckpoint(name: TextPhotosViewModel.savedName)
+                        viewModel.cancelScan(persistCheckpoint: false)
+                    }
+                )
+            } else {
+                LimitedLibraryBanner()
+                    .padding(.horizontal, Spacing.lg)
+                    .padding(.top, Spacing.sm)
 
-            if let date = viewModel.savedScanDate {
-                SavedScanNote(date: date)
+                if let date = viewModel.savedScanDate {
+                    SavedScanNote(date: date)
+                }
             }
 
             AdaptiveRow(spacing: Spacing.sm) {
                 ageMenu
                 AdaptiveSpacer()
-                Text(L10n.format("%lld text photo", fallback: "%lld text photos", viewModel.visiblePhotos.count))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                if !viewModel.isScanning {
+                    Text(L10n.format("%lld text photo", fallback: "%lld text photos", photos.count))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
             .padding(.horizontal, Spacing.lg)
             .padding(.vertical, Spacing.sm)
 
-            if viewModel.visiblePhotos.isEmpty {
+            if photos.isEmpty {
                 Spacer()
-                EmptyStateView(
-                    icon: "checkmark.circle",
-                    title: "All Clear",
-                    message: "No photos full of text are this old.",
-                    iconColor: .green,
-                    actionTitle: "Scan Again"
-                ) {
-                    viewModel.startScan()
+                if viewModel.isScanning {
+                    ProgressView()
+                        .accessibilityLabel("Analyzing photos...")
+                } else if viewModel.hasMore {
+                    // No Scan Again here: the footer's button scans the next window
+                    // and keeps what was scanned, where Scan Again would start over.
+                    // Only part of the library was scanned, so "no photos are
+                    // this old" would claim more than the scan knows, and the
+                    // glyph is not the green check of a clean scan.
+                    EmptyStateView(
+                        icon: "magnifyingglass",
+                        title: "Nothing Yet",
+                        message: "None found in the photos scanned so far.",
+                        iconColor: .secondary
+                    )
+                    scanMoreFooter(isEmptyState: true)
+                } else {
+                    EmptyStateView(
+                        icon: "checkmark.circle",
+                        title: "All Clear",
+                        message: "No photos full of text are this old.",
+                        iconColor: .green,
+                        actionTitle: "Scan Again"
+                    ) {
+                        viewModel.startScan()
+                    }
                 }
                 Spacer()
             } else {
                 ScrollView {
-                    LazyVGrid(columns: columns, spacing: Spacing.xs) {
-                        ForEach(viewModel.visiblePhotos) { photo in
-                            photoCell(photo)
+                    // Lazy, so the footer is built only once the user scrolls near
+                    // the end of the grid: that is when it asks for the next window.
+                    // Directly in the ScrollView it would appear at once.
+                    LazyVStack(spacing: 0) {
+                        LazyVGrid(columns: columns, spacing: Spacing.xs) {
+                            ForEach(photos) { photo in
+                                photoCell(photo)
+                            }
+                        }
+                        if viewModel.hasMore {
+                            scanMoreFooter(isEmptyState: false)
                         }
                     }
                 }
             }
 
-            if !viewModel.selectedIds.isEmpty {
-                CleanupActionBar {
-                    Text("\(viewModel.selectedIds.count) selected \u{00B7} \(viewModel.selectedSize.formattedFileSize)")
-                        .font(.caption)
-                    if viewModel.isDeleting {
-                        ProgressView()
-                            .controlSize(.small)
+            if !viewModel.isScanning {
+                if !viewModel.selectedIds.isEmpty {
+                    CleanupActionBar {
+                        Text("\(viewModel.selectedIds.count) selected \u{00B7} \(viewModel.selectedSize.formattedFileSize)")
+                            .font(.caption)
+                        if viewModel.isDeleting {
+                            ProgressView()
+                                .controlSize(.small)
+                        }
+                        AdaptiveSpacer()
+                        Button(role: .destructive) { showDeleteConfirm = true } label: {
+                            Label("Delete", systemImage: "trash")
+                                .font(.headline)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .disabled(viewModel.isDeleting)
                     }
-                    AdaptiveSpacer()
-                    Button(role: .destructive) { showDeleteConfirm = true } label: {
-                        Label("Delete", systemImage: "trash")
-                            .font(.headline)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .disabled(viewModel.isDeleting)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-            }
 
-            if viewModel.skippedAnalysisCount > 0 {
-                Text(L10n.format("%lld photo had no local analysis image.",
-                                 fallback: "%lld photos had no local analysis image.",
-                                 viewModel.skippedAnalysisCount))
-                    .font(.caption).foregroundStyle(.secondary).padding(.horizontal, Spacing.lg)
-            }
-            if viewModel.failedAnalysisCount > 0 {
-                Text(L10n.format("%lld photo could not be analyzed.",
-                                 fallback: "%lld photos could not be analyzed.",
-                                 viewModel.failedAnalysisCount))
-                    .font(.caption).foregroundStyle(.secondary).padding(.horizontal, Spacing.lg)
+                if let note = viewModel.missingImageNote {
+                    Text(note)
+                        .font(.caption).foregroundStyle(.secondary).padding(.horizontal, Spacing.lg)
+                }
+                if let note = viewModel.failedRecognitionNote {
+                    Text(note)
+                        .font(.caption).foregroundStyle(.secondary).padding(.horizontal, Spacing.lg)
+                }
             }
         }
+    }
+
+    /// The end of a partial scan's results. The footer starts the next window
+    /// when it appears at the end of a grid, so an app that keeps getting ended
+    /// by the system shows a plain button instead, which scans only when tapped.
+    /// So does an empty state, whose footer is on screen the moment it is built:
+    /// merely opening an empty list must not start minutes of scanning.
+    private func scanMoreFooter(isEmptyState: Bool) -> some View {
+        ScanMoreFooter(
+            scanned: viewModel.scannedCount,
+            total: viewModel.libraryTotal,
+            autoScan: viewModel.allowsAutomaticScanMore && !isEmptyState,
+            onScanMore: { viewModel.scanMore() }
+        )
     }
 
     private var ageMenu: some View {
@@ -288,22 +375,51 @@ struct TextPhotosView: View {
         SelectableMediaGridCell(
             asset: photo.asset,
             photoService: photoService,
-            isSelected: viewModel.selectedIds.contains(photo.id),
+            // While scanning nothing is selectable, and `selectedIds` is not
+            // read, so a refresh of it does not re-render the live grid.
+            isSelected: !viewModel.isScanning && viewModel.selectedIds.contains(photo.id),
+            showsSelectionToggle: !viewModel.isScanning,
             // The date, not the size: age is what makes a text photo stale.
             bottomBadgeText: photo.asset.creationDate.map { Formatters.monthYear($0) },
-            onPreview: { previewPhoto = photo },
+            isSelectionDisabled: viewModel.isScanning,
+            onPreview: { openPreview(photo) },
             onToggleSelection: { viewModel.toggleSelection(photo.id) }
         ) {
             Button {
-                previewPhoto = photo
+                openPreview(photo)
             } label: {
                 Label("Preview", systemImage: "eye")
             }
-            Button(role: .destructive) {
-                cellToDelete = photo
-            } label: {
-                Label("Delete", systemImage: "trash")
+            if !viewModel.isScanning {
+                Button(role: .destructive) {
+                    cellToDelete = photo
+                } label: {
+                    Label("Delete", systemImage: "trash")
+                }
             }
         }
+    }
+
+    /// The preview's photos: the frozen list when it opened mid-scan.
+    private func previewAssets() -> [AssetSummary] {
+        previewSnapshot ?? viewModel.visiblePhotos.map(\.asset)
+    }
+
+    /// No delete from a preview of a still-growing scan.
+    private func previewDeleteHandler() -> (@MainActor (AssetSummary) async -> Bool)? {
+        guard previewSnapshot == nil else { return nil }
+        return { await viewModel.delete(assetId: $0.id) }
+    }
+
+    private func previewAccessory() -> AccessoryAction? {
+        guard previewSnapshot == nil else { return nil }
+        return AccessoryAction(title: "Review with Swipe", systemImage: "hand.draw") {
+            pendingSwipeReview = true
+        }
+    }
+
+    private func openPreview(_ photo: TextPhoto) {
+        previewSnapshot = viewModel.isScanning ? viewModel.liveVisiblePhotos().map(\.asset) : nil
+        previewPhoto = photo
     }
 }

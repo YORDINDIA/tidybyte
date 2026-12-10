@@ -201,8 +201,8 @@ final class CleanupFeaturesTests: XCTestCase {
         })
         vm.categorizedPhotos = [CategorizedPhoto(id: "a", asset: asset(), categories: [.other], contentLabels: ["dog": 0.9], wasAnalyzed: true)]
         ScanResults.record(.chatMedia, count: 10)
-        ScanResults.record(.blurry, count: 5, epoch: ScanResults.epoch)
-        let oldEpoch = ScanResults.epoch
+        let oldScan = ScanResults.captureStart(for: .blurry)
+        ScanResults.record(count: 5, from: oldScan)
         vm.searchText = "dog"
         let task = vm.submitSearch()
         await fulfillment(of: [started], timeout: 2)
@@ -210,9 +210,9 @@ final class CleanupFeaturesTests: XCTestCase {
         let monitor = LibraryChangeMonitor()
         monitor.permissionDidChange()
         XCTAssertEqual(monitor.generation, 1)
-        XCTAssertGreaterThan(ScanResults.epoch, oldEpoch)
+        XCTAssertGreaterThan(ScanResults.epoch, oldScan.epoch)
         XCTAssertTrue(ScanResults.counts.isEmpty)
-        ScanResults.record(.blurry, count: 5, epoch: oldEpoch)
+        ScanResults.record(count: 5, from: oldScan)
         XCTAssertTrue(ScanResults.counts.isEmpty)
         continuation.finish()
         await task?.value
@@ -291,39 +291,48 @@ final class CleanupFeaturesTests: XCTestCase {
     /// Burst bug: frames PhotoKit could not find were reported as a successful
     /// delete with no iOS prompt. Already-absent ids leave the list but must
     /// not count as deleted.
-    func testAllAbsentDeleteReportsZeroDeleted() async {
+    func testDeletionAccountingForEveryPartitionOfThreeIDs() async {
         CleanupLedger.shared.detach()
         defer { CleanupLedger.shared.detach() }
-        var removed = Set<String>()
-        // Start stale: every run must overwrite it, even one that deletes nothing.
-        var recorded = 5
-        let outcome = await CleanupDeletion.delete(requestedIds: ["a"], kind: .bursts,
-            sizeById: ["a": 1_000], performDelete: { _ in
-                PhotoDeletionOutcome(deletedIds: [], alreadyAbsentIds: ["a"])
-            }, apply: { removed = $0 }, recordDeleted: { recorded = $0 })
-        XCTAssertEqual(removed, ["a"])
-        XCTAssertEqual(outcome.removed, ["a"])
-        XCTAssertTrue(outcome.deleted.isEmpty)
-        XCTAssertNil(outcome.errorMessage)
-        XCTAssertEqual(recorded, 0)
+        // ea76e63. Each id can be outside this request, deleted, already absent or failed.
+        for mask in 0..<64 {
+            var deleted = Set<String>(), absent = Set<String>(), failed = Set<String>()
+            for (index, id) in ["a", "b", "c"].enumerated() {
+                switch (mask >> (2 * index)) & 3 {
+                case 1: deleted.insert(id)
+                case 2: absent.insert(id)
+                case 3: failed.insert(id)
+                default: break
+                }
+            }
+            let requested = deleted.union(absent).union(failed)
+            var applied = Set<String>(), recorded = -1, calls = 0
+            let result = await CleanupDeletion.delete(requestedIds: requested, kind: .bursts, sizeById: [:],
+                performDelete: { ids in
+                    calls += 1
+                    XCTAssertEqual(Set(ids), requested)
+                    if !failed.isEmpty {
+                        throw PhotoServiceError.partialDeletion(succeededIds: deleted, failedCount: failed.count, alreadyAbsentIds: absent)
+                    }
+                    return PhotoDeletionOutcome(deletedIds: deleted, alreadyAbsentIds: absent)
+                }, apply: { applied = $0 }, recordDeleted: { recorded = $0 })
+            XCTAssertEqual(calls, requested.isEmpty ? 0 : 1)
+            XCTAssertEqual(result.deleted, deleted, "partition=\(mask)")
+            XCTAssertEqual(applied, deleted.union(absent))
+            XCTAssertEqual(result.removed, applied)
+            XCTAssertEqual(recorded, deleted.count)
+            XCTAssertEqual(result.errorMessage == nil, failed.isEmpty)
+        }
+    }
 
-        recorded = 5
-        _ = await CleanupDeletion.delete(requestedIds: ["a"], kind: .bursts,
-            sizeById: [:], performDelete: { _ in throw CancellationError() },
-            apply: { _ in }, recordDeleted: { recorded = $0 })
-        XCTAssertEqual(recorded, 0, "A cancelled delete must not keep a stale count")
-
-        recorded = 5
-        _ = await CleanupDeletion.delete(requestedIds: ["a"], kind: .bursts,
-            sizeById: [:], performDelete: { _ in throw PhotoServiceError.userDeclined(alreadyAbsentIds: []) },
-            apply: { _ in }, recordDeleted: { recorded = $0 })
-        XCTAssertEqual(recorded, 0)
-
-        let partial = await CleanupDeletion.delete(requestedIds: ["ok", "bad"], kind: .bursts,
-            sizeById: [:], performDelete: { _ in
-                throw PhotoServiceError.partialDeletion(succeededIds: ["ok"], failedCount: 1)
-            }, apply: { _ in })
-        XCTAssertEqual(partial.deleted, ["ok"])
+    func testDeclineAndCancellationResetDeletionCount() async {
+        for error: Error in [CancellationError(), PhotoServiceError.userDeclined(alreadyAbsentIds: [])] {
+            var recorded = 5
+            let result = await CleanupDeletion.delete(requestedIds: ["a"], kind: .bursts, sizeById: [:],
+                performDelete: { _ in throw error }, apply: { _ in }, recordDeleted: { recorded = $0 })
+            XCTAssertTrue(result.deleted.isEmpty)
+            XCTAssertEqual(recorded, 0)
+        }
     }
 
     func testSearchSurvivesUnchangedAndReducedIndex() async {
@@ -373,23 +382,27 @@ final class CleanupFeaturesTests: XCTestCase {
 
     func testSnapshotRetriesAreBoundedAndDateFollowsStatistics() async {
         defer { ScanResults.resetForTesting() }
-        var calls = 0
-        let changing = WidgetSnapshotCoordinator(statistics: {
-            calls += 1
-            ScanResults.invalidate()
-            return MediaLibraryStats()
-        }, photoAuthorization: { .authorized })
-        let unavailable = await changing.currentSnapshot()
-        XCTAssertNil(unavailable)
-        XCTAssertEqual(calls, 2)
-        var measuredAt = Date.distantFuture
-        let stable = WidgetSnapshotCoordinator(statistics: {
-            measuredAt = .now
-            return MediaLibraryStats()
-        }, photoAuthorization: { .limited })
-        let snapshot = await stable.currentSnapshot()
-        XCTAssertGreaterThanOrEqual(snapshot?.date ?? .distantPast, measuredAt)
-        XCTAssertTrue(snapshot?.isLimited == true)
+        for limited in [false, true] {
+            for invalidated in 0..<4 {
+                ScanResults.resetForTesting()
+                var calls = 0
+                var finished = Date.distantFuture
+                let coordinator = WidgetSnapshotCoordinator(statistics: {
+                    if invalidated & (1 << calls) != 0 { ScanResults.invalidate() }
+                    calls += 1
+                    finished = .now
+                    return MediaLibraryStats()
+                }, photoAuthorization: { limited ? .limited : .authorized })
+                let snapshot = await coordinator.currentSnapshot()
+                XCTAssertEqual(calls, invalidated & 1 == 0 ? 1 : 2)
+                if invalidated == 3 {
+                    XCTAssertNil(snapshot)
+                } else {
+                    XCTAssertEqual(snapshot?.isLimited, limited)
+                    XCTAssertGreaterThanOrEqual(snapshot?.date ?? .distantPast, finished)
+                }
+            }
+        }
     }
 
     func testConcurrentSnapshotRequestsShareEnumeration() async {

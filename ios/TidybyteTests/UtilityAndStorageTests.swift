@@ -88,6 +88,50 @@ final class UtilityAndStorageTests: XCTestCase {
         XCTAssertFalse(stored)
     }
 
+    func testThumbnailWritesFollowInvalidationsSinceEachLoadsOwnStamp() async {
+        enum Change: CaseIterable {
+            case unrelated, editA, editB, flush
+
+            func apply(to cache: ImageCache) async {
+                switch self {
+                case .unrelated: await cache.removeAllVariants(of: "other")
+                case .editA: await cache.removeAllVariants(of: "a")
+                case .editB: await cache.removeAllVariants(of: "b")
+                case .flush: await cache.removeAll()
+                }
+            }
+
+            func invalidates(_ id: String) -> Bool {
+                self == .flush || (self == .editA && id == "a") || (self == .editB && id == "b")
+            }
+        }
+        let image = makeTestImage()
+        for first in Change.allCases {
+            for second in Change.allCases {
+                for last in Change.allCases {
+                    let cache = ImageCache()
+                    let a = await cache.stamp(for: "a")
+                    await first.apply(to: cache)
+                    let b = await cache.stamp(for: "b")
+                    await second.apply(to: cache)
+                    for (id, stamp, valid) in [("a", a, !first.invalidates("a") && !second.invalidates("a")),
+                                               ("b", b, !second.invalidates("b"))] {
+                        let wrote = await cache.setImage(image, for: id, assetId: id, ifStamp: stamp)
+                        XCTAssertEqual(wrote, valid)
+                    }
+                    await last.apply(to: cache)
+                    for (id, stamp, changes) in [("a", a, [first, second, last]), ("b", b, [second, last])] {
+                        let wrote = await cache.setImage(image, for: id, assetId: id, ifStamp: stamp)
+                        XCTAssertEqual(wrote, !changes.contains { $0.invalidates(id) })
+                        let fresh = await cache.stamp(for: id)
+                        let reloaded = await cache.setImage(image, for: id, assetId: id, ifStamp: fresh)
+                        XCTAssertTrue(reloaded)
+                    }
+                }
+            }
+        }
+    }
+
     // MARK: - Resource cache
 
     func testResourceCacheReusesAnUnchangedAsset() {
@@ -173,15 +217,25 @@ final class UtilityAndStorageTests: XCTestCase {
     /// Duplicate scans and exports drop one asset at a time, thousands of
     /// times: that must never wipe the rest of the cache.
     func testResourceCacheKeepsOtherAssetsThroughManyRemovals() {
-        let cache = ResourceCache()
-        _ = cache.resources(id: "a", modifiedAt: nil, stamp: cache.stamp()) { facts() }
-        for index in 0..<20_000 { cache.remove(["removed-\(index)"]) }
-        var reads = 0
-        _ = cache.resources(id: "a", modifiedAt: nil, stamp: cache.stamp()) { reads += 1; return facts() }
-        XCTAssertEqual(reads, 0)
+        for count in [9_999, 10_000, 10_001, 20_000] {
+            for keepsStampOpen in [false, true] {
+                let cache = ResourceCache()
+                let ids = ["retained-a", "retained-b"]
+                XCTAssertEqual(readAll(cache, ids), ids)
+                let stamp = cache.stamp()
+                if !keepsStampOpen { cache.release(stamp) }
+                for index in 0..<count { cache.remove(["removed-\(index)"]) }
+                XCTAssertEqual(readAll(cache, ids), [])
+                if keepsStampOpen {
+                    _ = cache.resources(id: "removed-0", modifiedAt: nil, stamp: stamp) { facts() }
+                    cache.release(stamp)
+                    XCTAssertEqual(readAll(cache, ["removed-0"]), ["removed-0"])
+                }
+            }
+        }
     }
 
-    /// Pruning removals (on later removals and on releases) must keep the
+    /// Pruning removals when fetches release their stamps must keep the
     /// ones a still-open fetch needs: its stale read of "a" is not kept.
     func testResourceCachePruningKeepsRemovalsAnOpenFetchNeeds() {
         let cache = ResourceCache()
@@ -223,6 +277,30 @@ final class UtilityAndStorageTests: XCTestCase {
         XCTAssertEqual(readAll(cache, ["a", "b", "c"]), ["b"])
     }
 
+    func testStaleFetchCannotRepopulateRemovedResourcesForAnyChangeSubsets() {
+        let ids = ["a", "b", "c"]
+        for first in 0..<8 {
+            for second in 0..<8 {
+                let cache = ResourceCache()
+                _ = readAll(cache, ids)
+                let stamp = cache.stamp()
+                for mask in [first, second] {
+                    let changed = ids.indices.filter { mask & (1 << $0) != 0 }.map { ids[$0] }
+                    cache.apply(.assets(removedOrChanged: changed))
+                    cache.apply(.unknown)
+                    cache.apply(.unaffected)
+                }
+                for id in ids {
+                    _ = cache.resources(id: id, modifiedAt: nil, stamp: stamp) { facts() }
+                }
+                cache.release(stamp)
+                let invalidated = ids.indices.filter { (first | second) & (1 << $0) != 0 }.map { ids[$0] }
+                XCTAssertEqual(readAll(cache, ids), invalidated)
+                XCTAssertEqual(readAll(cache, ids), [])
+            }
+        }
+    }
+
     /// One build with a stale-refresh budget of `limit`. Returns the ids read.
     private func refreshBuild(_ cache: ResourceCache, _ ids: [String], limit: Int) -> [String] {
         var budget = cache.staleRefreshBudget(limit)
@@ -237,6 +315,49 @@ final class UtilityAndStorageTests: XCTestCase {
 
     /// A launch the next day finds every entry past `maxAge`. A build reuses
     /// them and re-reads only as many as its budget allows.
+    func testRefreshBudgetCapsStaleReadsAndAlwaysAdmitsAMissingAsset() {
+        for count in 0...8 {
+            let ids = (0..<count).map { "cached-" + String($0) }
+            for limit in 0...(count + 1) {
+                let clock = TestClock()
+                let cache = ResourceCache(now: { clock.now })
+                _ = readAll(cache, ids)
+                clock.now += ResourceCache.maxAge + 1
+                let order = Array(ids.reversed())
+                let first = refreshBuild(cache, ["missing"] + order, limit: limit)
+                XCTAssertEqual(first, ["missing"] + order.prefix(limit))
+                let second = refreshBuild(cache, order + ["missing"], limit: count)
+                XCTAssertEqual(second, Array(order.dropFirst(limit)))
+                XCTAssertEqual(refreshBuild(cache, ids + ["missing"], limit: count), [])
+            }
+        }
+    }
+
+    func testReadDiagnosticsDistinguishFreshMissEditedAndStale() {
+        let clock = TestClock()
+        let cache = ResourceCache(now: { clock.now })
+        let initial = clock.now
+        let edited = initial.addingTimeInterval(10)
+        var budget = ResourceCache.StaleRefreshBudget.unlimited
+        var causes: [ResourceCache.ReadCause] = []
+        let stamp = cache.stamp()
+        defer { cache.release(stamp) }
+
+        func read(_ date: Date) {
+            _ = cache.resources(
+                id: "photo", modifiedAt: date, stamp: stamp, staleRefreshes: &budget,
+                onRead: { causes.append($0) }
+            ) { facts() }
+        }
+
+        read(initial)
+        read(initial)
+        read(edited)
+        clock.now += ResourceCache.maxAge + 1
+        read(edited)
+        XCTAssertEqual(causes, [.cacheMiss, .versionChanged, .staleRefresh])
+    }
+
     func testStaleEntriesAreRefreshedWithinTheBudgetOnly() {
         let clock = TestClock()
         let cache = ResourceCache(now: { clock.now })
@@ -263,14 +384,30 @@ final class UtilityAndStorageTests: XCTestCase {
 
     /// A new or edited asset is always read, whatever the budget.
     func testBudgetNeverHoldsBackAMissingRead() {
-        let cache = ResourceCache()
-        var budget = ResourceCache.StaleRefreshBudget(remaining: 0, readAtOrBefore: .distantPast)
-        var reads = 0
-        _ = cache.resources(id: "new", modifiedAt: nil, stamp: cache.stamp(), staleRefreshes: &budget) { reads += 1; return facts() }
-        XCTAssertEqual(reads, 1)
-        let edited = Date(timeIntervalSince1970: 1)
-        _ = cache.resources(id: "new", modifiedAt: edited, stamp: cache.stamp(), staleRefreshes: &budget) { reads += 1; return facts() }
-        XCTAssertEqual(reads, 2)
+        let dates: [Date?] = [nil, Date(timeIntervalSince1970: 0), Date(timeIntervalSince1970: 1)]
+        for limit in 0...2 {
+            for original in dates {
+                for latest in dates {
+                    let cache = ResourceCache()
+                    let stamp = cache.stamp()
+                    var budget = ResourceCache.StaleRefreshBudget(remaining: limit, readAtOrBefore: .distantPast)
+                    var reads = 0
+                    func get(_ modificationDate: Date?) -> Int64 {
+                        cache.resources(id: "photo", modifiedAt: modificationDate, stamp: stamp, staleRefreshes: &budget) {
+                            reads += 1
+                            return facts(size: Int64(reads))
+                        }.fileSize
+                    }
+                    XCTAssertEqual(get(original), 1)
+                    let expectedReads = original == latest ? 1 : 2
+                    XCTAssertEqual(get(latest), Int64(expectedReads))
+                    XCTAssertEqual(get(latest), Int64(expectedReads))
+                    XCTAssertEqual(reads, expectedReads)
+                    XCTAssertEqual(budget.remaining, limit)
+                    cache.release(stamp)
+                }
+            }
+        }
     }
 
     /// Pull-to-refresh makes entries due, without a full re-read, and each
@@ -290,16 +427,44 @@ final class UtilityAndStorageTests: XCTestCase {
     /// Nil change details mean "nothing changed" only for a whole-library
     /// baseline. With a narrow one (the first fetch was the screenshots), an
     /// edit elsewhere also gives nil, and its old thumbnail must go.
+    func testLargestFirstAndAllMediaKeepFullLibraryChangeDetail() {
+        let filters: [SwipeFilter] = [.allMedia, .largestFirst, .screenshots, .worstShots, .notInAnyAlbum,
+                                      .specificAlbum(id: "album"), .allMediaBefore(date: .now), .notSwipedYet,
+                                      .customAssetIds(["one"])]
+        for filter in filters {
+            let full = filter == .allMedia || filter == .largestFirst
+            let effects: [(LibraryChangeEffect.Details?, LibraryChangeEffect)] = [
+                (nil, full ? .unaffected : .unknown),
+                (.init(isIncremental: true, removedOrChanged: ["a"]), full ? .assets(removedOrChanged: ["a"]) : .unknown),
+                (.init(isIncremental: false, removedOrChanged: []), .unknown)
+            ]
+            for (detail, expected) in effects {
+                XCTAssertEqual(LibraryChangeEffect(baselineIsFullLibrary: filter.usesFullLibraryBaseline,
+                                                   details: detail), expected)
+            }
+        }
+    }
+
     func testNilDetailsAreUnaffectedOnlyForAWholeLibraryBaseline() {
-        XCTAssertEqual(LibraryChangeEffect(baselineIsFullLibrary: true, details: nil), .unaffected)
-        XCTAssertEqual(LibraryChangeEffect(baselineIsFullLibrary: false, details: nil), .unknown)
-        XCTAssertEqual(LibraryChangeEffect(baselineIsFullLibrary: nil, details: nil), .unknown)
-        let incremental = LibraryChangeEffect.Details(isIncremental: true, removedOrChanged: ["a"])
-        XCTAssertEqual(LibraryChangeEffect(baselineIsFullLibrary: true, details: incremental), .assets(removedOrChanged: ["a"]))
-        // A narrow baseline's details list only its own assets: no complete diff.
-        XCTAssertEqual(LibraryChangeEffect(baselineIsFullLibrary: false, details: incremental), .unknown)
-        let whole = LibraryChangeEffect.Details(isIncremental: false, removedOrChanged: [])
-        XCTAssertEqual(LibraryChangeEffect(baselineIsFullLibrary: true, details: whole), .unknown)
+        let ids = ["a", "b", "c"]
+        for full in [nil, false, true] {
+            let noDetails = LibraryChangeEffect(baselineIsFullLibrary: full, details: nil)
+            XCTAssertEqual(noDetails, full == true ? .unaffected : .unknown)
+            for incremental in [true, false] {
+                for mask in 0..<8 {
+                    let changed = ids.indices.filter { mask & (1 << $0) != 0 }.map { ids[$0] }
+                    let details = LibraryChangeEffect.Details(isIncremental: incremental, removedOrChanged: changed)
+                    let effect = LibraryChangeEffect(baselineIsFullLibrary: full, details: details)
+                    let completeDiff = full == true && incremental
+                    XCTAssertEqual(effect, completeDiff ? .assets(removedOrChanged: changed) : .unknown)
+                    let cache = ResourceCache()
+                    _ = readAll(cache, ids)
+                    cache.apply(noDetails)
+                    cache.apply(effect)
+                    XCTAssertEqual(readAll(cache, ids), completeDiff ? changed : [])
+                }
+            }
+        }
     }
 
     /// A build that saw as many ids as the cache holds can still leave an
@@ -376,32 +541,194 @@ final class UtilityAndStorageTests: XCTestCase {
         XCTAssertEqual(readAll(next, ["a", "b"]), ["a"])
     }
 
-    /// A file from another format version has valid items; only the version
-    /// keeps them out.
     func testFileWithAnotherVersionIsIgnored() throws {
-        let url = temporaryCacheURL()
-        let first = ResourceCache(fileURL: url)
-        first.loadIfNeeded()
-        _ = readAll(first, ["a"])
-        first.saveIfDirty()
-        let data = try Data(contentsOf: url)
-        var stored = try XCTUnwrap(PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
-        XCTAssertEqual(stored["version"] as? Int, ResourceCache.fileVersion)
-        stored["version"] = ResourceCache.fileVersion + 1
-        try PropertyListSerialization.data(fromPropertyList: stored, format: .binary, options: 0).write(to: url)
+        let ids = ["a", "b", "c"]
+        for mask in 0..<8 {
+            let present = ids.indices.filter { mask & (1 << $0) != 0 }.map { ids[$0] }
+            let url = temporaryCacheURL()
+            let first = ResourceCache(fileURL: url)
+            first.loadIfNeeded()
+            _ = readAll(first, present)
+            first.markAllStale() // Also persist the empty fixture.
+            first.saveIfDirty()
+            let data = try Data(contentsOf: url)
+            var stored = try XCTUnwrap(PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
+            XCTAssertEqual(stored["version"] as? Int, ResourceCache.fileVersion)
+            for version in [ResourceCache.fileVersion - 1, ResourceCache.fileVersion, ResourceCache.fileVersion + 1] {
+                for format in [PropertyListSerialization.PropertyListFormat.xml, .binary] {
+                    stored["version"] = version
+                    try PropertyListSerialization.data(fromPropertyList: stored, format: format, options: 0).write(to: url)
+                    let next = ResourceCache(fileURL: url)
+                    next.loadIfNeeded()
+                    XCTAssertEqual(next.count, version == ResourceCache.fileVersion ? present.count : 0)
+                }
+            }
+        }
+    }
 
-        let next = ResourceCache(fileURL: url)
-        next.loadIfNeeded()
-        XCTAssertEqual(next.count, 0)
+    func testEvictedResourcesCannotBePublishedByAnInFlightSave() throws {
+        let ids = ["a", "b", "c"]
+        for mask in 1..<8 {
+            let removed = ids.indices.filter { mask & (1 << $0) != 0 }.map { ids[$0] }
+            let survivors = Set(ids).subtracting(removed)
+            for pruneFromLibrary in [false, true] {
+                let url = temporaryCacheURL()
+                let cache = ResourceCache(fileURL: url)
+                cache.loadIfNeeded()
+                _ = readAll(cache, ids)
+                let oldStamp = cache.stamp()
+                defer { cache.release(oldStamp) }
+                var stages = 0
+                cache.saveIfDirty { data, staging in
+                    stages += 1
+                    if stages == 1 {
+                        if pruneFromLibrary { cache.retainOnly(survivors) } else { cache.remove(removed) }
+                        // An old fetch can still finish after the removal.
+                        for id in removed {
+                            _ = cache.resources(id: id, modifiedAt: nil, stamp: oldStamp) { self.facts() }
+                        }
+                    }
+                    try data.write(to: staging)
+                }
+                XCTAssertEqual(stages, 2)
+                XCTAssertEqual(cache.count, survivors.count)
+                let next = ResourceCache(fileURL: url)
+                next.loadIfNeeded()
+                XCTAssertEqual(readAll(next, ids), removed)
+            }
+        }
+    }
+
+    func testDelayedClearsRemoveOnlyFilesFromBeforeTheirPermissionReset() throws {
+        let ids = ["a", "b", "c"]
+        for mask in 0..<8 {
+            let fresh = ids.indices.filter { mask & (1 << $0) != 0 }.map { ids[$0] }
+            for clearCount in 1...2 {
+                for failRetry in [false, true] {
+                    let url = temporaryCacheURL()
+                    let cache = ResourceCache(fileURL: url)
+                    cache.loadIfNeeded()
+                    _ = readAll(cache, ["prior-file"])
+                    cache.saveIfDirty()
+                    _ = readAll(cache, ["staged"])
+                    let prior = cache.stamp()
+                    defer { cache.release(prior) }
+                    let clears = DispatchGroup()
+                    var attempts = 0
+                    cache.saveIfDirty { data, staging in
+                        attempts += 1
+                        if attempts == 1 {
+                            for offset in 1...clearCount {
+                                // The writer owns fileLock. A clear must invalidate
+                                // memory immediately, even while disk I/O is blocked.
+                                DispatchQueue.global().async(group: clears) { cache.removeAll() }
+                                let deadline = DispatchTime.now() + .seconds(5)
+                                var observed = prior
+                                repeat {
+                                    observed = cache.stamp()
+                                    cache.release(observed)
+                                } while observed < prior + offset && DispatchTime.now() < deadline
+                                XCTAssertEqual(observed, prior + offset)
+                            }
+                            XCTAssertEqual(cache.count, 0)
+                            _ = cache.resources(id: "outdated-fetch", modifiedAt: nil, stamp: prior) { self.facts() }
+                            XCTAssertEqual(cache.count, 0)
+                            _ = self.readAll(cache, fresh)
+                        } else if failRetry {
+                            throw CocoaError(.fileWriteUnknown)
+                        }
+                        try data.write(to: staging)
+                    }
+                    XCTAssertEqual(clears.wait(timeout: .now() + .seconds(5)), .success)
+                    XCTAssertEqual(attempts, 2)
+                    let hasFreshFile = !fresh.isEmpty && !failRetry
+                    XCTAssertEqual(FileManager.default.fileExists(atPath: url.path), hasFreshFile)
+                    let reopened = ResourceCache(fileURL: url)
+                    reopened.loadIfNeeded()
+                    XCTAssertEqual(reopened.count, hasFreshFile ? fresh.count : 0)
+                    if hasFreshFile { XCTAssertEqual(readAll(reopened, fresh), []) }
+                    XCTAssertEqual(cache.count, fresh.count)
+                    if failRetry && !fresh.isEmpty {
+                        cache.saveIfDirty()
+                        let retried = ResourceCache(fileURL: url)
+                        retried.loadIfNeeded()
+                        XCTAssertEqual(retried.count, fresh.count)
+                        XCTAssertEqual(readAll(retried, fresh), [])
+                    }
+                }
+            }
+        }
+    }
+
+    func testInterruptedResourceSavesLeaveAPreviousFileAndCanRetry() throws {
+        let ids = ["a", "b", "c", "d"]
+        for failedStage in 0...3 {
+            let url = temporaryCacheURL()
+            let cache = ResourceCache(fileURL: url)
+            cache.loadIfNeeded()
+            _ = readAll(cache, ids)
+            cache.saveIfDirty()
+            let previous = try Data(contentsOf: url)
+            cache.remove(["a"])
+            var stages = 0
+            cache.saveIfDirty { data, staging in
+                try data.write(to: staging)
+                stages += 1
+                if stages == failedStage { throw CocoaError(.fileWriteUnknown) }
+                cache.remove([ids[stages]])
+            }
+            XCTAssertEqual(stages, failedStage == 0 ? 3 : failedStage)
+            XCTAssertEqual(try Data(contentsOf: url), previous)
+            cache.saveIfDirty()
+            let next = ResourceCache(fileURL: url)
+            next.loadIfNeeded()
+            let missing = failedStage == 0 ? ids : Array(ids.prefix(failedStage))
+            XCTAssertEqual(readAll(next, ids), missing)
+        }
     }
 
     func testUnreadableFileIsIgnored() throws {
         let url = temporaryCacheURL()
-        try Data("not a property list".utf8).write(to: url)
-        let cache = ResourceCache(fileURL: url)
-        cache.loadIfNeeded()
-        XCTAssertEqual(cache.count, 0)
-        XCTAssertEqual(readAll(cache, ["a"]), ["a"])
+        let original = ResourceCache(fileURL: url)
+        original.loadIfNeeded()
+        _ = readAll(original, ["a", "b", "c"])
+        original.saveIfDirty()
+        let complete = try Data(contentsOf: url)
+        // A binary plist needs its trailer. Even a nearly complete file must
+        // recover on the next successful read and save.
+        for length in [0, 1, complete.count / 2, complete.count - 1] {
+            try complete.prefix(length).write(to: url)
+            let cache = ResourceCache(fileURL: url)
+            cache.loadIfNeeded()
+            XCTAssertEqual(cache.count, 0)
+            XCTAssertEqual(readAll(cache, ["a"]), ["a"])
+            cache.saveIfDirty()
+            let reopened = ResourceCache(fileURL: url)
+            reopened.loadIfNeeded()
+            XCTAssertEqual(readAll(reopened, ["a", "b", "c"]), ["b", "c"])
+        }
+    }
+
+    func testReadsArrivingDuringASaveRemainDirtyForTheNextCheckpoint() {
+        let ids = ["a", "b", "c"]
+        for mask in 0..<8 {
+            let late = ids.indices.filter { mask & (1 << $0) != 0 }.map { ids[$0] }
+            let url = temporaryCacheURL()
+            let cache = ResourceCache(fileURL: url)
+            cache.loadIfNeeded()
+            _ = readAll(cache, ["original"])
+            cache.saveIfDirty { data, staging in
+                _ = self.readAll(cache, late)
+                try data.write(to: staging)
+            }
+            let first = ResourceCache(fileURL: url)
+            first.loadIfNeeded()
+            XCTAssertEqual(readAll(first, ["original"] + late), late)
+            cache.saveIfDirty()
+            let next = ResourceCache(fileURL: url)
+            next.loadIfNeeded()
+            XCTAssertEqual(readAll(next, ["original"] + late), [])
+        }
     }
 
     private final class TestClock: @unchecked Sendable {

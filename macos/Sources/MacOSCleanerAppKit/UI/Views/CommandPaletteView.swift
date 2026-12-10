@@ -8,7 +8,7 @@ struct CommandPaletteView: View {
     @State private var query = ""
     @FocusState private var isFocused: Bool
 
-    private var commands: [PaletteCommand] {
+    static func commands(language: AppLanguage?) -> [PaletteCommand] {
         var values = [
             PaletteCommand(
                 id: "scan",
@@ -47,7 +47,7 @@ struct CommandPaletteView: View {
         values.append(contentsOf: AppDestination.available.map { destination in
             PaletteCommand(
                 id: destination.id,
-                title: destination.title(language: model.languageStore.activeOverride),
+                title: destination.title(language: language),
                 subtitle: String(localized: "Open this Tidybyte area"),
                 icon: destination.icon,
                 action: .destination(destination)
@@ -57,6 +57,7 @@ struct CommandPaletteView: View {
     }
 
     private var filteredCommands: [PaletteCommand] {
+        let commands = Self.commands(language: model.languageStore.activeOverride)
         let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return commands }
         return commands.filter {
@@ -127,7 +128,7 @@ struct CommandPaletteView: View {
     }
 }
 
-private struct PaletteCommand: Identifiable {
+struct PaletteCommand: Identifiable {
     enum Action {
         case scan
         case settings

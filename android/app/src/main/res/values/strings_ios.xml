@@ -560,6 +560,7 @@
     <string name="no_screen_recordings_were_found">No screen recordings were found.</string>
     <string name="no_videos_larger_than_n_mb_lower_the_threshold_or_switch_to">No videos larger than %d MB. Lower the threshold or switch to All/Photos.</string>
     <string name="none">None</string>
+    <string name="none_found_in_the_photos_scanned_so_far">None found in the photos scanned so far.</string>
     <string name="not_asked_yet">Not Asked Yet</string>
     <string name="not_enough_space">Not Enough Space</string>
     <string name="not_now">Not Now</string>
@@ -572,6 +573,7 @@
     <string name="not_scanned">Not scanned</string>
     <string name="notes_tickets_receipts_and_boards_you_photographed_are_often">Notes, tickets, receipts and boards you photographed are often out of date after a few weeks.</string>
     <string name="nothing_leaves_your_device">Nothing Leaves Your Device</string>
+    <string name="nothing_yet">Nothing Yet</string>
     <string name="nothing_is_selected_tap_the_circles_to_pick_or_tap_select_al">Nothing is selected. Tap the circles to pick, or tap Select All.</string>
     <string name="nothing_is_selected_tap_the_circles_to_pick">Nothing is selected. Tap the circles to pick.</string>
     <string name="nothing_marked_to_convert">Nothing marked to convert</string>
@@ -602,6 +604,9 @@
     <string name="out_of_focus_poorly_lit">Out-of-focus &amp; poorly lit</string>
     <string name="overexposed">Overexposed</string>
     <string name="page_n_of_n">Page %1$d of %2$d</string>
+    <string name="pause">Pause</string>
+    <string name="paused">Paused</string>
+    <string name="paused_while_this_device_cools_down">Paused while this device cools down</string>
     <string name="permissions">Permissions</string>
     <string name="pets">Pets</string>
     <string name="photo">Photo</string>
@@ -616,6 +621,7 @@
     <string name="photos_before_a_date">Photos Before a Date</string>
     <string name="photos_move_less_and_do_not_tilt_when_you_swipe_after_you_de">Photos move less and do not tilt when you swipe. After you decide, the photo fades out.</string>
     <string name="photos_not_organized_into_your_albums">Photos not organized into your albums</string>
+    <string name="photos_scanned_n_of_n">Photos scanned: %1$d of %2$d</string>
     <string name="photos_taken_close_together">Photos taken close together</string>
     <string name="photos_you_haven_t_reviewed_yet">Photos you haven\'t reviewed yet</string>
     <string name="photos_you_kept_skipped_or_added_to_albums_here_show_again_p">Photos you kept, skipped or added to albums here show again. Photos marked for deletion stay marked.</string>
@@ -664,6 +670,7 @@
     <string name="resize_to_2k_maximum_savings">Resize to 2K, maximum savings</string>
     <string name="resize_to_3k_good_savings">Resize to 3K, good savings</string>
     <string name="resolution">Resolution</string>
+    <string name="resume">Resume</string>
     <string name="resume_session">Resume Session</string>
     <string name="returns_to_the_swipe_home">Returns to the swipe home</string>
     <string name="reverts_your_last_swipe">Reverts your last swipe</string>
@@ -693,6 +700,7 @@
     <string name="saved_scans_cleared">Saved scans cleared</string>
     <string name="saving_copy_n_of_n">Saving copy %1$d of %2$d</string>
     <string name="scan_again">Scan Again</string>
+    <string name="scan_more">Scan More</string>
     <string name="scan_type">Scan Type</string>
     <string name="scan_in_cleanup_to_estimate_recoverable_google_photos_storag">Scan in Cleanup to estimate recoverable Google Photos storage.</string>
     <string name="scan_your_library_for_exact_and_visually_similar_duplicates">Scan your library for exact and visually similar duplicates.</string>
@@ -720,6 +728,7 @@
     <string name="select_album">Select Album</string>
     <string name="select_all">Select All</string>
     <string name="select_extras">Select Extras</string>
+    <string name="select_and_delete_once_the_scan_finishes">Select and delete once the scan finishes.</string>
     <string name="select_photo">Select photo</string>
     <string name="select_video">Select video</string>
     <string name="selfies">Selfies</string>
@@ -757,6 +766,9 @@
     <string name="skip">Skip</string>
     <string name="skipped">Skipped</string>
     <string name="skips_the_introduction_and_asks_for_photo_access_later">Skips the introduction and asks for photo access later</string>
+    <string name="slowed_down_to_free_up_memory">Slowed down to free up memory</string>
+    <string name="slowed_down_to_keep_this_device_cool">Slowed down to keep this device cool</string>
+    <string name="slowed_down_to_save_battery">Slowed down to save battery</string>
     <string name="smallest_change_that_fits_the_size_limit">Smallest change that fits the size limit</string>
     <string name="smart_categories">Smart Categories</string>
     <string name="smart_category_sensitivity">Smart Category Sensitivity</string>
@@ -897,7 +909,6 @@
     <string name="your_savings">Your Savings</string>
     <string name="your_choice">Your choice</string>
     <string name="your_device_language_is_not_translated_yet_so_tidybyte_is_us">Your device language is not translated yet, so TidyByte is using English. Pick a language above to override.</string>
-    <string name="your_library_changed_during_analysis_scan_again_for_current">Your library changed during analysis. Scan again for current results.</string>
     <string name="your_library_changed_during_analysis_try_worst_shots_again">Your library changed during analysis. Try Worst Shots again.</string>
     <string name="your_library_changed_scan_again_before_searching">Your library changed. Scan again before searching.</string>
     <string name="your_library_is_empty">Your library is empty.</string>

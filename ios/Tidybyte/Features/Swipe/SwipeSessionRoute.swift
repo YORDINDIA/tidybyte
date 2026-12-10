@@ -22,7 +22,7 @@ extension SwipeFilter {
     var deckKey: String? {
         switch self {
         case .allMedia: "allMedia"
-        case .allMediaBefore(let date): "allMediaBefore.\(Self.dayKey(date))"
+        case .allMediaBefore(let date, _): "allMediaBefore.\(Self.dayKey(date))"
         case .notInAnyAlbum: "notInAnyAlbum"
         case .specificAlbum(let id): "album.\(id)"
         case .notSwipedYet: "notSwipedYet"

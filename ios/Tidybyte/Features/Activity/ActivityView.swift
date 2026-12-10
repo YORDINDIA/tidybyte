@@ -12,10 +12,6 @@ struct ActivityView: View {
     @Environment(LibraryChangeMonitor.self) private var libraryMonitor
     @Environment(AppNavigation.self) private var appNavigation
     @State private var selectedDay: Date?
-    /// Read by the formatted values below: the environment is what makes this
-    /// row re-render on a language change. `Formatters` resolves against
-    /// `Locale.current` on its own, which never changes.
-    @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -100,7 +96,7 @@ struct ActivityView: View {
                 let pills = [
                     (value: "\(viewModel.summary.lifetimeItemCount)", label: L10n.string("items, all time")),
                     (value: "\(viewModel.summary.activeDayCount)", label: L10n.format("%lld active day, 30 days", fallback: "%lld active days, 30 days", viewModel.summary.activeDayCount)),
-                    (value: bytesLabel(viewModel.summary.monthFreedBytes), label: L10n.string("this month"))
+                    (value: Self.bytesLabel(viewModel.summary.monthFreedBytes), label: L10n.string("this month"))
                 ]
                 if dynamicTypeSize.isAccessibilitySize {
                     VStack(spacing: Spacing.md) {
@@ -132,7 +128,7 @@ struct ActivityView: View {
     }
 
     /// Byte label that never renders a bare "Zero KB" for a real cleanup.
-    private func bytesLabel(_ bytes: Int64) -> String {
+    private static func bytesLabel(_ bytes: Int64) -> String {
         bytes > 0 ? bytes.formattedFileSize : "—"
     }
 
@@ -183,25 +179,20 @@ struct ActivityView: View {
                 .chartXSelection(value: $selectedDay)
                 // A Chart is one opaque accessibility element by default, so a
                 // VoiceOver user hears "chart" and nothing else. Summarize the
-                // data and let swipe up/down step through active days.
+                // data and let swipe up/down step through the chart’s days.
                 .accessibilityElement()
                 .accessibilityLabel("Space cleaned up per day over the last 30 days")
-                .accessibilityValue(chartAccessibilityValue)
+                .accessibilityValue(Self.chartAccessibilityValue(for: selectedDay, in: viewModel.summary))
                 .accessibilityAdjustableAction { direction in
-                    switch direction {
-                    case .increment: stepSelectedDay(by: 1)
-                    case .decrement: stepSelectedDay(by: -1)
-                    @unknown default: break
-                    }
+                    selectedDay = Self.chartDay(after: direction, from: selectedDay, in: viewModel.summary.daily)
                 }
 
-                Text("\(bytesLabel(viewModel.summary.last30DaysFreedBytes)) cleaned up in the last 30 days")
+                Text("\(Self.bytesLabel(viewModel.summary.last30DaysFreedBytes)) cleaned up in the last 30 days")
                     .font(.caption)
                     .foregroundStyle(.secondary)
 
-                if let selectedDay,
-                   let match = viewModel.summary.daily.first(where: { Calendar.current.isDate($0.day, inSameDayAs: selectedDay) }) {
-                    Text(verbatim: "\(Formatters.mediumDate(match.day)) · \(bytesLabel(match.bytes))")
+                if let detail = Self.dayLabel(for: selectedDay, in: viewModel.summary.daily) {
+                    Text(verbatim: detail)
                         .font(.caption.bold())
                         .foregroundStyle(Color.successText)
                 }
@@ -209,25 +200,25 @@ struct ActivityView: View {
         }
     }
 
-    private var chartAccessibilityValue: String {
-        let buckets = viewModel.summary.daily
-        guard !buckets.isEmpty else { return L10n.string("No activity") }
-        if let selectedDay,
-           let match = buckets.first(where: { Calendar.current.isDate($0.day, inSameDayAs: selectedDay) }) {
-            return "\(Formatters.mediumDate(match.day)) · \(bytesLabel(match.bytes))"
-        }
-        return L10n.format("%@ cleaned up in the last 30 days", bytesLabel(viewModel.summary.last30DaysFreedBytes))
+    private static func dayLabel(for selectedDay: Date?, in buckets: [CleanupActivitySummary.DayBucket]) -> String? {
+        guard let selectedDay, let match = buckets.first(where: { Calendar.current.isDate($0.day, inSameDayAs: selectedDay) }) else { return nil }
+        return "\(Formatters.mediumDate(match.day)) · \(bytesLabel(match.bytes))"
     }
 
-    private func stepSelectedDay(by delta: Int) {
-        let buckets = viewModel.summary.daily
-        guard !buckets.isEmpty else { return }
-        if let selectedDay,
-           let index = buckets.firstIndex(where: { Calendar.current.isDate($0.day, inSameDayAs: selectedDay) }) {
-            let next = min(buckets.count - 1, max(0, index + delta))
-            self.selectedDay = buckets[next].day
-        } else {
-            self.selectedDay = delta > 0 ? buckets.first?.day : buckets.last?.day
+    static func chartAccessibilityValue(for selectedDay: Date?, in summary: CleanupActivitySummary) -> String {
+        guard !summary.daily.isEmpty else { return L10n.string("No activity") }
+        return dayLabel(for: selectedDay, in: summary.daily)
+            ?? L10n.format("%@ cleaned up in the last 30 days", bytesLabel(summary.last30DaysFreedBytes))
+    }
+
+    static func chartDay(after direction: AccessibilityAdjustmentDirection, from selectedDay: Date?,
+                         in buckets: [CleanupActivitySummary.DayBucket]) -> Date? {
+        guard !buckets.isEmpty else { return selectedDay }
+        let index = selectedDay.flatMap { day in buckets.firstIndex { Calendar.current.isDate($0.day, inSameDayAs: day) } }
+        switch direction {
+        case .increment: return buckets[index.map { min(buckets.count - 1, $0 + 1) } ?? 0].day
+        case .decrement: return buckets[index.map { max(0, $0 - 1) } ?? (buckets.count - 1)].day
+        @unknown default: return selectedDay
         }
     }
 
@@ -247,7 +238,7 @@ struct ActivityView: View {
     }
 
     private func breakdownRow(_ entry: CleanupActivitySummary.ToolBreakdown) -> some View {
-        let sizeText = Text(bytesLabel(entry.bytes))
+        let sizeText = Text(Self.bytesLabel(entry.bytes))
             .font(.caption.bold().monospacedDigit())
             .foregroundStyle(entry.bytes > 0 ? .green : .secondary)
         return Group {
@@ -306,7 +297,7 @@ struct ActivityView: View {
                     .font(.headline)
 
                 ForEach(Array(viewModel.summary.recent.prefix(25).enumerated()), id: \.offset) { _, event in
-                    recentRow(event)
+                    RecentCleanupRow(event: event, color: color(for: event.kind))
                 }
 
                 Text("Only the first 25 are listed. Space freed by cleaning items stored only in iCloud may not be counted.")
@@ -315,62 +306,6 @@ struct ActivityView: View {
                     .padding(.top, Spacing.xs)
             }
         }
-    }
-
-    private func recentRow(_ event: CleanupEvent) -> some View {
-        Group {
-            if dynamicTypeSize.isAccessibilitySize {
-                // Accessibility sizes: the event and its values go full width
-                // below the fixed icon, so they never wrap per word.
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Image(systemName: event.kind.icon)
-                        .font(.caption)
-                        .foregroundStyle(color(for: event.kind))
-                    Text(LocalizedStringKey(event.kind.title))
-                        .font(.subheadline)
-                    Text(Formatters.dateTime(event.date, in: locale))
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                    Text(L10n.format("%lld item", fallback: "%lld items", event.itemCount))
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                    if event.freedBytes > 0 {
-                        Text("-\(event.freedBytes.formattedFileSize)")
-                            .font(.caption.bold().monospacedDigit())
-                            .foregroundStyle(.green)
-                    }
-                }
-            } else {
-                HStack(spacing: Spacing.md) {
-                    Image(systemName: event.kind.icon)
-                        .font(.caption)
-                        .foregroundStyle(color(for: event.kind))
-                        .frame(width: 24)
-
-                    VStack(alignment: .leading, spacing: Spacing.xs) {
-                        Text(LocalizedStringKey(event.kind.title))
-                            .font(.subheadline)
-                        Text(Formatters.dateTime(event.date, in: locale))
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                    }
-
-                    Spacer()
-
-                    VStack(alignment: .trailing, spacing: Spacing.xs) {
-                        Text(L10n.format("%lld item", fallback: "%lld items", event.itemCount))
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                        if event.freedBytes > 0 {
-                            Text("-\(event.freedBytes.formattedFileSize)")
-                                .font(.caption.bold().monospacedDigit())
-                                .foregroundStyle(.green)
-                        }
-                    }
-                }
-            }
-        }
-        .padding(.vertical, Spacing.xs)
     }
 
     // MARK: - Skeleton
@@ -385,5 +320,53 @@ struct ActivityView: View {
                 .frame(height: 160)
         }
         .padding(Spacing.lg)
+    }
+}
+
+struct RecentCleanupRow: View {
+    let event: CleanupEvent
+    let color: Color
+    @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        let icon = Image(systemName: event.kind.icon).font(.caption).foregroundStyle(color)
+        let title = Text(LocalizedStringKey(event.kind.title)).font(.subheadline)
+        let timestamp = Text(Formatters.dateTime(event.date, in: locale)).font(.caption2).foregroundStyle(.secondary)
+        let count = Text(L10n.format("%lld item", fallback: "%lld items", event.itemCount))
+            .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    icon
+                    title
+                    timestamp
+                    count
+                    savings
+                }
+            } else {
+                HStack(spacing: Spacing.md) {
+                    icon.frame(width: 24)
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        title
+                        timestamp
+                    }
+                    Spacer()
+                    VStack(alignment: .trailing, spacing: Spacing.xs) {
+                        count
+                        savings
+                    }
+                }
+            }
+        }
+        .padding(.vertical, Spacing.xs)
+    }
+
+    @ViewBuilder private var savings: some View {
+        if event.freedBytes > 0 {
+            Text("-\(event.freedBytes.formattedFileSize)")
+                .font(.caption.bold().monospacedDigit())
+                .foregroundStyle(.green)
+        }
     }
 }

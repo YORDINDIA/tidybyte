@@ -1150,20 +1150,15 @@ function captureDevice(key, spec, device) {
       if (displayArg) shotArgs.push(`--display=${displayArg.selector}`);
       shotArgs.push(raw);
       const name = `${String(i + 1).padStart(2, "0")}-${screen.slug}.png`;
+      // An interrupted run can leave its raw file behind.
+      rmSync(raw, { force: true });
       const shot = tryRun("xcrun", shotArgs);
-      if (!existsSync(raw)) {
-        // A capture that wrote nothing still gets a row, and that row fails.
-        // Skipping it instead leaves the screen with no row at all, so the
-        // table has nothing to reject and a run where every screenshot failed
-        // would end on `printTable([])` reporting success for zero files.
+      if (!shot.ok || !existsSync(raw)) {
+        rmSync(raw, { force: true });
+        const reason = shot.ok ? "no file written" : "simctl screenshot failed";
         const detail = shot.out.trim() ? ` (${shot.out.trim().split("\n").pop()})` : "";
-        log(`  ✗ ${name}  no file written${detail}`);
-        rows.push({
-          file: name,
-          size: null,
-          ok: false,
-          reason: `no screenshot produced for ${screen.slug}${detail}`,
-        });
+        log(`  ✗ ${name}  ${reason}${detail}`);
+        rows.push({ file: name, size: null, ok: false, reason: `${reason} for ${screen.slug}${detail}` });
         continue;
       }
       stripAlpha(raw, file);

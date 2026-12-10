@@ -9,6 +9,10 @@ struct BlurryPhotosView: View {
     @State private var isCelebrating = false
     @State private var selectedSwipeRoute: SwipeSessionRoute?
     @State private var previewPhoto: AnalyzedPhoto?
+    /// The grid being previewed when the preview opened mid-scan. The live
+    /// list keeps growing and re-sorting, which would move the photo under the
+    /// user; a snapshot holds still, and is read-only.
+    @State private var previewSnapshot: [AssetSummary]?
     @State private var pendingSwipeReview = false
     @State private var cellToDelete: AnalyzedPhoto?
     @AppStorage(AppPreferences.Key.blurSensitivity) private var blurSensitivityRaw: String = BlurSensitivity.medium.rawValue
@@ -20,38 +24,31 @@ struct BlurryPhotosView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    static func errorBanner(_ message: String, onDismiss: @escaping () -> Void) -> ToolErrorBanner {
+        ToolErrorBanner(message: .runtimeText(message), title: .runtimeText(CleanupTool.blurry.name), onDismiss: onDismiss)
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             // Non-modal error surface. Replaces the OK-only alert: an alert
             // interrupts the task and costs a tap to dismiss, and it left the
             // screen exactly as it already was.
             if let message = viewModel.errorMessage {
-                ToolErrorBanner(
-                    // Runtime text, so it renders verbatim. The view model
-                    // fills this with `error.localizedDescription` or with a
-                    // sentence it built through `L10n`, and either is already
-                    // in the user's language, so looking it up as a key would
-                    // miss, and `Text` would apply Markdown to it.
-                    message: .runtimeText(message),
-                    // The tool's own name, which `CleanupTool.name` already
-                    // resolved. A banner that says only "Something went wrong"
-                    // loses the one piece of context the screen provides.
-                    title: .runtimeText(CleanupTool.blurry.name),
-                    onDismiss: { viewModel.errorMessage = nil }
-                )
+                Self.errorBanner(message) { viewModel.errorMessage = nil }
                 .padding(.horizontal, Spacing.lg)
                 .padding(.top, Spacing.sm)
             }
 
+            // One results branch for a scan with results and a finished one, so
+            // the grid keeps its scroll position when a window starts and ends.
             Group {
-                switch viewModel.scanState {
-                case .idle:
+                if viewModel.scanState == .idle {
                     idleView
                         .transition(.stateTransition)
-                case .scanning(let progress):
-                    scanningView(progress: progress)
+                } else if case .scanning(let progress) = viewModel.scanState, viewModel.livePhotos.isEmpty {
+                    scanningView(progress: progress, issueCount: 0)
                         .transition(.stateTransition)
-                case .completed:
+                } else {
                     resultsView
                         .transition(.stateTransition)
                 }
@@ -103,7 +100,7 @@ struct BlurryPhotosView: View {
                         }
                         Button {
                             HapticHelper.impact(.light)
-                            viewModel.scanState = .idle
+                            viewModel.discardForNewScan()
                         } label: {
                             Label("New Scan", systemImage: "arrow.counterclockwise")
                         }
@@ -149,20 +146,20 @@ struct BlurryPhotosView: View {
             Text(CleanupDeletion.confirmMessage(L10n.string("This photo will be deleted from Photos.")))
         }
         .fullScreenCover(item: $previewPhoto, onDismiss: {
+            previewSnapshot = nil
             if pendingSwipeReview {
                 pendingSwipeReview = false
                 let ids = viewModel.filteredPhotos.map(\.id)
                 startSwipeReview(with: .customAssetIds(ids))
             }
         }) { photo in
+            let assets = previewAssets()
             MediaPreviewView(
-                assets: viewModel.filteredPhotos.map(\.asset),
-                startIndex: viewModel.filteredPhotos.firstIndex { $0.id == photo.id } ?? 0,
+                assets: assets,
+                startIndex: assets.firstIndex { $0.id == photo.id } ?? 0,
                 photoService: photoService,
-                onDelete: { await viewModel.delete(assetId: $0.id) },
-                accessory: AccessoryAction(title: "Review with Swipe", systemImage: "hand.draw") {
-                    pendingSwipeReview = true
-                }
+                onDelete: previewDeleteHandler(),
+                accessory: previewAccessory()
             )
         }
     }
@@ -203,7 +200,7 @@ struct BlurryPhotosView: View {
 
     // MARK: - Scanning View
 
-    private func scanningView(progress: Float) -> some View {
+    func scanningView(progress: Float, issueCount: Int) -> ToolScanningView {
         ToolScanningView(
             icon: "magnifyingglass",
             tint: CleanupTool.blurry.color,
@@ -212,8 +209,63 @@ struct BlurryPhotosView: View {
             detail: L10n.format(
                 "%lld issues found",
                 fallback: "%lld issues found",
-                viewModel.analyzedPhotos.count
+                issueCount
             ),
+            onCancel: {
+                HapticHelper.impact(.light)
+                viewModel.cancelScan()
+            },
+            onStartOver: {
+                SavedScanStore.removeCheckpoint(name: BlurryPhotosViewModel.savedName)
+                viewModel.cancelScan(persistCheckpoint: false)
+            },
+            isPaused: viewModel.isScanPaused,
+            onTogglePause: { viewModel.toggleScanPause() }
+        )
+    }
+
+    // MARK: - Results View
+
+    /// The results, whether the scan is running or finished. A running scan
+    /// shows its status above them and is read-only: the list is still growing,
+    /// so selecting and deleting wait for the end. The same view serves a window
+    /// that starts and ends, so the grid stays where the user scrolled it.
+    private var resultsView: some View {
+        VStack(spacing: 0) {
+            if viewModel.isScanning {
+                scanBanner
+            } else {
+                LimitedLibraryBanner()
+                    .padding(.horizontal, Spacing.lg)
+                    .padding(.top, Spacing.sm)
+
+                if let date = viewModel.savedScanDate {
+                    SavedScanNote(date: date)
+                }
+            }
+
+            // Horizontal category chips matching Smart Categories
+            categoryChips
+
+            resultsList
+
+            if !viewModel.isScanning {
+                finishedFooter
+            }
+        }
+    }
+
+    private var scanBanner: some View {
+        ToolScanningBanner(
+            tint: CleanupTool.blurry.color,
+            progress: viewModel.scanProgress,
+            detail: L10n.format(
+                "%lld issues found",
+                fallback: "%lld issues found",
+                viewModel.livePhotos.count
+            ),
+            isPaused: viewModel.isScanPaused,
+            onTogglePause: { viewModel.toggleScanPause() },
             onCancel: {
                 HapticHelper.impact(.light)
                 viewModel.cancelScan()
@@ -225,23 +277,32 @@ struct BlurryPhotosView: View {
         )
     }
 
-    // MARK: - Results View
+    /// Scan More belongs to a finished partial scan only: never beside a
+    /// running scan, and never while a delete is in flight.
+    private var showsScanMore: Bool {
+        !viewModel.isScanning && viewModel.canScanMore
+    }
 
-    private var resultsView: some View {
-        VStack(spacing: 0) {
-            LimitedLibraryBanner()
-                .padding(.horizontal, Spacing.lg)
-                .padding(.top, Spacing.sm)
-
-            if let date = viewModel.savedScanDate {
-                SavedScanNote(date: date)
-            }
-
-            // Horizontal category chips matching Smart Categories
-            categoryChips
-
-            if viewModel.filteredPhotos.isEmpty {
-                Spacer()
+    /// The photos of the active tab, or what stands in for them.
+    @ViewBuilder
+    private var resultsList: some View {
+        if viewModel.filteredPhotos.isEmpty {
+            Spacer()
+            if viewModel.isScanning {
+                ProgressView()
+            } else if showsScanMore {
+                // No Scan Again here: it would restart, not continue. The
+                // footer's button scans the next window. Only part of the
+                // library was scanned, so this does not say the category is
+                // empty, and the glyph is not the green check of a clean scan.
+                EmptyStateView(
+                    icon: "magnifyingglass",
+                    title: "Nothing Yet",
+                    message: "None found in the photos scanned so far.",
+                    iconColor: .secondary
+                )
+                scanMoreFooter(isEmptyState: true)
+            } else {
                 EmptyStateView(
                     icon: "checkmark.circle",
                     title: "All Clear",
@@ -251,63 +312,86 @@ struct BlurryPhotosView: View {
                 ) {
                     viewModel.startScan()
                 }
-                Spacer()
-            } else {
-                ScrollView {
+            }
+            Spacer()
+        } else {
+            ScrollView {
+                // Lazy, so the footer is only built once the user scrolls near
+                // the end of the grid: that is when it asks for the next window.
+                LazyVStack(spacing: 0) {
                     LazyVGrid(columns: columns, spacing: Spacing.xs) {
                         ForEach(viewModel.filteredPhotos) { photo in
                             photoCell(photo)
                         }
                     }
+                    if showsScanMore {
+                        scanMoreFooter(isEmptyState: false)
+                    }
                 }
             }
+        }
+    }
 
-            // Outside the list branch: picks on other tabs stay reachable
-            // even when this tab is empty.
-            if !viewModel.selectedIds.isEmpty {
-                CleanupActionBar {
-                    Text(viewModel.selectedOnOtherTabs > 0 ? "\(viewModel.selectedIds.count) selected (\(viewModel.selectedOnOtherTabs) on other tabs) \u{00B7} \(viewModel.selectedSize.formattedFileSize)" : "\(viewModel.selectedIds.count) selected \u{00B7} \(viewModel.selectedSize.formattedFileSize)")
-                        .font(.caption)
-                    if viewModel.isDeleting {
-                        ProgressView()
-                            .controlSize(.small)
-                    }
-                    AdaptiveSpacer()
-                    Button(role: .destructive) { showDeleteConfirm = true } label: {
-                        Label("Delete", systemImage: "trash")
-                            .font(.headline)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .disabled(viewModel.isDeleting)
+    /// Starts the next window when it appears at the end of a grid, unless the
+    /// system ended earlier runs (`ScanInterruptionGuard`): then only the button
+    /// starts one. A tab with nothing in it shows the footer at once, so it waits
+    /// for a tap: merely opening an empty tab must not start minutes of scanning.
+    private func scanMoreFooter(isEmptyState: Bool) -> some View {
+        ScanMoreFooter(
+            scanned: viewModel.scannedCount,
+            total: viewModel.libraryTotal,
+            autoScan: viewModel.allowsAutomaticScanMore && !isEmptyState,
+            onScanMore: { viewModel.scanMore() }
+        )
+    }
+
+    @ViewBuilder
+    private var finishedFooter: some View {
+        // Outside the list branch: picks on other tabs stay reachable
+        // even when this tab is empty.
+        if !viewModel.selectedIds.isEmpty {
+            CleanupActionBar {
+                Text(viewModel.selectedOnOtherTabs > 0 ? "\(viewModel.selectedIds.count) selected (\(viewModel.selectedOnOtherTabs) on other tabs) \u{00B7} \(viewModel.selectedSize.formattedFileSize)" : "\(viewModel.selectedIds.count) selected \u{00B7} \(viewModel.selectedSize.formattedFileSize)")
+                    .font(.caption)
+                if viewModel.isDeleting {
+                    ProgressView()
+                        .controlSize(.small)
                 }
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+                AdaptiveSpacer()
+                Button(role: .destructive) { showDeleteConfirm = true } label: {
+                    Label("Delete", systemImage: "trash")
+                        .font(.headline)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .disabled(viewModel.isDeleting)
             }
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+        }
 
-            if viewModel.skippedAnalysisCount > 0 {
-                Text(L10n.format("%lld photo had no local analysis image.",
-                                 fallback: "%lld photos had no local analysis image.",
-                                 viewModel.skippedAnalysisCount))
-                    .font(.caption).foregroundStyle(.secondary).padding(.horizontal, Spacing.lg)
-            }
-            if viewModel.skippedSmudgeCount > 0 {
-                Text(L10n.format("Lens analysis skipped %lld photo.",
-                                 fallback: "Lens analysis skipped %lld photos.",
-                                 viewModel.skippedSmudgeCount))
-                    .font(.caption).foregroundStyle(.secondary).padding(.horizontal, Spacing.lg)
-            }
-            if #available(iOS 26, *), !viewModel.supportsLensSmudge {
-                Text("Lens smudge analysis is unavailable on this device.")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-            // D-04: tell the user why their library may look smaller than the
-            // full photo count.
-            if viewModel.skippedScreenshotCount > 0 {
-                Text("\(viewModel.skippedScreenshotCount) screenshots skipped \u{00B7} covered by the Screenshots tool")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, Spacing.lg)
-                    .padding(.vertical, Spacing.xs)
-            }
+        if viewModel.skippedAnalysisCount > 0 {
+            Text(L10n.format("%lld photo had no local analysis image.",
+                             fallback: "%lld photos had no local analysis image.",
+                             viewModel.skippedAnalysisCount))
+                .font(.caption).foregroundStyle(.secondary).padding(.horizontal, Spacing.lg)
+        }
+        if viewModel.skippedSmudgeCount > 0 {
+            Text(L10n.format("Lens analysis skipped %lld photo.",
+                             fallback: "Lens analysis skipped %lld photos.",
+                             viewModel.skippedSmudgeCount))
+                .font(.caption).foregroundStyle(.secondary).padding(.horizontal, Spacing.lg)
+        }
+        if #available(iOS 26, *), !viewModel.supportsLensSmudge {
+            Text("Lens smudge analysis is unavailable on this device.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        // D-04: tell the user why their library may look smaller than the
+        // full photo count.
+        if viewModel.skippedScreenshotCount > 0 {
+            Text("\(viewModel.skippedScreenshotCount) screenshots skipped \u{00B7} covered by the Screenshots tool")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, Spacing.lg)
+                .padding(.vertical, Spacing.xs)
         }
     }
 
@@ -361,25 +445,51 @@ struct BlurryPhotosView: View {
             photoService: photoService,
             isSelected: viewModel.selectedIds.contains(photo.id),
             itemName: "photo",
+            showsSelectionToggle: !viewModel.isScanning,
             scoreBar: (
                 value: scoreValue(for: photo, tab: viewModel.activeTab),
                 color: scoreColor(for: viewModel.activeTab),
                 label: scoreLabel(for: viewModel.activeTab)
             ),
-            onPreview: { previewPhoto = photo },
+            onPreview: { openPreview(photo) },
             onToggleSelection: { viewModel.toggleSelection(photo.id) }
         ) {
             Button {
-                previewPhoto = photo
+                openPreview(photo)
             } label: {
                 Label("Preview", systemImage: "eye")
             }
-            Button(role: .destructive) {
-                cellToDelete = photo
-            } label: {
-                Label("Delete", systemImage: "trash")
+            if !viewModel.isScanning {
+                Button(role: .destructive) {
+                    cellToDelete = photo
+                } label: {
+                    Label("Delete", systemImage: "trash")
+                }
             }
         }
+    }
+
+    /// The preview's photos: the frozen list when it opened mid-scan.
+    private func previewAssets() -> [AssetSummary] {
+        previewSnapshot ?? viewModel.filteredPhotos.map(\.asset)
+    }
+
+    /// No delete from a preview of a still-growing scan.
+    private func previewDeleteHandler() -> (@MainActor (AssetSummary) async -> Bool)? {
+        guard previewSnapshot == nil else { return nil }
+        return { await viewModel.delete(assetId: $0.id) }
+    }
+
+    private func previewAccessory() -> AccessoryAction? {
+        guard previewSnapshot == nil else { return nil }
+        return AccessoryAction(title: "Review with Swipe", systemImage: "hand.draw") {
+            pendingSwipeReview = true
+        }
+    }
+
+    private func openPreview(_ photo: AnalyzedPhoto) {
+        previewSnapshot = viewModel.isScanning ? viewModel.filteredPhotos.map(\.asset) : nil
+        previewPhoto = photo
     }
 
     /// `LocalizedStringKey`, not `String`: this feeds `accessibilityLabel`,

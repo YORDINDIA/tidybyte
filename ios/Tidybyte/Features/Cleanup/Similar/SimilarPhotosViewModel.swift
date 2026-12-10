@@ -1,3 +1,4 @@
+import CryptoKit
 import Photos
 import SwiftUI
 import Vision
@@ -85,7 +86,41 @@ final class SimilarPhotosViewModel {
     private func refreshSortedGroups() {
         sortedGroups = groupSortOrder.sorted(groups) { $0.assets }
     }
-    var scanState: ScanState = .idle
+    var scanState: ScanState = .idle {
+        // The live groups belong to a running scan only. Every way out of
+        // scanning (finished, stale-epoch drop, cancel, "New Scan") passes
+        // through here, so none of them can leave the partial list behind.
+        didSet { if !isScanning { clearLiveResults() } }
+    }
+    /// The groups found so far, for the scan screen to show read-only. Display
+    /// only: it is never published as `groups`, never saved, and is dropped when
+    /// the scan stops. Refreshed at most once a second, so a hit does not
+    /// re-render the list.
+    private(set) var liveGroups: [SimilarGroup] = []
+    @ObservationIgnored private var livePublishThrottle = CheckpointThrottle(minInterval: .seconds(1))
+
+    /// True while a scan runs, so the view can show results beside its status.
+    var isScanning: Bool {
+        if case .scanning = scanState { return true }
+        return false
+    }
+
+    /// Shows `found` on the scan screen. Throttled unless `force`; ignored once
+    /// the scan is cancelled or superseded, so a run that is unwinding cannot
+    /// repopulate a list the user already left.
+    private func publishLiveResults(_ found: [SimilarGroup], token: Int, force: Bool = false) {
+        guard scanRunner.isCurrent(token), !Task.isCancelled, isScanning,
+              found.count != liveGroups.count else { return }
+        let due = livePublishThrottle.shouldWrite()
+        guard due || force else { return }
+        liveGroups = found
+    }
+
+    private func clearLiveResults() {
+        livePublishThrottle.reset()
+        if !liveGroups.isEmpty { liveGroups = [] }
+    }
+
     var selectedForDeletion: Set<String> = [] {
         didSet { SavedScanStore.saveSelection(selectedForDeletion, name: Self.savedName) }
     }
@@ -103,15 +138,34 @@ final class SimilarPhotosViewModel {
     /// many photos before the O(n²) Vision subgrouping. nil-creationDate photos
     /// all sort to `.distantPast` and would otherwise collapse into one giant
     /// cluster; chunking keeps chronological order and bounds the pairing work.
-    private static let maxClusterSize = 60
+    private nonisolated static let maxClusterSize = 60
 
     private let photoService = PhotoLibraryService.shared
     private let visionService = VisionAnalysisService()
     /// C1/C2: owns the cancellable scan task + generation token.
-    private let scanRunner = ScanRunner()
+    private let scanRunner: ScanRunner
     private var suppressCheckpointSaves = false
+    /// The Photos access scope of the moment. Tests replace it: the real one
+    /// reads the authorization status of the process.
+    @ObservationIgnored var currentScope: @MainActor () -> SavedScanStore.ScanScope? = {
+        SavedScanStore.currentScanScope()
+    }
     @ObservationIgnored var performDelete: @MainActor ([String]) async throws -> PhotoDeletionOutcome = {
         try await PhotoLibraryService.shared.deleteAssets(identifiers: $0)
+    }
+
+    /// The library's current summaries for the given ids. An id the library no
+    /// longer has is missing from the result. Tests pass their own, as for
+    /// `BlurryPhotosViewModel`.
+    private let loadSavedAssets: @MainActor ([String]) async -> [String: AssetSummary]
+
+    /// `scanRunner` is for tests that need a scan in flight without running one.
+    init(
+        loadSavedAssets: @escaping @MainActor ([String]) async -> [String: AssetSummary] = SavedScanStore.summaries(for:),
+        scanRunner: ScanRunner? = nil
+    ) {
+        self.loadSavedAssets = loadSavedAssets
+        self.scanRunner = scanRunner ?? ScanRunner(name: "similar")
     }
 
     var totalDuplicateCount: Int {
@@ -150,13 +204,27 @@ final class SimilarPhotosViewModel {
         // already moved the UI to `.idle`.
         guard scanRunner.isCurrent(token) else { return }
         // Captured before any await: a library change during the scan bumps the
-        // epoch, and this run's result must then be dropped rather than
-        // published as a pre-change count.
-        let scanEpoch = ScanResults.epoch
+        // epoch. The scan then reconciles its groups with the library before it
+        // publishes them, and records no count (a pre-change count is not the
+        // library's count).
+        let scanStart = ScanResults.captureStart(for: .similar)
+        let scanEpoch = scanStart.epoch
         let savedCheckpoint = await loadCheckpoint(timeWindow: timeWindow)
-        guard !Task.isCancelled, scanRunner.isCurrent(token), scanEpoch == ScanResults.epoch else { return }
+        // No epoch check here: nothing has been scanned yet, and a change that
+        // lands while the checkpoint is read must not stop the scan from starting.
+        guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
+        // Used whatever the library did since it was written: a cluster is
+        // reused only when it holds the same photos, with the same dates, as one
+        // the checkpoint finished (`resumePlan`).
+        let resumePayload = savedCheckpoint?.payload
+        // A fresh scan starts with nothing marked. A resume keeps what its
+        // checkpoint had marked: every checkpoint this run writes carries the
+        // marks (`checkpointPayload`), and the end of the scan narrows them to
+        // the groups that exist (`finishScan`).
+        let resumePicks = Self.resumeSelection(from: resumePayload)
         scanState = .scanning(0)
-        selectedForDeletion.removeAll()
+        clearLiveResults()
+        selectedForDeletion = resumePicks ?? []
         errorMessage = nil
         deletedCount = 0
 
@@ -171,30 +239,267 @@ final class SimilarPhotosViewModel {
         // new run after cancellation, because its timestamp would be newer
         // than the checkpoint tombstone and could recreate the cleared file.
         guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
-        let assetIds = photos.map(\.id).sorted()
-        let resumePayload = savedCheckpoint.flatMap { $0.payload.assetIds == assetIds ? $0.payload : nil }
         let runID = UUID()
         let startedAt = Date.now
-        let scope = SavedScanStore.currentScanScope()
-        checkpointRunID = runID
-        checkpointStartedAt = startedAt
-        checkpointScope = scope
-        checkpointAssetIds = assetIds
+        let scope = currentScope()
 
         // Phase 1: cluster photos taken close together in time (cheap, in-memory).
         // DUP-11: oversized clusters (e.g. many nil-creationDate photos sorting
         // to .distantPast) are index-chunked so the visual phase stays bounded.
+        let clusters = Self.timeClusters(of: photos, window: capturedTimeWindow)
+        // A cancelled scan leaves the state alone: `cancelScan()` already moved
+        // the UI to `.idle`, and writing it here would stomp a scan the user
+        // restarted while this one was unwinding (C1/C2).
+        if Task.isCancelled { return }
+
+        // Phase 2: within each time cluster, keep only subgroups that are actually
+        // visually similar (via Vision feature prints), so shots of different
+        // subjects taken close together aren't lumped together.
+        let clusterKeys = clusters.map { Self.clusterKey($0, threshold: threshold) }
+        let resume = Self.resumePlan(from: resumePayload, clusterKeys: clusterKeys, photos: photos)
+        let reusableClusters = Set(resume.doneKeys)
+        var foundGroups: [SimilarGroup] = resume.restored.map { $0.group }
+        let totalPhotosInClusters = clusters.reduce(0) { $0 + $1.count }
+        let reusedPhotos = zip(clusters, clusterKeys).reduce(0) { total, entry in
+            reusableClusters.contains(entry.1) ? total + entry.0.count : total
+        }
+        beginCheckpoint(
+            runID: runID,
+            startedAt: startedAt,
+            scope: scope,
+            timeWindow: capturedTimeWindow,
+            totalPhotos: totalPhotosInClusters,
+            processedPhotos: reusedPhotos,
+            doneKeys: resume.doneKeys,
+            found: resume.restored.map { $0.saved }
+        )
+        // A resumed scan starts with the groups its checkpoint restored.
+        publishLiveResults(foundGroups, token: token, force: true)
+        for (clusterIndex, cluster) in clusters.enumerated() {
+            let key = clusterKeys[clusterIndex]
+            // The checkpoint finished this very cluster: its groups are in
+            // `foundGroups` already, and no photo of it is read again.
+            if reusableClusters.contains(key) { continue }
+            // Waits while the user has paused the scan, and slows or waits as the
+            // device's heat, battery and memory require.
+            await scanRunner.pace()
+            // Same as above: a cancelled scan must not touch the shared state.
+            // Nothing is written here: `cancelScan()` wrote the checkpoint while
+            // its token was still current, and a write from this unwinding run
+            // would find the token stale.
+            if Task.isCancelled { return }
+            let (subgroups, quality) = await visuallyCoherentSubgroups(from: cluster, threshold: threshold)
+            // A cancelled cluster unwinds with whatever subgroups it had built.
+            // Those cover only part of the cluster: counting them would mark
+            // photos as compared that never were, and a checkpoint saved after
+            // the cancel would resume behind them. The checkpoint `cancelScan()`
+            // wrote has the last whole cluster, which is the one to keep. A scan
+            // that was replaced owns the checkpoint state now, so this run must
+            // not touch it either.
+            guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
+            let foundBefore = foundGroups.count
+            for subgroup in subgroups {
+                // First-wins so a duplicated id can't trap the scan.
+                let subgroupQuality = subgroup.reduce(into: [String: AssetQuality]()) { result, asset in
+                    if let score = quality[asset.id], result[asset.id] == nil {
+                        result[asset.id] = score
+                    }
+                }
+                let pick = Self.selectBest(from: subgroup, quality: subgroupQuality)
+                foundGroups.append(SimilarGroup(
+                    id: UUID().uuidString,
+                    assets: subgroup,
+                    bestAssetId: pick.asset.id,
+                    qualityScores: subgroupQuality,
+                    bestReason: pick.reason
+                ))
+            }
+            // Kept as the scan goes, so a checkpoint written on cancel carries
+            // every group found so far with the clusters that cover them.
+            recordFinishedCluster(
+                key: key,
+                photoCount: cluster.count,
+                groups: checkpointGroups(from: Array(foundGroups[foundBefore...]), cluster: key)
+            )
+            let progress = totalPhotosInClusters > 0 ? Float(checkpointProcessedPhotos) / Float(totalPhotosInClusters) : 1.0
+            // Compared with what is shown, not with this cluster's hits: a
+            // group the throttle held back is shown by the next cluster, even
+            // one that finds nothing.
+            publishLiveResults(foundGroups, token: token)
+            if checkpointThrottle.shouldWrite() {
+                writePeriodicCheckpoint(token: token)
+            }
+            // C2: dropped when the scan is no longer current.
+            scanRunner.update(token, progress: progress) { self.scanState = .scanning(progress) }
+        }
+
+        // A cancelled or superseded run must never publish results (its token is
+        // stale, so `groups` would be paired with a newer scan's state).
+        guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
+
+        // The library changed while this scan ran, which on an iCloud library is
+        // nearly always. Each group describes photos, so keep the groups and
+        // drop the photos that were deleted or edited since, instead of
+        // throwing the whole scan away (Blurry Photos does the same).
+        var verifiedGroups = foundGroups
+        var verifiedEpoch = scanEpoch
+        if scanEpoch != ScanResults.epoch {
+            // Read before the lookup: a change that lands while PhotoKit
+            // answers is not in the answer.
+            verifiedEpoch = ScanResults.epoch
+            verifiedGroups = await reconcileAfterLibraryChange(foundGroups)
+            guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
+        }
+        let verified = finishScan(groups: verifiedGroups, epoch: verifiedEpoch, restoringSelection: resumePicks)
+        scannedAt = .now
+        scanTimeWindow = timeWindow
+        savedScanDate = nil
+        saveScan()
+        finishCheckpoint()
+        // The library changed again while the groups were being checked. A
+        // change that lands during a scan cannot prune (the results are not
+        // published yet), so it is applied now that they are.
+        if !verified { await pruneDeleted() }
+        // A scan that started before a library change records nothing: its
+        // count is not the library's count, and `record` ignores it.
+        ScanResults.record(count: totalDuplicateCount, from: scanStart)
+    }
+
+    /// Publishes the groups a scan found and completes it. The groups are
+    /// always published: a library change no longer discards them, because the
+    /// caller reconciles them first (`reconcileAfterLibraryChange`).
+    ///
+    /// `epoch` is the library epoch the groups are known to match: the scan's
+    /// start when nothing changed, else the epoch read just before the groups
+    /// were reconciled. Returns whether it is still the current epoch, that is
+    /// whether the library changed again after the groups were checked. Does
+    /// not touch the badge count: `ScanResults.record(count:from:)` does that
+    /// for the caller, and ignores a scan that started before a change.
+    @discardableResult
+    func finishScan(groups foundGroups: [SimilarGroup], epoch scanEpoch: Int, restoringSelection: Set<String>?) -> Bool {
+        groups = foundGroups
+        selectedForDeletion = Self.selectionAfterScan(
+            resumeSelection: restoringSelection,
+            groups: foundGroups
+        )
+        scanState = .completed
+        return scanEpoch == ScanResults.epoch
+    }
+
+    /// The groups a scan found, checked against the library now: a photo that
+    /// was deleted, or edited since it was analyzed, leaves its group. The scan
+    /// scored the old pixels (sharpness, exposure, feature print), so an edited
+    /// photo is no longer the one that was compared. A group left with fewer
+    /// than two photos goes. A group whose keeper left gets a new one from the
+    /// photos that remain (`selectBest`, over their own quality scores), and
+    /// its scores are cut to the survivors.
+    ///
+    /// Returns `found` unchanged when the library cannot be read (access
+    /// limited, denied, or lost while the lookup ran): the lookup then lists
+    /// nothing, which would read as every photo deleted. Also returns it
+    /// unchanged when the task is cancelled; the caller drops it then.
+    func reconcileAfterLibraryChange(
+        _ found: [SimilarGroup],
+        readAuthorization: () -> PHAuthorizationStatus = { PHPhotoLibrary.authorizationStatus(for: .readWrite) }
+    ) async -> [SimilarGroup] {
+        let ids = Set(found.flatMap { $0.assets.map(\.id) }).sorted()
+        guard !ids.isEmpty, CompressionJournal.canReadLibrary(readAuthorization()) else { return found }
+        let current = await loadSavedAssets(ids)
+        guard !Task.isCancelled, CompressionJournal.canReadLibrary(readAuthorization()) else { return found }
+        return found.compactMap { reconciled($0, against: current) }
+    }
+
+    private func reconciled(_ group: SimilarGroup, against current: [String: AssetSummary]) -> SimilarGroup? {
+        // The library's own summary stands in for the analyzed one, so the
+        // keeper pick below reads the current favorite flag.
+        let survivors = group.assets.compactMap { analyzed -> AssetSummary? in
+            guard let now = current[analyzed.id],
+                  SavedScanStore.sameModification(analyzed.modificationDate, now.modificationDate) else { return nil }
+            return now
+        }
+        guard survivors.count > 1 else { return nil }
+        return Self.rebuiltGroup(
+            id: group.id,
+            assets: survivors,
+            bestAssetId: group.bestAssetId,
+            bestReason: group.bestReason,
+            qualityScores: group.qualityScores
+        )
+    }
+
+    /// A group of `assets` (at least two) that keeps the saved keeper when it is
+    /// still among them. A keeper that left is replaced by the best of the
+    /// photos that remain (`selectBest`, over their own quality scores), with
+    /// the reason that pick earned. The scores are cut to the photos that
+    /// remain. Every place that rebuilds a group from a saved or changed one
+    /// goes through here, so a keeper is chosen by one rule.
+    static func rebuiltGroup(
+        id: String,
+        assets: [AssetSummary],
+        bestAssetId: String,
+        bestReason: BestReason,
+        qualityScores: [String: AssetQuality]
+    ) -> SimilarGroup {
+        let present = Set(assets.map(\.id))
+        let scores = qualityScores.filter { present.contains($0.key) }
+        if present.contains(bestAssetId) {
+            return SimilarGroup(
+                id: id,
+                assets: assets,
+                bestAssetId: bestAssetId,
+                qualityScores: scores,
+                bestReason: bestReason
+            )
+        }
+        let pick = selectBest(from: assets, quality: scores)
+        return SimilarGroup(
+            id: id,
+            assets: assets,
+            bestAssetId: pick.asset.id,
+            qualityScores: scores,
+            bestReason: pick.reason
+        )
+    }
+
+    private func loadCheckpoint(timeWindow: Double) async -> SavedScanStore.ScanCheckpoint<CheckpointPayload>? {
+        guard SavedScanStore.canPersistScan(), let scope = currentScope(), scanState == .idle else { return nil }
+        let checkpoint = await SavedScanStore.loadCheckpoint(
+            CheckpointPayload.self,
+            name: Self.savedName,
+            stamp: Self.stamp(timeWindow)
+        )
+        // The scan checks each finished cluster against the library (`clusterKey`);
+        // a library change counter restarts at zero each launch, so it is no
+        // evidence about this checkpoint.
+        guard let checkpoint, checkpoint.scope == scope else { return nil }
+        return checkpoint
+    }
+
+    private func checkpointGroups(from groups: [SimilarGroup], cluster: String) -> [CheckpointGroup] {
+        groups.map {
+            CheckpointGroup(
+                id: $0.id,
+                assetIds: $0.assets.map(\.id),
+                bestAssetId: $0.bestAssetId,
+                qualityScores: $0.qualityScores,
+                bestReason: $0.bestReason,
+                cluster: cluster
+            )
+        }
+    }
+
+    /// Splits `photos`, sorted by creation date, into the time clusters whose
+    /// photos are compared with each other: a gap of more than `window` seconds
+    /// starts a new cluster, a cluster of one photo is dropped, and one over
+    /// `maxClusterSize` is cut into chunks of that size.
+    nonisolated static func timeClusters(of photos: [AssetSummary], window: Double) -> [[AssetSummary]] {
         var clusters: [[AssetSummary]] = []
         var currentCluster: [AssetSummary] = []
         for photo in photos {
-            // A cancelled scan leaves the state alone: `cancelScan()` already
-            // moved the UI to `.idle`, and writing it here would stomp a scan
-            // the user restarted while this one was unwinding (C1/C2).
-            if Task.isCancelled { return }
             if let last = currentCluster.last {
                 let interval = (photo.creationDate ?? .distantPast)
                     .timeIntervalSince(last.creationDate ?? .distantPast)
-                if interval <= capturedTimeWindow {
+                if interval <= window {
                     currentCluster.append(photo)
                 } else {
                     if currentCluster.count >= 2 { clusters.append(contentsOf: cappedClusters(currentCluster)) }
@@ -205,185 +510,75 @@ final class SimilarPhotosViewModel {
             }
         }
         if currentCluster.count >= 2 { clusters.append(contentsOf: cappedClusters(currentCluster)) }
+        return clusters
+    }
 
-        // Phase 2: within each time cluster, keep only subgroups that are actually
-        // visually similar (via Vision feature prints), so shots of different
-        // subjects taken close together aren't lumped together.
-        var foundGroups: [SimilarGroup] = resumePayload.map { restoreCheckpointGroups($0.groups, assets: photos) } ?? []
-        let totalPhotosInClusters = clusters.reduce(0) { $0 + $1.count }
-        let startCluster = min(max(resumePayload?.clusterCursor ?? 0, 0), clusters.count)
-        checkpointCursor = startCluster
-        var processedPhotos = clusters.prefix(startCluster).reduce(0) { $0 + $1.count }
-        for (clusterIndex, cluster) in clusters.enumerated() where clusterIndex >= startCluster {
-            // Same as above: a cancelled scan must not touch the shared state.
-            if Task.isCancelled {
-                persistCheckpoint(
-                    token: token,
-                    phase: "clusters",
-                    cursor: clusterIndex,
-                    processedCount: processedPhotos,
-                    totalCount: totalPhotosInClusters,
-                    progress: totalPhotosInClusters > 0 ? Float(processedPhotos) / Float(totalPhotosInClusters) : 1,
-                    payload: CheckpointPayload(
-                        assetIds: assetIds,
-                        clusterCursor: clusterIndex,
-                        groups: checkpointGroups(from: foundGroups)
-                    ),
-                    epoch: scanEpoch,
-                    runID: runID,
-                    startedAt: startedAt,
-                    scope: scope
-                )
-                return
-            }
-            let (subgroups, quality) = await visuallyCoherentSubgroups(from: cluster, threshold: threshold)
-            for subgroup in subgroups {
-                // First-wins so a duplicated id can't trap the scan.
-                let subgroupQuality = subgroup.reduce(into: [String: AssetQuality]()) { result, asset in
-                    if let score = quality[asset.id], result[asset.id] == nil {
-                        result[asset.id] = score
-                    }
-                }
-                let pick = selectBest(from: subgroup, quality: subgroupQuality)
-                foundGroups.append(SimilarGroup(
-                    id: UUID().uuidString,
-                    assets: subgroup,
-                    bestAssetId: pick.asset.id,
-                    qualityScores: subgroupQuality,
-                    bestReason: pick.reason
-                ))
-            }
-            processedPhotos += cluster.count
-            checkpointCursor = clusterIndex + 1
-            let progress = totalPhotosInClusters > 0 ? Float(processedPhotos) / Float(totalPhotosInClusters) : 1.0
-            persistCheckpoint(
-                token: token,
-                phase: "clusters",
-                cursor: clusterIndex + 1,
-                processedCount: processedPhotos,
-                totalCount: totalPhotosInClusters,
-                progress: progress,
-                payload: CheckpointPayload(
-                    assetIds: assetIds,
-                    clusterCursor: clusterIndex + 1,
-                    groups: checkpointGroups(from: foundGroups)
+    /// Names what the analysis of one cluster read: its photos in order, each
+    /// with the creation and modification dates the scan saw, and the
+    /// similarity threshold. A cluster that gets the same key as one a
+    /// checkpoint finished holds the same photos, unedited, so its groups still
+    /// hold. A photo that was added, removed or edited changes the key of its
+    /// own cluster and of no other.
+    nonisolated static func clusterKey(_ cluster: [AssetSummary], threshold: Float) -> String {
+        var digest = SHA256()
+        func append(_ number: UInt64) {
+            withUnsafeBytes(of: number.bigEndian) { digest.update(bufferPointer: $0) }
+        }
+        append(UInt64(threshold.bitPattern))
+        for asset in cluster {
+            let id = Data(asset.id.utf8)
+            append(UInt64(id.count))
+            digest.update(data: id)
+            append(asset.creationDate?.timeIntervalSinceReferenceDate.bitPattern ?? .max)
+            append(asset.modificationDate?.timeIntervalSinceReferenceDate.bitPattern ?? .max)
+        }
+        return digest.finalize().prefix(12).map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// What a checkpoint contributes to a scan whose clusters have `clusterKeys`:
+    /// the keys it finished that this scan has too, and the groups it found in
+    /// them, rebuilt from the library's current summaries. A cluster the library
+    /// changed has another key, so it is analyzed again and its old groups are
+    /// dropped. A checkpoint without finished clusters, one written before they
+    /// were recorded, contributes nothing.
+    static func resumePlan(
+        from payload: CheckpointPayload?,
+        clusterKeys: [String],
+        photos: [AssetSummary]
+    ) -> (doneKeys: [String], restored: [(group: SimilarGroup, saved: CheckpointGroup)]) {
+        guard let payload, let finished = payload.doneClusters else { return ([], []) }
+        let finishedKeys = Set(finished)
+        let doneKeys = clusterKeys.filter { finishedKeys.contains($0) }
+        let reusable = Set(doneKeys)
+        let byId = Dictionary(photos.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var restored: [(group: SimilarGroup, saved: CheckpointGroup)] = []
+        var seen = Set<String>()
+        for saved in payload.groups {
+            guard let key = saved.cluster, reusable.contains(key), seen.insert(saved.id).inserted else { continue }
+            let assets = saved.assetIds.compactMap { byId[$0] }
+            // The cluster is unchanged, so every photo is there; a group that is
+            // not complete is not the group the checkpoint found.
+            guard assets.count == saved.assetIds.count, assets.count > 1 else { continue }
+            restored.append((
+                rebuiltGroup(
+                    id: saved.id,
+                    assets: assets,
+                    bestAssetId: saved.bestAssetId,
+                    bestReason: saved.bestReason,
+                    qualityScores: saved.qualityScores
                 ),
-                epoch: scanEpoch,
-                runID: runID,
-                startedAt: startedAt,
-                scope: scope
-            )
-            // C2: dropped when the scan is no longer current.
-            scanRunner.update(token, progress: progress) { self.scanState = .scanning(progress) }
+                saved
+            ))
         }
-
-        // A cancelled or superseded run must never publish results (its token is
-        // stale, so `groups` would be paired with a newer scan's state).
-        guard !Task.isCancelled, scanRunner.isCurrent(token) else { return }
-
-        // The library changed mid-scan: this run's count is dropped, so its
-        // groups would disagree with the badge it used to feed. Drop them too
-        // instead of showing shots that may no longer exist.
-        guard scanEpoch == ScanResults.epoch else {
-            groups = []
-            scanState = .idle
-            return
-        }
-
-        groups = foundGroups
-        selectedForDeletion = Self.selectionAfterScan(
-            resumeSelection: resumePayload.map { Set($0.selectedForDeletion) },
-            groups: foundGroups
-        )
-        scanState = .completed
-        scannedAt = .now
-        scanTimeWindow = timeWindow
-        savedScanDate = nil
-        saveScan()
-        if checkpointScope == .limited {
-            saveCheckpoint()
-        } else {
-            SavedScanStore.removeCheckpoint(name: Self.savedName)
-        }
-        checkpointRunID = nil
-        checkpointStartedAt = nil
-        checkpointScope = nil
-        ScanResults.record(.similar, count: totalDuplicateCount, epoch: scanEpoch)
-
+        return (doneKeys, restored)
     }
 
-    private func loadCheckpoint(timeWindow: Double) async -> SavedScanStore.ScanCheckpoint<CheckpointPayload>? {
-        guard SavedScanStore.canPersistScan(), let scope = SavedScanStore.currentScanScope(), scanState == .idle else { return nil }
-        let checkpoint = await SavedScanStore.loadCheckpoint(
-            CheckpointPayload.self,
-            name: Self.savedName,
-            stamp: Self.stamp(timeWindow)
-        )
-        guard let checkpoint, checkpoint.scope == scope, checkpoint.libraryEpoch == ScanResults.epoch else { return nil }
-        return checkpoint
-    }
-
-    private func checkpointGroups(from groups: [SimilarGroup]) -> [CheckpointGroup] {
-        groups.map {
-            CheckpointGroup(
-                id: $0.id,
-                assetIds: $0.assets.map(\.id),
-                bestAssetId: $0.bestAssetId,
-                qualityScores: $0.qualityScores,
-                bestReason: $0.bestReason
-            )
-        }
-    }
-
-    private func restoreCheckpointGroups(_ groups: [CheckpointGroup], assets: [AssetSummary]) -> [SimilarGroup] {
-        let byId = Dictionary(assets.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        return groups.compactMap { group in
-            let restored = group.assetIds.compactMap { byId[$0] }
-            guard restored.count > 1 else { return nil }
-            let keeper = restored.contains { $0.id == group.bestAssetId }
-                ? group.bestAssetId
-                : restored[0].id
-            return SimilarGroup(
-                id: group.id,
-                assets: restored,
-                bestAssetId: keeper,
-                qualityScores: group.qualityScores,
-                bestReason: restored.contains { $0.id == group.bestAssetId } ? group.bestReason : .bestOverall
-            )
-        }
-    }
-
-    private func persistCheckpoint(
-        token: Int,
-        phase: String,
-        cursor: Int,
-        processedCount: Int,
-        totalCount: Int,
-        progress: Float,
-        payload: CheckpointPayload,
-        epoch: Int,
-        runID: UUID,
-        startedAt: Date,
-        scope: SavedScanStore.ScanScope?
-    ) {
-        guard scanRunner.isCurrent(token), !Task.isCancelled,
-              epoch == ScanResults.epoch, SavedScanStore.canPersistScan(),
-              checkpointRunID == runID, let scope,
-              SavedScanStore.currentScanScope() == scope else { return }
-        SavedScanStore.saveCheckpoint(
-            payload,
-            name: Self.savedName,
-            stamp: Self.stamp(scanTimeWindow == 0 ? 0 : scanTimeWindow),
-            phase: phase,
-            cursor: cursor,
-            processedCount: processedCount,
-            totalCount: totalCount,
-            progress: progress,
-            libraryEpoch: epoch,
-            scope: scope,
-            runID: runID,
-            startedAt: startedAt
-        )
+    /// The picks a resumed scan starts with: the ones its checkpoint holds, or
+    /// nil for a fresh scan. A checkpoint written before clusters were recorded
+    /// resumes as a fresh scan (`resumePlan`), so its picks are not used either.
+    static func resumeSelection(from payload: CheckpointPayload?) -> Set<String>? {
+        guard let payload, payload.doneClusters != nil else { return nil }
+        return Set(payload.selectedForDeletion)
     }
 
     // MARK: - Saved scan
@@ -395,6 +590,23 @@ final class SimilarPhotosViewModel {
         let bestAssetId: String
         let qualityScores: [String: AssetQuality]
         let bestReason: BestReason
+        /// Versions of the assets at analysis time, in assetIds order.
+        /// Nil on older saved scans, which only have the scan completion date.
+        var modificationDates: [Date?]? = nil
+
+        func currentAssets(in summaries: [String: AssetSummary], scannedAt: Date) -> [AssetSummary] {
+            if let modificationDates, modificationDates.count != assetIds.count { return [] }
+            return assetIds.enumerated().compactMap { index, id in
+                guard let asset = summaries[id] else { return nil }
+                if let modificationDates {
+                    return SavedScanStore.sameModification(modificationDates[index], asset.modificationDate)
+                        ? asset : nil
+                }
+                // Legacy files cannot prove the version analyzed. At least reject
+                // known edits after the saved scan, as Duplicates does.
+                return (asset.modificationDate ?? .distantPast) <= scannedAt ? asset : nil
+            }
+        }
     }
 
     struct SavedScan: Codable, Sendable {
@@ -402,63 +614,163 @@ final class SimilarPhotosViewModel {
         let groups: [SavedGroup]
     }
 
-    private struct CheckpointGroup: Codable, Sendable {
+    struct CheckpointGroup: Codable, Sendable {
         let id: String
         let assetIds: [String]
         let bestAssetId: String
         let qualityScores: [String: AssetQuality]
         let bestReason: BestReason
+        /// The key of the time cluster the group was found in (`clusterKey`).
+        /// Nil in a checkpoint written before clusters were recorded.
+        var cluster: String? = nil
     }
 
-    private struct CheckpointPayload: Codable, Sendable {
-        let assetIds: [String]
+    struct CheckpointPayload: Codable, Sendable {
         let clusterCursor: Int
         let groups: [CheckpointGroup]
         let selectedForDeletion: [String]
+        /// The key of every time cluster whose analysis finished (`clusterKey`).
+        /// A later run skips a cluster with a key in this list, whatever else in
+        /// the library changed. Nil in a checkpoint written before clusters were
+        /// recorded: that checkpoint finished clusters of a list nobody can
+        /// recover, so none of its work is reused.
+        let doneClusters: [String]?
+
+        // Older checkpoints also have an `assetIds` list: every photo id of the
+        // library, sorted. Nothing reads it (a cluster is reused by its key),
+        // and on a library of 25,000 photos it was about a megabyte, so it is
+        // neither stored nor written any more. Decoding ignores the key in an
+        // old file.
 
         init(
-            assetIds: [String],
             clusterCursor: Int,
             groups: [CheckpointGroup],
-            selectedForDeletion: [String] = []
+            selectedForDeletion: [String] = [],
+            doneClusters: [String]? = nil
         ) {
-            self.assetIds = assetIds
             self.clusterCursor = clusterCursor
             self.groups = groups
             self.selectedForDeletion = selectedForDeletion
+            self.doneClusters = doneClusters
         }
 
         init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
-            assetIds = try container.decode([String].self, forKey: .assetIds)
             clusterCursor = try container.decode(Int.self, forKey: .clusterCursor)
             groups = try container.decode([CheckpointGroup].self, forKey: .groups)
             selectedForDeletion = try container.decodeIfPresent([String].self, forKey: .selectedForDeletion) ?? []
+            doneClusters = try container.decodeIfPresent([String].self, forKey: .doneClusters)
         }
     }
 
     private var checkpointRunID: UUID?
     private var checkpointStartedAt: Date?
     private var checkpointScope: SavedScanStore.ScanScope?
-    private var checkpointAssetIds: [String] = []
-    private var checkpointCursor = 0
+    /// Photos in the clusters this run compares, and how many of them are done.
+    private var checkpointTotalPhotos = 0
+    private var checkpointProcessedPhotos = 0
+    /// The key of every cluster this scan has finished or reused, for the checkpoint.
+    private var checkpointDoneKeys: [String] = []
+    /// Every group found so far, in checkpoint form. Groups are published only
+    /// when the scan ends, so a checkpoint cannot read them from `groups`.
+    private var checkpointFound: [CheckpointGroup] = []
+    @ObservationIgnored private var checkpointThrottle = CheckpointThrottle()
 
-    private func saveCheckpoint() {
-        guard !suppressCheckpointSaves, !checkpointAssetIds.isEmpty, let runID = checkpointRunID,
-              let startedAt = checkpointStartedAt, let scope = checkpointScope,
-              SavedScanStore.canPersistScan(), SavedScanStore.currentScanScope() == scope else { return }
-        let payload = CheckpointPayload(
-            assetIds: checkpointAssetIds,
-            clusterCursor: checkpointCursor,
-            groups: checkpointGroups(from: groups),
-            selectedForDeletion: selectedForDeletion.sorted()
+    /// Starts the checkpoint bookkeeping of a run that compares `totalPhotos`
+    /// photos in its clusters, `processedPhotos` of them done already, with the
+    /// clusters and groups a resumed checkpoint contributed.
+    func beginCheckpoint(
+        runID: UUID,
+        startedAt: Date,
+        scope: SavedScanStore.ScanScope?,
+        timeWindow: Double,
+        totalPhotos: Int,
+        processedPhotos: Int,
+        doneKeys: [String],
+        found: [CheckpointGroup]
+    ) {
+        checkpointRunID = runID
+        checkpointStartedAt = startedAt
+        checkpointScope = scope
+        scanTimeWindow = timeWindow
+        checkpointTotalPhotos = totalPhotos
+        checkpointProcessedPhotos = processedPhotos
+        checkpointDoneKeys = doneKeys
+        checkpointFound = found
+        checkpointThrottle.reset()
+    }
+
+    /// Notes that the analysis of one cluster finished, with the groups it found.
+    func recordFinishedCluster(key: String, photoCount: Int, groups: [CheckpointGroup]) {
+        checkpointProcessedPhotos += photoCount
+        checkpointDoneKeys.append(key)
+        checkpointFound.append(contentsOf: groups)
+    }
+
+    /// Forgets the run's checkpoint bookkeeping, so nothing of it can be written
+    /// again: not by a cancel after the scan ended, and not by one that lands
+    /// while the next scan is still reading the library.
+    private func clearCheckpointState() {
+        checkpointRunID = nil
+        checkpointStartedAt = nil
+        checkpointScope = nil
+        checkpointTotalPhotos = 0
+        checkpointProcessedPhotos = 0
+        checkpointDoneKeys = []
+        checkpointFound = []
+    }
+
+    /// What the checkpoint holds: the clusters and groups the run has finished,
+    /// and the picks it carries (a fresh scan has none, a resumed one keeps its
+    /// checkpoint's, and a finished one has the user's).
+    private func checkpointPayload() -> CheckpointPayload {
+        CheckpointPayload(
+            clusterCursor: checkpointDoneKeys.count,
+            groups: checkpointFound,
+            selectedForDeletion: selectedForDeletion.sorted(),
+            doneClusters: checkpointDoneKeys
         )
+    }
+
+    /// Writes the run's newest state. It reads the model's own bookkeeping, not
+    /// a scan's local state, so `cancelScan()` can write while the scan is
+    /// still unwinding. A library change does not stop a write: a cluster is
+    /// reused only when its photos and their dates are the ones it was
+    /// analyzed with (`clusterKey`), so a checkpoint written after a change
+    /// loses nothing it should keep.
+    private func saveCheckpoint() {
+        guard !suppressCheckpointSaves, checkpointTotalPhotos > 0, let runID = checkpointRunID,
+              let startedAt = checkpointStartedAt, let scope = checkpointScope,
+              SavedScanStore.canPersistScan(), currentScope() == scope else { return }
         SavedScanStore.saveCheckpoint(
-            payload, name: Self.savedName, stamp: Self.stamp(scanTimeWindow), phase: "clusters",
-            cursor: checkpointCursor, processedCount: checkpointCursor, totalCount: checkpointAssetIds.count,
-            progress: Float(checkpointCursor) / Float(max(checkpointAssetIds.count, 1)),
+            checkpointPayload(), name: Self.savedName, stamp: Self.stamp(scanTimeWindow), phase: "clusters",
+            cursor: checkpointDoneKeys.count, processedCount: checkpointProcessedPhotos,
+            totalCount: checkpointTotalPhotos,
+            progress: Float(checkpointProcessedPhotos) / Float(max(checkpointTotalPhotos, 1)),
             libraryEpoch: ScanResults.epoch, scope: scope, runID: runID, startedAt: startedAt
         )
+    }
+
+    /// The periodic write of a running scan: a run that was cancelled or
+    /// replaced writes nothing.
+    func writePeriodicCheckpoint(token: Int) {
+        guard scanRunner.isCurrent(token), !Task.isCancelled else { return }
+        saveCheckpoint()
+    }
+
+    /// What a scan that ended leaves of its checkpoint. A scan under limited
+    /// access cannot be saved as a result (`saveScan` needs the whole library),
+    /// so its complete checkpoint stands in for it: opening the tool again
+    /// resumes it, every cluster is reused, and the result comes back with the
+    /// picks the checkpoint carries (`resumeSelection`). Full access has the
+    /// saved scan, so the checkpoint goes.
+    func finishCheckpoint() {
+        if checkpointScope == .limited {
+            saveCheckpoint()
+        } else {
+            SavedScanStore.removeCheckpoint(name: Self.savedName)
+        }
+        clearCheckpointState()
     }
 
     /// The stamp: a scan made with another time window groups photos differently.
@@ -469,37 +781,46 @@ final class SimilarPhotosViewModel {
         guard SavedScanStore.canTrustLibrary() else { return }
         let saved = groups.map {
             SavedGroup(id: $0.id, assetIds: $0.assets.map(\.id), bestAssetId: $0.bestAssetId,
-                       qualityScores: $0.qualityScores, bestReason: $0.bestReason)
+                       qualityScores: $0.qualityScores, bestReason: $0.bestReason,
+                       modificationDates: $0.assets.map(\.modificationDate))
         }
         SavedScanStore.save(SavedScan(scannedAt: scannedAt, groups: saved), name: Self.savedName, stamp: Self.stamp(scanTimeWindow))
     }
 
-    /// Shows the last saved scan when nothing is on screen. Photos deleted since
+    /// Shows the last saved scan when nothing is on screen. Deleted or edited photos
     /// drop out, a group left with one photo goes, and picks that are no longer
     /// listed are dropped. The saved picks are used as they are (no suggestion
-    /// runs over them), except that a keeper is never checked.
-    func restoreSavedScan(timeWindow: Double) async {
-        if await loadCheckpoint(timeWindow: timeWindow) != nil {
-            startScan(timeWindow: timeWindow)
-            return
-        }
-        guard scanState == .idle, groups.isEmpty, SavedScanStore.canTrustLibrary(),
+    /// runs over them), except that a keeper is never checked. A group whose
+    /// saved keeper is gone gets the best of its remaining photos.
+    func restoreSavedScan(
+        timeWindow: Double,
+        loadSummaries: @MainActor ([String]) async -> [String: AssetSummary] = SavedScanStore.summaries(for:)
+    ) async {
+        let resumed = await scanRunner.resumeCheckpointIfAvailable(
+            while: { scanState == .idle && groups.isEmpty },
+            load: { await loadCheckpoint(timeWindow: timeWindow) != nil },
+            resume: { startScan(timeWindow: timeWindow) }
+        )
+        guard !resumed, !Task.isCancelled, !scanRunner.isRunning,
+              scanState == .idle, groups.isEmpty, SavedScanStore.canTrustLibrary(),
               let saved = await SavedScanStore.load(SavedScan.self, name: Self.savedName, stamp: Self.stamp(timeWindow)) else { return }
         let epoch = ScanResults.epoch
-        let summaries = await SavedScanStore.summaries(for: saved.payload.groups.flatMap(\.assetIds))
+        let summaries = await loadSummaries(saved.payload.groups.flatMap(\.assetIds))
         let picks = await SavedScanStore.selection(name: Self.savedName)
         // The user left, or started a scan meanwhile: that wins.
-        guard !Task.isCancelled, scanState == .idle, groups.isEmpty else { return }
+        guard !Task.isCancelled, !scanRunner.isRunning, scanState == .idle, groups.isEmpty else { return }
         let restored: [SimilarGroup] = saved.payload.groups.compactMap { group in
-            let assets = group.assetIds.compactMap { summaries[$0] }
+            let assets = group.currentAssets(in: summaries, scannedAt: saved.payload.scannedAt)
             guard assets.count >= 2 else { return nil }
-            // The saved keeper is gone: the first photo stands in, without the
-            // old keeper's reason.
-            let keeperStays = assets.contains { $0.id == group.bestAssetId }
-            return SimilarGroup(id: group.id, assets: assets,
-                                bestAssetId: keeperStays ? group.bestAssetId : assets[0].id,
-                                qualityScores: group.qualityScores,
-                                bestReason: keeperStays ? group.bestReason : .bestOverall)
+            // The saved keeper stays. One that is gone is replaced by the best
+            // of the photos left, as after a library change (`rebuiltGroup`).
+            return Self.rebuiltGroup(
+                id: group.id,
+                assets: assets,
+                bestAssetId: group.bestAssetId,
+                bestReason: group.bestReason,
+                qualityScores: group.qualityScores
+            )
         }
         guard !restored.isEmpty else { return }
         scannedAt = saved.payload.scannedAt
@@ -518,17 +839,29 @@ final class SimilarPhotosViewModel {
 
     func startScan(timeWindow: Double) {
         suppressCheckpointSaves = false
+        // The new run reads the library and the checkpoint before it has state
+        // of its own. A cancel in that time must not write the last run's.
+        if !scanRunner.isRunning { clearCheckpointState() }
         scanRunner.start { [weak self] token in
             guard let self else { return }
             await self.scan(timeWindow: timeWindow, token: token)
         }
     }
 
+    /// Pause and resume, for the scan screen's button.
+    var isScanPaused: Bool { scanRunner.isPaused }
+
+    func toggleScanPause() {
+        scanRunner.togglePause()
+    }
+
+    /// Cancel keeps what the scan has done: the clusters it finished are written
+    /// to the checkpoint, from the model's own bookkeeping, before the cancel
+    /// (the scan's own writes need its token, which the cancel clears). Start
+    /// Over passes `persistCheckpoint: false` and writes nothing.
     func cancelScan(persistCheckpoint: Bool = true) {
         suppressCheckpointSaves = !persistCheckpoint
-        // Capture while this token is current. ScanRunner clears the token on
-        // cancel, so later cancellation callbacks cannot replace this snapshot.
-        if persistCheckpoint { saveCheckpoint() }
+        if persistCheckpoint, scanRunner.isRunning { saveCheckpoint() }
         if scanRunner.cancel(), case .scanning = scanState {
             scanState = .idle
         }
@@ -537,7 +870,7 @@ final class SimilarPhotosViewModel {
     /// DUP-11: split an oversized time cluster into index chunks of at most
     /// `maxClusterSize` photos. Chronological order is preserved; the heuristic
     /// is purely a work bound for the Vision pairing, not a similarity signal.
-    private func cappedClusters(_ cluster: [AssetSummary]) -> [[AssetSummary]] {
+    private nonisolated static func cappedClusters(_ cluster: [AssetSummary]) -> [[AssetSummary]] {
         guard cluster.count > Self.maxClusterSize else { return [cluster] }
         return stride(from: 0, to: cluster.count, by: Self.maxClusterSize).map {
             Array(cluster[$0..<min($0 + Self.maxClusterSize, cluster.count)])
@@ -726,25 +1059,12 @@ final class SimilarPhotosViewModel {
         groups = groups.compactMap { group in
             let remaining = group.assets.filter { !deletedIds.contains($0.id) }
             guard remaining.count > 1 else { return nil }
-            let slimQuality = group.qualityScores.filter { key, _ in
-                remaining.contains { $0.id == key }
-            }
-            let bestAssetId: String
-            let bestReason: BestReason
-            if remaining.contains(where: { $0.id == group.bestAssetId }) {
-                bestAssetId = group.bestAssetId
-                bestReason = group.bestReason
-            } else {
-                let pick = selectBest(from: remaining, quality: slimQuality)
-                bestAssetId = pick.asset.id
-                bestReason = pick.reason
-            }
-            return SimilarGroup(
+            return Self.rebuiltGroup(
                 id: group.id,
                 assets: remaining,
-                bestAssetId: bestAssetId,
-                qualityScores: slimQuality,
-                bestReason: bestReason
+                bestAssetId: group.bestAssetId,
+                bestReason: group.bestReason,
+                qualityScores: group.qualityScores
             )
         }
         selectedForDeletion.formIntersection(Set(groups.flatMap { $0.assets.map(\.id) }))
@@ -788,8 +1108,9 @@ final class SimilarPhotosViewModel {
     /// The group's Select control: marks every photo but the keeper, favorites
     /// included, unlike Select All's suggestion. All marked already: clears them.
     func toggleGroupSelection(_ group: SimilarGroup) {
-        // The current copy: "Keep as Best" may have moved the keeper since the caller read it.
-        let group = groups.first { $0.id == group.id } ?? group
+        // A tap delivered after the delete started still refers to the old row.
+        // The current group also accounts for a changed keeper or a collapsed group.
+        guard !isDeleting, let group = groups.first(where: { $0.id == group.id }) else { return }
         var state = SelectionState(ids: selectedForDeletion)
         state.toggleGroup(group.assets.map(\.id), keeper: group.bestAssetId)
         selectedForDeletion = state.ids
@@ -843,7 +1164,7 @@ final class SimilarPhotosViewModel {
     /// *within the group*) and reports the dominant reason for the pick so the UI
     /// can explain it. Photos within `epsilon` of the top score fall back to the
     /// deterministic metadata ladder so the winner is stable.
-    private func selectBest(
+    private static func selectBest(
         from assets: [AssetSummary],
         quality: [String: AssetQuality]
     ) -> (asset: AssetSummary, reason: BestReason) {

@@ -130,6 +130,96 @@
             "state": "translated",
             "value": "TidyByte"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte"
+          }
+        },
+        "or": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte"
+          }
         }
       }
     },
@@ -262,6 +352,96 @@
             "state": "translated",
             "value": "TidyByte 需要访问你的照片图库，以帮助你整理和清理照片与视频。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte 需要取用你的照片圖庫，才能協助整理與清理照片和影片。"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte memerlukan akses ke perpustakaan foto untuk membantu Anda menata dan membersihkan foto serta video."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte cần truy cập thư viện ảnh để giúp bạn sắp xếp và dọn dẹp ảnh, video."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte ต้องเข้าถึงคลังรูปภาพของคุณเพื่อช่วยจัดระเบียบและล้างรูปภาพและวิดีโอ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte, fotoğraflarınızı ve videolarınızı düzenlemenize ve temizlemenize yardımcı olmak için fotoğraf arşivinize erişim ister."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte potrzebuje dostępu do biblioteki zdjęć, aby pomóc ci uporządkować zdjęcia i filmy."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte heeft toegang tot je fotobibliotheek nodig om je te helpen je foto’s en video’s te ordenen en op te ruimen."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte потребує доступу до медіатеки фотографій, щоб допомогти вам упорядкувати й очистити фото та відео."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte memerlukan akses kepada pustaka foto untuk membantu anda menyusun dan membersihkan foto serta video."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte are nevoie de acces la biblioteca foto pentru a te ajuta să organizezi și să cureți pozele și videoclipurile."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte potřebuje přístup ke knihovně fotek, aby vám pomohl uspořádat a uklidit fotky a videa."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το TidyByte χρειάζεται πρόσβαση στη βιβλιοθήκη φωτογραφιών σας για να σας βοηθήσει να οργανώσετε και να καθαρίσετε φωτογραφίες και βίντεο."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte behöver tillgång till bildbiblioteket för att hjälpa dig att ordna och rensa bilder och videor."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte کو آپ کی فوٹو لائبریری تک رسائی چاہیے تاکہ تصاویر اور ویڈیوز کو ترتیب دینے اور غیر ضروری اشیا صاف کرنے میں آپ کی مدد کر سکے۔"
+          }
+        },
+        "or": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ଫଟୋ ଓ ଭିଡିଓ ସଜାଇବା ଏବଂ ଅନାବଶ୍ୟକ ଆଇଟମ୍ ସଫା କରିବାରେ ସାହାଯ୍ୟ ପାଇଁ TidyByteକୁ ଆପଣଙ୍କ ଫଟୋ ଲାଇବ୍ରେରୀକୁ ଆକ୍ସେସ୍ ଆବଶ୍ୟକ।"
+          }
         }
       }
     },
@@ -393,6 +573,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "TidyByte 需要写入权限，以保存压缩后的视频和转换后的照片。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte 需要寫入權限，才能儲存壓縮後的影片與轉換後的照片。"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte perlu izin menulis untuk menyimpan video yang telah dikompresi dan foto hasil konversi."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte cần quyền ghi vào thư viện để lưu các video đã nén và ảnh đã chuyển đổi."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte ต้องได้รับอนุญาตให้บันทึกลงในคลังเพื่อเก็บวิดีโอที่บีบอัดและรูปภาพที่แปลงแล้ว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte, sıkıştırılan videoları ve dönüştürülen fotoğrafları kaydetmek için yazma izni ister."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte potrzebuje uprawnienia do zapisu skompresowanych filmów i przekonwertowanych zdjęć."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte heeft schrijftoegang nodig om gecomprimeerde video’s en omgezette foto’s te bewaren."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte потребує дозволу на запис, щоб зберігати стиснені відео й перетворені фото."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte memerlukan akses tulis untuk menyimpan video yang dimampatkan dan foto yang ditukar."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte are nevoie de permisiunea de scriere pentru a salva videoclipurile comprimate și pozele convertite."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte potřebuje oprávnění k zápisu, aby mohl ukládat komprimovaná videa a převedené fotky."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το TidyByte χρειάζεται άδεια εγγραφής για να αποθηκεύει τα συμπιεσμένα βίντεο και τις φωτογραφίες που έχουν μετατραπεί."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte behöver skrivbehörighet för att spara komprimerade videor och konverterade bilder."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte کو کمپریس شدہ ویڈیوز اور تبدیل شدہ تصاویر محفوظ کرنے کی اجازت چاہیے۔"
+          }
+        },
+        "or": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ସଙ୍କୋଚିତ ଭିଡିଓ ଏବଂ ରୂପାନ୍ତରିତ ଫଟୋ ସେଭ୍ କରିବା ପାଇଁ TidyByteକୁ ଲେଖିବାର ଅନୁମତି ଆବଶ୍ୟକ।"
           }
         }
       }

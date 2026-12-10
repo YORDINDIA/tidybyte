@@ -46,13 +46,13 @@ personas:
 apps:
   desktop:
     path_patterns:
-      - macos/Sources/MacOSCleanerAppKit/**
-      - macos/Sources/MacOSCleanerCore/**
-      - macos/Package.swift
-      - macos/Tests/**
+      - Sources/MacOSCleanerAppKit/**
+      - Sources/MacOSCleanerCore/**
+      - Package.swift
+      - Tests/**
     skill: qa-desktop
     test_tool: agent-browser
-    build_command: 'cd macos && swift build'
+    build_command: 'swift build'
 
 feature_flags:
   provider: none

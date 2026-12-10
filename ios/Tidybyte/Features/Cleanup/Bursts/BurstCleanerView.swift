@@ -212,7 +212,7 @@ struct BurstCleanerView: View {
 
             List {
                 if dynamicTypeSize.isAccessibilitySize {
-                    compactSummary
+                    Self.compactSummary(for: viewModel)
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
                 }
@@ -286,7 +286,7 @@ struct BurstCleanerView: View {
     // MARK: - Summary Header
 
     /// Accessibility sizes: the counts as one line of text, without the card.
-    private var compactSummary: some View {
+    static func compactSummary(for viewModel: BurstCleanerViewModel) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(L10n.format("%lld burst group", fallback: "%lld burst groups", viewModel.groups.count))
                 .font(.caption.bold())

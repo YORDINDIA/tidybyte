@@ -609,6 +609,7 @@
     <string name="no_screen_recordings_were_found">Nenhuma gravação de tela foi encontrada.</string>
     <string name="no_videos_larger_than_n_mb_lower_the_threshold_or_switch_to">Nenhum vídeo acima de %d MB. Reduza o limite ou mude para Tudo/Fotos.</string>
     <string name="none">Nenhum</string>
+    <string name="none_found_in_the_photos_scanned_so_far">Nada encontrado nas fotos verificadas até agora.</string>
     <string name="not_asked_yet">Ainda não perguntado</string>
     <string name="not_enough_space">Espaço insuficiente</string>
     <string name="not_now">Agora não</string>
@@ -621,6 +622,7 @@
     <string name="not_scanned">Não analisado</string>
     <string name="notes_tickets_receipts_and_boards_you_photographed_are_often">Notas, ingressos, recibos e quadros que você fotografou costumam ficar desatualizados depois de algumas semanas.</string>
     <string name="nothing_leaves_your_device">Nada sai do seu dispositivo</string>
+    <string name="nothing_yet">Nada ainda</string>
     <string name="nothing_is_selected_tap_the_circles_to_pick_or_tap_select_al">Nada está selecionado. Toque nos círculos para escolher ou toque em Selecionar tudo.</string>
     <string name="nothing_is_selected_tap_the_circles_to_pick">Nada está selecionado. Toque nos círculos para escolher.</string>
     <string name="nothing_marked_to_convert">Nada marcado para converter</string>
@@ -651,6 +653,9 @@
     <string name="out_of_focus_poorly_lit">Fora de foco e com pouca luz</string>
     <string name="overexposed">Superexposta</string>
     <string name="page_n_of_n">Página %1$d de %2$d</string>
+    <string name="pause">Pausar</string>
+    <string name="paused">Pausado</string>
+    <string name="paused_while_this_device_cools_down">Pausado enquanto este dispositivo esfria</string>
     <string name="permissions">Permissões</string>
     <string name="pets">Animais de estimação</string>
     <string name="photo">Foto</string>
@@ -665,6 +670,7 @@
     <string name="photos_before_a_date">Fotos anteriores a uma data</string>
     <string name="photos_move_less_and_do_not_tilt_when_you_swipe_after_you_de">As fotos se movem menos e não inclinam ao deslizar. Depois que você decide, a foto desaparece aos poucos.</string>
     <string name="photos_not_organized_into_your_albums">Fotos que não estão organizadas nos seus álbuns</string>
+    <string name="photos_scanned_n_of_n">Fotos verificadas: %1$d de %2$d</string>
     <string name="photos_taken_close_together">Fotos tiradas em sequência próxima</string>
     <string name="photos_you_haven_t_reviewed_yet">Fotos que você ainda não revisou</string>
     <string name="photos_you_kept_skipped_or_added_to_albums_here_show_again_p">As fotos que você manteve, pulou ou adicionou a álbuns aqui aparecem de novo. As fotos marcadas para exclusão continuam marcadas.</string>
@@ -713,6 +719,7 @@
     <string name="resize_to_2k_maximum_savings">Redimensionar para 2K, economia máxima</string>
     <string name="resize_to_3k_good_savings">Redimensionar para 3K, boa economia</string>
     <string name="resolution">Resolução</string>
+    <string name="resume">Retomar</string>
     <string name="resume_session">Continuar sessão</string>
     <string name="returns_to_the_swipe_home">Volta para a tela inicial de deslizes</string>
     <string name="reverts_your_last_swipe">Desfaz seu último deslize</string>
@@ -742,6 +749,7 @@
     <string name="saved_scans_cleared">Varreduras salvas apagadas</string>
     <string name="saving_copy_n_of_n">Salvando cópia %1$d de %2$d</string>
     <string name="scan_again">Analisar novamente</string>
+    <string name="scan_more">Verificar mais</string>
     <string name="scan_type">Tipo de varredura</string>
     <string name="scan_in_cleanup_to_estimate_recoverable_google_photos_storag">Escaneie em Limpeza para estimar o espaço recuperável no Google Photos.</string>
     <string name="scan_your_library_for_exact_and_visually_similar_duplicates">Analise sua biblioteca em busca de duplicatas exatas e visualmente semelhantes.</string>
@@ -769,6 +777,7 @@
     <string name="select_album">Selecionar álbum</string>
     <string name="select_all">Selecionar tudo</string>
     <string name="select_extras">Selecionar extras</string>
+    <string name="select_and_delete_once_the_scan_finishes">Você poderá selecionar e excluir quando a verificação terminar.</string>
     <string name="select_photo">Selecionar foto</string>
     <string name="select_video">Selecionar vídeo</string>
     <string name="selfies">Selfies</string>
@@ -806,6 +815,9 @@
     <string name="skip">Pular</string>
     <string name="skipped">Puladas</string>
     <string name="skips_the_introduction_and_asks_for_photo_access_later">Pula a introdução e pede acesso às fotos depois</string>
+    <string name="slowed_down_to_free_up_memory">Desacelerado para liberar memória</string>
+    <string name="slowed_down_to_keep_this_device_cool">Desacelerado para manter este dispositivo frio</string>
+    <string name="slowed_down_to_save_battery">Desacelerado para economizar bateria</string>
     <string name="smallest_change_that_fits_the_size_limit">Menor alteração que cabe no limite de tamanho</string>
     <string name="smart_categories">Categorias inteligentes</string>
     <string name="smart_category_sensitivity">Sensibilidade das categorias inteligentes</string>
@@ -948,7 +960,6 @@
     <string name="your_savings">Sua economia</string>
     <string name="your_choice">Sua escolha</string>
     <string name="your_device_language_is_not_translated_yet_so_tidybyte_is_us">O idioma do seu dispositivo ainda não foi traduzido, então o TidyByte está usando inglês. Escolha um idioma acima para substituí-lo.</string>
-    <string name="your_library_changed_during_analysis_scan_again_for_current">Sua biblioteca mudou durante a análise. Analise de novo para ver os resultados atuais.</string>
     <string name="your_library_changed_during_analysis_try_worst_shots_again">Sua biblioteca mudou durante a análise. Tente Piores fotos de novo.</string>
     <string name="your_library_changed_scan_again_before_searching">Sua biblioteca mudou. Analise de novo antes de buscar.</string>
     <string name="your_library_is_empty">Sua biblioteca está vazia.</string>

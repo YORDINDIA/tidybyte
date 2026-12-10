@@ -14,21 +14,18 @@ extension AppViewModel {
 
     static func resolveStore(
         primary: () throws -> SQLiteStore,
-        tempURL: URL = FileManager.default.temporaryDirectory
-            .appendingPathComponent("MacOSCleaner.sqlite", isDirectory: false)
+        tempURL: URL? = nil, temporaryDirectory: URL = FileManager.default.temporaryDirectory
     ) -> ResolvedStore {
         if let store = try? primary() {
             return ResolvedStore(store: store, usedTempDatabase: false)
         }
-        if let store = try? SQLiteStore(databaseURL: tempURL) {
+        // Never reopen another launch's incomplete scan history as our own.
+        let fallbackURL = tempURL ?? temporaryDirectory.appendingPathComponent("MacOSCleaner-\(UUID().uuidString).sqlite")
+        if let store = try? SQLiteStore(databaseURL: fallbackURL, allowsFileMutations: false) {
             return ResolvedStore(store: store, usedTempDatabase: true)
         }
-        let uniqueURL = FileManager.default.temporaryDirectory
-            .appendingPathComponent("MacOSCleaner-\(UUID().uuidString).sqlite", isDirectory: false)
-        if let store = try? SQLiteStore(databaseURL: uniqueURL) {
-            return ResolvedStore(store: store, usedTempDatabase: true)
-        }
-        return ResolvedStore(store: (try? SQLiteStore.inMemory()) ?? SQLiteStore.unavailable, usedTempDatabase: true)
+        let fallback = (try? SQLiteStore.inMemory(allowsFileMutations: false)) ?? SQLiteStore.unavailable
+        return ResolvedStore(store: fallback, usedTempDatabase: true)
     }
 
     static func bootstrap() -> AppViewModel {
@@ -51,7 +48,7 @@ extension AppViewModel {
         if resolved.usedTempDatabase {
             model.isUsingTempDatabase = true
             model.errorMessage = L10n.string(
-                "Primary database failed. Using a temporary database. Data will not persist after quit.",
+                "Free disk space or check Application Support permissions, then reopen Tidybyte.",
                 language: model.languageStore.activeOverride
             )
         }
@@ -95,8 +92,13 @@ extension AppViewModel {
             return
         }
         let normalized = folder.standardizedFileURL
-        guard FileManager.default.fileExists(atPath: normalized.path) else {
+        var isDirectory: ObjCBool = false
+        guard folder.isFileURL, FileManager.default.fileExists(atPath: normalized.path, isDirectory: &isDirectory) else {
             errorMessage = L10n.string("The selected folder no longer exists.", language: override)
+            return
+        }
+        guard isDirectory.boolValue, FileManager.default.isReadableFile(atPath: normalized.path) else {
+            errorMessage = PermissionError.folderUnavailable(normalized).localizedDescription
             return
         }
         selectedFolders = mergeSelectedFolders(with: [normalized])
@@ -235,12 +237,14 @@ extension AppViewModel {
     }
 
     private func persistSelectedFolderBookmarks() {
-        let datas: [Data] = selectedFolders.compactMap { url in
-            try? url.bookmarkData(
+        // One entry per folder, in the same order as the saved paths. A failed
+        // bookmark stores empty data so every entry still lines up with its path.
+        let datas: [Data] = selectedFolders.map { url in
+            (try? url.bookmarkData(
                 options: .withSecurityScope,
                 includingResourceValuesForKeys: nil,
                 relativeTo: nil
-            )
+            )) ?? Data()
         }
         if datas.isEmpty {
             defaults.removeObject(forKey: SettingsKey.selectedFolderBookmarks.rawValue)
@@ -249,13 +253,20 @@ extension AppViewModel {
         }
     }
 
-    func resolveSavedBookmarksAsync() {
+    @discardableResult
+    func resolveSavedBookmarksAsync() -> Task<Void, Never>? {
         let inboxData = defaults.data(forKey: SettingsKey.inboxBookmarkData.rawValue)
         let folderDatas = defaults.array(forKey: SettingsKey.selectedFolderBookmarks.rawValue) as? [Data] ?? []
-        guard inboxData != nil || !folderDatas.isEmpty else { return }
-        Task { @MainActor [weak self] in
+        let savedPaths = defaults.stringArray(forKey: AutoScanSettingsKey.selectedFolderPaths.rawValue) ?? []
+        guard inboxData != nil || !folderDatas.isEmpty else { return nil }
+        let selectionAtLaunch = selectedFolders
+        return Task { @MainActor [weak self] in
             guard let self else { return }
             _ = resolveInboxBookmark()
+            // A selection made after launch supersedes this queued restore.
+            guard selectedFolders == selectionAtLaunch else { return }
+            // Track every usable bookmark, even when the lists cannot be paired.
+            var resolvedURLs: [URL?] = []
             for data in folderDatas {
                 var isStale = false
                 if let url = try? URL(
@@ -265,8 +276,25 @@ extension AppViewModel {
                     bookmarkDataIsStale: &isStale
                 ) {
                     trackSecurityScopedURL(url)
+                    resolvedURLs.append(url.standardizedFileURL)
+                } else {
+                    resolvedURLs.append(nil)
                 }
             }
+            // Replace the selection only when bookmarks pair with paths by index. Older
+            // builds dropped failed bookmarks, so a count mismatch keeps the saved selection.
+            guard resolvedURLs.count == savedPaths.count else { return }
+            var normalized: [URL] = []
+            for (index, resolved) in resolvedURLs.enumerated() {
+                // A moved folder resolves to its new path. A folder with no usable bookmark keeps its saved path.
+                let folder = resolved ?? URL(fileURLWithPath: savedPaths[index]).standardizedFileURL
+                if !normalized.contains(folder) {
+                    normalized.append(folder)
+                }
+            }
+            guard !normalized.isEmpty, normalized != selectedFolders else { return }
+            selectedFolders = normalized
+            saveSettings()
         }
     }
 
@@ -403,10 +431,6 @@ extension AppViewModel {
         removedApplications = [:]
         fullDiskAccessHint = nil
         dismissedScanNoticeIDs = []
-    }
-
-    func saveIncludeAI() {
-        defaults.set(includeAI, forKey: SettingsKey.includeAI.rawValue)
     }
 
     func saveSettings() {

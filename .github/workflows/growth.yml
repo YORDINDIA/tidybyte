@@ -12,8 +12,7 @@ on:
       - ios/docs/growth/**
       - ios/scripts/growth/**
       - ios/docs/appstore/listings.json
-      - ios/Tidybyte/Resources/Localizable.xcstrings
-      - ios/Tidybyte/Resources/AppShortcuts.xcstrings
+      - ios/scripts/localization/**
       - website/public/assets/fonts/**
       - ios/package.json
       - ios/package-lock.json
@@ -24,8 +23,7 @@ on:
       - ios/docs/growth/**
       - ios/scripts/growth/**
       - ios/docs/appstore/listings.json
-      - ios/Tidybyte/Resources/Localizable.xcstrings
-      - ios/Tidybyte/Resources/AppShortcuts.xcstrings
+      - ios/scripts/localization/**
       - website/public/assets/fonts/**
       - ios/package.json
       - ios/package-lock.json

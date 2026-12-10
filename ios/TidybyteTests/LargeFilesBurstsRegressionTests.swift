@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import Tidybyte
 
@@ -8,6 +9,51 @@ final class LargeFilesBurstsRegressionTests: XCTestCase {
     override func setUp() {
         super.setUp()
         AppPreferences.saveLargeFileThresholdMB(10)
+    }
+
+    func testGroupSelectionHintPredictsTheNextMarkingAction() {
+        let ids = ["a", "b", "c"]
+        for keeper in ids {
+            for mask in 0..<8 {
+                let marked = Set(ids.indices.filter { mask & (1 << $0) != 0 }.map { ids[$0] })
+                var state = SelectionState(ids: marked.union(["outside"]))
+                let control = GroupSelectToggle(isMarked: state.isGroupMarked(ids, keeper: keeper), action: {})
+                state.toggleGroup(ids, keeper: keeper)
+                let next = state.ids.intersection(ids)
+                let hint = next.isEmpty
+                    ? Text("Unmarks every photo in this group")
+                    : Text("Marks every photo in this group for deletion, except the one to keep")
+                XCTAssertEqual(control.selectionHint, hint)
+                XCTAssertEqual(next, control.isMarked ? [] : Set(ids).subtracting([keeper]))
+                XCTAssertTrue(state.ids.contains("outside"))
+            }
+        }
+    }
+
+    func testEmptyBurstPreservesThePriorStatusAfterDeletingItsLastFrame() async {
+        for rest in [[], ["b"], ["b", "c"]] {
+            for previous: String? in [nil, "Previous collapse", "Previous scan"] {
+                for cancelled in [false, true] {
+                    let model = BurstCleanerViewModel()
+                    let other = makeGroup(id: "untouched", best: "k", others: ["u"])
+                    model.groups = [makeGroup(id: "target", best: "a", others: rest), other]
+                    model.selectedForDeletion = ["a", "u"]
+                    model.statusMessage = previous
+                    let removed = await model.deleteAsset(id: "a", fromGroup: "target") { ids in
+                        XCTAssertEqual(ids, ["a"])
+                        if cancelled { throw CancellationError() }
+                        return PhotoDeletionOutcome(deletedIds: [], alreadyAbsentIds: ["a"])
+                    }
+                    XCTAssertEqual(removed, !cancelled)
+                    let hasTarget = cancelled || rest.count > 1
+                    XCTAssertEqual(model.groups.map(\.id), hasTarget ? ["target", "untouched"] : ["untouched"])
+                    XCTAssertEqual(model.selectedForDeletion, cancelled ? ["a", "u"] : ["u"])
+                    let expected = !cancelled && rest.count == 1
+                        ? BurstCleanerViewModel.collapseNotice(burstCount: 1) : previous
+                    XCTAssertEqual(model.statusMessage, expected)
+                }
+            }
+        }
     }
 
     // MARK: - LF-01 / LF-02: selection preservation across refresh & delete
@@ -49,39 +95,26 @@ final class LargeFilesBurstsRegressionTests: XCTestCase {
         XCTAssertEqual(merged, ["b", "c"], "untouched groups arm all non-best frames, never the best")
     }
 
-    func testRefreshKeepsManuallySetBestWhenFrameStillExists() {
-        let oldGroups = [makeGroup(id: "g1", best: "a", others: ["b", "c"])]
-        // The library changed and the computed best is now "b".
-        let newGroups = [makeGroup(id: "g1", best: "b", others: ["a", "c"])]
-        let preserved = BurstCleanerViewModel.preservingManualBests(
-            in: newGroups,
-            oldGroups: oldGroups,
-            manuallySetBest: ["g1"]
-        )
-        XCTAssertEqual(preserved.first?.bestAssetId, "a")
-    }
-
-    func testRefreshFallsBackToComputedBestWhenManualBestVanished() {
-        let oldGroups = [makeGroup(id: "g1", best: "a", others: ["b", "c"])]
-        // "a" was deleted elsewhere; the refreshed group recomputes best = "b".
-        let newGroups = [makeGroup(id: "g1", best: "b", others: ["c"])]
-        let preserved = BurstCleanerViewModel.preservingManualBests(
-            in: newGroups,
-            oldGroups: oldGroups,
-            manuallySetBest: ["g1"]
-        )
-        XCTAssertEqual(preserved.first?.bestAssetId, "b")
-    }
-
-    func testRefreshDoesNotTouchDefaultBests() {
-        let oldGroups = [makeGroup(id: "g1", best: "a", others: ["b", "c"])]
-        let newGroups = [makeGroup(id: "g1", best: "b", others: ["a", "c"])]
-        let preserved = BurstCleanerViewModel.preservingManualBests(
-            in: newGroups,
-            oldGroups: oldGroups,
-            manuallySetBest: [] // user never picked a best
-        )
-        XCTAssertEqual(preserved.first?.bestAssetId, "b", "default bests recompute on refresh")
+    func testRefreshPreservesExactlyTheSurvivingManualKeepers() {
+        // f00fb88. Vary manual choices, missing frames and traversal order independently.
+        let ids = ["A", "B", "C"]
+        let before = ids.map { makeGroup(id: $0, best: $0 + "1", others: [$0 + "2"]) }
+        for manualMask in 0..<8 {
+            let manual = Set(ids.indices.filter { manualMask & (1 << $0) != 0 }.map { ids[$0] })
+            for survivorMask in 0..<8 {
+                let refreshed = ids.indices.reversed().map { index in
+                    let id = ids[index]
+                    return makeGroup(id: id, best: id + "2", others: survivorMask & (1 << index) != 0 ? [id + "1"] : [])
+                }
+                let actual = BurstCleanerViewModel.preservingManualBests(in: refreshed, oldGroups: before, manuallySetBest: manual)
+                XCTAssertEqual(actual.map(\.id), refreshed.map(\.id))
+                for (old, new) in zip(refreshed, actual) {
+                    let keep = manual.contains(old.id) && old.assets.contains { $0.id == old.id + "1" }
+                    XCTAssertEqual(new.bestAssetId, keep ? old.id + "1" : old.bestAssetId)
+                    XCTAssertEqual(new.assets, old.assets)
+                }
+            }
+        }
     }
 
     // MARK: - LF-12: setBest preserves explicit deselection of the old best
@@ -341,6 +374,30 @@ final class LargeFilesBurstsRegressionTests: XCTestCase {
         )
     }
 
+    func testBurstSelectionUsesTheLiveKeeperAndIgnoresRemovedGroupsAndFrames() {
+        let ids = ["a", "b", "c"]
+        let old = makeGroup(id: "g", best: "a", others: ["b", "c", "vanished"])
+        for keeper in ids {
+            let extras = Set(ids).subtracting([keeper])
+            for mask in 0..<8 {
+                let viewModel = BurstCleanerViewModel()
+                viewModel.groups = [makeGroup(id: "g", best: keeper, others: ids.filter { $0 != keeper })]
+                let chosen = Set(ids.indices.filter { mask & (1 << $0) != 0 }.map { ids[$0] }).intersection(extras)
+                viewModel.selectedForDeletion = chosen.union(["other"])
+                viewModel.setBest(assetId: "vanished", in: "g")
+                XCTAssertEqual(viewModel.groups.first?.bestAssetId, keeper)
+                viewModel.toggleGroupSelection(old)
+                let expected: Set<String> = chosen == extras ? [] : extras
+                XCTAssertEqual(viewModel.selectedForDeletion, expected.union(["other"]))
+                XCTAssertEqual(viewModel.autoCleanArmedCount, expected.count)
+                viewModel.groups = []
+                let surviving = viewModel.selectedForDeletion
+                viewModel.toggleGroupSelection(old)
+                XCTAssertEqual(viewModel.selectedForDeletion, surviving)
+            }
+        }
+    }
+
     /// The confirm copy promises "Favorites are kept". Auto-Clean never suggests
     /// a favorite, but Select All is an explicit choice that arms one.
     func testAutoCleanArmedIncludesFavoriteOnlyAfterAnExplicitPick() {
@@ -360,6 +417,27 @@ final class LargeFilesBurstsRegressionTests: XCTestCase {
 
     // MARK: - LF: dropped-pick notice states the limit as a file size
 
+    func testRepeatedBelowThresholdSelectionsPublishDistinctEventsForIdenticalMessages() async throws {
+        let model = LargeFilesViewModel()
+        let limit = model.thresholdBytes
+        let usable = makeAsset(id: "at-limit", fileSize: limit, filename: "kept.jpg")
+        let below = (0..<5).map { makeAsset(id: "small-\($0)", fileSize: limit - 1, filename: "small.jpg") }
+        await model.load(fetchAssets: { below + [usable] }, readSelection: { _ in [] })
+        for count in 1...below.count {
+            var events = [LargeFilesViewModel.DroppedSelectionNotice]()
+            for _ in 0..<4 {
+                model.selectedIds = Set(below.prefix(count).map(\.id) + [usable.id, "gone"])
+                await model.load(fetchAssets: { below + [usable] })
+                events.append(try XCTUnwrap(model.droppedSelectionNotice))
+                XCTAssertEqual(model.selectedIds, [usable.id])
+            }
+            XCTAssertEqual(Set(events.map(\.id)).count, events.count)
+            XCTAssertEqual(Set(events.map(\.text)).count, 1)
+            await model.load(fetchAssets: { below + [usable] })
+            XCTAssertNil(model.droppedSelectionNotice)
+        }
+    }
+
     func testDroppedSelectionNoticeFormatsTheThresholdAsBytes() {
         // `thresholdMB` is a Double in megabytes. Formatting it without scaling
         // rendered a 10 MB slider as "10 bytes"; the notice must name the limit
@@ -372,30 +450,22 @@ final class LargeFilesBurstsRegressionTests: XCTestCase {
         )
     }
 
-    func testDroppedSelectionNoticeMatchesTheSharedByteFormatter() {
-        // Locale-proof twin of the test above: same construction as
-        // `minSizeLabel`'s coverage, so a locale that formats 10,000,000 B
-        // differently cannot make this pass or fail by accident.
-        let notice = LargeFilesViewModel.droppedSelectionNoticeText(count: 3, thresholdMB: 25)
-        XCTAssertEqual(
-            notice,
-            L10n.format(
-                "%lld pick cleared: below the %@ size limit.",
-                fallback: "%lld picks cleared: below the %@ size limit.",
-                3,
-                Int64(25 * 1_000_000).formattedFileSize
-            )
-        )
-        XCTAssertNotEqual(
-            notice,
-            L10n.format(
-                "%lld pick cleared: below the %@ size limit.",
-                fallback: "%lld picks cleared: below the %@ size limit.",
-                3,
-                Int64(25).formattedFileSize
-            ),
-            "the unscaled Double is the pre-fix notice"
-        )
+    func testDroppedSelectionNoticeMatchesEverySliderValueInEveryShippedLanguage() {
+        for language in AppLanguage.concreteLanguages {
+            for megabytes in stride(from: 5, through: 500, by: 5) {
+                let count = megabytes / 5
+                let size = Formatters.fileSize(Int64(megabytes) * 1_000_000, language: language)
+                let notice = LargeFilesViewModel.droppedSelectionNoticeText(
+                    count: count, thresholdMB: Double(megabytes), language: language
+                )
+                let expected = L10n.format(
+                    "%lld pick cleared: below the %@ size limit.",
+                    language: language, fallback: "%lld picks cleared: below the %@ size limit.", count, size
+                )
+                XCTAssertEqual(notice, expected, "\(language.rawValue), \(megabytes) MB")
+                XCTAssertTrue(notice.contains(size), "\(language.rawValue), \(megabytes) MB: \(notice)")
+            }
+        }
     }
 
     // MARK: - Helpers

@@ -178,6 +178,48 @@ final class CloneDedupPipelineTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: duplicate), content)
     }
 
+    func testUnfoldUndoRequiresBothPartsOfACapturedIdentity() async throws {
+        let root = try makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let content = Data("keep safe".utf8)
+        let duplicate = try makeFile("duplicate.txt", in: root, content: content)
+        let identity = try XCTUnwrap(FileArtifactIdentity.capture(at: duplicate))
+        let store = try SQLiteStore.inMemory()
+        let undoService = UndoManagerService(store: store, memory: MemoryEngine(store: store))
+        let wrongDevice = FileArtifactIdentity(deviceID: identity.deviceID ^ 1, inodeID: identity.inodeID)
+        let wrongInode = FileArtifactIdentity(deviceID: identity.deviceID, inodeID: identity.inodeID ^ 1)
+        let identities: [String?] = [nil, "", "{}", "[]", "invalid", wrongDevice.encodedString, wrongInode.encodedString]
+        for (index, encoded) in identities.enumerated() {
+            var afterState: [String: String] = [:]
+            afterState["clone_identity"] = encoded
+            let log = OperationLog(
+                id: "log-\(index)", plannedActionID: "a1", operationType: .cloneDeduplicate,
+                beforeState: ["path": duplicate.path], afterState: afterState,
+                executorVersion: "1.0", result: "folded_into_clone", error: nil, timestamp: Date()
+            )
+            try await store.saveOperationLog(log)
+            let undo = UndoRecord(
+                id: "undo-\(index)", operationLogID: log.id, inverseAction: .unfoldClone,
+                restoreURL: duplicate, trashURL: nil, validUntil: nil, status: .available
+            )
+            try await store.saveUndoRecord(undo)
+            do {
+                _ = try await undoService.restore(undo)
+                XCTFail("Unfold accepted identity \(String(describing: encoded))")
+            } catch let error as UndoManagerServiceError {
+                let decodable = encoded.flatMap(FileArtifactIdentity.decode) != nil
+                switch (decodable, error) {
+                case (true, .restoreArtifactIdentityMismatch), (false, .restoreArtifactIdentityUnknown): break
+                default: XCTFail("Unexpected error: \(error)")
+                }
+            }
+            XCTAssertEqual(FileArtifactIdentity.capture(at: duplicate), identity)
+            XCTAssertEqual(try Data(contentsOf: duplicate), content)
+            let records = try await store.loadUndoRecords()
+            XCTAssertEqual(records.first { $0.id == undo.id }?.status, .available)
+        }
+    }
+
     func testExecutorFailsSafelyWhenStorageIdentityChangedSinceScan() async throws {
         let root = try makeTemporaryDirectory()
         defer { try? FileManager.default.removeItem(at: root) }

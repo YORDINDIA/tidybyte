@@ -1,0 +1,16 @@
+<div class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+    <time datetime="{{BLOG_DATE}}">{{BLOG_DATE_LABEL}}</time>
+    <span aria-hidden="true">&middot;</span>
+    <span>By TidyByte</span>
+    <span aria-hidden="true">&middot;</span>
+    <span>{{BLOG_READING_MINUTES}} min read</span>
+  </div>
+
+  <figure class="mt-8">
+    <picture>
+      <source srcset="/assets/img/blog/{{BLOG_SLUG}}.avif" type="image/avif">
+      <img src="/assets/img/blog/{{BLOG_SLUG}}.webp" alt="{{BLOG_IMAGE_ALT}}" width="1400" height="933"
+           loading="eager" fetchpriority="high" decoding="async"
+           class="block h-auto w-full rounded-2xl border border-hairline">
+    </picture>
+  </figure>

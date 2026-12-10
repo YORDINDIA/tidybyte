@@ -147,6 +147,14 @@ for (const file of htmlFiles()) {
   if (!canonical) fail("missing canonical");
   if (!ogUrl) fail("missing og:url");
   if (canonical && ogUrl && canonical !== ogUrl) fail(`canonical ${canonical} != og:url ${ogUrl}`);
+  // 30c5549 / faebd5a. Pages automatically redirects directory indexes to
+  // their trailing-slash form. Every slashless canonical needs a flat file.
+  if (canonical && !isNoIndex) {
+    const path = new URL(canonical).pathname;
+    const expected = path === "/" ? "index.html" : `${path.slice(1)}.html`;
+    if (rel !== expected) fail(`canonical ${path} must be built at ${expected}`);
+  }
+
 
   // 4. JSON-LD parses
   const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
@@ -171,7 +179,11 @@ for (const file of htmlFiles()) {
     }
   }
 
-  if (rel.startsWith("blog/") && rel !== "blog/index.html" && !types.has("Article")) {
+  // de2b35a. The answer must follow the article heading on every post.
+  if (rel.startsWith("blog/") && html.search(/<aside[^>]*\sdata-quick-answer/) < html.search(/<h1[\s>]/)) {
+    fail("blog quick answer precedes heading or is missing");
+  }
+  if (rel.startsWith("blog/") && !types.has("Article")) {
     fail("missing Article JSON-LD");
   }
 
@@ -423,6 +435,9 @@ if (!existsSync(sitemap)) {
     const rel = loc.replace("https://tidybyte.site/", "").replace(/\/$/, "");
     const md = rel === "" ? "index.md" : `${rel}.md`;
     if (!existsSync(join(DIST, md))) missingMd.push(md);
+    else if ((readFileSync(join(DIST, md), "utf8").match(/^#(?:[ \t]|$)/gm) ?? []).length !== 1) {
+      problems.push(`${md}: expected one title heading after converting the page body`);
+    }
   }
   if (missingMd.length) {
     problems.push(`llms.txt promises Markdown but these are missing: ${missingMd.join(", ")}`);
@@ -452,7 +467,7 @@ if (existsSync(llmsFile)) {
   }
 }
 
-const blogIndex = join(DIST, "blog", "index.html");
+const blogIndex = join(DIST, "blog.html");
 if (existsSync(blogIndex)) {
   const html = readFileSync(blogIndex, "utf8");
   const cards = [...html.matchAll(/<article data-cats="([^"]+)" data-date="[^"]+">\s*<a href="\/blog\/([^"]+)"/g)];

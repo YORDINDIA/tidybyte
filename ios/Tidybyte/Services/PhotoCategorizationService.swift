@@ -50,29 +50,30 @@ actor PhotoCategorizationService {
                          progress: progress, checkpoint: { _, _ in })
     }
 
-    /// Resumable categorization. The callback receives the processed result
-    /// set and the next photo index after each bounded batch.
+    /// Resumable categorization. After each bounded batch the callback receives
+    /// the results found since the previous callback (not the running total)
+    /// and the next photo index. Every result is delivered at most once and in
+    /// order, so the caller rebuilds the set by appending. Results found after
+    /// the last callback appear only in the returned array.
     func categorize(
         assets: [AssetSummary],
         sensitivity: CategorySensitivity,
         startIndex: Int,
+        skipping: Set<String> = [],
+        pace: @Sendable () async -> Void = {},
         progress: @Sendable (Float) -> Void,
-        checkpoint: @Sendable ([CategorizedPhoto], Int) async -> Void
+        checkpoint: @Sendable (_ added: [CategorizedPhoto], _ nextIndex: Int) async -> Void
     ) async -> [CategorizedPhoto] {
         let photos = assets.filter { $0.mediaType == .photo }
-        let total = photos.count
-        var results: [CategorizedPhoto] = []
-        // One batched PhotoKit resolve for the whole scan — the per-id loader
-        // below would otherwise do one identifier lookup per image.
+        // Resolve the scan in one PhotoKit fetch, then classify one photo at a time.
         let phById = photoService.phAssetsById(photos.map(\.id))
-
-        let firstIndex = min(max(startIndex, 0), photos.count)
-        for (index, asset) in photos.enumerated() where index >= firstIndex {
-            if Task.isCancelled { return results }
-            if index % 20 == 0 {
-                await Task.yield()
-            }
-
+        return await scan(photoCount: photos.count, startIndex: startIndex, progress: progress, checkpoint: checkpoint) { index in
+            let asset = photos[index]
+            // Finished by the run being resumed: its result is already kept.
+            if skipping.contains(asset.id) { return nil }
+            // The user may have paused the scan, or the device may need to cool.
+            await pace()
+            if Task.isCancelled { return nil }
             var categories = Set<PhotoCategory>()
             var labels: [String: Float] = [:]
             var wasAnalyzed = false
@@ -95,32 +96,53 @@ actor PhotoCategorizationService {
             }
 
             if wasAnalyzed && categories.isEmpty { categories.insert(.other) }
-            if !categories.isEmpty {
-                results.append(CategorizedPhoto(
-                    id: asset.id,
-                    asset: asset,
-                    categories: categories,
-                    contentLabels: labels,
-                    wasAnalyzed: wasAnalyzed
-                ))
-            }
+            guard !categories.isEmpty else { return nil }
+            return CategorizedPhoto(
+                id: asset.id,
+                asset: asset,
+                categories: categories,
+                contentLabels: labels,
+                wasAnalyzed: wasAnalyzed
+            )
+        }
+    }
 
+    /// Runs the resumable scan against a per-photo classifier. Only this loop
+    /// reports completion, after the final image and checkpoint have returned.
+    ///
+    /// The checkpoint callback gets only the results added since its previous
+    /// call. Handing over the whole running array would leave the receiver
+    /// holding the buffer this loop appends to, so each append would copy every
+    /// result found so far. Here `results` is never stored elsewhere, so the
+    /// appends stay amortized constant and the cost of a checkpoint is the size
+    /// of its batch. The callback is awaited, so batches arrive in order, once
+    /// each, and the cursor always covers every result delivered so far.
+    func scan(
+        photoCount total: Int,
+        startIndex: Int,
+        progress: @Sendable (Float) -> Void,
+        checkpoint: @Sendable (_ added: [CategorizedPhoto], _ nextIndex: Int) async -> Void,
+        classify: (Int) async -> CategorizedPhoto?
+    ) async -> [CategorizedPhoto] {
+        var results: [CategorizedPhoto] = []
+        // How many of `results` the callback has already received.
+        var delivered = 0
+        let firstIndex = min(max(startIndex, 0), total)
+        for index in firstIndex..<total {
+            if Task.isCancelled { return results }
+            if index % 20 == 0 { await Task.yield() }
+            if let photo = await classify(index) { results.append(photo) }
             if index % 10 == 0 {
-                progress(Float(index + 1) / Float(max(total, 1)))
-                await checkpoint(results, index + 1)
+                if index + 1 < total {
+                    // Large adjacent Int counts can round to the same Float.
+                    progress(min(Float(index + 1) / Float(total), Float(1).nextDown))
+                }
+                let added = Array(results[delivered...])
+                delivered = results.count
+                await checkpoint(added, index + 1)
             }
         }
-
-        // The in-loop cadence of 10 leaves a 25-photo scan parked at 0.84, and
-        // a count that is not a multiple of 10 never reaches 1.0 at all — so
-        // any caller showing a bar rather than a spinner sits below 100% on a
-        // finished scan. Cancelled scans must not claim 1.0, and the in-loop
-        // check only covers cancellation that arrives before an iteration: a
-        // cancel during the final image's await falls through to here.
-        if total > 0, !Task.isCancelled {
-            progress(1)
-        }
-
+        if total > 0, !Task.isCancelled { progress(1) }
         return results
     }
 

@@ -40,7 +40,8 @@ public enum HostProbes {
     public static func cpuReading(ticks: CPUTicks, previous: CPUTicks?, logicalCores: Int) -> CPUReading {
         let load = ProcessProbe.loadAverage()
         let physical = physicalCoreCount ?? max(1, logicalCores / 2)
-        guard let previous, ticks.total > previous.total else {
+        guard let previous, ticks.user >= previous.user, ticks.system >= previous.system,
+              ticks.idle >= previous.idle, ticks.nice >= previous.nice, ticks != previous else {
             return CPUReading(
                 loadAverage1: load.one, loadAverage5: load.five, loadAverage15: load.fifteen,
                 logicalCoreCount: logicalCores,
@@ -49,9 +50,9 @@ public enum HostProbes {
                 efficiencyCoreCount: efficiencyCoreCount)
         }
         func delta(_ key: KeyPath<CPUTicks, UInt64>) -> Double {
-            max(0, Double(ticks[keyPath: key]) - Double(previous[keyPath: key]))
+            Double(ticks[keyPath: key] - previous[keyPath: key])
         }
-        let totalTicks = max(1, Double(ticks.total) - Double(previous.total))
+        let totalTicks = delta(\.user) + delta(\.nice) + delta(\.system) + delta(\.idle)
         let user = (delta(\.user) + delta(\.nice)) / totalTicks * 100
         let system = delta(\.system) / totalTicks * 100
         let idle = delta(\.idle) / totalTicks * 100

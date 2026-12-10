@@ -234,13 +234,14 @@ export function createClient({ keyId, issuerId, keyPath, log = () => {} }) {
   const patch = (path, body, options) => request('PATCH', path, body, options);
   const del = (path, options) => request('DELETE', path, null, options);
 
-  /** Follows `links.next` until the collection is exhausted. */
-  async function getAll(path) {
+  /** Follows every page and optionally collects its related resources. */
+  async function getAll(path, { included } = {}) {
     const items = [];
     let next = path;
     while (next) {
       const page = await get(next);
       items.push(...(page?.data ?? []));
+      if (included && page?.included) included.push(...page.included);
       const link = page?.links?.next;
       // Apple returns an absolute URL in `next`; strip the host so the same
       // token handling and base URL apply.

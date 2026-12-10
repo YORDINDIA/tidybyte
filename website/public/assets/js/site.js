@@ -730,10 +730,9 @@
           beforeEl.setAttribute('aria-hidden', String(next));
           afterEl.classList.toggle('hidden', !next);
           afterEl.setAttribute('aria-hidden', String(!next));
-          var activeEl = next ? afterEl : beforeEl;
-          activeEl.classList.remove('cp-rn');
-          void activeEl.offsetWidth;
-          activeEl.classList.add('cp-rn');
+          // A label leaving display:none starts its CSS animation naturally.
+          beforeEl.classList.toggle('cp-rn', !next);
+          afterEl.classList.toggle('cp-rn', next);
         }
         updateStatus();
       });

@@ -13,6 +13,12 @@ struct MediaCleanerView: View {
         _viewModel = State(initialValue: MediaCleanerViewModel(tool: tool))
     }
 
+    static func deletionMessage(count: Int) -> String {
+        CleanupDeletion.confirmMessage(count == 1
+            ? L10n.string("This item will be deleted from Photos.")
+            : L10n.string("The selected items will be deleted from Photos."))
+    }
+
     var body: some View {
         VStack(spacing: Spacing.sm) {
             ScrollView {
@@ -94,8 +100,9 @@ struct MediaCleanerView: View {
                     Text("\(viewModel.visibleSelectedIDs.count) selected")
                     AdaptiveSpacer()
                     if viewModel.isDeleting { ProgressView() }
-                    Button("Delete", role: .destructive) { pendingDeletion = viewModel.visibleSelectedIDs }
-                        .disabled(viewModel.isDeleting)
+                    MediaDeletionButton(model: viewModel, ids: viewModel.visibleSelectedIDs, confirm: { pendingDeletion = $0 }) {
+                        Text("Delete")
+                    }
                 }
             }
         }
@@ -130,11 +137,7 @@ struct MediaCleanerView: View {
                 Task { _ = await viewModel.delete(ids: ids) }
             }
         } message: {
-            Text(CleanupDeletion.confirmMessage(
-                pendingDeletion.count == 1
-                    ? L10n.string("This item will be deleted from Photos.")
-                    : L10n.string("The selected items will be deleted from Photos.")
-            ))
+            Text(Self.deletionMessage(count: pendingDeletion.count))
         }
         .fullScreenCover(item: $previewAsset) { asset in
             MediaPreviewView(assets: viewModel.filteredAssets,
@@ -199,12 +202,28 @@ struct MediaCleanerView: View {
             } label: {
                 Label("Preview", systemImage: "eye")
             }
-            Button(role: .destructive) {
-                pendingDeletion = [asset.id]
-            } label: {
+            MediaDeletionButton(model: viewModel, ids: [asset.id], confirm: { pendingDeletion = $0 }) {
                 Label("Delete", systemImage: "trash")
             }
-            .disabled(viewModel.isDeleting)
         }
+    }
+}
+
+/// Shared by the selection bar and a single item's context menu. Check the
+/// current operation again on activation because an open menu can outlive it.
+struct MediaDeletionButton<Label: View>: View {
+    let model: MediaCleanerViewModel
+    let ids: Set<String>
+    let confirm: (Set<String>) -> Void
+    @ViewBuilder var label: Label
+
+    var body: some View {
+        Button(role: .destructive, action: requestConfirmation) { label }
+            .disabled(model.isDeleting)
+    }
+
+    func requestConfirmation() {
+        guard !model.isDeleting, !ids.isEmpty else { return }
+        confirm(ids)
     }
 }

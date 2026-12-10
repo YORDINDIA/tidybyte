@@ -8,6 +8,7 @@ TidyByte is a native iOS app (Swift/SwiftUI, iOS 17+) that helps users clean up 
 
 ## Build & Run
 
+- **Catalog generation**: Node.js 22.12+ on PATH when running XcodeGen. The app and widget share the generated `Localizable.xcstrings`. App Intents uses the separately generated Siri phrase table. Commit changes to the tracked key list and translations after running `scripts/localization/refresh.sh`.
 - **Xcode project**: `Tidybyte.xcodeproj` (generated from `project.yml` via XcodeGen)
 - **Build**: `xcodebuild -project Tidybyte.xcodeproj -scheme Tidybyte -destination 'platform=iOS Simulator,name=<installed iPhone simulator>' build` (list simulators with `xcrun simctl list devices available`; CI picks the newest non-Duo iPhone automatically)
 - **Swift version**: 5.9 language mode (Xcode 15.3+ toolchain — `ContinuationResumer` uses the `sending` keyword), strict concurrency enabled (`SWIFT_STRICT_CONCURRENCY: complete`)

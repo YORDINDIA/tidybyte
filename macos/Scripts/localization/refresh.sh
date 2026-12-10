@@ -1,12 +1,8 @@
 #!/usr/bin/env bash
 #
-# Regenerates all macOS String Catalogs from Swift source and Info.plist keys:
-#   - Sources/MacOSCleanerCore/Resources/Localizable.xcstrings
-#   - Sources/MacOSCleanerAppKit/Resources/Localizable.xcstrings
-#   - Configuration/InfoPlist.xcstrings
-#
-# Run from `macos/`:
-#   ./scripts/localization/refresh.sh
+# Refreshes Scripts/localization/catalog-entries.json, translation sources and
+# Configuration/InfoPlist.xcstrings. SwiftPM compiles the target catalogs during
+# the build. Run ./Scripts/localization/refresh.sh from macos/.
 #
 # Pass `--strict` to fail if any key is still untranslated (`needs_review`),
 # or `--prune` to drop catalog keys no longer referenced in Swift sources.
@@ -33,7 +29,7 @@ node --test "$SCRIPT_DIR/format-placeholders.test.mjs"
 echo "==> Extracting Swift & Info.plist strings"
 node "$SCRIPT_DIR/extract.mjs" | tail -11
 
-echo "==> Building String Catalogs (Core, AppKit, InfoPlist)"
+echo "==> Refreshing catalog inputs and Info.plist"
 node "$SCRIPT_DIR/build-catalog.mjs" ${BUILD_ARGS[@]+"${BUILD_ARGS[@]}"}
 
 echo "==> Validating catalogs"

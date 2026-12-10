@@ -12,13 +12,14 @@ struct CompressionPreset: Identifiable, Sendable {
     let targetLongestEdge: Int
     let estimatedBitrate: Int64
 
-    /// A computed property, not a `static let`.
-    ///
-    /// This matters for localization: a `static let` array is built once on
-    /// first access and cached for the life of the process, so it would keep
-    /// serving the launch-time language forever after a switch. Rebuilding
-    /// three small structs per access is free.
-    static var presets: [CompressionPreset] {
+    /// Not a plain `static let`: the descriptions are localized, and a `let`
+    /// built once would keep the launch-time language after the user switches.
+    /// `LocalizedValueCache` rebuilds the array when the app language changes
+    /// and otherwise returns the stored one, so a row that asks for the presets
+    /// several times does not repeat the string lookups.
+    static var presets: [CompressionPreset] { presetCache.value }
+
+    private static let presetCache = LocalizedValueCache<[CompressionPreset]> {
         [
             CompressionPreset(id: "1080p", label: "1080p HD", preset: AVAssetExportPreset1920x1080,
                               description: L10n.string("Good quality, moderate savings"),
@@ -98,21 +99,24 @@ actor VideoCompressionService {
     /// sources, which was the default first-run experience.
     static func effectivePreset(for asset: AssetSummary, selected: CompressionPreset) -> CompressionPreset {
         let longestEdge = max(asset.pixelWidth, asset.pixelHeight)
-        guard let selectedRank = CompressionPreset.presets.firstIndex(where: { $0.id == selected.id }) else {
+        // One read: each access is a language check, and the three reads below
+        // must see the same array.
+        let presets = CompressionPreset.presets
+        guard let selectedRank = presets.firstIndex(where: { $0.id == selected.id }) else {
             // Unknown/custom preset — the caller chose it explicitly.
             return selected
         }
         // `presets` is ordered largest → smallest; walk from the selected one
         // downward in size until a target fits the source.
-        for rank in selectedRank..<CompressionPreset.presets.count {
-            let candidate = CompressionPreset.presets[rank]
+        for rank in selectedRank..<presets.count {
+            let candidate = presets[rank]
             if longestEdge >= candidate.targetLongestEdge {
                 return candidate
             }
         }
         // Source smaller than every preset (or dimensions unknown): fall back
         // to the smallest preset rather than failing the export.
-        return CompressionPreset.presets[CompressionPreset.presets.count - 1]
+        return presets[presets.count - 1]
     }
 
     // MARK: - Compress Video

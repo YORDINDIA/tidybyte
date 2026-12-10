@@ -285,7 +285,7 @@ final class BurstCleanerViewModel {
     /// Touches the group, so a refresh keeps the choice.
     func toggleGroupSelection(_ group: BurstGroup) {
         // The current copy: "Keep as Best" may have moved the keeper since the caller read it.
-        let group = groups.first { $0.id == group.id } ?? group
+        guard let group = groups.first(where: { $0.id == group.id }) else { return }
         var state = SelectionState(ids: selectedForDeletion)
         state.toggleGroup(group.assets.map(\.id), keeper: group.bestAssetId)
         selectedForDeletion = state.ids
@@ -297,7 +297,8 @@ final class BurstCleanerViewModel {
     /// it (or never armed it) it stays kept (LF-12). The new best is always
     /// removed from the deletion set.
     func setBest(assetId: String, in groupId: String) {
-        guard let index = groups.firstIndex(where: { $0.id == groupId }) else { return }
+        guard let index = groups.firstIndex(where: { $0.id == groupId }),
+              groups[index].assets.contains(where: { $0.id == assetId }) else { return }
         let oldBest = groups[index].bestAssetId
         guard oldBest != assetId else { return }
         groups[index].bestAssetId = assetId
@@ -431,7 +432,13 @@ final class BurstCleanerViewModel {
     /// Deletes a single burst frame (used by the in-preview Delete action),
     /// rebuilding its group and dropping the group if it collapses to a single
     /// frame. Other groups' selections are left untouched.
-    func deleteAsset(id: String, fromGroup groupId: String) async -> Bool {
+    func deleteAsset(
+        id: String,
+        fromGroup groupId: String,
+        performDelete: @MainActor ([String]) async throws -> PhotoDeletionOutcome = {
+            try await PhotoLibraryService.shared.deleteAssets(identifiers: $0)
+        }
+    ) async -> Bool {
         guard !isDeleting else { return !groups.contains(where: { $0.assets.contains(where: { $0.id == id }) }) }
         errorMessage = nil
         isDeleting = true
@@ -443,6 +450,7 @@ final class BurstCleanerViewModel {
             requestedIds: [id],
             kind: .bursts,
             sizeById: sizeById,
+            performDelete: performDelete,
             apply: { deletedIds in
                 guard deletedIds.contains(id) else { return }
                 selectedForDeletion.remove(id)
@@ -519,9 +527,13 @@ final class BurstCleanerViewModel {
         oldGroups: [BurstGroup],
         manuallySetBest: Set<String>
     ) -> [BurstGroup] {
-        newGroups.map { group in
-            guard manuallySetBest.contains(group.id),
-                  let oldBest = oldGroups.first(where: { $0.id == group.id })?.bestAssetId,
+        guard !manuallySetBest.isEmpty else { return newGroups }
+        var keepers: [String: String] = [:]
+        for group in oldGroups where manuallySetBest.contains(group.id) && keepers[group.id] == nil {
+            keepers[group.id] = group.bestAssetId
+        }
+        return newGroups.map { group in
+            guard let oldBest = keepers[group.id],
                   group.assets.contains(where: { $0.id == oldBest })
             else { return group }
             return BurstGroup(id: group.id, assets: group.assets, bestAssetId: oldBest)

@@ -5,7 +5,7 @@
 #   scripts/gate.sh --fast   all steps except lintStandardDebug
 #
 # Steps, in order. The gate stops at the first failure and prints "GATE FAILED: <step>".
-#   1. strings     node scripts/localization/build.mjs --check, node --test scripts/localization/
+#   1. strings     build the shared catalog, verify generated Android resources, and test the pipeline
 #   2. boundary    scripts/check-boundary.sh
 #   3. delete      scripts/check-no-permanent-delete.sh
 #   4. selfchecks  the --self-test modes of the release scripts (R8, manifest, release, device start)
@@ -27,7 +27,11 @@ case "${1:-}" in
   *) echo "usage: scripts/gate.sh [--fast]" >&2; exit 2 ;;
 esac
 
-strings_check() { node scripts/localization/build.mjs --check && node --test scripts/localization/; }
+strings_check() {
+  node ../ios/scripts/localization/build-catalog.mjs &&
+    node scripts/localization/build.mjs --check &&
+    node --test scripts/localization/*.test.mjs
+}
 selfchecks() {
   scripts/check-r8-rules.sh --self-test && scripts/check-manifest.sh --self-test &&
     scripts/check-release-start.sh --self-test && scripts/release.sh --self-test

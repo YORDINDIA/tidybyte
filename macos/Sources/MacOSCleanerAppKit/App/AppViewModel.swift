@@ -269,15 +269,16 @@ final class AppViewModel {
 
     func schedulePlanPersistence() {
         planRevision += 1
+        let revision = planRevision
         guard let currentPlan = plan else { return }
         planSaveTask?.cancel()
         planSaveTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(0.5))
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, let self, self.planRevision == revision else { return }
             do {
-                try await self?.store.savePlan(currentPlan)
+                try await self.store.savePlan(currentPlan)
             } catch {
-                self?.logger.warning("Plan persistence failed: \(error.localizedDescription)")
+                self.logger.warning("Plan persistence failed: \(error.localizedDescription)")
             }
         }
     }
@@ -324,6 +325,15 @@ extension AppViewModel {
         return selectedAction.targets.compactMap { filesByID[$0] }
     }
 
+    private struct ScanRequest {
+        let mode: ScanMode
+        let folders: [URL]
+        let provider: ProviderSettings
+        let includeAI: Bool
+        let posture: CleanupPosture
+        let duplicateStrategy: DuplicateStrategy
+    }
+
     func runScan(postureOverride: CleanupPosture? = nil) {
         let override = languageStore.activeOverride
         guard !isScanning, !isExecuting, !isPlanning else { return }
@@ -343,17 +353,19 @@ extension AppViewModel {
         clearScanProgress()
         scanCurrentStep = 1
         scanPhaseText = L10n.string("Resolving scan scope", language: override)
-        let postureToUse = postureOverride ?? cleanupPosture
+        let request = ScanRequest(
+            mode: selectedMode, folders: selectedFolders, provider: providerSettings, includeAI: includeAI,
+            posture: postureOverride ?? cleanupPosture, duplicateStrategy: duplicateStrategy)
         statusMessage = L10n.format("Scan %lld/%lld: %@.", language: override, scanCurrentStep, scanTotalSteps, scanPhaseText)
         scanTask = Task { @MainActor in
-            await executeScanTask(scanID: scanID, generation: generation, postureToUse: postureToUse, startedAt: Date())
+            await executeScanTask(scanID: scanID, generation: generation, request: request, startedAt: Date())
         }
     }
 
     private func executeScanTask(
         scanID: UUID,
         generation: Int,
-        postureToUse: CleanupPosture,
+        request: ScanRequest,
         startedAt: Date
     ) async {
         let override = languageStore.activeOverride
@@ -370,12 +382,12 @@ extension AppViewModel {
         }
         do {
             let (scanOutcome, scanPlan) = try await orchestrator.scan(
-                mode: selectedMode,
-                selectedFolders: selectedFolders,
-                providerSettings: providerSettings,
-                includeAI: includeAI,
-                posture: postureToUse,
-                duplicateStrategy: duplicateStrategy,
+                mode: request.mode,
+                selectedFolders: request.folders,
+                providerSettings: request.provider,
+                includeAI: request.includeAI,
+                posture: request.posture,
+                duplicateStrategy: request.duplicateStrategy,
                 progress: makeScanProgressSink(for: scanID)
             )
             guard activeScanID == scanID || (scanOutcome.wasCancelled && cancelledScanID == scanID) else { return }
@@ -433,7 +445,7 @@ extension AppViewModel {
         selectedActionIDs = selectedActionID.map { [$0] } ?? []
         markOnboardingImplicitlyDismissed()
         clearScanProgress()
-        evaluateFullDiskAccessHint(scanOutcome: scanOutcome, mode: selectedMode)
+        evaluateFullDiskAccessHint(scanOutcome: scanOutcome, mode: scanOutcome.session.scanType)
     }
 
     private func scheduleScanSummaryDismissal() {
@@ -458,7 +470,7 @@ extension AppViewModel {
     func stopScan() { cancelScan() }
 
     func cancelScan() {
-        guard isScanning else { return }
+        guard isScanning, cancelledScanID == nil else { return }
         cancelledScanID = activeScanID
         scanTask?.cancel()
         scanTask = nil

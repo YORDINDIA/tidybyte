@@ -27,7 +27,7 @@
 
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, SURFACES, LANGUAGES, SPECS } from './manifest.mjs';
+import { ROOT, SURFACES, LANGUAGES, SPECS, planAssets } from './manifest.mjs';
 
 const OUT_ROOT = join(ROOT, 'docs/growth');
 const strict = process.argv.includes('--strict');
@@ -95,6 +95,7 @@ function looksBlank(path) {
 }
 
 const problems = [];
+const plan = planAssets();
 
 for (const surface of SURFACES) {
   const dir = join(OUT_ROOT, surface.id);
@@ -117,7 +118,9 @@ for (const surface of SURFACES) {
   // to a failure. Both findings here and the blank check below used to be pushed
   // straight into `problems`, which made `warn()` unreachable and `--strict` a
   // no-op.
-  const byGroupSpec = new Map();
+  // A manifest can omit all the rows for a planned group, including its name.
+  const byGroupSpec = new Map(plan.filter(asset => asset.surface === surface.id)
+    .map(asset => [`${asset.group}--${asset.specId}`, new Set()]));
   for (const asset of assets) {
     const key = `${asset.group}--${asset.spec}`;
     if (!byGroupSpec.has(key)) byGroupSpec.set(key, new Set());

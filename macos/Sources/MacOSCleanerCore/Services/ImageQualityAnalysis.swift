@@ -252,7 +252,7 @@ enum ImageQualityAnalysis {
         return (measurement, image)
     }
 
-    private static func perceptualHash64(of image: CGImage) -> UInt64 {
+    static func perceptualHash64(of image: CGImage) -> UInt64 {
         guard let small = try? grayscaleBytes(image, width: 8, height: 8), !small.isEmpty else { return 0 }
         let mean = UInt64(small.reduce(0) { $0 + UInt64($1) }) / UInt64(small.count)
         var hash: UInt64 = 0

@@ -25,6 +25,7 @@ struct OnboardingView: View {
     @State private var pageIndex = 0
     @State private var isRequestingAccess = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.layoutDirection) private var layoutDirection
 
     /// Computed, not a `static let`.
     ///
@@ -146,11 +147,17 @@ struct OnboardingView: View {
         .readableWidth()
     }
 
+    /// These arrows name physical directions, matching SwipeDirection.resolve.
+    static func gesturePreviewArrows(isRightToLeft: Bool) -> (delete: String, keep: String) {
+        isRightToLeft ? ("arrow.right", "arrow.left") : ("arrow.left", "arrow.right")
+    }
+
     private var gesturePreviewCard: some View {
-        HStack(spacing: Spacing.sm) {
-            gesturePill(icon: "arrow.left", label: "Delete", color: .destructiveFill)
+        let arrows = Self.gesturePreviewArrows(isRightToLeft: layoutDirection == .rightToLeft)
+        return HStack(spacing: Spacing.sm) {
+            gesturePill(icon: arrows.delete, label: "Delete", color: .destructiveFill)
             gesturePill(icon: "arrow.up", label: "Add to Album", color: .actionFill)
-            gesturePill(icon: "arrow.right", label: "Keep", color: .successFill)
+            gesturePill(icon: arrows.keep, label: "Keep", color: .successFill)
         }
         .glassCard(padding: Spacing.md)
         .accessibilityHidden(true)
@@ -159,6 +166,8 @@ struct OnboardingView: View {
     private func gesturePill(icon: String, label: LocalizedStringKey, color: Color) -> some View {
         VStack(spacing: Spacing.xs) {
             Image(systemName: icon)
+                // The symbol already represents the physical direction.
+                .environment(\.layoutDirection, .leftToRight)
                 .font(.headline.bold())
                 .foregroundStyle(.white)
                 .scaledSquare(36)

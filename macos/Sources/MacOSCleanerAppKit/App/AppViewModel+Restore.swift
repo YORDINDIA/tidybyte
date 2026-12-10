@@ -13,12 +13,15 @@ extension AppViewModel {
     /// No-op when a scan already produced in-memory results (this launch's
     /// own scan always wins over a restored one).
     func restoreLastSession() async {
-        guard outcome == nil, plan == nil else { return }
+        guard canRestoreLastSession else { return }
         do {
             try await store.failStaleRunningSessions(olderThan: Date().addingTimeInterval(-600))
-            guard let session = try await store.latestFinishedScanSession() else { return }
+            guard let session = try await store.latestRestorableScanSession() else { return }
             guard let restoredOutcome = try await loadRestoredOutcome(for: session) else { return }
             let restoredPlan = try await store.latestPlan(for: session.id)
+            // Actor isolation does not pin state across store reads. A scan started
+            // since launch owns the workspace even if it has not finished yet.
+            guard canRestoreLastSession else { return }
             apply(restoredOutcome, plan: restoredPlan, session: session)
             let scannedAt = session.completedAt ?? session.startedAt
             let formattedTime = scannedAt.formatted(date: .abbreviated, time: .shortened)
@@ -34,27 +37,25 @@ extension AppViewModel {
         }
     }
 
+    private var canRestoreLastSession: Bool { scanGeneration == 0 && !isScanning && outcome == nil && plan == nil }
+
     private func loadRestoredOutcome(for session: ScanSession) async throws -> ScanOutcome? {
         let files = try await store.loadFileRecords(for: session.id)
         let findings = try await store.loadFindings(for: session.id)
         guard !files.isEmpty || !findings.isEmpty else { return nil }
+        let projects = try await store.loadProjects(for: session.id)
+        let snapshot = try await store.storageSnapshot(id: session.id)
+            ?? StorageSnapshot.forScan(session, files: files, findings: findings, projects: projects)
         return ScanOutcome(
             session: session,
             files: files,
             fingerprints: try await store.loadFingerprints(forSession: session.id),
             contentSummaries: try await store.loadContentSummaries(for: session.id),
-            projects: try await store.loadProjects(for: session.id),
+            projects: projects,
             edges: try await store.loadRelationshipEdges(for: session.id),
             findings: findings,
             recommendations: try await store.loadRecommendations(for: session.id),
-            snapshot: try await store.recentSnapshots(limit: 1).first ?? StorageSnapshot(
-                id: UUID().uuidString,
-                createdAt: session.completedAt ?? session.startedAt,
-                totalBytes: session.totalBytesSeen,
-                bytesByCategory: [:],
-                bytesByRootPath: [:],
-                bytesByProject: [:],
-                removedBytesThroughApp: 0),
+            snapshot: snapshot,
             packageCandidates: session.packageCandidates ?? [],
             wasCancelled: session.status == .cancelled,
             notices: session.notices ?? [])

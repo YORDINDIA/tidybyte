@@ -9,18 +9,16 @@ struct AlbumPickerSheet: View {
     /// behind this presentation and would never be seen (B4).
     let onAlbumSelected: (String) async -> String?
     let onSkip: () -> Void
+    var fetchAlbums: @MainActor (PhotoLibraryService) async -> (albums: [AlbumInfo], emptyReason: AlbumListEmptyReason?) = {
+        await AlbumSheetLoader.load(photoService: $0, editableOnly: true)
+    }
 
     @State private var albumState = AlbumSheetState()
     @State private var showNewAlbumField = false
     @State private var newAlbumName = ""
     @State private var searchText = ""
     @State private var memberAlbumIds: Set<String> = []
-    @State private var isCreatingAlbum = false
     @State private var errorMessage: String?
-    /// True while an album add is in flight: album selection stays disabled so
-    /// a second tap can't stack another add behind it (the view model's guard
-    /// reports this as a failure message instead of a silent success).
-    @State private var isAddingToAlbum = false
     @Environment(\.dismiss) private var dismiss
     private var recentAlbumIds: [String] {
         AppPreferences.recentAlbumIds()
@@ -134,7 +132,7 @@ struct AlbumPickerSheet: View {
                     } label: {
                         SecondaryActionLabel(title: "Keep Without Album")
                     }
-                    .disabled(isAddingToAlbum || isCreatingAlbum)
+                    .disabled(albumState.edit != nil)
                 }
             }
             .localizedNavigationTitle("Add to Album")
@@ -147,7 +145,7 @@ struct AlbumPickerSheet: View {
                         dismiss()
                     }
                     // A running add would still file the photo after Cancel.
-                    .disabled(isAddingToAlbum || isCreatingAlbum)
+                    .disabled(albumState.edit != nil)
                 }
             }
         }
@@ -170,7 +168,7 @@ struct AlbumPickerSheet: View {
                 .padding(.vertical, Spacing.sm)
             }
         }
-        .interactiveDismissDisabled(isAddingToAlbum || isCreatingAlbum)
+        .interactiveDismissDisabled(albumState.edit != nil)
     }
 
     // MARK: - New Album Section
@@ -181,16 +179,16 @@ struct AlbumPickerSheet: View {
                 .textFieldStyle(.roundedBorder)
 
             Button {
-                Task { await createAlbum() }
+                createAlbum()
             } label: {
-                if isCreatingAlbum {
+                if albumState.edit == .create {
                     ProgressView()
                 } else {
                     Text("Create")
                         .bold()
                 }
             }
-            .disabled(newAlbumName.trimmingCharacters(in: .whitespaces).isEmpty || isCreatingAlbum || isAddingToAlbum)
+            .disabled(newAlbumName.trimmingCharacters(in: .whitespaces).isEmpty || albumState.edit != nil)
 
             Button {
                 showNewAlbumField = false
@@ -209,9 +207,7 @@ struct AlbumPickerSheet: View {
     // MARK: - Album Card (Horizontal Recent)
 
     private func albumCard(_ album: AlbumInfo) -> some View {
-        Button {
-            selectAlbum(album)
-        } label: {
+        AlbumChoiceButton(state: albumState, action: { selectAlbum(album) }) {
             VStack(spacing: 4) {
                 AsyncAlbumThumbnail(assetId: album.thumbnailAssetId, photoService: photoService)
                     .frame(width: 100, height: 100)
@@ -237,15 +233,12 @@ struct AlbumPickerSheet: View {
             .frame(width: 112)
             .contentShape(Rectangle())
         }
-        .disabled(isAddingToAlbum || isCreatingAlbum)
     }
 
     // MARK: - Album Grid Item
 
     private func albumGridItem(_ album: AlbumInfo) -> some View {
-        Button {
-            selectAlbum(album)
-        } label: {
+        AlbumChoiceButton(state: albumState, action: { selectAlbum(album) }) {
             VStack(spacing: 6) {
                 Color.clear
                     .aspectRatio(1, contentMode: .fit)
@@ -274,50 +267,41 @@ struct AlbumPickerSheet: View {
             }
             .foregroundStyle(.primary)
         }
-        .disabled(isAddingToAlbum || isCreatingAlbum)
     }
 
     // MARK: - Actions
 
     private func loadAlbums() async {
-        await albumState.load { await AlbumSheetLoader.load(photoService: photoService, editableOnly: true) }
+        await albumState.load { await fetchAlbums(photoService) }
         if let assetId {
             memberAlbumIds = Set(await photoService.userAlbumIdentifiers(containing: assetId))
         }
     }
 
     private func selectAlbum(_ album: AlbumInfo) {
-        guard !isAddingToAlbum else { return }
-        // Set before the Task starts: two taps before it runs would both pass the guard.
-        isAddingToAlbum = true
-        Task {
-            defer { isAddingToAlbum = false }
-            if let failure = await onAlbumSelected(album.id) {
-                errorMessage = failure
-                return
+        albumState.perform(.add) { await finishAdding(to: album.id) }
+    }
+
+    private func createAlbum() {
+        let name = newAlbumName.trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty else { return }
+        albumState.perform(.create) {
+            do {
+                let id = try await photoService.createAlbum(name: name)
+                await finishAdding(to: id)
+            } catch {
+                errorMessage = L10n.format("Failed to create album: %@", error.localizedDescription)
             }
-            saveRecentAlbum(album.id)
-            dismiss()
         }
     }
 
-    private func createAlbum() async {
-        let name = newAlbumName.trimmingCharacters(in: .whitespaces)
-        guard !name.isEmpty else { return }
-        isCreatingAlbum = true
-        defer { isCreatingAlbum = false }
-
-        do {
-            let albumId = try await photoService.createAlbum(name: name)
-            if let failure = await onAlbumSelected(albumId) {
-                errorMessage = failure
-                return
-            }
-            saveRecentAlbum(albumId)
-            dismiss()
-        } catch {
-            errorMessage = L10n.format("Failed to create album: %@", error.localizedDescription)
+    private func finishAdding(to id: String) async {
+        if let failure = await onAlbumSelected(id) {
+            errorMessage = failure
+            return
         }
+        saveRecentAlbum(id)
+        dismiss()
     }
 
     private func saveRecentAlbum(_ id: String) {
@@ -326,6 +310,18 @@ struct AlbumPickerSheet: View {
         recents.insert(id, at: 0)
         recents = Array(recents.prefix(5))
         AppPreferences.saveRecentAlbumIds(recents)
+    }
+}
+
+/// Used by both the recent album strip and the main album grid.
+struct AlbumChoiceButton<Label: View>: View {
+    let state: AlbumSheetState
+    let action: () -> Void
+    @ViewBuilder let label: () -> Label
+
+    var body: some View {
+        Button(action: action, label: label)
+            .disabled(state.edit != nil)
     }
 }
 

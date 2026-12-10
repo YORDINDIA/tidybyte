@@ -472,5 +472,320 @@
     "Show my savings in ${applicationName}": [
       "Mostrar minha economia no ${applicationName}"
     ]
+  },
+  "zh-Hant": {
+    "Start a cleanup session with ${applicationName}": [
+      "用${applicationName}開始清理",
+      "用${applicationName}清理照片",
+      "用${applicationName}整理我的照片"
+    ],
+    "Show storage in ${applicationName}": [
+      "在${applicationName}查看儲存空間",
+      "用${applicationName}檢查我的儲存空間"
+    ],
+    "Clean screenshots with ${applicationName}": [
+      "用${applicationName}清理截圖"
+    ],
+    "How much can I free with ${applicationName}": [
+      "用${applicationName}看看能釋出多少空間",
+      "用${applicationName}查看可釋出的空間"
+    ],
+    "Show my savings in ${applicationName}": [
+      "在${applicationName}查看已釋出的空間"
+    ]
+  },
+  "id": {
+    "Start a cleanup session with ${applicationName}": [
+      "Mulai pembersihan dengan ${applicationName}",
+      "Bersihkan foto dengan ${applicationName}",
+      "Rapikan foto saya dengan ${applicationName}"
+    ],
+    "Show storage in ${applicationName}": [
+      "Tampilkan penyimpanan di ${applicationName}",
+      "Periksa penyimpanan saya dengan ${applicationName}"
+    ],
+    "Clean screenshots with ${applicationName}": [
+      "Bersihkan tangkapan layar dengan ${applicationName}"
+    ],
+    "How much can I free with ${applicationName}": [
+      "Berapa ruang yang bisa dikosongkan dengan ${applicationName}",
+      "Periksa ruang kosong dengan ${applicationName}"
+    ],
+    "Show my savings in ${applicationName}": [
+      "Tampilkan penghematan ruang saya di ${applicationName}"
+    ]
+  },
+  "vi": {
+    "Start a cleanup session with ${applicationName}": [
+      "Bắt đầu dọn dẹp bằng ${applicationName}",
+      "Dọn ảnh bằng ${applicationName}",
+      "Sắp xếp ảnh bằng ${applicationName}"
+    ],
+    "Show storage in ${applicationName}": [
+      "Xem dung lượng trong ${applicationName}",
+      "Kiểm tra dung lượng bằng ${applicationName}"
+    ],
+    "Clean screenshots with ${applicationName}": [
+      "Dọn ảnh chụp màn hình bằng ${applicationName}"
+    ],
+    "How much can I free with ${applicationName}": [
+      "Xem có thể giải phóng bao nhiêu dung lượng bằng ${applicationName}",
+      "Kiểm tra dung lượng có thể giải phóng bằng ${applicationName}"
+    ],
+    "Show my savings in ${applicationName}": [
+      "Xem dung lượng đã giải phóng trong ${applicationName}"
+    ]
+  },
+  "th": {
+    "Start a cleanup session with ${applicationName}": [
+      "เริ่มทำความสะอาดด้วย ${applicationName}",
+      "ล้างรูปภาพด้วย ${applicationName}",
+      "จัดระเบียบรูปภาพด้วย ${applicationName}"
+    ],
+    "Show storage in ${applicationName}": [
+      "ดูพื้นที่จัดเก็บข้อมูลใน ${applicationName}",
+      "ตรวจสอบพื้นที่จัดเก็บข้อมูลด้วย ${applicationName}"
+    ],
+    "Clean screenshots with ${applicationName}": [
+      "ล้างภาพหน้าจอด้วย ${applicationName}"
+    ],
+    "How much can I free with ${applicationName}": [
+      "ดูว่าคืนพื้นที่ได้เท่าไรด้วย ${applicationName}",
+      "ตรวจสอบพื้นที่ที่เพิ่มได้ด้วย ${applicationName}"
+    ],
+    "Show my savings in ${applicationName}": [
+      "ดูพื้นที่ที่ได้คืนใน ${applicationName}"
+    ]
+  },
+  "tr": {
+    "Start a cleanup session with ${applicationName}": [
+      "${applicationName} ile temizliğe başla",
+      "${applicationName} ile fotoğrafları temizle",
+      "${applicationName} ile fotoğraflarımı düzenle"
+    ],
+    "Show storage in ${applicationName}": [
+      "${applicationName} uygulamasında saklama alanını göster",
+      "${applicationName} ile saklama alanımı kontrol et"
+    ],
+    "Clean screenshots with ${applicationName}": [
+      "${applicationName} ile ekran resimlerini temizle"
+    ],
+    "How much can I free with ${applicationName}": [
+      "${applicationName} ile ne kadar alan açabilirim",
+      "${applicationName} ile boş alanı kontrol et"
+    ],
+    "Show my savings in ${applicationName}": [
+      "${applicationName} ile kazandığım alanı göster"
+    ]
+  },
+  "pl": {
+    "Start a cleanup session with ${applicationName}": [
+      "Rozpocznij porządkowanie w ${applicationName}",
+      "Uporządkuj zdjęcia w ${applicationName}",
+      "Posprzątaj moje zdjęcia w ${applicationName}"
+    ],
+    "Show storage in ${applicationName}": [
+      "Pokaż pamięć w ${applicationName}",
+      "Sprawdź miejsce w ${applicationName}"
+    ],
+    "Clean screenshots with ${applicationName}": [
+      "Uporządkuj zrzuty ekranu w ${applicationName}"
+    ],
+    "How much can I free with ${applicationName}": [
+      "Ile miejsca mogę zwolnić w ${applicationName}",
+      "Sprawdź wolne miejsce w ${applicationName}"
+    ],
+    "Show my savings in ${applicationName}": [
+      "Pokaż odzyskane miejsce w ${applicationName}"
+    ]
+  },
+  "nl": {
+    "Start a cleanup session with ${applicationName}": [
+      "Start een opruimsessie met ${applicationName}",
+      "Ruim foto’s op met ${applicationName}",
+      "Orden mijn foto’s met ${applicationName}"
+    ],
+    "Show storage in ${applicationName}": [
+      "Toon opslag in ${applicationName}",
+      "Controleer mijn opslag met ${applicationName}"
+    ],
+    "Clean screenshots with ${applicationName}": [
+      "Ruim schermafbeeldingen op met ${applicationName}"
+    ],
+    "How much can I free with ${applicationName}": [
+      "Hoeveel ruimte kan ik vrijmaken met ${applicationName}",
+      "Controleer vrije opslagruimte met ${applicationName}"
+    ],
+    "Show my savings in ${applicationName}": [
+      "Toon vrijgemaakte ruimte in ${applicationName}"
+    ]
+  },
+  "uk": {
+    "Start a cleanup session with ${applicationName}": [
+      "Почни прибирання в ${applicationName}",
+      "Прибери фотографії в ${applicationName}",
+      "Упорядкуй мої фото в ${applicationName}"
+    ],
+    "Show storage in ${applicationName}": [
+      "Покажи сховище в ${applicationName}",
+      "Перевір сховище в ${applicationName}"
+    ],
+    "Clean screenshots with ${applicationName}": [
+      "Прибери знімки екрана в ${applicationName}"
+    ],
+    "How much can I free with ${applicationName}": [
+      "Скільки місця можна звільнити в ${applicationName}",
+      "Перевір вільне місце в ${applicationName}"
+    ],
+    "Show my savings in ${applicationName}": [
+      "Покажи звільнене місце в ${applicationName}"
+    ]
+  },
+  "ms": {
+    "Start a cleanup session with ${applicationName}": [
+      "Mulakan pembersihan dengan ${applicationName}",
+      "Bersihkan foto dengan ${applicationName}",
+      "Susun foto saya dengan ${applicationName}"
+    ],
+    "Show storage in ${applicationName}": [
+      "Tunjukkan storan dalam ${applicationName}",
+      "Semak storan saya dengan ${applicationName}"
+    ],
+    "Clean screenshots with ${applicationName}": [
+      "Bersihkan tangkapan skrin dengan ${applicationName}"
+    ],
+    "How much can I free with ${applicationName}": [
+      "Berapa banyak ruang boleh dikosongkan dengan ${applicationName}",
+      "Semak ruang kosong dengan ${applicationName}"
+    ],
+    "Show my savings in ${applicationName}": [
+      "Tunjukkan penjimatan ruang saya dalam ${applicationName}"
+    ]
+  },
+  "ro": {
+    "Start a cleanup session with ${applicationName}": [
+      "Începe o sesiune de curățare cu ${applicationName}",
+      "Curăță pozele cu ${applicationName}",
+      "Organizează-mi pozele cu ${applicationName}"
+    ],
+    "Show storage in ${applicationName}": [
+      "Arată spațiul de stocare în ${applicationName}",
+      "Verifică spațiul meu de stocare cu ${applicationName}"
+    ],
+    "Clean screenshots with ${applicationName}": [
+      "Curăță capturile de ecran cu ${applicationName}"
+    ],
+    "How much can I free with ${applicationName}": [
+      "Cât spațiu pot elibera cu ${applicationName}",
+      "Verifică spațiul liber cu ${applicationName}"
+    ],
+    "Show my savings in ${applicationName}": [
+      "Arată spațiul eliberat în ${applicationName}"
+    ]
+  },
+  "cs": {
+    "Start a cleanup session with ${applicationName}": [
+      "Spustit úklid v ${applicationName}",
+      "Uklidit fotky v ${applicationName}",
+      "Probrat fotky v ${applicationName}"
+    ],
+    "Show storage in ${applicationName}": [
+      "Zobrazit úložiště v ${applicationName}",
+      "Zkontrolovat úložiště v ${applicationName}"
+    ],
+    "Clean screenshots with ${applicationName}": [
+      "Uklidit snímky obrazovky v ${applicationName}"
+    ],
+    "How much can I free with ${applicationName}": [
+      "Kolik místa můžu uvolnit v ${applicationName}",
+      "Zkontrolovat volné místo v ${applicationName}"
+    ],
+    "Show my savings in ${applicationName}": [
+      "Zobrazit úsporu místa v ${applicationName}"
+    ]
+  },
+  "el": {
+    "Start a cleanup session with ${applicationName}": [
+      "Έναρξη καθαρισμού με το ${applicationName}",
+      "Καθάρισε τις φωτογραφίες με το ${applicationName}",
+      "Τακτοποίησε τις φωτογραφίες μου με το ${applicationName}"
+    ],
+    "Show storage in ${applicationName}": [
+      "Δείξε τον χώρο αποθήκευσης στο ${applicationName}",
+      "Έλεγξε τον χώρο αποθήκευσης με το ${applicationName}"
+    ],
+    "Clean screenshots with ${applicationName}": [
+      "Καθάρισε τα στιγμιότυπα οθόνης με το ${applicationName}"
+    ],
+    "How much can I free with ${applicationName}": [
+      "Πόσο χώρο μπορώ να ελευθερώσω με το ${applicationName}",
+      "Έλεγξε τον ελεύθερο χώρο με το ${applicationName}"
+    ],
+    "Show my savings in ${applicationName}": [
+      "Δείξε πόσο χώρο ελευθέρωσα στο ${applicationName}"
+    ]
+  },
+  "sv": {
+    "Start a cleanup session with ${applicationName}": [
+      "Starta en rensningsomgång med ${applicationName}",
+      "Rensa bilder med ${applicationName}",
+      "Ordna mina bilder med ${applicationName}"
+    ],
+    "Show storage in ${applicationName}": [
+      "Visa lagring i ${applicationName}",
+      "Kontrollera min lagring med ${applicationName}"
+    ],
+    "Clean screenshots with ${applicationName}": [
+      "Rensa skärmavbilder med ${applicationName}"
+    ],
+    "How much can I free with ${applicationName}": [
+      "Hur mycket utrymme kan jag frigöra med ${applicationName}",
+      "Kontrollera ledigt utrymme med ${applicationName}"
+    ],
+    "Show my savings in ${applicationName}": [
+      "Visa frigjort utrymme i ${applicationName}"
+    ]
+  },
+  "ur": {
+    "Start a cleanup session with ${applicationName}": [
+      "${applicationName} سے صفائی شروع کرو",
+      "${applicationName} سے تصاویر کی صفائی کرو",
+      "${applicationName} سے میری تصویریں ترتیب دو"
+    ],
+    "Show storage in ${applicationName}": [
+      "${applicationName} میں اسٹوریج دکھاؤ",
+      "${applicationName} سے میری اسٹوریج چیک کرو"
+    ],
+    "Clean screenshots with ${applicationName}": [
+      "${applicationName} سے اسکرین شاٹس کی صفائی کرو"
+    ],
+    "How much can I free with ${applicationName}": [
+      "${applicationName} سے کتنی جگہ خالی کر سکتا ہوں",
+      "${applicationName} سے خالی جگہ چیک کرو"
+    ],
+    "Show my savings in ${applicationName}": [
+      "${applicationName} میں بچائی گئی جگہ دکھاؤ"
+    ]
+  },
+  "or": {
+    "Start a cleanup session with ${applicationName}": [
+      "${applicationName}ରେ ସଫେଇ ଆରମ୍ଭ କର",
+      "${applicationName}ରେ ଫଟୋ ସଫା କର",
+      "${applicationName}ରେ ମୋ ଫଟୋ ସଜାଡ଼"
+    ],
+    "Show storage in ${applicationName}": [
+      "${applicationName}ରେ ଷ୍ଟୋରେଜ୍ ଦେଖାଅ",
+      "${applicationName}ରେ ମୋ ଷ୍ଟୋରେଜ୍ ଯାଞ୍ଚ କର"
+    ],
+    "Clean screenshots with ${applicationName}": [
+      "${applicationName}ରେ ସ୍କ୍ରିନ୍‌ସଟ୍ ସଫା କର"
+    ],
+    "How much can I free with ${applicationName}": [
+      "${applicationName}ରେ କେତେ ଜାଗା ଖାଲି କରିପାରିବି",
+      "${applicationName}ରେ ଖାଲି ଜାଗା ଯାଞ୍ଚ କର"
+    ],
+    "Show my savings in ${applicationName}": [
+      "${applicationName}ରେ ମୁଁ କେତେ ଜାଗା ବଞ୍ଚାଇଛି ଦେଖାଅ"
+    ]
   }
 }

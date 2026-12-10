@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // Shared controls for the group tools (Duplicates, Similar Photos, Bursts), so
 // all three behave the same: tap a thumbnail to preview it, tap the circle to
@@ -40,28 +41,115 @@ struct SelectToggle: View {
     var overPhoto = true
     let action: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(LanguageStore.self) private var languageStore: LanguageStore?
+    @ScaledMetric(relativeTo: .title3) private var symbolSize: CGFloat = 20
 
     var body: some View {
-        Button {
-            HapticHelper.selection()
-            action()
-        } label: {
-            Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                .font(.title3)
-                .foregroundStyle(isSelected ? .blue : (overPhoto ? .white : .secondary))
-                .shadow(color: .black.opacity(overPhoto ? 0.4 : 0), radius: 3)
-                .padding(overPhoto ? Spacing.sm : 0)
-                .scaleEffect(isSelected ? 1.0 : 0.9)
-                .animation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.7), value: isSelected)
-                // 44-pt target, matching `DeleteToggle`: without it the list
-                // variant is only the intrinsic symbol size, so a miss lands on
-                // the row preview instead of toggling the selection.
-                .frame(minWidth: 44, minHeight: 44)
-                .contentShape(Rectangle())
+        let side: CGFloat = max(44, symbolSize + (overPhoto ? 2 * Spacing.sm : 0))
+        let language = languageStore?.effectiveLanguage
+        let label = isSelected ? L10n.format("Deselect %@", language: language, itemName)
+                               : L10n.format("Select %@", language: language, itemName)
+        let target = HitTarget(isSelected: isSelected, overPhoto: overPhoto, reduceMotion: reduceMotion,
+                               symbolSize: symbolSize, label: label, action: { Self.activate(action) })
+        target.frame(width: side, height: side)
+            .anchorPreference(key: SelectionBoundsKey.self, value: Anchor<CGRect>.Source.bounds) { bounds in
+                Optional(bounds)
+            }
+    }
+
+    fileprivate static func activate(_ action: () -> Void) {
+        HapticHelper.selection()
+        action()
+    }
+
+    // One view owns the symbol, rectangular touch surface, keyboard and VoiceOver action.
+    private struct HitTarget: UIViewRepresentable {
+        let isSelected: Bool
+        let overPhoto: Bool
+        let reduceMotion: Bool
+        let symbolSize: CGFloat
+        let label: String
+        let action: () -> Void
+
+        final class Coordinator: NSObject {
+            var action: () -> Void
+            init(action: @escaping () -> Void) { self.action = action }
+            @objc func activate() { action() }
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(isSelected ? "Deselect \(itemName)" : "Select \(itemName)")
-        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+
+        final class Button: UIButton {
+            override func point(inside point: CGPoint, with event: UIEvent?) -> Bool { bounds.contains(point) }
+        }
+
+        func makeCoordinator() -> Coordinator { Coordinator(action: action) }
+
+        func makeUIView(context: Context) -> Button {
+            let button = Button(type: .custom)
+            button.setImage(UIImage(systemName: "circle"), for: .normal)
+            button.setImage(UIImage(systemName: "checkmark.circle.fill"), for: .selected)
+            button.imageView?.clipsToBounds = false
+            button.imageView?.layer.shadowRadius = 3
+            button.imageView?.layer.shadowColor = UIColor.black.cgColor
+            button.imageView?.layer.shadowOffset = .zero
+            button.addTarget(context.coordinator, action: #selector(Coordinator.activate), for: .primaryActionTriggered)
+            return button
+        }
+
+        func sizeThatFits(_ proposal: ProposedViewSize, uiView: Button, context: Context) -> CGSize? {
+            proposal.replacingUnspecifiedDimensions(by: CGSize(width: 44, height: 44))
+        }
+
+        func updateUIView(_ button: Button, context: Context) {
+            context.coordinator.action = action
+            let changed = button.isSelected != isSelected
+            button.isEnabled = context.environment.isEnabled
+            button.isSelected = isSelected
+            button.accessibilityLabel = label
+            if isSelected {
+                button.accessibilityTraits.insert(.selected)
+            } else {
+                button.accessibilityTraits.remove(.selected)
+            }
+            let symbol = UIImage.SymbolConfiguration(pointSize: symbolSize)
+            button.setPreferredSymbolConfiguration(symbol, forImageIn: .normal)
+            button.setPreferredSymbolConfiguration(symbol, forImageIn: .selected)
+            button.tintColor = isSelected ? .systemBlue : (overPhoto ? .white : .secondaryLabel)
+            button.imageView?.layer.shadowOpacity = overPhoto ? 0.4 : 0
+            let scale: CGFloat = isSelected ? 1 : 0.9
+            let updateScale = { button.imageView?.transform = CGAffineTransform(scaleX: scale, y: scale) }
+            if changed && !reduceMotion && button.window != nil {
+                UIView.animate(withDuration: 0.25, delay: 0, usingSpringWithDamping: 0.7, initialSpringVelocity: 0,
+                               options: [.beginFromCurrentState, .allowUserInteraction], animations: { updateScale() })
+            } else {
+                updateScale()
+            }
+        }
+    }
+}
+
+private enum SelectionBoundsKey: PreferenceKey {
+    static var defaultValue: Anchor<CGRect>? { nil }
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+        value = nextValue() ?? value
+    }
+}
+
+extension View {
+    /// A row or cell has one physical tap handler. The button remains independently
+    /// accessible, while a touch anywhere in its rendered rectangle selects it.
+    func onSelectionOrPreviewTap(select: (() -> Void)?, preview: @escaping () -> Void) -> some View {
+        overlayPreferenceValue(SelectionBoundsKey.self) { bounds in
+            GeometryReader { geometry in
+                Color.clear.contentShape(Rectangle()).onTapGesture(coordinateSpace: .local) { point in
+                    if let bounds, geometry[bounds].contains(point) {
+                        if let select { SelectToggle.activate(select) }
+                    } else {
+                        preview()
+                    }
+                }
+            }
+            .accessibilityHidden(true)
+        }
     }
 }
 
@@ -117,6 +205,11 @@ struct GroupSelectToggle: View {
     let isMarked: Bool
     let action: () -> Void
 
+    var selectionHint: Text {
+        isMarked ? Text("Unmarks every photo in this group")
+            : Text("Marks every photo in this group for deletion, except the one to keep")
+    }
+
     var body: some View {
         Button {
             HapticHelper.selection()
@@ -133,9 +226,7 @@ struct GroupSelectToggle: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityHint(isMarked
-                           ? "Unmarks every photo in this group"
-                           : "Marks every photo in this group for deletion, except the one to keep")
+        .accessibilityHint(selectionHint)
         .accessibilityAddTraits(isMarked ? .isSelected : [])
     }
 }

@@ -34,46 +34,59 @@ final class AppLanguageTests: XCTestCase {
         XCTAssertEqual(AppLanguage.match(identifier: "zh-Hans"), .chineseSimplified)
         XCTAssertEqual(AppLanguage.match(identifier: "zh-CN"), .chineseSimplified)
         XCTAssertEqual(AppLanguage.match(identifier: "zh-SG"), .chineseSimplified)
-        // Traditional is deliberately unsupported: showing Simplified to a
-        // Traditional reader is worse than falling back to English.
-        XCTAssertNil(AppLanguage.match(identifier: "zh-Hant"))
-        XCTAssertNil(AppLanguage.match(identifier: "zh-TW"))
-        XCTAssertNil(AppLanguage.match(identifier: "zh-HK"))
+        XCTAssertEqual(AppLanguage.match(identifier: "zh-Hant"), .chineseTraditional)
+        XCTAssertEqual(AppLanguage.match(identifier: "zh-TW"), .chineseTraditional)
+        XCTAssertEqual(AppLanguage.match(identifier: "zh-HK"), .chineseTraditional)
+    }
+
+    func testChineseLanguagePreferenceUsesOnlyTheLanguageScriptAndRegion() {
+        for script in ["", "Hans", "Hant"] {
+            for region in ["", "CN", "SG", "HK", "TW", "MO"] {
+                let traditional = script == "Hant" || (script.isEmpty && ["HK", "TW", "MO"].contains(region))
+                let expected: AppLanguage = traditional ? .chineseTraditional : .chineseSimplified
+                for suffix in [[], ["x", "hans"], ["x", "hant"], ["u", "rg", "twzzzz", "x", "hans"]] {
+                    let core = ["zh", script, region].filter { !$0.isEmpty }
+                    for separator in ["-", "_"] {
+                        let tag = (core + suffix).joined(separator: separator)
+                        for spelling in [tag, tag.uppercased()] {
+                            XCTAssertEqual(AppLanguage.match(identifier: spelling), expected, spelling)
+                            XCTAssertEqual(AppLanguage.matchingDeviceLanguage(preferred: [spelling, "fr"]), expected, spelling)
+                        }
+                    }
+                }
+            }
+        }
     }
 
     func testExplicitSimplifiedScriptOutranksATraditionalRegion() {
-        // These regions imply Traditional on their own, so without the script
-        // check they fell through to the English fallback even though
-        // `zh-Hans` ships.
+        // These regions imply Traditional on their own. An explicit script
+        // names the intended localization and must override that default.
         XCTAssertEqual(AppLanguage.match(identifier: "zh-Hans-HK"), .chineseSimplified)
         XCTAssertEqual(AppLanguage.match(identifier: "zh-Hans-TW"), .chineseSimplified)
         XCTAssertEqual(AppLanguage.match(identifier: "zh-Hans-MO"), .chineseSimplified)
-        // An explicit Traditional script still loses to nothing: it stays
-        // unsupported, whatever region is attached.
-        XCTAssertNil(AppLanguage.match(identifier: "zh-Hant-TW"))
-        XCTAssertNil(AppLanguage.match(identifier: "zh-Hant-HK"))
-        XCTAssertNil(AppLanguage.match(identifier: "zh_Hant_TW"))
+        XCTAssertEqual(AppLanguage.match(identifier: "zh-Hant-CN"), .chineseTraditional)
+        XCTAssertEqual(AppLanguage.match(identifier: "zh-Hant-SG"), .chineseTraditional)
+        XCTAssertEqual(AppLanguage.match(identifier: "zh_Hant_TW"), .chineseTraditional)
     }
 
     func testUnshippedLanguageDoesNotMatch() {
-        XCTAssertNil(AppLanguage.match(identifier: "th"))
-        XCTAssertNil(AppLanguage.match(identifier: "vi"))
+        XCTAssertNil(AppLanguage.match(identifier: "ka"))
+        XCTAssertNil(AppLanguage.match(identifier: "kl"))
         XCTAssertNil(AppLanguage.match(identifier: ""))
     }
 
     func testDeviceLanguageWalksThePreferenceList() {
-        // The first entry is unsupported, so the second must win — otherwise a
-        // device set to ["pt-PT", "en-GB"] would fall back to English by
-        // accident rather than by decision.
+        // The first supported preference wins; an unrecognized preference
+        // never buries a later supported localization.
         XCTAssertEqual(
             AppLanguage.matchingDeviceLanguage(preferred: ["pt-PT", "en-GB"]),
             .portugueseBrazil
         )
         XCTAssertEqual(
-            AppLanguage.matchingDeviceLanguage(preferred: ["th", "fr"]),
+            AppLanguage.matchingDeviceLanguage(preferred: ["ka", "fr"]),
             .french
         )
-        XCTAssertNil(AppLanguage.matchingDeviceLanguage(preferred: ["th", "vi"]))
+        XCTAssertNil(AppLanguage.matchingDeviceLanguage(preferred: ["ka", "kl"]))
     }
 
     // MARK: - Shape
@@ -89,9 +102,9 @@ final class AppLanguageTests: XCTestCase {
     func testRightToLeftLanguagesAreMarked() {
         XCTAssertTrue(AppLanguage.arabic.isRightToLeft)
         XCTAssertTrue(AppLanguage.hebrew.isRightToLeft)
-        // Persian and Urdu are RTL too but are not shipped; the shipped
-        // left-to-right set must not be mislabelled.
-        for language in AppLanguage.concreteLanguages where language != .arabic && language != .hebrew {
+        XCTAssertTrue(AppLanguage.urdu.isRightToLeft)
+        let rtl: Set<AppLanguage> = [.arabic, .hebrew, .urdu]
+        for language in AppLanguage.concreteLanguages where !rtl.contains(language) {
             XCTAssertFalse(language.isRightToLeft, "\(language.rawValue) must not be right-to-left")
         }
     }
@@ -104,6 +117,16 @@ final class AppLanguageTests: XCTestCase {
         XCTAssertEqual(AppLanguage.arabic.endonym, "العربية")
         XCTAssertEqual(AppLanguage.hindi.endonym, "हिन्दी")
         XCTAssertEqual(AppLanguage.english.endonym, "English")
+    }
+
+    func testEveryShippedLanguageMatchesItsCodeAndSurvivesExtensionSubtags() {
+        for language in AppLanguage.concreteLanguages {
+            XCTAssertEqual(AppLanguage.match(identifier: language.rawValue), language, language.rawValue)
+            XCTAssertEqual(AppLanguage.match(identifier: language.rawValue + "-x-test"), language, language.rawValue)
+        }
+        XCTAssertEqual(AppLanguage.match(identifier: "ur-PK"), .urdu)
+        XCTAssertEqual(AppLanguage.match(identifier: "or-IN"), .odia)
+        XCTAssertEqual(AppLanguage.match(identifier: "es-MX"), .spanish)
     }
 
     func testCodeIsNilOnlyForSystem() {
@@ -127,15 +150,30 @@ final class LanguagePreferenceStoreTests: XCTestCase {
     }
 
     override func tearDown() {
-        suite.removePersistentDomain(forName: suiteName)
-        // `save(_:to:)` mirrors every write into `.standard` and the App Group,
-        // so clearing the scratch suite alone leaves the override behind in the
-        // test host. `L10n.currentOverride` reads App Group then `.standard`, so
-        // the leftover would resolve German for every later `L10n.string` in
-        // this process and for the next run in this simulator. Written through
-        // the store, so both copies are cleared by the code that wrote them.
-        LanguagePreferenceStore.save(nil)
+        clearLanguageOverride()
         super.tearDown()
+    }
+
+    private func clearLanguageOverride() {
+        suite.removePersistentDomain(forName: suiteName)
+        // A save to a scratch suite mirrors into standard defaults. The app and
+        // widget can also have an override in their shared App Group suite.
+        LanguagePreferenceStore.save(nil)
+    }
+
+    func testFixtureCleanupRemovesEveryLanguageFromScratchStandardAndSharedDefaults() {
+        let stores = [suite!, UserDefaults.standard, AppGroupStore.defaults]
+        for language in AppLanguage.concreteLanguages {
+            LanguagePreferenceStore.save(language)
+            LanguagePreferenceStore.save(language, to: suite)
+            for store in stores {
+                XCTAssertEqual(store.string(forKey: LanguagePreferenceStore.key), language.rawValue)
+            }
+            clearLanguageOverride()
+            for store in stores {
+                XCTAssertNil(store.string(forKey: LanguagePreferenceStore.key), language.rawValue)
+            }
+        }
     }
 
     func testAbsentMeansNoOverride() {

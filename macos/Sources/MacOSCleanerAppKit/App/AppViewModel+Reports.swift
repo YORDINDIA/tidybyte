@@ -178,8 +178,9 @@ extension AppViewModel {
         maximumRisk: RiskLevel,
         override: AppLanguage?
     ) async {
-        executionCompletedActions = executionTotalActions
-        executionProgress = 1
+        let finishedActionIDs = Set(summary.logs.map(\.plannedActionID)).union(summary.failedActionIDs)
+        executionCompletedActions = min(executionTotalActions, finishedActionIDs.count)
+        executionProgress = Double(executionCompletedActions) / Double(max(1, executionTotalActions))
         executionSummary = summary
         undoRecords = summary.undoRecords + undoRecords
         let completedIDs = Set(summary.logs.map(\.plannedActionID))

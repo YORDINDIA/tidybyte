@@ -16,6 +16,26 @@ public enum ReclaimableBytes {
         return min(max(0, record.sizeBytes), unshared)
     }
 
+    /// Sums selected records whose proper ancestors are not selected directories.
+    /// The caller supplies the byte policy for each top-level record.
+    public static func total(for records: [FileRecord], size: (FileRecord, String) -> Int64) -> Int64 {
+        let entries = records.map { ($0, $0.url.standardizedFileURL.path) }
+        let folders = Set(entries.compactMap { record, path in
+            record.kind == .directory || record.kind == .package ? path[...] : nil
+        })
+        let includesRoot = folders.contains("/")
+        return entries.reduce(0) { total, entry in
+            let (record, path) = entry
+            if includesRoot && path != "/" { return total }
+            var ancestor = path[...]
+            while let slash = ancestor.utf8.lastIndex(of: 0x2F), slash != ancestor.startIndex {
+                ancestor = ancestor[..<slash]
+                if folders.contains(ancestor) { return total }
+            }
+            return total + size(record, path)
+        }
+    }
+
     /// Bytes not shared with any clone (`ATTR_CMNEXT_PRIVATESIZE`), or nil
     /// when the volume does not report it.
     static func privateSize(of url: URL) -> Int64? {

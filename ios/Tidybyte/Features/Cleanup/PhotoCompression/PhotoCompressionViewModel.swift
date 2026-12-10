@@ -24,7 +24,11 @@ enum PhotoCompressionSortOrder: String, CaseIterable, Identifiable {
                 return a != b ? a > b : $0.offset > $1.offset
             }.map(\.element.id)
         case .largestFirst:
-            return assets.sorted { $0.fileSize > $1.fileSize }.map(\.id)
+            // Equal sizes keep library order. `sorted` is stable in practice but
+            // does not promise it, and removing rows without a new sort relies on it.
+            return assets.enumerated().sorted {
+                $0.element.fileSize != $1.element.fileSize ? $0.element.fileSize > $1.element.fileSize : $0.offset < $1.offset
+            }.map(\.element.id)
         }
     }
 }
@@ -36,14 +40,72 @@ struct PhotoItem: Identifiable {
     var selectedPreset: PhotoCompressionPreset = PhotoCompressionPreset.presets[0]
 }
 
+/// The list bookkeeping of the Photo Compression screen as pure functions, so
+/// the order, the row lookup and the entrance stagger can be tested without a
+/// view model or a library.
+enum PhotoCompressionListLogic {
+    /// Only the first rows slide in one after another. A row further down is
+    /// created when the user scrolls to it, and a delay by position made it wait.
+    static let staggeredRowCount = 10
+    static let staggerStep = 0.03
+
+    /// Ids in display order, each id once. `assets` is the list in library
+    /// order. A repeated id keeps its first place: a row id must be unique, and
+    /// a dictionary built from the ids must never trap on a repeat.
+    nonisolated static func displayIds(of assets: [AssetSummary], by order: PhotoCompressionSortOrder) -> [String] {
+        var seen = Set<String>(minimumCapacity: assets.count)
+        return PhotoCompressionSortOrder.ordered(assets, by: order).filter { seen.insert($0).inserted }
+    }
+
+    /// Removing rows never reorders the rest, so the order after a removal is
+    /// the old order without them (no new sort).
+    nonisolated static func removing(_ ids: Set<String>, from order: [String]) -> [String] {
+        ids.isEmpty ? order : order.filter { !ids.contains($0) }
+    }
+
+    /// Position of each id in `ids`. The first of a repeated id wins.
+    nonisolated static func indexByFirstId(_ ids: [String]) -> [String: Int] {
+        var index = [String: Int](minimumCapacity: ids.count)
+        for (offset, id) in ids.enumerated() where index[id] == nil {
+            index[id] = offset
+        }
+        return index
+    }
+
+    /// The row's place among the leading rows, or nil for any row further down.
+    nonisolated static func leadingRank(of id: String, in order: [String]) -> Int? {
+        order.prefix(staggeredRowCount).firstIndex(of: id)
+    }
+
+    /// Entrance delay in seconds. Rows past the leading ones have none.
+    /// `fadeSlideIn` already skips the delay under Reduce Motion.
+    nonisolated static func staggerDelay(rank: Int?) -> Double {
+        guard let rank, rank >= 0, rank < staggeredRowCount else { return 0 }
+        return Double(rank) * staggerStep
+    }
+}
+
 @Observable
 @MainActor
 final class PhotoCompressionViewModel {
-    var photos: [PhotoItem] = []
+    /// Every row in library order. The default assignment path rebuilds the
+    /// derived state even for same-sized replacements. Preset and progress
+    /// edits go through `editRows` and leave that state alone.
+    var photos: [PhotoItem] = [] {
+        didSet {
+            if !isEditingRows {
+                rebuildDisplayOrder()
+                refreshSelectedSize()
+            }
+        }
+    }
     var isLoading = true
     private(set) var hasLoadedPhotos = false
     var selectedIds: Set<String> = [] {
-        didSet { if hasLoadedPhotos { SavedScanStore.saveSelection(selectedIds, name: Self.savedName) } }
+        didSet {
+            if selectedIds != oldValue { refreshSelectedSize() }
+            if hasLoadedPhotos { SavedScanStore.saveSelection(selectedIds, name: Self.savedName) }
+        }
     }
     /// Checked photos survive a quit (Settings > Clear Saved Scans removes them).
     static let savedName = "photoCompression"
@@ -75,7 +137,7 @@ final class PhotoCompressionViewModel {
     ) ?? .recentlyAdded {
         didSet {
             UserDefaults.standard.set(sortOrder.rawValue, forKey: AppPreferences.Key.photoCompressionSortOrder)
-            cachedSortedPhotoIdSet = []
+            rebuildDisplayOrder()
         }
     }
     /// The batch mutation loop, owned by the VM so leaving the screen can
@@ -100,27 +162,83 @@ final class PhotoCompressionViewModel {
         PhotoCompressionPreset.presets.first { $0.id == defaultPresetId } ?? PhotoCompressionPreset.presets[0]
     }
 
-    /// Cached sort ORDER (ids only, C13 parity with ScreenshotCleanerViewModel):
-    /// `sortedPhotos` used to re-sort on every access, and progress ticks +
-    /// `body` touch it repeatedly. Sort keys are immutable, so the order is
-    /// recomputed only when the id set or `sortOrder` changes. Items are always
-    /// mapped from the current `photos`, so preset/state edits never render
-    /// stale copies.
-    private var cachedSortedPhotoOrder: [String] = []
-    private var cachedSortedPhotoIdSet: Set<String> = []
+    /// Ids in display order, each once. Stored, and replaced only when the list
+    /// or `sortOrder` changes (see `photos`), so the screen reads it without a
+    /// pass over the library. The rows read their item by id (`item(id:)`),
+    /// which is why a row edit can never show a stale copy.
+    private(set) var sortedIds: [String] = []
+    /// How many rows the list has. The screen reads this instead of `photos`,
+    /// so a progress tick (a write to `photos`) does not redraw the whole screen.
+    private(set) var listedCount = 0
+    /// Row position in `photos` by id, for O(1) lookups. Always checked against
+    /// the row before use (`rowIndex(of:)`).
+    @ObservationIgnored private var rowIndexById: [String: Int] = [:]
+    /// The assets in display order for the preview, built on first use.
+    @ObservationIgnored private var cachedDisplayAssets: [AssetSummary]?
 
-    var sortedPhotos: [PhotoItem] {
-        let ids = Set(photos.map(\.id))
-        if ids != cachedSortedPhotoIdSet {
-            cachedSortedPhotoOrder = PhotoCompressionSortOrder.ordered(photos.map(\.asset), by: sortOrder)
-            cachedSortedPhotoIdSet = ids
-        }
-        let byId = Dictionary(uniqueKeysWithValues: photos.map { ($0.id, $0) })
-        return cachedSortedPhotoOrder.compactMap { byId[$0] }
+    /// Rebuilds the order and the lookup from `photos`: one sort. Called when
+    /// the ids or `sortOrder` change, never for a row edit.
+    private func rebuildDisplayOrder() {
+        listedCount = photos.count
+        sortedIds = PhotoCompressionListLogic.displayIds(of: photos.map(\.asset), by: sortOrder)
+        rowIndexById = PhotoCompressionListLogic.indexByFirstId(photos.map(\.id))
+        cachedDisplayAssets = nil
     }
 
-    var selectedSize: Int64 {
-        photos.totalFileSize(selectedIds: selectedIds, idOf: \.id, sizeOf: { $0.asset.fileSize })
+    @ObservationIgnored private var isEditingRows = false
+
+    /// Mutates only presets or compression state, leaving assets and order
+    /// untouched. `removePhotos` bypasses the rebuild the same way, but refreshes
+    /// the derived state itself so it can preserve the existing order.
+    @discardableResult
+    private func editRows<Result>(_ body: (inout [PhotoItem]) -> Result) -> Result {
+        isEditingRows = true
+        defer { isEditingRows = false }
+        return body(&photos)
+    }
+
+    func setCompressionState(_ state: CompressionState, at index: Int) {
+        editRows { $0[index].compressionState = state }
+    }
+
+    /// Where the row with this id is in `photos`. The map is only a hint: a row
+    /// that moved (a direct assignment) falls back to a scan.
+    private func rowIndex(of id: String) -> Int? {
+        if let index = rowIndexById[id], photos.indices.contains(index), photos[index].id == id {
+            return index
+        }
+        return photos.firstIndex { $0.id == id }
+    }
+
+    /// The current row for this id, read from `photos` on every call.
+    func item(id: String) -> PhotoItem? {
+        rowIndex(of: id).map { photos[$0] }
+    }
+
+    /// The assets in display order, for the preview pager. Cached until the
+    /// list changes; a row edit does not touch it (assets never change).
+    var displayAssets: [AssetSummary] {
+        let order = sortedIds
+        if let cached = cachedDisplayAssets { return cached }
+        let built = order.compactMap { id in rowIndex(of: id).map { photos[$0].asset } }
+        cachedDisplayAssets = built
+        return built
+    }
+
+    /// Entrance delay for a row (only the first few rows are staggered).
+    func staggerDelay(for id: String) -> Double {
+        PhotoCompressionListLogic.staggerDelay(
+            rank: PhotoCompressionListLogic.leadingRank(of: id, in: sortedIds))
+    }
+
+    /// Stored separately so the bottom bar neither observes row progress nor
+    /// sums all rows again when the batch phase changes.
+    private(set) var selectedSize: Int64 = 0
+
+    private func refreshSelectedSize() {
+        let bytes = selectedIds.isEmpty ? 0 :
+            photos.totalFileSize(selectedIds: selectedIds, idOf: \.id, sizeOf: { $0.asset.fileSize })
+        if bytes != selectedSize { selectedSize = bytes }
     }
 
     /// Every eligible photo from the last fetch; `photos` is this list after
@@ -163,28 +281,42 @@ final class PhotoCompressionViewModel {
         compressedCopyIds = CompressionJournal.savedCopyIds(modelContext: modelContext)
         // Library (date added) order: `sortOrder` derives every display order from it.
         allPhotoAssets = await photoService.fetchAllPhotos(sortByCreationDate: false)
-        eligibleCount = PhotoCompressionPolicy.candidates(from: allPhotoAssets, excluding: compressedCopyIds, showAll: true).count
+        eligibleCount = PhotoCompressionPolicy.candidateCount(in: allPhotoAssets, excluding: compressedCopyIds, showAll: true)
         applyFilter()
-        // The first load after a launch brings back the saved picks still listed,
-        // and saves them back pruned.
-        if !hasLoadedPhotos {
-            let saved = await SavedScanStore.selection(name: Self.savedName)
-            // A cancelled load, or one another load finished first, leaves the picks alone.
-            if !Task.isCancelled, !hasLoadedPhotos {
-                selectedIds = saved.intersection(photos.map(\.id))
-                hasLoadedPhotos = true
-                SavedScanStore.saveSelection(selectedIds, name: Self.savedName)
-            }
+        await restoreSelectionAfterFetch()
+    }
+
+    func restoreSelectionAfterFetch(
+        read: @MainActor (String) async -> Set<String> = SavedScanStore.selection(name:)
+    ) async {
+        await SavedScanStore.restoreFirstSelection(name: Self.savedName, pending: { !hasLoadedPhotos },
+                                                   listed: { photos.map(\.id) }, read: read) { picks in
+            selectedIds = picks
+            hasLoadedPhotos = true
         }
-        hasLoadedPhotos = true
     }
 
     /// Drops photos that left the library (deleted, or replaced by a copy)
     /// from the list AND from the last fetch, so toggling the filter can
     /// never bring a deleted original back.
-    private func removePhotos(_ ids: Set<String>) {
+    func removePhotos(_ ids: Set<String>) {
         guard !ids.isEmpty else { return }
-        photos.removeAll { ids.contains($0.id) }
+        // The rows that stay keep their order: drop the ids from the order
+        // instead of sorting again. Only a list whose order is not in step with
+        // its rows (a direct assignment with repeated ids) is sorted again.
+        let orderIsCurrent = sortedIds.count == photos.count
+        let order = PhotoCompressionListLogic.removing(ids, from: sortedIds)
+        let remaining = photos.filter { !ids.contains($0.id) }
+        listedCount = remaining.count
+        editRows { $0 = remaining }
+        refreshSelectedSize()
+        if orderIsCurrent {
+            sortedIds = order
+            rowIndexById = PhotoCompressionListLogic.indexByFirstId(photos.map(\.id))
+            cachedDisplayAssets = nil
+        } else {
+            rebuildDisplayOrder()
+        }
         eligibleCount -= allPhotoAssets
             .filter { ids.contains($0.id) && PhotoCompressionPolicy.isCandidate($0, excluding: compressedCopyIds, showAll: true) }
             .count
@@ -201,12 +333,17 @@ final class PhotoCompressionViewModel {
     private func applyFilter() {
         guard !isCompressing else { return }
         let previous = Dictionary(photos.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        photos = PhotoCompressionPolicy.candidates(from: allPhotoAssets, excluding: compressedCopyIds, showAll: showAllPhotos)
+        // Read once: `defaultPreset` builds the preset list (localized labels)
+        // and reads the preferences, which is far too much work to repeat for
+        // every one of 25,000 rows.
+        let fallbackPreset = defaultPreset
+        let items = PhotoCompressionPolicy.candidates(from: allPhotoAssets, excluding: compressedCopyIds, showAll: showAllPhotos)
             .map { asset in
-                var item = PhotoItem(id: asset.id, asset: asset, selectedPreset: previous[asset.id]?.selectedPreset ?? defaultPreset)
+                var item = PhotoItem(id: asset.id, asset: asset, selectedPreset: previous[asset.id]?.selectedPreset ?? fallbackPreset)
                 if let state = previous[asset.id]?.compressionState { item.compressionState = state }
                 return item
             }
+        photos = items
         selectedIds.formIntersection(photos.map(\.id))
         updateFilterHidesPhotos()
     }
@@ -216,7 +353,7 @@ final class PhotoCompressionViewModel {
     }
 
     var allSelected: Bool {
-        !photos.isEmpty && selectedIds.count == photos.count
+        listedCount > 0 && selectedIds.count == listedCount
     }
 
     func selectAll() {
@@ -229,21 +366,31 @@ final class PhotoCompressionViewModel {
 
     /// The bottom-bar quality picker: one choice for every selected photo.
     func setPresetForSelected(_ preset: PhotoCompressionPreset) {
-        for index in photos.indices where selectedIds.contains(photos[index].id) {
-            photos[index].selectedPreset = preset
+        let ids = selectedIds
+        editRows { rows in
+            for index in rows.indices where ids.contains(rows[index].id) {
+                rows[index].selectedPreset = preset
+            }
         }
     }
 
     /// The shared preset of the selection, or nil when it is mixed.
     var selectedPreset: PhotoCompressionPreset? {
-        let presets = photos.filter { selectedIds.contains($0.id) }.map(\.selectedPreset)
-        guard let first = presets.first, presets.allSatisfy({ $0.id == first.id }) else { return nil }
-        return first
+        // One pass, no copy of the selected rows.
+        var shared: PhotoCompressionPreset?
+        for item in photos where selectedIds.contains(item.id) {
+            guard let current = shared else {
+                shared = item.selectedPreset
+                continue
+            }
+            if item.selectedPreset.id != current.id { return nil }
+        }
+        return shared
     }
 
     func setPreset(_ preset: PhotoCompressionPreset, for photoId: String) {
-        if let index = photos.firstIndex(where: { $0.id == photoId }) {
-            photos[index].selectedPreset = preset
+        if let index = rowIndex(of: photoId) {
+            editRows { $0[index].selectedPreset = preset }
         }
     }
 
@@ -386,34 +533,25 @@ final class PhotoCompressionViewModel {
         isCompressing = true
         Task {
             let outcome = await OriginalsCommit.commit(items) { phase = $0 }
-            let done = Set(outcome.committed.map(\.assetId))
-            removePhotos(done)
-            selectedIds.subtract(done)
-            // A copy that vanished since the decline leaves its item failed:
-            // the original was never deleted, so it goes back to waiting for
-            // another Compress instead of staying on a kept state that no
-            // alert offers to act on.
-            let missingIds = Set(outcome.failed.map(\.assetId))
-            for index in photos.indices where missingIds.contains(photos[index].id) {
-                photos[index].compressionState = .waiting
-            }
-            isCompressing = false
-            keptOriginals = outcome.kept
-            if !outcome.failed.isEmpty {
-                errorMessage = OriginalsCommit.missingReplacementMessage
-            } else if outcome.kept.isEmpty, errorMessage == OriginalsCommit.copiesKeptMessage {
-                // A retry that finishes the delete clears only the stale "Copies kept"
-                // banner that a declined Remove Copies left. Any other error stays.
-                errorMessage = nil
-            }
-            // A retry that completes the delete IS a clean batch success, but
-            // `batchSummary` is unchanged so the view's `.onChange` never
-            // re-fires and the success haptic is lost. Play it here, matching
-            // the other cleanup tools.
-            if !done.isEmpty, outcome.failed.isEmpty, outcome.kept.isEmpty {
-                HapticHelper.notification(.success)
-            }
+            applyOriginalRetry(outcome)
         }
+    }
+
+    func applyOriginalRetry(
+        _ outcome: OriginalsCommit.Outcome,
+        success: () -> Void = { HapticHelper.notification(.success) }
+    ) {
+        let done = Set(outcome.committed.map(\.assetId))
+        removePhotos(done)
+        selectedIds.subtract(done)
+        isCompressing = false
+        keptOriginals = outcome.kept
+        var retryError = errorMessage
+        let finished = editRows {
+            outcome.updateRetryFeedback(in: &$0, state: \.compressionState, error: &retryError)
+        }
+        errorMessage = retryError
+        if finished { success() }
     }
 
     /// "Keep Both" on the Originals Kept alert. `OriginalsCommit.commit`
@@ -422,8 +560,10 @@ final class PhotoCompressionViewModel {
     func keepBoth() {
         let ids = Set(keptOriginals.map(\.assetId))
         keptOriginals = []
-        for index in photos.indices where ids.contains(photos[index].id) {
-            photos[index].compressionState = .keptOriginal(reason: L10n.string("Original kept — both versions in your library"))
+        editRows { rows in
+            for index in rows.indices where ids.contains(rows[index].id) {
+                rows[index].compressionState = .keptOriginal(reason: L10n.string("Original kept — both versions in your library"))
+            }
         }
     }
 
@@ -436,36 +576,18 @@ final class PhotoCompressionViewModel {
         isCompressing = true
         Task {
             let outcome = await OriginalsCommit.removeCopies(items)
-            // A decline leaves both versions: say so instead of going quiet.
-            if !outcome.allCopiesRemoved {
-                errorMessage = OriginalsCommit.copiesKeptMessage
-            }
-            // An original that vanished outside the app is already replaced, so
-            // its saved copy is the library's asset now — stop listing the row
-            // instead of claiming both versions are present.
-            let doneIds = Set(outcome.completed.map(\.assetId))
-            removePhotos(doneIds)
-            selectedIds.subtract(doneIds)
-            // Declined rows stay non-eligible: their copies are still in the
-            // library (journaled as kept), so offering Compress again would
-            // strand another duplicate. Rows whose copies went back to waiting
-            // are the ones the journal nilled a `replacementId` for.
-            let keptIds = Set(outcome.kept.map(\.assetId))
-            let remaining = Set(items.map(\.assetId)).subtracting(doneIds)
-            for index in photos.indices where remaining.contains(photos[index].id) {
-                if keptIds.contains(photos[index].id) {
-                    photos[index].compressionState = .keptOriginal(reason: L10n.string("Original kept — both versions in your library"))
-                } else {
-                    photos[index].compressionState = .waiting
-                }
-            }
-            // A decline leaves the decision open, so the Originals Kept alert
-            // (and the preview cover, which reads the same state) keeps
-            // offering Try Again and Remove Copies for the rows whose copies
-            // are still in the library.
-            keptOriginals = outcome.kept
+            applyRemovedCopies(outcome, to: items)
             isCompressing = false
         }
+    }
+
+    func applyRemovedCopies(_ outcome: OriginalsCommit.CopiesOutcome, to attempted: [PendingOriginal]) {
+        if !outcome.allCopiesRemoved { errorMessage = OriginalsCommit.copiesKeptMessage }
+        let completed = Set(outcome.completed.map(\.assetId))
+        removePhotos(completed)
+        selectedIds.subtract(completed)
+        editRows { outcome.updateRemainingRows(&$0, attempted: attempted, state: \.compressionState) }
+        keptOriginals = outcome.kept
     }
 
     func compressSelected(modelContext: ModelContext) async {
@@ -488,21 +610,9 @@ final class PhotoCompressionViewModel {
         isCompressing = true
         isCancelled = false
 
-        // D1: resolve leftovers from any interrupted swap BEFORE the batch.
-        // Before the "already done" set below: finishing an interrupted swap
-        // settles its row, and that original must not be compressed again.
-        await CompressionJournal.reconcile(modelContext: modelContext)
-
-        // COMP-16: skip assets that already have a usable copy — completed
-        // swaps, no-savings skips, and kept-both declines — so they are never
-        // re-encoded (quality degradation, duplicate copies).
-        //
-        // The copy must still be in the library: a kept-both row whose copy the
-        // user deleted in Photos would otherwise block its original from ever
-        // being compressed again ("Already compressed" forever).
-        let settled = CompressionJournal.settledReplacements(modelContext: modelContext)
-        let liveReplacements = await photoService.existingIds(Array(settled.values))
-        let previouslyCompletedIds = CompressionJournal.idsWithLiveCopy(settled: settled, liveCopies: liveReplacements)
+        let previouslyCompletedIds = await CompressionBatchRunner.previouslyCompletedIDs(modelContext: modelContext) {
+            await photoService.existingIds($0)
+        }
 
         // COMP-12: deterministic batch order (descending file size, id tiebreak)
         // matching the on-screen list instead of nondeterministic Set iteration.
@@ -513,11 +623,11 @@ final class PhotoCompressionViewModel {
         // both no-ops while `isCompressing`, so no structural mutation can
         // reorder rows mid-batch and these indices stay valid until the
         // terminal removeAll below.
-        let indexById = Dictionary(uniqueKeysWithValues: photos.enumerated().map { ($1.id, $0) })
+        let indexById = PhotoCompressionListLogic.indexByFirstId(photos.map(\.id))
 
         let handlers = CompressionBatchRunner.Handlers(
             setState: { [weak self] index, state in
-                self?.photos[index].compressionState = state
+                self?.setCompressionState(state, at: index)
             },
             setPhase: { [weak self] phase in
                 self?.phase = phase
@@ -548,8 +658,8 @@ final class PhotoCompressionViewModel {
                 // Max size mode: a photo already under the limit is left as
                 // is. No journal row, no copy.
                 if Self.isAlreadyUnderTarget(self.photos[index].asset, preset: preset) {
-                    self.photos[index].compressionState = .keptOriginal(
-                        reason: L10n.format("Already under %@", preset.targetBytes?.formattedFileSize ?? ""))
+                    self.setCompressionState(.keptOriginal(
+                        reason: L10n.format("Already under %@", preset.targetBytes?.formattedFileSize ?? "")), at: index)
                     return .skipped
                 }
                 // D1: journal the swap before it starts (see VideoCompressionViewModel).
@@ -584,7 +694,7 @@ final class PhotoCompressionViewModel {
                         // COMP-04: no-savings items stay in the list with an
                         // explanation instead of silently vanishing.
                         swap.finalizeSkipped()
-                        self.photos[index].compressionState = .keptOriginal(reason: L10n.string("No savings — kept original"))
+                        self.setCompressionState(.keptOriginal(reason: L10n.string("No savings — kept original")), at: index)
                         return .skipped
                     }
 
@@ -608,7 +718,7 @@ final class PhotoCompressionViewModel {
                        case .cannotReachTarget = compressionError {
                         // Max size mode could not fit: nothing was saved.
                         await swap.markSkipped()
-                        self.photos[index].compressionState = .keptOriginal(reason: compressionError.localizedDescription)
+                        self.setCompressionState(.keptOriginal(reason: compressionError.localizedDescription), at: index)
                         return .skipped
                     }
                     if let compressionError = error as? PhotoCompressionError,

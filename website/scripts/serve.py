@@ -22,7 +22,6 @@ REDIRECTS = {
     "/support": "/support.html",
     "/privacy": "/privacy.html",
     "/changelog": "/changelog.html",
-    "/blog": "/blog/index.html",
 }
 
 # Consolidated posts (F8): 301 to their keeper, mirroring netlify.toml.
@@ -124,7 +123,7 @@ if __name__ == "__main__":
         print(f"  /support   → support.html")
         print(f"  /privacy   → privacy.html")
         print(f"  /changelog → changelog.html")
-        print(f"  /blog      → blog/index.html")
+        print(f"  /blog      → blog.html")
         print(f"  /blog/<slug> → blog/<slug>.html")
         print(f"  /<slug>    → <slug>.html (tool landing pages)")
         print("Press Ctrl+C to stop.")

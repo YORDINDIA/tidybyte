@@ -858,7 +858,6 @@
   "Your Savings": "your_savings",
   "Your choice": "your_choice",
   "Your device language is not translated yet, so TidyByte is using English. Pick a language above to override.": "your_device_language_is_not_translated_yet_so_tidybyte_is_us",
-  "Your library changed during analysis. Scan again for current results.": "your_library_changed_during_analysis_scan_again_for_current",
   "Your library changed during analysis. Try Worst Shots again.": "your_library_changed_during_analysis_try_worst_shots_again",
   "Your library changed. Scan again before searching.": "your_library_changed_scan_again_before_searching",
   "Your library is empty.": "your_library_is_empty",
@@ -908,5 +907,17 @@
   "to": "to",
   "today": "today",
   "used": "used",
-  "→ %@": "x_2"
+  "→ %@": "x_2",
+  "None found in the photos scanned so far.": "none_found_in_the_photos_scanned_so_far",
+  "Nothing Yet": "nothing_yet",
+  "Pause": "pause",
+  "Paused": "paused",
+  "Paused while this device cools down": "paused_while_this_device_cools_down",
+  "Photos scanned: %lld of %lld": "photos_scanned_n_of_n",
+  "Resume": "resume",
+  "Scan More": "scan_more",
+  "Select and delete once the scan finishes.": "select_and_delete_once_the_scan_finishes",
+  "Slowed down to free up memory": "slowed_down_to_free_up_memory",
+  "Slowed down to keep this device cool": "slowed_down_to_keep_this_device_cool",
+  "Slowed down to save battery": "slowed_down_to_save_battery"
 }

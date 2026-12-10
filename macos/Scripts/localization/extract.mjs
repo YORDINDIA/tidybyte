@@ -22,6 +22,7 @@
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { infoPlistCatalogs } from './info-plist-catalogs.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
@@ -34,8 +35,6 @@ const SOURCE_TARGETS = [
   { root: 'Sources/MacOSCleaner', target: 'appkit' },
 ];
 
-const CORE_CATALOG_PATH = 'Sources/MacOSCleanerCore/Resources/Localizable.xcstrings';
-const APPKIT_CATALOG_PATH = 'Sources/MacOSCleanerAppKit/Resources/Localizable.xcstrings';
 const INFO_PLIST_CATALOG_PATH = 'Configuration/InfoPlist.xcstrings';
 const BUILD_APP_PATH = 'Scripts/build-app.sh';
 
@@ -820,35 +819,21 @@ function scanInfoPlistDescriptions() {
     found.push({ key: match[1], english: match[2], file: BUILD_APP_PATH });
   }
 
-  let catalog = null;
-  try {
-    catalog = JSON.parse(readFileSync(join(ROOT, INFO_PLIST_CATALOG_PATH), 'utf8'));
-  } catch {
-    catalog = null;
-  }
-
   const offenders = [];
-  if (!catalog) {
-    for (const item of found) {
-      offenders.push({ ...item, problem: `${INFO_PLIST_CATALOG_PATH} is missing or unreadable` });
+  try {
+    for (const [index, catalog] of infoPlistCatalogs().entries()) {
+      const location = index === 0 ? 'the Info.plist catalog source' : INFO_PLIST_CATALOG_PATH;
+      for (const item of found) {
+        const entry = catalog.strings?.[item.key];
+        if (!entry) {
+          offenders.push({ ...item, problem: `${item.key} is missing from ${location}` });
+        } else if (entry.localizations?.en?.stringUnit?.value !== item.english) {
+          offenders.push({ ...item, problem: `English value in ${location} differs from ${BUILD_APP_PATH}` });
+        }
+      }
     }
-    return { found, offenders };
-  }
-
-  const strings = catalog.strings ?? {};
-  for (const item of found) {
-    const entry = strings[item.key];
-    if (!entry) {
-      offenders.push({ ...item, problem: `${item.key} is missing from ${INFO_PLIST_CATALOG_PATH}` });
-      continue;
-    }
-    const enValue = entry.localizations?.en?.stringUnit?.value;
-    if (enValue !== item.english) {
-      offenders.push({
-        ...item,
-        problem: `English value in ${INFO_PLIST_CATALOG_PATH} differs from ${BUILD_APP_PATH}`,
-      });
-    }
+  } catch (error) {
+    offenders.push({ problem: `Unable to read Info.plist catalog: ${error.message}` });
   }
   return { found, offenders };
 }
@@ -987,17 +972,6 @@ const PROSE_EXCLUDED_FILES = new Set([
   'Sources/MacOSCleanerCore/Services/Monitoring/MetricsHistoryStore.swift',
 ]);
 
-function loadCatalogKeys(relPath) {
-  const full = join(ROOT, relPath);
-  if (!existsSync(full)) return new Set();
-  try {
-    const parsed = JSON.parse(readFileSync(full, 'utf8'));
-    return new Set(Object.keys(parsed.strings ?? {}));
-  } catch {
-    return new Set();
-  }
-}
-
 function main() {
   const check = process.argv.includes('--check');
 
@@ -1035,8 +1009,9 @@ function main() {
     }
   }
 
-  const coreCatalogKeys = loadCatalogKeys(CORE_CATALOG_PATH);
-  const appKitCatalogKeys = loadCatalogKeys(APPKIT_CATALOG_PATH);
+  const entries = JSON.parse(readFileSync(join(HERE, 'catalog-entries.json'), 'utf8'));
+  const coreCatalogKeys = new Set(Object.keys(entries.MacOSCleanerCore));
+  const appKitCatalogKeys = new Set(Object.keys(entries.MacOSCleanerAppKit));
   const known = new Set([...coreCatalogKeys, ...appKitCatalogKeys]);
 
   const missingCore = [...coreKeys].filter((key) => !coreCatalogKeys.has(key));

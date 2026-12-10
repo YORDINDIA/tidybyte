@@ -6,6 +6,7 @@ struct CleanupSettingsView: View {
     @Bindable var model: CleanupModel
     @State private var confirmsReset = false
     @State private var showsPhotosDeniedAlert = false
+    @State private var showsVisualPreview = false
 
     var body: some View {
         Form {
@@ -16,6 +17,7 @@ struct CleanupSettingsView: View {
             historySection
         }
         .formStyle(.grouped)
+        .sheet(isPresented: $showsVisualPreview) { VisualSimilarityPreviewSheet(model: model) }
         .onAppear { model.refreshPhotoAuthorizationState() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             model.refreshPhotoAuthorizationState()
@@ -91,6 +93,7 @@ struct CleanupSettingsView: View {
 
     private var analysisSection: some View {
         Section(String(localized: "Analysis")) {
+            Button(String(localized: "Visual Similarity Preview")) { showsVisualPreview = true }
             Slider(value: $model.settings.similarSeconds, in: 1...60, step: 1) {
                 Text(String(localized: "Similar files: \(Int(model.settings.similarSeconds)) seconds"))
                     .monospacedDigit()

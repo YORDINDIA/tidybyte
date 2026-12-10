@@ -32,10 +32,10 @@ struct HappyPathCelebrationModifier: ViewModifier {
                 }
                 showsPrompt = true
             }
-            // iPad on iOS 17 cannot hug the content (see `usesCompactOverlay`),
+            // iPad on iOS 17 cannot hug the content (see `presentation`),
             // so the prompt is an inline overlay there instead of a sheet.
             .overlay {
-                if usesCompactOverlay, showsPrompt {
+                if presentation == .overlay {
                     compactOverlay
                 }
             }
@@ -51,16 +51,26 @@ struct HappyPathCelebrationModifier: ViewModifier {
     /// and `.presentationSizing(.fitted)` is iOS 18+ — so on iPadOS 17 a sheet
     /// would swallow the screen for a three-line prompt. Fall back to an overlay
     /// that hugs the card. iPhone is unaffected (compact size class).
-    private var usesCompactOverlay: Bool {
-        guard horizontalSizeClass == .regular else { return false }
-        if #available(iOS 18.0, *) { return false }
-        return true
+    enum Presentation: Equatable {
+        case hidden, overlay, sheet
+
+        init(visible: Bool, width: UserInterfaceSizeClass?, supportsFitted: Bool) {
+            if !visible { self = .hidden }
+            else if width == .regular && !supportsFitted { self = .overlay }
+            else { self = .sheet }
+        }
+    }
+
+    private var presentation: Presentation {
+        let supportsFitted: Bool
+        if #available(iOS 18.0, *) { supportsFitted = true } else { supportsFitted = false }
+        return Presentation(visible: showsPrompt, width: horizontalSizeClass, supportsFitted: supportsFitted)
     }
 
     /// False while the overlay path is active, so the sheet is not presented too.
     private var sheetPresented: Binding<Bool> {
         Binding(
-            get: { showsPrompt && !usesCompactOverlay },
+            get: { presentation == .sheet },
             set: { if !$0 { showsPrompt = false } }
         )
     }
@@ -171,13 +181,21 @@ enum HappyPathReporter {
         }
     }
 
-    /// Consumes a milestone held back by an early exit and reports whether to
-    /// present it now. The milestone is cleared either way — it has nowhere
-    /// left to go — but a user who has rated the app since earning it must not
-    /// see the prompt again, matching the `hasRatedApp` gate in
-    /// `recordSuccessfulAction`.
-    static func consumePendingReviewMilestone(hasRated: Bool, in defaults: UserDefaults = .standard) -> Bool {
+    /// A mid-deck exit can earn a milestone. The next finished session claims it before counting another action.
+    static func recordSessionSuccess(isFinished: Bool, now: Date = .now, in defaults: UserDefaults = .standard) -> Bool {
+        if isFinished, AppPreferences.hasPendingReviewMilestone(in: defaults) {
+            return consumePendingReviewMilestone(hasRated: AppPreferences.hasRatedApp(in: defaults), now: now, in: defaults)
+        }
+        guard AppPreferences.recordSuccessfulAction(now: now, in: defaults) else { return false }
+        if isFinished { return true }
+        AppPreferences.savePendingReviewMilestone(true, in: defaults)
+        return false
+    }
+
+    /// Another tool can present a prompt, or the user can rate the app, while this milestone waits.
+    static func consumePendingReviewMilestone(hasRated: Bool, now: Date = .now, in defaults: UserDefaults = .standard) -> Bool {
         AppPreferences.savePendingReviewMilestone(false, in: defaults)
-        return !hasRated
+        return AppPreferences.canPresentReview(lastPromptAt: AppPreferences.lastReviewPromptDate(in: defaults),
+                                              hasRated: hasRated, now: now)
     }
 }

@@ -98,6 +98,7 @@ public struct UndoRestoreBatchResult: Sendable {
 
 public actor UndoManagerService {
     private let store: SQLiteStore
+    private var activeRestores: Set<String> = []
     private let memory: MemoryEngine
     private let fileManager: FileManager
     private let trash: any TrashService
@@ -174,125 +175,23 @@ public actor UndoManagerService {
     }
 
     public func restore(_ undo: UndoRecord, regretReason: String? = nil) async throws -> UndoRecord {
-        guard undo.status == .available else {
+        try store.requireMutationHistory()
+        guard undo.status == .available, activeRestores.insert(undo.id).inserted else {
             throw UndoManagerServiceError.undoUnavailable
         }
-        if let validUntil = undo.validUntil, Date() > validUntil {
-            var expired = undo
-            expired.status = .expired
-            try await store.saveUndoRecord(expired)
-            throw UndoManagerServiceError.undoExpired(validUntil)
+        defer { activeRestores.remove(undo.id) }
+        // UI and MCP may hold an earlier value. A replay must not replace
+        // a durable restored status with failed, or mutate the file again.
+        let siblings = try await store.loadUndoRecords(operationLogID: undo.operationLogID)
+        let current = siblings.first { $0.id == undo.id } ?? undo
+        try await validateUndo(current)
+        var restored = current
+        if let destination = try await performUndo(current) {
+            restored.restoreURL = destination
         }
-
-        // Check for externally moved/deleted file at the current location.
-        // Mark the record as failed so the UI does not keep offering a broken undo.
-        // Clone-fold records store the keeper in trashURL for context only —
-        // unfolding the duplicate never touches the keeper, so a deleted keeper
-        // must not kill the undo.
-        if undo.inverseAction != .unfoldClone,
-           let trashURL = undo.trashURL, !Self.itemExistsOnDisk(at: trashURL) {
-            var failed = undo
-            failed.status = .failed
-            try await store.saveUndoRecord(failed)
-            throw UndoManagerServiceError.trashItemMissing(trashURL)
-        }
-
-        switch undo.inverseAction {
-        case .restore:
-            guard let trashURL = undo.trashURL, let restoreURL = undo.restoreURL else {
-                throw UndoManagerServiceError.undoUnavailable
-            }
-            if Self.itemExistsOnDisk(at: restoreURL) {
-                throw UndoManagerServiceError.restoreDestinationExists(restoreURL)
-            }
-            try await verifyTrashIdentity(of: undo, trashURL: trashURL)
-            try ensureParentDirectory(for: restoreURL)
-            try fileManager.moveItem(at: trashURL, to: restoreURL)
-        case .move:
-            guard let currentURL = undo.trashURL, let restoreURL = undo.restoreURL else {
-                throw UndoManagerServiceError.undoUnavailable
-            }
-            let destination = try collisionFreeRestoreURL(restoreURL, isDirectory: Self.isDirectoryOnDisk(at: currentURL))
-            try await verifyMoveSourceIdentity(of: undo, currentURL: currentURL)
-            try ensureParentDirectory(for: destination)
-            try fileManager.moveItem(at: currentURL, to: destination)
-        case .tag:
-            guard let restoreURL = undo.restoreURL else {
-                throw UndoManagerServiceError.undoUnavailable
-            }
-            let log = try await store.loadOperationLog(id: undo.operationLogID)
-            guard let originalTags = log?.beforeState["tags"].flatMap(Self.decodeTags),
-                  let addedTags = log?.afterState["tags"].flatMap(Self.decodeTags) else {
-                throw UndoManagerServiceError.undoUnavailable
-            }
-            // Merge: start with current live tags (preserving color suffixes),
-            // remove what was added, ensure originals are present.
-            let currentTags = Set(try FinderTagHelper.read(from: restoreURL))
-            let addedSet = Set(addedTags)
-            let originalSet = Set(originalTags)
-            let merged = currentTags.subtracting(addedSet).union(originalSet)
-            try FinderTagHelper.write(Array(merged).sorted(), to: restoreURL)
-        case .moveToTrash:
-            guard let createdURL = undo.restoreURL else {
-                throw UndoManagerServiceError.undoUnavailable
-            }
-            try await verifyOwnership(of: undo, artifactURL: createdURL)
-            _ = try trash.trashItem(at: createdURL)
-        case .rename:
-            guard let currentURL = undo.trashURL, let restoreURL = undo.restoreURL else {
-                throw UndoManagerServiceError.undoUnavailable
-            }
-            let destination = try collisionFreeRestoreURL(restoreURL, isDirectory: Self.isDirectoryOnDisk(at: currentURL))
-            try await verifyMoveSourceIdentity(of: undo, currentURL: currentURL)
-            try ensureParentDirectory(for: destination)
-            try fileManager.moveItem(at: currentURL, to: destination)
-        case .unfoldClone:
-            guard let restoreURL = undo.restoreURL else {
-                throw UndoManagerServiceError.undoUnavailable
-            }
-            // The file must still be the clone this record folded (its identity
-            // was captured immediately after the fold succeeded). A file the
-            // user replaced since is never overwritten with a private copy.
-            let log = try await store.loadOperationLog(id: undo.operationLogID)
-            if let identityString = log?.afterState["clone_identity"],
-               let expected = FileArtifactIdentity.decode(identityString) {
-                guard let actual = FileArtifactIdentity.capture(at: restoreURL),
-                      actual == expected else {
-                    throw UndoManagerServiceError.restoreArtifactIdentityMismatch(restoreURL)
-                }
-            }
-            // Unfold needs real free space (it writes a private copy); not
-            // enough space or a busy file leaves the record available to retry.
-            guard APFSCloneService.unfold(path: restoreURL) else {
-                throw UndoManagerServiceError.unfoldFailed(restoreURL)
-            }
-        case .cloneDeduplicate, .offloadLocalCopy, .createAlias, .createSymlink, .archive, .runProviderCleanup, .runPackageManagerCleanup, .inspectOnly:
-            throw UndoManagerServiceError.undoUnavailable
-        }
-
-        var restored = undo
         restored.status = .restored
         try await store.saveUndoRecord(restored)
-        if let regretReason {
-            let log = try await store.loadOperationLog(id: undo.operationLogID)
-            let originalTargetPath: String? = switch log?.operationType {
-            case .createAlias, .createSymlink, .move, .rename, .moveToTrash, .archive:
-                log?.beforeState["path"] ?? undo.restoreURL?.path
-            default:
-                undo.restoreURL?.path ?? log?.beforeState["path"]
-            }
-            let fileID = log?.beforeState["file_id"] ?? originalTargetPath
-            if let fileID {
-                try await memory.recordRegret(
-                    operationLogID: undo.operationLogID,
-                    restoredFileID: fileID,
-                    reason: regretReason,
-                    restoredFilePath: originalTargetPath
-                )
-            } else {
-                logger.warning("Cannot record regret: no file_id in beforeState and no restoreURL for undo \(undo.id, privacy: .public)")
-            }
-        }
+        try await recordRegretIfNeeded(for: restored, reason: regretReason)
         return restored
     }
 
@@ -367,9 +266,11 @@ public actor UndoManagerService {
     /// afterState["moved_identity"]). Legacy records without it restore as before.
     private func verifyMoveSourceIdentity(of undo: UndoRecord, currentURL: URL) async throws {
         let log = try await store.loadOperationLog(id: undo.operationLogID)
-        guard let identityString = log?.afterState["moved_identity"] ?? log?.afterState["artifact_identity"],
-              let expected = FileArtifactIdentity.decode(identityString) else {
-            return
+        guard let identityString = log?.afterState["moved_identity"] ?? log?.afterState["artifact_identity"] else {
+            return // Legacy logs do not contain a recorded identity.
+        }
+        guard let expected = FileArtifactIdentity.decode(identityString) else {
+            throw UndoManagerServiceError.trashArtifactIdentityUnknown(currentURL)
         }
         guard let actual = FileArtifactIdentity.capture(at: currentURL), actual == expected else {
             throw UndoManagerServiceError.trashArtifactIdentityMismatch(currentURL)
@@ -447,5 +348,138 @@ public actor UndoManagerService {
             return decoded
         }
         return value.split(separator: ",").map(String.init)
+    }
+}
+
+private extension UndoManagerService {
+    func recordRegretIfNeeded(for undo: UndoRecord, reason: String?) async throws {
+        guard let reason else { return }
+        let log = try await store.loadOperationLog(id: undo.operationLogID)
+        let originalTargetPath: String? = switch log?.operationType {
+        case .createAlias, .createSymlink, .move, .rename, .moveToTrash, .archive:
+            log?.beforeState["path"] ?? undo.restoreURL?.path
+        default:
+            undo.restoreURL?.path ?? log?.beforeState["path"]
+        }
+        let fileID = log?.beforeState["file_id"] ?? originalTargetPath
+        if let fileID {
+            try await memory.recordRegret(
+                operationLogID: undo.operationLogID,
+                restoredFileID: fileID,
+                reason: reason,
+                restoredFilePath: originalTargetPath
+            )
+        } else {
+            logger.warning("Cannot record regret: no file_id in beforeState and no restoreURL for undo \(undo.id, privacy: .public)")
+        }
+    }
+
+    func performUndo(_ undo: UndoRecord) async throws -> URL? {
+        switch undo.inverseAction {
+        case .restore:
+            try await restoreTrashedItem(undo)
+        case .move, .rename:
+            return try await moveUndoItem(undo)
+        case .tag:
+            try await restoreTags(undo)
+        case .moveToTrash:
+            try await trashCreatedItem(undo)
+        case .unfoldClone:
+            try await unfoldClone(undo)
+        case .cloneDeduplicate, .offloadLocalCopy, .createAlias, .createSymlink, .archive, .runProviderCleanup, .runPackageManagerCleanup, .inspectOnly:
+            throw UndoManagerServiceError.undoUnavailable
+        }
+        return nil
+    }
+
+    func restoreTrashedItem(_ undo: UndoRecord) async throws {
+        guard let trashURL = undo.trashURL, let restoreURL = undo.restoreURL else {
+            throw UndoManagerServiceError.undoUnavailable
+        }
+        if Self.itemExistsOnDisk(at: restoreURL) {
+            throw UndoManagerServiceError.restoreDestinationExists(restoreURL)
+        }
+        try await verifyTrashIdentity(of: undo, trashURL: trashURL)
+        try ensureParentDirectory(for: restoreURL)
+        try fileManager.moveItem(at: trashURL, to: restoreURL)
+    }
+
+    func moveUndoItem(_ undo: UndoRecord) async throws -> URL {
+        guard let currentURL = undo.trashURL, let restoreURL = undo.restoreURL else {
+            throw UndoManagerServiceError.undoUnavailable
+        }
+        let destination = try collisionFreeRestoreURL(
+            restoreURL,
+            isDirectory: Self.isDirectoryOnDisk(at: currentURL)
+        )
+        try await verifyMoveSourceIdentity(of: undo, currentURL: currentURL)
+        try ensureParentDirectory(for: destination)
+        try fileManager.moveItem(at: currentURL, to: destination)
+        return destination
+    }
+
+    func validateUndo(_ undo: UndoRecord) async throws {
+        guard undo.status == .available else {
+            throw UndoManagerServiceError.undoUnavailable
+        }
+        if let validUntil = undo.validUntil, Date() > validUntil {
+            var expired = undo
+            expired.status = .expired
+            try await store.saveUndoRecord(expired)
+            throw UndoManagerServiceError.undoExpired(validUntil)
+        }
+        // Clone-fold records keep the keeper in trashURL for context only.
+        if undo.inverseAction != .unfoldClone,
+           let trashURL = undo.trashURL, !Self.itemExistsOnDisk(at: trashURL) {
+            var failed = undo
+            failed.status = .failed
+            try await store.saveUndoRecord(failed)
+            throw UndoManagerServiceError.trashItemMissing(trashURL)
+        }
+    }
+
+    func restoreTags(_ undo: UndoRecord) async throws {
+        guard let restoreURL = undo.restoreURL else {
+            throw UndoManagerServiceError.undoUnavailable
+        }
+        let log = try await store.loadOperationLog(id: undo.operationLogID)
+        guard let originalTags = log?.beforeState["tags"].flatMap(Self.decodeTags),
+              let addedTags = log?.afterState["tags"].flatMap(Self.decodeTags) else {
+            throw UndoManagerServiceError.undoUnavailable
+        }
+        let currentTags = Set(try FinderTagHelper.read(from: restoreURL))
+        let merged = currentTags.subtracting(Set(addedTags).subtracting(originalTags))
+        try FinderTagHelper.write(Array(merged).sorted(), to: restoreURL)
+    }
+
+    func trashCreatedItem(_ undo: UndoRecord) async throws {
+        guard let createdURL = undo.restoreURL else {
+            throw UndoManagerServiceError.undoUnavailable
+        }
+        try await verifyOwnership(of: undo, artifactURL: createdURL)
+        _ = try trash.trashItem(at: createdURL)
+    }
+
+    func unfoldClone(_ undo: UndoRecord) async throws {
+        guard let restoreURL = undo.restoreURL else {
+            throw UndoManagerServiceError.undoUnavailable
+        }
+        try await verifyCloneIdentity(operationLogID: undo.operationLogID, restoreURL: restoreURL)
+        guard APFSCloneService.unfold(path: restoreURL) else {
+            throw UndoManagerServiceError.unfoldFailed(restoreURL)
+        }
+    }
+
+    /// A clone undo must prove ownership before replacing the file in place.
+    func verifyCloneIdentity(operationLogID: String, restoreURL: URL) async throws {
+        let log = try await store.loadOperationLog(id: operationLogID)
+        guard let identityString = log?.afterState["clone_identity"],
+              let expected = FileArtifactIdentity.decode(identityString),
+              let actual = FileArtifactIdentity.capture(at: restoreURL) else {
+            throw UndoManagerServiceError.restoreArtifactIdentityUnknown(restoreURL)
+        }
+        guard actual == expected else {
+            throw UndoManagerServiceError.restoreArtifactIdentityMismatch(restoreURL)
+        }
     }
 }

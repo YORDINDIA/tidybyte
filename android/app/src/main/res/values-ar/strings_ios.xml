@@ -756,6 +756,7 @@
     <string name="no_screen_recordings_were_found">لم يُعثر على تسجيلات شاشة.</string>
     <string name="no_videos_larger_than_n_mb_lower_the_threshold_or_switch_to">لا توجد فيديوهات أكبر من %d MB. خفّض الحد أو بدّل إلى «الكل»/«الصور».</string>
     <string name="none">بلا</string>
+    <string name="none_found_in_the_photos_scanned_so_far">لم يُعثر على شيء في الصور التي تم فحصها حتى الآن.</string>
     <string name="not_asked_yet">لم يُطلب بعد</string>
     <string name="not_enough_space">لا توجد مساحة كافية</string>
     <string name="not_now">ليس الآن</string>
@@ -768,6 +769,7 @@
     <string name="not_scanned">لم يتم الفحص</string>
     <string name="notes_tickets_receipts_and_boards_you_photographed_are_often">غالبًا ما تصبح الملاحظات والتذاكر والإيصالات واللوحات التي صوّرتها قديمة بعد بضعة أسابيع.</string>
     <string name="nothing_leaves_your_device">لا شيء يغادر جهازك</string>
+    <string name="nothing_yet">لا شيء بعد</string>
     <string name="nothing_is_selected_tap_the_circles_to_pick_or_tap_select_al">لم يتم تحديد أي شيء. اضغط الدوائر للاختيار، أو اضغط «تحديد الكل».</string>
     <string name="nothing_is_selected_tap_the_circles_to_pick">لم يتم تحديد أي شيء. اضغط الدوائر للاختيار.</string>
     <string name="nothing_marked_to_convert">لم يتم تحديد أي شيء للتحويل</string>
@@ -798,6 +800,9 @@
     <string name="out_of_focus_poorly_lit">غير واضحة وإضاءتها ضعيفة</string>
     <string name="overexposed">مفرطة الإضاءة</string>
     <string name="page_n_of_n">الصفحة %1$d من %2$d</string>
+    <string name="pause">إيقاف مؤقت</string>
+    <string name="paused">متوقف مؤقتًا</string>
+    <string name="paused_while_this_device_cools_down">متوقف مؤقتًا حتى يبرد هذا الجهاز</string>
     <string name="permissions">الأذونات</string>
     <string name="pets">الحيوانات الأليفة</string>
     <string name="photo">صورة</string>
@@ -812,6 +817,7 @@
     <string name="photos_before_a_date">الصور قبل تاريخ</string>
     <string name="photos_move_less_and_do_not_tilt_when_you_swipe_after_you_de">تتحرك الصور أقل ولا تميل عند السحب. بعد أن تقرر، تتلاشى الصورة.</string>
     <string name="photos_not_organized_into_your_albums">صور غير منظّمة في ألبوماتك</string>
+    <string name="photos_scanned_n_of_n">تم فحص %1$d من %2$d صورة</string>
     <string name="photos_taken_close_together">صور ملتقطة بتتابع قريب</string>
     <string name="photos_you_haven_t_reviewed_yet">صور لم تراجعها بعد</string>
     <string name="photos_you_kept_skipped_or_added_to_albums_here_show_again_p">ستظهر مرة أخرى الصور التي احتفظت بها أو تخطيتها أو أضفتها إلى ألبومات هنا. تبقى الصور المحددة للحذف محددة.</string>
@@ -860,6 +866,7 @@
     <string name="resize_to_2k_maximum_savings">تغيير الحجم إلى 2K، توفير أقصى</string>
     <string name="resize_to_3k_good_savings">تغيير الحجم إلى 3K، توفير جيد</string>
     <string name="resolution">الدقة</string>
+    <string name="resume">استئناف</string>
     <string name="resume_session">استئناف الجلسة</string>
     <string name="returns_to_the_swipe_home">يعود إلى الصفحة الرئيسية للسحب</string>
     <string name="reverts_your_last_swipe">يتراجع عن آخر سحب</string>
@@ -889,6 +896,7 @@
     <string name="saved_scans_cleared">تم مسح عمليات الفحص المحفوظة</string>
     <string name="saving_copy_n_of_n">حفظ النسخة %1$d من %2$d</string>
     <string name="scan_again">إعادة الفحص</string>
+    <string name="scan_more">فحص المزيد</string>
     <string name="scan_type">نوع الفحص</string>
     <string name="scan_in_cleanup_to_estimate_recoverable_google_photos_storag">افحص في التنظيف لتقدير المساحة القابلة للاسترداد في Google Photos.</string>
     <string name="scan_your_library_for_exact_and_visually_similar_duplicates">افحص مكتبتك بحثًا عن المكررات المطابقة والمتشابهة بصريًا.</string>
@@ -916,6 +924,7 @@
     <string name="select_album">تحديد ألبوم</string>
     <string name="select_all">تحديد الكل</string>
     <string name="select_extras">تحديد النسخ الإضافية</string>
+    <string name="select_and_delete_once_the_scan_finishes">يمكنك التحديد والحذف بعد انتهاء الفحص.</string>
     <string name="select_photo">تحديد الصورة</string>
     <string name="select_video">تحديد الفيديو</string>
     <string name="selfies">صور سيلفي</string>
@@ -953,6 +962,9 @@
     <string name="skip">تخطي</string>
     <string name="skipped">تم التخطي</string>
     <string name="skips_the_introduction_and_asks_for_photo_access_later">يتخطى المقدمة ويطلب الوصول إلى الصور لاحقًا</string>
+    <string name="slowed_down_to_free_up_memory">تم تقليل السرعة لتحرير الذاكرة</string>
+    <string name="slowed_down_to_keep_this_device_cool">تم تقليل السرعة للحفاظ على برودة هذا الجهاز</string>
+    <string name="slowed_down_to_save_battery">تم تقليل السرعة لتوفير البطارية</string>
     <string name="smallest_change_that_fits_the_size_limit">أصغر تغيير يتوافق مع حد الحجم</string>
     <string name="smart_categories">الفئات الذكية</string>
     <string name="smart_category_sensitivity">حساسية الفئات الذكية</string>
@@ -1101,7 +1113,6 @@
     <string name="your_savings">توفيرك</string>
     <string name="your_choice">اختيارك</string>
     <string name="your_device_language_is_not_translated_yet_so_tidybyte_is_us">لم تُترجم لغة جهازك بعد، لذا يستخدم TidyByte الإنجليزية. اختر لغة أعلاه للتجاوز.</string>
-    <string name="your_library_changed_during_analysis_scan_again_for_current">تغيّرت مكتبتك أثناء التحليل. أعد الفحص للحصول على النتائج الحالية.</string>
     <string name="your_library_changed_during_analysis_try_worst_shots_again">تغيّرت مكتبتك أثناء التحليل. جرّب «أسوأ اللقطات» مرة أخرى.</string>
     <string name="your_library_changed_scan_again_before_searching">تغيّرت مكتبتك. أعد الفحص قبل البحث.</string>
     <string name="your_library_is_empty">مكتبتك فارغة.</string>

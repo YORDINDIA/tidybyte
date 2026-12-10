@@ -289,7 +289,7 @@
     <string name="compress_videos">व्हिडिओ कंप्रेस करा</string>
     <string name="compress_to_save_x">कंप्रेस करून ~%s वाचवा</string>
     <string name="compress_videos_to_save_space">जागा वाचवण्यासाठी व्हिडिओ कंप्रेस करा</string>
-    <string name="compressed_n_of_n_n_failed">%1$d पैकी %2$d कंप्रेस केले. %3$d कंप्रेस करता आले नाहीत.</string>
+    <string name="compressed_n_of_n_n_failed">%2$d पैकी %1$d कंप्रेस केले. %3$d कंप्रेस करता आले नाहीत.</string>
     <string name="compressed_photos_and_videos_will_appear_here">कंप्रेस केलेले फोटो आणि व्हिडिओ इथे दिसतील.</string>
     <string name="compressing_photos">फोटो कंप्रेस होत आहेत</string>
     <string name="compressing_videos">व्हिडिओ कंप्रेस होत आहेत</string>
@@ -300,7 +300,7 @@
     <string name="convert_all">सर्व रूपांतरित करा</string>
     <string name="convert_now">आता रूपांतरित करा</string>
     <string name="convert_to_stills_save_space">स्टिलमध्ये रूपांतरित करा आणि जागा वाचवा</string>
-    <string name="converted_n_of_n_n_failed">%1$d पैकी %2$d रूपांतरित केले. %3$d रूपांतरित करता आले नाहीत.</string>
+    <string name="converted_n_of_n_n_failed">%2$d पैकी %1$d रूपांतरित केले. %3$d रूपांतरित करता आले नाहीत.</string>
     <string name="copy_saved">प्रत सेव्ह केली</string>
     <string name="copy_saved_x_original_kept">प्रत सेव्ह केली (%s), मूळ ठेवले</string>
     <string name="could_not_clear_swipe_history_please_try_again">स्वाइप इतिहास साफ करता आला नाही. कृपया पुन्हा प्रयत्न करा.</string>
@@ -560,6 +560,7 @@
     <string name="no_screen_recordings_were_found">कोणतेही स्क्रीन रेकॉर्डिंग आढळले नाहीत.</string>
     <string name="no_videos_larger_than_n_mb_lower_the_threshold_or_switch_to">%d MB पेक्षा मोठे व्हिडिओ नाहीत. मर्यादा कमी करा किंवा सर्व/फोटो वर जा.</string>
     <string name="none">काहीही नाही</string>
+    <string name="none_found_in_the_photos_scanned_so_far">आतापर्यंत स्कॅन केलेल्या फोटोंमध्ये काहीही आढळले नाही.</string>
     <string name="not_asked_yet">अजून विचारले नाही</string>
     <string name="not_enough_space">पुरेशी जागा नाही</string>
     <string name="not_now">आता नको</string>
@@ -572,6 +573,7 @@
     <string name="not_scanned">स्कॅन केलेले नाही</string>
     <string name="notes_tickets_receipts_and_boards_you_photographed_are_often">तुम्ही काढलेले नोंदी, तिकिटे, पावत्या आणि फलकांचे फोटो काही आठवड्यांनंतर अनेकदा जुने होतात.</string>
     <string name="nothing_leaves_your_device">काहीही तुमचे डिव्हाइस सोडत नाही</string>
+    <string name="nothing_yet">अजून काहीही नाही</string>
     <string name="nothing_is_selected_tap_the_circles_to_pick_or_tap_select_al">काहीही निवडलेले नाही. निवडण्यासाठी वर्तुळांना टॅप करा किंवा सर्व निवडा टॅप करा.</string>
     <string name="nothing_is_selected_tap_the_circles_to_pick">काहीही निवडलेले नाही. निवडण्यासाठी वर्तुळांना टॅप करा.</string>
     <string name="nothing_marked_to_convert">रूपांतरित करण्यासाठी काहीही चिन्हांकित नाही</string>
@@ -602,6 +604,9 @@
     <string name="out_of_focus_poorly_lit">फोकसबाहेर आणि कमी प्रकाशातील</string>
     <string name="overexposed">खूप तेजस्वी</string>
     <string name="page_n_of_n">पृष्ठ %1$d पैकी %2$d</string>
+    <string name="pause">थांबवा</string>
+    <string name="paused">थांबवले आहे</string>
+    <string name="paused_while_this_device_cools_down">डिव्हाइस थंड होईपर्यंत थांबवले आहे</string>
     <string name="permissions">परवानग्या</string>
     <string name="pets">पाळीव प्राणी</string>
     <string name="photo">फोटो</string>
@@ -616,6 +621,7 @@
     <string name="photos_before_a_date">एका तारखेपूर्वीचे फोटो</string>
     <string name="photos_move_less_and_do_not_tilt_when_you_swipe_after_you_de">स्वाइप करताना फोटो कमी हलतात आणि झुकत नाहीत. तुम्ही निर्णय घेतल्यावर फोटो हळूहळू नाहीसा होतो.</string>
     <string name="photos_not_organized_into_your_albums">तुमच्या अल्बममध्ये न मांडलेले फोटो</string>
+    <string name="photos_scanned_n_of_n">स्कॅन केलेले फोटो: %1$d / %2$d</string>
     <string name="photos_taken_close_together">जवळपास घेतलेले फोटो</string>
     <string name="photos_you_haven_t_reviewed_yet">अजून तपासले नसलेले फोटो</string>
     <string name="photos_you_kept_skipped_or_added_to_albums_here_show_again_p">येथे ठेवलेले, वगळलेले किंवा अल्बममध्ये जोडलेले फोटो पुन्हा दिसतील. हटवण्यासाठी चिन्हांकित फोटो चिन्हांकितच राहतील.</string>
@@ -664,6 +670,7 @@
     <string name="resize_to_2k_maximum_savings">2K वर आकार बदला, जास्तीत जास्त बचत</string>
     <string name="resize_to_3k_good_savings">3K वर आकार बदला, चांगली बचत</string>
     <string name="resolution">रिझोल्यूशन</string>
+    <string name="resume">पुन्हा सुरू करा</string>
     <string name="resume_session">सत्र पुन्हा सुरू करा</string>
     <string name="returns_to_the_swipe_home">स्वाइप मुख्यपृष्ठावर परत जाते</string>
     <string name="reverts_your_last_swipe">तुमचा शेवटचा स्वाइप पूर्ववत करते</string>
@@ -693,6 +700,7 @@
     <string name="saved_scans_cleared">जतन केलेले स्कॅन साफ केले</string>
     <string name="saving_copy_n_of_n">प्रत %1$d / %2$d सेव्ह करत आहे</string>
     <string name="scan_again">पुन्हा स्कॅन करा</string>
+    <string name="scan_more">आणखी स्कॅन करा</string>
     <string name="scan_type">स्कॅन प्रकार</string>
     <string name="scan_in_cleanup_to_estimate_recoverable_google_photos_storag">मोकळे करता येणारे Google Photos स्टोरेज पाहण्यासाठी क्लीनअपमध्ये स्कॅन करा.</string>
     <string name="scan_your_library_for_exact_and_visually_similar_duplicates">अगदी सारखे आणि दिसण्यात सारखे डुप्लिकेट शोधण्यासाठी तुमच्या लायब्ररीचे स्कॅन करा.</string>
@@ -720,6 +728,7 @@
     <string name="select_album">अल्बम निवडा</string>
     <string name="select_all">सर्व निवडा</string>
     <string name="select_extras">अतिरिक्त निवडा</string>
+    <string name="select_and_delete_once_the_scan_finishes">स्कॅन पूर्ण झाल्यानंतर निवडा आणि हटवा.</string>
     <string name="select_photo">फोटो निवडा</string>
     <string name="select_video">व्हिडिओ निवडा</string>
     <string name="selfies">सेल्फी</string>
@@ -757,6 +766,9 @@
     <string name="skip">वगळा</string>
     <string name="skipped">वगळले</string>
     <string name="skips_the_introduction_and_asks_for_photo_access_later">परिचय वगळतो आणि फोटो प्रवेश नंतर मागतो</string>
+    <string name="slowed_down_to_free_up_memory">मेमरी मोकळी करण्यासाठी गती कमी केली आहे</string>
+    <string name="slowed_down_to_keep_this_device_cool">डिव्हाइस थंड ठेवण्यासाठी गती कमी केली आहे</string>
+    <string name="slowed_down_to_save_battery">बॅटरी वाचवण्यासाठी गती कमी केली आहे</string>
     <string name="smallest_change_that_fits_the_size_limit">आकार मर्यादेत बसणारा सर्वात लहान बदल</string>
     <string name="smart_categories">स्मार्ट श्रेणी</string>
     <string name="smart_category_sensitivity">स्मार्ट श्रेणी संवेदनशीलता</string>
@@ -897,7 +909,6 @@
     <string name="your_savings">तुमची बचत</string>
     <string name="your_choice">तुमची निवड</string>
     <string name="your_device_language_is_not_translated_yet_so_tidybyte_is_us">तुमच्या डिव्हाइसची भाषा अजून भाषांतरित केलेली नाही, म्हणून TidyByte इंग्रजी वापरत आहे. बदलण्यासाठी वर भाषा निवडा.</string>
-    <string name="your_library_changed_during_analysis_scan_again_for_current">विश्लेषणादरम्यान तुमची लायब्ररी बदलली. सध्याच्या निकालांसाठी पुन्हा स्कॅन करा.</string>
     <string name="your_library_changed_during_analysis_try_worst_shots_again">विश्लेषणादरम्यान तुमची लायब्ररी बदलली. सर्वात खराब शॉट्स पुन्हा वापरून पहा.</string>
     <string name="your_library_changed_scan_again_before_searching">तुमची लायब्ररी बदलली. शोधण्यापूर्वी पुन्हा स्कॅन करा.</string>
     <string name="your_library_is_empty">तुमची लायब्ररी रिकामी आहे.</string>

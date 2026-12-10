@@ -171,7 +171,7 @@ async function cmdPrepare() {
     console.log(`  FAILED (${report.failed.length}):`);
     for (const failure of report.failed) console.log(`    ${failure}`);
     console.log('\n  Apple rejects a locale it does not support. Fix the mapping in');
-    console.log('  plan.mjs LOCALE_BY_LANGUAGE and re-run.');
+    console.log('  localization/app-store-locales.mjs and re-run.');
   }
 
   heading('Next');
@@ -412,7 +412,10 @@ async function cmdBuild() {
  */
 async function cmdDetails() {
   const { client, appId } = await connect();
-  const version = await ensureEditableVersion(client, appId, { create: args.includes('--create') });
+  // A dry run cannot create an editable version or a locale. Use the
+  // prepare dry run to see structural changes before comparing listing copy.
+  const create = args.includes('--create') && !dryRun;
+  const version = await ensureEditableVersion(client, appId, { create });
   const listings = loadListings();
 
   heading(`Details for version ${version.attributes.versionString}`);
@@ -430,7 +433,7 @@ async function cmdDetails() {
     appInfoId: appInfo?.id,
     locales: wantedLocales,
     namesByLocale,
-    create: args.includes('--create'),
+    create,
   });
   if (prepared.created.length > 0) {
     console.log(`  created ${prepared.created.length} localization(s): ${prepared.created.join(', ')}`);
@@ -438,7 +441,8 @@ async function cmdDetails() {
   if (prepared.failed.length > 0) {
     console.log(`  ${prepared.failed.length} could not be prepared:`);
     for (const failure of prepared.failed) console.log(`    ${failure}`);
-    console.log('  Re-run with --create to add the missing ones.');
+    console.log(dryRun ? '  Use publish:prepare -- --dry-run to plan missing localizations.'
+      : '  Re-run with --create to add the missing ones.');
   }
 
   const localizations = await client.getAll(
@@ -1206,15 +1210,17 @@ async function cmdOrder() {
 
   let ordered = 0;
   for (const localization of localizations) {
+    const included = [];
     const placements = await client.getAll(
       `/v1/appStoreVersionLocalizations/${localization.id}/placements?limit=200&include=image`,
+      { included },
     );
-    if (placements.data.length < 2) continue;
+    if (placements.length < 2) continue;
 
     // An ordering request accepts one placement type in one group, so the
     // placements are bucketed by both.
     const buckets = new Map();
-    for (const placement of placements.data) {
+    for (const placement of placements) {
       const key = `${placement.attributes.placementType}:${placement.attributes.placementGroup}`;
       if (!buckets.has(key)) {
         buckets.set(key, {
@@ -1229,7 +1235,7 @@ async function cmdOrder() {
     for (const bucket of buckets.values()) {
       if (bucket.placements.length < 2) continue;
       const orderedEntries = orderSequence(
-        { data: bucket.placements, included: placements.included },
+        { data: bucket.placements, included },
         lookups,
       );
       const sequence = orderedEntries.map((entry) => entry.id);

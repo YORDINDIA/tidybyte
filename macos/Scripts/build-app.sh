@@ -145,13 +145,23 @@ with open(dst, "wb") as f:
 PYEOF
 }
 
+# SwiftPM lowercases language tags in its bundles. Keep the canonical tags
+# alongside InfoPlist.strings on case-sensitive filesystems too.
+locale_names="$(python3 - <<'PYTHON'
+import json
+from pathlib import Path
+for language in json.loads(Path("Scripts/localization/plural-categories.json").read_text()):
+    print(language.lower() + ".lproj", language + ".lproj")
+PYTHON
+)"
 for bundle in "$BIN_DIR"/"${APP_NAME}"_*.bundle; do
     if [ -e "$bundle" ]; then
         cp -R "$bundle" "$RESOURCES_DIR/"
         for locale in "$bundle"/Contents/Resources/*.lproj "$bundle"/*.lproj; do
             if [ -d "$locale" ]; then
                 locale_name="$(basename "$locale")"
-                dest_locale="$RESOURCES_DIR/$locale_name"
+                canonical_name="$(awk -v name="$locale_name" '$1 == tolower(name) { print $2 }' <<< "$locale_names")"
+                dest_locale="$RESOURCES_DIR/${canonical_name:-$locale_name}"
                 mkdir -p "$dest_locale"
                 for item in "$locale"/*; do
                     [ -e "$item" ] || continue
@@ -170,15 +180,15 @@ done
 
 # Compile localized InfoPlist.strings (permission prompts, display name) into
 # Contents/Resources/<lang>.lproj/InfoPlist.strings.
-if [ -f "Configuration/InfoPlist.xcstrings" ]; then
-    if ! xcrun --find xcstringstool >/dev/null 2>&1; then
-        echo "error: xcstringstool not found; Xcode is required to compile Configuration/InfoPlist.xcstrings" >&2
-        exit 1
-    fi
-    xcrun xcstringstool compile Configuration/InfoPlist.xcstrings \
-        --output-directory "$RESOURCES_DIR" \
-        --serialization-format binary
+INFO_CATALOG="$BUILD_DIR/$CHANNEL/InfoPlist.xcstrings"
+python3 Scripts/localization/render-catalog.py InfoPlist "$INFO_CATALOG"
+if ! xcrun --find xcstringstool >/dev/null 2>&1; then
+    echo "error: xcstringstool not found; Xcode is required to compile InfoPlist.xcstrings" >&2
+    exit 1
 fi
+xcrun xcstringstool compile "$INFO_CATALOG" \
+    --output-directory "$RESOURCES_DIR" \
+    --serialization-format binary
 
 # App icon: compile the Icon Composer bundle (Liquid Glass layers plus a
 # legacy .icns) into Assets.car.
@@ -204,7 +214,7 @@ if [ "$CHANNEL" = direct ] && [ -z "${SPARKLE_PUBLIC_KEY:-}" ] && [ -z "${NO_SPA
     echo "       set SPARKLE_PUBLIC_KEY (release) or NO_SPARKLE=1 (local/CI smoke builds) to continue." >&2
     exit 1
 fi
-if [ "$CHANNEL" = direct ] && [ -n "${SPARKLE_PUBLIC_KEY:-}" ]; then
+if [ "$CHANNEL" = direct ] && [ -z "${NO_SPARKLE:-}" ] && [ -n "${SPARKLE_PUBLIC_KEY:-}" ]; then
     FEED="${SPARKLE_FEED_URL:-https://tidybyte.yord.si/mac/appcast.xml}"
     SPARKLE_KEYS="
     <key>SUFeedURL</key>

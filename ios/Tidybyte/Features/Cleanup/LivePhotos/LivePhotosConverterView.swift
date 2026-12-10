@@ -35,8 +35,7 @@ struct LivePhotosConverterView: View {
                     actionTitle: "Refresh"
                 ) {
                     Task {
-                        await viewModel.refresh()
-                        await viewModel.markAlreadyConverted(modelContext: modelContext)
+                        await viewModel.refresh(modelContext: modelContext)
                         refreshSavedMarks()
                     }
                 }
@@ -156,16 +155,15 @@ struct LivePhotosConverterView: View {
     /// The saved review's decisions for photos still in the list. A converted
     /// or deleted Live Photo has left the library, so its decision goes too.
     private func savedReviewDecisions() -> [String: Bool] {
+        Self.savedReviewDecisions(listed: Set(viewModel.items.map(\.id)), loaded: viewModel.hasLoadedItems,
+                                  authorization: PHPhotoLibrary.authorizationStatus(for: .readWrite), context: modelContext)
+    }
+
+    static func savedReviewDecisions(listed: Set<String>, loaded: Bool, authorization: PHAuthorizationStatus,
+                                     context: ModelContext) -> [String: Bool] {
         let key = SwipeDeckStore.livePhotosKey
-        let entries = SwipeDeckStore.decisions(deckKey: key, context: modelContext)
-        let listed = Set(viewModel.items.map(\.id))
-        // Missing from the list means gone only when the whole library is
-        // readable: limited access hides Live Photos that still exist.
-        if viewModel.hasLoadedItems, CompressionJournal.canReadLibrary(PHPhotoLibrary.authorizationStatus(for: .readWrite)) {
-            let gone = Set(entries.map(\.assetLocalIdentifier)).subtracting(listed)
-            SwipeDeckStore.remove(assetIds: gone, deckKey: key, context: modelContext)
-        }
-        return entries.reduce(into: [:]) { result, entry in
+        let entries = SwipeDeckStore.decisions(deckKey: key, context: context)
+        let visible = entries.reduce(into: [String: Bool]()) { result, entry in
             guard listed.contains(entry.assetLocalIdentifier) else { return }
             switch entry.deckDecision {
             case .convert: result[entry.assetLocalIdentifier] = true
@@ -173,6 +171,13 @@ struct LivePhotosConverterView: View {
             default: break
             }
         }
+        // Missing from the list means gone only when the whole library is
+        // readable: limited access hides Live Photos that still exist.
+        if loaded, CompressionJournal.canReadLibrary(authorization) {
+            let gone = Set(entries.map(\.assetLocalIdentifier)).subtracting(listed)
+            SwipeDeckStore.remove(assetIds: gone, deckKey: key, context: context)
+        }
+        return visible
     }
 
     // MARK: - Loading View
@@ -205,8 +210,7 @@ struct LivePhotosConverterView: View {
             }
             .listStyle(.plain)
             .pullToRefresh {
-                await viewModel.refresh()
-                await viewModel.markAlreadyConverted(modelContext: modelContext)
+                await viewModel.refresh(modelContext: modelContext)
                 refreshSavedMarks()
             }
 
@@ -319,6 +323,10 @@ struct LivePhotosConverterView: View {
 
     // MARK: - Live Photo Row
 
+    static func thumbnail(for item: LivePhotoItem, photoService: PhotoLibraryService) -> AsyncThumbnailView {
+        AsyncThumbnailView(assetId: item.replacementId ?? item.id, photoService: photoService)
+    }
+
     private func livePhotoRow(_ item: LivePhotoItem) -> some View {
         // Accessibility sizes stack the Convert control under the item, so the
         // date and size get the full width instead of a squeezed column.
@@ -326,44 +334,14 @@ struct LivePhotosConverterView: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.md))
             : AnyLayout(HStackLayout(spacing: Spacing.md))
         return layout {
-            Button {
-                HapticHelper.impact(.light)
-                review = ReviewStart(itemId: item.id, saved: savedReviewDecisions())
-            } label: {
-                HStack(spacing: Spacing.md) {
-                    AsyncThumbnailView(assetId: item.id, photoService: photoService)
-                        .frame(width: 60, height: 60)
-                        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.small))
-                        .overlay(alignment: .bottomLeading) {
-                            if item.asset.isFavorite {
-                                FavoriteMark().padding(Spacing.xs)
-                            }
-                        }
-
-                    VStack(alignment: .leading, spacing: Spacing.xs) {
-                        if let date = item.asset.creationDate {
-                            Text(date, format: .dateTime.day().month(.abbreviated).year())
-                                .font(.subheadline)
-                        }
-
-                        // Current size. Actual savings depend on the photo and are shown
-                        // after conversion rather than guessed up front.
-                        HStack(spacing: Spacing.xs) {
-                            Text(verbatim: "\(item.asset.fileSize.formattedFileSize) · \(item.asset.resolution)")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-
-                    Spacer()
-                }
-                .contentShape(Rectangle())
+            LivePhotoReviewButton(asset: item.asset,
+                                disabled: !item.conversionState.isConvertible || viewModel.convertingAll || viewModel.isBusy,
+                                review: {
+                                    HapticHelper.impact(.light)
+                                    review = ReviewStart(itemId: item.id, saved: savedReviewDecisions())
+                                }) {
+                Self.thumbnail(for: item, photoService: photoService)
             }
-            .buttonStyle(.plain)
-            // Converting, saved and converted rows have nothing left to review.
-            .disabled(!item.conversionState.isConvertible || viewModel.convertingAll || viewModel.isBusy)
-            .accessibilityHint("Review with Swipe")
-
             conversionButton(for: item)
         }
     }
@@ -432,4 +410,48 @@ private struct ReviewStart: Identifiable {
     let itemId: String?
     /// True = convert, false = keep the Live Photo.
     let saved: [String: Bool]
+}
+
+struct LivePhotoReviewButton<Thumbnail: View>: View {
+    let asset: AssetSummary
+    let disabled: Bool
+    let review: () -> Void
+    @ViewBuilder var thumbnail: Thumbnail
+
+    var body: some View {
+        Button(action: review) {
+            HStack(spacing: Spacing.md) {
+                thumbnail
+                    .frame(width: 60, height: 60)
+                    .clipShape(RoundedRectangle(cornerRadius: CornerRadius.small))
+                    .overlay(alignment: .bottomLeading) {
+                        if asset.isFavorite {
+                            FavoriteMark().padding(Spacing.xs)
+                        }
+                    }
+
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    if let date = asset.creationDate {
+                        Text(date, format: .dateTime.day().month(.abbreviated).year())
+                            .font(.subheadline)
+                    }
+
+                    // Current size. Actual savings depend on the photo and are shown
+                    // after conversion rather than guessed up front.
+                    HStack(spacing: Spacing.xs) {
+                        Text(verbatim: "\(asset.fileSize.formattedFileSize) · \(asset.resolution)")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                Spacer()
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        // Converting, saved and converted rows have nothing left to review.
+        .disabled(disabled)
+        .accessibilityHint("Review with Swipe")
+    }
 }

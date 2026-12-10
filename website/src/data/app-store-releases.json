@@ -1,0 +1,21 @@
+{
+  "source": "https://apps.apple.com/us/app/tidybyte-photo-cleaner/id6775769763",
+  "verifiedOn": "2026-12-09",
+  "releases": [
+    {
+      "version": "1.4.3",
+      "date": "2026-12-03",
+      "notes": "Scan progress now survives leaving a cleanup screen. Duplicates, Similar Photos, Blurry Photos, Smart Categories, and Text Photos resume from saved checkpoints, including limited Photos access. Start Over lets you discard a saved scan and begin again. Everything still runs on your device: no account, no ads, no subscription."
+    },
+    {
+      "version": "1.4.2",
+      "date": "2026-12-01",
+      "notes": "Scan progress now survives leaving a cleanup screen. Duplicates, Similar Photos, Blurry Photos, Smart Categories, and Text Photos resume from saved checkpoints, including limited Photos access. Start Over lets you discard a saved scan and begin again. Everything still runs on your device: no account, no ads, no subscription."
+    },
+    {
+      "version": "1.4.1",
+      "date": "2026-11-25",
+      "notes": "When you compare photos in Duplicates and Similar Photos, they are now sharp, the same as in the full-screen view. In Duplicates, a new Select button on each group marks every copy except the one you keep. Everything still runs on your device: no account, no ads, no subscription."
+    }
+  ]
+}

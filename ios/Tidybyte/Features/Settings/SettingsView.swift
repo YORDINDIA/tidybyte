@@ -42,7 +42,7 @@ struct SettingsView: View {
 
     // Notifications
     @AppStorage(AppPreferences.Key.cleanupRemindersEnabled) private var remindersEnabled: Bool = false
-    @AppStorage(AppPreferences.Key.reminderWeekday) private var reminderWeekday: Int = 1 // Sunday
+    @AppStorage(AppPreferences.Key.reminderWeekday) private var reminderWeekday = AppPreferences.reminderWeekday()
 
     @State private var showResetConfirm = false
     @State private var showClearScansConfirm = false
@@ -95,8 +95,8 @@ struct SettingsView: View {
         return Formatters.shortTime(date)
     }
 
-    private var photoPermissionLabel: String {
-        switch photoPermissionStatus {
+    static func photoPermissionLabel(for status: PHAuthorizationStatus) -> String {
+        switch status {
         case .notDetermined: return L10n.string("Not Asked Yet")
         case .restricted: return L10n.string("Restricted")
         case .denied: return L10n.string("Denied")
@@ -124,6 +124,12 @@ struct SettingsView: View {
         }
     }
 
+    static func photoCompressionFooter(description: String, deleteOriginals: Bool) -> String? {
+        if deleteOriginals { return description.isEmpty ? nil : description }
+        let note = L10n.string("Off: keep both versions.")
+        return description.isEmpty ? note : "\(description) \(note)"
+    }
+
     var body: some View {
         Form {
             // MARK: - Privacy
@@ -138,7 +144,7 @@ struct SettingsView: View {
                             Spacer()
                         }
                         Text("Photo Library")
-                        Text(photoPermissionLabel)
+                        Text(Self.photoPermissionLabel(for: photoPermissionStatus))
                             .foregroundStyle(.secondary)
                     }
                 } else {
@@ -147,7 +153,7 @@ struct SettingsView: View {
                             .foregroundStyle(photoPermissionColor)
                         Text("Photo Library")
                         Spacer()
-                        Text(photoPermissionLabel)
+                        Text(Self.photoPermissionLabel(for: photoPermissionStatus))
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -366,14 +372,9 @@ struct SettingsView: View {
             } header: {
                 Text("Photo Compression")
             } footer: {
-                let presetDesc = PhotoCompressionPreset.presets.first(where: { $0.id == photoCompressionPreset })?.description ?? ""
-                if deletePhotoOriginals {
-                    if !presetDesc.isEmpty {
-                        Text(verbatim: presetDesc)
-                    }
-                } else {
-                    let toggleNote = L10n.string("Off: keep both versions.")
-                    Text(verbatim: presetDesc.isEmpty ? toggleNote : "\(presetDesc) \(toggleNote)")
+                let description = PhotoCompressionPreset.presets.first(where: { $0.id == photoCompressionPreset })?.description ?? ""
+                if let footer = Self.photoCompressionFooter(description: description, deleteOriginals: deletePhotoOriginals) {
+                    Text(verbatim: footer)
                 }
             }
 
@@ -408,18 +409,7 @@ struct SettingsView: View {
                             Text(day.name).tag(day.weekday)
                         }
                     }
-                    .onAppear {
-                        // A fresh install has nothing stored, so the picker's own
-                        // default (1, Sunday) disagreed with the scheduler, which
-                        // falls back to the device's first weekday (Monday in
-                        // India, Germany and Brazil). Seeding the stored value
-                        // makes both read the same day, and lets the user pick
-                        // that first weekday at all: a picker already showing it
-                        // fires no change, so the pick was unreachable.
-                        if UserDefaults.standard.object(forKey: AppPreferences.Key.reminderWeekday) == nil {
-                            reminderWeekday = AppPreferences.reminderWeekday()
-                        }
-                    }
+                    .onAppear { AppPreferences.prepareReminderWeekday() }
                     .onChange(of: reminderWeekday) { _, newDay in
                         // Ignore our own revert below — treating it as a user
                         // pick would flip the value back and forth forever.
@@ -563,10 +553,14 @@ struct SettingsView: View {
             OnboardingView(
                 onFinish: { showOnboardingGuide = false },
                 onRequestAccess: {
-                    await permissionHandler.requestPermission()
-                    refreshPhotoPermissionStatus()
+                    await Self.requestGuideAccess(
+                        request: { await permissionHandler.requestPermission() },
+                        readStatus: { PHPhotoLibrary.authorizationStatus(for: .readWrite) },
+                        status: $photoPermissionStatus
+                    )
                 }
             )
+            .modifier(RootLanguageEnvironment(languageStore: languageStore))
         }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active {
@@ -668,6 +662,13 @@ struct SettingsView: View {
                 languageStore.appearance = appearance
             }
         )
+    }
+
+    static func requestGuideAccess(
+        request: () async -> Void, readStatus: () -> PHAuthorizationStatus, status: Binding<PHAuthorizationStatus>
+    ) async {
+        await request()
+        status.wrappedValue = readStatus()
     }
 
     private func refreshPhotoPermissionStatus() {

@@ -1,6 +1,13 @@
 import MacOSCleanerCore
 import SwiftUI
 
+private func quitDisabledReason(for startedAt: Date?) -> String? {
+    guard startedAt == nil else { return nil }
+    return String(
+        localized: "The start time of this process is unavailable, so it cannot be quit safely.",
+        comment: "Quit disabled: unknown process start time")
+}
+
 /// The quit confirmation sheet required before any process signal.
 struct QuitConfirmView: View {
     let sample: ProcessSample
@@ -8,6 +15,8 @@ struct QuitConfirmView: View {
     let onQuit: () -> Void
     let onForceQuit: () -> Void
     @Environment(\.dismiss) private var dismiss
+
+    var unavailableReason: String? { quitDisabledReason(for: sample.startedAt) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.elementNormal) {
@@ -17,8 +26,8 @@ struct QuitConfirmView: View {
                 localized: "Do you want to quit “\(sample.name)”? Unsaved work in this app could be lost.",
                 comment: "Quit confirmation body"))
                 .font(.callout)
-            if sample.startedAt == nil {
-                Text(ProcessInspectorView.unknownStartMessage)
+            if let unavailableReason {
+                Text(unavailableReason)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -33,13 +42,13 @@ struct QuitConfirmView: View {
                         onForceQuit()
                         dismiss()
                     }
-                    .disabled(sample.startedAt == nil)
+                    .disabled(unavailableReason != nil)
                 }
                 Button(String(localized: "Quit", comment: "Dialog confirm quit"), role: .destructive) {
                     onQuit()
                     dismiss()
                 }
-                .disabled(sample.startedAt == nil)
+                .disabled(unavailableReason != nil)
             }
         }
         .padding(Spacing.elementSection)
@@ -190,23 +199,21 @@ struct ProcessInspectorView: View {
                 Button(String(localized: "Quit", comment: "Inspector action")) {
                     beginQuit(force: false)
                 }
-                .disabled(inspection.startedAt == nil)
+                .disabled(unavailableReason != nil)
                 Button(String(localized: "Force Quit", comment: "Inspector action"), role: .destructive) {
                     beginQuit(force: true)
                 }
-                .disabled(inspection.startedAt == nil)
+                .disabled(unavailableReason != nil)
             }
-            if inspection.startedAt == nil {
-                Text(Self.unknownStartMessage)
+            if let unavailableReason {
+                Text(unavailableReason)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
         }
     }
 
-    static let unknownStartMessage = String(
-        localized: "The start time of this process is unavailable, so it cannot be quit safely.",
-        comment: "Quit disabled: unknown process start time")
+    var unavailableReason: String? { quitDisabledReason(for: inspection.startedAt) }
 }
 
 // MARK: - Inspector Sections

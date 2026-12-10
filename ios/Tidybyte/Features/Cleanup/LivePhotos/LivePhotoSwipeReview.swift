@@ -15,6 +15,8 @@ struct LivePhotoReviewDeck: Equatable {
     /// the swipe session's undo does not reach past a quit; the review grid
     /// still changes them.
     private var undoFloor = 0
+    /// Kept across Resume so a previously listed, unchecked photo stays available.
+    private var listedInReview: [String] = []
 
     /// `saved` holds the decisions of earlier visits; the deck resumes after them.
     init(ids: [String], startingAt startId: String? = nil, saved: [String: Bool] = [:]) {
@@ -30,6 +32,7 @@ struct LivePhotoReviewDeck: Equatable {
         decisions = saved.filter { listed.contains($0.key) }
         index = decided.count
         undoFloor = decided.count
+        listedInReview = markedIds
     }
 
     var current: String? { index < ids.count ? ids[index] : nil }
@@ -38,8 +41,18 @@ struct LivePhotoReviewDeck: Equatable {
     /// Photos marked to convert, in deck order.
     var markedIds: [String] { ids.filter { decisions[$0] == true } }
 
-    mutating func decide(convert: Bool) {
-        guard let id = current else { return }
+    mutating func openReview() -> [String] {
+        let listed = Set(listedInReview)
+        listedInReview += markedIds.filter { !listed.contains($0) }
+        return listedInReview.filter { decisions[$0] != nil }
+    }
+
+    func canConvert(shownIds: Set<String>) -> Bool {
+        current.map(shownIds.contains) ?? false
+    }
+
+    mutating func decide(convert: Bool, shownIds: Set<String>) {
+        guard let id = current, !convert || canConvert(shownIds: shownIds) else { return }
         decisions[id] = convert
         index += 1
     }
@@ -87,9 +100,6 @@ struct LivePhotoSwipeReviewView: View {
     @State private var confirmStartOver = false
     /// Every photo the deck can hold, for Start Over.
     private let allIds: [String]
-    /// Photos the review grid has listed, kept across Resume so an unchecked
-    /// photo stays there to check again.
-    @State private var listedInReview: [String] = []
     /// Cards whose image is on screen. Convert stays off for a card that never
     /// showed its photo, as Delete does in the swipe session.
     @State private var shownIds: Set<String> = []
@@ -108,7 +118,6 @@ struct LivePhotoSwipeReviewView: View {
         allIds = ids
         let deck = LivePhotoReviewDeck(ids: ids, startingAt: startId, saved: saved)
         _deck = State(initialValue: deck)
-        _listedInReview = State(initialValue: deck.markedIds)
         // Nothing left to swipe: open on the review, which lists the saved
         // marks or says there are none.
         _reviewIds = State(initialValue: deck.isFinished ? deck.markedIds : nil)
@@ -194,13 +203,11 @@ struct LivePhotoSwipeReviewView: View {
     private func openReview() {
         motion.isDragging = false
         motion.offset = .zero
-        listedInReview += deck.markedIds.filter { !listedInReview.contains($0) }
-        // An undone photo has no decision to show until it is swiped again.
-        reviewIds = listedInReview.filter { deck.decisions[$0] != nil }
+        reviewIds = deck.openReview()
     }
 
     private var canConvertTopCard: Bool {
-        deck.current.map(shownIds.contains) ?? false
+        deck.canConvert(shownIds: shownIds)
     }
 
     // MARK: - Deck
@@ -363,7 +370,7 @@ struct LivePhotoSwipeReviewView: View {
             departing.removeAll { $0.id == id }
             departing.append(Slot(asset: asset, depth: nil, motion: flying))
             motion.offset = .zero
-            deck.decide(convert: convert)
+            deck.decide(convert: convert, shownIds: shownIds)
         } completion: {
             departing.removeAll { $0.motion === flying }
         }
@@ -402,7 +409,6 @@ struct LivePhotoSwipeReviewView: View {
     private func startOver() {
         SwipeDeckStore.remove([.convert, .keepLive], deckKey: SwipeDeckStore.livePhotosKey, context: modelContext)
         deck = LivePhotoReviewDeck(ids: allIds)
-        listedInReview = []
         reviewIds = allIds.isEmpty ? [] : nil
     }
 

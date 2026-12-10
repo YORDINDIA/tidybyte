@@ -18,9 +18,9 @@ let kit: MCPKit
 do {
     kit = try MCPKit(store: makeStore())
 } catch {
-    let temporary = FileManager.default.temporaryDirectory
-        .appendingPathComponent("tidybyte-mcp-\(UUID().uuidString).sqlite")
-    kit = try MCPKit(store: SQLiteStore(databaseURL: temporary))
+    // A fallback store must not leave private scan data in a new temp file
+    // every time the durable database cannot be opened.
+    kit = try MCPKit(store: SQLiteStore.inMemory(allowsFileMutations: false))
 }
 
 /// The request the loop is running, so a cancellation can reach it while the

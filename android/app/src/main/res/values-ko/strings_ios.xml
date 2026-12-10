@@ -247,7 +247,7 @@
     <string name="compress_videos">동영상 압축</string>
     <string name="compress_to_save_x">압축하여 약 %s 절약</string>
     <string name="compress_videos_to_save_space">동영상을 압축해 공간 절약</string>
-    <string name="compressed_n_of_n_n_failed">%1$d개 중 %2$d개를 압축했습니다. %3$d개는 압축하지 못했습니다.</string>
+    <string name="compressed_n_of_n_n_failed">%2$d개 중 %1$d개를 압축했습니다. %3$d개는 압축하지 못했습니다.</string>
     <string name="compressed_photos_and_videos_will_appear_here">압축한 사진과 동영상이 여기에 표시됩니다.</string>
     <string name="compressing_photos">사진 압축 중</string>
     <string name="compressing_videos">동영상 압축 중</string>
@@ -258,7 +258,7 @@
     <string name="convert_all">모두 변환</string>
     <string name="convert_now">지금 변환</string>
     <string name="convert_to_stills_save_space">정지 사진으로 변환해 공간 절약</string>
-    <string name="converted_n_of_n_n_failed">%1$d개 중 %2$d개를 변환했습니다. %3$d개는 변환하지 못했습니다.</string>
+    <string name="converted_n_of_n_n_failed">%2$d개 중 %1$d개를 변환했습니다. %3$d개는 변환하지 못했습니다.</string>
     <string name="copy_saved">복사본 저장됨</string>
     <string name="copy_saved_x_original_kept">복사본 저장됨 (%s): 원본 유지됨</string>
     <string name="could_not_clear_swipe_history_please_try_again">스와이프 기록을 지우지 못했습니다. 다시 시도해 주세요.</string>
@@ -511,6 +511,7 @@
     <string name="no_screen_recordings_were_found">화면 기록을 찾을 수 없습니다.</string>
     <string name="no_videos_larger_than_n_mb_lower_the_threshold_or_switch_to">%d MB보다 큰 동영상이 없습니다. 기준을 낮추거나 \"모두\"/\"사진\"으로 전환하세요.</string>
     <string name="none">없음</string>
+    <string name="none_found_in_the_photos_scanned_so_far">지금까지 검사한 사진에서는 찾지 못했습니다.</string>
     <string name="not_asked_yet">아직 묻지 않음</string>
     <string name="not_enough_space">공간 부족</string>
     <string name="not_now">나중에</string>
@@ -523,6 +524,7 @@
     <string name="not_scanned">스캔 안 됨</string>
     <string name="notes_tickets_receipts_and_boards_you_photographed_are_often">촬영한 메모, 티켓, 영수증, 보드는 몇 주가 지나면 쓸모없어지는 경우가 많습니다.</string>
     <string name="nothing_leaves_your_device">기기를 벗어나는 것은 없습니다</string>
+    <string name="nothing_yet">아직 없음</string>
     <string name="nothing_is_selected_tap_the_circles_to_pick_or_tap_select_al">선택된 항목이 없습니다. 원을 탭해 선택하거나 전체 선택을 탭하세요.</string>
     <string name="nothing_is_selected_tap_the_circles_to_pick">선택된 항목이 없습니다. 원을 탭해 선택하세요.</string>
     <string name="nothing_marked_to_convert">변환하도록 표시된 항목이 없습니다</string>
@@ -553,6 +555,9 @@
     <string name="out_of_focus_poorly_lit">초점이 맞지 않고 어두움</string>
     <string name="overexposed">너무 밝음</string>
     <string name="page_n_of_n">%1$d / %2$d 페이지</string>
+    <string name="pause">일시정지</string>
+    <string name="paused">일시정지됨</string>
+    <string name="paused_while_this_device_cools_down">기기가 식을 때까지 일시정지됨</string>
     <string name="permissions">권한</string>
     <string name="pets">반려동물</string>
     <string name="photo">사진</string>
@@ -567,6 +572,7 @@
     <string name="photos_before_a_date">특정 날짜 이전 사진</string>
     <string name="photos_move_less_and_do_not_tilt_when_you_swipe_after_you_de">스와이프할 때 사진이 덜 움직이고 기울지 않습니다. 결정하면 사진이 서서히 사라집니다.</string>
     <string name="photos_not_organized_into_your_albums">앨범에 정리되지 않은 사진</string>
+    <string name="photos_scanned_n_of_n">검사한 사진: %1$d / %2$d</string>
     <string name="photos_taken_close_together">짧은 간격으로 찍은 사진</string>
     <string name="photos_you_haven_t_reviewed_yet">아직 검토하지 않은 사진</string>
     <string name="photos_you_kept_skipped_or_added_to_albums_here_show_again_p">여기서 남기거나 건너뛰거나 앨범에 추가한 사진이 다시 표시됩니다. 삭제 표시한 사진은 표시된 상태로 남습니다.</string>
@@ -615,6 +621,7 @@
     <string name="resize_to_2k_maximum_savings">2K로 축소, 최대 절약</string>
     <string name="resize_to_3k_good_savings">3K로 축소, 큰 절약</string>
     <string name="resolution">해상도</string>
+    <string name="resume">계속</string>
     <string name="resume_session">세션 계속하기</string>
     <string name="returns_to_the_swipe_home">스와이프 홈으로 돌아갑니다</string>
     <string name="reverts_your_last_swipe">마지막 스와이프를 되돌립니다</string>
@@ -644,6 +651,7 @@
     <string name="saved_scans_cleared">저장된 스캔을 지웠습니다</string>
     <string name="saving_copy_n_of_n">복사본 %1$d/%2$d 저장 중</string>
     <string name="scan_again">다시 스캔</string>
+    <string name="scan_more">더 검사하기</string>
     <string name="scan_type">스캔 유형</string>
     <string name="scan_in_cleanup_to_estimate_recoverable_google_photos_storag">정리 탭에서 스캔하여 확보 가능한 Google Photos 저장 공간을 확인하세요.</string>
     <string name="scan_your_library_for_exact_and_visually_similar_duplicates">보관함에서 완전 중복과 시각적으로 비슷한 중복을 찾습니다.</string>
@@ -671,6 +679,7 @@
     <string name="select_album">앨범 선택</string>
     <string name="select_all">전체 선택</string>
     <string name="select_extras">추가 항목 선택</string>
+    <string name="select_and_delete_once_the_scan_finishes">검사가 끝나면 선택하고 삭제할 수 있어요.</string>
     <string name="select_photo">사진 선택</string>
     <string name="select_video">동영상 선택</string>
     <string name="selfies">셀카</string>
@@ -708,6 +717,9 @@
     <string name="skip">건너뛰기</string>
     <string name="skipped">건너뜀</string>
     <string name="skips_the_introduction_and_asks_for_photo_access_later">소개를 건너뛰고 사진 접근은 나중에 요청합니다</string>
+    <string name="slowed_down_to_free_up_memory">메모리를 확보하려고 속도를 줄였습니다</string>
+    <string name="slowed_down_to_keep_this_device_cool">기기를 시원하게 유지하려고 속도를 줄였습니다</string>
+    <string name="slowed_down_to_save_battery">배터리를 절약하려고 속도를 줄였습니다</string>
     <string name="smallest_change_that_fits_the_size_limit">크기 제한에 맞는 최소 변경</string>
     <string name="smart_categories">스마트 카테고리</string>
     <string name="smart_category_sensitivity">스마트 카테고리 민감도</string>
@@ -846,7 +858,6 @@
     <string name="your_savings">내 절약</string>
     <string name="your_choice">직접 선택</string>
     <string name="your_device_language_is_not_translated_yet_so_tidybyte_is_us">기기 언어가 아직 번역되지 않아 TidyByte가 영어를 사용합니다. 위에서 언어를 선택해 변경할 수 있습니다.</string>
-    <string name="your_library_changed_during_analysis_scan_again_for_current">분석 중에 사진 보관함이 변경되었습니다. 최신 결과를 보려면 다시 스캔하세요.</string>
     <string name="your_library_changed_during_analysis_try_worst_shots_again">분석 중에 사진 보관함이 변경되었습니다. \"최악의 사진\"을 다시 시도하세요.</string>
     <string name="your_library_changed_scan_again_before_searching">사진 보관함이 변경되었습니다. 검색하기 전에 다시 스캔하세요.</string>
     <string name="your_library_is_empty">보관함이 비어 있습니다.</string>

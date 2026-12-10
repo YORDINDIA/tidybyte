@@ -166,10 +166,11 @@ async function main() {
   }
 
   console.log('\n  placement types we plan to use, with the groups each accepts:');
-  const wanted = ['APP_SCREENSHOT', 'APP_PREVIEW', 'PRODUCT_PAGE_HEADER_ASSET', 'EVENT_CARD_ASSET', 'EVENT_DETAILS_ASSET', 'SEARCH_RESULTS_ASSET'];
+  const plan = await loadPlan();
+  const wanted = new Set(['APP_PREVIEW', ...plan.flatMap((item) => item.placementTypeCandidates)]);
   for (const type of types) {
-    if (!wanted.includes(type.placementTypeId)) continue;
-    const groupsForType = Object.keys(type.specMappings ?? {});
+    if (!wanted.has(type.placementTypeId)) continue;
+    const groupsForType = (type.specMappings ?? []).map((spec) => spec.placementGroupId);
     console.log(`    ${type.placementTypeId}  accepts=${(type.acceptsAssetCategories ?? []).join(',')}`);
     console.log(`      groups: ${groupsForType.join(', ') || '(none listed)'}`);
   }
@@ -182,7 +183,6 @@ async function main() {
   // Finally, what we intend to push, so the local and remote pictures are
   // side by side before anything is written.
   heading('Local plan');
-  const plan = await loadPlan();
   console.log(summarisePlan(plan));
 
   console.log('\nRead-only report complete. Nothing was written.');

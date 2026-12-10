@@ -73,14 +73,31 @@ enum SwipeDeckStore {
 
     /// Removes this deck's decisions for the given photos (an undo, an unmark).
     @discardableResult
-    static func remove(assetIds: Set<String>, deckKey: String, context: ModelContext) -> Bool {
+    static func remove(
+        assetIds: Set<String>, deckKey: String, context: ModelContext, matching decision: SwipeDeckDecision? = nil,
+        fetch: (ModelContext, FetchDescriptor<SwipeDeckEntry>) throws -> [SwipeDeckEntry] = { try $0.fetch($1) }
+    ) -> Bool {
         guard !assetIds.isEmpty else { return true }
         let ids = Array(assetIds)
-        let entries = (try? context.fetch(FetchDescriptor<SwipeDeckEntry>(
-            predicate: #Predicate { $0.deckKey == deckKey && ids.contains($0.assetLocalIdentifier) }
-        ))) ?? []
-        entries.forEach(context.delete)
+        do {
+            let entries = try fetch(context, FetchDescriptor<SwipeDeckEntry>(
+                predicate: #Predicate { $0.deckKey == deckKey && ids.contains($0.assetLocalIdentifier) }
+            ))
+            for entry in entries where decision == nil || entry.deckDecision == decision {
+                context.delete(entry)
+            }
+        } catch {
+            AppLog.app.error("Reading swipe decisions for removal failed: \(error.localizedDescription, privacy: .public)")
+            return false
+        }
         return save(context)
+    }
+
+    /// A partial lookup can be followed by a permission upgrade before its
+    /// result reaches the main actor. Only a full-access lookup can prove loss.
+    static func pruneMissingMarks(requested: Set<String>, found: Set<String>, hadFullAccess: Bool, context: ModelContext) {
+        guard hadFullAccess, SavedScanStore.canTrustLibrary() else { return }
+        removeEverywhere(assetIds: requested.subtracting(found), context: context)
     }
 
     /// Removes the photos from every deck: they left the library.

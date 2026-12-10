@@ -35,6 +35,11 @@
   status = 200
 
 [[redirects]]
+  from = "/pricing"
+  to = "/pricing.html"
+  status = 200
+
+[[redirects]]
   from = "/privacy"
   to = "/privacy.html"
   status = 200
@@ -47,6 +52,13 @@
 [[redirects]]
   from = "/changelog"
   to = "/changelog.html"
+  status = 200
+
+# The blog index is blog.html, not blog/index.html, so /blog serves it
+# directly. /blog/ falls to the /:slug/ 301 above and lands on /blog.
+[[redirects]]
+  from = "/blog"
+  to = "/blog.html"
   status = 200
 
 # Tool landing pages — one page per cleanup job, served from <slug>.html.
@@ -264,5 +276,5 @@
 
 [[redirects]]
   from = "/blog"
-  to = "/blog/index.html"
+  to = "/blog.html"
   status = 200

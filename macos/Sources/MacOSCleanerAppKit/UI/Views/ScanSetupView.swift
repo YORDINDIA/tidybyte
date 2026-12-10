@@ -2,24 +2,41 @@ import MacOSCleanerCore
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// The sheet owns these edits until Start Scan commits them.
+struct ScanSetupDraft: Equatable {
+    var mode: ScanMode
+    var folders: [URL]
+    var posture: CleanupPosture
+    var includeAI: Bool
+
+    @MainActor init(model: AppViewModel) {
+        mode = model.selectedMode
+        folders = model.selectedFolders
+        posture = model.cleanupPosture
+        includeAI = model.includeAI
+    }
+
+    @MainActor func commit(to model: AppViewModel) {
+        model.selectedMode = mode
+        model.selectedFolders = folders
+        model.cleanupPosture = posture
+        model.includeAI = includeAI
+        model.saveSettings()
+    }
+}
+
 struct ScanSetupView: View {
     @Bindable var model: AppViewModel
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openSettings) private var openSettings
-    @State private var draftMode: ScanMode
-    @State private var draftFolders: [URL]
-    @State private var draftPosture: CleanupPosture
-    @State private var draftIncludeAI: Bool
+    @State private var draft: ScanSetupDraft
     @State private var showsFolderPicker = false
     @State private var folderError: String?
     @State private var isDropTargeted = false
 
     init(model: AppViewModel) {
         self.model = model
-        _draftMode = State(initialValue: model.selectedMode)
-        _draftFolders = State(initialValue: model.selectedFolders)
-        _draftPosture = State(initialValue: model.cleanupPosture)
-        _draftIncludeAI = State(initialValue: model.includeAI)
+        _draft = State(initialValue: ScanSetupDraft(model: model))
     }
 
     var body: some View {
@@ -27,12 +44,12 @@ struct ScanSetupView: View {
         VStack(spacing: 0) {
             Form {
                 Section {
-                    Picker(L10n.string("Scan", language: override), selection: $draftMode) {
+                    Picker(L10n.string("Scan", language: override), selection: $draft.mode) {
                         ForEach(ScanMode.allCases, id: \.self) { mode in
                             Text(mode.displayName).tag(mode)
                         }
                     }
-                    if draftMode == .selectedFolders {
+                    if draft.mode == .selectedFolders {
                         folders(override: override)
                     }
                 } header: {
@@ -44,15 +61,15 @@ struct ScanSetupView: View {
                     ))
                 }
                 Section(L10n.string("Options", language: override)) {
-                    Picker(L10n.string("Cleanup posture", language: override), selection: $draftPosture) {
+                    Picker(L10n.string("Cleanup posture", language: override), selection: $draft.posture) {
                         Text(L10n.string("Conservative", language: override)).tag(CleanupPosture.conservative)
                         Text(L10n.string("Balanced", language: override)).tag(CleanupPosture.balanced)
                         Text(L10n.string("Aggressive", language: override)).tag(CleanupPosture.aggressive)
                     }
-                    Toggle(L10n.string("Use configured AI provider", language: override), isOn: $draftIncludeAI)
+                    Toggle(L10n.string("Use configured AI provider", language: override), isOn: $draft.includeAI)
                         .disabled(model.providerSettings.privacyMode == .localOnly)
                     Text(
-                        draftIncludeAI
+                        draft.includeAI
                             ? L10n.string(
                                 "The AI & Privacy settings control which data is sent to your provider.",
                                 language: override)
@@ -111,7 +128,7 @@ struct ScanSetupView: View {
 
     private func folders(override: AppLanguage?) -> some View {
         VStack(alignment: .leading, spacing: Spacing.elementNormal) {
-            ForEach(draftFolders, id: \.path) { url in
+            ForEach(draft.folders, id: \.path) { url in
                 folderRow(for: url, override: override)
             }
             dropTargetArea(override: override)
@@ -131,7 +148,7 @@ struct ScanSetupView: View {
                 .truncationMode(.middle)
             Button {
                 let normalized = url.standardizedFileURL
-                draftFolders.removeAll { $0.standardizedFileURL == normalized }
+                draft.folders.removeAll { $0.standardizedFileURL == normalized }
             } label: {
                 Image(systemName: "minus.circle")
             }
@@ -175,9 +192,9 @@ struct ScanSetupView: View {
                     folderError = L10n.string("Could not resolve Downloads folder.", language: override)
                 }
             }
-            if !draftFolders.isEmpty {
+            if !draft.folders.isEmpty {
                 Spacer()
-                Button(L10n.string("Clear", language: override)) { draftFolders.removeAll() }
+                Button(L10n.string("Clear", language: override)) { draft.folders.removeAll() }
                     .foregroundStyle(.secondary)
             }
         }
@@ -185,15 +202,15 @@ struct ScanSetupView: View {
 
     private var canScan: Bool {
         !model.isScanning && !model.isExecuting && !model.isPlanning
-            && (draftMode != .selectedFolders || !draftFolders.isEmpty)
+            && (draft.mode != .selectedFolders || !draft.folders.isEmpty)
     }
 
     private func addDraftFolders(_ urls: [URL]) {
         for url in urls {
             let normalized = url.standardizedFileURL
             guard FileManager.default.fileExists(atPath: normalized.path),
-                  !draftFolders.contains(where: { $0.standardizedFileURL == normalized }) else { continue }
-            draftFolders.append(normalized)
+                  !draft.folders.contains(where: { $0.standardizedFileURL == normalized }) else { continue }
+            draft.folders.append(normalized)
         }
     }
 
@@ -204,17 +221,13 @@ struct ScanSetupView: View {
             return false
         }
         addDraftFolders(validFolders)
-        draftMode = .selectedFolders
+        draft.mode = .selectedFolders
         folderError = nil
         return true
     }
 
     private func commitAndScan() {
-        model.selectedMode = draftMode
-        model.selectedFolders = draftFolders
-        model.cleanupPosture = draftPosture
-        model.includeAI = draftIncludeAI
-        model.saveSettings()
+        draft.commit(to: model)
         model.destination = .overview
         model.runScan()
         dismiss()

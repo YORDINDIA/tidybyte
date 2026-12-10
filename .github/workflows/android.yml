@@ -2,21 +2,19 @@ name: Android app
 
 # The Android app lives in android/ and builds only when its files change. It is
 # not a required check, so skipping it never blocks an iOS or website pull
-# request. The strings pipeline reads the iOS catalog and two iOS scripts, so a
-# change to those runs it too. It never signs and uses no secrets.
+# request. The strings pipeline builds the iOS catalog from tracked inputs under
+# ios/scripts/localization, so those changes run it too. It never signs or uses secrets.
 on:
   push:
     branches: [main]
     paths:
       - android/**
       - ios/scripts/localization/**
-      - ios/Tidybyte/Resources/Localizable.xcstrings
       - .github/workflows/android.yml
   pull_request:
     paths:
       - android/**
       - ios/scripts/localization/**
-      - ios/Tidybyte/Resources/Localizable.xcstrings
       - .github/workflows/android.yml
   workflow_dispatch:
 

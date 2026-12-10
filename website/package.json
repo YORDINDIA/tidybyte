@@ -10,14 +10,17 @@
     "preview": "astro preview",
     "audit:aeo": "node scripts/aeo-audit.mjs",
     "sync:netlify": "node scripts/sync-netlify-routes.mjs",
-    "check": "node --test scripts/lib/html-files.test.mjs scripts/lib/netlify-routes.test.mjs scripts/lib/blog-metadata.test.mjs scripts/lib/plain-text.test.mjs scripts/lib/chrome.test.mjs scripts/lib/ui-invariants.test.mjs scripts/lib/aeo-audit.test.mjs scripts/lib/evidence-claims.test.mjs scripts/localization/site/markup-strings.test.mjs && node scripts/hash-assets.mjs --check && node scripts/seo-audit.mjs && node scripts/sync-netlify-routes.mjs --check && node scripts/og-cards.mjs --check",
-    "og": "node scripts/og-cards.mjs"
+    "check": "node --test scripts/lib/html-files.test.mjs scripts/lib/mac-release.test.mjs scripts/lib/netlify-routes.test.mjs scripts/lib/blog-metadata.test.mjs scripts/lib/article-byline.test.mjs scripts/lib/plain-text.test.mjs scripts/lib/chrome.test.mjs scripts/lib/ui-invariants.test.mjs scripts/lib/aeo-audit.test.mjs scripts/lib/evidence-claims.test.mjs scripts/localization/site/markup-strings.test.mjs && node scripts/hash-assets.mjs --check && node scripts/seo-audit.mjs && node scripts/sync-netlify-routes.mjs --check && node scripts/og-cards.mjs --check",
+    "og": "node scripts/og-cards.mjs",
+    "test:layout": "node --test scripts/lib/layout.browser.test.mjs"
   },
   "devDependencies": {
     "@astrojs/sitemap": "^3.7.4",
     "astro": "^7.4.7",
     "concurrently": "^10.0.7",
     "playwright": "^1.55.0",
-    "tailwindcss": "^3.4.17"
+    "tailwindcss": "^3.4.17",
+    "ultrahtml": "^1.7.0",
+    "yaml": "^2.9.1"
   }
 }

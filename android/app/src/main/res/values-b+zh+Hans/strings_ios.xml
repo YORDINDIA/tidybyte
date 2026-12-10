@@ -511,6 +511,7 @@
     <string name="no_screen_recordings_were_found">未找到屏幕录制。</string>
     <string name="no_videos_larger_than_n_mb_lower_the_threshold_or_switch_to">没有大于 %d MB 的视频。降低阈值或切换到“全部”/“照片”。</string>
     <string name="none">无</string>
+    <string name="none_found_in_the_photos_scanned_so_far">在目前已扫描的照片中未发现。</string>
     <string name="not_asked_yet">尚未询问</string>
     <string name="not_enough_space">空间不足</string>
     <string name="not_now">以后</string>
@@ -523,6 +524,7 @@
     <string name="not_scanned">未扫描</string>
     <string name="notes_tickets_receipts_and_boards_you_photographed_are_often">你拍下的笔记、票据、收据和白板，往往几周后就过时了。</string>
     <string name="nothing_leaves_your_device">任何内容都不会离开你的设备</string>
+    <string name="nothing_yet">还没有发现</string>
     <string name="nothing_is_selected_tap_the_circles_to_pick_or_tap_select_al">未选择任何内容。轻点圆圈进行选择，或轻点“全选”。</string>
     <string name="nothing_is_selected_tap_the_circles_to_pick">未选择任何内容。轻点圆圈进行选择。</string>
     <string name="nothing_marked_to_convert">没有标记要转换的项目</string>
@@ -553,6 +555,9 @@
     <string name="out_of_focus_poorly_lit">失焦且光线不足</string>
     <string name="overexposed">过亮</string>
     <string name="page_n_of_n">第 %1$d 页，共 %2$d 页</string>
+    <string name="pause">暂停</string>
+    <string name="paused">已暂停</string>
+    <string name="paused_while_this_device_cools_down">已暂停，等待此设备降温</string>
     <string name="permissions">权限</string>
     <string name="pets">宠物</string>
     <string name="photo">照片</string>
@@ -567,6 +572,7 @@
     <string name="photos_before_a_date">某日期之前的照片</string>
     <string name="photos_move_less_and_do_not_tilt_when_you_swipe_after_you_de">滑动时照片移动更少且不倾斜。你做出决定后，照片会淡出。</string>
     <string name="photos_not_organized_into_your_albums">未整理到相簿中的照片</string>
+    <string name="photos_scanned_n_of_n">已扫描照片:%1$d / %2$d</string>
     <string name="photos_taken_close_together">拍摄时间相近的照片</string>
     <string name="photos_you_haven_t_reviewed_yet">你尚未查看的照片</string>
     <string name="photos_you_kept_skipped_or_added_to_albums_here_show_again_p">你在这里保留、跳过或添加到相簿的照片会再次显示。标记为删除的照片仍保持标记。</string>
@@ -615,6 +621,7 @@
     <string name="resize_to_2k_maximum_savings">调整为 2K，最大节省</string>
     <string name="resize_to_3k_good_savings">调整为 3K，节省较大</string>
     <string name="resolution">分辨率</string>
+    <string name="resume">继续</string>
     <string name="resume_session">继续整理</string>
     <string name="returns_to_the_swipe_home">返回滑动整理首页</string>
     <string name="reverts_your_last_swipe">撤销上一次滑动</string>
@@ -644,6 +651,7 @@
     <string name="saved_scans_cleared">已清除保存的扫描</string>
     <string name="saving_copy_n_of_n">正在保存副本 %1$d/%2$d</string>
     <string name="scan_again">再次扫描</string>
+    <string name="scan_more">扫描更多</string>
     <string name="scan_type">扫描类型</string>
     <string name="scan_in_cleanup_to_estimate_recoverable_google_photos_storag">在“清理”中扫描即可估算可释放的 Google Photos 空间。</string>
     <string name="scan_your_library_for_exact_and_visually_similar_duplicates">扫描图库，查找完全重复和视觉相似的重复照片。</string>
@@ -671,6 +679,7 @@
     <string name="select_album">选择相簿</string>
     <string name="select_all">全选</string>
     <string name="select_extras">选择附加项目</string>
+    <string name="select_and_delete_once_the_scan_finishes">扫描完成后即可选择并删除。</string>
     <string name="select_photo">选择照片</string>
     <string name="select_video">选择视频</string>
     <string name="selfies">自拍</string>
@@ -708,6 +717,9 @@
     <string name="skip">跳过</string>
     <string name="skipped">已跳过</string>
     <string name="skips_the_introduction_and_asks_for_photo_access_later">跳过介绍，稍后再请求照片访问权限</string>
+    <string name="slowed_down_to_free_up_memory">已降低速度，以释放内存</string>
+    <string name="slowed_down_to_keep_this_device_cool">已降低速度，以保持此设备凉爽</string>
+    <string name="slowed_down_to_save_battery">已降低速度，以节省电量</string>
     <string name="smallest_change_that_fits_the_size_limit">符合大小上限的最小改动</string>
     <string name="smart_categories">智能分类</string>
     <string name="smart_category_sensitivity">智能分类灵敏度</string>
@@ -846,7 +858,6 @@
     <string name="your_savings">你的节省</string>
     <string name="your_choice">你的选择</string>
     <string name="your_device_language_is_not_translated_yet_so_tidybyte_is_us">你的设备语言尚未翻译，因此 TidyByte 使用英语。可在上方选择语言来覆盖。</string>
-    <string name="your_library_changed_during_analysis_scan_again_for_current">分析期间你的图库发生了变化。请重新扫描以获取最新结果。</string>
     <string name="your_library_changed_during_analysis_try_worst_shots_again">分析期间你的图库发生了变化。请再次尝试“最差照片”。</string>
     <string name="your_library_changed_scan_again_before_searching">你的图库已更改。请先重新扫描再搜索。</string>
     <string name="your_library_is_empty">你的图库是空的。</string>

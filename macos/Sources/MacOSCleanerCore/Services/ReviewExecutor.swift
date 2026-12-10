@@ -7,6 +7,13 @@ public actor ReviewExecutor {
     private let trash: any TrashService
     private var activeOperations = Set<String>()
 
+    private func rejectedMutation(_ event: ActivityEvent) -> ActivityEvent {
+        var event = event
+        event.state = .failed
+        event.error = DatabaseError.durableHistoryUnavailable.localizedDescription
+        return event
+    }
+
     public init(
         store: SQLiteStore, access: FolderAccess, photos: any PhotoMutationService,
         trash: any TrashService = FileSystemTrashProvider()
@@ -19,6 +26,7 @@ public actor ReviewExecutor {
 
     public func apply(_ decision: ReviewDecision, tool: CleanupTool, operationID: String) async -> ActivityEvent {
         var event = ActivityEvent(id: operationID, tool: tool, item: decision.item, action: decision.choice.rawValue)
+        guard store.allowsFileMutations else { return rejectedMutation(event) }
         guard activeOperations.insert(operationID).inserted else {
             event.state = .failed
             event.error = String(localized: "This operation is already running. Check Activity for its result.")
@@ -58,6 +66,7 @@ public actor ReviewExecutor {
         var event = ActivityEvent(
             tool: item.kind == .video ? .videoCompression : .imageCompression,
             item: item, action: shouldDelete ? "compress" : "keepBoth")
+        guard store.allowsFileMutations else { return rejectedMutation(event) }
         let opID = "compress:" + item.id
         guard activeOperations.insert(opID).inserted else {
             event.state = .failed
@@ -70,6 +79,7 @@ public actor ReviewExecutor {
 
     public func keepPhotoResource(_ item: ReviewItem, index: Int) async -> ActivityEvent {
         var event = ActivityEvent(tool: .formatPairs, item: item, action: "keepComponent")
+        guard store.allowsFileMutations else { return rejectedMutation(event) }
         let opID = "keepResource:" + item.id
         guard activeOperations.insert(opID).inserted else {
             event.state = .failed
@@ -110,7 +120,8 @@ public actor ReviewExecutor {
     ) async -> ActivityEvent {
         var event = ActivityEvent(
             tool: .livePhotos, item: item, action: deleteOriginal ? "keepComponent" : "keepBoth")
-        let opID = "livePhoto:" + item.id
+        guard store.allowsFileMutations else { return rejectedMutation(event) }
+        let opID = "livePhoto:" + (item.photoID ?? item.id)
         guard activeOperations.insert(opID).inserted else {
             event.state = .failed
             event.error = String(localized: "This operation is already running. Check Activity for its result.")
@@ -133,6 +144,7 @@ public actor ReviewExecutor {
     }
 
     public func restore(_ event: ActivityEvent) async throws {
+        try store.requireMutationHistory()
         let operationID = "restore:" + event.id
         guard activeOperations.insert(operationID).inserted else {
             throw CleanupError.message(String(localized: "This restore is already running."))
@@ -322,7 +334,7 @@ extension ReviewExecutor {
 
     private func prepareLivePhotoReplacement(_ item: ReviewItem, event: inout ActivityEvent) async throws {
         try Task.checkCancellation()
-        guard item.canEditLocally, item.photoID != nil else {
+        guard item.canEditLocally, MediaAnalysisService.isLivePhoto(item) else {
             throw CleanupError.message(String(localized: "This Photos item is not available for changes."))
         }
         guard let stillIndex = Self.preferredStillResourceIndex(for: item) else {
@@ -351,12 +363,26 @@ extension ReviewExecutor {
         progress: @escaping @Sendable (Int, Int) async -> Void = { _, _ in }
     ) async -> [ActivityEvent] {
         var events: [ActivityEvent] = []
+        guard store.allowsFileMutations else {
+            return items.map { item in
+                rejectedMutation(ActivityEvent(
+                    tool: .livePhotos, item: item, action: deleteOriginals ? "keepComponent" : "keepBoth"
+                ))
+            }
+        }
         var pendingOriginals: [(index: Int, item: ReviewItem)] = []
+        var reserved = Set<String>()
+        defer { activeOperations.subtract(reserved) }
         for (index, item) in items.enumerated() {
             if Task.isCancelled { break }
             var event = ActivityEvent(
                 tool: .livePhotos, item: item, action: deleteOriginals ? "keepComponent" : "keepBoth")
             do {
+                let key = "livePhoto:" + (item.photoID ?? item.id)
+                guard activeOperations.insert(key).inserted else {
+                    throw CleanupError.message(String(localized: "This operation is already running. Check Activity for its result."))
+                }
+                reserved.insert(key)
                 try await prepareLivePhotoReplacement(item, event: &event)
                 if deleteOriginals {
                     pendingOriginals.append((events.count, item))
@@ -382,6 +408,7 @@ extension ReviewExecutor {
         _ pending: [(index: Int, item: ReviewItem)], events: inout [ActivityEvent]
     ) async {
         do {
+            try Task.checkCancellation()
             try await photos.delete(pending.map(\.item))
             for entry in pending {
                 events[entry.index].state = .complete
@@ -467,17 +494,5 @@ extension SQLiteStore {
             dismissed += 1
         }
         return dismissed
-    }
-}
-
-public struct FileSystemTrashProvider: TrashService {
-    public init() {}
-    public func trashItem(at url: URL) throws -> URL? {
-        guard NSClassFromString("XCTestCase") == nil else {
-            throw CocoaError(.featureUnsupported, userInfo: [NSFilePathErrorKey: url.path])
-        }
-        var result: NSURL?
-        try FileManager.default.trashItem(at: url, resultingItemURL: &result)
-        return result as URL?
     }
 }

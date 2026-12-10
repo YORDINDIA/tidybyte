@@ -72,6 +72,27 @@ final class SwipeBatchReviewTests: XCTestCase {
         XCTAssertEqual(vm.undoStack.map(\.asset.id), ["asset-0", "asset-2"])
     }
 
+    func testEveryReviewSubsetPreservesOrderTotalsAndOtherUndoDecisions() throws {
+        for mask in 0..<32 {
+            let vm = try makeViewModel(assetCount: 5)
+            for i in vm.assets.indices {
+                if i == 2 { vm.swipeRight() } else { vm.swipeLeft() }
+            }
+            let kept = Set(vm.assets.indices.filter { mask & (1 << $0) != 0 }.map { vm.assets[$0].id })
+                .union(["unknown"])
+            let remaining = vm.assets.filter { !kept.contains($0.id) && $0.id != "asset-2" }
+            let undo = vm.assets.filter { !kept.contains($0.id) || $0.id == "asset-2" }
+            for _ in 0..<2 {
+                vm.applyDeletionReview(keeping: kept)
+                XCTAssertEqual(vm.pendingDeletionIds, remaining.map(\.id))
+                XCTAssertEqual(vm.pendingDeletionAssets.map(\.id), remaining.map(\.id))
+                XCTAssertEqual(vm.undoStack.map(\.asset.id), undo.map(\.id))
+                XCTAssertEqual(vm.sessionStats.deletedCount, remaining.count)
+                XCTAssertEqual(vm.sessionStats.deletedBytes, remaining.reduce(0) { $0 + $1.fileSize })
+            }
+        }
+    }
+
     func testApplyDeletionReviewCanClearEntirePendingBatch() throws {
         let vm = try makeViewModel()
         vm.swipeLeft()
@@ -144,6 +165,36 @@ final class SwipeBatchReviewTests: XCTestCase {
         // Second call uses the populated cache without re-fetching.
         _ = await vm.fetchPendingDeletionAssets()
         XCTAssertEqual(fetchedRequests.withValue { $0.count }, 1)
+    }
+
+    func testReviewFetchRequestsOnlyUncachedItemsAndRetriesOnlyMissingPhotos() async throws {
+        for deckMask in 0..<8 {
+            for availableMask in 0..<8 {
+                let vm = try makeViewModel(assetCount: 3)
+                let assets = vm.assets
+                let ids = assets.map(\.id)
+                let inDeck = assets.indices.filter { deckMask & (1 << $0) != 0 }
+                let available = assets.indices.filter { availableMask & (1 << $0) != 0 }
+                vm.assets = inDeck.map { assets[$0] }
+                vm.pendingDeletionIds = ids.reversed()
+                let fetched = Dictionary(uniqueKeysWithValues: available.map { (ids[$0], assets[$0]) })
+                let calls = LockedValue<[[String]]>([])
+                vm.loadDetails = { requested in
+                    calls.withValue { $0.append(requested) }
+                    return fetched.filter { requested.contains($0.key) }
+                }
+                let missing = assets.indices.reversed().filter { !inDeck.contains($0) }
+                let retry = missing.filter { !available.contains($0) }
+                let expected = assets.indices.reversed().filter { inDeck.contains($0) || available.contains($0) }
+                for _ in 0..<2 {
+                    let result = await vm.fetchPendingDeletionAssets()
+                    XCTAssertEqual(result.map(\.id), expected.map { ids[$0] })
+                    XCTAssertEqual(result.map(\.fileSize), expected.map { assets[$0].fileSize })
+                }
+                let wantedCalls = [missing, retry].filter { !$0.isEmpty }.map { $0.map { ids[$0] } }
+                XCTAssertEqual(calls.withValue { $0 }, wantedCalls)
+            }
+        }
     }
 
     func testSimilarDeleteGroupDeletesOnlyTargetAndPreservesOtherGroups() async {

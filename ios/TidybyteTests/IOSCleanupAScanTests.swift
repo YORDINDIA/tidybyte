@@ -38,6 +38,41 @@ final class IOSCleanupAScanTests: XCTestCase {
         )
     }
 
+    func testCheckpointResumesOnlyWhileTheSameScreenCanStillAcceptIt() async {
+        for eligibleBefore in [false, true] {
+            for eligibleAfter in [false, true] {
+                for exists in [false, true] {
+                    for cancellation in 0..<3 { // never, before lookup, during lookup
+                        for startOtherScan in [false, true] {
+                            let task = Task { @MainActor in
+                                let runner = ScanRunner()
+                                let (events, continuation) = AsyncStream<Void>.makeStream()
+                                defer {
+                                    continuation.finish()
+                                    runner.cancel()
+                                }
+                                var eligible = eligibleBefore, reads = 0, resumes = 0
+                                if cancellation == 1 { withUnsafeCurrentTask { $0?.cancel() } }
+                                let resumed = await runner.resumeCheckpointIfAvailable(while: { eligible }, load: {
+                                    reads += 1
+                                    eligible = eligibleAfter
+                                    if startOtherScan { runner.start { _ in for await _ in events {} } }
+                                    if cancellation == 2 { withUnsafeCurrentTask { $0?.cancel() } }
+                                    return exists
+                                }, resume: { resumes += 1 })
+                                let expected = eligibleBefore && eligibleAfter && exists && cancellation == 0 && !startOtherScan
+                                XCTAssertEqual(reads, eligibleBefore && cancellation != 1 ? 1 : 0)
+                                XCTAssertEqual(resumes, expected ? 1 : 0)
+                                XCTAssertEqual(resumed, expected)
+                            }
+                            await task.value
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     // MARK: - Bursts: keeper is never marked (BURST-01)
 
     /// A refresh can move a group's keeper onto a frame the user had already
@@ -91,15 +126,53 @@ final class IOSCleanupAScanTests: XCTestCase {
     // MARK: - Bursts: deterministic group order
 
     func testRebuildGroupsOrdersEqualSizeBurstsByIdentifier() {
-        let groups = BurstSelectionPolicy.rebuildGroups(from: [
-            "zeta": [makeAsset(id: "z1"), makeAsset(id: "z2")],
-            "alpha": [makeAsset(id: "a1"), makeAsset(id: "a2")],
-            "big": [makeAsset(id: "b1"), makeAsset(id: "b2"), makeAsset(id: "b3")]
-        ])
-        XCTAssertEqual(groups.map(\.id), ["big", "alpha", "zeta"])
+        let ids = ["zeta", "alpha", "mid"]
+        for shape in 0..<64 {
+            let counts = [shape % 4, shape / 4 % 4, shape / 16]
+            let rows = ids.indices.map { i in
+                (ids[i], (0..<counts[i]).map { makeAsset(id: "\(ids[i])-\($0)") })
+            }
+            let expected = (1...3).reversed().flatMap { size in
+                ids.indices.filter { counts[$0] == size }.map { ids[$0] }.sorted()
+            }
+            for start in rows.indices {
+                let rotated = rows.indices.map { rows[($0 + start) % rows.count] }
+                let actual = BurstSelectionPolicy.rebuildGroups(from: Dictionary(uniqueKeysWithValues: rotated))
+                XCTAssertEqual(actual.map(\.id), expected)
+            }
+        }
     }
 
     // MARK: - Bursts: one fetch at a time
+
+    func testSharedFetchCounterCountsEveryIndependentBurstLoadAcrossConcurrentWaves() async {
+        for width in [1, 8, 32, 64] {
+            let counter = FetchCounter()
+            let asset = makeAsset(id: "fixture")
+            let models = (0..<width).map { index in
+                BurstCleanerViewModel(fetchBursts: {
+                    await counter.increment()
+                    return ["burst-\(index)": [asset]]
+                })
+            }
+            // Every independent model fetches once. Revisiting a loaded model
+            // does no work, and each subsequent explicit refresh fetches again.
+            for wave in 0..<4 {
+                await withTaskGroup(of: Void.self) { tasks in
+                    for model in models {
+                        tasks.addTask {
+                            if wave < 2 { await model.loadIfNeeded() } else { await model.refresh() }
+                        }
+                    }
+                }
+                let actual = await counter.count
+                XCTAssertEqual(actual, width * max(1, wave))
+                for (index, model) in models.enumerated() {
+                    XCTAssertEqual(model.groups.map(\.id), ["burst-\(index)"])
+                }
+            }
+        }
+    }
 
     func testOverlappingLoadAndRefreshRunOneFetch() async {
         let counter = FetchCounter()
@@ -119,6 +192,38 @@ final class IOSCleanupAScanTests: XCTestCase {
     }
 
     // MARK: - Duplicates and Similar: items vanish during review
+
+    func testLibraryChangeNeverDiscardsAFinishedSimilarOrDuplicateScan() {
+        defer { ScanResults.resetForTesting() }
+        let assets = [makeAsset(id: "a"), makeAsset(id: "b")]
+        for count in 0...3 {
+            for changes in 0...3 {
+                let epoch = ScanResults.epoch
+                let similar = SimilarPhotosViewModel()
+                let duplicate = DuplicateFinderViewModel()
+                similar.scanState = .scanning(0.9)
+                duplicate.scanState = .scanning(0.9)
+                let ids = (0..<count).map { String($0) }
+                let found = ids.map { SimilarGroup(id: $0, assets: assets, bestAssetId: "a") }
+                similar.groups = found
+                duplicate.exactGroups = ids.map { DuplicateGroup(id: $0, assets: assets, bestAssetId: "a", type: .exact) }
+                duplicate.visualGroups = ids.map { DuplicateGroup(id: $0, assets: assets, bestAssetId: "a", type: .visual) }
+                for _ in 0..<changes { ScanResults.invalidate() }
+                let current = changes == 0
+                // Both scans publish whatever the library did: each reconciles its
+                // groups with the library before it finishes, so a change no longer
+                // discards them. The return value says whether the library moved
+                // since `epoch`.
+                XCTAssertEqual(similar.finishScan(groups: found, epoch: epoch, restoringSelection: nil), current)
+                XCTAssertEqual(duplicate.finishScan(epoch: epoch), current)
+                XCTAssertEqual(similar.scanState, .completed)
+                XCTAssertEqual(duplicate.scanState, .completed)
+                XCTAssertEqual(similar.groups.map(\.id), ids)
+                XCTAssertEqual(duplicate.exactGroups.map(\.id), ids)
+                XCTAssertEqual(duplicate.visualGroups.map(\.id), ids)
+            }
+        }
+    }
 
     func testDuplicatePruneRemovesGoneItemsAndDropsSmallGroups() {
         let viewModel = DuplicateFinderViewModel()
@@ -180,52 +285,53 @@ final class IOSCleanupAScanTests: XCTestCase {
         XCTAssertTrue(viewModel.selectedForDeletion.isEmpty)
     }
 
-    func testSimilarResumeRestoresExplicitDeletionMarksButFreshScanStartsEmpty() {
-        let group = SimilarGroup(
-            id: "g",
-            assets: [makeAsset(id: "a"), makeAsset(id: "b"), makeAsset(id: "c")],
-            bestAssetId: "a",
-            qualityScores: [:],
-            bestReason: .bestOverall
-        )
-
-        let resumed = SimilarPhotosViewModel.selectionAfterScan(
-            resumeSelection: ["a", "b", "gone"],
-            groups: [group]
-        )
-        XCTAssertEqual(resumed, ["b"])
-
-        let fresh = SimilarPhotosViewModel.selectionAfterScan(
-            resumeSelection: nil,
-            groups: [group]
-        )
-        XCTAssertTrue(fresh.isEmpty)
+    func testSimilarResumeKeepsOnlyVisibleExplicitMarksThatAreStillSafe() {
+        let ids = ["a", "b", "c", "d"]
+        let assets = ids.map { makeAsset(id: $0) }
+        for leftKeeper in 0..<2 {
+            for rightKeeper in 2..<4 {
+                let groups = [
+                    SimilarGroup(id: "left", assets: Array(assets[0..<2]), bestAssetId: ids[leftKeeper]),
+                    SimilarGroup(id: "right", assets: Array(assets[2..<4]), bestAssetId: ids[rightKeeper])
+                ]
+                for mask in 0..<16 {
+                    var marked = Set(ids.indices.filter { mask & (1 << $0) != 0 }.map { ids[$0] })
+                    marked.insert("no-longer-visible")
+                    for visible in [groups, [groups[0]], [groups[1]], []] {
+                        let restored = SimilarPhotosViewModel.selectionAfterScan(resumeSelection: marked, groups: visible)
+                        let expected = Set(visible.flatMap { group in
+                            group.assets.map(\.id).filter { $0 != group.bestAssetId && marked.contains($0) }
+                        })
+                        XCTAssertEqual(restored, expected)
+                        XCTAssertEqual(SimilarPhotosViewModel.selectionAfterScan(resumeSelection: nil, groups: visible), [])
+                    }
+                }
+            }
+        }
     }
 
     func testSmartCategoriesMergePreservesCheckpointAssetOrder() {
-        let resumed = CategorizedPhoto(
-            id: "b",
-            asset: makeAsset(id: "b"),
-            categories: [.documents],
-            contentLabels: [:],
-            wasAnalyzed: true
-        )
-        let newlyAnalyzed = CategorizedPhoto(
-            id: "a",
-            asset: makeAsset(id: "a"),
-            categories: [.nature],
-            contentLabels: [:],
-            wasAnalyzed: true
-        )
-
-        let merged = SmartCategoriesViewModel.orderedCategorizedPhotos(
-            [resumed, newlyAnalyzed],
-            assetIds: ["a", "b"]
-        )
-
-        XCTAssertEqual(merged.map(\.id), ["a", "b"])
-        XCTAssertEqual(merged.first?.categories, [.nature])
-        XCTAssertEqual(merged.last?.categories, [.documents])
+        let ids = ["a", "b", "c", "d"]
+        let snapshots = [ids, Array(ids.reversed()), ["c", "a"], ["a", "b", "a", "c"], []]
+        for mask in 0..<16 {
+            let resumed = ids.indices.filter { mask & (1 << $0) != 0 }.map { ids[$0] }
+            let newer = ids.reversed().filter { !resumed.contains($0) || $0 == "b" }
+            let photos = [(resumed, PhotoCategory.documents), (Array(newer), .nature)].flatMap { keys, category in
+                keys.map { CategorizedPhoto(id: $0, asset: makeAsset(id: $0), categories: [category]) }
+            }
+            for snapshot in snapshots {
+                let merged = SmartCategoriesViewModel.orderedCategorizedPhotos(photos, assetIds: snapshot)
+                let expected = ids.sorted {
+                    let left = snapshot.lastIndex(of: $0) ?? Int.max
+                    let right = snapshot.lastIndex(of: $1) ?? Int.max
+                    return left == right ? $0 < $1 : left < right
+                }
+                XCTAssertEqual(merged.map(\.id), expected)
+                for photo in merged {
+                    XCTAssertEqual(photo.categories, [resumed.contains(photo.id) ? .documents : .nature])
+                }
+            }
+        }
     }
 
     // MARK: - Large Files: a complete share clears the earlier shortfall
@@ -235,22 +341,26 @@ final class IOSCleanupAScanTests: XCTestCase {
             .appendingPathComponent("\(PhotoLibraryService.shareExportFolderPrefix)ios-cleanup-a-test-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
-        let urls = [folder.appendingPathComponent("a.jpg"), folder.appendingPathComponent("b.jpg")]
-        var returned = [urls[0]]
-        let viewModel = LargeFilesViewModel(shareExporter: { _, _ in (folder, returned) })
-        viewModel.assets = [makeAsset(id: "a", fileSize: 1_000_000_000), makeAsset(id: "b", fileSize: 1_000_000_000)]
-        viewModel.selectedIds = ["a", "b"]
-
-        viewModel.startShare()
-        while viewModel.isPreparingShare { await Task.yield() }
-        XCTAssertNotNil(viewModel.errorMessage, "one of two items came back, so the shortfall is reported")
-        viewModel.cleanupShareExport()
-
-        returned = urls
-        viewModel.startShare()
-        while viewModel.isPreparingShare { await Task.yield() }
-        XCTAssertNil(viewModel.errorMessage, "a complete export clears the earlier shortfall")
-        viewModel.cleanupShareExport()
+        let urls = ["a", "b", "c"].map { folder.appendingPathComponent("\($0).jpg") }
+        for shortCount in 1..<urls.count {
+            for intervening in [nil, "another operation failed"] {
+                var returned = Array(urls.prefix(shortCount))
+                let model = LargeFilesViewModel(shareExporter: { _, _ in (folder, returned) })
+                model.assets = ["a", "b", "c"].map { makeAsset(id: $0, fileSize: 1_000_000_000) }
+                model.selectedIds = ["a", "b", "c"]
+                model.startShare()
+                while model.isPreparingShare { await Task.yield() }
+                XCTAssertEqual(model.errorMessage, LargeFilesViewModel.shareShortfallMessage(requested: 3, returned: shortCount))
+                model.cleanupShareExport()
+                if let intervening { model.errorMessage = intervening }
+                returned = urls
+                model.startShare()
+                while model.isPreparingShare { await Task.yield() }
+                XCTAssertEqual(model.errorMessage, intervening)
+                XCTAssertNil(model.lastShareShortfall)
+                model.cleanupShareExport()
+            }
+        }
     }
 
     // MARK: - Delete confirmations share one title pattern
@@ -311,6 +421,10 @@ final class IOSCleanupAScanTests: XCTestCase {
         XCTAssertEqual(outcome.removed, ["a"])
         XCTAssertNotNil(outcome.errorMessage)
     }
+
+    // The cancelled-retry reporting that used to be tested here moved to
+    // `PhotoDeletionRetryTests`, now that the fallback deletes in bisecting
+    // chunks instead of one asset at a time.
 
     func testDeleteCancellationIsSilent() async {
         let outcome = await CleanupDeletion.delete(

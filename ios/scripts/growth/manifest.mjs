@@ -12,10 +12,8 @@
  *
  * Every string here resolves from one of two already-translated sources:
  *
- *   - `Tidybyte/Resources/Localizable.xcstrings` — 778 keys in 20 languages,
- *     the app's own UI wording.
- *   - `docs/appstore/listings.json` — the App Store listing fields, also in 20
- *     languages.
+ *   - `Tidybyte/Resources/Localizable.xcstrings` — the app's own UI wording.
+ *   - `docs/appstore/listings.json` — the App Store listing fields.
  *
  * Nothing is newly translated for marketing. That is deliberate: Apple requires
  * text in a creative asset to be localized for every language the app supports,
@@ -29,6 +27,7 @@
 
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
+import { generateCatalogs } from '../localization/build-catalog.mjs';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -50,13 +49,14 @@ export const RENDER_SOURCE_PATHS = [
   LISTINGS_PATH,
   SHORTCUTS_PATH,
   fileURLToPath(import.meta.url),
+  fileURLToPath(new URL('./build-assets.mjs', import.meta.url)),
+  join(ROOT, '../website/public/assets/fonts/fredoka-var-latin.woff2'),
+  join(ROOT, '../website/public/assets/fonts/fredoka-var-latin-ext.woff2'),
 ];
 
-/** Must match `scripts/localization/plural-categories.mjs`. */
-export const LANGUAGES = [
-  'en', 'hi', 'bn', 'ta', 'te', 'mr', 'gu', 'kn', 'ml', 'pa',
-  'es', 'fr', 'de', 'pt-BR', 'it', 'ja', 'ko', 'zh-Hans', 'ru', 'ar', 'he',
-];
+// App languages are the source of truth for creative assets. Storefront-only
+// translations such as es-MX do not add a creative language here.
+export { LANGUAGES } from '../localization/plural-categories.mjs';
 
 /**
  * Per-script font stacks for the text layer.
@@ -70,6 +70,7 @@ export const LANGUAGES = [
  * These are the fonts the App Store review team's own machine will have, so the
  * asset renders the way a native reader expects.
  */
+const LATIN_STACK = "'Fredoka', -apple-system, 'Helvetica Neue', sans-serif";
 export const FONT_STACKS = {
   en: "'Fredoka', -apple-system, 'Helvetica Neue', sans-serif",
   es: "'Fredoka', -apple-system, 'Helvetica Neue', sans-serif",
@@ -92,10 +93,25 @@ export const FONT_STACKS = {
   ja: "'Hiragino Sans', 'Hiragino Kaku Gothic ProN', -apple-system, sans-serif",
   ko: "'Apple SD Gothic Neo', -apple-system, sans-serif",
   'zh-Hans': "'PingFang SC', 'Hiragino Sans GB', -apple-system, sans-serif",
+  'zh-Hant': "'PingFang TC', 'Heiti TC', -apple-system, sans-serif",
+  id: LATIN_STACK,
+  vi: LATIN_STACK,
+  th: "'Thonburi', -apple-system, sans-serif",
+  tr: LATIN_STACK,
+  pl: LATIN_STACK,
+  nl: LATIN_STACK,
+  uk: "'Helvetica Neue', -apple-system, sans-serif",
+  ms: LATIN_STACK,
+  ro: LATIN_STACK,
+  cs: LATIN_STACK,
+  el: "'Helvetica Neue', -apple-system, sans-serif",
+  sv: LATIN_STACK,
+  ur: "'Noto Nastaliq Urdu', 'Geeza Pro', -apple-system, sans-serif",
+  or: "'Oriya Sangam MN', 'Noto Sans Oriya', -apple-system, sans-serif",
 };
 
 /** Languages written right to left. */
-export const RTL_LANGUAGES = new Set(['ar', 'he']);
+export const RTL_LANGUAGES = new Set(['ar', 'he', 'ur']);
 
 /**
  * Apple's accepted pixel dimensions per surface, and the size this pipeline
@@ -174,25 +190,6 @@ export function artSide(art) {
 
 
 /**
- * Where each surface's copy comes from.
- *
- * `catalog` reads a key from the app's String Catalog. `listing` reads a field
- * from the App Store listing data. `literal` is for the app's own name, which is
- * never translated.
- */
-function readCatalog() {
-  return JSON.parse(readFileSync(CATALOG_PATH, 'utf8')).strings ?? {};
-}
-
-function readListings() {
-  return JSON.parse(readFileSync(LISTINGS_PATH, 'utf8'));
-}
-
-function readShortcuts() {
-  return JSON.parse(readFileSync(SHORTCUTS_PATH, 'utf8')).strings ?? {};
-}
-
-/**
  * Resolves one copy reference for one language.
  *
  * Returns the English source when a translation is missing, and records the miss
@@ -247,10 +244,11 @@ export function resolveCopy(ref, language, sources, missing) {
 }
 
 export function loadSources() {
+  const { app, shortcuts } = generateCatalogs();
   return {
-    catalog: readCatalog(),
-    listings: readListings(),
-    shortcuts: readShortcuts(),
+    catalog: app.strings,
+    listings: JSON.parse(readFileSync(LISTINGS_PATH, 'utf8')),
+    shortcuts: shortcuts.strings,
   };
 }
 
@@ -481,4 +479,29 @@ export function planAssets() {
     }
   }
   return plan;
+}
+
+/** A reproducible per-surface inventory shared by rendering and manifest refresh. */
+export function surfaceManifest(surface, assets) {
+  return {
+    surface: surface.id,
+    title: surface.title,
+    purpose: surface.purpose,
+    generatedFrom: {
+      art: [...new Set(assets.map((asset) => artPath(asset.art)))],
+      copy: 'Tidybyte/Resources/Localizable.xcstrings + docs/appstore/listings.json',
+    },
+    assets: assets
+      .map((asset) => ({
+        group: asset.group,
+        spec: asset.specId,
+        specLabel: asset.spec.label,
+        ratio: asset.spec.ratio,
+        width: asset.spec.target.width,
+        height: asset.spec.target.height,
+        language: asset.language,
+        file: `by-language/${asset.group}--${asset.specId}--${asset.language}.png`,
+      }))
+      .sort((x, y) => x.group.localeCompare(y.group) || x.spec.localeCompare(y.spec) || x.language.localeCompare(y.language)),
+  };
 }

@@ -9,6 +9,21 @@ final class AlbumSheetState {
     private(set) var isLoading = true
     private var loadToken = 0
 
+    enum Edit: CaseIterable { case add, create }
+    private(set) var edit: Edit?
+
+    /// Reserve the operation in the button callback, before another tap or a
+    /// queued task can start a second Photos change.
+    @discardableResult
+    func perform(_ edit: Edit, action: @escaping @MainActor () async -> Void) -> Task<Void, Never>? {
+        guard self.edit == nil else { return nil }
+        self.edit = edit
+        return Task {
+            defer { self.edit = nil }
+            await action()
+        }
+    }
+
     func load(_ fetch: () async -> (albums: [AlbumInfo], emptyReason: AlbumListEmptyReason?)) async {
         loadToken += 1
         let token = loadToken

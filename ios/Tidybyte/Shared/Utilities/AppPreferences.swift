@@ -146,10 +146,15 @@ enum AppPreferences {
     /// Brazil, Saturday across much of the Middle East). Reading it from the
     /// device calendar means a fresh install opens the picker on the day the
     /// user's own calendar starts with.
-    static func reminderWeekday(in defaults: UserDefaults = .standard) -> Int {
+    static func reminderWeekday(in defaults: UserDefaults = .standard, firstWeekday: Int? = nil) -> Int {
         let stored = defaults.integer(forKey: Key.reminderWeekday)
-        guard (1...7).contains(stored) else { return Formatters.firstWeekday() }
-        return stored
+        return (1...7).contains(stored) ? stored : (firstWeekday ?? Formatters.firstWeekday())
+    }
+
+    /// The picker stores the same valid weekday the scheduler uses, including on a fresh install.
+    static func prepareReminderWeekday(in defaults: UserDefaults = .standard, firstWeekday: Int? = nil) {
+        let day = reminderWeekday(in: defaults, firstWeekday: firstWeekday)
+        defaults.set(day, forKey: Key.reminderWeekday)
     }
 
     static func saveReminderWeekday(_ weekday: Int, in defaults: UserDefaults = .standard) {
@@ -295,12 +300,20 @@ enum AppPreferences {
     /// milestone, AND the cooldown has elapsed (a never-prompted install has
     /// no cooldown).
     static func shouldRequestReview(successCount: Int, lastPromptAt: Date?, hasRated: Bool = false, now: Date = .now) -> Bool {
-        guard !hasRated else { return false }
         let isMilestone = reviewMilestones.contains(successCount)
             || (successCount > 0 && successCount % 50 == 0)
-        guard isMilestone else { return false }
+        return isMilestone && canPresentReview(lastPromptAt: lastPromptAt, hasRated: hasRated, now: now)
+    }
+
+    static func canPresentReview(lastPromptAt: Date?, hasRated: Bool, now: Date) -> Bool {
+        guard !hasRated else { return false }
         guard let lastPromptAt else { return true }
         return now.timeIntervalSince(lastPromptAt) >= TimeInterval(reviewPromptCooldownDays * 24 * 60 * 60)
+    }
+
+    static func lastReviewPromptDate(in defaults: UserDefaults) -> Date? {
+        let interval = defaults.double(forKey: Key.lastReviewPromptAt)
+        return interval == 0 ? nil : Date(timeIntervalSince1970: interval)
     }
 
     /// Records one fully-successful happy-path action. Callers must only invoke
@@ -311,11 +324,9 @@ enum AppPreferences {
     static func recordSuccessfulAction(now: Date = .now, in defaults: UserDefaults = .standard) -> Bool {
         let count = successfulActionCount(in: defaults) + 1
         defaults.set(count, forKey: Key.successfulActionCount)
-        let interval = defaults.double(forKey: Key.lastReviewPromptAt)
-        let lastPromptAt: Date? = interval == 0 ? nil : Date(timeIntervalSince1970: interval)
         return shouldRequestReview(
             successCount: count,
-            lastPromptAt: lastPromptAt,
+            lastPromptAt: lastReviewPromptDate(in: defaults),
             hasRated: hasRatedApp(in: defaults),
             now: now
         )

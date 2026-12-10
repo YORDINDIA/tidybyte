@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 import SwiftData
 @testable import Tidybyte
@@ -31,6 +32,68 @@ final class SwipeFlowRegressionTests: XCTestCase {
         return viewModel
     }
 
+    @Observable fileprivate final class DisplayInput { var scale: CGFloat = 1 }
+
+    private struct ScaledDeck: View {
+        let model: SwipeSessionViewModel
+        let input: DisplayInput
+        var body: some View {
+            SwipeCardDeck(viewModel: model, onUndoHint: { _ in })
+                .frame(width: 320, height: 480)
+                .environment(\.dynamicTypeSize, .accessibility1)
+                .environment(\.displayScale, input.scale)
+        }
+    }
+
+    func testScaleOnlyChangesRepublishTheDeckTargetAndReplaceTheCacheAtThoseExactSizes() async throws {
+        let deck = try makeViewModel(assetCount: 0)
+        let input = DisplayInput()
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIHostingController(rootView: ScaledDeck(model: deck, input: input))
+        window.isHidden = false
+        defer { window.isHidden = true }
+        func waitFor(_ condition: () -> Bool) async -> Bool {
+            let deadline = ContinuousClock.now.advanced(by: .seconds(3))
+            while !condition(), ContinuousClock.now < deadline { try? await Task.sleep(for: .milliseconds(10)) }
+            return condition()
+        }
+        let measured = await waitFor { deck.renderTarget != .zero }
+        guard measured else { return XCTFail("The mounted deck did not publish its initial target") }
+        let points = deck.renderTarget
+        var observedTargets = [points]
+        for scale: CGFloat in [2, 3, 1, 3, 2] {
+            input.scale = scale
+            let expected = CGSize(width: points.width * scale, height: points.height * scale)
+            let updated = await waitFor { deck.renderTarget == expected }
+            guard updated else { return XCTFail("Scale \(scale) did not republish the unchanged point-size deck") }
+            observedTargets.append(deck.renderTarget)
+        }
+
+        // Replay the mounted deck's targets through a populated session; only the PhotoKit I/O is replaced.
+        for count in [1, 9, 12] {
+            let session = try makeViewModel(assetCount: count)
+            let windowIDs = Set(session.assets.prefix(10).map(\.id))
+            var starts = [CGSize](), stops = [CGSize]()
+            session.startImageCache = { ids, target in
+                XCTAssertEqual(Set(ids), windowIDs)
+                starts.append(target)
+            }
+            session.stopImageCache = { ids, target in
+                XCTAssertEqual(Set(ids), windowIDs)
+                stops.append(target)
+            }
+            for (index, target) in observedTargets.enumerated() {
+                session.updateRenderTarget(target)
+                session.updateRenderTarget(target)
+                let delivered = await waitFor { starts.count >= index + 1 && stops.count >= index }
+                XCTAssertTrue(delivered)
+                XCTAssertEqual(starts, Array(observedTargets.prefix(index + 1)))
+                XCTAssertEqual(stops, Array(observedTargets.prefix(index)))
+            }
+        }
+    }
+
     // MARK: - SWIPE-05: back-to-back swipes
 
     /// A swipe applies its decision at commit time (the fling is only visual),
@@ -45,6 +108,110 @@ final class SwipeFlowRegressionTests: XCTestCase {
         XCTAssertEqual(vm.pendingDeletionIds, ["asset-0"])
         XCTAssertEqual(vm.undoStack.map(\.asset.id), ["asset-0", "asset-1"])
         XCTAssertEqual(vm.undoStack.map(\.decision), [.deleted, .kept])
+    }
+
+    func testDragReleaseAfterUndoSkipOrMutationOnlyDecidesTheDraggedPhoto() async throws {
+        enum DuringDrag: CaseIterable { case unchanged, undo, skip }
+        let started = CGSize(width: 45, height: -3)
+        let latest = CGSize(width: 175, height: -6)
+        for change in DuringDrag.allCases {
+            for mutation in [false, true] {
+                for direction in [SwipeDirection.delete, .keep, nil] {
+                    let session = try makeViewModel(assetCount: 4)
+                    session.loadDetails = { _ in [:] }
+                    session.swipeLeft()
+                    let dragged = try XCTUnwrap(session.currentAsset?.id)
+                    let motion = CardMotion()
+                    motion.dragChanged(dragged, in: session, translation: started)
+                    XCTAssertTrue(motion.isDragging)
+                    XCTAssertEqual(motion.offset, started)
+                    switch change {
+                    case .unchanged: break
+                    case .undo: await session.undo()
+                    case .skip: session.skip()
+                    }
+                    session.isPerformingMutation = mutation
+                    let canDecide = change == .unchanged && !mutation
+                    motion.dragChanged(dragged, in: session, translation: latest)
+                    XCTAssertEqual(motion.offset, canDecide ? latest : started)
+                    let marks = session.pendingDeletionIds
+                    let index = session.currentIndex
+                    var committed: [String] = []
+                    motion.dragEnded(dragged, in: session, direction: direction, returnAnimation: nil) { decision in
+                        if let id = session.currentAsset?.id { committed.append(id) }
+                        if decision == .delete { session.swipeLeft() } else { session.swipeRight() }
+                    }
+                    XCTAssertFalse(motion.isDragging)
+                    let accepted = canDecide && direction != nil
+                    XCTAssertEqual(committed, accepted ? [dragged] : [])
+                    XCTAssertEqual(session.currentIndex, index + (accepted ? 1 : 0))
+                    XCTAssertEqual(session.pendingDeletionIds, accepted && direction == .delete ? marks + [dragged] : marks)
+                    if !accepted { XCTAssertEqual(motion.offset, .zero) }
+                }
+            }
+        }
+    }
+
+    func testToastUndoChecksItsNamedMarkBeforeChangingTheSession() throws {
+        enum History: CaseIterable { case marked, newerMark, newerSkip, discarded, unmarked }
+        enum Blocker: CaseIterable { case none, mutation, album, deletion }
+        for history in History.allCases {
+            for blocker in Blocker.allCases {
+                let session = try makeViewModel(assetCount: 4)
+                session.loadDetails = { _ in [:] }
+                let named = try XCTUnwrap(session.currentAsset?.id)
+                session.swipeLeft()
+                switch history {
+                case .marked: break
+                case .newerMark: session.swipeLeft()
+                case .newerSkip: session.skip()
+                case .discarded: session.discardPendingDeletions()
+                case .unmarked: session.unmarkPendingDeletion(id: named)
+                }
+                session.isPerformingMutation = blocker == .mutation
+                session.showAlbumPicker = blocker == .album
+                session.isDeletingBatch = blocker == .deletion
+                let index = session.currentIndex
+                let marks = session.pendingDeletionIds
+                let stack = session.undoStack.map(\.asset.id)
+                let result = session.undoMark(for: named)
+                let expected: SwipeSessionViewModel.MarkedPhotoUndo
+                switch history {
+                case .discarded, .unmarked: expected = .unavailable
+                case .newerMark, .newerSkip: expected = .newerAction
+                case .marked: expected = blocker == .none ? .undone : .busy
+                }
+                XCTAssertEqual(result, expected)
+                XCTAssertEqual(session.currentIndex, expected == .undone ? index - 1 : index)
+                XCTAssertEqual(session.pendingDeletionIds, expected == .undone ? [] : marks)
+                XCTAssertEqual(session.undoStack.map(\.asset.id), expected == .undone ? [] : stack)
+                if expected == .undone {
+                    XCTAssertEqual(session.currentAsset?.id, named)
+                    XCTAssertEqual(session.undoMark(for: named), .unavailable)
+                }
+            }
+        }
+    }
+
+    func testTheNextSwipeAfterToastUndoActsOnTheRestoredCard() throws {
+        for next in [SwipeDirection.delete, .keep, .skip] {
+            let session = try makeViewModel(assetCount: 3)
+            session.loadDetails = { _ in [:] }
+            let named = try XCTUnwrap(session.currentAsset?.id)
+            session.swipeLeft()
+            XCTAssertEqual(session.undoMark(for: named), .undone)
+            switch next {
+            case .delete: session.swipeLeft()
+            case .keep: session.swipeRight()
+            case .skip: session.skip()
+            case .album: return XCTFail("An album decision requires its picker")
+            }
+            XCTAssertEqual(session.currentIndex, 1)
+            XCTAssertEqual(session.undoStack.map(\.asset.id), [named])
+            XCTAssertEqual(session.pendingDeletionIds, next == .delete ? [named] : [])
+            let expected: SwipeDecision = next == .delete ? .deleted : next == .keep ? .kept : .skipped
+            XCTAssertEqual(session.undoStack.last?.decision, expected)
+        }
     }
 
     func testSwipeDirectionCommitPolicy() {
@@ -289,6 +456,27 @@ final class SwipeFlowRegressionTests: XCTestCase {
                 XCTAssertFalse(
                     stamps.keep > 0 && stamps.delete > 0,
                     "DELETE and KEEP must never be lit at the same time"
+                )
+            }
+        }
+    }
+
+    func testOnboardingArrowsMatchThePhysicalSwipeActions() {
+        for isRightToLeft in [false, true] {
+            let arrows = OnboardingView.gesturePreviewArrows(isRightToLeft: isRightToLeft)
+            let cases: [(String, SwipeDirection)] = [(arrows.delete, .delete), (arrows.keep, .keep)]
+            for (symbol, expected) in cases {
+                XCTAssertTrue(["arrow.left", "arrow.right"].contains(symbol))
+                let drag = CGSize(width: symbol == "arrow.left" ? -200 : 200, height: 0)
+                XCTAssertEqual(
+                    SwipeDirection.resolve(
+                        translation: drag,
+                        predicted: .zero,
+                        cardWidth: 300,
+                        cardHeight: 300,
+                        isRightToLeft: isRightToLeft
+                    ),
+                    expected
                 )
             }
         }

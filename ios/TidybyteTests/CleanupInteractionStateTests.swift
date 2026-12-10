@@ -10,6 +10,39 @@ final class CleanupInteractionStateTests: XCTestCase {
         super.setUp()
         ScanResults.resetForTesting()
     }
+    // #51. Old progress, completion and cancellation callbacks may arrive in any order.
+    func testOnlyTheLatestRunnerCanChangeItsSession() {
+        let tools: [CleanupTool] = [.blurry, .duplicates, .similar, .smartCategories, .textPhotos]
+        for tool in tools {
+            for first in 0..<3 {
+                for second in 0..<3 {
+                    let coordinator = ScanSessionCoordinator()
+                    let previous = ScanRunner(), current = ScanRunner()
+                    coordinator.attach(tool)
+                    coordinator.didStart(previous)
+                    coordinator.didStart(current)
+                    coordinator.didProgress(current, progress: 0.5)
+                    coordinator.detach(tool)
+                    for event in [first, second] {
+                        switch event {
+                        case 0: coordinator.didProgress(previous, progress: 0.1)
+                        case 1: coordinator.didFinish(previous)
+                        default: coordinator.didCancel(previous)
+                        }
+                        XCTAssertFalse(coordinator.shouldPreserve(previous))
+                        XCTAssertTrue(coordinator.shouldPreserve(current))
+                        XCTAssertEqual(coordinator.session(for: tool)?.progress, 0.5)
+                    }
+                    coordinator.attach(tool)
+                    coordinator.didFinish(current)
+                    XCTAssertFalse(coordinator.isRunning(tool))
+                    coordinator.didStart(previous)
+                    XCTAssertTrue(coordinator.isRunning(tool), "A rescan on the same screen must be registered")
+                }
+            }
+        }
+    }
+
     func testDuplicateSetBestPreservesMultipleKeptPhotos() {
         let viewModel = DuplicateFinderViewModel()
         let first = makeAsset(id: "first")
@@ -45,14 +78,23 @@ final class CleanupInteractionStateTests: XCTestCase {
     /// Group Select: every photo but the keeper, favorites included, only in
     /// that group; a second tap clears it; a marked keeper is cleared too.
     func testSelectionStateToggleGroup() {
-        var state = SelectionState(ids: ["other", "keeper"])
-        XCTAssertFalse(state.isGroupMarked(["keeper", "b", "fav"], keeper: "keeper"))
-        state.toggleGroup(["keeper", "b", "fav"], keeper: "keeper")
-        XCTAssertEqual(state.ids, ["other", "b", "fav"])
-        XCTAssertTrue(state.isGroupMarked(["keeper", "b", "fav"], keeper: "keeper"))
-        state.toggleGroup(["keeper", "b", "fav"], keeper: "keeper")
-        XCTAssertEqual(state.ids, ["other"])
-        XCTAssertFalse(state.isGroupMarked(["keeper"], keeper: "keeper"), "a group with no extras is never marked")
+        // #45, #47. Generate all starting selections and keeper choices.
+        let ids = ["a", "b", "c", "d"]
+        for size in 1...ids.count {
+            let group = Array(ids.prefix(size))
+            for keeper in group {
+                let extras = Set(group).subtracting([keeper])
+                for mask in 0..<(1 << ids.count) {
+                    let initial = Set(ids.indices.filter { mask & (1 << $0) != 0 }.map { ids[$0] })
+                    var state = SelectionState(ids: initial)
+                    let fullyMarked = !extras.isEmpty && extras.isSubset(of: initial)
+                    XCTAssertEqual(state.isGroupMarked(group, keeper: keeper), fullyMarked)
+                    state.toggleGroup(group, keeper: keeper)
+                    XCTAssertEqual(state.ids.subtracting(group), initial.subtracting(group))
+                    XCTAssertEqual(state.ids.intersection(group), fullyMarked ? [] : extras)
+                }
+            }
+        }
     }
 
     /// Similar: Select marks a favorite too (Select All does not), and acts on
@@ -150,17 +192,17 @@ final class CleanupInteractionStateTests: XCTestCase {
     /// republish its pre-change count, so the home badge advertised results that
     /// no longer existed.
     func testScanResultRecordedBeforeALibraryChangeIsNotPublished() {
-        let staleEpoch = ScanResults.epoch
+        let staleScan = ScanResults.captureStart(for: .blurry)
         // The library changed: cached counts expire and a new epoch starts.
         ScanResults.invalidate()
         XCTAssertNil(ScanResults.counts[.blurry], "invalidate must expire the cached count")
 
         // The pre-change scan finishes late: its count is dropped.
-        ScanResults.record(.blurry, count: 12, epoch: staleEpoch)
+        ScanResults.record(count: 12, from: staleScan)
         XCTAssertNil(ScanResults.counts[.blurry], "a pre-change scan must not republish")
 
         // A scan that started after the change publishes normally.
-        ScanResults.record(.blurry, count: 7, epoch: ScanResults.epoch)
+        ScanResults.record(count: 7, from: ScanResults.captureStart(for: .blurry))
         XCTAssertEqual(ScanResults.counts[.blurry], 7)
     }
 
@@ -181,7 +223,7 @@ final class CleanupInteractionStateTests: XCTestCase {
     /// Finished scans expire on change; counts derived from the current list
     /// (a tool's own delete or prune) survive it.
     func testLibraryChangedAdvancesTheEpochOncePerGeneration() {
-        ScanResults.record(.screenshots, count: 3, epoch: ScanResults.epoch)
+        ScanResults.record(count: 3, from: ScanResults.captureStart(for: .screenshots))
 
         let generation = 70_001
         ScanResults.libraryChanged(to: generation)
@@ -189,7 +231,7 @@ final class CleanupInteractionStateTests: XCTestCase {
 
         // Re-observing the same generation advances nothing: a scan published
         // now stays visible.
-        ScanResults.record(.screenshots, count: 3, epoch: ScanResults.epoch)
+        ScanResults.record(count: 3, from: ScanResults.captureStart(for: .screenshots))
         ScanResults.libraryChanged(to: generation)
         XCTAssertEqual(ScanResults.counts[.screenshots], 3)
 
@@ -210,9 +252,9 @@ final class CleanupInteractionStateTests: XCTestCase {
     /// while a count derived from the current list — a tool's own delete or
     /// prune — survives it.
     func testCountDerivedAfterTheChangeSurvivesLibraryChanged() {
-        let staleEpoch = ScanResults.epoch
+        let staleScan = ScanResults.captureStart(for: .blurry)
         ScanResults.libraryChanged(to: 70_002)
-        ScanResults.record(.blurry, count: 12, epoch: staleEpoch)
+        ScanResults.record(count: 12, from: staleScan)
         XCTAssertNil(ScanResults.counts[.blurry], "a pre-change scan must not republish")
 
         ScanResults.record(.blurry, count: 7)

@@ -59,19 +59,26 @@ final class MacMonitorScanTests: XCTestCase {
     /// A short id that matches two operations must not restore both.
     func testAmbiguousShortUndoIDRestoresNothing() async throws {
         let store = try SQLiteStore.inMemory()
-        // The second operation's only record is already restored. It still matches the short id.
-        for (index, operation) in ["op-ambig-A-000001", "op-ambig-B-000002"].enumerated() {
-            try await store.saveUndoRecord(UndoRecord(
-                id: "undo-ambig-\(index)", operationLogID: operation, inverseAction: .restore,
-                restoreURL: nil, trashURL: nil, validUntil: nil, status: index == 0 ? .available : .restored
-            ))
-        }
         let kit = MCPKit(store: store)
-        let result = try toolResult(await handle(kit, Self.toolCall(id: "u", name: "undo", arguments: [
-            "operation_log_id": "op-ambig", "confirm": true
-        ])))
-        XCTAssertTrue(result.isError)
-        XCTAssertTrue(result.text.contains("more than one"), "Expected the ambiguity error, got: \(result.text)")
+        let statuses: [UndoStatus] = [.available, .restored, .expired, .pending, .notUndoable, .partiallyUndoable]
+        for (left, first) in statuses.enumerated() {
+            for (right, second) in statuses.enumerated() {
+                let prefix = "op-ambig-\(left)-\(right)"
+                for (suffix, status) in [("A", first), ("B", second)] {
+                    let operation = prefix + suffix
+                    try await store.saveUndoRecord(UndoRecord(
+                        id: "undo-" + operation, operationLogID: operation, inverseAction: .restore,
+                        restoreURL: nil, trashURL: nil, validUntil: nil, status: status))
+                }
+                for confirm in [false, true] {
+                    let result = try toolResult(await handle(kit, Self.toolCall(id: prefix, name: "undo", arguments: [
+                        "operation_log_id": prefix, "confirm": confirm
+                    ])))
+                    XCTAssertTrue(result.isError, prefix)
+                    XCTAssertTrue(result.text.contains("more than one"), result.text)
+                }
+            }
+        }
     }
 
     // MARK: - Strict arguments
@@ -98,6 +105,22 @@ final class MacMonitorScanTests: XCTestCase {
             id: "a6", name: "scan", arguments: ["duplicate_strategy": "delete_everything"]))
         try await expectRefused(kit, tool: "list_findings", naming: "limit", Self.toolCall(
             id: "a7", name: "list_findings", arguments: ["limit": "ten"]))
+    }
+
+    func testScanValidatesEveryPathAfterTildeExpansionBeforeChoosingAStrategy() async throws {
+        let folder = try makeTempRoot("ScanArgument")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let kit = try MCPKit(store: SQLiteStore.inMemory())
+        // An invalid strategy stops the request after path validation, without starting a scan.
+        for path in [".", "./.", "relative/folder", "folder with spaces", folder.path, "~/"] {
+            for paths in [[path], [path, folder.path], [folder.path, path]] {
+                let argument = path == folder.path || path == "~/" ? "duplicate_strategy" : "paths"
+                try await expectRefused(kit, tool: "scan", naming: argument, Self.toolCall(
+                    id: "paths", name: "scan", arguments: ["paths": paths, "duplicate_strategy": "test-only"]))
+            }
+        }
+        let lastScan = await kit.lastScan
+        XCTAssertNil(lastScan)
     }
 
     private func expectRefused(_ kit: MCPKit, tool: String, naming argument: String,
@@ -134,7 +157,7 @@ final class MacMonitorScanTests: XCTestCase {
 
         let untouched = try await check(findingID)
         XCTAssertTrue(untouched.contains("byte-identical"), "Got: \(untouched)")
-        XCTAssertTrue(untouched.contains("safe to execute"), "Got: \(untouched)")
+        XCTAssertTrue(untouched.contains("The checked finding matches the scan."), "Got: \(untouched)")
 
         // Same size, different bytes: the hash check must catch it.
         try Data(repeating: 0x41, count: payload.count).write(to: first)
@@ -292,16 +315,23 @@ final class MacMonitorRound2Tests: XCTestCase {
         return data
     }
 
-    /// An empty argv[0] sits on the aligned boundary; it must not be skipped as padding.
-    func testArgumentParserKeepsEmptyFirstArgument() {
-        let data = kernelArgv(path: "/bin/cat", arguments: ["", "-", "last"])
-        XCTAssertEqual(ProcessProbe.parseArguments(data), ["", "-", "last"])
-    }
-
-    /// An empty argument after the first must keep its place too.
-    func testArgumentParserKeepsEmptyMiddleArgument() {
-        let data = kernelArgv(path: "/bin/sleep", arguments: ["sleep", "", "5"])
-        XCTAssertEqual(ProcessProbe.parseArguments(data), ["sleep", "", "5"])
+    /// Cover every alignment of the executable's terminating NUL, including an
+    /// empty argv[0]. Environment strings after argc must never become arguments.
+    func testArgumentVectorsRoundTripAtEveryKernelAlignment() {
+        let values = ["", "x", "猫📄"]
+        for length in 0..<8 {
+            let path = "/bin/" + String(repeating: "p", count: length)
+            for first in values {
+                for second in values {
+                    for third in values {
+                        let arguments = [first, second, third]
+                        var data = kernelArgv(path: path, arguments: arguments)
+                        data.append(contentsOf: "PATH=/bin\0".utf8)
+                        XCTAssertEqual(ProcessProbe.parseArguments(data), arguments)
+                    }
+                }
+            }
+        }
     }
 
     /// A quoted nettop process field keeps its PID, and its name keeps the comma.
@@ -322,16 +352,64 @@ final class MacMonitorRound2Tests: XCTestCase {
     /// A present arguments value that is not an object is refused, not read as {}.
     func testNonObjectArgumentsAreRefused() async throws {
         let kit = try MCPKit(store: SQLiteStore.inMemory())
-        let request: [String: Any] = [
-            "jsonrpc": "2.0", "id": "n1", "method": "tools/call",
-            "params": ["name": "scan", "arguments": "/"]
-        ]
-        let response = await kit.handle(request: request)
-        let result = try XCTUnwrap(response?.payload["result"] as? [String: Any])
-        XCTAssertEqual(result["isError"] as? Bool, true)
+        let values = ["null", "false", "0", "1.25", "\"example\"", "[]", "[1]", "{}", "{\"query\":\"photo\"}"]
+        for value in values {
+            let arguments = try JSONSerialization.jsonObject(with: Data(value.utf8), options: .fragmentsAllowed)
+            let isObject = arguments is [String: Any]
+            let request: [String: Any] = [
+                "jsonrpc": "2.0", "id": "shape", "method": "tools/call",
+                "params": ["name": "list_findings", "arguments": arguments]
+            ]
+            let response = await kit.handle(request: request)
+            let result = try XCTUnwrap(response?.payload["result"] as? [String: Any])
+            let content = try XCTUnwrap(result["content"] as? [[String: Any]])
+            XCTAssertEqual(result["isError"] as? Bool, true)
+            XCTAssertEqual(content.first?["text"] as? String,
+                           isObject ? MCPError.noScan.localizedDescription : "Argument arguments must be an object.", value)
+        }
     }
 
     /// An action id that matches no pending action is refused, and nothing runs.
+    func testSharedActionPrefixResolvesExactlyOneOpenActionOrRefusesTheWholeRequest() throws {
+        enum State: CaseIterable { case pending, rejected, executed }
+        func action(_ id: String, state: State) -> PlannedAction {
+            PlannedAction(id: id, planID: "plan", actionType: .inspectOnly, targets: [],
+                          destination: nil, status: .proposed, risk: .low, confidence: 1, reason: "fixture",
+                          userDecision: state == .rejected ? .rejected : .undecided,
+                          executedAt: state == .executed ? Date(timeIntervalSince1970: 0) : nil, findingID: nil)
+        }
+        let prefix = "deadbeef"
+        let other = action("cafefeed-extra", state: .pending)
+        for firstState in State.allCases {
+            for secondState in State.allCases {
+                let first = action(prefix + "-first", state: firstState)
+                let second = action(prefix + "-second", state: secondState)
+                let eligible = [(first, firstState), (second, secondState)].filter { $0.1 == .pending }.map { $0.0.id }
+                for pair in [[first, second], [second, first]] {
+                    var plan = Plan.empty(sessionID: "s")
+                    plan.actions = pair + [other]
+                    // The first prefix is valid. A bad second prefix must invalidate the batch.
+                    let requested = [other.id, prefix, prefix]
+                    if eligible.count == 1 {
+                        let result = try MCPKit.pendingActions(in: plan, requestedIDs: requested)
+                        XCTAssertEqual(result.map(\.id), [other.id] + eligible)
+                    } else {
+                        XCTAssertThrowsError(try MCPKit.pendingActions(in: plan, requestedIDs: requested)) { error in
+                            switch error {
+                            case MCPError.unknownAction(let id) where eligible.isEmpty:
+                                XCTAssertEqual(id, prefix)
+                            case MCPError.ambiguousActionID(let id) where eligible.count == 2:
+                                XCTAssertEqual(id, prefix)
+                            default:
+                                XCTFail("Unexpected selection error: \(error)")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     func testUnknownActionPrefixIsRefusedAfterAScan() async throws {
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("MCP-UnknownAction-\(UUID().uuidString)", isDirectory: true)

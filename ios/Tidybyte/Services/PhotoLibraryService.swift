@@ -1,12 +1,13 @@
 import AVFoundation
 import CryptoKit
+import Darwin
 import os
 import Photos
 import UIKit
 
 enum SwipeFilter: Sendable, Hashable {
     case allMedia
-    case allMediaBefore(date: Date)
+    case allMediaBefore(date: Date, includingWholeDay: Bool = false)
     case notInAnyAlbum
     case specificAlbum(id: String)
     case notSwipedYet
@@ -17,6 +18,19 @@ enum SwipeFilter: Sendable, Hashable {
     case largestFirst
     /// An explicit list, in the order the deck shows it (a tool's sort).
     case customAssetIds([String])
+
+    /// These decks retain a fetch result covering every asset for subsequent change notifications.
+    var usesFullLibraryBaseline: Bool { self == .allMedia || self == .largestFirst }
+
+    /// A date-picker deck includes the whole local day, down to fractional
+    /// seconds. An explicit timestamp keeps its inclusive cutoff.
+    func creationDatePredicate(calendar: Calendar = .current) -> NSPredicate? {
+        guard case let .allMediaBefore(date, includingWholeDay) = self else { return nil }
+        if includingWholeDay, let day = calendar.dateInterval(of: .day, for: date) {
+            return NSPredicate(format: "creationDate < %@", day.end as NSDate)
+        }
+        return NSPredicate(format: "creationDate <= %@", date as NSDate)
+    }
 }
 
 actor PhotoLibraryService {
@@ -266,8 +280,7 @@ actor PhotoLibraryService {
     /// size order and the custom-list order.
     func fetchAssets(filter: SwipeFilter) async -> [AssetSummary] {
         guard let query = query(for: filter) else { return [] }
-        let isFullLibrary = filter == .allMedia || filter == .largestFirst
-        return await extractSummaries(from: query.assets, excluding: query.excluding, isFullLibrary: isFullLibrary)
+        return await extractSummaries(from: query.assets, excluding: query.excluding, isFullLibrary: filter.usesFullLibraryBaseline)
     }
 
     /// The PhotoKit fetch behind each filter, plus the ids the filter drops
@@ -277,11 +290,9 @@ actor PhotoLibraryService {
         case .allMedia, .largestFirst:
             return (PHAsset.fetchAssets(with: allAssetsFetchOptions()), [])
 
-        case .allMediaBefore(let cutoffDate):
-            // Same options (and therefore ordering) as All Media, narrowed to
-            // media created on or before the user's chosen starting position.
+        case .allMediaBefore:
             let options = allAssetsFetchOptions()
-            options.predicate = NSPredicate(format: "creationDate <= %@", cutoffDate as NSDate)
+            options.predicate = filter.creationDatePredicate()
             return (PHAsset.fetchAssets(with: options), [])
 
         case .notInAnyAlbum:
@@ -436,6 +447,11 @@ actor PhotoLibraryService {
     /// favorites: the Text Photos scan. PhotoKit applies the predicate, so
     /// resources are read only for these photos, not the whole library.
     func fetchTextPhotoCandidates(takenOnOrBefore cutoff: Date) async -> [AssetSummary] {
+        let options = textPhotoFetchOptions(takenOnOrBefore: cutoff)
+        return await extractSummaries(from: PHAsset.fetchAssets(with: options))
+    }
+
+    nonisolated func textPhotoFetchOptions(takenOnOrBefore cutoff: Date) -> PHFetchOptions {
         let options = allAssetsFetchOptions()
         options.predicate = NSPredicate(
             format: "mediaType = %d AND creationDate <= %@ AND favorite == NO AND (mediaSubtypes & %d) == 0",
@@ -443,7 +459,7 @@ actor PhotoLibraryService {
             cutoff as NSDate,
             PHAssetMediaSubtype.photoScreenshot.rawValue
         )
-        return await extractSummaries(from: PHAsset.fetchAssets(with: options))
+        return options
     }
 
     /// `sortByCreationDate: false` keeps PhotoKit's fetch order, which is the
@@ -825,24 +841,37 @@ actor PhotoLibraryService {
         userAlbumIdentifiers(for: [assetId])[assetId] ?? []
     }
 
+    typealias AlbumMembers = (PHFetchOptions, @escaping (String) -> Void) -> Void
+    typealias UserAlbums = (@escaping (String, AlbumMembers) -> Void) -> Void
+
+    nonisolated private static func enumerateUserAlbums(_ visit: @escaping (String, AlbumMembers) -> Void) {
+        let albums = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .any, options: nil)
+        albums.enumerateObjects { collection, _, _ in
+            visit(collection.localIdentifier) { options, member in
+                PHAsset.fetchAssets(in: collection, options: options).enumerateObjects { asset, _, _ in
+                    member(asset.localIdentifier)
+                }
+            }
+        }
+    }
+
     /// Album membership for a batch of assets in a single pass over user
     /// albums (one fetch per album instead of one predicate fetch per
     /// album per item). Batch loops should call this once before iterating.
-    func userAlbumIdentifiers(for assetIds: Set<String>) -> [String: [String]] {
+    func userAlbumIdentifiers(
+        for assetIds: Set<String>,
+        in albums: UserAlbums = PhotoLibraryService.enumerateUserAlbums
+    ) -> [String: [String]] {
         guard !assetIds.isEmpty else { return [:] }
-        var result: [String: [String]] = Dictionary(uniqueKeysWithValues: assetIds.map { ($0, [String]()) })
-        let userAlbums = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .any, options: nil)
+        var result = Dictionary(uniqueKeysWithValues: assetIds.lazy.map { ($0, [String]()) })
         let options = allAssetsFetchOptions()
-        userAlbums.enumerateObjects { collection, _, _ in
-            let fetched = PHAsset.fetchAssets(in: collection, options: options)
-            var memberIds = Set<String>()
-            fetched.enumerateObjects { asset, _, _ in
-                if assetIds.contains(asset.localIdentifier) {
-                    memberIds.insert(asset.localIdentifier)
+        albums { albumId, readMembers in
+            readMembers(options) { id in
+                // Each album's members arrive together, so a repeated frame
+                // needs no second append or temporary set per album.
+                if assetIds.contains(id), result[id]?.last != albumId {
+                    result[id, default: []].append(albumId)
                 }
-            }
-            for id in memberIds {
-                result[id, default: []].append(collection.localIdentifier)
             }
         }
         return result
@@ -882,7 +911,7 @@ actor PhotoLibraryService {
         let assets = PHAsset.fetchAssets(withLocalIdentifiers: Array(requested), options: allAssetsFetchOptions())
         var present = Set<String>()
         assets.enumerateObjects { asset, _, _ in present.insert(asset.localIdentifier) }
-        var absent = requested.subtracting(present)
+        let absent = requested.subtracting(present)
         guard !present.isEmpty else { return PhotoDeletionOutcome(deletedIds: [], alreadyAbsentIds: absent) }
         do {
             try Task.checkCancellation()
@@ -893,42 +922,93 @@ actor PhotoLibraryService {
         } catch {
             if error is CancellationError { throw error }
             if PhotoServiceError.isUserDeclined(error) { throw PhotoServiceError.userDeclined(alreadyAbsentIds: absent) }
-            var deleted = Set<String>()
-            var failed = 0
-            for (offset, id) in present.sorted().enumerated() {
-                if offset % 10 == 0 { await Task.yield() }
-                if Task.isCancelled {
-                    guard !deleted.isEmpty else { throw CancellationError() }
-                    throw PhotoServiceError.partialDeletion(
-                        succeededIds: deleted, failedCount: requested.subtracting(deleted.union(absent)).count,
-                        alreadyAbsentIds: absent
-                    )
+            return try await Self.retryDeletions(present: present, alreadyAbsent: absent) { ids in
+                // One change for the whole chunk, so one system prompt. Only
+                // what is still in the library goes in: another client may have
+                // removed some since the batch was fetched.
+                let current = PHAsset.fetchAssets(withLocalIdentifiers: ids, options: self.allAssetsFetchOptions())
+                var found = Set<String>()
+                current.enumerateObjects { asset, _, _ in found.insert(asset.localIdentifier) }
+                guard !found.isEmpty else { return [] }
+                try await PHPhotoLibrary.shared().performChanges {
+                    PHAssetChangeRequest.deleteAssets(current)
                 }
-                guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [id], options: allAssetsFetchOptions()).firstObject else {
-                    absent.insert(id)
-                    continue
-                }
-                do {
-                    try await PHPhotoLibrary.shared().performChanges {
-                        PHAssetChangeRequest.deleteAssets([asset] as NSArray)
-                    }
-                    deleted.insert(id)
-                } catch {
-                    if PhotoServiceError.isUserDeclined(error) {
-                        guard !deleted.isEmpty else { throw PhotoServiceError.userDeclined(alreadyAbsentIds: absent) }
-                        throw PhotoServiceError.partialDeletion(
-                            succeededIds: deleted, failedCount: requested.subtracting(deleted.union(absent)).count,
-                            alreadyAbsentIds: absent
-                        )
-                    }
-                    failed += 1
-                }
+                return found
             }
-            if failed > 0 {
-                throw PhotoServiceError.partialDeletion(succeededIds: deleted, failedCount: failed, alreadyAbsentIds: absent)
-            }
-            return PhotoDeletionOutcome(deletedIds: deleted, alreadyAbsentIds: absent)
         }
+    }
+
+    /// The most deletion changes the fallback after a failed batch may make.
+    /// Each change is one system "Delete N items?" prompt, so this is also the
+    /// most extra prompts the user can see.
+    static let maxRetryChanges = 6
+
+    /// The two halves of `ids`, in order, for the bisecting retry. A list of
+    /// fewer than two ids cannot be split and comes back as it is.
+    static func halves<Element>(of ids: [Element]) -> [[Element]] {
+        guard ids.count > 1 else { return ids.isEmpty ? [] : [ids] }
+        let middle = ids.count / 2
+        return [Array(ids[..<middle]), Array(ids[middle...])]
+    }
+
+    /// The fallback after the one-change batch failed for a reason other than
+    /// the user declining. One asset PhotoKit cannot delete fails the whole
+    /// change, and the assets around it were never at fault, so the fallback
+    /// looks for what can still be deleted: it tries each half, splits a half
+    /// that fails again, and so on, breadth first.
+    ///
+    /// It makes at most `maxChanges` changes, whatever the batch size. What is
+    /// still unresolved then is reported as failed, like an asset that failed on
+    /// its own. The old fallback deleted one asset per change: one prompt for
+    /// each asset of a large batch.
+    ///
+    /// - Parameter deleteChunk: Deletes the given ids in one change and returns
+    ///   the ones it deleted. An id it leaves out was already gone. It throws
+    ///   when the change fails.
+    ///
+    /// A user decline stops the fallback at once: no further change is made. A
+    /// cancel stops it too.
+    static func retryDeletions(present: Set<String>, alreadyAbsent: Set<String>,
+                               maxChanges: Int = PhotoLibraryService.maxRetryChanges,
+                               deleteChunk: @Sendable ([String]) async throws -> Set<String>) async throws -> PhotoDeletionOutcome {
+        var deleted = Set<String>()
+        var absent = alreadyAbsent
+        func partialOutcome() -> PhotoServiceError {
+            let remaining = present.subtracting(deleted).subtracting(absent)
+            return .partialDeletion(succeededIds: deleted, failedCount: remaining.count, alreadyAbsentIds: absent)
+        }
+        func stopped() -> Error {
+            if deleted.isEmpty { return CancellationError() }
+            return partialOutcome()
+        }
+        // The chunks still to try, oldest first. A lone asset cannot be split,
+        // so it is tried once as it is.
+        var queue = halves(of: present.sorted())
+        var next = 0
+        var changes = 0
+        while next < queue.count, changes < maxChanges {
+            let chunk = queue[next]
+            next += 1
+            if Task.isCancelled { throw stopped() }
+            changes += 1
+            do {
+                let done = try await deleteChunk(chunk).intersection(chunk)
+                deleted.formUnion(done)
+                absent.formUnion(Set(chunk).subtracting(done))
+            } catch {
+                if error is CancellationError { throw stopped() }
+                if PhotoServiceError.isUserDeclined(error) {
+                    guard !deleted.isEmpty else { throw PhotoServiceError.userDeclined(alreadyAbsentIds: absent) }
+                    throw partialOutcome()
+                }
+                queue.append(contentsOf: chunk.count > 1 ? halves(of: chunk) : [])
+            }
+        }
+        let unresolved = present.subtracting(deleted).subtracting(absent)
+        if !unresolved.isEmpty {
+            throw PhotoServiceError.partialDeletion(succeededIds: deleted, failedCount: unresolved.count, alreadyAbsentIds: absent)
+        }
+        return PhotoDeletionOutcome(deletedIds: deleted, alreadyAbsentIds: absent)
     }
 
     func addToAlbum(assetIdentifiers: [String], albumIdentifier: String) async throws {
@@ -1396,15 +1476,13 @@ actor PhotoLibraryService {
         return summaries
     }
 
-    nonisolated private func collectAssetsInUserAlbums() -> Set<String> {
+    nonisolated func collectAssetsInUserAlbums(
+        in albums: UserAlbums = PhotoLibraryService.enumerateUserAlbums
+    ) -> Set<String> {
         var inAlbum = Set<String>()
-        let userAlbums = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .any, options: nil)
         let options = allAssetsFetchOptions()
-        userAlbums.enumerateObjects { collection, _, _ in
-            let assets = PHAsset.fetchAssets(in: collection, options: options)
-            assets.enumerateObjects { asset, _, _ in
-                inAlbum.insert(asset.localIdentifier)
-            }
+        albums { _, readMembers in
+            readMembers(options) { inAlbum.insert($0) }
         }
         return inAlbum
     }
@@ -1593,16 +1671,28 @@ private actor SummaryBuilder {
             ? resources.staleRefreshBudget(limit)
             : ResourceCache.StaleRefreshBudget(remaining: limit, readAtOrBefore: .distantFuture)
         var seen = Set<String>()
+        #if TIDYBYTE_STORAGE_BENCHMARK && targetEnvironment(simulator)
+        var readIDsByCause: [String: [String]] = [:]
+        #endif
         let summaries = PhotoLibraryService.buildSummaries(from: fetchResult.value, excluding: excluding, sort: sort) { [resources] asset in
             if isFullLibrary { seen.insert(asset.localIdentifier) }
             if isRefresh, staleRefreshes.remaining > 0, ContinuousClock.now - start > Self.refreshTimeBox {
                 staleRefreshes.remaining = 0
             }
+            let onRead: ((ResourceCache.ReadCause) -> Void)?
+            #if TIDYBYTE_STORAGE_BENCHMARK && targetEnvironment(simulator)
+            onRead = isFullLibrary && excluding.isEmpty ? { cause in
+                readIDsByCause[cause.rawValue, default: []].append(asset.localIdentifier)
+            } : nil
+            #else
+            onRead = nil
+            #endif
             return resources.resources(
                 id: asset.localIdentifier,
                 modifiedAt: asset.modificationDate,
                 stamp: stamp,
-                staleRefreshes: &staleRefreshes
+                staleRefreshes: &staleRefreshes,
+                onRead: onRead
             ) {
                 reads += 1
                 if ContinuousClock.now - lastLoopSave > Self.saveInterval {
@@ -1624,6 +1714,23 @@ private actor SummaryBuilder {
         let milliseconds = elapsed.components.seconds * 1000 + elapsed.components.attoseconds / 1_000_000_000_000_000
         let level: OSLogType = reads >= Self.readsWorthASave || elapsed > .seconds(2) ? .default : .info
         AppLog.photo.log(level: level, "Summary build: \(summaries.count, privacy: .public) assets, \(reads, privacy: .public) resource reads, \(milliseconds, privacy: .public) ms")
+        #if TIDYBYTE_STORAGE_BENCHMARK && targetEnvironment(simulator)
+        if isFullLibrary && excluding.isEmpty {
+            // One atomic sample per completed full-library build, after the timer stops.
+            let filename = "summary-\(ProcessInfo.processInfo.processIdentifier)-\(DispatchTime.now().uptimeNanoseconds).tsv"
+            let file = FileManager.default.temporaryDirectory.appendingPathComponent(filename)
+            do {
+                var coverage = resources.benchmarkCoverage(of: seen, stamp: stamp)
+                for cause in ResourceCache.ReadCause.allCases {
+                    coverage[cause.rawValue] = readIDsByCause[cause.rawValue, default: []].sorted()
+                }
+                try JSONEncoder().encode(coverage).write(to: file.deletingPathExtension().appendingPathExtension("json"), options: .atomic)
+                try "\(summaries.count)\t\(reads)\t\(milliseconds)".write(to: file, atomically: true, encoding: .utf8)
+            } catch {
+                AppLog.photo.error("Benchmark sample write failed: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+        #endif
         return summaries
     }
 }
@@ -1711,6 +1818,8 @@ final class ResourceCache: @unchecked Sendable {
     private let lock = NSLock()
     /// Serializes file writes and deletes. Never taken inside `lock`.
     private let fileLock = NSLock()
+    /// Tick of the current nonempty file if this instance published it. Protected by fileLock.
+    private var nonemptyFileTick: Int?
     private let now: @Sendable () -> Date
     private let fileURL: URL?
     private var entries: [String: Entry] = [:]
@@ -1792,6 +1901,10 @@ final class ResourceCache: @unchecked Sendable {
         return resources(id: id, modifiedAt: modificationDate, stamp: stamp, staleRefreshes: &unlimited, orRead: read)
     }
 
+    enum ReadCause: String, CaseIterable, Sendable {
+        case cacheMiss, versionChanged, staleRefresh
+    }
+
     /// An entry past `maxAge` is read again only while the budget lasts and
     /// only if it is among the oldest reads the budget picked; otherwise the
     /// old read is returned. A build passes a small budget, so a launch after
@@ -1802,6 +1915,7 @@ final class ResourceCache: @unchecked Sendable {
         modifiedAt modificationDate: Date?,
         stamp: Int,
         staleRefreshes budget: inout StaleRefreshBudget,
+        onRead: ((ReadCause) -> Void)? = nil,
         orRead read: () -> ResourceFacts
     ) -> ResourceFacts {
         let cached = lock.withLock { entries[id] }
@@ -1809,6 +1923,9 @@ final class ResourceCache: @unchecked Sendable {
             let isFresh = now().timeIntervalSince(cached.readAt) < Self.maxAge
             guard !isFresh, budget.remaining > 0, cached.readAt <= budget.readAtOrBefore else { return cached.facts }
             budget.remaining -= 1
+            onRead?(.staleRefresh)
+        } else {
+            onRead?(cached == nil ? .cacheMiss : .versionChanged)
         }
         let readAt = now()
         let facts = read()
@@ -1822,21 +1939,25 @@ final class ResourceCache: @unchecked Sendable {
     }
 
     func remove(_ ids: [String]) {
-        lock.withLock {
-            tick += 1
-            for id in ids {
-                entries[id] = nil
-                removedAt[id] = tick
-                if !isLoaded { removedBeforeLoad.insert(id) }
-            }
-            isDirty = true
-            pruneRemovals()
-        }
+        lock.withLock { removeLocked(ids) }
     }
 
-    /// Drops every entry, and the file, so a later launch cannot load them.
+    /// Invalidate open fetches and disk snapshots in the same critical section.
+    private func removeLocked(_ ids: [String]) {
+        guard !ids.isEmpty else { return }
+        tick += 1
+        for id in ids {
+            entries[id] = nil
+            // Only releasing a stamp can advance the oldest open fetch.
+            if !openStamps.isEmpty { removedAt[id] = tick }
+            if !isLoaded { removedBeforeLoad.insert(id) }
+        }
+        isDirty = true
+    }
+
+    /// Invalidates earlier reads immediately, even if a writer is staging a file.
     func removeAll() {
-        lock.withLock {
+        let clearTick = lock.withLock {
             tick += 1
             entries.removeAll()
             removedAt.removeAll()
@@ -1844,8 +1965,16 @@ final class ResourceCache: @unchecked Sendable {
             isLoaded = true
             removedBeforeLoad.removeAll()
             isDirty = false
+            return tick
         }
-        if let fileURL { fileLock.withLock { try? FileManager.default.removeItem(at: fileURL) } }
+        guard let fileURL else { return }
+        fileLock.withLock {
+            // A writer that held this lock across the clear may already have
+            // retried with fresh reads. An empty retry still leaves no file.
+            if let nonemptyFileTick, nonemptyFileTick >= clearTick { return }
+            try? FileManager.default.removeItem(at: fileURL)
+            nonemptyFileTick = nil
+        }
     }
 
     /// Applies one library change. Only a change that lists assets drops
@@ -1875,14 +2004,23 @@ final class ResourceCache: @unchecked Sendable {
     /// the whole library calls it with the ids it saw.
     func retainOnly(_ ids: Set<String>) {
         lock.withLock {
-            // Usually nothing is gone: skip the 27,000-entry copy then.
-            guard entries.keys.contains(where: { !ids.contains($0) }) else { return }
-            entries = entries.filter { ids.contains($0.key) }
-            isDirty = true
+            let removed = entries.keys.filter { !ids.contains($0) }
+            removeLocked(removed)
         }
     }
 
     var count: Int { lock.withLock { entries.count } }
+
+    #if TIDYBYTE_STORAGE_BENCHMARK && targetEnvironment(simulator)
+    /// The fetch stamp is still open. A PhotoKit edit can evict an entry or
+    /// prevent its insertion while the old fetch is being enumerated.
+    func benchmarkCoverage(of ids: Set<String>, stamp: Int) -> [String: [String]] {
+        let (missing, invalidated) = lock.withLock {
+            (ids.filter { entries[$0] == nil }, ids.filter { clearedAt > stamp || removedAt[$0, default: 0] > stamp })
+        }
+        return ["assets": ids.sorted(), "missingInMemory": missing.sorted(), "invalidatedDuringFetch": invalidated.sorted()]
+    }
+    #endif
 
     // MARK: File
 
@@ -1927,35 +2065,25 @@ final class ResourceCache: @unchecked Sendable {
         }
     }
 
-    /// Writes the entries when anything changed since the last write.
-    func saveIfDirty() {
+    /// The data write can be slow, so stage it outside the cache lock. Only
+    /// the atomic rename shares a critical section with an asset eviction.
+    func saveIfDirty(stagingWith write: (Data, URL) throws -> Void = { try $0.write(to: $1) }) {
         guard let fileURL else { return }
-        fileLock.withLock { save(to: fileURL) }
-    }
-
-    /// Call with `fileLock` held. A removal or clear while the entries are
-    /// encoded would be undone by writing them, so the save takes a new
-    /// snapshot and tries again; after three tries it leaves the cache dirty
-    /// for the next save.
-    private func save(to fileURL: URL) {
-        for _ in 0..<3 {
-            switch saveOnce(to: fileURL) {
-            case .done: return
-            case .changedDuringEncode: continue
+        fileLock.withLock {
+            for _ in 0..<3 {
+                if saveOnce(to: fileURL, stagingWith: write) { return }
             }
         }
-        lock.withLock { isDirty = true }
     }
 
-    private enum SaveOutcome { case done, changedDuringEncode }
-
-    private func saveOnce(to fileURL: URL) -> SaveOutcome {
+    /// Called with fileLock held. Returns false to retry an invalidated snapshot.
+    private func saveOnce(to fileURL: URL, stagingWith write: (Data, URL) throws -> Void) -> Bool {
         let taken: (entries: [String: Entry], tick: Int)? = lock.withLock {
             guard isDirty, isLoaded else { return nil }
             isDirty = false
             return (entries, tick)
         }
-        guard let (snapshot, snapshotTick) = taken else { return .done }
+        guard let (snapshot, snapshotTick) = taken else { return true }
         let items = snapshot.map { id, entry in
             Stored.Item(
                 id: id,
@@ -1972,22 +2100,25 @@ final class ResourceCache: @unchecked Sendable {
         encoder.outputFormat = .binary
         do {
             let data = try encoder.encode(Stored(version: Self.fileVersion, items: items))
-            // `tick` moves on every removal and clear. Entries added during the
-            // encode are not lost: they set `isDirty` again for the next save.
-            let unchanged = lock.withLock {
+            let staging = fileURL.deletingLastPathComponent().appendingPathComponent(".resource-\(UUID().uuidString).tmp")
+            defer { try? FileManager.default.removeItem(at: staging) }
+            try write(data, staging)
+            return try lock.withLock {
                 guard tick == snapshotTick else {
                     isDirty = true
                     return false
                 }
+                guard rename(staging.path, fileURL.path) == 0 else {
+                    throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno))
+                }
+                nonemptyFileTick = snapshot.isEmpty ? nil : snapshotTick
                 return true
             }
-            guard unchanged else { return .changedDuringEncode }
-            try data.write(to: fileURL, options: .atomic)
         } catch {
             lock.withLock { isDirty = true }
             AppLog.photo.error("Resource cache save failed: \(error.localizedDescription, privacy: .public)")
+            return true
         }
-        return .done
     }
 
     /// Call with `lock` held.

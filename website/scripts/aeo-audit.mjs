@@ -44,27 +44,23 @@ function parseArgs(argv) {
 
 export function parseRobots(text) {
   const groups = new Map();
-  let agents = [];
+  const agents = new Set();
   let groupHasRules = false;
 
   for (const rawLine of text.split(/\r?\n/)) {
     const line = rawLine.replace(/#.*/, "").trim();
-    if (!line) {
-      agents = [];
-      groupHasRules = false;
-      continue;
-    }
     const separator = line.indexOf(":");
     if (separator < 0) continue;
     const key = line.slice(0, separator).trim().toLowerCase();
     const value = line.slice(separator + 1).trim();
     if (key === "user-agent") {
-      if (groupHasRules) agents = [];
-      agents.push(value);
+      if (groupHasRules) agents.clear();
+      groupHasRules = false;
+      agents.add(value);
       if (!groups.has(value)) groups.set(value, { allow: [], disallow: [] });
       continue;
     }
-    if (!agents.length || !["allow", "disallow"].includes(key)) continue;
+    if (!agents.size || !["allow", "disallow"].includes(key)) continue;
     groupHasRules = true;
     for (const agent of agents) groups.get(agent)[key].push(value);
   }

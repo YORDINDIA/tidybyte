@@ -247,7 +247,7 @@
     <string name="compress_videos">ビデオを圧縮</string>
     <string name="compress_to_save_x">圧縮して約%s節約</string>
     <string name="compress_videos_to_save_space">ビデオを圧縮して容量を節約</string>
-    <string name="compressed_n_of_n_n_failed">%1$d個中%2$d個を圧縮しました。%3$d個は圧縮できませんでした。</string>
+    <string name="compressed_n_of_n_n_failed">%2$d個中%1$d個を圧縮しました。%3$d個は圧縮できませんでした。</string>
     <string name="compressed_photos_and_videos_will_appear_here">圧縮した写真とビデオがここに表示されます。</string>
     <string name="compressing_photos">写真を圧縮中</string>
     <string name="compressing_videos">ビデオを圧縮中</string>
@@ -258,7 +258,7 @@
     <string name="convert_all">すべて変換</string>
     <string name="convert_now">今すぐ変換</string>
     <string name="convert_to_stills_save_space">静止画に変換して容量を節約</string>
-    <string name="converted_n_of_n_n_failed">%1$d個中%2$d個を変換しました。%3$d個は変換できませんでした。</string>
+    <string name="converted_n_of_n_n_failed">%2$d個中%1$d個を変換しました。%3$d個は変換できませんでした。</string>
     <string name="copy_saved">コピーを保存しました</string>
     <string name="copy_saved_x_original_kept">コピーを保存しました (%s)：元を保持</string>
     <string name="could_not_clear_swipe_history_please_try_again">スワイプ履歴を消去できませんでした。もう一度お試しください。</string>
@@ -511,6 +511,7 @@
     <string name="no_screen_recordings_were_found">画面収録が見つかりませんでした。</string>
     <string name="no_videos_larger_than_n_mb_lower_the_threshold_or_switch_to">サイズが%d MBを超えるビデオはありません。しきい値を下げるか、「すべて」/「写真」に切り替えてください。</string>
     <string name="none">なし</string>
+    <string name="none_found_in_the_photos_scanned_so_far">ここまでにスキャンした写真では見つかりませんでした。</string>
     <string name="not_asked_yet">未確認</string>
     <string name="not_enough_space">空き容量が足りません</string>
     <string name="not_now">今はしない</string>
@@ -523,6 +524,7 @@
     <string name="not_scanned">未スキャン</string>
     <string name="notes_tickets_receipts_and_boards_you_photographed_are_often">撮影したメモ、チケット、レシート、ボードは、数週間で古くなることがよくあります。</string>
     <string name="nothing_leaves_your_device">デバイスの外には何も出ません</string>
+    <string name="nothing_yet">まだありません</string>
     <string name="nothing_is_selected_tap_the_circles_to_pick_or_tap_select_al">何も選択されていません。丸をタップして選ぶか、「すべて選択」をタップしてください。</string>
     <string name="nothing_is_selected_tap_the_circles_to_pick">何も選択されていません。丸をタップして選んでください。</string>
     <string name="nothing_marked_to_convert">変換する項目が選択されていません</string>
@@ -553,6 +555,9 @@
     <string name="out_of_focus_poorly_lit">ピントが合っていない、暗い</string>
     <string name="overexposed">明るすぎ</string>
     <string name="page_n_of_n">%1$d / %2$dページ</string>
+    <string name="pause">一時停止</string>
+    <string name="paused">一時停止中</string>
+    <string name="paused_while_this_device_cools_down">このデバイスが冷めるまで一時停止中</string>
     <string name="permissions">権限</string>
     <string name="pets">ペット</string>
     <string name="photo">写真</string>
@@ -567,6 +572,7 @@
     <string name="photos_before_a_date">指定日より前の写真</string>
     <string name="photos_move_less_and_do_not_tilt_when_you_swipe_after_you_de">スワイプ時に写真があまり動かず、傾きません。選択すると、写真はフェードアウトします。</string>
     <string name="photos_not_organized_into_your_albums">アルバムに整理されていない写真</string>
+    <string name="photos_scanned_n_of_n">スキャン済みの写真: %1$d / %2$d</string>
     <string name="photos_taken_close_together">近い時間に撮影された写真</string>
     <string name="photos_you_haven_t_reviewed_yet">まだ確認していない写真</string>
     <string name="photos_you_kept_skipped_or_added_to_albums_here_show_again_p">ここで残した写真、スキップした写真、アルバムに追加した写真が再び表示されます。削除対象としてマークした写真はマークされたままです。</string>
@@ -615,6 +621,7 @@
     <string name="resize_to_2k_maximum_savings">2Kに縮小、最大の節約</string>
     <string name="resize_to_3k_good_savings">3Kに縮小、大きな節約</string>
     <string name="resolution">解像度</string>
+    <string name="resume">再開</string>
     <string name="resume_session">セッションを再開</string>
     <string name="returns_to_the_swipe_home">スワイプホームに戻ります</string>
     <string name="reverts_your_last_swipe">最後のスワイプを元に戻します</string>
@@ -644,6 +651,7 @@
     <string name="saved_scans_cleared">保存したスキャンを消去しました</string>
     <string name="saving_copy_n_of_n">コピー %1$d/%2$d を保存中</string>
     <string name="scan_again">もう一度スキャン</string>
+    <string name="scan_more">さらにスキャン</string>
     <string name="scan_type">スキャンの種類</string>
     <string name="scan_in_cleanup_to_estimate_recoverable_google_photos_storag">クリーンアップでスキャンして Google Photos の解放可能容量を確認します。</string>
     <string name="scan_your_library_for_exact_and_visually_similar_duplicates">ライブラリをスキャンして、完全な重複と見た目の似た重複を探します。</string>
@@ -671,6 +679,7 @@
     <string name="select_album">アルバムを選択</string>
     <string name="select_all">すべて選択</string>
     <string name="select_extras">追加項目を選択</string>
+    <string name="select_and_delete_once_the_scan_finishes">スキャンが終わると、選択と削除ができます。</string>
     <string name="select_photo">写真を選択</string>
     <string name="select_video">ビデオを選択</string>
     <string name="selfies">自撮り</string>
@@ -708,6 +717,9 @@
     <string name="skip">スキップ</string>
     <string name="skipped">スキップした</string>
     <string name="skips_the_introduction_and_asks_for_photo_access_later">紹介をスキップし、写真へのアクセスは後で確認します</string>
+    <string name="slowed_down_to_free_up_memory">メモリを空けるため速度を落としています</string>
+    <string name="slowed_down_to_keep_this_device_cool">デバイスを冷やすため速度を落としています</string>
+    <string name="slowed_down_to_save_battery">バッテリーを節約するため速度を落としています</string>
     <string name="smallest_change_that_fits_the_size_limit">サイズの上限に収まる最小の変更</string>
     <string name="smart_categories">スマートカテゴリ</string>
     <string name="smart_category_sensitivity">スマートカテゴリの感度</string>
@@ -846,7 +858,6 @@
     <string name="your_savings">節約量</string>
     <string name="your_choice">あなたの選択</string>
     <string name="your_device_language_is_not_translated_yet_so_tidybyte_is_us">デバイスの言語はまだ翻訳されていないため、TidyByteは英語を使用しています。上の言語を選ぶと変更できます。</string>
-    <string name="your_library_changed_during_analysis_scan_again_for_current">解析中にライブラリが変更されました。最新の結果を得るには再スキャンしてください。</string>
     <string name="your_library_changed_during_analysis_try_worst_shots_again">解析中にライブラリが変更されました。「ワーストショット」をもう一度お試しください。</string>
     <string name="your_library_changed_scan_again_before_searching">ライブラリが変更されました。検索する前に再スキャンしてください。</string>
     <string name="your_library_is_empty">ライブラリは空です。</string>

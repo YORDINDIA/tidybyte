@@ -11,6 +11,7 @@ final class CleanupModel {
     let executor: ReviewExecutor
     private let inventory: ReviewInventory
     private let analysis: MediaAnalysisService
+    private let scheduleReminder: @MainActor (CleanupModel) async throws -> Void
     var scope = ReviewScope() {
         didSet {
             if scope != oldValue {
@@ -77,8 +78,12 @@ final class CleanupModel {
         }
     }
 
-    init(store: SQLiteStore) {
+    init(
+        store: SQLiteStore,
+        scheduleReminder: @escaping @MainActor (CleanupModel) async throws -> Void = { try await $0.updateReminder() }
+    ) {
         self.store = store
+        self.scheduleReminder = scheduleReminder
         let access = FolderAccess(store: store)
         let photos = PhotoLibraryService()
         self.access = access
@@ -221,7 +226,7 @@ final class CleanupModel {
     }
 
     func refreshReminder() async {
-        do { try await updateReminder() } catch { notice = error.localizedDescription }
+        do { try await scheduleReminder(self) } catch { notice = error.localizedDescription }
     }
 
     func cancel() { task?.cancel() }
@@ -366,6 +371,14 @@ extension CleanupModel {
 }
 
 extension CleanupModel {
+    func checkMutationHistory() -> Bool {
+        guard store.allowsFileMutations else {
+            error = DatabaseError.durableHistoryUnavailable.localizedDescription
+            return false
+        }
+        return true
+    }
+
     func trashSelection(_ batch: CleanupBatch) {
         guard !batch.tool.isCompression, batch.tool != .livePhotos, validate(batch) else { return }
         let decisions = batch.items.map { ReviewDecision(item: $0, choice: .trash) }
@@ -380,6 +393,7 @@ extension CleanupModel {
             error = String(localized: "Wait until the current cleanup finishes, then try again.")
             return
         }
+        guard checkMutationHistory() else { return }
         isBusy = true
         beginSelfMutation()
         error = nil
@@ -428,7 +442,12 @@ extension CleanupModel {
     }
 
     func keepResource(_ item: ReviewItem, index: Int) {
-        guard !isBusy, result?.isFresh == true, result?.scopeID == scope.id else { return }
+        guard !isBusy else { return }
+        guard validatesPhotoConfirmation([item], tool: .formatPairs), item.resources.indices.contains(index) else {
+            error = String(localized: "The selection changed. Review it again before continuing.")
+            return
+        }
+        guard checkMutationHistory() else { return }
         isBusy = true
         beginSelfMutation()
         notice = nil
@@ -450,6 +469,7 @@ extension CleanupModel {
             error = String(localized: "Wait until the current cleanup finishes, then restore again.")
             return
         }
+        guard checkMutationHistory() else { return }
         isBusy = true
         beginSelfMutation()
         defer {

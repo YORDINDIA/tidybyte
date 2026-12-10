@@ -162,23 +162,7 @@ struct CardView: View {
                 // slow image can't swallow the gesture; zoom/pan stay on the
                 // loaded image's own graph below.
                 if let image {
-                    ZStack {
-                        zoomableImage(image, frame: geometry.size)
-                        if asset.isLivePhoto && isTopCard && playLivePhoto {
-                            LivePhotoPlayerView(
-                                assetId: asset.id,
-                                photoService: photoService,
-                                autoPlay: true,
-                                isActive: true,
-                                backgroundColor: .clear
-                            )
-                            .frame(width: geometry.size.width, height: geometry.size.height)
-                            .clipped()
-                            .scaleEffect(zoomState.scale)
-                            .offset(zoomState.offset)
-                            .allowsHitTesting(false)
-                        }
-                    }
+                    zoomableImage(image, frame: geometry.size)
                 } else if loadFailed {
                     loadFailedView
                         .frame(width: geometry.size.width, height: geometry.size.height)
@@ -430,19 +414,16 @@ struct CardView: View {
     /// instead of being attached above this view.
     @ViewBuilder
     private func zoomableImage(_ image: UIImage, frame: CGSize) -> some View {
-        let base = Image(uiImage: fullResImage ?? image)
-            .resizable()
-            // Fit, not fill: fill cropped landscape photos to the card's
-            // height, and zoom cannot go below 1x to reveal the crop.
-            .aspectRatio(contentMode: .fit)
-            .frame(width: frame.width, height: frame.height)
-            .background(Color.black)
-            .clipped()
-            // Zoom applies after clipping so the image can grow past the card;
-            // the card-level clipShape trims it.
-            .scaleEffect(zoomState.scale)
-            .offset(zoomState.offset)
-            .transition(.opacity)
+        let base = SwipePhotoCanvas(size: frame, scale: zoomState.scale, offset: zoomState.offset) {
+            Image(uiImage: fullResImage ?? image)
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+        } playback: {
+            if asset.isLivePhoto && isTopCard && playLivePhoto {
+                LivePhotoPlayerView(assetId: asset.id, photoService: photoService, backgroundColor: .clear)
+            }
+        }
+        .transition(.opacity)
         // Only the leading card is interactive. The graph is masked off, not
         // removed, on the other cards: swapping view branches on promotion
         // cross-faded the image with itself.
@@ -472,26 +453,18 @@ struct CardView: View {
     }
 
     private func loadImage(frame: CGSize) async {
-        // Serialize: a retry while the initial load is still in flight is
-        // ignored instead of racing it with two unordered completions.
-        guard !isLoadingImage else { return }
+        guard !Task.isCancelled, !isLoadingImage else { return }
         isLoadingImage = true
         defer {
             isLoadingImage = false
             imageLoadTask = nil
         }
-        var requested = pixelTarget(for: frame)
-        while true {
-            // Card-sized pixels, the same target and content mode the session
-            // prefetches, so the cached decode is reused instead of re-fetched.
-            // Aspect-fit matches the fitted card and keeps a wide panorama from
-            // decoding at the card's full height.
-            let loaded = await photoService.loadImage(for: asset.id, targetSize: requested, contentMode: .aspectFit)
-            // The card may have left the deck (or been cancelled) while loading —
-            // a late success must not show, or report the image as shown off-deck.
-            guard !Task.isCancelled else { return }
-            // A failed resize reload keeps the photo already on screen. Only a
-            // first load that fails shows the failure state.
+        await CardImageLoad.run(
+            target: pixelTarget(for: frame),
+            fetch: { await photoService.loadImage(for: asset.id, targetSize: $0, contentMode: .aspectFit) },
+            currentTarget: { pixelTarget(for: cardFrame) }
+        ) { loaded, requested in
+            // A failed resize keeps the photo on screen. Only a first load can show a failure.
             if loaded != nil || image == nil {
                 withAnimation(.easeIn(duration: 0.3)) {
                     image = loaded
@@ -502,20 +475,6 @@ struct CardView: View {
                 loadedTarget = requested
                 onImageShown?(asset.id)
             }
-            // A resize that landed while the request was in flight (a fold,
-            // unfold, or any container change) leaves the image decoded for the
-            // old rect. Re-request the target the card renders at now, inside
-            // this same task, rather than waiting for the card to leave the
-            // deck. This also covers a resize that arrives between the deck's
-            // republish and this check, which the `renderTarget` observer alone
-            // would drop while `isLoadingImage` was set.
-            let current = pixelTarget(for: cardFrame)
-            guard CardImageRequest.shouldReload(
-                currentTarget: current,
-                lastRequestedTarget: requested,
-                hasImage: loaded != nil
-            ) else { return }
-            requested = current
         }
     }
 
@@ -534,16 +493,13 @@ struct CardView: View {
         ) else { return }
         // Cancels only a reload that was queued but has not started. A running load
         // is never reached here, because `isLoading` returns early above.
-        imageLoadTask?.cancel()
-        imageLoadTask = Task { await loadImage(frame: cardFrame) }
+        imageLoadTask = CardImageLoad.replacing(imageLoadTask) { await loadImage(frame: cardFrame) }
     }
 
     private func retryLoad() {
         guard image == nil, loadFailed, !isLoadingImage else { return }
         loadFailed = false
-        imageLoadTask?.cancel()
-        // The card has been on screen (and so measured) since the first attempt.
-        imageLoadTask = Task { await loadImage(frame: cardFrame) }
+        imageLoadTask = CardImageLoad.replacing(imageLoadTask) { await loadImage(frame: cardFrame) }
     }
 
     /// The failure headline, as four whole sentences rather than one assembled
@@ -572,9 +528,7 @@ struct CardView: View {
             Text(loadFailureMessage)
                 .font(.headline)
                 .multilineTextAlignment(.center)
-            Text(stamps.backwardDeletes
-                 ? "You can keep or skip it. Delete is off until it shows."
-                 : "You can skip it. Convert is off until it shows.")
+            Text(stamps.failedLoadHint)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -754,6 +708,28 @@ struct CardView: View {
     }
 }
 
+/// The still owns the swipe gesture for the entire card lifetime. Motion is a
+/// transparent, noninteractive overlay in the same zoom and pan coordinates.
+struct SwipePhotoCanvas<Still: View, Playback: View>: View {
+    let size: CGSize
+    let scale: CGFloat
+    let offset: CGSize
+    @ViewBuilder var still: Still
+    @ViewBuilder var playback: Playback
+
+    var body: some View {
+        still
+            .frame(width: size.width, height: size.height)
+            .background(Color.black)
+            .overlay {
+                playback.frame(width: size.width, height: size.height).allowsHitTesting(false)
+            }
+            .clipped()
+            .scaleEffect(scale)
+            .offset(offset)
+    }
+}
+
 /// The words, symbols and colors on a card's drag stamps.
 struct SwipeStamps {
     struct Stamp {
@@ -774,6 +750,10 @@ struct SwipeStamps {
     /// The backward swipe deletes: the card tints under its stamp, and a card
     /// that failed to load says Delete (not Convert) is off until it shows.
     let backwardDeletes: Bool
+    var failedLoadHint: LocalizedStringKey {
+        backwardDeletes ? "You can keep or skip it. Delete is off until it shows." : "You can skip it. Convert is off until it shows."
+    }
+
     /// Shows ALBUM on an up-drag.
     let showsAlbum: Bool
 

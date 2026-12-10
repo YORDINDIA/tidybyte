@@ -11,6 +11,19 @@ enum ProcessTableTier: CaseIterable {
     var showsEnergy: Bool { self != .compact }
 }
 
+struct FittingProcessTable<Rows: View>: View {
+    let rows: (ProcessTableTier) -> Rows
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            rows(.wide)
+            rows(.full)
+            rows(.medium)
+            ScrollView(.horizontal) { rows(.compact) }
+        }
+    }
+}
+
 private enum ProcessTableWidth {
     static let icon: CGFloat = 22
     static let name: CGFloat = 164
@@ -80,19 +93,26 @@ struct ProcessTableView: View {
 
     private static let rowLimit = 40
 
+    static func cappedListMessage(total: Int, grouping: AppProcessCatalog.GroupingMode) -> String? {
+        let shown = rowLimit
+        guard total > shown else { return nil }
+        return grouping == .byProcess
+            ? String(
+                localized: "Showing \(shown) of \(total) processes. Search to narrow the list.",
+                comment: "Process table row cap footer (by process)")
+            : String(
+                localized: "Showing \(shown) of \(total) apps. Search to narrow the list.",
+                comment: "Process table row cap footer (by app)")
+    }
+
     var body: some View {
         let groups = filteredGroups
         let cpuMaximum = max(groups.map(\.cpuPercent).filter(\.isFinite).max() ?? 1, 1)
         let memoryMaximum = max(Double(groups.map(\.memoryBytes).max() ?? 1), 1)
         VStack(alignment: .leading, spacing: Spacing.elementTight) {
             header(filteredCount: groups.count)
-            ViewThatFits(in: .horizontal) {
-                table(groups, tier: .wide, cpuMaximum: cpuMaximum, memoryMaximum: memoryMaximum)
-                table(groups, tier: .full, cpuMaximum: cpuMaximum, memoryMaximum: memoryMaximum)
-                table(groups, tier: .medium, cpuMaximum: cpuMaximum, memoryMaximum: memoryMaximum)
-                ScrollView(.horizontal) {
-                    table(groups, tier: .compact, cpuMaximum: cpuMaximum, memoryMaximum: memoryMaximum)
-                }
+            FittingProcessTable { tier in
+                table(groups, tier: tier, cpuMaximum: cpuMaximum, memoryMaximum: memoryMaximum)
             }
         }
         .sheet(item: $quitIntent) { intent in
@@ -272,8 +292,12 @@ private extension ProcessTableView {
                     Divider().padding(.leading, Spacing.cardInternal)
                 }
             }
-            if groups.count > shown.count {
-                footer(shown: shown.count, total: groups.count)
+            if let message = Self.cappedListMessage(total: groups.count, grouping: model.groupingMode) {
+                Text(message)
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.tertiary)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.vertical, Spacing.elementTight)
             }
         }
         .monitorCard()
@@ -366,21 +390,6 @@ private extension ProcessTableView {
         return isSearching
             ? String(localized: "No apps match the search.", comment: "Process table empty search")
             : String(localized: "No apps in this filter.", comment: "Process table empty filter")
-    }
-
-    func footer(shown: Int, total: Int) -> some View {
-        let message = model.groupingMode == .byProcess
-            ? String(
-                localized: "Showing \(shown) of \(total) processes. Search to narrow the list.",
-                comment: "Process table row cap footer (by process)")
-            : String(
-                localized: "Showing \(shown) of \(total) apps. Search to narrow the list.",
-                comment: "Process table row cap footer (by app)")
-        return Text(message)
-            .font(.caption.monospacedDigit())
-            .foregroundStyle(.tertiary)
-            .frame(maxWidth: .infinity, alignment: .center)
-            .padding(.vertical, Spacing.elementTight)
     }
 
     func row(_ group: AppProcessGroup, tier: ProcessTableTier, cpuMaximum: Double, memoryMaximum: Double) -> some View {

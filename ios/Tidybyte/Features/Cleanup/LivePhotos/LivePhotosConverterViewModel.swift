@@ -89,11 +89,23 @@ final class LivePhotosConverterViewModel {
     /// D3: blocked during Convert All — replacing rows mid-batch resets every
     /// row's state and lets the user re-tap Convert on an item whose original is
     /// already deleted (guaranteed assetNotFound failure).
-    func refresh() async {
+    func refresh(modelContext: ModelContext) async {
+        await refresh(fetch: { await photoService.fetchLivePhotos() },
+                      savedIDs: { await originalsWithSavedCopies(modelContext: modelContext) })
+    }
+
+    func refresh(fetch: () async -> [AssetSummary], savedIDs: () async -> Set<String>) async {
         guard !convertingAll, !isBusy else { return }
         errorMessage = nil
-        let livePhotos = await photoService.fetchLivePhotos()
-        items = sortOrder.sorted(livePhotos.map { LivePhotoItem(id: $0.id, asset: $0) }, asset: \.asset)
+        let assets = await fetch()
+        let saved = await savedIDs()
+        // The user may have started a conversion during either read.
+        guard !convertingAll, !isBusy else { return }
+        items = sortOrder.sorted(assets.map { asset in
+            var row = LivePhotoItem(id: asset.id, asset: asset)
+            if saved.contains(asset.id) { row.conversionState = .copySaved }
+            return row
+        }, asset: \.asset)
         hasLoadedItems = true
     }
 
@@ -119,13 +131,17 @@ final class LivePhotosConverterViewModel {
     /// original was kept (a declined prompt, or a stop before the commit).
     /// They show "Copy saved" and leave the batch, so no second still is made.
     func markAlreadyConverted(modelContext: ModelContext) async {
-        let settled = CompressionJournal.settledReplacements(modelContext: modelContext)
-        let liveCopies = await photoService.existingIds(Array(settled.values))
-        for id in CompressionJournal.idsWithLiveCopy(settled: settled, liveCopies: liveCopies) {
+        for id in await originalsWithSavedCopies(modelContext: modelContext) {
             if let idx = items.firstIndex(where: { $0.id == id }), items[idx].conversionState.isConvertible {
                 items[idx].conversionState = .copySaved
             }
         }
+    }
+
+    private func originalsWithSavedCopies(modelContext: ModelContext) async -> Set<String> {
+        let settled = CompressionJournal.settledReplacements(modelContext: modelContext)
+        let existing = await photoService.existingIds(settled.map(\.copy))
+        return CompressionJournal.idsWithLiveCopy(settled: settled, liveCopies: existing)
     }
 
     /// Step 2: delete the Live Photos of every saved still in one call (one
@@ -134,6 +150,10 @@ final class LivePhotosConverterViewModel {
     private func commitOriginals(_ pending: [PendingOriginal]) async -> (committed: Int, failed: Int) {
         guard !pending.isEmpty else { return (0, 0) }
         let outcome = await OriginalsCommit.commit(pending) { phase = $0 }
+        return applyOriginalCommit(outcome)
+    }
+
+    func applyOriginalCommit(_ outcome: OriginalsCommit.Outcome) -> (committed: Int, failed: Int) {
         let indexById = Dictionary(items.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { first, _ in first })
         for item in outcome.committed {
             if let idx = indexById[item.assetId] {
@@ -156,13 +176,19 @@ final class LivePhotosConverterViewModel {
 
     /// "Try Again" on the Originals Kept alert. Clears `keptOriginals`
     /// synchronously so the alert does not re-present.
-    func retryRemovingOriginals() {
+    @discardableResult
+    func retryRemovingOriginals(
+        commit: @escaping @MainActor ([PendingOriginal], (ReplacePhase) -> Void) async -> OriginalsCommit.Outcome =
+            OriginalsCommit.commit(_:setPhase:)
+    ) -> Task<Void, Never>? {
         let pending = keptOriginals
         keptOriginals = []
-        guard !pending.isEmpty else { return }
+        guard !pending.isEmpty else { return nil }
         isBusy = true
-        Task {
-            await commitOriginals(pending)
+        return Task {
+            let outcome = await commit(pending) { phase = $0 }
+            _ = applyOriginalCommit(outcome)
+            outcome.updateRetryError(&errorMessage, missingMessage: OriginalsCommit.missingStillMessage)
             isBusy = false
         }
     }
@@ -176,21 +202,24 @@ final class LivePhotosConverterViewModel {
         isBusy = true
         Task {
             let outcome = await OriginalsCommit.removeCopies(pending)
-            // A decline leaves both versions: say so instead of going quiet.
-            if !outcome.allCopiesRemoved {
-                errorMessage = OriginalsCommit.copiesKeptMessage
-            }
-            // A Live Photo that vanished outside the app is already replaced by
-            // its still, so stop listing it instead of offering another convert.
-            let doneIds = Set(outcome.completed.map(\.assetId))
-            items.removeAll { doneIds.contains($0.id) }
-            // Rows that still hold both versions stay `.copySaved`. Resetting them
-            // to `.idle` would let Convert save a second still beside the first.
-            // Keep the decision open, so the alert offers Try Again and Remove
-            // Copies again instead of leaving those rows with no action.
-            keptOriginals = outcome.kept
+            applyRemovedCopies(outcome, to: pending)
             isBusy = false
         }
+    }
+
+    func applyRemovedCopies(_ outcome: OriginalsCommit.CopiesOutcome, to pending: [PendingOriginal]) {
+        if !outcome.allCopiesRemoved { errorMessage = OriginalsCommit.copiesKeptMessage }
+        let completed = Set(outcome.completed.map(\.assetId))
+        let retained = Set(outcome.kept.map(\.assetId))
+        let removedCopies = Set(pending.map(\.assetId)).subtracting(completed).subtracting(retained)
+        items.removeAll { completed.contains($0.id) }
+        for index in items.indices where removedCopies.contains(items[index].id) {
+            // The original is available for conversion again after its still is removed.
+            items[index].conversionState = .idle
+            items[index].replacementId = nil
+            items[index].savedBytes = 0
+        }
+        keptOriginals = outcome.kept
     }
 
     private func setState(_ state: ConversionState, for itemId: String) {
@@ -218,28 +247,23 @@ final class LivePhotosConverterViewModel {
         convertingAll = true
         // Keeps the screen awake and the batch going in the background, from
         // the first await on. Ends on every exit.
-        let session = CompressionSession.begin(title: L10n.string("Converting Live Photos"), total: 0)
+        let (session, pendingIds) = await CompressionSession.preparing(title: L10n.string("Converting Live Photos")) {
+            await CompressionJournal.reconcile(modelContext: modelContext)
+            await markAlreadyConverted(modelContext: modelContext)
+            return Self.eligibleIds(items: items, accepted: accepted)
+        }
         defer { session.end() }
-        // D1 (review pass): resolve leftovers from interrupted conversions
-        // before starting a batch.
-        await CompressionJournal.reconcile(modelContext: modelContext)
-        await markAlreadyConverted(modelContext: modelContext)
-        // COMP-09: snapshot the eligible (idle) ids up front so the summary's
-        // denominator matches what was actually attempted.
-        let pendingIds = Self.eligibleIds(items: items, accepted: accepted)
-        session.setTotal(pendingIds.count)
         // One album pass for the whole batch instead of one predicate scan
         // per album per item inside `performConversion`.
         let albumMap = await photoService.userAlbumIdentifiers(for: Set(pendingIds))
         var saved: [PendingOriginal] = []
         var failed = 0
-        var deferred: [String] = []
 
         /// One try at one conversion. `lastTry`: an off-screen failure now counts.
         func attempt(_ itemId: String, lastTry: Bool) async -> AttemptResult {
             setState(.converting, for: itemId)
             do {
-                let pending = try await performConversion(assetId: itemId, modelContext: modelContext, albumIdentifiers: albumMap[itemId] ?? [])
+                let pending = try await performConversion(assetId: itemId, modelContext: modelContext, albumIdentifiers: albumMap[itemId] ?? [], session: session)
                 saved.append(pending)
                 setState(.copySaved, for: itemId)
                 return .done
@@ -265,61 +289,19 @@ final class LivePhotosConverterViewModel {
             }
         }
 
-        itemLoop: for (offset, itemId) in pendingIds.enumerated() {
-            await session.waitWhilePaused()
-            // D2: cancellation checked at the top of every iteration.
-            if isCancelled { break }
-            phase = .savingCopies(done: offset, total: pendingIds.count)
-            // A deferred photo is not done yet: its final pass reports it.
-            defer { session.report(done: offset + 1 - deferred.count) }
-            guard items.contains(where: { $0.id == itemId }) else { continue }
-            // Repeats only when the background time ended mid-conversion.
-            while true {
-                switch await attempt(itemId, lastTry: false) {
-                case .done:
-                    break
-                case .stop:
-                    break itemLoop
-                case .waitAndRetry:
-                    await session.waitToRetry()
-                    if isCancelled { break itemLoop }
-                    continue
-                case .later:
-                    deferred.append(itemId)
-                }
-                break
-            }
-        }
-        // Conversions that failed while the app was off screen get one more
-        // try, after every other photo, once the app is back.
-        if !deferred.isEmpty, !isCancelled {
-            await session.waitForForeground()
-            // Clears a pause that ended while waiting, so a failure in this
-            // pass counts instead of waiting again.
-            await session.waitWhilePaused()
-            retryLoop: for (done, itemId) in deferred.enumerated() where items.contains(where: { $0.id == itemId }) {
-                if isCancelled { break }
-                defer { session.report(done: pendingIds.count - deferred.count + done + 1) }
-                while true {
-                    switch await attempt(itemId, lastTry: true) {
-                    case .done, .later:
-                        break
-                    case .stop:
-                        break retryLoop
-                    case .waitAndRetry:
-                        await session.waitToRetry()
-                        if isCancelled { break retryLoop }
-                        continue
-                    }
-                    break
-                }
-            }
+        await session.processItems(pendingIds, isCancelled: { isCancelled }, setPhase: { phase = $0 }) { id, lastTry in
+            guard items.contains(where: { $0.id == id }) else { return .done }
+            return await attempt(id, lastTry: lastTry)
         }
         // Step 2: one delete for every saved still — one iOS prompt. Also runs
         // after a Stop, so finished items finish. The prompt needs the app on screen.
         if !saved.isEmpty { await session.waitForForeground() }
         let result = await commitOriginals(saved)
-        let totalFailed = failed + result.failed
+        finishBatch(result, conversionFailures: failed, selectedCount: pendingIds.count)
+    }
+
+    func finishBatch(_ result: (committed: Int, failed: Int), conversionFailures: Int, selectedCount: Int) {
+        let totalFailed = conversionFailures + result.failed
         phase = .idle
         convertingAll = false
         lastBatch = (converted: result.committed, failed: totalFailed)
@@ -331,7 +313,7 @@ final class LivePhotosConverterViewModel {
             errorMessage = L10n.format(
                 "Converted %lld of %lld. %lld failed.",
                 result.committed,
-                pendingIds.count,
+                selectedCount,
                 totalFailed
             )
         }
@@ -348,61 +330,51 @@ final class LivePhotosConverterViewModel {
 
     /// Reads the still's bytes from PhotoKit. Stop (task cancellation) ends the
     /// read and cancels the PhotoKit request, so no still is saved after Stop.
-    private func readStillData(_ photoResource: PHAssetResource) async throws -> Data {
+    private func readStillData(_ photoResource: PHAssetResource, session: CompressionSession) async throws -> Data {
         let resourceManager = PHAssetResourceManager.default()
-        let inFlight = LockedValue<ThrowingContinuationResumer<Data>?>(nil)
+        let options = PHAssetResourceRequestOptions()
+        options.isNetworkAccessAllowed = true
+        return try await Self.readStillData(in: session, start: { chunk, finish in
+            resourceManager.requestData(for: photoResource, options: options,
+                                        dataReceivedHandler: chunk, completionHandler: finish)
+        }, cancel: { resourceManager.cancelDataRequest($0) })
+    }
+
+    static func readStillData(
+        in session: CompressionSession? = nil,
+        start: (_ chunk: @escaping @Sendable (Data) -> Void, _ finish: @escaping @Sendable (Error?) -> Void) -> Int32,
+        cancel: @escaping (Int32) -> Void
+    ) async throws -> Data {
+        let relay = session?.beginResourceRead() ?? CancelRelay()
+        defer { session?.finishResourceRead(relay) }
         return try await withTaskCancellationHandler {
-            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Data, Error>) in
-                let resumer = ThrowingContinuationResumer(continuation)
-                inFlight.withValue { $0 = resumer }
-                // Chunks arrive on one queue, the completion on another. Both go through the lock.
+            try await withCheckedThrowingContinuation { continuation in
+                let resumer = ThrowingContinuationResumer<Data>(continuation)
+                let request = PendingRequest(cancel: cancel)
                 let buffer = LockedValue(Data())
-                let options = PHAssetResourceRequestOptions()
-                options.isNetworkAccessAllowed = true
-
-                // Network access is allowed, so a stalled iCloud download could leave
-                // the completion handler unfired forever. Bound it with a stall timeout +
-                // request cancellation, wired before the request so even a synchronous
-                // callback cancels the timer. Without this the item hangs in `.converting`.
-                // Each data chunk is progress, so a steady download is not cut off.
                 let stall = StallWatch()
-                let requestID = LockedValue<PHAssetResourceDataRequestID>(0)
-                let timeoutTask = watchForStall(stall) {
-                    resumer.resume(throwing: LivePhotoError.conversionTimedOut)
-                }
+                let timeout = watchForStall(stall) { resumer.resume(throwing: LivePhotoError.conversionTimedOut) }
                 resumer.onResume = {
-                    resourceManager.cancelDataRequest(requestID.withValue { $0 })
-                    timeoutTask.cancel()
+                    request.cancel()
+                    timeout.cancel()
                 }
-
-                let id = resourceManager.requestData(
-                    for: photoResource,
-                    options: options
-                ) { chunk in
+                relay.install { resumer.resume(throwing: CancellationError()) }
+                guard !relay.isCancelled else { return }
+                request.started(start({ chunk in
                     let at = LoadStall.now()
                     Task { await stall.recordProgress(at: at) }
                     buffer.withValue { $0.append(chunk) }
-                } completionHandler: { error in
-                    if let error {
-                        resumer.resume(throwing: error)
-                    } else {
-                        resumer.resume(returning: buffer.withValue { $0 })
-                    }
-                }
-                // Stored after the call returns, never under the lock (see LockedValue).
-                requestID.withValue { $0 = id }
-                // Cancelled before the resumer was stored: the handler found nothing.
-                if Task.isCancelled { resumer.resume(throwing: CancellationError()) }
+                }, { error in
+                    if let error { resumer.resume(throwing: error) }
+                    else { resumer.resume(returning: buffer.withValue { $0 }) }
+                }))
             }
-        } onCancel: {
-            // Resumed outside the lock (see LockedValue). Its onResume cancels the request.
-            inFlight.withValue { $0 }?.resume(throwing: CancellationError())
-        }
+        } onCancel: { relay.cancel() }
     }
 
     /// Step 1 of a conversion: save the still as a new asset. The Live Photo
     /// itself is deleted later, in `commitOriginals`.
-    private func performConversion(assetId: String, modelContext: ModelContext, albumIdentifiers: [String]) async throws -> PendingOriginal {
+    private func performConversion(assetId: String, modelContext: ModelContext, albumIdentifiers: [String], session: CompressionSession) async throws -> PendingOriginal {
         guard let phAsset = photoService.getPHAsset(for: assetId) else {
             throw LivePhotoError.assetNotFound
         }
@@ -438,7 +410,8 @@ final class LivePhotosConverterViewModel {
             // Read the still-image resource bytes directly. Writing these bytes back
             // (rather than decoding to a UIImage and re-encoding) preserves the
             // original quality and EXIF metadata.
-            let imageData = try await readStillData(photoResource)
+            let imageData = try await readStillData(photoResource, session: session)
+            try Task.checkCancellation()
 
             guard !imageData.isEmpty else {
                 throw LivePhotoError.invalidImageData
@@ -491,16 +464,16 @@ final class LivePhotosConverterViewModel {
                 swap: swap
             )
         } catch {
-            // A cancel is not a failure — History must not render a red badge
-            // for something the batch summary reports as cancelled. Mirrors the
-            // photo and video batch loops. Nor is a background interruption:
-            // the batch runs this item again on return.
-            if isCancelled || error is CancellationError || CompressionSession.isInterrupted {
-                await swap.markSkipped()
-                throw error
-            }
-            await swap.markFailed()
+            await settleConversionError(error, swap: swap)
             throw error
+        }
+    }
+
+    func settleConversionError(_ error: Error, swap: CompressionSwap) async {
+        if isCancelled || error is CancellationError || CompressionSession.isInterrupted {
+            await swap.markSkipped()
+        } else {
+            await swap.markFailed()
         }
     }
 }

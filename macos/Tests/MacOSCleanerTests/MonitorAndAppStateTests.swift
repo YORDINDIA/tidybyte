@@ -53,6 +53,25 @@ final class MonitorAndAppStateTests: XCTestCase {
         XCTAssertEqual(sampledTuples.map(\.1).max() ?? 0, 100.0, accuracy: 0.001)
     }
 
+    func testDownsampledChartsAreOrderedFiniteSubsequencesAtEverySupportedWidth() {
+        for count in 0...40 {
+            let points = (0..<count).map { index in
+                MetricsHistoryStore.SeriesPoint(
+                    timestamp: Date(timeIntervalSince1970: Double(index)),
+                    average: index.isMultiple(of: 7) ? .nan : Double(index % 11))
+            }
+            let valid = points.filter { $0.average.isFinite }
+            for width in 3...16 {
+                let sampled = ChartDownsampler.downsample(points, targetCount: width)
+                XCTAssertEqual(sampled.count, min(width, valid.count))
+                XCTAssertEqual(sampled.first, valid.first)
+                XCTAssertEqual(sampled.last, valid.last)
+                XCTAssertTrue(sampled.allSatisfy { valid.contains($0) })
+                XCTAssertTrue(zip(sampled, sampled.dropFirst()).allSatisfy { $0.timestamp < $1.timestamp })
+            }
+        }
+    }
+
     // MARK: - MonitorModel polling lifecycle & chartPoints
 
     @MainActor
@@ -261,5 +280,43 @@ final class LanguageCoverageTests: XCTestCase {
         XCTAssertEqual(store.language, .system)
         XCTAssertNil(LanguagePreferenceStore.stored(in: defaults))
         XCTAssertNil(defaults.persistentDomain(forName: suiteName)?["AppleLanguages"])
+    }
+}
+
+extension MonitorAndAppStateTests {
+    @MainActor
+    func testCappedTableFooterTracksTheActiveRowUnitAndTotal() {
+        let shown = 40
+        for total in [0, 1, 39, 40, 41, 101, 1_000] {
+            for mode in AppProcessCatalog.GroupingMode.allCases {
+                let footer = ProcessTableView.cappedListMessage(total: total, grouping: mode)
+                let expected = mode == .byProcess
+                    ? String(localized: "Showing \(shown) of \(total) processes. Search to narrow the list.")
+                    : String(localized: "Showing \(shown) of \(total) apps. Search to narrow the list.")
+                XCTAssertEqual(footer, total > shown ? expected : nil)
+            }
+        }
+    }
+
+    @MainActor
+    func testHistoryAccessibilitySummaryIncludesMeanPeakAndReadingCount() {
+        XCTAssertEqual(HistoryChartView.summary([], unit: .cpu), String(localized: "No readings yet"))
+        for count in 1...6 {
+            for base in [0, 25, 70] {
+                for withPeaks in [false, true] {
+                    let points = (0..<count).map { index in
+                        let average = Double(base + 2 * index)
+                        return MetricsHistoryStore.SeriesPoint(timestamp: Date(timeIntervalSince1970: Double(index)),
+                                                               average: average, peak: withPeaks ? average + 5 : nil)
+                    }
+                    let mean = MetricFormatting.value(Double(base + count - 1), metric: .cpu)
+                    let peak = MetricFormatting.value(Double(base + 2 * (count - 1) + (withPeaks ? 5 : 0)), metric: .cpu)
+                    let readings = MetricFormatting.readingCount(count)
+                    let expected = String(localized: "Average \(mean), peak \(peak), \(readings)")
+                    XCTAssertEqual(HistoryChartView.summary(points, unit: .cpu), expected)
+                    XCTAssertEqual(HistoryChartView.summary(Array(points.reversed()), unit: .cpu), expected)
+                }
+            }
+        }
     }
 }

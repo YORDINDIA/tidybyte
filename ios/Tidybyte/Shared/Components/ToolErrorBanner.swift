@@ -24,6 +24,13 @@ struct ToolErrorBanner: View {
         /// up or re-parsed: `error.localizedDescription`, a sentence the view
         /// model built with `L10n`, or a tool name.
         case runtimeText(String)
+
+        var text: Text {
+            switch self {
+            case .key(let key): Text(key)
+            case .runtimeText(let string): Text(verbatim: string)
+            }
+        }
     }
 
     var message: Source
@@ -40,10 +47,10 @@ struct ToolErrorBanner: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                text(for: title)
+                title.text
                     .font(.subheadline.bold())
 
-                text(for: message)
+                message.text
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -80,17 +87,6 @@ struct ToolErrorBanner: View {
                 }
         }
         .transition(.opacity.combined(with: .move(edge: .top)))
-    }
-
-    /// Draws one `Source`: keys resolve against the catalog, runtime text is
-    /// rendered exactly as given.
-    private func text(for source: Source) -> Text {
-        switch source {
-        case .key(let key):
-            Text(key)
-        case .runtimeText(let string):
-            Text(verbatim: string)
-        }
     }
 }
 

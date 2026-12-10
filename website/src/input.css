@@ -1052,6 +1052,22 @@
   margin-top: clamp(5rem, 11vw, 8.125rem);
 }
 
+/* Let the browser lay out the demos and grids as the reader approaches them.
+   Retain each measured height on later visits to the section. Fragment
+   navigation needs the exact heights above the target on its first layout. */
+@media screen {
+  [data-home]:not(:has(:target)) > .home-sec {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 60rem;
+  }
+}
+@media screen and (max-width: 639px) {
+  [data-home] > #features {
+    /* The single-column grid is about three screens tall on a phone. */
+    contain-intrinsic-block-size: auto 180rem;
+  }
+}
+
 /* Hero floating doodles */
 .cp-doodle {
   position: absolute;

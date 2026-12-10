@@ -44,6 +44,19 @@ final class MacCoreReviewFixTests: XCTestCase {
         XCTAssertEqual(PathSafetyPolicy().firstProtectedDescendant(of: folder)?.lastPathComponent, "id.pem")
     }
 
+    func testDescendantInspectionDistinguishesMissingRootsFromReadableEmptyResults() throws {
+        let policy = PathSafetyPolicy()
+        let parent = try makeFolder("inspection")
+        for suffix in ["draft", "two levels/pages", "three/album/notes"] {
+            let folder = parent.appendingPathComponent(suffix, isDirectory: true)
+            XCTAssertEqual(policy.firstProtectedDescendant(of: folder), folder)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            XCTAssertNil(policy.firstProtectedDescendant(of: folder))
+            try Data("test fixture".utf8).write(to: folder.appendingPathComponent("notes.txt"))
+            XCTAssertNil(policy.firstProtectedDescendant(of: folder))
+        }
+    }
+
     func testUnreadableChildFolderBlocksFolderTrash() throws {
         let folder = try makeFolder("locked")
         let inner = folder.appendingPathComponent("inner", isDirectory: true)
@@ -79,18 +92,28 @@ final class MacCoreReviewFixTests: XCTestCase {
 
     // MARK: - Duplicate detection: hard links and change stamps
 
-    func testHardLinkedMembersLeaveNoTrashTarget() {
-        let first = fileRecord(id: "a", path: "/tmp/tidybyte-test/a.txt", linkCount: 2)
-        let second = fileRecord(id: "b", path: "/tmp/tidybyte-test/b.txt", linkCount: 2)
-        XCTAssertNil(DuplicateDetector.selectKeeper(sortedNewestFirst: [first, second]))
-    }
-
-    func testHardLinkedKeeperIsKeptAndSeparateCopyIsTheTarget() throws {
-        let linked = fileRecord(id: "linked", path: "/tmp/tidybyte-test/linked.txt", linkCount: 2)
-        let copy = fileRecord(id: "copy", path: "/tmp/tidybyte-test/copy.txt", linkCount: 1)
-        let result = try XCTUnwrap(DuplicateDetector.selectKeeper(sortedNewestFirst: [copy, linked]))
-        XCTAssertEqual(result.keeper.id, "linked")
-        XCTAssertEqual(result.duplicates.map(\.id), ["copy"])
+    func testHardLinksNeverBecomeDuplicateTargets() {
+        // Enumerate every ordered group up to five copies, with both unknown and
+        // single-link metadata and a hard-linked file in every possible position.
+        let linkCounts: [Int?] = [nil, 1, 2]
+        var groups: [[FileRecord]] = [[]]
+        for depth in 1...5 {
+            groups = groups.flatMap { prefix in
+                linkCounts.map { count in
+                    var record = fileRecord(id: String(depth), path: "/tmp/copy-\(depth)", linkCount: 1)
+                    record.linkCount = count
+                    return prefix + [record]
+                }
+            }
+            for group in groups {
+                let linked = group.filter { ($0.linkCount ?? 1) > 1 }
+                let keeperID = (linked.first ?? group[0]).id
+                let targets = group.filter { $0.id != keeperID && !linked.map(\.id).contains($0.id) }
+                let result = DuplicateDetector.selectKeeper(sortedNewestFirst: group)
+                XCTAssertEqual(result?.keeper.id, targets.isEmpty ? nil : keeperID)
+                XCTAssertEqual(result?.duplicates.map(\.id) ?? [], targets.map(\.id))
+            }
+        }
     }
 
     func testChangeStampReportsInodeAndNanosecondChangeTime() throws {
@@ -105,36 +128,69 @@ final class MacCoreReviewFixTests: XCTestCase {
 
     // MARK: - Log roots match the folder exactly
 
-    func testLogRootMatchesOnlyTheLogFolderItself() {
+    func testLogRootMatchesOnlyTheLogFolderItselfAndItsDescendants() {
         let home = "/Users/tester"
-        XCTAssertTrue(CleanerRuleEngine.isMacOSLogPath("/Library/Logs", home: home))
-        XCTAssertTrue(CleanerRuleEngine.isMacOSLogPath("/Users/tester/Library/Logs", home: home))
-        XCTAssertTrue(CleanerRuleEngine.isMacOSLogPath("/Users/tester/Library/Logs/app/run.txt", home: home))
-        XCTAssertFalse(CleanerRuleEngine.isMacOSLogPath("/Users/tester/Library/Logs-backup/run.txt", home: home))
-        XCTAssertFalse(CleanerRuleEngine.isMacOSLogPath("/Users/tester/Library/Logsx", home: home))
-        XCTAssertFalse(CleanerRuleEngine.isMacOSLogPath("/Users/other/Library/Logs/run.txt", home: home))
+        let roots = ["", home, home + "2", home + "/project", "/Volumes/work"]
+        for root in roots {
+            for library in ["Library", "library", "Library-copy"] {
+                for folder in ["Logs", "logs", "Logs-backup", "Logsx"] {
+                    for suffix in ["", "/entry", "/a/b/測試"] {
+                        let path = "\(root)/\(library)/\(folder)\(suffix)"
+                        let expected = (root.isEmpty || root == home) && library == "Library" && folder == "Logs"
+                        XCTAssertEqual(CleanerRuleEngine.isMacOSLogPath(path, home: home), expected, path)
+                    }
+                }
+            }
+        }
     }
 
     // MARK: - Docker, credential names and permission paths
 
     func testDockerReasonMatchesOnlyTheContainerRoot() {
-        XCTAssertTrue(MoCleanScanner.isDockerContainerRoot(
-            "/Users/tester/Library/Containers/com.docker.docker"))
-        XCTAssertFalse(MoCleanScanner.isDockerContainerRoot(
-            "/Users/tester/Library/Containers/com.docker.docker.helper"))
+        for homePath in ["/Users/tester", "/Volumes/Media Archive/Users/José", "/Users/com.docker.docker"] {
+            let home = URL(fileURLWithPath: homePath, isDirectory: true)
+            let roots = [
+                ("Library/Containers/com.docker.docker", true, true),
+                ("Library/Containers/com.docker.docker.helper", false, false),
+                ("Library/Containers/com.docker.docker/data", false, false),
+                ("Library/Caches/com.docker.docker", false, false),
+                ("Library/Developer/Xcode/Archives", false, true),
+                (".bun", false, true)
+            ]
+            for (suffix, docker, reviewOnly) in roots {
+                let path = home.appendingPathComponent(suffix).standardizedFileURL.path
+                XCTAssertEqual(MoCleanScanner.isDockerContainerRoot(path), docker, path)
+                XCTAssertEqual(MoCleanScanner.isReviewOnlyRoot(path, home: home), reviewOnly, path)
+            }
+        }
     }
 
     func testCredentialNamesAndFoldersAreRecognised() {
-        XCTAssertTrue(ContentExtractor.isCredentialLike(URL(fileURLWithPath: "/x/my-api-key.txt")))
-        XCTAssertTrue(ContentExtractor.isCredentialLike(URL(fileURLWithPath: "/x/private_key.txt")))
-        XCTAssertTrue(ContentExtractor.isCredentialLike(URL(fileURLWithPath: "/x/secrets/notes.txt")))
-        XCTAssertFalse(ContentExtractor.isCredentialLike(URL(fileURLWithPath: "/x/notes.txt")))
+        let root = URL(fileURLWithPath: "/Fixture/Example Project", isDirectory: true)
+        for folder in ["notes", "secret", "Credentials", "SECRETS", "credentials/sample"] {
+            for separator in ["", "-", "_", " "] {
+                for (left, right, sensitive) in [("API", "KEY", true), ("private", "key", true), ("book", "title", false)] {
+                    let name = "mock-" + left + separator + right + ".txt"
+                    let path = root.appendingPathComponent(folder).appendingPathComponent(name)
+                    XCTAssertEqual(ContentExtractor.isCredentialLike(path), sensitive || folder != "notes", path.path)
+                }
+            }
+        }
     }
 
     func testClosedFolderMatchIgnoresCase() {
-        let closed: Set<String> = ["/Users/tester/Library/Containers"]
-        XCTAssertTrue(FullDiskAccess.isClosed("/Users/tester/library/containers/app", in: closed))
-        XCTAssertFalse(FullDiskAccess.isClosed("/Users/tester/Library/ContainersX", in: closed))
+        for folder in ["Containers", "Group Containers"] {
+            let root = "/Fixture/Example/Library/" + folder
+            for declared in [root, root.uppercased(), root.lowercased()] {
+                for requested in [root, root.lowercased(), root.uppercased()] {
+                    for (tail, inside) in [("", true), ("/demo", true), ("/demo/records", true), (" Copy", false)] {
+                        let path = requested + tail
+                        XCTAssertEqual(FullDiskAccess.isClosed(path, in: [declared]), inside, path)
+                        XCTAssertFalse(FullDiskAccess.isClosed(path, in: []))
+                    }
+                }
+            }
+        }
     }
 
     // MARK: - Process output and descendants
@@ -162,7 +218,62 @@ final class MacCoreReviewFixTests: XCTestCase {
         XCTAssertFalse(children.contains(shell.processIdentifier))
     }
 
+    func testTimeoutClosesPipesInheritedByEveryOwnedSleepingWorker() async throws {
+        // Each wrapper reports its own finite sleep child. Both inherit the runner's pipes.
+        // A surviving sleep keeps its pipe open; a naturally completed one prints a second line.
+        let fixture = #"""
+        for worker do
+            (
+                /bin/sleep 12 &
+                child=$!
+                printf '%s %s\n' "$worker" "$child"
+                if wait "$child"; then printf 'finished %s\n' "$worker"; fi
+            ) &
+        done
+        wait
+        """#
+        for count in 1...3 {
+            let workers = (1...count).map { "worker-\($0)" }
+            let result = await ProcessRunner.run(
+                URL(fileURLWithPath: "/bin/sh"), arguments: ["-c", fixture, "fixture"] + workers, timeout: 2
+            )
+            XCTAssertEqual(result.exitCode, 124)
+            XCTAssertFalse(result.truncated, "All inherited pipes should reach EOF")
+            let lines = result.stdout.split(separator: "\n").map { $0.split(separator: " ") }
+            XCTAssertEqual(lines.compactMap(\.first).map(String.init).sorted(), workers)
+            let children = try lines.map { line -> pid_t in
+                XCTAssertEqual(line.count, 2)
+                return try XCTUnwrap(line.last.flatMap { pid_t($0) })
+            }
+            XCTAssertTrue(children.allSatisfy { $0 > 0 })
+            XCTAssertEqual(Set(children).count, count)
+        }
+    }
+
     // MARK: - Finder tags and owner identity
+
+    func testFinderTagRewritesPreserveLabelsAndContentsOfIndependentFiles() throws {
+        let files = try ["one", "two", "three"].map { folder in
+            let url = try makeFolder(folder).resolvingSymlinksInPath().appendingPathComponent("item.txt")
+            try Data(folder.utf8).write(to: url)
+            return url
+        }
+        let contents = try files.map { try Data(contentsOf: $0) }
+        let labels = [[], ["Blue\n4", "Été"], ["Été", "Blue\n4"], ["Needs review"], []]
+        var expected = Array(repeating: [String](), count: files.count)
+        for file in files {
+            XCTAssertEqual(try FinderTagHelper.read(from: file), [])
+        }
+        for (round, tags) in labels.enumerated() {
+            for offset in files.indices {
+                let selected = (offset + round) % files.count
+                try FinderTagHelper.write(tags, to: files[selected])
+                expected[selected] = tags
+                XCTAssertEqual(try files.map { try FinderTagHelper.read(from: $0) }, expected)
+                XCTAssertEqual(try files.map { try Data(contentsOf: $0) }, contents)
+            }
+        }
+    }
 
     func testFinderTagWriteRefusesSymlinkedAncestor() throws {
         let real = try makeFolder("real")
@@ -175,23 +286,36 @@ final class MacCoreReviewFixTests: XCTestCase {
         XCTAssertNoThrow(try FinderTagHelper.write(["Red"], to: file))
     }
 
-    func testOwnerWithChangedStartTimeCountsAsExited() throws {
+    func testOwnerWithChangedStartTimeCountsAsExited() async throws {
         let child = Process()
         child.executableURL = URL(fileURLWithPath: "/bin/sleep")
         child.arguments = ["30"]
         try child.run()
-        defer { kill(child.processIdentifier, SIGKILL) }
-
+        defer {
+            if child.isRunning { child.terminate() }
+            child.waitUntilExit()
+        }
+        let store = try SQLiteStore.inMemory()
         let pid = child.processIdentifier
         let start = try XCTUnwrap(SQLiteStore.processStartTime(of: pid))
-        var session = ScanSession(id: "owner-check", startedAt: Date(), scanType: .homeFolder, rootURLs: [],
-                                  permissionsSnapshot: "", status: .running)
-        session.ownerProcessID = pid
-        session.ownerProcessStart = start
-        XCTAssertFalse(SQLiteStore.ownerHasExited(session), "A live owner with the same start time is alive")
-
-        session.ownerProcessStart = start + 1
-        XCTAssertTrue(SQLiteStore.ownerHasExited(session), "A reused PID with another start time has exited")
+        let offsets: [Int64?] = [nil, -1_000_000, -1, 0, 1, 1_000_000]
+        var stale = 0
+        for owner in [getpid(), pid] {
+            for (index, delta) in offsets.enumerated() {
+                var session = ScanSession(id: "owner-\(owner)-\(index)", startedAt: Date(), scanType: .selectedFolders,
+                                          rootURLs: [], permissionsSnapshot: "", status: .running)
+                session.ownerProcessID = owner
+                session.ownerProcessStart = delta.map { start + $0 }
+                let exited = owner == pid && delta != nil && delta != 0
+                XCTAssertEqual(SQLiteStore.ownerHasExited(session), exited, session.id)
+                if exited { stale += 1 }
+                try await store.saveScanSession(session)
+            }
+        }
+        let changed = try await store.failStaleRunningSessions(olderThan: .distantPast)
+        let repeated = try await store.failStaleRunningSessions(olderThan: .distantPast)
+        XCTAssertEqual(changed, stale)
+        XCTAssertEqual(repeated, 0)
     }
 
     // MARK: - JSON integer widths

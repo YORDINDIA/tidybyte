@@ -28,21 +28,12 @@ extension AppViewModel {
         }
         let subtree = subtreeTotals
         return targets.mapValues { ids in
-            let ordered = ids.compactMap { files[$0] }
-                .sorted { $0.url.standardizedFileURL.path.count < $1.url.standardizedFileURL.path.count }
-            var coveredDirs: [String] = []
-            var total: Int64 = 0
-            for record in ordered {
-                let path = record.url.standardizedFileURL.path
-                guard !coveredDirs.contains(where: { path.hasPrefix($0 + "/") }) else { continue }
+            ReclaimableBytes.total(for: ids.compactMap { files[$0] }) { record, _ in
                 if record.kind == .directory || record.kind == .package {
-                    coveredDirs.append(path)
-                    total += ExploreSubtreeIndex.subtreeBytes(for: record, totals: subtree)
-                } else {
-                    total += ReclaimableBytes.size(of: record, checkClones: false)
+                    return ExploreSubtreeIndex.subtreeBytes(for: record, totals: subtree)
                 }
+                return ReclaimableBytes.size(of: record, checkClones: false)
             }
-            return total
         }
     }
 
@@ -134,13 +125,19 @@ extension AppViewModel {
             $0.findingID == findingID && ($0.userDecision != .undecided || $0.executedAt != nil)
         }
         guard !hasDecidedAction else { return }
-        currentPlan.actions.removeAll { $0.findingID == findingID }
-        currentPlan.actions.append(contentsOf: PlannerAgent.duplicateResolutionActions(
+        let replacementActions = PlannerAgent.duplicateResolutionActions(
             for: finding,
             filesByID: filesByID,
             strategy: strategy,
             planID: currentPlan.id
-        ))
+        )
+        currentPlan.actions.removeAll { $0.findingID == findingID }
+        currentPlan.actions.append(contentsOf: replacementActions)
+        if var originalActions = currentPlan.originalActions {
+            originalActions.removeAll { $0.findingID == findingID }
+            originalActions.append(contentsOf: replacementActions)
+            currentPlan.originalActions = originalActions
+        }
         currentPlan.actions.sort { lhs, rhs in
             if lhs.risk != rhs.risk { return lhs.risk > rhs.risk }
             if lhs.confidence != rhs.confidence { return lhs.confidence > rhs.confidence }
@@ -150,13 +147,7 @@ extension AppViewModel {
         plan = currentPlan
         selectedActionID = currentPlan.actions.first { $0.findingID == findingID }?.id
         if let selected = selectedActionID { selectedActionIDs = [selected] }
-        Task { [weak self] in
-            do {
-                try await self?.store.savePlan(currentPlan)
-            } catch {
-                self?.logger.warning("Plan persistence failed: \(error.localizedDescription)")
-            }
-        }
+        schedulePlanPersistence()
     }
 
     func reject(_ action: PlannedAction) {

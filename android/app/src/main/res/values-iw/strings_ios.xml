@@ -609,6 +609,7 @@
     <string name="no_screen_recordings_were_found">לא נמצאו הקלטות מסך.</string>
     <string name="no_videos_larger_than_n_mb_lower_the_threshold_or_switch_to">אין סרטונים גדולים מ-%d MB. הורד את הסף או עבור אל \"הכול\"/\"תמונות\".</string>
     <string name="none">ללא</string>
+    <string name="none_found_in_the_photos_scanned_so_far">לא נמצא דבר בתמונות שנסרקו עד כה.</string>
     <string name="not_asked_yet">טרם נשאל</string>
     <string name="not_enough_space">אין מספיק מקום</string>
     <string name="not_now">לא עכשיו</string>
@@ -621,6 +622,7 @@
     <string name="not_scanned">לא נסרק</string>
     <string name="notes_tickets_receipts_and_boards_you_photographed_are_often">פתקים, כרטיסים, קבלות ולוחות שצילמת מתיישנים לרוב אחרי כמה שבועות.</string>
     <string name="nothing_leaves_your_device">שום דבר לא יוצא מהמכשיר</string>
+    <string name="nothing_yet">עדיין אין כלום</string>
     <string name="nothing_is_selected_tap_the_circles_to_pick_or_tap_select_al">לא נבחר דבר. הקש על העיגולים כדי לבחור, או הקש על \"בחר הכול\".</string>
     <string name="nothing_is_selected_tap_the_circles_to_pick">לא נבחר דבר. הקש על העיגולים כדי לבחור.</string>
     <string name="nothing_marked_to_convert">לא סומן דבר להמרה</string>
@@ -651,6 +653,9 @@
     <string name="out_of_focus_poorly_lit">לא ממוקדות ובתאורה לקויה</string>
     <string name="overexposed">חשיפה יתרה</string>
     <string name="page_n_of_n">עמוד %1$d מתוך %2$d</string>
+    <string name="pause">השהה</string>
+    <string name="paused">מושהה</string>
+    <string name="paused_while_this_device_cools_down">מושהה בזמן שהמכשיר מתקרר</string>
     <string name="permissions">הרשאות</string>
     <string name="pets">חיות מחמד</string>
     <string name="photo">תמונה</string>
@@ -665,6 +670,7 @@
     <string name="photos_before_a_date">תמונות לפני תאריך</string>
     <string name="photos_move_less_and_do_not_tilt_when_you_swipe_after_you_de">התמונות זזות פחות ולא נוטות בזמן ההחלקה. אחרי שתחליט, התמונה נמוגה.</string>
     <string name="photos_not_organized_into_your_albums">תמונות שלא מסודרות באלבומים שלך</string>
+    <string name="photos_scanned_n_of_n">תמונות שנסרקו: %1$d מתוך %2$d</string>
     <string name="photos_taken_close_together">תמונות שצולמו ברצף קרוב</string>
     <string name="photos_you_haven_t_reviewed_yet">תמונות שעוד לא סקרת</string>
     <string name="photos_you_kept_skipped_or_added_to_albums_here_show_again_p">תמונות ששמרת, דילגת עליהן או הוספת לאלבומים כאן יופיעו שוב. תמונות שסומנו למחיקה יישארו מסומנות.</string>
@@ -713,6 +719,7 @@
     <string name="resize_to_2k_maximum_savings">שנה גודל ל-2K, חיסכון מקסימלי</string>
     <string name="resize_to_3k_good_savings">שנה גודל ל-3K, חיסכון טוב</string>
     <string name="resolution">רזולוציה</string>
+    <string name="resume">המשך</string>
     <string name="resume_session">המשך הפעלה</string>
     <string name="returns_to_the_swipe_home">מחזיר למסך הראשי של ההחלקה</string>
     <string name="reverts_your_last_swipe">מבטל את ההחלקה האחרונה</string>
@@ -742,6 +749,7 @@
     <string name="saved_scans_cleared">הסריקות השמורות נוקו</string>
     <string name="saving_copy_n_of_n">שומר עותק %1$d מתוך %2$d</string>
     <string name="scan_again">סרוק שוב</string>
+    <string name="scan_more">סרוק עוד</string>
     <string name="scan_type">סוג הסריקה</string>
     <string name="scan_in_cleanup_to_estimate_recoverable_google_photos_storag">סרוק בניקוי כדי להעריך את השטח שניתן לפנות ב-Google Photos.</string>
     <string name="scan_your_library_for_exact_and_visually_similar_duplicates">סרוק את הספרייה שלך לאיתור כפולים זהים ודומים חזותית.</string>
@@ -769,6 +777,7 @@
     <string name="select_album">בחר אלבום</string>
     <string name="select_all">בחר הכול</string>
     <string name="select_extras">בחר תוספות</string>
+    <string name="select_and_delete_once_the_scan_finishes">אפשר לבחור ולמחוק לאחר שהסריקה תסתיים.</string>
     <string name="select_photo">בחר תמונה</string>
     <string name="select_video">בחר סרטון</string>
     <string name="selfies">סלפי</string>
@@ -806,6 +815,9 @@
     <string name="skip">דלג</string>
     <string name="skipped">דולג</string>
     <string name="skips_the_introduction_and_asks_for_photo_access_later">מדלג על המבוא ומבקש גישה לתמונות מאוחר יותר</string>
+    <string name="slowed_down_to_free_up_memory">הואט כדי לפנות זיכרון</string>
+    <string name="slowed_down_to_keep_this_device_cool">הואט כדי לשמור על קור המכשיר</string>
+    <string name="slowed_down_to_save_battery">הואט כדי לחסוך בסוללה</string>
     <string name="smallest_change_that_fits_the_size_limit">השינוי הקטן ביותר שנכנס למגבלת הגודל</string>
     <string name="smart_categories">קטגוריות חכמות</string>
     <string name="smart_category_sensitivity">רגישות הקטגוריות החכמות</string>
@@ -948,7 +960,6 @@
     <string name="your_savings">החיסכון שלך</string>
     <string name="your_choice">הבחירה שלך</string>
     <string name="your_device_language_is_not_translated_yet_so_tidybyte_is_us">שפת המכשיר שלך עדיין לא תורגמה, ולכן TidyByte משתמש באנגלית. בחר שפה למעלה כדי לעקוף זאת.</string>
-    <string name="your_library_changed_during_analysis_scan_again_for_current">הספרייה שלך השתנתה במהלך הניתוח. סרוק שוב כדי לקבל תוצאות מעודכנות.</string>
     <string name="your_library_changed_during_analysis_try_worst_shots_again">הספרייה שלך השתנתה בזמן הניתוח. נסה שוב את \"הצילומים הגרועים\".</string>
     <string name="your_library_changed_scan_again_before_searching">הספרייה שלך השתנתה. סרוק שוב לפני החיפוש.</string>
     <string name="your_library_is_empty">הספרייה שלך ריקה.</string>

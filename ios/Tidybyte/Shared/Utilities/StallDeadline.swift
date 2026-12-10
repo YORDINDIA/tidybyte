@@ -4,39 +4,38 @@ import Foundation
 /// download. A load fails only after this long with no progress, so a slow
 /// download that keeps moving completes.
 enum LoadStall {
-    static let limit: TimeInterval = 20
+    static let limit: Duration = .seconds(20)
 
-    /// Fixed origin, so the values stay small and exact in a `Double`.
+    /// Reference point for exact, comparable elapsed durations.
     private static let origin = ContinuousClock.now
 
-    /// Seconds since `origin` on the continuous clock. It keeps running while the
+    /// Elapsed time since `origin` on the continuous clock. It keeps running while the
     /// device sleeps, as `Task.sleep` does, so the deadline and the sleep share
     /// one timebase. Uptime would pause during sleep and push a stall back by the sleep time.
-    static func now() -> TimeInterval {
-        let elapsed = (ContinuousClock.now - origin).components
-        return TimeInterval(elapsed.seconds) + TimeInterval(elapsed.attoseconds) / 1e18
+    static func now(at instant: ContinuousClock.Instant = .now) -> Duration {
+        origin.duration(to: instant)
     }
 }
 
 /// The deadline of a load that is still making progress. Pure: the caller
 /// passes the time, so tests can feed fake timestamps.
 struct StallDeadline: Sendable {
-    let limit: TimeInterval
-    private(set) var lastProgress: TimeInterval
+    let limit: Duration
+    private(set) var lastProgress: Duration
 
-    init(limit: TimeInterval, startedAt now: TimeInterval) {
+    init(limit: Duration, startedAt now: Duration) {
         self.limit = limit
         self.lastProgress = now
     }
 
     /// Progress moves the deadline forward. A late, older timestamp cannot move it back.
-    mutating func recordProgress(at now: TimeInterval) {
+    mutating func recordProgress(at now: Duration) {
         lastProgress = max(lastProgress, now)
     }
 
     /// Seconds left before the load counts as stalled. Zero means stalled.
-    func remaining(at now: TimeInterval) -> TimeInterval {
-        max(0, lastProgress + limit - now)
+    func remaining(at now: Duration) -> Duration {
+        max(.zero, limit - (now - lastProgress))
     }
 }
 
@@ -44,30 +43,36 @@ struct StallDeadline: Sendable {
 /// arbitrary queues, so they only hop into this actor.
 actor StallWatch {
     private var deadline: StallDeadline
+    private let clock: @Sendable () -> ContinuousClock.Instant
 
-    init(limit: TimeInterval = LoadStall.limit) {
-        deadline = StallDeadline(limit: limit, startedAt: LoadStall.now())
+    init(limit: Duration = LoadStall.limit, clock: @escaping @Sendable () -> ContinuousClock.Instant = { .now }) {
+        self.clock = clock
+        deadline = StallDeadline(limit: limit, startedAt: LoadStall.now(at: clock()))
     }
 
-    func recordProgress(at now: TimeInterval) {
+    func recordProgress(at now: Duration) {
         deadline.recordProgress(at: now)
     }
 
-    func remaining() -> TimeInterval {
-        deadline.remaining(at: LoadStall.now())
+    func remaining() -> Duration {
+        deadline.remaining(at: LoadStall.now(at: clock()))
     }
 }
 
 /// Calls `onStall` once the watch runs out of time. Cancel the returned task to stop it.
-func watchForStall(_ watch: StallWatch, onStall: @escaping @Sendable () -> Void) -> Task<Void, Never> {
+func watchForStall(
+    _ watch: StallWatch,
+    sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0, clock: .continuous) },
+    onStall: @escaping @Sendable () -> Void
+) -> Task<Void, Never> {
     Task {
         while !Task.isCancelled {
             let remaining = await watch.remaining()
-            if remaining <= 0 {
+            if remaining <= .zero {
                 onStall()
                 return
             }
-            try? await Task.sleep(for: .seconds(remaining))
+            try? await sleep(remaining)
         }
     }
 }
