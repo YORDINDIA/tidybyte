@@ -9,7 +9,7 @@
     <string name="storage_library_breakdown">நூலக விவரம்</string>
     <string name="storage_library_note">இது நூலகத்தின் அளவு, சாதனத்தின் காலி இடம் அல்ல.</string>
     <string name="storage_size_unknown">அளவு தெரியவில்லை</string>
-    <string name="storage_legend_photos">புகைப்படங்கள்</string>
+    <string name="storage_legend_photos">படங்கள்</string>
     <string name="storage_legend_videos">வீடியோக்கள்</string>
     <string name="storage_legend_screenshots">ஸ்கிரீன்ஷாட்கள்</string>
     <string name="storage_legend_motion">மோஷன் புகைப்படங்கள்</string>
