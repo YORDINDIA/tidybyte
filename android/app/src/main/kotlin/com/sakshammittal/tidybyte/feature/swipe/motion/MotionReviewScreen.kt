@@ -121,10 +121,9 @@ fun MotionReviewScreen(
     val deleteOriginals by vm.deleteOriginals.collectAsStateWithLifecycle()
     val notice by vm.notice.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
-    val context = LocalContext.current
+    val noticeText = notice?.let { stringResource(it.textRes()) }
     LaunchedEffect(notice) {
-        val current = notice ?: return@LaunchedEffect
-        val text = context.getString(current.textRes())
+        val text = noticeText ?: return@LaunchedEffect
         vm.dismissNotice()
         snackbar.showSnackbar(text)
     }
