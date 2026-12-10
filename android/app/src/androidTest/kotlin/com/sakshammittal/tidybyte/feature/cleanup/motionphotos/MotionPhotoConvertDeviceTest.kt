@@ -53,7 +53,7 @@ class MotionPhotoConvertDeviceTest {
     }
 
     @Test
-    fun parsesPlaysAndStripsTheSeededMotionPhoto() = runBlocking {
+    fun parsesPlaysAndStripsTheSeededMotionPhoto(): Unit = runBlocking {
         val item = withTimeout(30_000) {
             media.query(MediaQueries.photos).first { MediaQueries.isMotionPhoto(it) && it.relativePath.startsWith(SEED_FOLDER) }
         }
