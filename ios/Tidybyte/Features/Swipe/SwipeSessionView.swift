@@ -24,6 +24,8 @@ struct SwipeSessionView: View {
     /// the toast is just "Marked for deletion" with its Undo button.
     @AppStorage("swipeUndoHintCount") private var undoHintCount = 0
     @State private var confirmStartOver = false
+    /// The presentation binding can reset before UIKit finishes dismissing.
+    @State private var albumSheetVisible = false
 
     var body: some View {
         let isBootstrapping = !viewModel.hasLoadedInitialAssets || viewModel.isLoading
@@ -69,7 +71,7 @@ struct SwipeSessionView: View {
             } else {
                 // The card stack and its action bar live in their own view so a
                 // drag frame re-renders only the deck, not this whole screen.
-                SwipeCardDeck(viewModel: viewModel, onUndoHint: { markedId in
+                SwipeCardDeck(viewModel: viewModel, albumSheetVisible: albumSheetVisible, onUndoHint: { markedId in
                     // A ToastMessage carries a plain String, so these have to be
                     // looked up here — `Text` never sees them.
                     let text = undoHintCount < 3
@@ -190,6 +192,7 @@ struct SwipeSessionView: View {
         }
         .sheet(isPresented: $viewModel.showAlbumPicker, onDismiss: {
             viewModel.cancelPendingKeep()
+            albumSheetVisible = false
         }) {
             AlbumPickerSheet(
                 photoService: viewModel.photoService,
@@ -202,6 +205,7 @@ struct SwipeSessionView: View {
                 }
             )
             .presentationDetents([.medium, .large])
+            .onAppear { albumSheetVisible = true }
         }
         .navigationDestination(isPresented: $viewModel.showCompletion) {
             SessionCompletionView(viewModel: viewModel)
