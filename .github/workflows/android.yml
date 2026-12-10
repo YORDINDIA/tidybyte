@@ -185,8 +185,18 @@ jobs:
         if: always()
         run: |
           mkdir -p screenshots
-          adb pull /sdcard/Android/data/com.sakshammittal.tidybyte/files/spike/. screenshots/ || true
-          timeout 30 adb logcat -d > emulator-logcat.txt || true
+          # Gradle and adb can lose the transport as instrumentation finishes.
+          # Reconnect before pulling; the next step still requires real PNGs.
+          if timeout 30 adb wait-for-device; then
+            for attempt in 1 2 3; do
+              if timeout 20 adb pull /sdcard/Android/data/com.sakshammittal.tidybyte/files/spike/. screenshots/; then
+                break
+              fi
+              if [ "$attempt" -lt 3 ]; then sleep 2; fi
+            done
+          fi
+          adb devices -l || true
+          timeout 15 adb logcat -d > emulator-logcat.txt || true
 
       - name: Require the three in-app screenshots
         run: |
