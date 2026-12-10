@@ -1085,3 +1085,13 @@ Build: `:app:assembleStandardRelease` on `359fbac6` (`feat/android` 28b827b and 
 - Telemetry bind (one observation): on the merged plain build, GMS logged `onRebind` for `com.google.android.gms.common.telemetry.service.START` at 05:24:38 and `onUnbind` at 05:24:53. The log names no caller. The bind is not attributed to TidyByte. It occurred on app start, before the Text Photos scan. The `log` calls were present in this build. Not reproduced in the earlier four runs.
 - Items 2, 3, 4, 5, 7: **NOT RUN.** Time went to the scan and the emulator speed.
 - Emulator: tb36 stopped at the end of the pass.
+
+### Pass 3 (plain release 359fbac6, tb36)
+
+Build: same `m8` plain release as pass 2. The worktree has no code change since then.
+
+- Smart Categories start: **PASS.** Scan started at 2%. It reached 5% after about 2.5 min, with no full run. `logcat` held 0 `Could not instantiate` lines. Cancel was tapped. Scan speed is for the W7-C quiet-machine check.
+- Item 2, access dialog: **PASS.**
+  - Back on the system dialog returns to "TidyByte Needs Your Photos" with "Allow Access".
+  - Deny, then Allow Access, then Deny again shows "Photo Access Is Off" with "Open Settings".
+- Item 2 and 7, six review reasons: **PARTIAL.** Blurry Photos scan at Medium gives tabs Blurry (402), Dark (14), Bright (20). Tile labels: "Blur 78-99%", "Darkness 92-96%", "Brightness 88-96%". Seed folders hold 6 Blurry, 6 Dark and 6 Overexposed files. The screens show no file names, so the Dark-before-Blurry precedence is not confirmed. The six-reason list was not seen in full.
