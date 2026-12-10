@@ -13,7 +13,36 @@ actor ImageCache {
         let version: Int
     }
 
-    private let cache = NSCache<NSString, UIImage>()
+    struct Key: Hashable, Sendable {
+        let assetId: String
+        let modificationDate: Date?
+        var large = false
+        var fit = false
+        var degraded = false
+
+        var degradedVariant: Self {
+            var result = self
+            result.degraded = true
+            return result
+        }
+
+        fileprivate var slot: NSString {
+            // Repeated edits replace the same slot instead of accumulating versions.
+            "\(assetId)#\(large ? 1 : 0)\(fit ? 1 : 0)\(degraded ? 1 : 0)" as NSString
+        }
+    }
+
+    private final class Entry {
+        let modificationDate: Date?
+        let image: UIImage
+
+        init(modificationDate: Date?, image: UIImage) {
+            self.modificationDate = modificationDate
+            self.image = image
+        }
+    }
+
+    private let cache = NSCache<NSString, Entry>()
     /// Bumped by `removeAll()` (the memory-warning fallback), which invalidates
     /// every in-flight load.
     private var generation = 0
@@ -31,42 +60,48 @@ actor ImageCache {
     /// Cache key for a thumbnail. List thumbnails (200 px or less) and large
     /// views (the Compare screen asks for 600 px) use different keys, so a
     /// cached list thumbnail is never upscaled into a large view.
-    nonisolated static func key(for assetId: String, size: CGSize, fit: Bool = false) -> String {
-        let base = max(size.width, size.height) <= 200 ? assetId : "\(assetId)#large"
-        return fit ? "\(base)#fit" : base
+    nonisolated static func key(
+        for assetId: String, modificationDate: Date? = nil, size: CGSize, fit: Bool = false
+    ) -> Key {
+        Key(assetId: assetId, modificationDate: modificationDate, large: max(size.width, size.height) > 200, fit: fit)
     }
 
     /// Drops every size and quality variant of one asset.
     func removeAllVariants(of assetId: String) {
-        for key in [assetId, "\(assetId)#large", "\(assetId)#fit", "\(assetId)#large#fit"] {
-            cache.removeObject(forKey: key as NSString)
-            cache.removeObject(forKey: "\(key)#degraded" as NSString)
+        for large in [false, true] {
+            for fit in [false, true] {
+                let key = Key(assetId: assetId, modificationDate: nil, large: large, fit: fit)
+                cache.removeObject(forKey: key.slot)
+                cache.removeObject(forKey: key.degradedVariant.slot)
+            }
         }
         versions[assetId, default: 0] += 1
     }
 
     /// Current eviction stamp for `assetId`. Read it before a load and pass it
-    /// back to `setImage(_:for:assetId:ifStamp:)`.
+    /// back to `setImage(_:for:ifStamp:)`.
     func stamp(for assetId: String) -> CacheStamp {
         CacheStamp(generation: generation, version: versions[assetId] ?? 0)
     }
 
-    func image(for key: String) -> UIImage? {
-        cache.object(forKey: key as NSString)
+    func image(for key: Key) -> UIImage? {
+        guard let entry = cache.object(forKey: key.slot),
+              entry.modificationDate == key.modificationDate else { return nil }
+        return entry.image
     }
 
     /// Stores the image only when no eviction touched this asset since `stamp`
     /// was read, so pre-edit bytes are never reinserted (E5). Returns whether
     /// it stored.
     @discardableResult
-    func setImage(_ image: UIImage, for key: String, assetId: String, ifStamp stamp: CacheStamp) -> Bool {
+    func setImage(_ image: UIImage, for key: Key, ifStamp stamp: CacheStamp) -> Bool {
         guard generation == stamp.generation,
-              (versions[assetId] ?? 0) == stamp.version else { return false }
+              (versions[key.assetId] ?? 0) == stamp.version else { return false }
         setImage(image, for: key)
         return true
     }
 
-    func setImage(_ image: UIImage, for key: String) {
+    func setImage(_ image: UIImage, for key: Key) {
         // Cost ≈ in-memory bytes so `totalCostLimit` binds real memory
         // (200 full 200px thumbnails otherwise pin ~30–60MB with no ceiling).
         // Per-asset worst case is bounded, not 13MB: the large variant is at
@@ -75,24 +110,25 @@ actor ImageCache {
         // `totalCostLimit` (50MB) as the global ceiling.
         let scale = image.scale
         let cost = Int(image.size.width * scale * image.size.height * scale * 4)
-        cache.setObject(image, forKey: key as NSString, cost: cost)
-        // A freshly stored large variant supersedes the upscaled list one, so
-        // evict the sibling size class to hold the per-asset bound above.
-        if key.hasSuffix("#large") {
-            let base = String(key.dropLast("#large".count))
-            cache.removeObject(forKey: base as NSString)
-            cache.removeObject(forKey: "\(base)#degraded" as NSString)
+        cache.setObject(Entry(modificationDate: key.modificationDate, image: image), forKey: key.slot, cost: cost)
+        if key.large, !key.degraded {
+            var sibling = key
+            sibling.large = false
+            removeImage(for: sibling)
+            removeImage(for: sibling.degradedVariant)
         }
     }
 
     /// Drops one entry (E4: used to evict a superseded degraded placeholder).
-    func removeImage(for key: String) {
-        cache.removeObject(forKey: key as NSString)
+    func removeImage(for key: Key) {
+        guard let entry = cache.object(forKey: key.slot),
+              entry.modificationDate == key.modificationDate else { return }
+        cache.removeObject(forKey: key.slot)
     }
 
     /// Drops every cached image. Fallback when incremental change details are
     /// unavailable (SHARED-08), and the memory-warning path — per-change
-    /// coherence is selective eviction via `removeImage(for:)`, owned by
+    /// coherence is selective eviction via `removeAllVariants(of:)`, owned by
     /// `PhotoLibraryService.handleLibraryChange`.
     func removeAll() {
         cache.removeAllObjects()

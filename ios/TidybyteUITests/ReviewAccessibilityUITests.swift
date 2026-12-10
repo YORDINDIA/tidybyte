@@ -111,6 +111,22 @@ final class ReviewAccessibilityUITests: XCTestCase {
         }
     }
 
+    func testSamePhotoShowsBeforeAndAfterThumbnailRevision() {
+        let app = launch("thumbnail-revision")
+        for state in ["Original photo", "Edited photo"] {
+            XCTAssertTrue(app.staticTexts[state].waitForExistence(timeout: 5))
+            let thumbnail = app.images["revision-thumbnail"]
+            XCTAssertTrue(thumbnail.waitForExistence(timeout: 5), app.debugDescription)
+            let screenshot = XCTAttachment(screenshot: app.screenshot())
+            screenshot.name = state
+            screenshot.lifetime = .keepAlways
+            add(screenshot)
+            if state == "Original photo" {
+                app.buttons["Next sample"].tap()
+            }
+        }
+    }
+
     func testCloudPhotoAndVideoTilesOfferSeparatePreviewAndSelectionActions() {
         let app = launch("cloud")
         for (kind, name) in [("photo", "first.jpg"), ("video", "second.jpg")] {

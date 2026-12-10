@@ -121,8 +121,8 @@ actor PhotoLibraryService {
         case .assets(let ids):
             for id in ids { await ImageCache.shared.removeAllVariants(of: id) }
         case .unknown:
-            // Thumbnails are cached by id alone, with no modification date to
-            // tell an edited asset apart, so these do go.
+            // Some callers (album covers and compression history) only have an
+            // id, so an unclassified change still invalidates all thumbnails.
             await ImageCache.shared.removeAll()
         }
         onLibraryChange?()

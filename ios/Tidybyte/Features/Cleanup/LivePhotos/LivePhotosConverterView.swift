@@ -324,7 +324,11 @@ struct LivePhotosConverterView: View {
     // MARK: - Live Photo Row
 
     static func thumbnail(for item: LivePhotoItem, photoService: PhotoLibraryService) -> AsyncThumbnailView {
-        AsyncThumbnailView(assetId: item.replacementId ?? item.id, photoService: photoService)
+        AsyncThumbnailView(
+            assetId: item.replacementId ?? item.id,
+            modificationDate: item.replacementId == nil ? item.asset.modificationDate : nil,
+            photoService: photoService
+        )
     }
 
     private func livePhotoRow(_ item: LivePhotoItem) -> some View {

@@ -317,7 +317,7 @@ struct LargeFileRow: View {
                 // tapping anywhere else on the row opens the preview.
                 SelectToggle(isSelected: isSelected, itemName: "file", overPhoto: false, action: onToggle)
 
-                AsyncThumbnailView(assetId: asset.id, photoService: photoService)
+                AsyncThumbnailView(assetId: asset.id, modificationDate: asset.modificationDate, photoService: photoService)
                     .frame(width: 60, height: 60)
                     .clipShape(RoundedRectangle(cornerRadius: CornerRadius.small))
                     .overlay(alignment: .bottomLeading) {

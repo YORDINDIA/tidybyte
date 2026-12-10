@@ -195,8 +195,26 @@ jobs:
             -scheme Tidybyte \
             -destination "$DESTINATION" \
             -derivedDataPath "$DERIVED_DATA_PATH" \
+            -resultBundlePath "$RUNNER_TEMP/tidybyte-ios.xcresult" \
             -skipPackagePluginValidation \
             CODE_SIGNING_ALLOWED=NO
+
+      - name: Export iOS UI screenshots
+        if: ${{ always() }}
+        run: |
+          if [ -d "$RUNNER_TEMP/tidybyte-ios.xcresult" ]; then
+            xcrun xcresulttool export attachments \
+              --path "$RUNNER_TEMP/tidybyte-ios.xcresult" \
+              --output-path "$RUNNER_TEMP/tidybyte-ios-screenshots"
+          fi
+
+      - name: Upload iOS UI screenshots
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: tidybyte-ios-ui-screenshots
+          path: ${{ runner.temp }}/tidybyte-ios-screenshots
+          if-no-files-found: ignore
 
       # The App Store growth creatives render in their own workflow,
       # growth.yml, which runs only when their inputs change. Here they added

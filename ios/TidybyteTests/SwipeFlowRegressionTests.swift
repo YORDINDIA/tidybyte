@@ -461,6 +461,27 @@ final class SwipeFlowRegressionTests: XCTestCase {
         }
     }
 
+    func testPhysicalKeyboardArrowsMatchResolvedSwipesInBothLayouts() {
+        let directions: [(KeyEquivalent, CGSize)] = [
+            (.leftArrow, CGSize(width: -200, height: 0)),
+            (.rightArrow, CGSize(width: 200, height: 0)),
+            (.upArrow, CGSize(width: 0, height: -200))
+        ]
+        for rtl in [false, true] {
+            XCTAssertEqual(SwipeDirection.skip.keyboardShortcut(isRightToLeft: rtl).key, .downArrow)
+            for (key, drag) in directions {
+                guard let action = SwipeDirection.resolve(
+                    translation: drag, predicted: .zero, cardWidth: 300, cardHeight: 300, isRightToLeft: rtl
+                ) else {
+                    XCTFail("Unresolved physical direction: \(drag)")
+                    continue
+                }
+                XCTAssertEqual(action.keyboardShortcut(isRightToLeft: rtl),
+                               KeyboardShortcut(key, modifiers: [], localization: .custom))
+            }
+        }
+    }
+
     func testOnboardingArrowsMatchThePhysicalSwipeActions() {
         for isRightToLeft in [false, true] {
             let arrows = OnboardingView.gesturePreviewArrows(isRightToLeft: isRightToLeft)

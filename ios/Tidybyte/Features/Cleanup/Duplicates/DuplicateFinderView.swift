@@ -397,7 +397,7 @@ struct DuplicateFinderView: View {
                         let isKeeper = asset.id == group.bestAssetId
                         let isKept = !viewModel.selectedForDeletion.contains(asset.id)
                         VStack(spacing: Spacing.xs) {
-                            AsyncThumbnailView(assetId: asset.id, photoService: photoService)
+                            AsyncThumbnailView(assetId: asset.id, modificationDate: asset.modificationDate, photoService: photoService)
                                 .frame(width: 96, height: 96)
                                 .clipShape(RoundedRectangle(cornerRadius: CornerRadius.small))
                                 .overlay(

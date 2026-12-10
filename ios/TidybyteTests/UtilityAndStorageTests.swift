@@ -69,10 +69,10 @@ final class UtilityAndStorageTests: XCTestCase {
 
         await cache.removeAllVariants(of: "b")
 
-        let storedA = await cache.setImage(image, for: "a", assetId: "a", ifStamp: stampA)
+        let storedA = await cache.setImage(image, for: ImageCache.key(for: "a", size: CGSize(width: 200, height: 200)), ifStamp: stampA)
         XCTAssertTrue(storedA, "an edit of another asset must not invalidate this load")
 
-        let storedB = await cache.setImage(image, for: "b", assetId: "b", ifStamp: stampB)
+        let storedB = await cache.setImage(image, for: ImageCache.key(for: "b", size: CGSize(width: 200, height: 200)), ifStamp: stampB)
         XCTAssertFalse(storedB, "this asset's own eviction must refuse the stale store")
     }
 
@@ -84,8 +84,48 @@ final class UtilityAndStorageTests: XCTestCase {
 
         await cache.removeAll()
 
-        let stored = await cache.setImage(makeTestImage(), for: "a", assetId: "a", ifStamp: stamp)
+        let stored = await cache.setImage(makeTestImage(), for: ImageCache.key(for: "a", size: CGSize(width: 200, height: 200)), ifStamp: stamp)
         XCTAssertFalse(stored)
+    }
+
+    func testThumbnailCacheRejectsPriorRevisionsForEveryDecodeVariant() async {
+        let cache = ImageCache()
+        let image = makeTestImage()
+        let a = Date(timeIntervalSince1970: 1_000)
+        let b = Date(timeIntervalSince1970: 1_001)
+
+        for size in [CGSize(width: 200, height: 200), CGSize(width: 600, height: 600)] {
+            for fit in [false, true] {
+                let unversioned = ImageCache.key(for: "photo", size: size, fit: fit)
+                let original = ImageCache.key(for: "photo", modificationDate: a, size: size, fit: fit)
+                let revised = ImageCache.key(for: "photo", modificationDate: b, size: size, fit: fit)
+
+                await cache.setImage(image, for: original)
+                await cache.setImage(image, for: original.degradedVariant)
+                let miss = await cache.image(for: revised)
+                let degradedMiss = await cache.image(for: revised.degradedVariant)
+                let unknown = await cache.image(for: unversioned)
+                XCTAssertNil(miss)
+                XCTAssertNil(degradedMiss)
+                XCTAssertNil(unknown)
+
+                let stamp = await cache.stamp(for: "photo")
+                await cache.setImage(image, for: revised)
+                await cache.removeImage(for: original)
+                let replaced = await cache.image(for: original)
+                let hit = await cache.image(for: revised)
+                XCTAssertNil(replaced)
+                XCTAssertNotNil(hit)
+
+                await cache.removeAllVariants(of: "photo")
+                let staleWasStored = await cache.setImage(image, for: original.degradedVariant, ifStamp: stamp)
+                let clearedSharp = await cache.image(for: revised)
+                let clearedDegraded = await cache.image(for: original.degradedVariant)
+                XCTAssertFalse(staleWasStored)
+                XCTAssertNil(clearedSharp)
+                XCTAssertNil(clearedDegraded)
+            }
+        }
     }
 
     func testThumbnailWritesFollowInvalidationsSinceEachLoadsOwnStamp() async {
@@ -116,15 +156,15 @@ final class UtilityAndStorageTests: XCTestCase {
                     await second.apply(to: cache)
                     for (id, stamp, valid) in [("a", a, !first.invalidates("a") && !second.invalidates("a")),
                                                ("b", b, !second.invalidates("b"))] {
-                        let wrote = await cache.setImage(image, for: id, assetId: id, ifStamp: stamp)
+                        let wrote = await cache.setImage(image, for: ImageCache.key(for: id, size: CGSize(width: 200, height: 200)), ifStamp: stamp)
                         XCTAssertEqual(wrote, valid)
                     }
                     await last.apply(to: cache)
                     for (id, stamp, changes) in [("a", a, [first, second, last]), ("b", b, [second, last])] {
-                        let wrote = await cache.setImage(image, for: id, assetId: id, ifStamp: stamp)
+                        let wrote = await cache.setImage(image, for: ImageCache.key(for: id, size: CGSize(width: 200, height: 200)), ifStamp: stamp)
                         XCTAssertEqual(wrote, !changes.contains { $0.invalidates(id) })
                         let fresh = await cache.stamp(for: id)
-                        let reloaded = await cache.setImage(image, for: id, assetId: id, ifStamp: fresh)
+                        let reloaded = await cache.setImage(image, for: ImageCache.key(for: id, size: CGSize(width: 200, height: 200)), ifStamp: fresh)
                         XCTAssertTrue(reloaded)
                     }
                 }

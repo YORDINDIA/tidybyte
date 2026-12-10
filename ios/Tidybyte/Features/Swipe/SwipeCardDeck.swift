@@ -103,6 +103,19 @@ final class SwipeDeckFlights {
 enum SwipeDirection: Equatable {
     case delete, keep, album, skip
 
+    /// Physical keys follow the same screen edges as swipes. SwiftUI must
+    /// not remap keys that this method has already localized.
+    func keyboardShortcut(isRightToLeft: Bool) -> KeyboardShortcut {
+        let key: KeyEquivalent
+        switch self {
+        case .delete: key = isRightToLeft ? .rightArrow : .leftArrow
+        case .keep: key = isRightToLeft ? .leftArrow : .rightArrow
+        case .album: key = .upArrow
+        case .skip: key = .downArrow
+        }
+        return KeyboardShortcut(key, modifiers: [], localization: .custom)
+    }
+
     /// Fraction of the card width a drag must travel to commit.
     static let commitFraction: CGFloat = 0.4
     /// Predicted end translation (pt) that commits a short, fast flick.
@@ -604,8 +617,7 @@ struct SwipeCardDeck: View {
                     background: Color.destructiveFill
                 )
             }
-            // Keys follow the swipe: left deletes, right keeps.
-            .keyboardShortcut(.leftArrow, modifiers: [])
+            .keyboardShortcut(SwipeDirection.delete.keyboardShortcut(isRightToLeft: isRightToLeft))
             .disabled(decisionsDisabled || !canDeleteTopCard)
             .opacity(canDeleteTopCard ? 1 : 0.4)
             .accessibilityLabel("Delete")
@@ -622,7 +634,7 @@ struct SwipeCardDeck: View {
                     background: Color(.systemGray)
                 )
             }
-            .keyboardShortcut(.downArrow, modifiers: [])
+            .keyboardShortcut(SwipeDirection.skip.keyboardShortcut(isRightToLeft: isRightToLeft))
             .disabled(decisionsDisabled)
             .accessibilityLabel("Skip")
             .accessibilityHint("Leaves this photo unchanged and won't show it in Not Swiped Yet unless reset")
@@ -657,7 +669,7 @@ struct SwipeCardDeck: View {
                     background: Color.actionFill
                 )
             }
-            .keyboardShortcut(.upArrow, modifiers: [])
+            .keyboardShortcut(SwipeDirection.album.keyboardShortcut(isRightToLeft: isRightToLeft))
             .disabled(decisionsDisabled)
             .accessibilityLabel("Add to Album")
             .accessibilityHint("Opens the album picker to file this photo")
@@ -673,7 +685,7 @@ struct SwipeCardDeck: View {
                     background: Color.successFill
                 )
             }
-            .keyboardShortcut(.rightArrow, modifiers: [])
+            .keyboardShortcut(SwipeDirection.keep.keyboardShortcut(isRightToLeft: isRightToLeft))
             .disabled(decisionsDisabled)
             .accessibilityLabel("Keep")
             .accessibilityHint("Keeps this photo without prompting")

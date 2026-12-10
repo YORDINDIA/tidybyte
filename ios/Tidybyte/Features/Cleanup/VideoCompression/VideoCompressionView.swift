@@ -338,7 +338,7 @@ private struct VideoCompressionRow: View {
                 .accessibilityLabel(isSelected ? "Deselect video" : "Select video")
                 .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
 
-                AsyncThumbnailView(assetId: video.id, photoService: photoService)
+                AsyncThumbnailView(assetId: video.id, modificationDate: video.asset.modificationDate, photoService: photoService)
                     .frame(width: 60, height: 60)
                     .clipShape(RoundedRectangle(cornerRadius: CornerRadius.small))
                     .overlay(alignment: .topLeading) {

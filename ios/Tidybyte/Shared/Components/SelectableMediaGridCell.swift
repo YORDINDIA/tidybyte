@@ -58,7 +58,7 @@ struct SelectableMediaGridCell<MenuContent: View>: View {
             Color.clear
                 .aspectRatio(1, contentMode: .fit)
                 .overlay {
-                    AsyncThumbnailView(assetId: asset.id, photoService: photoService)
+                    AsyncThumbnailView(assetId: asset.id, modificationDate: asset.modificationDate, photoService: photoService)
                 }
                 .clipped()
                 .clipShape(RoundedRectangle(cornerRadius: Spacing.xs))
