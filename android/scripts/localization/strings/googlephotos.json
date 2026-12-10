@@ -1,0 +1,82 @@
+{
+  "googlephotos_source_this_phone": {
+    "draft": true,
+    "en": "This phone"
+  },
+  "googlephotos_pick_intro": {
+    "draft": true,
+    "en": "Pick the photos and videos to check. TidyByte reads only the items you pick."
+  },
+  "googlephotos_pick_photos": {
+    "draft": true,
+    "en": "Pick photos"
+  },
+  "googlephotos_pick_again": {
+    "draft": true,
+    "en": "Pick again"
+  },
+  "googlephotos_waiting_for_pick": {
+    "draft": true,
+    "en": "Finish the pick in the browser. TidyByte continues here when you are done."
+  },
+  "googlephotos_empty": {
+    "draft": true,
+    "en": "No duplicates, similar photos, blurry photos, screenshots or large videos were found in the items you picked."
+  },
+  "googlephotos_selected": {
+    "draft": true,
+    "en": "%1$d selected · %2$s"
+  },
+  "googlephotos_recoverable": {
+    "draft": true,
+    "en": "%1$s can be recovered"
+  },
+  "googlephotos_keep": {
+    "draft": true,
+    "en": "Keep"
+  },
+  "googlephotos_size_unknown": {
+    "draft": true,
+    "en": "Size unknown"
+  },
+  "googlephotos_quota_used": {
+    "draft": true,
+    "en": "%1$s of %2$s used"
+  },
+  "googlephotos_quota_loading": {
+    "draft": true,
+    "en": "Loading storage…"
+  },
+  "googlephotos_select_all": {
+    "draft": true,
+    "en": "Select all"
+  },
+  "googlephotos_review_title": {
+    "draft": true,
+    "en": "Review selected"
+  },
+  "googlephotos_copy_filename": {
+    "draft": true,
+    "en": "Copy filename"
+  },
+  "googlephotos_open_in_google_photos": {
+    "draft": true,
+    "en": "Open in Google Photos"
+  },
+  "googlephotos_filename_copied": {
+    "draft": true,
+    "en": "Filename copied"
+  },
+  "googlephotos_notice_no_network": {
+    "draft": true,
+    "en": "No network connection. Check your connection and try again."
+  },
+  "googlephotos_notice_picker_timeout": {
+    "draft": true,
+    "en": "The pick timed out. Pick the photos again."
+  },
+  "googlephotos_notice_failed": {
+    "draft": true,
+    "en": "Something went wrong. Try again."
+  }
+}
