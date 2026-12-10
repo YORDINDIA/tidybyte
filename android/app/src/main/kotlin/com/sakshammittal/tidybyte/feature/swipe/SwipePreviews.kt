@@ -7,6 +7,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -26,6 +27,8 @@ import com.sakshammittal.tidybyte.feature.swipe.album.AlbumPickerContent
 import com.sakshammittal.tidybyte.feature.swipe.completion.MarkedItemsReviewContent
 import com.sakshammittal.tidybyte.feature.swipe.completion.SessionCompletion
 import com.sakshammittal.tidybyte.feature.swipe.session.ExitDialog
+import com.sakshammittal.tidybyte.feature.swipe.session.LibraryChangedNotice
+import com.sakshammittal.tidybyte.feature.swipe.session.LoadingRing
 import com.sakshammittal.tidybyte.feature.swipe.session.SessionEnd
 import com.sakshammittal.tidybyte.feature.swipe.session.SessionEndPanel
 import com.sakshammittal.tidybyte.feature.swipe.session.SessionScaffold
@@ -137,6 +140,68 @@ private fun SwipeSessionPreview() {
         }
     }
 }
+
+/** A Worst Shots or Largest First deck: the same frame as the session, with the review reason when there is one. */
+@Composable
+private fun SwipeDeckFramePreview(reviewReason: String?) {
+    TidyTheme {
+        val snackbar = remember { SnackbarHostState() }
+        SessionScaffold(1, sampleItems.size, marked = 0, onReview = {}, onExit = {}, error = null, onRetry = {}, onDismissError = {}, snackbar = snackbar) {
+            SwipeCardDeck(
+                cards = sampleItems.map { DeckCard(it) },
+                canUndo = false,
+                onDecide = { _, _ -> },
+                onUndo = {},
+                loader = sampleLoader,
+                snackbar = snackbar,
+                reduceMotion = false,
+                hapticsEnabled = false,
+                showZoomHint = false,
+                onZoomHintShown = {},
+                modifier = Modifier.fillMaxSize(),
+                reviewReason = reviewReason,
+            )
+        }
+    }
+}
+
+@SwipePreviews
+@Composable
+private fun WorstShotsScanningPreview() {
+    TidyTheme {
+        SessionScaffold(0, 0, marked = 0, onReview = null, onExit = {}, error = null, onRetry = {}, onDismissError = {}, snackbar = remember { SnackbarHostState() }) {
+            LoadingRing(0.4f, Modifier.align(Alignment.Center))
+        }
+    }
+}
+
+@SwipePreviews
+@Composable
+private fun WorstShotsLibraryChangedPreview() {
+    TidyTheme {
+        SessionScaffold(0, 0, marked = 0, onReview = null, onExit = {}, error = null, onRetry = {}, onDismissError = {}, snackbar = remember { SnackbarHostState() }) {
+            LibraryChangedNotice(onTryAgain = {}, modifier = Modifier.align(Alignment.Center))
+        }
+    }
+}
+
+@SwipePreviews
+@Composable
+private fun WorstShotsDeckPreview() = SwipeDeckFramePreview(reviewReason = "Blurry")
+
+@SwipePreviews
+@Composable
+private fun LargestFirstLoadingPreview() {
+    TidyTheme {
+        SessionScaffold(0, 0, marked = 0, onReview = null, onExit = {}, error = null, onRetry = {}, onDismissError = {}, snackbar = remember { SnackbarHostState() }) {
+            LoadingRing(null, Modifier.align(Alignment.Center))
+        }
+    }
+}
+
+@SwipePreviews
+@Composable
+private fun LargestFirstDeckPreview() = SwipeDeckFramePreview(reviewReason = null)
 
 @SwipePreviews
 @Composable
