@@ -1,17 +1,20 @@
 package com.sakshammittal.tidybyte.app.localization
 
 import android.content.Context
+import android.text.format.Formatter
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.swipe
@@ -26,7 +29,15 @@ import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.designsystem.titleRes
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
 import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
+import com.sakshammittal.tidybyte.core.work.snapshot.LibraryStats
 import com.sakshammittal.tidybyte.feature.cleanup.home.CleanupHomeScreen
+import com.sakshammittal.tidybyte.feature.storage.DASHBOARD_LIST_TAG
+import com.sakshammittal.tidybyte.feature.storage.LibraryFigures
+import com.sakshammittal.tidybyte.feature.storage.StorageBucketer
+import com.sakshammittal.tidybyte.feature.storage.StorageDashboardContent
+import com.sakshammittal.tidybyte.feature.storage.StorageDashboardState
+import com.sakshammittal.tidybyte.feature.storage.storageDevice
+import com.sakshammittal.tidybyte.feature.storage.storageLibrary
 import com.sakshammittal.tidybyte.feature.swipe.deck.DECK
 import com.sakshammittal.tidybyte.feature.swipe.deck.DeckAction
 import com.sakshammittal.tidybyte.feature.swipe.deck.DeckHarness
@@ -194,4 +205,48 @@ class RtlScreensTest {
     @Test
     @Config(qualifiers = "iw-w412dp-h915dp")
     fun and22CleanupHomeLaysOutRightToLeftInHebrew() = assertCleanupHomeInRtl()
+
+    private val figures = LibraryFigures(
+        stats = LibraryStats.build(storageLibrary, 10_000_000, storageDevice),
+        byYear = StorageBucketer.byYear(storageLibrary),
+        bySource = StorageBucketer.bySource(storageLibrary),
+        sizeUnknown = false,
+    )
+
+    /**
+     * AND-37 (PRD §4.1): each Library Breakdown legend row puts its label first and its size last. In RTL the label sits
+     * on the right of its size. The row is clickable, so its texts are read from the unmerged tree.
+     */
+    private fun assertStorageInRtl() {
+        val direction = setContentReadingDirection {
+            TidyTheme {
+                StorageDashboardContent(
+                    state = StorageDashboardState(figures = figures, device = storageDevice),
+                    onRefresh = {},
+                    onSetMode = {},
+                    onOpenTool = {},
+                    onOpenActivity = {},
+                    onOpenRecentlyDeleted = {},
+                    onOpenSwipe = {},
+                    onOpenStorageSettings = {},
+                    onSelectMore = {},
+                )
+            }
+        }
+        assertEquals(LayoutDirection.Rtl, direction)
+        composeRule.onNode(hasTestTag(DASHBOARD_LIST_TAG)).performScrollToIndex(1)
+        val label = composeRule.onNodeWithText(context.getString(R.string.storage_legend_photos), useUnmergedTree = true)
+            .fetchSemanticsNode().boundsInRoot
+        val size = Formatter.formatShortFileSize(context, figures.stats.photoBytes)
+        val value = composeRule.onNodeWithText(size, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        assertTrue("label is not on the right of its size", label.left > value.left)
+    }
+
+    @Test
+    @Config(qualifiers = "ar-w412dp-h915dp")
+    fun and37StorageLaysOutRightToLeftInArabic() = assertStorageInRtl()
+
+    @Test
+    @Config(qualifiers = "iw-w412dp-h915dp")
+    fun and37StorageLaysOutRightToLeftInHebrew() = assertStorageInRtl()
 }
