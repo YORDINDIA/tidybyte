@@ -771,10 +771,16 @@ private struct SwipeArrowCommands: UIViewRepresentable {
         var active = false {
             didSet {
                 guard active != oldValue else { return }
-                if active { requestInitialResponder() }
-                else if isFirstResponder { resignFirstResponder() }
+                if active {
+                    requestInitialResponder()
+                } else {
+                    needsInitialFocus = false
+                    if isFirstResponder { resignFirstResponder() }
+                }
             }
         }
+
+        private var needsInitialFocus = false
 
         override var canBecomeFirstResponder: Bool { active && !assistiveNavigation }
         private var assistiveNavigation: Bool {
@@ -801,8 +807,10 @@ private struct SwipeArrowCommands: UIViewRepresentable {
         }
 
         override var keyCommands: [UIKeyCommand]? {
-            guard acceptsArrow else { return nil }
-            return arrows.filter { $0.input.map { canHandle?($0) == true } ?? false }
+            // Do not snapshot loading or image readiness in UIKit's command list.
+            // canPerformAction and the handler validate the current card instead.
+            guard active, !assistiveNavigation else { return nil }
+            return arrows
         }
 
         override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
@@ -816,23 +824,45 @@ private struct SwipeArrowCommands: UIViewRepresentable {
 
         override func didMoveToWindow() {
             super.didMoveToWindow()
-            if window != nil { requestInitialResponder() }
-            else if isFirstResponder { resignFirstResponder() }
+            let center = NotificationCenter.default
+            center.removeObserver(self, name: UIWindow.didBecomeKeyNotification, object: nil)
+            center.removeObserver(self, name: UIApplication.didBecomeActiveNotification, object: nil)
+            if let window {
+                center.addObserver(self, selector: #selector(retryInitialFocus(_:)),
+                                   name: UIWindow.didBecomeKeyNotification, object: window)
+                center.addObserver(self, selector: #selector(retryInitialFocus(_:)),
+                                   name: UIApplication.didBecomeActiveNotification, object: nil)
+                if active { requestInitialResponder() }
+            } else {
+                needsInitialFocus = false
+                if isFirstResponder { resignFirstResponder() }
+            }
         }
 
         private func requestInitialResponder() {
-            // Request once on mount/activation, never on a card update or after
-            // another control takes focus. No Tab/Shift-Tab or text keys are registered.
+            needsInitialFocus = true
+            attemptInitialFocus()
+        }
+
+        @objc private func retryInitialFocus(_ notification: Notification) {
+            // Permission dialogs can leave the deck mounted before its window is key.
+            // Retry only an outstanding mount/activation request, never on card changes
+            // or after a different control intentionally took focus.
+            if needsInitialFocus { attemptInitialFocus() }
+        }
+
+        private func attemptInitialFocus() {
             Task { @MainActor [weak self] in
-                guard let self, let window, window.isKeyWindow,
+                guard let self, needsInitialFocus, let window, window.isKeyWindow,
                       window.rootViewController?.presentedViewController == nil,
-                      canBecomeFirstResponder, !isFirstResponder else { return }
-                becomeFirstResponder()
+                      canBecomeFirstResponder else { return }
+                if isFirstResponder || becomeFirstResponder() { needsInitialFocus = false }
             }
         }
 
         @objc private func handleArrow(_ command: UIKeyCommand) {
-            guard acceptsArrow, let input = command.input, command.modifierFlags.isEmpty else { return }
+            guard acceptsArrow, let input = command.input, command.modifierFlags.isEmpty,
+                  canHandle?(input) == true else { return }
             onArrow?(input)
         }
     }
