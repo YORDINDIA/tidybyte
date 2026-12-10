@@ -1318,3 +1318,16 @@ Method: `ui.py labels` for the "N of M" counter, the mark count and the sheet la
 
 Finding: `input swipe` drags of 750 px in 900 ms register (QA5 saw no effect with short drags). Drags shorter than about 330 px did not commit unless fast.
 Not run yet in this block: video play glyph, one player, the Delete gate, `animator_duration_scale 0`, Arabic, TalkBack.
+
+### Item 1, part B: video, Delete gate, animator scale 0 (release m10, tb36, LTR)
+
+| Check | Method | Result |
+|---|---|---|
+| Video play glyph plays | Largest First, top card 75.67 MB video (00:25). Tap at 540,1080 | PASS (inferred). Glyph hides after the tap. Two frames 1 s apart differ by 1.0 grey level, and three frames 0.5 s apart by 1.3 to 1.8. No Media3 state log exists, so playback is inferred, not read from the player. |
+| Drag stops playback | Short slow drag (270 px, 1500 ms, snaps back) while playing | PASS. Two frames 1.5 s apart after the drag: mean difference 0.0. Counter stays 1 of 4688 (no decision). |
+| One player at a time | Keep the card (key 22), then play the next video (20.89 MB) | PASS. logcat: `ExoPlayerImpl Init` 17:20:50, `Release` 17:21:23 (on Keep), `Init` 17:21:39. Two inits, one release, one active player. |
+| Delete gate on an unloaded photo | Fixture `Pictures/TBSeed/W2Broken/broken_0.jpg`: 30,000 random bytes, mtime now, scanned. It is the top card in Not Swiped Yet and reads "Not loaded yet. Delete is off until it shows." | PASS. Key 21 does nothing (no mark). Tap on Delete does nothing (the node is not clickable). Left drag snaps back with "Delete is off until the photo loads." Skip (key 20) works on the same card. |
+| `animator_duration_scale 0` | `settings put global animator_duration_scale 0`, then Skip (key 20), then right drag 750 px | PASS. Counter 1 to 2 to 3. Scale restored to 1 afterwards. Tilt was not captured on screen. |
+
+Observation (not a Fail, needs a check): Largest First did not start with the 96.58 MB video `large_3_32s.mp4` (MediaStore `_id` 72, not trashed, file present). The top card was `large_2_25s.mp4` (75.67 MB). The 96.87 MB in the exit dialog equals the three items marked in this run (75.67 + 20.89 + 0.31 MB), so this run did not mark large_3. It was probably decided by one of the first ten cards of Not Swiped Yet. Not confirmed; the app DB is not readable on the release build.
+Observation: the Not Swiped Yet counter fell by 2 after `am kill` and relaunch (1 of 4688 to 1 of 4686) while the 2 marks persisted.
