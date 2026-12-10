@@ -5,6 +5,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -14,12 +15,15 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
+import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.fakes.FakeThumbnailLoader
@@ -150,6 +154,28 @@ class MotionReviewRenderTest {
     @Test fun gridDark() = renderGrid("dark", Appearance.Dark)
     @Test @Config(qualifiers = "+ar") fun gridArabic() = renderGrid("ar", Appearance.System)
     @Test @Config(fontScale = 2f) fun gridLargeFont() = renderGrid("font200", Appearance.Light)
+
+    /**
+     * The end grid keeps the list gutter (`Spacing.lg`) on both sides, whatever the direction. The delete-originals label
+     * and its switch, and Convert Now, must each sit between the two gutters.
+     */
+    private fun assertGrid(name: String, appearance: Appearance) {
+        content(appearance, finished, review = true, shown = emptySet(), reviewKeys = listOf(keys[0], keys[2]), calls = Calls())
+        composeRule.waitForIdle()
+        val screen = composeRule.onRoot().fetchSemanticsNode().boundsInRoot
+        val gutter = Spacing.lg.value * context.resources.displayMetrics.density
+        val label = composeRule.onNodeWithText(string(R.string.delete_originals), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val switch = composeRule.onNodeWithTag(DELETE_ORIGINALS_SWITCH_TAG, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val convertNow = button(string(R.string.convert_now)).fetchSemanticsNode().boundsInRoot
+        val inside = { r: Rect -> r.left >= gutter && r.right <= screen.right - gutter }
+        assertTrue("$name: label $label is outside the gutters", inside(label))
+        assertTrue("$name: switch $switch is outside the gutters", inside(switch))
+        assertTrue("$name: Convert Now $convertNow is outside the gutters", inside(convertNow))
+    }
+
+    @Test fun gridGutterLight() = assertGrid("light", Appearance.Light)
+    @Test @Config(qualifiers = "+ar") fun gridGutterArabic() = assertGrid("ar", Appearance.System)
+    @Test @Config(fontScale = 2f) fun gridGutterLargeFont() = assertGrid("font200", Appearance.Light)
 
     // Buttons (SAFE-02 on screen)
 
