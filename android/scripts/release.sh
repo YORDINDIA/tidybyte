@@ -19,7 +19,6 @@
 #
 # Exit 0: all steps passed. Exit 1: a check failed. Exit 2: usage or tool error.
 set -euo pipefail
-self="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 die() { echo "release: $*" >&2; exit 2; }
@@ -55,7 +54,7 @@ kp=keystore.properties
 [ -f "$kp" ] || die "$kp is missing. Create it with the four keys (storePassword, keyPassword, keyAlias, storeFile). See android/docs/RELEASE_AUDIT.md."
 git check-ignore -q "$kp" || die "$kp is not git-ignored"
 miss=$(missing_keys "$kp")
-[ -z "$miss" ] || die "$kp lacks: $(printf '%s ' $miss)"
+[ -z "$miss" ] || die "$kp lacks: $(printf '%s ' "$miss")"
 storefile=$(awk -F= '/^storeFile=/ { sub(/^storeFile=/, ""); print; exit }' "$kp")
 alias_name=$(awk -F= '/^keyAlias=/ { sub(/^keyAlias=/, ""); print; exit }' "$kp")
 [ -f "$storefile" ] || die "the storeFile in $kp does not exist"
@@ -67,6 +66,7 @@ scripts/gate.sh
 
 # 3. Build.
 echo "==> assembleStandardRelease bundleStandardRelease"
+# shellcheck source=scripts/env.sh
 source scripts/env.sh >/dev/null 2>&1 || true
 ./gradlew :app:assembleStandardRelease :app:bundleStandardRelease
 

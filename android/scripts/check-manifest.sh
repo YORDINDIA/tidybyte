@@ -62,6 +62,7 @@ tmp=""
 trap '[ -z "$tmp" ] || rm -f "$tmp"' EXIT
 if [ -n "$apk" ]; then
   [ -f "$apk" ] || die "no APK at $apk"
+  # shellcheck source=scripts/env.sh
   source scripts/env.sh >/dev/null 2>&1 || true
   apkanalyzer="${ANDROID_HOME:-/nonexistent}/cmdline-tools/latest/bin/apkanalyzer"
   [ -x "$apkanalyzer" ] || die "apkanalyzer not found under ANDROID_HOME/cmdline-tools/latest/bin"

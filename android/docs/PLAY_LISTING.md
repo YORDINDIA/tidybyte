@@ -10,6 +10,7 @@ These items need an answer from the owner before the listing is submitted.
 2. **Target audience.** This draft says 18 and over, and not designed for children. Confirm it.
 3. **Signing certificate subject.** Check the subject of the `upload` certificate before the first upload. See `docs/RELEASE_AUDIT.md`, O2.
 4. **Feature filter.** Every row in `FEATURE_TRACKER.md` reads "Not tested", so no row has the status Done or Partial. This copy uses the stories that are merged on `feat/android`. Confirm that this is the right filter.
+5. **Play services telemetry.** The release dex still creates a Play services client from ML Kit classes. The R8 check does not prove that no telemetry is sent. Confirm the data safety answers after the SP7b device recheck.
 
 ## 1. Store listing
 
@@ -71,24 +72,24 @@ Play asks for a declaration for `READ_MEDIA_IMAGES` and `READ_MEDIA_VIDEO`. Use 
 
 **Partial access.** The app supports partial access on Android 14 and later. If the user selects some photos, the app works with those photos. A banner offers to select more photos. The app does not treat a photo that it cannot see as deleted.
 
-**Demo steps for the reviewer.** Use a device with at least 50 photos and two or three duplicate or blurry photos. The labels below follow the English strings in the code. Confirm them against the release build before submission.
-1. Open the app. On the permission prompt, choose "Allow all" for full access.
-2. On the Swipe screen, tap Start. Swipe left on a photo to mark it for delete, and swipe right to keep it.
-3. Tap Delete at the end of the session, and confirm. The items go to the trash.
-4. Open the Cleanup tab, then Duplicates. Select a group, then tap Delete and confirm.
-5. For partial access, reinstall the app. On the prompt, choose "Select photos". Then open the Swipe screen. A banner shows the selected count and an option to select more.
+**Demo steps for the reviewer.** Use a device with at least 50 photos and two or three duplicate or blurry photos. The labels come from the English string resources. The screen paths are not yet confirmed on a device.
+1. Open the app. On the Android permission prompt, choose "Allow all" for full access.
+2. On the Swipe tab, tap Start. Swipe left on a photo to mark it for delete, and swipe right to keep it.
+3. Tap DELETE at the end of the session, and confirm. The items go to the trash.
+4. Open the Cleanup tab, then Duplicates. Select a group, then tap DELETE and confirm.
+5. For partial access, reinstall the app. On the Android prompt, choose the option to select photos. The system wording varies by Android version. Then open the Swipe tab. A banner offers Add More Photos.
 
-**MANAGE_MEDIA (optional).** Without this permission, each trash or move batch shows a system confirmation. The app explains the permission and opens the system page that grants it. The app works without it. Demo: Settings, then Manage media. Explain that it removes the per-batch prompt.
+**MANAGE_MEDIA (optional).** Without this permission, each trash or move batch shows a system confirmation. The app explains the permission and offers to grant it. The app works without it. Demo: the card titled "Delete without the extra dialog?" has the button "Allow in Settings". Its location in the app is not yet confirmed on a device.
 
 **ACCESS_MEDIA_LOCATION.** The app reads the original file so that a compressed copy keeps the location data. The location is not shown or sent anywhere.
 
-**POST_NOTIFICATIONS.** The app asks for this permission only when the user turns on the weekly cleanup reminder in Settings. Demo: Settings, then Reminders, then turn on the reminder.
+**POST_NOTIFICATIONS.** The app asks for this permission only when the user turns on the weekly cleanup reminder in Settings. Demo: Settings, then Cleanup Reminders, then turn on the reminder.
 
 **Foreground services (`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PROCESSING`).** The compression jobs run as a foreground service while they process media. A notification shows the progress.
 
 ## 3. Data safety form
 
-Answer the form as follows.
+Answer the form as follows. Confirm the answers after the SP7b recheck (owner decision 5).
 
 - **Does the app collect or share any of the required user data types?** No.
 - **Is all user data encrypted in transit?** Not applicable. The app has no network permission.
@@ -101,8 +102,8 @@ These answers depend on the following facts. Each fact has a check.
 | The `standard` build has no `INTERNET` permission. | `scripts/check-manifest.sh --apk`, and `scripts/check-boundary.sh --apk` (SAFE-12) |
 | No network API is used outside the `google` source set. | `scripts/check-boundary.sh` rule 1 |
 | No analytics, advertising or crash-reporting SDK is a dependency. | `scripts/check-boundary.sh` rule 3 (approved libraries only) |
-| ML Kit runs on the device. The text and label models ship in the app. The face detector also pulls `play-services-mlkit-face-detection` (a transitive artifact, see the dependency report), which can fetch its model through Play services. | `gradle/libs.versions.toml`, the runtime dependency report, and SP7b in `docs/SPIKES.md`. Confirm the face model source before the form is final (owner or QA). |
-| ML Kit does not send telemetry to Play services. | `scripts/check-r8-rules.sh` (the keep rules are matched in the release build) |
+| The face detector depends on the Play services ML Kit face module (a transitive artifact). | The runtime dependency report (`release-deps.txt`). |
+| ML Kit does not call the Play services telemetry method (`TelemetryLoggingClient.log`). Static result: no ML Kit class calls it in the release dex. Two ML Kit classes still create the Play services client, so this is not a full proof. | `dexdump -d` on the release dex (see `docs/RELEASE_AUDIT.md`, Network and data). Runtime proof: the SP7b recheck on the plain release build (QA). |
 | Deletes go to the MediaStore trash only. | `scripts/check-no-permanent-delete.sh` (SAFE-04) |
 | No billing library is on the runtime classpath. | `scripts/check-manifest.sh --deps` |
 
