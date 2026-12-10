@@ -5,6 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.core.analysis.image.Exposure
 import com.sakshammittal.tidybyte.core.analysis.quality.qualityScore
 import com.sakshammittal.tidybyte.core.data.scan.SavedScanStore
+import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
 import com.sakshammittal.tidybyte.core.media.api.deckKey
@@ -12,6 +13,7 @@ import com.sakshammittal.tidybyte.fakes.mediaItem
 import com.sakshammittal.tidybyte.feature.swipe.session.SessionHarness
 import com.sakshammittal.tidybyte.feature.swipe.session.SwipeSessionViewModel
 import com.sakshammittal.tidybyte.feature.swipe.session.deckCards
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -22,6 +24,9 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -96,6 +101,73 @@ class WorstShotsTest {
         val worst = scanner.scan(listOf(mediaItem(1), mediaItem(2, sizeBytes = 2_000_000), mediaItem(3)), full = true) {}
         assertEquals(listOf(2L, 3L), scored)
         assertEquals(listOf(1L, 2L, 3L), worst.map { it.item.id }.sorted())
+    }
+
+    @Test fun anEditedGenerationInvalidatesAnOtherwiseIdenticalCacheEntry() = runTest {
+        var calls = 0
+        val scanner = WorstShotsScanner(SavedScanStore(temp.newFolder())) {
+            calls++
+            PhotoScore(0.1f, utility = false)
+        }
+        val item = mediaItem(1)
+        scanner.scan(listOf(item), full = true) {}
+        scanner.scan(listOf(item.copy(generationModified = item.generationModified + 1)), full = true) {}
+        assertEquals(2, calls)
+    }
+
+    @Test fun aCacheWriteFailureDoesNotBlockTheDeck() = runTest {
+        // A file at the expected directory path cannot hold a checkpoint.
+        val blocked = temp.newFile()
+        val scanner = WorstShotsScanner(SavedScanStore(blocked)) { PhotoScore(0.1f, utility = false) }
+        assertEquals(listOf(1L), scanner.scan(listOf(mediaItem(1)), full = true) {}.map { it.item.id })
+    }
+
+    @Test fun aFullScanCannotPublishOrCheckpointAfterAccessNarrows() = runTest {
+        val h = harness(listOf(mediaItem(1), mediaItem(2)))
+        val dir = temp.newFolder()
+        var narrowed = false
+        val scanner = WorstShotsScanner(SavedScanStore(dir)) {
+            if (!narrowed) {
+                narrowed = true
+                h.access.current.value = h.access.current.value.copy(media = MediaAccess.Partial)
+            }
+            PhotoScore(0.1f, utility = false)
+        }
+        val vm = worstShotsSession(h, scanner)
+        awaitLoaded(vm)
+        assertTrue(vm.libraryChanged)
+        assertTrue(vm.upcoming!!.isEmpty())
+        assertTrue(dir.listFiles()!!.isEmpty())
+        vm.load()
+        awaitLoaded(vm)
+        assertFalse(vm.libraryChanged)
+        assertEquals(2, vm.upcoming!!.size)
+        assertTrue(dir.listFiles()!!.isEmpty())
+    }
+
+    @Test fun retryCoalescesWhileRunningAndRecoversWhenNoCandidateCouldBeAnalyzed() = runTest {
+        val h = harness(listOf(mediaItem(1)))
+        val gate = CompletableDeferred<Unit>()
+        var calls = 0
+        val vm = worstShotsSession(h, WorstShotsScanner(null) {
+            if (++calls == 1) {
+                gate.await()
+                null
+            } else {
+                PhotoScore(0.1f, utility = false)
+            }
+        })
+        assertSame(vm.load(), vm.load())
+        gate.complete(Unit)
+        awaitLoaded(vm)
+        assertTrue(vm.analysisFailed)
+        assertNull(vm.analysisProgress)
+        assertTrue(vm.upcoming!!.isEmpty())
+        vm.load()
+        awaitLoaded(vm)
+        assertFalse(vm.analysisFailed)
+        assertEquals(listOf(1L), vm.upcoming!!.map { it.item.id })
+        assertEquals(2, calls)
     }
 
     @Test fun aLibraryChangeDuringTheScanShowsTheErrorAndNoCards() = runTest {

@@ -10,6 +10,7 @@ import com.sakshammittal.tidybyte.core.data.prefs.Preferences
 import com.sakshammittal.tidybyte.core.media.api.AccessRepository
 import com.sakshammittal.tidybyte.core.media.api.CategorySensitivity
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
+import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaQueries
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
@@ -34,7 +35,7 @@ class SmartCategoriesViewModel(
     private val handle: SavedStateHandle,
     scans: ScanRepository,
     media: MediaRepository,
-    access: AccessRepository,
+    private val access: AccessRepository,
     deleteFlow: CleanupDeleteFlow,
     appScope: CoroutineScope,
     preferences: Preferences,
@@ -122,8 +123,13 @@ class SmartCategoriesViewModel(
         val sensitivity = sensitivity.value
         val media = media
         val scanner = scanner
+        val access = access
         scans.start(TOOL, STAMP, SmartResult.serializer(), SmartCheckpoint.serializer()) {
-            scanner.scan(this, sensitivity, media.query(MediaQueries.photos)).also { recordCount(it.photos.size) }
+            val epoch = media.epoch.value
+            val fullBeforeQuery = access.state.value.media == MediaAccess.Full
+            val items = media.query(MediaQueries.photos)
+            val warmEpoch = epoch.takeIf { fullBeforeQuery && access.state.value.media == MediaAccess.Full && it == media.epoch.value }
+            scanner.scan(this, sensitivity, items, fullAccessEpoch = warmEpoch).also { recordCount(it.photos.size) }
         }
     }
 

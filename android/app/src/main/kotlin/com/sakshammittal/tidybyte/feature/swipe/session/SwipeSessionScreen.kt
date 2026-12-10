@@ -3,6 +3,7 @@ package com.sakshammittal.tidybyte.feature.swipe.session
 import android.content.res.Resources
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -120,12 +121,12 @@ internal fun LoadingRing(progress: Float?, modifier: Modifier = Modifier) {
     if (progress == null) CircularProgressIndicator(modifier) else CircularProgressIndicator(progress = { progress }, modifier = modifier)
 }
 
-/** Worst Shots after the library changed mid-scan: the scan is not trusted, so Try Again scores it again. */
+/** No trustworthy result is available yet. Keep retry separate from a successfully empty deck. */
 @Composable
-internal fun LibraryChangedNotice(onTryAgain: () -> Unit, modifier: Modifier = Modifier) {
+internal fun WorstShotsRetryNotice(@StringRes message: Int, onTryAgain: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.padding(Spacing.xxl), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
         Text(
-            stringResource(R.string.your_library_changed_during_analysis_try_worst_shots_again),
+            stringResource(message),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -208,7 +209,12 @@ internal fun SwipeSession(
         modifier = modifier,
     ) {
         when {
-            vm.libraryChanged -> LibraryChangedNotice(onTryAgain = { vm.load() }, modifier = Modifier.align(Alignment.Center))
+            vm.libraryChanged || vm.analysisFailed -> WorstShotsRetryNotice(
+                message = if (vm.libraryChanged) R.string.your_library_changed_during_analysis_try_worst_shots_again
+                    else R.string.something_went_wrong,
+                onTryAgain = { vm.load() },
+                modifier = Modifier.align(Alignment.Center),
+            )
             cards == null || settings == null || vm.reversing || vm.committing && !completion ->
                 LoadingRing(vm.analysisProgress, Modifier.align(Alignment.Center))
             completion -> SessionCompletion(

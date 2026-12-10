@@ -263,6 +263,40 @@ class SmartCategoriesTest {
         }
     }
 
+    @Test
+    fun completeWarmScanUsesNoNewAnalysisAndEditEpochOrPartialAccessInvalidatesIt() = runBlocking {
+        val items = (1L..20).map { analysed(mediaItem(it), mapOf("dog" to 0.9f)) }
+        val first = scanner.scan(FakeScanRun(), Balanced, items, fullAccessEpoch = 8)
+        assertEquals(20, calls.size)
+        calls.clear()
+        assertEquals(first, scanner.scan(FakeScanRun(), Balanced, items, fullAccessEpoch = 8))
+        assertTrue(calls.isEmpty())
+
+        scanner.scan(FakeScanRun(), Balanced, items, fullAccessEpoch = 9)
+        assertEquals(20, calls.size)
+        calls.clear()
+        val edited = items.map { if (it.id == 1L) it.copy(generationModified = 2) else it }
+        scanner.scan(FakeScanRun(), Balanced, edited, fullAccessEpoch = 9)
+        assertEquals(20, calls.size)
+        calls.clear()
+        scanner.scan(FakeScanRun(), Balanced, edited)
+        assertEquals(20, calls.size)
+        calls.clear()
+        scanner.scan(FakeScanRun(), Balanced, edited, fullAccessEpoch = 9)
+        assertEquals(20, calls.size)
+    }
+
+    @Test
+    fun aWarmScanRetriesAnUnreadablePhoto() = runBlocking {
+        val item = mediaItem(42)
+        val first = scanner.scan(FakeScanRun(), Balanced, listOf(item), fullAccessEpoch = 8)
+        assertEquals(1, first.skipped)
+        analysed(item, mapOf("dog" to 0.9f))
+        val second = scanner.scan(FakeScanRun(), Balanced, listOf(item), fullAccessEpoch = 8)
+        assertEquals(0, second.skipped)
+        assertEquals(setOf(Pets), second.photos.single().categories)
+    }
+
     // The ViewModel
 
     private var now = 0L

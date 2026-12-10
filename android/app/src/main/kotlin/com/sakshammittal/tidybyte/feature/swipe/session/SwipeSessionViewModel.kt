@@ -36,12 +36,16 @@ import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
 import com.sakshammittal.tidybyte.core.media.delete.DeleteOutcome
 import com.sakshammittal.tidybyte.feature.swipe.deck.DeckAction
 import com.sakshammittal.tidybyte.feature.swipe.deck.DeckCard
+import com.sakshammittal.tidybyte.feature.swipe.decks.WorstShotsInvalidated
 import com.sakshammittal.tidybyte.feature.swipe.decks.WorstShotsScanner
+import com.sakshammittal.tidybyte.feature.swipe.decks.traceWorstShots
 import com.sakshammittal.tidybyte.feature.swipe.decks.worstShotCandidates
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -191,8 +195,12 @@ class SwipeSessionViewModel(
     var analysisProgress by mutableStateOf<Float?>(null)
         private set
 
-    /** The library changed during the Worst Shots scan: the deck stays empty until Try Again (iOS `errorMessage`). */
+    /** The library or access changed during Worst Shots analysis; the deck remains empty until retry. */
     var libraryChanged by mutableStateOf(false)
+        private set
+
+    /** Failure is distinct from an empty, successfully analyzed library. */
+    var analysisFailed by mutableStateOf(false)
         private set
 
     /** "Keep for Later" in a saved deck: the marks no longer block an exit or a deep link (`SwipeSessionViewModel.swift:104-108`). */
@@ -204,7 +212,9 @@ class SwipeSessionViewModel(
      * The completion screen: the cards ran out after a decision or with marks, or the Exit button asked for it. A
      * Custom deck lost to process death shows its own panel unless marks still wait for a decision.
      */
-    val showCompletion: Boolean get() = reviewing || upcoming?.isEmpty() == true && (pending.isNotEmpty() || passed > 0 && !handoffLost)
+    val showCompletion: Boolean
+        get() = !libraryChanged && !analysisFailed &&
+            (reviewing || upcoming?.isEmpty() == true && (pending.isNotEmpty() || passed > 0 && !handoffLost))
 
     /** The album picker's partial-access message (PRD §2.6). */
     val partialAccess: Boolean get() = access.state.value.media == MediaAccess.Partial
@@ -222,6 +232,7 @@ class SwipeSessionViewModel(
 
     /** The scored Worst Shots deck. [load] fills it before [loadNow] reads it, as [customCache] does for Custom. */
     private var worstCards: List<DeckCard>? = null
+    private var worstLoad: Job? = null
     private var marksRestored = false
     private var undoHints: Int? = null
     private var reasonKey: String? = null
@@ -229,13 +240,31 @@ class SwipeSessionViewModel(
 
     /** Builds the deck again: the first load, Try Again. */
     fun load(): Job {
-        upcoming = null
-        // Worst Shots scores before the lock, so a minutes-long scan never holds the writes (commit, leave).
-        if (filter != SwipeFilter.WorstShots) return serial(viewModelScope) { loadNow() }
-        return viewModelScope.launch {
-            scoreWorstShots()
-            serial(viewModelScope) { loadNow() }.join()
+        if (filter != SwipeFilter.WorstShots) {
+            upcoming = null
+            return serial(viewModelScope) { loadNow() }
         }
+        // Coalesce repeat taps. Scoring never holds the lock used for commit/leave.
+        worstLoad?.takeIf { it.isActive }?.let { return it }
+        upcoming = null
+        worstCards = null
+        libraryChanged = false
+        analysisFailed = false
+        return viewModelScope.launch {
+            try {
+                traceWorstShots("WorstShots.loadDeck") { scoreWorstShots() }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: WorstShotsInvalidated) {
+                libraryChanged = true
+                clearWorstDeck()
+            } catch (_: Exception) {
+                analysisFailed = true
+                clearWorstDeck()
+            } finally {
+                analysisProgress = null
+            }
+        }.also { worstLoad = it }
     }
 
     fun decide(item: MediaItem, action: DeckAction): Job? = when (action) {
@@ -439,41 +468,57 @@ class SwipeSessionViewModel(
         appScope.launch { preferences.set(PrefKeys.hasSeenZoomHint, true) }
     }
 
-    private suspend fun loadNow() {
+    private suspend fun loadNow(isCurrent: () -> Boolean = { true }) {
         val cards = cards()
+        val decided = deckKey?.let { deck.decisions(it) }.orEmpty()
+        if (!isCurrent()) throw WorstShotsInvalidated()
         base = cards.associateBy { it.item.key }
         baseCount = cards.size
-        val decided = deckKey?.let { deck.decisions(it) }.orEmpty()
         if (deckKey != null && !marksRestored) {
+            restoreSavedMarks(decided.filter { it.decision == DeckDecision.Marked }.map { it.assetKey }, isCurrent)
             marksRestored = true
-            restoreSavedMarks(decided.filter { it.decision == DeckDecision.Marked }.map { it.assetKey })
         }
+        if (!isCurrent()) throw WorstShotsInvalidated()
         val hidden = decided.mapTo(HashSet()) { it.assetKey } + pending
         show(cards.filterNot { it.item.key in hidden })
     }
 
-    /**
-     * Scores the library for Worst Shots (iOS `SwipeSessionViewModel.swift:247-275`). A library change during the scan
-     * drops the result and sets [libraryChanged].
-     */
-    private suspend fun scoreWorstShots() {
+    private fun clearWorstDeck() {
         worstCards = null
-        libraryChanged = false
-        val scanner = worstShots ?: return
+        base = emptyMap()
+        baseCount = 0
+        show(emptyList())
+    }
+
+    /** Scope both cache use and deck publication to the same library/access snapshot. */
+    private suspend fun scoreWorstShots() = coroutineScope {
+        val scanner = checkNotNull(worstShots)
         val epoch = media.epoch.value
-        val cards = withContext(Dispatchers.Default) { deckCards(media.query(MediaQueries.photos), emptySet()) }
-        analysisProgress = 0f
-        val worst = try {
-            scanner.scan(worstShotCandidates(cards), full = access.state.value.media == MediaAccess.Full) { analysisProgress = it }
+        val mediaAccess = access.state.value.media
+        var permissionChanged = false
+        val permissionWatch = launch(start = CoroutineStart.UNDISPATCHED) {
+            access.state.collect { if (it.media != mediaAccess) permissionChanged = true }
+        }
+        fun isCurrent() = !permissionChanged && mediaAccess != MediaAccess.None &&
+            access.state.value.media == mediaAccess && media.epoch.value == epoch
+        try {
+            if (!isCurrent()) throw WorstShotsInvalidated()
+            val cards = traceWorstShots("WorstShots.query") {
+                withContext(Dispatchers.Default) { deckCards(media.query(MediaQueries.photos), emptySet()) }
+            }
+            analysisProgress = 0f
+            val worst = scanner.scan(worstShotCandidates(cards), full = mediaAccess == MediaAccess.Full, isCurrent = ::isCurrent) {
+                analysisProgress = it
+            }
+            val byKey = cards.associateBy { it.item.key }
+            writes.withLock {
+                if (!isCurrent()) throw WorstShotsInvalidated()
+                worstCards = worst.mapNotNull { byKey[it.item.key] }
+                loadNow(::isCurrent)
+            }
         } finally {
-            analysisProgress = null
+            permissionWatch.cancel()
         }
-        if (media.epoch.value != epoch) {
-            libraryChanged = true
-            return
-        }
-        val byKey = cards.associateBy { it.item.key }
-        worstCards = worst.mapNotNull { byKey[it.item.key] }
     }
 
     private suspend fun cards(): List<DeckCard> {
@@ -493,11 +538,13 @@ class SwipeSessionViewModel(
     }
 
     /** A saved deck's marks come back once per session (`SwipeSessionViewModel.swift:380-404`). */
-    private suspend fun restoreSavedMarks(marked: List<String>) {
+    private suspend fun restoreSavedMarks(marked: List<String>, isCurrent: () -> Boolean) {
         if (marked.isEmpty()) return
         val found = media.items(marked)
+        if (!isCurrent()) throw WorstShotsInvalidated()
         // Partial access hides files that still exist: only full access proves a file is gone (SAFE-17).
         if (access.state.value.media == MediaAccess.Full) deck.removeEverywhere(marked.filterNot { it in found })
+        if (!isCurrent()) throw WorstShotsInvalidated()
         savePending(pending + marked.filter { it in found && it !in pending })
     }
 

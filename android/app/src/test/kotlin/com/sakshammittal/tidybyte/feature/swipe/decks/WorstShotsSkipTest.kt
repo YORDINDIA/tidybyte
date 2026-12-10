@@ -79,6 +79,17 @@ class WorstShotsSkipTest {
     }
 
     @Test
+    fun failedOcrDoesNotSuggestAPossibleDocument() = runTest {
+        val scanner = WorstShotsScanner(null) { item ->
+            scorePhoto(gray(20, 0, seed = 0)) {
+                PhotoChecks(emptyList(), noText.copy(succeeded = item.id == 2L), null)
+            }
+        }
+        val result = scanner.scan(listOf(mediaItem(1), mediaItem(2)), full = false) {}
+        assertEquals(listOf(2L), result.map { it.item.id })
+    }
+
+    @Test
     fun theScanReturnsTheSameWorstPhotosAsScoringEveryPhotoExactly() = runTest {
         val photos = (0 until 40).map { mediaItem(it.toLong(), dateTakenMs = 1_000L + it) }
         val grays = photos.associate { item ->

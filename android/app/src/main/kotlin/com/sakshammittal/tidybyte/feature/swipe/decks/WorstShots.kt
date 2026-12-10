@@ -1,5 +1,6 @@
 package com.sakshammittal.tidybyte.feature.swipe.decks
 
+import android.os.Trace
 import com.sakshammittal.tidybyte.core.analysis.api.AnalysisEngine
 import com.sakshammittal.tidybyte.core.analysis.api.TextAmount
 import com.sakshammittal.tidybyte.core.analysis.image.ANALYSIS_EDGE
@@ -19,6 +20,8 @@ import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
 import com.sakshammittal.tidybyte.feature.swipe.deck.DeckCard
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import java.io.IOException
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -34,7 +37,7 @@ import kotlinx.serialization.builtins.serializer
 @Serializable
 data class PhotoScore(val score: Float, val utility: Boolean)
 
-/** A cached [PhotoScore] with the size and date it was made from. A changed photo is scored again. */
+/** A cached [PhotoScore] tagged with the MediaStore row fingerprint. */
 @Serializable
 data class CachedScore(val fingerprint: String, val photo: PhotoScore)
 
@@ -57,7 +60,10 @@ internal suspend fun scorePhoto(gray: GrayBuffer, checks: suspend () -> PhotoChe
     val bound = qualityScore(lap, expo, 0f)
     if (!mayBeWorst(bound)) return PhotoScore(bound, utility = false)
     val c = checks()
-    return PhotoScore(qualityScore(lap, expo, c.minEyeOpen), isUtility(c.labels, c.text))
+    val score = qualityScore(lap, expo, c.minEyeOpen)
+    // Failed OCR is not evidence a low-scoring picture lacks meaningful text. Skip it without caching.
+    check(score >= LOW_QUALITY_SCORE || c.text.succeeded) { "Text analysis unavailable" }
+    return PhotoScore(score, isUtility(c.labels, c.text))
 }
 
 /** A photo whose Q is at least [bound] is not worst: Q below [LOW_QUALITY_SCORE] is the only worst case. */
@@ -70,10 +76,24 @@ internal fun mayBeWorst(bound: Float): Boolean = bound < LOW_QUALITY_SCORE
  */
 // shortcut: the cache is a store file, not ScanRepository, because CleanupTool has no WorstShots entry (CR), move it when the CR lands.
 class WorstShotsScanner(private val store: SavedScanStore?, private val analyze: suspend (MediaItem) -> PhotoScore?) {
-    /** The worst candidates, Q ascending, then oldest, then key. [full]: only full access reads and writes the cache. */
-    suspend fun scan(candidates: List<MediaItem>, full: Boolean, onProgress: (Float) -> Unit): List<WorstShot> {
-        if (candidates.isEmpty()) return emptyList()
-        val cache = if (store != null && full) store.load(CACHE, STAMP, CACHE_SERIALIZER)?.value.orEmpty() else emptyMap()
+    /** The worst candidates, Q ascending, then oldest, then key. Only full access uses the disk cache. */
+    suspend fun scan(
+        candidates: List<MediaItem>,
+        full: Boolean,
+        isCurrent: () -> Boolean = { true },
+        onProgress: (Float) -> Unit,
+    ): List<WorstShot> = traceWorstShots("WorstShots.scan") {
+        fun checkCurrent() {
+            if (!isCurrent()) throw WorstShotsInvalidated()
+        }
+        checkCurrent()
+        if (candidates.isEmpty()) return@traceWorstShots emptyList()
+        val cacheStore = store.takeIf { full }
+        var writeCache = cacheStore != null
+        val cache = traceWorstShots("WorstShots.cacheRead") {
+            cacheStore?.load(CACHE, STAMP, CACHE_SERIALIZER)?.value.orEmpty()
+        }
+        checkCurrent()
         val scored = HashMap<String, CachedScore>()
         val pending = mutableListOf<MediaItem>()
         for (item in candidates) {
@@ -83,15 +103,53 @@ class WorstShotsScanner(private val store: SavedScanStore?, private val analyze:
         var done = candidates.size - pending.size
         onProgress(done.toFloat() / candidates.size)
         val gate = Semaphore(PARALLEL)
+        suspend fun saveCache() {
+            checkCurrent()
+            if (!writeCache || cacheStore == null) return
+            try {
+                traceWorstShots("WorstShots.cacheWrite") {
+                    cacheStore.save(CACHE, STAMP, scored, CACHE_SERIALIZER)
+                }
+            } catch (_: IOException) {
+                // A cache is optional; continue scoring and avoid repeated writes to a full disk.
+                writeCache = false
+            } catch (_: IllegalStateException) {
+                // SavedScanStore reports a failed atomic rename with IllegalStateException.
+                writeCache = false
+            } catch (_: SecurityException) {
+                writeCache = false
+            }
+        }
         for (chunk in pending.chunked(CHECKPOINT_EVERY)) {
-            val photos = coroutineScope { chunk.map { item -> async { gate.withPermit { scoreOrSkip(item) } } }.awaitAll() }
-            chunk.forEachIndexed { i, item -> photos[i]?.let { scored[item.key] = CachedScore(fingerprint(item), it) } }
+            val photos = traceWorstShots("WorstShots.scoreChunk") {
+                coroutineScope {
+                    chunk.map { item ->
+                        async {
+                            gate.withPermit {
+                                checkCurrent()
+                                scoreOrSkip(item)
+                            }
+                        }
+                    }.awaitAll()
+                }
+            }
+            checkCurrent()
+            var added = false
+            chunk.forEachIndexed { i, item ->
+                photos[i]?.let {
+                    scored[item.key] = CachedScore(fingerprint(item), it)
+                    added = true
+                }
+            }
             done += chunk.size
             onProgress(done.toFloat() / candidates.size)
-            // Only the current candidates stay in the cache: a photo that left the library drops out.
-            if (store != null && full) store.save(CACHE, STAMP, scored.toMap(), CACHE_SERIALIZER)
+            if (added) saveCache()
         }
-        return candidates.mapNotNull { item ->
+        // An entirely warm scan can still have removed candidates to prune.
+        if (pending.isEmpty() && scored.size < cache.size) saveCache()
+        checkCurrent()
+        if (scored.isEmpty()) throw WorstShotsUnavailable()
+        candidates.mapNotNull { item ->
             val photo = scored[item.key]?.photo ?: return@mapNotNull null
             if (photo.score < LOW_QUALITY_SCORE && !photo.utility) WorstShot(item, photo.score) else null
         }.sortedWith(WorstShot.order)
@@ -109,8 +167,8 @@ class WorstShotsScanner(private val store: SavedScanStore?, private val analyze:
     companion object {
         const val CACHE = "worstShots.scores"
 
-        /** One score rule for every saved score. Bump when the Q terms or the stored values change (v2: lower bounds). */
-        const val STAMP = "v2"
+        /** One score rule for every saved score. Bump when the Q terms or the stored values change (v3: generation-aware fingerprints). */
+        const val STAMP = "v3"
 
         /** Photos scored at once. */
         const val PARALLEL = 4
@@ -121,8 +179,9 @@ class WorstShotsScanner(private val store: SavedScanStore?, private val analyze:
         private val CACHE_SERIALIZER: KSerializer<Map<String, CachedScore>> =
             MapSerializer(String.serializer(), CachedScore.serializer())
 
-        /** A changed size or date means the file changed. */
-        private fun fingerprint(item: MediaItem) = "${item.sizeBytes}:${item.dateModifiedMs}"
+        /** Generation changes even when an edit keeps the same size and timestamp. */
+        private fun fingerprint(item: MediaItem) =
+            "${item.generationModified}:${item.sizeBytes}:${item.dateModifiedMs}"
 
         /**
          * The scanner on the app's engine and loader. The label floor is the Smart Categories Balanced floor. The
@@ -146,5 +205,23 @@ class WorstShotsScanner(private val store: SavedScanStore?, private val analyze:
                 }
             }
         }
+    }
+}
+
+/** The library/permission snapshot expired, or no candidate could be analyzed at all. */
+internal class WorstShotsInvalidated : Exception()
+internal class WorstShotsUnavailable : Exception()
+
+private val worstTraceCookie = AtomicInteger()
+
+/** Opt-in system traces only. No paths, media IDs, scores or decoded content. */
+internal suspend fun <T> traceWorstShots(name: String, block: suspend () -> T): T {
+    if (!Trace.isEnabled()) return block()
+    val cookie = worstTraceCookie.getAndIncrement()
+    Trace.beginAsyncSection(name, cookie)
+    return try {
+        block()
+    } finally {
+        Trace.endAsyncSection(name, cookie)
     }
 }

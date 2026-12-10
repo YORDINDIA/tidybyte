@@ -110,7 +110,7 @@ jobs:
           retention-days: 14
 
   motion-device:
-    name: Motion Photos on an Android emulator
+    name: Motion Photos and widget on an Android emulator
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     defaults:
@@ -168,7 +168,7 @@ jobs:
         run: |
           ./gradlew :app:connectedStandardDebugAndroidTest -PTIDY_EMULATOR_X86_64=true \
             -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true \
-            -Pandroid.testInstrumentationRunnerArguments.class=com.sakshammittal.tidybyte.feature.swipe.motion.MotionReviewDeviceTest,com.sakshammittal.tidybyte.feature.cleanup.motionphotos.MotionPhotoConvertDeviceTest
+            -Pandroid.testInstrumentationRunnerArguments.class=com.sakshammittal.tidybyte.feature.swipe.motion.MotionReviewDeviceTest,com.sakshammittal.tidybyte.feature.cleanup.motionphotos.MotionPhotoConvertDeviceTest,com.sakshammittal.tidybyte.widget.StorageWidgetRemoteViewsTest
 
       - name: Collect screenshots and emulator diagnostics
         if: always()

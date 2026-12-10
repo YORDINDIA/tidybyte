@@ -169,6 +169,21 @@ class DecksRenderTest {
         save("largest_deck_$name")
     }
 
+    @Test fun failedWorstShotsScanShowsRetryAndRecovers() {
+        val current = mount(Appearance.Light)
+        val shouldFail = AtomicBoolean(true)
+        val screen = session(library, SwipeFilter.WorstShots, WorstShotsScanner(null) {
+            if (shouldFail.get()) null else PhotoScore(0.1f, utility = false)
+        })
+        showing(current, screen)
+        composeRule.awaitMain { screen.vm.analysisFailed }
+        composeRule.onNodeWithText(text(R.string.something_went_wrong)).assertIsDisplayed()
+        shouldFail.set(false)
+        composeRule.onNodeWithText(text(R.string.try_again)).performClick()
+        composeRule.awaitMain { screen.vm.upcoming?.size == 4 && screen.vm.settings.value != null }
+        composeRule.onNodeWithText(text(R.string.n_of_n, 1, 4)).assertIsDisplayed()
+    }
+
     @Test fun statesLight() = renderStates("light", Appearance.Light, 1f)
 
     @Test fun statesDark() = renderStates("dark", Appearance.Dark, 1f)

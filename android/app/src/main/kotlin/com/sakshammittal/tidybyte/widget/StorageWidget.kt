@@ -6,12 +6,16 @@ import android.net.Uri
 import android.text.format.DateUtils
 import android.text.format.Formatter
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
+import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.Action
 import androidx.glance.action.clickable
@@ -20,15 +24,17 @@ import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.LinearProgressIndicator
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionStartActivity
+import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.layout.Column
-import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
+import androidx.glance.semantics.contentDescription
+import androidx.glance.semantics.semantics
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
@@ -36,23 +42,33 @@ import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.app.MainActivity
 import com.sakshammittal.tidybyte.app.TidyApplication
 import com.sakshammittal.tidybyte.core.work.snapshot.WidgetSnapshot
-import kotlin.math.roundToInt
+import com.sakshammittal.tidybyte.core.work.snapshot.WidgetSnapshotStore
+import java.text.NumberFormat
 
 /** The storage widget (PRD §7, AND-44). It shows the last snapshot only. A tap opens the app at the matching screen. */
-class StorageWidget : GlanceAppWidget() {
-    override val sizeMode = SizeMode.Responsive(setOf(SMALL, MEDIUM))
+class StorageWidget internal constructor(
+    private val snapshots: (Context) -> WidgetSnapshotStore,
+) : GlanceAppWidget() {
+    constructor() : this({ (it.applicationContext as TidyApplication).container.widgetSnapshots })
+
+    override val sizeMode = SizeMode.Responsive(setOf(SMALL, MEDIUM, TALL))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val snapshot = (context.applicationContext as TidyApplication).container.widgetSnapshots.load()
-        val now = System.currentTimeMillis()
+        val store = snapshots(context)
+        val initial = store.load()
         provideContent {
-            GlanceTheme { StorageContent(context, snapshot, now) }
+            val snapshot by store.updates.collectAsState(initial)
+            GlanceTheme {
+                val localized = ContextCompat.getContextForLanguage(LocalContext.current)
+                StorageContent(localized, snapshot, System.currentTimeMillis())
+            }
         }
     }
 
     companion object {
         val SMALL = DpSize(110.dp, 110.dp)
         val MEDIUM = DpSize(250.dp, 110.dp)
+        val TALL = DpSize(250.dp, 220.dp)
     }
 }
 
@@ -61,76 +77,111 @@ class StorageWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = StorageWidget()
 }
 
+internal data class StorageWidgetLayout(val showDetails: Boolean, val showAge: Boolean, val shortHeadline: Boolean) {
+    companion object {
+        fun forSize(size: DpSize, fontScale: Float): StorageWidgetLayout {
+            val wide = size.width >= StorageWidget.MEDIUM.width
+            val tall = size.height >= StorageWidget.TALL.height
+            return StorageWidgetLayout(
+                showDetails = wide && (tall || fontScale <= 1.2f),
+                showAge = tall || (!wide && fontScale <= 1.2f),
+                shortHeadline = fontScale > 1.2f,
+            )
+        }
+    }
+}
+
 @Composable
 private fun StorageContent(context: Context, snapshot: WidgetSnapshot?, now: Long) {
-    val root = GlanceModifier.fillMaxSize().padding(16.dp).background(GlanceTheme.colors.surface)
+    val layout = StorageWidgetLayout.forSize(LocalSize.current, context.resources.configuration.fontScale)
+    val root = GlanceModifier.fillMaxSize().appWidgetBackground()
+        .background(GlanceTheme.colors.widgetBackground).padding(8.dp)
+    val storage = openLink(context, "tidybyte://storage")
     val title = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Bold)
     val body = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 12.sp)
     val muted = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 11.sp)
 
     if (snapshot == null) {
-        Column(modifier = root.clickable(openLink(context, "tidybyte://storage"))) {
-            Text(context.getString(R.string.widget_empty), style = body)
+        Column(modifier = root.clickable(storage)) {
+            Text(context.getString(R.string.widget_empty), style = body, maxLines = 3)
         }
         return
     }
 
-    // The fraction is the device's used space. The headline counts only items on this device, as on iOS.
     val used = if (snapshot.totalBytes > 0) {
         (snapshot.usedBytes.toDouble() / snapshot.totalBytes).coerceIn(0.0, 1.0)
     } else {
         0.0
     }
-    val headline = if (snapshot.reclaimableBytes > 0) {
-        context.getString(R.string.widget_headline_free, Formatter.formatShortFileSize(context, snapshot.reclaimableBytes))
+    val freeSize = snapshot.reclaimableBytes.takeIf { it > 0 }?.let { Formatter.formatShortFileSize(context, it) }
+    val headline = if (freeSize != null) {
+        context.getString(R.string.widget_headline_free, freeSize)
     } else {
         context.getString(R.string.widget_headline_none)
     }
-    val wide = LocalSize.current.width >= StorageWidget.MEDIUM.width
+    val percent = NumberFormat.getPercentInstance(context.resources.configuration.locales[0]).format(used)
+    val usedLabel = context.getString(R.string.widget_used_percent, percent)
+    val age = ageLabel(context, snapshot.capturedAt, now)
 
-    Column(modifier = root.clickable(openLink(context, "tidybyte://storage"))) {
-        Text(headline, style = title)
-        Spacer(GlanceModifier.height(6.dp))
-        Text(context.getString(R.string.widget_used_percent, "${(used * 100).roundToInt()}%"), style = body)
-        LinearProgressIndicator(
-            progress = used.toFloat(),
-            modifier = GlanceModifier.fillMaxWidth(),
-            color = GlanceTheme.colors.primary,
-            backgroundColor = GlanceTheme.colors.surfaceVariant,
-        )
-        ageLabel(context, snapshot.capturedAt, now)?.let { Text(it, style = muted) }
-        if (wide) {
-            Spacer(GlanceModifier.height(8.dp))
-            Row(modifier = GlanceModifier.fillMaxWidth().clickable(openLink(context, "tidybyte://cleanup/screenshots"))) {
-                Text(
-                    context.getString(
-                        R.string.widget_row_detail,
-                        context.resources.getQuantityString(R.plurals.widget_screenshot_count, snapshot.screenshotCount, snapshot.screenshotCount),
-                        Formatter.formatShortFileSize(context, snapshot.screenshotBytes),
-                    ),
-                    style = body,
-                )
-            }
-            Row(modifier = GlanceModifier.fillMaxWidth().clickable(openLink(context, "tidybyte://cleanup/largeFiles"))) {
-                Text(
-                    context.getString(
-                        R.string.widget_row_detail,
-                        context.resources.getQuantityString(R.plurals.widget_large_file_count, snapshot.largeFileCount, snapshot.largeFileCount),
-                        Formatter.formatShortFileSize(context, snapshot.largeFileBytes),
-                    ),
-                    style = body,
-                )
-            }
+    // On an expanded widget, only the summary opens Storage. Quick links are siblings, not nested tap targets.
+    Column(modifier = if (layout.showDetails) root else root.clickable(storage)) {
+        Column(
+            modifier = GlanceModifier.fillMaxWidth().let { modifier ->
+                if (layout.showDetails) modifier.clickable(storage) else modifier
+            },
+        ) {
+            Text(
+                text = if (layout.shortHeadline && freeSize != null) freeSize else headline,
+                modifier = GlanceModifier.semantics { contentDescription = headline },
+                style = title,
+                maxLines = if (layout.showDetails && (!layout.showAge || layout.shortHeadline)) 1 else 2,
+            )
+            Text(usedLabel, style = body, maxLines = 1)
+            LinearProgressIndicator(
+                progress = used.toFloat(),
+                modifier = GlanceModifier.fillMaxWidth(),
+                color = GlanceTheme.colors.primary,
+                backgroundColor = GlanceTheme.colors.surfaceVariant,
+            )
+            if (layout.showAge && age != null) Text(age, style = muted, maxLines = 1)
+        }
+        if (layout.showDetails) {
+            Spacer(GlanceModifier.height(4.dp))
+            WidgetLink(
+                widgetRow(context, R.plurals.widget_screenshot_count, snapshot.screenshotCount, snapshot.screenshotBytes),
+                openLink(context, "tidybyte://cleanup/screenshots"),
+                body,
+            )
+            WidgetLink(
+                widgetRow(context, R.plurals.widget_large_file_count, snapshot.largeFileCount, snapshot.largeFileBytes),
+                openLink(context, "tidybyte://cleanup/largeFiles"),
+                body,
+            )
             if (snapshot.lifetimeFreedBytes > 0) {
-                Row(modifier = GlanceModifier.fillMaxWidth().clickable(openLink(context, "tidybyte://activity"))) {
-                    Text(
-                        context.getString(R.string.widget_freed, Formatter.formatShortFileSize(context, snapshot.lifetimeFreedBytes)),
-                        style = muted,
-                    )
-                }
+                WidgetLink(
+                    context.getString(R.string.widget_freed, Formatter.formatShortFileSize(context, snapshot.lifetimeFreedBytes)),
+                    openLink(context, "tidybyte://activity"),
+                    muted,
+                )
             }
         }
     }
+}
+
+private fun widgetRow(context: Context, countResource: Int, count: Int, bytes: Long) = context.getString(
+    R.string.widget_row_detail,
+    context.resources.getQuantityString(countResource, count, count),
+    Formatter.formatShortFileSize(context, bytes),
+)
+
+@Composable
+private fun WidgetLink(label: String, action: Action, style: TextStyle) {
+    Text(
+        text = label,
+        modifier = GlanceModifier.fillMaxWidth().clickable(action),
+        maxLines = 1,
+        style = style,
+    )
 }
 
 /** Empty before a day has passed, the relative age after a day, and a nudge to open the app after a week. */

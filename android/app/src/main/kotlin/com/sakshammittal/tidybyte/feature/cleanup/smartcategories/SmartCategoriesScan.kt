@@ -63,12 +63,34 @@ internal const val SMART_PARALLEL = 4
  * at 512 px. [analyze] returns null when the photo cannot be decoded. The rules are `LabelTaxonomy.categories`.
  */
 class SmartCategoriesScanner(private val analyze: suspend (MediaItem, CategorySensitivity) -> ContentSignals?) {
-    suspend fun scan(run: ScanRun<SmartCheckpoint>, sensitivity: CategorySensitivity, items: List<MediaItem>): SmartResult =
-        traceSmart("TidyByte.Smart.scan") { scanPhotos(run, sensitivity, items) }
+    private data class WarmResult(val library: String, val epoch: Int, val result: SmartResult)
 
-    private suspend fun scanPhotos(run: ScanRun<SmartCheckpoint>, sensitivity: CategorySensitivity, items: List<MediaItem>): SmartResult {
+    // Keep one complete result per screen instance in memory. Never keep media pixels or a partial-permission result.
+    @Volatile private var warmResult: WarmResult? = null
+
+    suspend fun scan(
+        run: ScanRun<SmartCheckpoint>,
+        sensitivity: CategorySensitivity,
+        items: List<MediaItem>,
+        fullAccessEpoch: Int? = null,
+    ): SmartResult = traceSmart("TidyByte.Smart.scan") { scanPhotos(run, sensitivity, items, fullAccessEpoch) }
+
+    private suspend fun scanPhotos(
+        run: ScanRun<SmartCheckpoint>,
+        sensitivity: CategorySensitivity,
+        items: List<MediaItem>,
+        fullAccessEpoch: Int?,
+    ): SmartResult {
         val photos = traceSmart("TidyByte.Smart.sort") { items.filterNot { it.isVideo }.sortedBy { it.key } }
         val library = traceSmart("TidyByte.Smart.digest") { libraryDigest(photos) }
+        val previous = warmResult
+        if (fullAccessEpoch != null && previous != null && previous.epoch == fullAccessEpoch &&
+            previous.library == library && previous.result.sensitivity == sensitivity
+        ) {
+            run.progress(1f)
+            return previous.result
+        }
+        warmResult = null
         val resume = run.resumeFrom?.takeIf {
             it.sensitivity == sensitivity && it.library == library &&
                 it.next in 0..photos.size && it.skipped in 0..it.next && it.photos.size <= it.next
@@ -100,7 +122,10 @@ class SmartCategoriesScanner(private val analyze: suspend (MediaItem, CategorySe
             }
         }
         run.progress(1f)
-        return SmartResult(sensitivity, found, photos.size, skipped)
+        return SmartResult(sensitivity, found, photos.size, skipped).also { result ->
+            // If a decode failed, a subsequent Scan Again must retry the file rather than count it as a warm hit.
+            if (fullAccessEpoch != null && result.skipped == 0) warmResult = WarmResult(library, fullAccessEpoch, result)
+        }
     }
 
     companion object {

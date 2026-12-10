@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.graphics.createBitmap
+import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
@@ -27,7 +28,7 @@ import com.sakshammittal.tidybyte.feature.swipe.album.AlbumPickerContent
 import com.sakshammittal.tidybyte.feature.swipe.completion.MarkedItemsReviewContent
 import com.sakshammittal.tidybyte.feature.swipe.completion.SessionCompletion
 import com.sakshammittal.tidybyte.feature.swipe.session.ExitDialog
-import com.sakshammittal.tidybyte.feature.swipe.session.LibraryChangedNotice
+import com.sakshammittal.tidybyte.feature.swipe.session.WorstShotsRetryNotice
 import com.sakshammittal.tidybyte.feature.swipe.session.LoadingRing
 import com.sakshammittal.tidybyte.feature.swipe.session.SessionEnd
 import com.sakshammittal.tidybyte.feature.swipe.session.SessionEndPanel
@@ -180,7 +181,7 @@ private fun WorstShotsScanningPreview() {
 private fun WorstShotsLibraryChangedPreview() {
     TidyTheme {
         SessionScaffold(0, 0, marked = 0, onReview = null, onExit = {}, error = null, onRetry = {}, onDismissError = {}, snackbar = remember { SnackbarHostState() }) {
-            LibraryChangedNotice(onTryAgain = {}, modifier = Modifier.align(Alignment.Center))
+            WorstShotsRetryNotice(R.string.your_library_changed_during_analysis_try_worst_shots_again, onTryAgain = {}, modifier = Modifier.align(Alignment.Center))
         }
     }
 }
