@@ -79,6 +79,7 @@ import com.sakshammittal.tidybyte.feature.swipe.deck.reduceSwipeMotion
 import com.sakshammittal.tidybyte.feature.swipe.album.SessionAlbumPicker
 import com.sakshammittal.tidybyte.feature.swipe.completion.MarkedItemsReview
 import com.sakshammittal.tidybyte.feature.swipe.completion.SessionCompletion
+import com.sakshammittal.tidybyte.feature.swipe.decks.WorstShotsScanner
 import kotlinx.coroutines.CoroutineScope
 
 /** The swipe session (AND-16, AND-19). The ViewModel lives in this route's `NavEntry` store. */
@@ -99,6 +100,7 @@ fun SwipeSessionScreen(
     modifier: Modifier = Modifier,
     customKeys: (String) -> List<String>? = { null },
     reviewReason: suspend (MediaItem) -> String? = { null },
+    worstShots: WorstShotsScanner? = null,
     gate: SessionGate? = null,
     onReplayParked: () -> Unit = {},
     onOpenCleanup: () -> Unit = onExit,
@@ -106,10 +108,24 @@ fun SwipeSessionScreen(
     val vm = viewModel {
         SwipeSessionViewModel(
             createSavedStateHandle(), filter, deckKey, media, deck, moves, mutations, cleanupDelete, access, preferences, appScope,
-            customKeys = customKeys, reviewReason = reviewReason,
+            customKeys = customKeys, reviewReason = reviewReason, worstShots = worstShots,
         )
     }
     SwipeSession(vm, media, loader, onExit, modifier, gate, onReplayParked, onOpenCleanup)
+}
+
+/** Worst Shots after the library changed mid-scan: the scan is not trusted, so Try Again scores it again. */
+@Composable
+private fun LibraryChangedNotice(onTryAgain: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.padding(Spacing.xxl), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
+        Text(
+            stringResource(R.string.your_library_changed_during_analysis_try_worst_shots_again),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        Button(onClick = onTryAgain) { Text(stringResource(R.string.try_again)) }
+    }
 }
 
 /** Which panel shows when no card is left and the completion screen does not. */
@@ -146,7 +162,7 @@ internal fun SwipeSession(
     var confirmStartOver by rememberSaveable { mutableStateOf(false) }
     var reviewOpen by rememberSaveable { mutableStateOf(false) }
     val cards = vm.upcoming
-    val completion = vm.showCompletion && vm.filter != SwipeFilter.WorstShots
+    val completion = vm.showCompletion
     // The marked files, for the thumbnails, the sizes and the grid. Gone files drop out here; the commit handles them.
     val marked by produceState(emptyList(), vm.pending) {
         val found = media.items(vm.pending)
@@ -186,15 +202,15 @@ internal fun SwipeSession(
         modifier = modifier,
     ) {
         when {
-            vm.filter == SwipeFilter.WorstShots -> Text(
-                stringResource(R.string.swipe_quality_scan_later),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.align(Alignment.Center).padding(Spacing.xxl),
-            )
-            cards == null || settings == null || vm.reversing || vm.committing && !completion ->
-                CircularProgressIndicator(Modifier.align(Alignment.Center))
+            vm.libraryChanged -> LibraryChangedNotice(onTryAgain = { vm.load() }, modifier = Modifier.align(Alignment.Center))
+            cards == null || settings == null || vm.reversing || vm.committing && !completion -> {
+                val progress = vm.analysisProgress
+                if (progress == null) {
+                    CircularProgressIndicator(Modifier.align(Alignment.Center))
+                } else {
+                    CircularProgressIndicator(progress = { progress }, modifier = Modifier.align(Alignment.Center))
+                }
+            }
             completion -> SessionCompletion(
                 markedCount = vm.pending.size,
                 marked = marked,

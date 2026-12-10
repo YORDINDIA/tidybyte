@@ -1,0 +1,116 @@
+package com.sakshammittal.tidybyte.feature.swipe.decks
+
+import com.sakshammittal.tidybyte.core.analysis.api.AnalysisEngine
+import com.sakshammittal.tidybyte.core.analysis.image.ANALYSIS_EDGE
+import com.sakshammittal.tidybyte.core.analysis.image.exposure
+import com.sakshammittal.tidybyte.core.analysis.image.grayBuffer
+import com.sakshammittal.tidybyte.core.analysis.image.laplacianVariance
+import com.sakshammittal.tidybyte.core.analysis.quality.LOW_QUALITY_SCORE
+import com.sakshammittal.tidybyte.core.analysis.quality.WorstShot
+import com.sakshammittal.tidybyte.core.analysis.quality.isUtility
+import com.sakshammittal.tidybyte.core.analysis.quality.qualityScore
+import com.sakshammittal.tidybyte.core.data.scan.SavedScanStore
+import com.sakshammittal.tidybyte.core.media.api.CategorySensitivity
+import com.sakshammittal.tidybyte.core.media.api.MediaItem
+import com.sakshammittal.tidybyte.core.media.api.MediaQueries
+import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
+import com.sakshammittal.tidybyte.feature.swipe.deck.DeckCard
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
+
+/** What one photo scores: Q of PRD §2.11, and whether it is a utility photo (documents or text-heavy). */
+@Serializable
+data class PhotoScore(val score: Float, val utility: Boolean)
+
+/** A cached [PhotoScore] with the size and date it was made from. A changed photo is scored again. */
+@Serializable
+data class CachedScore(val fingerprint: String, val photo: PhotoScore)
+
+/** Candidates of Worst Shots: one frame per burst, no favorites, no screenshots (iOS `isWorstShotCandidate`). */
+internal fun worstShotCandidates(cards: List<DeckCard>): List<MediaItem> =
+    cards.map { it.item }.filterNot { it.isFavorite || MediaQueries.isScreenshot(it) }
+
+/**
+ * The Worst Shots scan (PRD §2.11, iOS `SwipeSessionViewModel.swift:247-275`). [analyze] scores one photo, or returns
+ * null when it cannot be decoded (skipped, not cached). Up to [PARALLEL] photos are scored at once. Scores go to
+ * [store] after each chunk, so a cancelled scan resumes and a second open scores only new or changed photos.
+ */
+// shortcut: the cache is a store file, not ScanRepository, because CleanupTool has no WorstShots entry (CR), move it when the CR lands.
+class WorstShotsScanner(private val store: SavedScanStore?, private val analyze: suspend (MediaItem) -> PhotoScore?) {
+    /** The worst candidates, Q ascending, then oldest, then key. [full]: only full access reads and writes the cache. */
+    suspend fun scan(candidates: List<MediaItem>, full: Boolean, onProgress: (Float) -> Unit): List<WorstShot> {
+        if (candidates.isEmpty()) return emptyList()
+        val cache = if (store != null && full) store.load(CACHE, STAMP, CACHE_SERIALIZER)?.value.orEmpty() else emptyMap()
+        val scored = HashMap<String, CachedScore>()
+        val pending = mutableListOf<MediaItem>()
+        for (item in candidates) {
+            val hit = cache[item.key]?.takeIf { it.fingerprint == fingerprint(item) }
+            if (hit != null) scored[item.key] = hit else pending += item
+        }
+        var done = candidates.size - pending.size
+        onProgress(done.toFloat() / candidates.size)
+        val gate = Semaphore(PARALLEL)
+        for (chunk in pending.chunked(CHECKPOINT_EVERY)) {
+            val photos = coroutineScope { chunk.map { item -> async { gate.withPermit { analyze(item) } } }.awaitAll() }
+            chunk.forEachIndexed { i, item -> photos[i]?.let { scored[item.key] = CachedScore(fingerprint(item), it) } }
+            done += chunk.size
+            onProgress(done.toFloat() / candidates.size)
+            // Only the current candidates stay in the cache: a photo that left the library drops out.
+            if (store != null && full) store.save(CACHE, STAMP, scored.toMap(), CACHE_SERIALIZER)
+        }
+        return candidates.mapNotNull { item ->
+            val photo = scored[item.key]?.photo ?: return@mapNotNull null
+            if (photo.score < LOW_QUALITY_SCORE && !photo.utility) WorstShot(item, photo.score) else null
+        }.sortedWith(WorstShot.order)
+    }
+
+    companion object {
+        const val CACHE = "worstShots.scores"
+
+        /** One score rule for every saved score. Bump when the Q terms change. */
+        const val STAMP = "v1"
+
+        /** Photos scored at once. */
+        const val PARALLEL = 4
+
+        // shortcut: the whole cache is rewritten every 500 photos, so a cancel loses at most 500 scores, move to an append log if a 25,000-photo device run shows the write cost.
+        const val CHECKPOINT_EVERY = 500
+
+        private val CACHE_SERIALIZER: KSerializer<Map<String, CachedScore>> =
+            MapSerializer(String.serializer(), CachedScore.serializer())
+
+        /** A changed size or date means the file changed. */
+        private fun fingerprint(item: MediaItem) = "${item.sizeBytes}:${item.dateModifiedMs}"
+
+        /**
+         * The scanner on the app's engine and loader. The label floor is the Smart Categories Balanced floor. The
+         * bitmap is decoded at 512 px and recycled after use.
+         */
+        fun of(store: SavedScanStore?, engine: AnalysisEngine, thumbnails: ThumbnailLoader) = WorstShotsScanner(store) { item ->
+            thumbnails.decodeForAnalysis(item, ANALYSIS_EDGE)?.let { bitmap ->
+                try {
+                    // shortcut: utility labels use the Smart Categories Balanced floor, calibrate the floor on a device.
+                    val labels = engine.labels(bitmap, CategorySensitivity.Balanced.confidenceFloor)
+                    val text = engine.text(bitmap)
+                    val eyes = engine.faces(bitmap).minEyeOpenProbability
+                    withContext(Dispatchers.Default) {
+                        val gray = grayBuffer(bitmap)
+                        val lap = laplacianVariance(gray.luma, gray.width, gray.height)
+                        PhotoScore(qualityScore(lap, exposure(gray.luma), eyes), isUtility(labels.keys, text))
+                    }
+                } finally {
+                    bitmap.recycle()
+                }
+            }
+        }
+    }
+}
