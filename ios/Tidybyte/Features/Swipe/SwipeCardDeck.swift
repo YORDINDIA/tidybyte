@@ -259,6 +259,7 @@ enum SwipeDirection: Equatable {
 // so the card tracks the finger 1:1.
 struct SwipeCardDeck: View {
     @Bindable var viewModel: SwipeSessionViewModel
+    var albumSheetVisible = false
     /// Surfaces the "marked for deletion — tap Undo" hint in the parent's toast.
     /// Called with the id of the photo just marked for deletion, so the
     /// toast's Undo can check it still undoes that photo.
@@ -360,7 +361,7 @@ struct SwipeCardDeck: View {
                 .padding(.bottom, 8)
         }
         .background {
-            SwipeArrowCommands(active: !viewModel.showAlbumPicker, canHandle: { keyboardDecision(for: $0) != nil }) { input in
+            SwipeArrowCommands(active: !viewModel.showAlbumPicker && !albumSheetVisible, canHandle: { keyboardDecision(for: $0) != nil }) { input in
                 guard let direction = keyboardDecision(for: input) else { return }
                 commit(direction)
             }
@@ -412,7 +413,7 @@ struct SwipeCardDeck: View {
     }
 
     private func keyboardDecision(for input: String) -> SwipeDirection? {
-        guard !decisionsDisabled, !viewModel.showAlbumPicker,
+        guard !decisionsDisabled, !viewModel.showAlbumPicker, !albumSheetVisible,
               !isTopCardZoomed, !motion.isDragging,
               let direction = SwipeDirection.keyboardDirection(for: input, isRightToLeft: isRightToLeft),
               direction != .delete || canDeleteTopCard else { return nil }
