@@ -2,19 +2,32 @@ package com.sakshammittal.tidybyte.app.localization
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
+import com.sakshammittal.tidybyte.feature.swipe.deck.DECK
+import com.sakshammittal.tidybyte.feature.swipe.deck.DeckAction
+import com.sakshammittal.tidybyte.feature.swipe.deck.DeckHarness
+import com.sakshammittal.tidybyte.feature.swipe.deck.topCard
 import com.sakshammittal.tidybyte.feature.swipe.home.SwipeHomeContent
 import com.sakshammittal.tidybyte.feature.swipe.home.SwipeHomeCounts
+import com.sakshammittal.tidybyte.fakes.mediaItem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -80,4 +93,48 @@ class RtlScreensTest {
     @Test
     @Config(qualifiers = "iw-w412dp-h915dp")
     fun and14SwipeHomeLaysOutRightToLeftInHebrew() = assertSwipeHomeInRtl()
+
+    private val harness = DeckHarness((1L..4L).map { mediaItem(it) })
+
+    /** Sets the deck and returns the layout direction that Compose gave it. */
+    private fun setDeck(): LayoutDirection = setContentReadingDirection { TidyTheme { harness.Deck() } }
+
+    private fun drag(dxFraction: Float) {
+        composeRule.topCard().performTouchInput {
+            swipe(center, center + Offset(width * dxFraction, 0f), durationMillis = 1500)
+        }
+        composeRule.waitForIdle()
+    }
+
+    /** SAFE-01 (PRD §12): in Hebrew a drag toward the end edge (right) deletes, and a drag toward the start edge keeps. */
+    @Test
+    @Config(qualifiers = "iw-w412dp-h915dp")
+    fun safe01HebrewDragRightDeletesAndDragLeftKeeps() {
+        assertEquals(LayoutDirection.Rtl, setDeck())
+        drag(0.45f)
+        drag(-0.45f)
+        assertEquals(listOf(1L to DeckAction.Delete, 2L to DeckAction.Keep), harness.decisions)
+    }
+
+    /** SAFE-01 (PRD §2.4): the arrow keys mirror in Hebrew. Right deletes and Left keeps. */
+    @Test
+    @Config(qualifiers = "iw-w412dp-h915dp")
+    fun safe01HebrewArrowKeysMirror() {
+        assertEquals(LayoutDirection.Rtl, setDeck())
+        val deck = composeRule.onNodeWithTag(DECK)
+        deck.performKeyInput { pressKey(Key.DirectionRight) }
+        deck.performKeyInput { pressKey(Key.DirectionLeft) }
+        composeRule.waitForIdle()
+        assertEquals(listOf(1L to DeckAction.Delete, 2L to DeckAction.Keep), harness.decisions)
+    }
+
+    /** SAFE-01 (PRD §2.4): the button row mirrors in Hebrew, so Delete sits to the right of Keep. */
+    @Test
+    @Config(qualifiers = "iw-w412dp-h915dp")
+    fun safe01HebrewButtonRowPutsDeleteOnTheRight() {
+        assertEquals(LayoutDirection.Rtl, setDeck())
+        val delete = composeRule.onNodeWithContentDescription(context.getString(R.string.delete_2)).fetchSemanticsNode().boundsInRoot
+        val keep = composeRule.onNodeWithContentDescription(context.getString(R.string.keep_2)).fetchSemanticsNode().boundsInRoot
+        assertTrue("delete ${delete.left} should be right of keep ${keep.left}", delete.left > keep.left)
+    }
 }
