@@ -1193,3 +1193,25 @@ Reason: time. The pass used the device time for items 2 to 5 and the SP9 and SP1
 - tb36 (`emulator-5580`): stopped before the tb34 run. Its app package was not uninstalled in this pass. The plain release `m8` was the last install.
 - talkies_api36: not started and not touched.
 - The `CompressionWorker.kt` and `MotionPhotoConvertDeviceTest.kt` local patches were reverted. `git status` is clean.
+
+## Pass 4 (feat/android 9fc12eae, plain release m9)
+
+Build: plain release (unsigned, zipalign, re-signed with the debug key because `keystore.properties` is absent), standardDebug, androidTest. Emulators: tb36 (API 36), tb34 (API 34), tb30 (API 30). talkies_api36 not touched. Nothing pushed.
+
+1. Worst Shots and Largest First (tb36, debug): Partial.
+   - Worst Shots first card: dark photo ("very low brightness"). The deck holds 3 cards, all dark. No Blurry or Overexposed card appeared.
+   - Scan: indeterminate spinner, no percentage. Deck appeared about 40 s after the tap.
+   - Second open: not timed to resolution (UI dump too slow). Deck reached again.
+   - Library-changed notice and Try Again: not run.
+   - Largest First: PASS on order. Cards read 96.58 MB, 75.67 MB, 60.71 MB (the three TBSeed/Large videos). Unknown-size-last not checked.
+2. GroupTools Pixel RAW: FAIL (product or fixture). The run of 5 PXL RAW frames forms (120 ms apart, same bucket, 1600x1200). dHash on device: pairs 02 to 04 and 02 to 05 reach 13 and 15, and 03 to 05 reaches 16. The bound is 10 (`DHASH_MAX_DISTANCE`). Cause: seed drift `dx = rand(0,20) + i*4` moves frame 05 too far for the bound. Suspected fix: fixture (smaller per-frame drift in `burst_frames`). Not verified by reseed. Other 2 tests in the class: pass.
+3. 720p video compression: PASS. Output track is 1280x720 (asserted by MediaFormat, no scale). Size 96,575,178 to 16,650,450 bytes, Kept. Earlier 512x288 came from an older build. Class has 1 test on this tree.
+4. Smart Categories 4,500 timing and 25,000 first card: NOT RUN (time). No per-step trace exists in code; progress checkpoints every 10 photos.
+5. Swipe steps 7, 8, 10, zoom, video, animator 0, TalkBack, item 7 thumbnail grid: NOT RUN (time).
+6. Motion Photos steps 4, 5, 7: NOT RUN (time).
+7. check-release-start on plain release: PASS on API 36 (`OK`, PID logged, no crash).
+   - SP10 on API 34: PASS. `types=00000001` (dataSync), run completes, Kept.
+   - SP10 on API 36: PASS. `types=00002000` (mediaProcessing).
+   - SP7b telemetry recheck: NOT RUN (SP7b definition not located in the worktree).
+8. LocaleSwitchDeviceTest: PASS on API 36 (2 of 2) and API 30 (2 of 2).
+   - Widget manual script: NOT RUN (time).
