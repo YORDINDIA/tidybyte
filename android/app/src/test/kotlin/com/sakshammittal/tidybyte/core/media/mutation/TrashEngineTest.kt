@@ -258,7 +258,9 @@ class TrashEngineTest {
             if (request.value) {
                 val confirmed = request.keys - absent.key
                 store.set(confirmed, MediaColumns.IS_TRASHED, 1)
-                store.set(confirmed, MediaColumns.GENERATION_MODIFIED, unchanged.generationModified.toInt() + 1)
+                items.filter { it.key in confirmed }.forEach { item ->
+                    store.set(listOf(item.key), MediaColumns.GENERATION_MODIFIED, item.generationModified.toInt() + 1)
+                }
                 store.vanish(listOf(absent.key))
             } else {
                 store.set(request.keys, MediaColumns.IS_TRASHED, 0)

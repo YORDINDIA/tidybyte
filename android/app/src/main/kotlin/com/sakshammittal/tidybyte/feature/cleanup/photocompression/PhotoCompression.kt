@@ -72,10 +72,19 @@ object PhotoCompressionPolicy {
 
     /**
      * Every photo that can be compressed: not a motion photo (a re-encode loses the video), not in [done] (the app's
-     * own copies and the originals of COMP-16).
+     * own copies and the originals of COMP-16). Known animation formats never enter the still-image picker.
      */
     fun listed(photos: List<MediaItem>, done: Set<String>): List<MediaItem> =
-        photos.filter { !it.isVideo && !MediaQueries.isMotionPhoto(it) && it.key !in done }
+        photos.filter { !it.isVideo && !MediaQueries.isMotionPhoto(it) && !knownAnimationFormat(it) && it.key !in done }
+
+    private val animationTypes = setOf(
+        "image/gif", "image/apng", "image/avif-sequence", "image/heif-sequence", "image/heic-sequence",
+    )
+    private val animationExtensions = setOf("gif", "apng", "avifs", "heifs", "heics")
+
+    internal fun knownAnimationFormat(item: MediaItem): Boolean =
+        item.mimeType.lowercase() in animationTypes ||
+            item.displayName.substringAfterLast('.', "").lowercase() in animationExtensions
 
     /** The list without Show All: 2 MB or more and not HEIF, AVIF or WebP. An unknown size (0) shows only with Show All. */
     fun shrinks(item: MediaItem): Boolean = item.sizeBytes >= MIN_BYTES && !isEfficient(item)

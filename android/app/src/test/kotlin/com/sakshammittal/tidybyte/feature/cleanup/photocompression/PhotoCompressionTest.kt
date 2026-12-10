@@ -110,6 +110,16 @@ class PhotoCompressionTest {
         assertEquals(listOf(plain), PhotoCompressionPolicy.listed(listOf(plain, video, motion, done), setOf(done.key)))
     }
 
+    @Test
+    fun candidateListExcludesKnownAnimationEvenWithShowAll() {
+        val gif = photo(1, 9.0, "still-name.jpg", "image/GIF")
+        val apng = photo(2, 9.0, "wrong-mime.APNG", "image/png")
+        val avifSequence = photo(3, 9.0, mimeType = "image/avif-sequence")
+        val webp = photo(4, 9.0, "still.webp", "image/webp")
+        val png = photo(5, 9.0, "still.png", "image/png")
+        assertEquals(listOf(webp, png), PhotoCompressionPolicy.listed(listOf(gif, apng, avifSequence, webp, png), emptySet()))
+    }
+
     /** Without Show All: 2 MB or more, not HEIF, AVIF or WebP. SAFE-19: an unknown size is never "large". */
     @Test
     fun withoutShowAllOnlyLargeInefficientPhotosOfKnownSize() {

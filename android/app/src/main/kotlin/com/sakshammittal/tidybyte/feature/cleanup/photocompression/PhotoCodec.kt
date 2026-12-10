@@ -27,6 +27,7 @@ class PhotoCodec(private val context: Context, private val format: PhotoFormat) 
     private val writer = MediaWriter(context)
 
     override suspend fun compress(original: MediaItem, preset: PhotoPreset, out: File): String? = withContext(Dispatchers.Default) {
+        if (PhotoCompressionPolicy.knownAnimationFormat(original)) throw IOException("Animation cannot be compressed as a still image")
         try {
             val exif = if (format == PhotoFormat.Heic || preset.targetBytes != null) exifOf(original) else null
             val target = preset.targetBytes
@@ -63,6 +64,8 @@ class PhotoCodec(private val context: Context, private val format: PhotoFormat) 
     /** Upright (ImageDecoder applies the EXIF orientation) and no longer than [edge]. */
     private fun decode(item: MediaItem, edge: Int): Bitmap =
         ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, item.uri)) { decoder, info, _ ->
+            // WebP (and other containers) may share a MIME type between still and animated files.
+            if (info.isAnimated) throw IOException("Animation cannot be compressed as a still image")
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
             val long = max(info.size.width, info.size.height)
             if (long > edge) {
