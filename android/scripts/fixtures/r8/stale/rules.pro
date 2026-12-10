@@ -1,0 +1,2 @@
+-assumenosideeffects class com.google.android.gms.internal.mlkit_vision_text_common.zzzz { void zzc(int, int, long, long); }
+-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }

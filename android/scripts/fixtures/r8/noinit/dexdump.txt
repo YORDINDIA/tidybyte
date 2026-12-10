@@ -1,0 +1,23 @@
+Class #1471            -
+  Class descriptor  : 'Lcom/google/firebase/components/ComponentRegistrar;'
+  Access flags      : 0x0601 (PUBLIC INTERFACE ABSTRACT)
+  Superclass        : 'Ljava/lang/Object;'
+  Interfaces        -
+  Direct methods    -
+  Virtual methods   -
+    #0              : (in Lcom/google/firebase/components/ComponentRegistrar;)
+      name          : 'a'
+      type          : '()Ljava/util/List;'
+      access        : 0x0401 (PUBLIC ABSTRACT)
+Class #1472            -
+  Class descriptor  : 'Lcom/google/mlkit/vision/text/internal/TextRegistrar;'
+  Access flags      : 0x0011 (PUBLIC FINAL)
+  Superclass        : 'Ljava/lang/Object;'
+  Interfaces        -
+    #0              : 'Lcom/google/firebase/components/ComponentRegistrar;'
+  Direct methods    -
+  Virtual methods   -
+    #1              : (in Lcom/google/mlkit/vision/text/internal/TextRegistrar;)
+      name          : 'a'
+      type          : '()Ljava/util/List;'
+      access        : 0x0001 (PUBLIC)
