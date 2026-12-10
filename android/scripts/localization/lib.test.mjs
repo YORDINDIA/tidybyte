@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -238,3 +238,21 @@ test('iOS-only wording must be listed, and rewrites keep the iOS arguments', wit
   assert.match(result.stderr, new RegExp(`${photosOver}: placeholders differ from the iOS English`));
   assert.match(result.stderr, /platform_delete_n_items_from_photos: quantity must match the iOS key \(plural\)/);
 }));
+
+test('dropped iOS-only records are not generated into any strings_*.xml', () => {
+  const records = JSON.parse(readFileSync(join(HERE, 'ios-specific.json'), 'utf8')).filter((record) => record.drop);
+  const names = JSON.parse(readFileSync(join(HERE, 'ios-names.json'), 'utf8'));
+  const res = join(HERE, '../../app/src/main/res');
+  const generated = readdirSync(res)
+    .filter((folder) => folder.startsWith('values'))
+    .flatMap((folder) => readdirSync(join(res, folder))
+      .filter((file) => /^strings_.*\.xml$/.test(file))
+      .map((file) => readFileSync(join(res, folder, file), 'utf8')))
+    .join('\n');
+  assert.equal(records.length, 36);
+  for (const record of records) {
+    const name = names[record.ios];
+    assert.ok(name, `no generated name for ${JSON.stringify(record.ios)}`);
+    assert.equal(generated.includes(`name="${name}"`), false, `${name} is generated but its record is dropped`);
+  }
+});
