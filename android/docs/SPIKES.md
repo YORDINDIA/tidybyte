@@ -1288,3 +1288,10 @@ Bugs seen in item 1:
 ### Items 2 to 5
 
 NOT RUN in this pass. Time and load: the machine load average was 14 to 45 during the run, and context ran low after the release build and the Motion Photos checks. Items 2 (swipe steps, TalkBack, Arabic), 3 (thumbnail grid, widget script), 4 (Smart Categories and 25,000 first card) and 5 (Worst Shots second open, library-changed notice) need a new run.
+
+## QA pass 6 (W7-QA6)
+
+- **Build:** `feat/android` at bde100a3 (no app-code diff since bde100a3). The QA5 plain release APK `rel-m10.apk` (re-signed with the debug key, versionCode 1, versionName 1.0.0) is reused. Installed with `adb install -r` on tb36 (data kept).
+- **AVD:** tb36 only (API 36, port 5580, cold boot with `-no-snapshot-load -no-snapshot-save`, no data wipe). Boot took about 20 s.
+- **Baseline at start:** rotation 0, `animator_duration_scale` unset, locale en-US, font 1.0, `auto_time` 1, no accessibility services. MediaStore: 4,500 Bulk, 4,692 images and 10 videos in total. QA5 recorded 4,682 images; the 10 extra rows are not yet traced.
+- **Evidence:** `/private/tmp/claude-501/s/364389975306/scratchpad/qa6/`.
