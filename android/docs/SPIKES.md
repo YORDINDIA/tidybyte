@@ -1182,3 +1182,14 @@ Fix to suggest (one constant, product owner):
 ```
 
 Status: SP9 PASS on tb34 and tb36. SP10 FAIL as committed on API 34. The `dataSync` fallback passes the foreground start on API 34. The 512 x 288 output size is a separate FAIL.
+
+### Pass 3, item 7: thumbnail cache in grids: NOT RUN
+
+Reason: time. The pass used the device time for items 2 to 5 and the SP9 and SP10 runs on two AVDs. No fling test, no `dumpsys gfxinfo` capture, no tile reload check. Carry to the next pass on a quiet machine.
+
+### Pass 3 end state
+
+- tb34 (`emulator-5584`): debug app and test package uninstalled, emulator stopped. Its `Movies/TBSeed/Large` set was seeded by this pass.
+- tb36 (`emulator-5580`): stopped before the tb34 run. Its app package was not uninstalled in this pass. The plain release `m8` was the last install.
+- talkies_api36: not started and not touched.
+- The `CompressionWorker.kt` and `MotionPhotoConvertDeviceTest.kt` local patches were reverted. `git status` is clean.
