@@ -118,6 +118,8 @@ class VideoCompressionDeviceTest {
         ActivityScenario.launch(MainActivity::class.java).use {
             try {
                 val started = System.currentTimeMillis()
+                // A row left by a killed earlier run is not this run's: only rows that appear after the start count.
+                val earlier = db.compression().history().first().map { it.id }.toSet()
                 assertEquals(CompressionRunner.Start.Started, runner.start(listOf(original), VideoBatchEncoder(mapOf(original.key to VideoPreset.Hd720), transcoder), replaceOriginals = false))
                 var line: String? = null
                 withTimeout(600_000) {
@@ -126,7 +128,7 @@ class VideoCompressionDeviceTest {
                         delay(250)
                     }
                 }
-                val row = db.compression().history().first().single()
+                val row = db.compression().history().first().single { it.id !in earlier }
                 copy = row.replacementKey?.let { media.items(listOf(it))[it] }
                 Spike.log("SP10 api=${Build.VERSION.SDK_INT} dumpsys=[${line?.replace("\n", " | ")}] expected=0x${CompressionWorker.SERVICE_TYPE.toString(16)}")
                 Spike.log("AND35 mime=$mime ${original.displayName} ${original.sizeBytes} -> ${copy?.displayName} ${copy?.sizeBytes} in ${System.currentTimeMillis() - started} ms, ${row.outcome}")
