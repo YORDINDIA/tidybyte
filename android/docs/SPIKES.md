@@ -1422,3 +1422,27 @@ Not measured: the scan progress (the poll did not sample a percent), the true se
 - Seed set changes: the 10 old motion files were replaced by 3 new Motion Photos (`PXL_20240801/02/03_101500123.MP.jpg`). The `Screenshot_20240619-170000.png` screenshot was deleted (item 3, widget step 7). The QA-only fixtures (`W2Broken/broken_0.jpg`, `Notice/notice_new.jpg`) were removed and rescanned. The trash has 11 `.trashed-` files from earlier passes (unchanged).
 - Images 4,684, videos 10 (MediaStore). App data: cleared at 17:47 and re-set by onboarding and grants.
 - Emulator: tb36 stopped at the end of the run (see the commit log).
+
+### QA pass 6 corrections (after review of items 1 to 4)
+
+Entries above that conflict with this section are superseded by it.
+
+1. **Crash check (dropbox, two boots).** Boot 1 logcat was lost when the emulator stopped, so no FATAL or ANR search was run on boot 1. Boot 2 (tb36, no wipe): `dumpsys dropbox --print` for `data_app_crash`, `data_app_native_crash`, `data_app_anr`, `data_app_wtf`, `system_app_crash` and `system_app_native_crash` has 0 entries that name TidyByte. `system_app_anr` entries (05:22 to 05:24) predate this pass and do not name TidyByte. `system_app_strictmode` and `system_server_strictmode` entries (16:55 and 17:08) name `com.android.se`, `com.android.systemui` and `system_server` only. The logcat crash buffer was empty on boot 2. Result: no crash or ANR recorded for TidyByte in dropbox. A logcat FATAL search on boot 1 was not run.
+
+2. **Item 1, step 9 (rotation in dialogs): PASS on boot 2.** The earlier "loop" was the pending mark. `SwipeSessionViewModel.showCompletion` is true while `pending.isNotEmpty()`, so the Dark deck stayed on the completion panel until the mark was cleared. Results on boot 2: the Back dialog with Keep for Later stays open at `user_rotation` 1 and back at 0. Keep All Items clears the mark. Reopen Dark: "All Caught Up!" with Start Over. The Start Over confirm stays open at 1 and at 0. Cancel returns to "All Caught Up!". The earlier rotation test (boot 1) was on the Exit-button "Review Changes" panel, not the Back dialog.
+
+3. **Widget step 7: NOT VERIFIED (was FAIL).** A shell `rm` and a `MEDIA_SCANNER_SCAN_FILE` broadcast are not an in-app delete. The 15 s includes MediaProvider latency and polling (resolution about 2 s). No timing claim is made.
+
+4. **Widget steps 6 and 8: NOT VERIFIED (method).** The `APPWIDGET_UPDATE` broadcast had no `appWidgetIds` extra, so the framework may not call `onUpdate`. This was not checked against the framework source. The app calls `StorageWidget().updateAll` only after a snapshot write (`AppContainer.kt`, `onWidgetSnapshot`). The guess that a clock change triggers a snapshot is withdrawn. The steps need a re-run that writes a snapshot (a scan) after the clock or data change.
+
+5. **Snackbar (Restore):** visible for about 5 s (observed). The duration was not measured.
+
+6. **TalkBack: NOT VERIFIED (method).** Under TalkBack `input tap` moves focus and does not activate. A double-tap activates the focused node. The dump showed only the top bar (Swipe, Exit, Cleanup, Storage, Settings). The cause (TalkBack focus, or the deck still loading) is not established. The card content is not known to be missing from the accessibility tree: part A dumps show the card content-desc under normal access. Custom actions were not seen.
+
+7. **Item 4: finding.** The poll sampled for about 110 s. The labels had no scan text and no percentage. The library-changed notice appears only at the end of the analysis (about 125 s after the cold open, 4 min after... see item 4 table; the push was at 17:47:41 and the notice at 17:49:38).
+
+8. **Largest First (item 1, part B): expected behaviour, not a defect.** The deck holds undecided items only: 4,688 against a 4,702 library. The 96.58 MB `large_3_32s.mp4` is absent because one of the early Not Swiped Yet cards probably decided it (not traced).
+
+9. **End state, additions.** The widget (Storage and cleanup, 4x2) is left on the tb36 home screen. `POST_NOTIFICATIONS` is granted to `com.google.android.marvin.talkback`. Night mode is off. `accelerometer_rotation` is 0 (baseline not recorded; set to 0 during the run). The screenshot set and the motion set no longer match `seed.py`: `Screenshot_20240619-170000.png` was deleted, and the 10 old motion files were replaced by 3 new ones. Reseed before the next pass: `seed.py --clean`, then the full seed.
+
+10. **Thumbnail grid (item 3):** NOT VALID, as stated in the item 3 section. The 5 MB and grid-scroll checks are still open.
