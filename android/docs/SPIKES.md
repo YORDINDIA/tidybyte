@@ -1357,3 +1357,27 @@ Set with `cmd locale set-app-locales com.sakshammittal.tidybyte --locales ar` an
 | 10. Arabic and 200 % | PASS | Item 1, part C. |
 
 TalkBack (attempted, time-boxed, now OFF): `enabled_accessibility_services` set to `com.google.android.marvin.talkback/...TalkBackService`. The Accessibility Suite notification prompt blocked the screen. `input tap` does not press it under TalkBack, so `pm grant ... POST_NOTIFICATIONS` and Back cleared it. Deck opened by double-tap (two taps 0.1 s apart). `uiautomator dump` then showed only the top bar (Swipe, Exit, Cleanup, Storage, Settings), with no card content and no custom actions. Result: NOT VERIFIED. Custom actions were not seen. Restored: `enabled_accessibility_services` null, `accessibility_enabled` 0.
+
+### Item 2: Motion Photos review swipe directions (release m10, tb36, distinct images)
+
+Fixtures: the 10 old motion files in `DCIM/TBSeed/MotionPhotos/` (non-trashed) were removed. Three new Motion Photo 1.0 files were built on the host by `qa6/gen_motion3.py`, which imports the `seed.py` helpers (`scene`, `motion_xmp`, `exif_bytes`). Each has a different still and a different appended clip:
+
+| File | Still (scene kind, seed) | Clip | Size | Date |
+|---|---|---|---|---|
+| `PXL_20240802_101500123.MP.jpg` (Aug 2) | city, 502 | life | 16.41 MB | Aug 2, 2024 |
+| `PXL_20240801_101500123.MP.jpg` (Aug 1) | landscape, 501 | mandelbrot | 2.99 MB | Aug 1, 2024 |
+| `PXL_20240803_101500123.MP.jpg` (Aug 3) | stilllife, 503 | cellauto | 1.27 MB | Aug 3, 2024 |
+
+The tool lists them largest first (Aug 2, Aug 1, Aug 3). MediaStore `_id` 1000042091 to 1000042093.
+
+| Drag | Card | Action (read from the end grid) | Result |
+|---|---|---|---|
+| LTR right, `input swipe 150 1000 900 1000 900` | Aug 2 | Convert | PASS. The end grid lists "2 motion photos to convert" with Aug 2 and Aug 3. |
+| LTR left | Aug 1 | Keep | PASS. Aug 1 is not in the grid. |
+| LTR right | Aug 3 | Convert | PASS (as above). |
+| `ar` left, after Start Over, locale `ar` | Aug 2 | Convert | PASS. The Arabic grid lists "2 صورتان متحركتان للتحويل" with Aug 2 (16.41) and Aug 3 (1.27). |
+| `ar` right | Aug 1 | Keep | PASS. Aug 1 is not in the grid. |
+| `ar` left | Aug 3 | Convert | PASS (as above). |
+
+Result: PASS. In LTR a right drag converts and a left drag keeps. In `ar` both directions reverse. The grid buttons are Convert Now, Keep for Later, Discard and Start Over (Convert Now was not tapped). Locale and font are back to `en` and 1.0.
+Note: the end grid appears only after the last card. The per-card action is therefore read from the grid, not from the card.
