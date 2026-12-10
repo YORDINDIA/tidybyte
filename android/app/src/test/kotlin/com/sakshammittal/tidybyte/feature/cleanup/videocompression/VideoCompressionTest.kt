@@ -123,6 +123,7 @@ class VideoCompressionTest {
         assertEquals("Same size: no scale", VideoPreset.Hd1080 to null, case(1920, 1080, VideoPreset.Hd1080))
         assertEquals("Portrait", VideoPreset.Hd720 to 720, case(1080, 1920, VideoPreset.Hd720))
         assertEquals("720p source at 1080p", VideoPreset.Hd720 to null, case(1280, 720, VideoPreset.Hd1080))
+        assertEquals("720p source at 720p: no scale (SPIKES Pass 3 item 4)", VideoPreset.Hd720 to null, case(1280, 720, VideoPreset.Hd720))
         assertEquals(VideoPreset.Sd480 to null, case(640, 360, VideoPreset.Hd1080))
         assertEquals("Under every preset", VideoPreset.Sd480 to null, case(320, 240, VideoPreset.Hd1080))
         assertEquals("Unknown size", VideoPreset.Sd480 to null, case(0, 0, VideoPreset.Hd720))

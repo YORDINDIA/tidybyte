@@ -98,8 +98,8 @@ class VideoCompressionDeviceTest {
         val original = media.query(MediaQuery(kind = MediaKind.Video, folders = setOf(FOLDER))).firstOrNull { SEEDED.matches(it.displayName) }
         assumeTrue("Run `seed.py large` first", original != null)
         original!!
-        val mime = videoMimeType(deviceEncoderTypes())
-        val transcoder = Media3Transcoder(Spike.ctx, mime)
+        val mime = videoMimeType(deviceEncoderTypes(original!!.width, original!!.height))
+        val transcoder = Media3Transcoder(Spike.ctx) { width, height -> deviceEncoderTypes(width, height) }
         val runner = CompressionRunner(
             Spike.ctx.cacheDir,
             CompressionJournal(db.compression(), db.fingerprints(), media, access),
