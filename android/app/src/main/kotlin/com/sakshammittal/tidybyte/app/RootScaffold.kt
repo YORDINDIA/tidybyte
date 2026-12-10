@@ -72,8 +72,11 @@ import com.sakshammittal.tidybyte.feature.settings.review.ReviewMilestoneOnResum
 import com.sakshammittal.tidybyte.feature.storage.RecentlyDeletedScreen
 import com.sakshammittal.tidybyte.feature.storage.StorageDashboard
 import com.sakshammittal.tidybyte.feature.swipe.deck.SwipeGesturePreview
+import com.sakshammittal.tidybyte.feature.swipe.deck.reduceSwipeMotion
 import com.sakshammittal.tidybyte.feature.swipe.decks.WorstShotsScanner
 import com.sakshammittal.tidybyte.feature.swipe.home.SwipeHomeScreen
+import com.sakshammittal.tidybyte.feature.swipe.motion.MotionReviewScreen
+import com.sakshammittal.tidybyte.feature.swipe.motion.MotionReviewViewModel
 import com.sakshammittal.tidybyte.feature.swipe.session.SwipeSessionScreen
 import kotlinx.coroutines.launch
 
@@ -142,15 +145,35 @@ private fun Destination(route: Route, navigator: Navigator, access: AccessGateSt
         is Route.SwipeSession -> Gated(access, emptyLibraryPages = true) {
             val c = LocalAppContainer.current
             val app = LocalContext.current.applicationContext
-            SwipeSessionScreen(
-                route.filter, route.deckKey, c.media, c.db.deck(), c.db.moves(), c.mutations, c.cleanupDelete, c.access,
-                c.preferences, c.appScope, c.thumbnails, onExit = back, customKeys = c.handoff::take,
-                reviewReason = { c.reviewReasons.reason(it)?.text(app, it) },
-                worstShots = WorstShotsScanner.of(c.savedScans, c.analysis, c.thumbnails),
-                gate = c.gate,
-                onReplayParked = navigator::replayParked,
-                onOpenCleanup = { navigator.handle(DeepLink.CleanupHome) },
-            )
+            if (route.deckKey == MotionReviewViewModel.DECK) {
+                val settings by c.preferences.settings.collectAsStateWithLifecycle(null)
+                MotionReviewScreen(
+                    viewModel {
+                        MotionReviewViewModel(
+                            createSavedStateHandle(),
+                            (route.filter as? SwipeFilter.Custom)?.let { c.handoff.take(it.handoffKey) },
+                            c.media, c.db.deck(), c.analysis,
+                            excluded = { c.compression.ownCopies() + c.compression.alreadyCompressed() },
+                            start = { items, replace -> c.compression.start(items, c.motionEncoder, replace) },
+                            appScope = c.appScope,
+                        )
+                    },
+                    c.thumbnails,
+                    onExit = back,
+                    reduceMotion = reduceSwipeMotion(settings?.reduceSwipeMotion, app),
+                    hapticsEnabled = settings?.hapticsEnabled ?: true,
+                )
+            } else {
+                SwipeSessionScreen(
+                    route.filter, route.deckKey, c.media, c.db.deck(), c.db.moves(), c.mutations, c.cleanupDelete, c.access,
+                    c.preferences, c.appScope, c.thumbnails, onExit = back, customKeys = c.handoff::take,
+                    reviewReason = { c.reviewReasons.reason(it)?.text(app, it) },
+                    worstShots = WorstShotsScanner.of(c.savedScans, c.analysis, c.thumbnails),
+                    gate = c.gate,
+                    onReplayParked = navigator::replayParked,
+                    onOpenCleanup = { navigator.handle(DeepLink.CleanupHome) },
+                )
+            }
         }
         Route.Cleanup -> SourceGate(LocalAppContainer.current) {
             Gated(access) {
@@ -343,6 +366,7 @@ private fun ToolDestination(tool: CleanupTool, navigator: Navigator, access: Acc
                 },
                 c.thumbnails, back, onOpenHistory = { navigator.push(Route.CompressionHistory) },
                 partialAccess = access.isPartial, onSelectMore = selectMore,
+                onReviewInSwipe = { keys -> navigator.push(Route.SwipeSession(SwipeFilter.Custom(c.handoff.put(keys)), MotionReviewViewModel.DECK)) },
             )
         }
     }
