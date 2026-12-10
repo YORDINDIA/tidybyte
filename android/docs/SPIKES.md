@@ -1331,3 +1331,16 @@ Not run yet in this block: video play glyph, one player, the Delete gate, `anima
 
 Observation (not a Fail, needs a check): Largest First did not start with the 96.58 MB video `large_3_32s.mp4` (MediaStore `_id` 72, not trashed, file present). The top card was `large_2_25s.mp4` (75.67 MB). The 96.87 MB in the exit dialog equals the three items marked in this run (75.67 + 20.89 + 0.31 MB), so this run did not mark large_3. It was probably decided by one of the first ten cards of Not Swiped Yet. Not confirmed; the app DB is not readable on the release build.
 Observation: the Not Swiped Yet counter fell by 2 after `am kill` and relaunch (1 of 4688 to 1 of 4686) while the 2 marks persisted.
+
+### Item 1, part C: Arabic mirroring and 200 % font (release m10, tb36)
+
+Set with `cmd locale set-app-locales com.sakshammittal.tidybyte --locales ar` and `am force-stop`, then relaunch. Reset afterwards to `en` and font 1.0.
+
+| Check | Method | Result |
+|---|---|---|
+| Layout mirrors | Bounds of controls: Delete (حذف) at x 924 to 995, Keep (احتفاظ) at x 85 to 156 | PASS. Delete is on the right, Keep on the left. |
+| Right drag deletes | `input swipe 150 1000 900 1000 900` | PASS. Marks 2 to 3. Counter 1 to 2. |
+| Left drag keeps | `input swipe 900 1000 150 1000 900` | PASS. Marks unchanged at 3. Counter 2 to 3. |
+| Arrow keys mirror | key 22 (right arrow), then key 21 (left arrow) | PASS. Key 22 marks (3 to 4). Key 21 keeps (counter 4 to 5, marks unchanged). The LTR mapping is reversed. |
+| 200 % font, Arabic | `settings put system font_scale 2.0`, relaunch, screenshot `qa6/s-ar-font200-s.png` | PASS for clipping: Exit, counter, date, size and the trash count are whole. Mirrored bottom nav. |
+| Observation | Same screenshot | At 200 % the button captions (Delete, Skip, Undo, Album, Keep) are not drawn. The labels are still in the accessibility tree (content-desc). Check against the spec for icon-only buttons at large font. |
