@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 @MainActor
@@ -111,17 +112,51 @@ final class ReviewAccessibilityUITests: XCTestCase {
         }
     }
 
+    /// The center lies inside the fixture's colored oval, away from clipped edges.
+    private func thumbnailCenterRGB(_ thumbnail: XCUIElement) -> [Int]? {
+        guard let image = UIImage(data: thumbnail.screenshot().pngRepresentation)?.cgImage,
+              let center = image.cropping(to: CGRect(x: CGFloat(image.width / 2), y: CGFloat(image.height / 2), width: 1, height: 1)) else {
+            return nil
+        }
+        var rgba = [UInt8](repeating: 0, count: 4)
+        return rgba.withUnsafeMutableBytes { bytes -> [Int]? in
+            let format = CGBitmapInfo.byteOrder32Big.rawValue | CGImageAlphaInfo.premultipliedLast.rawValue
+            guard let context = CGContext(data: bytes.baseAddress, width: 1, height: 1, bitsPerComponent: 8,
+                                          bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: format) else {
+                return nil
+            }
+            context.draw(center, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+            return (0..<3).map { Int(bytes[$0]) }
+        }
+    }
+
     func testSamePhotoShowsBeforeAndAfterThumbnailRevision() {
         let app = launch("thumbnail-revision")
-        for state in ["Original photo", "Edited photo"] {
+        for (state, edited) in [("Original photo", false), ("Edited photo", true)] {
             XCTAssertTrue(app.staticTexts[state].waitForExistence(timeout: 5))
             let thumbnail = app.images["revision-thumbnail"]
             XCTAssertTrue(thumbnail.waitForExistence(timeout: 5), app.debugDescription)
+            // The label changes before the async thumbnail may have painted.
+            // Wait for the pixels themselves, rejecting a stale, blank or in-transition image.
+            let deadline = Date().addingTimeInterval(5)
+            var observed: [Int]?
+            var matches = false
+            repeat {
+                if thumbnail.exists, let rgb = thumbnailCenterRGB(thumbnail) {
+                    observed = rgb
+                    let (red, green, blue) = (rgb[0], rgb[1], rgb[2])
+                    matches = edited
+                        ? green >= red + 65 && blue >= red + 65
+                        : red >= green + 65 && red >= blue + 65
+                }
+                if !matches { RunLoop.current.run(until: Date().addingTimeInterval(0.05)) }
+            } while !matches && Date() < deadline
+            XCTAssertTrue(matches, "Expected the \(state) pixels, observed \(String(describing: observed))")
             let screenshot = XCTAttachment(screenshot: app.screenshot())
             screenshot.name = state
             screenshot.lifetime = .keepAlways
             add(screenshot)
-            if state == "Original photo" {
+            if !edited {
                 app.buttons["Next sample"].tap()
             }
         }
