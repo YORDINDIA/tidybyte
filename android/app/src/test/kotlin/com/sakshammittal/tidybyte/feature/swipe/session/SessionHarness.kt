@@ -9,6 +9,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.sakshammittal.tidybyte.core.data.db.SwipeRecord
 import com.sakshammittal.tidybyte.core.data.db.TidyDatabase
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
+import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.api.SwipeDecision
 import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
 import com.sakshammittal.tidybyte.core.media.api.deckKey
@@ -19,6 +20,7 @@ import com.sakshammittal.tidybyte.fakes.FakeMediaMutations
 import com.sakshammittal.tidybyte.fakes.FakeMediaRepository
 import com.sakshammittal.tidybyte.fakes.testPreferences
 import com.sakshammittal.tidybyte.feature.swipe.deck.DeckAction
+import com.sakshammittal.tidybyte.feature.swipe.decks.WorstShotsScanner
 import kotlinx.coroutines.CoroutineScope
 import org.robolectric.Shadows.shadowOf
 import java.io.File
@@ -47,9 +49,11 @@ class SessionHarness(private val appScope: CoroutineScope, library: List<MediaIt
         handle: SavedStateHandle = SavedStateHandle(),
         customKeys: (String) -> List<String>? = { null },
         reviewReason: suspend (MediaItem) -> String? = { null },
+        worstShots: WorstShotsScanner? = null,
+        media: MediaRepository = this.media,
     ) = SwipeSessionViewModel(
         handle, filter, deckKey, media, deck, moves, mutations, flow, access, preferences, appScope,
-        clock = { now }, customKeys = customKeys, reviewReason = reviewReason,
+        clock = { now }, customKeys = customKeys, reviewReason = reviewReason, worstShots = worstShots,
     )
 
     /** A loaded session. */

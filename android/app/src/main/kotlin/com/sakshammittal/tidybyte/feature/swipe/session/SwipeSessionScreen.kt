@@ -114,9 +114,15 @@ fun SwipeSessionScreen(
     SwipeSession(vm, media, loader, onExit, modifier, gate, onReplayParked, onOpenCleanup)
 }
 
+/** The deck's wait: an indeterminate ring, or a Worst Shots scan ring that fills with its progress (PRD §2.12). */
+@Composable
+internal fun LoadingRing(progress: Float?, modifier: Modifier = Modifier) {
+    if (progress == null) CircularProgressIndicator(modifier) else CircularProgressIndicator(progress = { progress }, modifier = modifier)
+}
+
 /** Worst Shots after the library changed mid-scan: the scan is not trusted, so Try Again scores it again. */
 @Composable
-private fun LibraryChangedNotice(onTryAgain: () -> Unit, modifier: Modifier = Modifier) {
+internal fun LibraryChangedNotice(onTryAgain: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.padding(Spacing.xxl), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
         Text(
             stringResource(R.string.your_library_changed_during_analysis_try_worst_shots_again),
@@ -203,14 +209,8 @@ internal fun SwipeSession(
     ) {
         when {
             vm.libraryChanged -> LibraryChangedNotice(onTryAgain = { vm.load() }, modifier = Modifier.align(Alignment.Center))
-            cards == null || settings == null || vm.reversing || vm.committing && !completion -> {
-                val progress = vm.analysisProgress
-                if (progress == null) {
-                    CircularProgressIndicator(Modifier.align(Alignment.Center))
-                } else {
-                    CircularProgressIndicator(progress = { progress }, modifier = Modifier.align(Alignment.Center))
-                }
-            }
+            cards == null || settings == null || vm.reversing || vm.committing && !completion ->
+                LoadingRing(vm.analysisProgress, Modifier.align(Alignment.Center))
             completion -> SessionCompletion(
                 markedCount = vm.pending.size,
                 marked = marked,
