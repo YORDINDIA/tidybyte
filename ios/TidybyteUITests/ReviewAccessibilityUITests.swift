@@ -144,6 +144,12 @@ final class ReviewAccessibilityUITests: XCTestCase {
             }
             if !matches { RunLoop.current.run(until: Date().addingTimeInterval(0.05)) }
         } while !matches && Date() < deadline
+        if !matches {
+            let screenshot = XCTAttachment(screenshot: thumbnail.screenshot())
+            screenshot.name = "Unexpected thumbnail pixels"
+            screenshot.lifetime = .keepAlways
+            add(screenshot)
+        }
         XCTAssertTrue(matches, "Expected \(edited ? "edited" : "original") pixels, observed \(String(describing: observed))")
     }
 

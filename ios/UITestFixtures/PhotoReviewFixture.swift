@@ -87,6 +87,23 @@ struct PhotoReviewFixture: View {
                 status = "Could not read the fixture photos"
                 return
             }
+            if editsPhoto {
+                // performChanges returns before PhotoKit necessarily has a
+                // usable thumbnail for a newly inserted asset. Wait for the
+                // real thumbnail API (do not seed the app's image cache).
+                var ready = false
+                for _ in 0..<5 {
+                    if await service.loadThumbnail(for: cards[0].id) != nil {
+                        ready = true
+                        break
+                    }
+                    try await Task.sleep(for: .milliseconds(300))
+                }
+                guard ready else {
+                    status = "PhotoKit did not return a thumbnail for the new fixture photo"
+                    return
+                }
+            }
             let schema = Schema([SwipeRecord.self, CompressionRecord.self, StorageSnapshot.self])
             let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
             let store = try ModelContainer(for: schema, configurations: [configuration])

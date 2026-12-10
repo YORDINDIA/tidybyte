@@ -259,6 +259,7 @@ struct SwipeCardDeck: View {
     }
 
     @State private var flights = SwipeDeckFlights()
+    @FocusState private var keyboardDeckFocused: Bool
     private var motion: CardMotion { flights.top }
     @State private var deckSize: CGSize = .zero
     /// True while the top card is pinch-zoomed: the swipe drag yields so a
@@ -342,6 +343,21 @@ struct SwipeCardDeck: View {
                 .padding(.horizontal, Spacing.lg)
                 .padding(.top, 12)
                 .padding(.bottom, 8)
+        }
+        .focusable(interactions: .edit)
+        .focused($keyboardDeckFocused)
+        .defaultFocus($keyboardDeckFocused, true)
+        .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow], phases: .down) { press in
+            // When the deck has keyboard focus, do not let iOS treat the
+            // arrows as navigation between the action bar's buttons.
+            guard keyboardDeckFocused, press.modifiers.isEmpty, !decisionsDisabled,
+                  !isTopCardZoomed, !motion.isDragging,
+                  let direction = [SwipeDirection.delete, .keep, .album, .skip].first(where: {
+                      $0.keyboardShortcut(isRightToLeft: isRightToLeft).key == press.key
+                  }) else { return .ignored }
+            guard direction != .delete || canDeleteTopCard else { return .handled }
+            commit(direction)
+            return .handled
         }
         .onAppear {
             // Warm the Taptic Engine so the drag-start impact is not the one
@@ -617,7 +633,6 @@ struct SwipeCardDeck: View {
                     background: Color.destructiveFill
                 )
             }
-            .keyboardShortcut(SwipeDirection.delete.keyboardShortcut(isRightToLeft: isRightToLeft))
             .disabled(decisionsDisabled || !canDeleteTopCard)
             .opacity(canDeleteTopCard ? 1 : 0.4)
             .accessibilityLabel("Delete")
@@ -634,7 +649,6 @@ struct SwipeCardDeck: View {
                     background: Color(.systemGray)
                 )
             }
-            .keyboardShortcut(SwipeDirection.skip.keyboardShortcut(isRightToLeft: isRightToLeft))
             .disabled(decisionsDisabled)
             .accessibilityLabel("Skip")
             .accessibilityHint("Leaves this photo unchanged and won't show it in Not Swiped Yet unless reset")
@@ -669,7 +683,6 @@ struct SwipeCardDeck: View {
                     background: Color.actionFill
                 )
             }
-            .keyboardShortcut(SwipeDirection.album.keyboardShortcut(isRightToLeft: isRightToLeft))
             .disabled(decisionsDisabled)
             .accessibilityLabel("Add to Album")
             .accessibilityHint("Opens the album picker to file this photo")
@@ -685,7 +698,6 @@ struct SwipeCardDeck: View {
                     background: Color.successFill
                 )
             }
-            .keyboardShortcut(SwipeDirection.keep.keyboardShortcut(isRightToLeft: isRightToLeft))
             .disabled(decisionsDisabled)
             .accessibilityLabel("Keep")
             .accessibilityHint("Keeps this photo without prompting")
