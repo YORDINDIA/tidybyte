@@ -1151,3 +1151,34 @@ Fix to suggest (W5-C owner):
 -    fun parsesPlaysAndStripsTheSeededMotionPhoto() = runBlocking {
 +    fun parsesPlaysAndStripsTheSeededMotionPhoto(): Unit = runBlocking {
 ```
+
+### Pass 3, item 4: SP9 and SP10 (debug APK, tb34 and tb36)
+
+SP9, `PhotoCompressionDeviceTest` (1 method, debug):
+
+- tb36, API 36: **PASS.** `format=Heic outcomes=[Kept, Kept, Kept]`. Inputs 12.18 MB each. Outputs `image/heic`, 4.49 MB, 4.49 MB, 4.49 MB. Dates kept.
+- tb34, API 34: **PASS.** Same result. Outputs 4.49 MB, 4.49 MB, 4.49 MB, `image/heic`.
+- No JPEG fallback was needed. Both emulators have an HEVC encoder.
+- Not checked: the 4000 x 3000 and under-5 s criteria of SP9. The test uses 12 MB seeded inputs. The GPS round trip is not in the logged output.
+
+SP10, `VideoCompressionDeviceTest` on tb34 (API 34):
+
+- As committed (`SERVICE_TYPE = FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING`): **FAIL.** The process crashes at the start of the foreground service:
+  ```
+  android.app.InvalidForegroundServiceTypeException: Starting FGS with type unknown callerApp=... targetSDK=36 has been prohibited
+      at android.app.Service.startForeground(Service.java:862)
+      at androidx.work.impl.foreground.SystemForegroundService$Api31Impl.startForeground(SystemForegroundService.java:192)
+      at androidx.work.impl.foreground.SystemForegroundService.startForeground(SystemForegroundService.java:141)
+  ```
+  The 0x2000 type is not known on API 34. It is added in API 35. The test runner reports `Process crashed`, and `hd720CopyIsSmallerWithAudioInTheForeground` never completes.
+- Fallback (local test only, not committed): `SERVICE_TYPE = if (SDK_INT >= 35) MEDIA_PROCESSING else DATA_SYNC`. Result on tb34: no crash. The compression ran for 13,129 ms and the row was Kept. The `SP10` line reads `dumpsys=[… types=00000001 …]`, which is `dataSync`. The PRD fallback works.
+- Same run, same failure as tb36: the output is `hevc`, **512 x 288**, not 1280 x 720. The test assertion at line 147 fails. The source is h264 1280 x 720 (`large_3_32s.mp4`). ffprobe on the copy from tb34 shows `hevc,video,512,288`, 16.8 MB, 32.02 s, and it decodes without errors. The 720p preset therefore gives a 512 x 288 output on both API levels. Product issue or encoder limit. Not verified.
+- Test defect found: the history query `db.compression().history().first().single()` fails when an earlier crashed run left a row. Clear app data before a rerun.
+
+Fix to suggest (one constant, product owner):
+```
+-    val SERVICE_TYPE: Int = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING
++    val SERVICE_TYPE: Int = if (Build.VERSION.SDK_INT >= 35) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING else ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+```
+
+Status: SP9 PASS on tb34 and tb36. SP10 FAIL as committed on API 34. The `dataSync` fallback passes the foreground start on API 34. The 512 x 288 output size is a separate FAIL.
