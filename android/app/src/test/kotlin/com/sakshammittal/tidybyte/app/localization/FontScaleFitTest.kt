@@ -475,7 +475,7 @@ class FontScaleFitTest {
         // googlephotos_copy_filename is the icon button content description, not drawn text: it cannot clip.
         // The review sheet opens from the Review button of the results, in the same composition.
         composeRule.onNodeWithText(context.getString(R.string.review)).performClick()
-        composeRule.waitForIdle()
+        settle()
         scan.record(composeRule)
         scan.assertFits(
             mapOf(
@@ -511,6 +511,19 @@ class FontScaleFitTest {
         }
     }
 
+    /** `waitForIdle` gives up after 60 s, which a machine under heavy load can exceed. A second wait is cheap. */
+    private fun settle() {
+        repeat(3) { attempt ->
+            try {
+                composeRule.waitForIdle()
+                return
+            } catch (e: RuntimeException) {
+                // Espresso's AppNotIdleException is not on the compile classpath, so it is matched by name.
+                if (attempt == 2 || e.javaClass.simpleName != "AppNotIdleException") throw e
+            }
+        }
+    }
+
     /** Renders [content] once per state, in one composition, and scans each state. */
     private fun <T> scanStates(states: List<T>, content: @Composable (T) -> Unit): ClipScan {
         val scan = ClipScan(FONT)
@@ -518,7 +531,7 @@ class FontScaleFitTest {
         setAt13 { content(current) }
         for (state in states) {
             composeRule.runOnIdle { current = state }
-            composeRule.waitForIdle()
+            settle()
             scan.record(composeRule)
         }
         return scan

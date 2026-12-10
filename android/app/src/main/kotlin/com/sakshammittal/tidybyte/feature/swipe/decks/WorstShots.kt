@@ -15,6 +15,7 @@ import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaQueries
 import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
 import com.sakshammittal.tidybyte.feature.swipe.deck.DeckCard
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -60,7 +61,7 @@ class WorstShotsScanner(private val store: SavedScanStore?, private val analyze:
         onProgress(done.toFloat() / candidates.size)
         val gate = Semaphore(PARALLEL)
         for (chunk in pending.chunked(CHECKPOINT_EVERY)) {
-            val photos = coroutineScope { chunk.map { item -> async { gate.withPermit { analyze(item) } } }.awaitAll() }
+            val photos = coroutineScope { chunk.map { item -> async { gate.withPermit { scoreOrSkip(item) } } }.awaitAll() }
             chunk.forEachIndexed { i, item -> photos[i]?.let { scored[item.key] = CachedScore(fingerprint(item), it) } }
             done += chunk.size
             onProgress(done.toFloat() / candidates.size)
@@ -71,6 +72,15 @@ class WorstShotsScanner(private val store: SavedScanStore?, private val analyze:
             val photo = scored[item.key]?.photo ?: return@mapNotNull null
             if (photo.score < LOW_QUALITY_SCORE && !photo.utility) WorstShot(item, photo.score) else null
         }.sortedWith(WorstShot.order)
+    }
+
+    /** One photo that cannot be read (a bad file, an ML Kit error) is skipped, not cached. It must not stop the scan. */
+    private suspend fun scoreOrSkip(item: MediaItem): PhotoScore? = try {
+        analyze(item)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
     }
 
     companion object {

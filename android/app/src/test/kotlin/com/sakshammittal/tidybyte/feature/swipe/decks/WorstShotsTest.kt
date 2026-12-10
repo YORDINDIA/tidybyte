@@ -56,6 +56,12 @@ class WorstShotsTest {
         assertEquals(listOf(1L), worst.map { it.item.id })
     }
 
+    @Test fun aPhotoThatCannotBeScoredIsSkippedAndTheScanGoesOn() = runTest {
+        val scanner = WorstShotsScanner(null) { if (it.id == 1L) error("bad file") else PhotoScore(0.1f, utility = false) }
+        val worst = scanner.scan(listOf(mediaItem(1), mediaItem(2)), full = true) {}
+        assertEquals(listOf(2L), worst.map { it.item.id })
+    }
+
     @Test fun aUtilityPhotoIsNeverWorst() = runTest {
         val scanner = WorstShotsScanner(null) { PhotoScore(0.1f, utility = true) }
         assertTrue(scanner.scan(listOf(mediaItem(1)), full = true) {}.isEmpty())

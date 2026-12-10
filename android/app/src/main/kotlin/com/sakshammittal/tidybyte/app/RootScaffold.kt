@@ -72,6 +72,7 @@ import com.sakshammittal.tidybyte.feature.settings.review.ReviewMilestoneOnResum
 import com.sakshammittal.tidybyte.feature.storage.RecentlyDeletedScreen
 import com.sakshammittal.tidybyte.feature.storage.StorageDashboard
 import com.sakshammittal.tidybyte.feature.swipe.deck.SwipeGesturePreview
+import com.sakshammittal.tidybyte.feature.swipe.decks.WorstShotsScanner
 import com.sakshammittal.tidybyte.feature.swipe.home.SwipeHomeScreen
 import com.sakshammittal.tidybyte.feature.swipe.session.SwipeSessionScreen
 import kotlinx.coroutines.launch
@@ -145,6 +146,7 @@ private fun Destination(route: Route, navigator: Navigator, access: AccessGateSt
                 route.filter, route.deckKey, c.media, c.db.deck(), c.db.moves(), c.mutations, c.cleanupDelete, c.access,
                 c.preferences, c.appScope, c.thumbnails, onExit = back, customKeys = c.handoff::take,
                 reviewReason = { c.reviewReasons.reason(it)?.text(app, it) },
+                worstShots = WorstShotsScanner.of(c.savedScans, c.analysis, c.thumbnails),
                 gate = c.gate,
                 onReplayParked = navigator::replayParked,
                 onOpenCleanup = { navigator.handle(DeepLink.CleanupHome) },
