@@ -1193,3 +1193,256 @@ Reason: time. The pass used the device time for items 2 to 5 and the SP9 and SP1
 - tb36 (`emulator-5580`): stopped before the tb34 run. Its app package was not uninstalled in this pass. The plain release `m8` was the last install.
 - talkies_api36: not started and not touched.
 - The `CompressionWorker.kt` and `MotionPhotoConvertDeviceTest.kt` local patches were reverted. `git status` is clean.
+
+## Pass 4 (feat/android 9fc12eae, plain release m9)
+
+Build: plain release (unsigned, zipalign, re-signed with the debug key because `keystore.properties` is absent), standardDebug, androidTest. Emulators: tb36 (API 36), tb34 (API 34), tb30 (API 30). talkies_api36 not touched. Nothing pushed.
+
+1. Worst Shots and Largest First (tb36, debug): Partial.
+   - Worst Shots first card: dark photo ("very low brightness"). The deck holds 3 cards, all dark. No Blurry or Overexposed card appeared.
+   - Scan: indeterminate spinner, no percentage. Deck appeared about 40 s after the tap.
+   - Second open: not timed to resolution (UI dump too slow). Deck reached again.
+   - Library-changed notice and Try Again: not run.
+   - Largest First: PASS on order. Cards read 96.58 MB, 75.67 MB, 60.71 MB (the three TBSeed/Large videos). Unknown-size-last not checked.
+2. GroupTools Pixel RAW: FAIL (product or fixture). The run of 5 PXL RAW frames forms (120 ms apart, same bucket, 1600x1200). dHash on device: pairs 02 to 04 and 02 to 05 reach 13 and 15, and 03 to 05 reaches 16. The bound is 10 (`DHASH_MAX_DISTANCE`). Cause: seed drift `dx = rand(0,20) + i*4` moves frame 05 too far for the bound. Suspected fix: fixture (smaller per-frame drift in `burst_frames`). Not verified by reseed. Other 2 tests in the class: pass.
+3. 720p video compression: PASS. Output track is 1280x720 (asserted by MediaFormat, no scale). Size 96,575,178 to 16,650,450 bytes, Kept. Earlier 512x288 came from an older build. Class has 1 test on this tree.
+4. Smart Categories 4,500 timing and 25,000 first card: NOT RUN (time). No per-step trace exists in code; progress checkpoints every 10 photos.
+5. Swipe steps 7, 8, 10, zoom, video, animator 0, TalkBack, item 7 thumbnail grid: NOT RUN (time).
+6. Motion Photos steps 4, 5, 7: NOT RUN (time).
+7. check-release-start on plain release: PASS on API 36 (`OK`, PID logged, no crash).
+   - SP10 on API 34: PASS. `types=00000001` (dataSync), run completes, Kept.
+   - SP10 on API 36: PASS. `types=00002000` (mediaProcessing).
+   - SP7b telemetry recheck: NOT RUN (SP7b definition not located in the worktree).
+8. LocaleSwitchDeviceTest: PASS on API 36 (2 of 2) and API 30 (2 of 2).
+   - Widget manual script: NOT RUN (time).
+
+## Pass 4, follow-up (W0-QA)
+
+Method note: no per-step code timing exists. Timings below come from logcat timestamps and UI polling (screenshot pixel sampling, or `uiautomator` labels) around each tap.
+
+1. **Pixel RAW burst fixture (fixed, committed `cf76ae19`).** Hand-shake drift in `burst_frames` changed from `rand(0,20) + i*4` to `rand(0,4) + i`. Reseeded bursts on tb36. GroupToolsDeviceTest: PASS (3 of 3). The PXL run forms with 5 frames.
+   - On-device dHash pairwise Hamming distances (bound 10), before the fix: 02 to 04 = 13, 02 to 05 = 15, 03 to 05 = 16 (max 16, FAIL).
+   - After the fix: 01-02 = 5, 01-03 = 4, 01-04 = 5, 01-05 = 3, 02-03 = 3, 02-04 = 4, 02-05 = 2, 03-04 = 5, 03-05 = 3, 04-05 = 2 (max 5, PASS).
+2. **Motion Photos (plain release m9, tb36).** Motion set was depleted by pass 3. Reseeded; made two more copies of the motion file for multi-row checks.
+   - Step 4 (decline): PASS. Deny gives "1 original kept" with Try Again, Remove Copies, Keep Both. Try Again shows the trash dialog again.
+   - Step 5 (Convert All): PARTIAL. One batch dialog for 2 photos. Both converted (`Done`). A third row stayed at Convert until the screen was reopened. After the reopen the list was empty: converted rows leave the tool and do not stay as Done. Expected behaviour (step 7 in the manual script) is that converted rows stay Done after the original leaves. This is a defect candidate.
+   - Step 7 (font scale 2 on Cleanup): partial. Cleanup home reads at 2x. Motion list was empty, so row layout at 2x and Arabic were NOT RUN.
+   - Ledger credit: NOT RUN.
+3. **SP7b on the plain release (tb36aosp, standard flavor): PASS for the method.**
+   - AOSP image: no `com.google.android.gms`, no `com.android.vending`.
+   - `aapt2 dump permissions` on `m9-release.apk`: no INTERNET line, no ACCESS_NETWORK_STATE line. `dumpsys package` lists neither.
+   - Scans: Largest First (deck at 3 s), Worst Shots (deck at 136 s). Full library seeded (4,690 files).
+   - `dumpsys netstats --full` for UID 10150 shows `uid=10150 set=1` with no byte counters before or after the scans. TrafficStats UID tx and rx stay 0. Method: `dumpsys netstats`; no per-UID byte counters exist on this image, which is consistent with no INTERNET permission. A direct TrafficStats call in-app was not made.
+4. **W7-C Worst Shots diagnostic (temporary test, deleted after the run; not committed).** `AnalysisEngine` on the 6 Dark and 6 Overexposed `quality` fixtures at 512 px, tb36. Throws: none on any photo.
+
+| Photo | lap | mean | S | E | Q | utility | Paper label |
+|---|---|---|---|---|---|---|---|
+| dark_0 | 2.8 | 0.056 | 0.009 | 0.045 | 0.218 | true | 0.23 |
+| dark_1 | 1.4 | 0.055 | 0.005 | 0.044 | 0.216 | false | none |
+| dark_2 | 5.9 | 0.065 | 0.020 | 0.052 | 0.225 | true | 0.26 |
+| dark_3 | 3.1 | 0.077 | 0.010 | 0.062 | 0.224 | false | none |
+| dark_4 | 4.1 | 0.036 | 0.014 | 0.029 | 0.215 | true | 0.43 |
+| dark_5 | 2.1 | 0.075 | 0.007 | 0.060 | 0.222 | false | none |
+| overexposed_0 | 1.8 | 0.946 | 0.006 | 0.043 | 0.216 | true | 0.57 |
+| overexposed_1 | 3.0 | 0.947 | 0.010 | 0.042 | 0.218 | true | 0.23 |
+| overexposed_2 | 5.7 | 0.953 | 0.019 | 0.037 | 0.221 | true | 0.69 |
+| overexposed_3 | 2.6 | 0.964 | 0.009 | 0.029 | 0.213 | true | 0.59 |
+| overexposed_4 | 3.8 | 0.929 | 0.013 | 0.057 | 0.223 | true | 0.68 |
+| overexposed_5 | 2.2 | 0.961 | 0.007 | 0.031 | 0.213 | true | 0.26 |
+
+   - Every Q is below 0.35, so the score is not the cause. The utility rule is the cause: `Paper` (Documents bucket) at or above the Balanced floor marks the photo utility.
+   - The 3 non-utility dark photos (dark_1, dark_3, dark_5) match the 3 cards the app showed.
+   - Suspect 1 (utility rule): TRUE. Suspect 2 (`scoreOrSkip` swallowing exceptions): FALSE for these 12.
+   - Note: the Q formula gives values near 0.22 for all 12, because S is near 0 (laplacian variance 1 to 6 against a reference of 300). That is a separate calibration question for W7-C.
+
+5. **Not run (time):** swipe steps 7, 8, 10, zoom, video, `animator_duration_scale 0`, TalkBack; the thumbnail grid (item 7); the Storage widget script; Smart Categories timing on 4,500 images and the first-card trace at 25,000; Motion Photos Arabic and ledger credit.
+
+## QA pass 5 (W7-QA5)
+
+- **Build:** `feat/android` bde100a3 merged into `android/w0-qa` (merge 64349145). Plain release unsigned APK, `zipalign -p 4`, re-signed with the debug key (no `keystore.properties`): `rel-m10.apk`, versionCode 1, versionName 1.0.0. `standardDebug` and `standardDebugAndroidTest` built in the same Gradle run (BUILD SUCCESSFUL, 2m 14s).
+- **AVD:** tb36 (API 36, port 5580) only. Cold boot. Baseline: en-US, rotation 0, `animator_duration_scale` unset, font 1.0, no accessibility services, night mode off, 4,682 images and 10 videos in MediaStore.
+- **Evidence:** `/private/tmp/claude-501/s/364389975306/scratchpad/qa5/` (`build.log`, `m1-*.png`, `ui.py` helper).
+
+### Item 1: Motion Photos tool and review (release m10, tb36)
+
+| Check | Result |
+|---|---|
+| Convert All of 3 photos: one batch dialog ("Allow TidyByte to move 3 photos to trash?") | PASS |
+| All 3 rows show Done and stay listed for 15 s with the screen open (pass 4 defect) | PASS (rows stayed Done at 5, 10 and 15 s) |
+| Leave and reopen: converted rows gone, originals gone from `DCIM/TBSeed/MotionPhotos/`, stills `(1).jpg` written | PASS |
+| Ledger credit up | PARTIAL: the value before the batch was not read. After it the Storage line reads "8.3 MB freed, 4 items cleaned" (4 items at 2.08 MB each, one from pass 3). Pre-batch value not captured. |
+| Tool menu "Review in swipe" | PARTIAL: the button reads "Review with Swipe" (spec says "Review in swipe"). Opens the review. |
+| Convert enabled once the image draws | PASS for the observed state (Convert and Keep enabled, image drawn). Not checked before draw. |
+| Right = Convert, left = Keep (LTR) | NOT VERIFIED. `input swipe` drags did not visibly move the card, and all six copies are identical, so the card does not show progress. Decisions were made with the buttons. |
+| Arabic mirroring of the gestures | NOT RUN |
+| End grid: toggle, Convert Now, Keep for Later, Discard, Start Over | PASS for presence. Layout defect (see bug 2). |
+| Convert Now: trash dialog for 2 photos, Allow: both converted, originals trashed, rows leave the list | PASS |
+| Convert Now: batch shown as converting after going back | Not seen. One row showed Done for a moment before Back. Converted rows left the list on reopen. |
+| Rotate mid-deck: deck survives | PASS (landscape, Keep, Undo, Convert and Close still present; back to portrait) |
+
+Bugs seen in item 1:
+1. Motion review drags (`adb shell input swipe`) did not register visibly. Button decisions did. Not confirmed as an app defect: identical copies hide progress. Re-test with distinct images.
+2. End grid, `Delete Originals` row: the label starts at the left screen edge and the switch is cut off at the right edge (font 1.0, 1080 x 2400). Screenshot `m1-review-reopen.png`. Text needs a margin (rule "text jammed against the edge").
+3. Label mismatch: "Review with Swipe" (app) and "Review in swipe" (brief). Wording only.
+
+### Items 2 to 5
+
+NOT RUN in this pass. Time and load: the machine load average was 14 to 45 during the run, and context ran low after the release build and the Motion Photos checks. Items 2 (swipe steps, TalkBack, Arabic), 3 (thumbnail grid, widget script), 4 (Smart Categories and 25,000 first card) and 5 (Worst Shots second open, library-changed notice) need a new run.
+
+## QA pass 6 (W7-QA6)
+
+- **Build:** `feat/android` at bde100a3 (no app-code diff since bde100a3). The QA5 plain release APK `rel-m10.apk` (re-signed with the debug key, versionCode 1, versionName 1.0.0) is reused. Installed with `adb install -r` on tb36 (data kept).
+- **AVD:** tb36 only (API 36, port 5580, cold boot with `-no-snapshot-load -no-snapshot-save`, no data wipe). Boot took about 20 s.
+- **Baseline at start:** rotation 0, `animator_duration_scale` unset, locale en-US, font 1.0, `auto_time` 1, no accessibility services. MediaStore: 4,500 Bulk, 4,692 images and 10 videos in total. QA5 recorded 4,682 images; the 10 extra rows are not yet traced.
+- **Evidence:** `/private/tmp/claude-501/s/364389975306/scratchpad/qa6/`.
+
+### Item 1, part A: swipe deck gestures, buttons and keys (release m10, tb36, LTR)
+
+Method: `ui.py labels` for the "N of M" counter, the mark count and the sheet labels. Screenshots at 540 px wide. Start state: pm clear, grants re-applied, onboarding finished, Not Swiped Yet deck (4,693 undecided).
+
+| Check | Command | Result |
+|---|---|---|
+| Zoom hint shows once on the first photo card | `pm clear`, open deck, poll labels | PASS. Snackbar "Pinch or double-tap a photo to inspect it" seen on polls 1 and 2. Absent after leave and re-enter. |
+| Double-tap zoom in, then out | `input tap 540 1088; sleep 0.1; input tap 540 1088` | PASS (visual). Fit view, then zoomed centre, then fit view again. Screenshots `qa6/s-deck-dtap1-s.png`, `s-deck-dtap2-s.png`, `s-deck-zoomout-s.png`. |
+| Pan does not decide | `input swipe 700 1000 250 1000 900` while zoomed | PASS for "no decision" (counter stays 1 of 4693). Pan motion not captured on screen. |
+| Right drag = Keep | `input swipe 150 1000 900 1000 900` | PASS. Counter 1 to 3. |
+| Left drag = Delete | `input swipe 900 1000 150 1000 900` | PASS. "1 item marked for deletion". |
+| Up drag = Album | `input swipe 540 1500 540 700 900` | PASS. Sheet with New Album, All Albums, Keep Without Album. |
+| Back closes the sheet, no decision | `KEYCODE_BACK` | PASS. Counter unchanged. |
+| Short slow drag snaps back | 270 px in 1500 ms | PASS. Counter unchanged. |
+| Short fast flick commits | 330 px in 90 ms | PASS. Counter +1. |
+| Buttons Delete, Skip, Undo, Keep | `ui.py tap <label>` | PASS. Delete adds a mark, Skip advances, Undo reverses the Skip, Keep advances. Undo is dimmed before the first decision (screenshot `s-deck-dtap1-s.png`). |
+| Keys 22 keep, 21 mark, 20 skip | `input keyevent` | PASS. Counter +1 each, marks +1 on 21. |
+| Ctrl+Z | `input keycombination 113 54` | PASS. Undoes the last skip. |
+| Key 19 opens the album sheet | `input keyevent 19` | PASS. |
+
+Finding: `input swipe` drags of 750 px in 900 ms register (QA5 saw no effect with short drags). Drags shorter than about 330 px did not commit unless fast.
+Not run yet in this block: video play glyph, one player, the Delete gate, `animator_duration_scale 0`, Arabic, TalkBack.
+
+### Item 1, part B: video, Delete gate, animator scale 0 (release m10, tb36, LTR)
+
+| Check | Method | Result |
+|---|---|---|
+| Video play glyph plays | Largest First, top card 75.67 MB video (00:25). Tap at 540,1080 | PASS (inferred). Glyph hides after the tap. Two frames 1 s apart differ by 1.0 grey level, and three frames 0.5 s apart by 1.3 to 1.8. No Media3 state log exists, so playback is inferred, not read from the player. |
+| Drag stops playback | Short slow drag (270 px, 1500 ms, snaps back) while playing | PASS. Two frames 1.5 s apart after the drag: mean difference 0.0. Counter stays 1 of 4688 (no decision). |
+| One player at a time | Keep the card (key 22), then play the next video (20.89 MB) | PASS. logcat: `ExoPlayerImpl Init` 17:20:50, `Release` 17:21:23 (on Keep), `Init` 17:21:39. Two inits, one release, one active player. |
+| Delete gate on an unloaded photo | Fixture `Pictures/TBSeed/W2Broken/broken_0.jpg`: 30,000 random bytes, mtime now, scanned. It is the top card in Not Swiped Yet and reads "Not loaded yet. Delete is off until it shows." | PASS. Key 21 does nothing (no mark). Tap on Delete does nothing (the node is not clickable). Left drag snaps back with "Delete is off until the photo loads." Skip (key 20) works on the same card. |
+| `animator_duration_scale 0` | `settings put global animator_duration_scale 0`, then Skip (key 20), then right drag 750 px | PASS. Counter 1 to 2 to 3. Scale restored to 1 afterwards. Tilt was not captured on screen. |
+
+Observation (not a Fail, needs a check): Largest First did not start with the 96.58 MB video `large_3_32s.mp4` (MediaStore `_id` 72, not trashed, file present). The top card was `large_2_25s.mp4` (75.67 MB). The 96.87 MB in the exit dialog equals the three items marked in this run (75.67 + 20.89 + 0.31 MB), so this run did not mark large_3. It was probably decided by one of the first ten cards of Not Swiped Yet. Not confirmed; the app DB is not readable on the release build.
+Observation: the Not Swiped Yet counter fell by 2 after `am kill` and relaunch (1 of 4688 to 1 of 4686) while the 2 marks persisted.
+
+### Item 1, part C: Arabic mirroring and 200 % font (release m10, tb36)
+
+Set with `cmd locale set-app-locales com.sakshammittal.tidybyte --locales ar` and `am force-stop`, then relaunch. Reset afterwards to `en` and font 1.0.
+
+| Check | Method | Result |
+|---|---|---|
+| Layout mirrors | Bounds of controls: Delete (حذف) at x 924 to 995, Keep (احتفاظ) at x 85 to 156 | PASS. Delete is on the right, Keep on the left. |
+| Right drag deletes | `input swipe 150 1000 900 1000 900` | PASS. Marks 2 to 3. Counter 1 to 2. |
+| Left drag keeps | `input swipe 900 1000 150 1000 900` | PASS. Marks unchanged at 3. Counter 2 to 3. |
+| Arrow keys mirror | key 22 (right arrow), then key 21 (left arrow) | PASS. Key 22 marks (3 to 4). Key 21 keeps (counter 4 to 5, marks unchanged). The LTR mapping is reversed. |
+| 200 % font, Arabic | `settings put system font_scale 2.0`, relaunch, screenshot `qa6/s-ar-font200-s.png` | PASS for clipping: Exit, counter, date, size and the trash count are whole. Mirrored bottom nav. |
+| Observation | Same screenshot | At 200 % the button captions (Delete, Skip, Undo, Album, Keep) are not drawn. The labels are still in the accessibility tree (content-desc). Check against the spec for icon-only buttons at large font. |
+
+### Item 1, part D: W3-A steps 5 to 9, TalkBack (release m10, tb36)
+
+| Step | Result | Evidence and deviation |
+|---|---|---|
+| 5. Trash count, exit dialog, Delete, Allow, Restore | PASS, with two findings | The Back key opens the exit dialog with Delete 3 items, Keep for Later, Keep All Items, Cancel. The Exit button opens a different dialog ("Review Changes": Delete 3 items, Keep All Items, Resume Session, with no Keep for Later). Delete gives the system dialog "Allow TidyByte to move 3 items to trash?", then Allow. Snackbar "Moved 3 items to trash" with Restore. The `.trashed-` count rose from 11 to 14. Restore opens "Allow TidyByte to move 3 items out of trash?". After Allow the count is 11 again and rows 71 and 74 read `is_trashed=0`. Finding: the snackbar lasts about 5 s. My first Restore tap came after it had gone; I restored the files by a rename plus `MEDIA_SCANNER_SCAN_FILE`. The Restore tap in the same command as Allow worked. There is no Recently Deleted screen in this build (the string exists only in `strings_platform.xml`). Ledger credit: not checked. |
+| 6. Mark 2, Keep for Later, kill, relaunch | PASS | Keep for Later from the Back dialog. `am kill`: pid gone. Relaunch: home card "2 items marked for deletion". Deck "1 of 4686" with the same 2 marks. Finding: the counter fell by 2 on relaunch (4688 before the kill). |
+| 7. All caught up, Start Over | PASS (reopen path) | Dark album (6 photos): key 22 six times. The in-session end is "Session Complete" (Kept 6), not "All Caught Up!". Reopened the album: "All Caught Up! / Every photo in this deck has a decision. Start over to review them again." with Start Over. Start Over, then confirm: deck "1 of 6", Keep, Skip, Album back. Marks check on this deck not run (no marks in it). |
+| 8. Finish a Not Swiped Yet deck: All Photos Reviewed | NOT RUN (time, and a script mismatch) | Needs all 4,680 undecided items decided. Code path (`SwipeSessionScreen.kt`, `end`): `AllReviewed` shows only for Not Swiped Yet with no card left, and only on reopen. An in-session finish shows "Session Complete" (`showCompletion`). The script wording does not match the build. |
+| 9. Rotation in dialogs | PARTIAL | Exit dialog ("Review Changes") stays open at `user_rotation` 1 and back to 0: PASS. Album sheet stays open at 1 and back to 0: PASS. Start Over confirm: NOT RUN. Could not reach the All Caught Up state again in this run (the Back dialog kept re-opening). |
+| 10. Arabic and 200 % | PASS | Item 1, part C. |
+
+TalkBack (attempted, time-boxed, now OFF): `enabled_accessibility_services` set to `com.google.android.marvin.talkback/...TalkBackService`. The Accessibility Suite notification prompt blocked the screen. `input tap` does not press it under TalkBack, so `pm grant ... POST_NOTIFICATIONS` and Back cleared it. Deck opened by double-tap (two taps 0.1 s apart). `uiautomator dump` then showed only the top bar (Swipe, Exit, Cleanup, Storage, Settings), with no card content and no custom actions. Result: NOT VERIFIED. Custom actions were not seen. Restored: `enabled_accessibility_services` null, `accessibility_enabled` 0.
+
+### Item 2: Motion Photos review swipe directions (release m10, tb36, distinct images)
+
+Fixtures: the 10 old motion files in `DCIM/TBSeed/MotionPhotos/` (non-trashed) were removed. Three new Motion Photo 1.0 files were built on the host by `qa6/gen_motion3.py`, which imports the `seed.py` helpers (`scene`, `motion_xmp`, `exif_bytes`). Each has a different still and a different appended clip:
+
+| File | Still (scene kind, seed) | Clip | Size | Date |
+|---|---|---|---|---|
+| `PXL_20240802_101500123.MP.jpg` (Aug 2) | city, 502 | life | 16.41 MB | Aug 2, 2024 |
+| `PXL_20240801_101500123.MP.jpg` (Aug 1) | landscape, 501 | mandelbrot | 2.99 MB | Aug 1, 2024 |
+| `PXL_20240803_101500123.MP.jpg` (Aug 3) | stilllife, 503 | cellauto | 1.27 MB | Aug 3, 2024 |
+
+The tool lists them largest first (Aug 2, Aug 1, Aug 3). MediaStore `_id` 1000042091 to 1000042093.
+
+| Drag | Card | Action (read from the end grid) | Result |
+|---|---|---|---|
+| LTR right, `input swipe 150 1000 900 1000 900` | Aug 2 | Convert | PASS. The end grid lists "2 motion photos to convert" with Aug 2 and Aug 3. |
+| LTR left | Aug 1 | Keep | PASS. Aug 1 is not in the grid. |
+| LTR right | Aug 3 | Convert | PASS (as above). |
+| `ar` left, after Start Over, locale `ar` | Aug 2 | Convert | PASS. The Arabic grid lists "2 صورتان متحركتان للتحويل" with Aug 2 (16.41) and Aug 3 (1.27). |
+| `ar` right | Aug 1 | Keep | PASS. Aug 1 is not in the grid. |
+| `ar` left | Aug 3 | Convert | PASS (as above). |
+
+Result: PASS. In LTR a right drag converts and a left drag keeps. In `ar` both directions reverse. The grid buttons are Convert Now, Keep for Later, Discard and Start Over (Convert Now was not tapped). Locale and font are back to `en` and 1.0.
+Note: the end grid appears only after the last card. The per-card action is therefore read from the grid, not from the card.
+
+### Item 3: thumbnail grid and the Storage widget script (release m10, tb36)
+
+**Thumbnail cache in grids (W3-QA item 7): NOT VALID.** Large Files was opened with the default 10 MB minimum, not 5 MB. It lists 6 files (287 MB), so the list cannot scroll. Flings (3 down, 3 up, `input swipe 540 1800 540 300 120`) gave `dumpsys gfxinfo` "Total frames rendered: 0". The frame counts are not valid. The Duplicates and 4,500-photo grid needs a scan and was not run. Tile reload on the way back: not checked.
+
+**Storage widget (`qa/manual-w6.md`):**
+
+| Step | Result | Evidence |
+|---|---|---|
+| 1. Add 2x2, headline and bar | PASS | Widget "Up to 334 MB to free on this device", "63% used", bar about 63 %. Screenshot `qa6/w-home-1-s.png`. |
+| 2. Resize to 4x2; large-file rows | PASS | "8 screenshots, 1.2 MB", "6 large files, 287 MB", "Cleaned up 97 MB so far". `qa6/w-resize-s.png`. |
+| 3. Taps: screenshot row, freed line, empty area | PASS | Screenshot row opens the Screenshots tool ("8 screenshots · 1.22 MB"). Freed line opens "97 MB freed" (Activity). Headline area opens Storage. |
+| 4. Dark mode colours; wallpaper change | PARTIAL | Dark mode (`cmd uimode night yes`): widget surface samples (26, 27, 32). Wallpaper change not run. |
+| 5. Font scale 2 | PASS for wrap and no clipped glyphs. Observation: the "Cleaned up" line is dropped at 200 %. `qa6/w-font2-crop.png`. |
+| 6. Fresh install, "Open TidyByte to see your storage" | NOT VERIFIED | `pm clear`, then an `APPWIDGET_UPDATE` broadcast (result=0). The widget still showed the old values. Either the widget did not re-render, or the empty state did not show. Needs a remove-and-re-add on a clean install. |
+| 7. Delete a screenshot, widget updates in about 2 s | FAIL (against the 2 s target) | `Screenshot_20240619-170000.png` removed, `MEDIA_SCANNER_SCAN_FILE` broadcast. Widget showed "7 screenshots, 1.1 MB" after about 15 s (polling resolution about 2 s). |
+| 8. Clock +1 day "Updated 1 day ago"; +7 days "Open TidyByte to refresh" | NOT VERIFIED | `auto_time` 0, `date` set to Dec 19 (+9 days). No freshness label. An APPWIDGET_UPDATE broadcast did not add one. `StorageWidget.kt` `ageLabel` reads `snapshot.capturedAt`. A clock change may trigger a new snapshot, which would reset the age. Not confirmed. |
+
+Steps 6 and 8 changed the clock and the app data. Restored: `auto_time` 1 (device and host clock agree to 1 s). `adb root` was needed to set the clock (`restarting adbd as root`): the emulator now runs adbd as root.
+
+### Item 4: Worst Shots timing and the library-changed notice (release m10, tb36)
+
+Method: `qa6/poll.py` (labels every 1 to 2 s, states DECK, SCAN and OTHER). Timing resolution is about 1 to 2 s (one `uiautomator dump` per sample). Load average 11 to 16 during the runs (below 20). The library had 4,684 images and 10 videos after the cleanup below, about 4,690 files for the 4,690-file check.
+
+| Open | Start | Result | Time |
+|---|---|---|---|
+| First open, cold (after `pm clear`, permissions re-granted, onboarding done) | 17:44:49 | Deck "1 of 3" | 112.8 s (plus about 2 s before the first poll). The scan state was not sampled. |
+| Second open (same session, after Back to home) | 17:46:52 | Deck "1 of 3" at the first sample | At most about 2.3 s (first sample). The result is cached. |
+| Library change during the scan | Cold open at 17:47:33. Photo pushed and scanned at 17:47:41 (`Pictures/TBSeed/Notice/notice_new.jpg`) | Notice at 17:49:38: "Your library changed during analysis. Try Worst Shots again." with the Try Again button | Notice about 125 s after the open. |
+| Try Again | Tap at 540,1321 | Deck "This photo has very low brightness." | About 2 s. |
+
+Result: PASS for the notice and Try Again. Second open: PASS, under the sample resolution (2 s). The first cold open on tb36 release took 113 s, close to the 136 s of pass 4 (tb36aosp release). The debug figure from pass 4 (about 40 s) is for a different build, so the two are not comparable.
+Not measured: the scan progress (the poll did not sample a percent), the true second-open time below 2 s (needs logcat timestamps), and the Worst Shots card content on the 4,690 library.
+
+### End state (QA pass 6)
+
+- Animator scale 1. Rotation 0 (`accelerometer_rotation` 0, `user_rotation` 0). Font scale 1.0. App locale `en`. TalkBack off (`enabled_accessibility_services` null, `accessibility_enabled` 0). `auto_time` 1, device clock equal to the host clock.
+- `adb root` was used to set the clock (adbd restarted as root). `adb unroot` is run before the emulator is stopped.
+- Seed set changes: the 10 old motion files were replaced by 3 new Motion Photos (`PXL_20240801/02/03_101500123.MP.jpg`). The `Screenshot_20240619-170000.png` screenshot was deleted (item 3, widget step 7). The QA-only fixtures (`W2Broken/broken_0.jpg`, `Notice/notice_new.jpg`) were removed and rescanned. The trash has 11 `.trashed-` files from earlier passes (unchanged).
+- Images 4,684, videos 10 (MediaStore). App data: cleared at 17:47 and re-set by onboarding and grants.
+- Emulator: tb36 stopped at the end of the run (see the commit log).
+
+### QA pass 6 corrections (after review of items 1 to 4)
+
+Entries above that conflict with this section are superseded by it.
+
+1. **Crash check (dropbox, two boots).** Boot 1 logcat was lost when the emulator stopped, so no FATAL or ANR search was run on boot 1. Boot 2 (tb36, no wipe): `dumpsys dropbox --print` for `data_app_crash`, `data_app_native_crash`, `data_app_anr`, `data_app_wtf`, `system_app_crash` and `system_app_native_crash` has 0 entries that name TidyByte. `system_app_anr` entries (05:22 to 05:24) predate this pass and do not name TidyByte. `system_app_strictmode` and `system_server_strictmode` entries (16:55 and 17:08) name `com.android.se`, `com.android.systemui` and `system_server` only. The logcat crash buffer was empty on boot 2. Result: no crash or ANR recorded for TidyByte in dropbox. A logcat FATAL search on boot 1 was not run.
+
+2. **Item 1, step 9 (rotation in dialogs): PASS on boot 2.** The earlier "loop" was the pending mark. `SwipeSessionViewModel.showCompletion` is true while `pending.isNotEmpty()`, so the Dark deck stayed on the completion panel until the mark was cleared. Results on boot 2: the Back dialog with Keep for Later stays open at `user_rotation` 1 and back at 0. Keep All Items clears the mark. Reopen Dark: "All Caught Up!" with Start Over. The Start Over confirm stays open at 1 and at 0. Cancel returns to "All Caught Up!". The earlier rotation test (boot 1) was on the Exit-button "Review Changes" panel, not the Back dialog.
+
+3. **Widget step 7: NOT VERIFIED (was FAIL).** A shell `rm` and a `MEDIA_SCANNER_SCAN_FILE` broadcast are not an in-app delete. The 15 s includes MediaProvider latency and polling (resolution about 2 s). No timing claim is made.
+
+4. **Widget steps 6 and 8: NOT VERIFIED (method).** The `APPWIDGET_UPDATE` broadcast had no `appWidgetIds` extra, so the framework may not call `onUpdate`. This was not checked against the framework source. The app calls `StorageWidget().updateAll` only after a snapshot write (`AppContainer.kt`, `onWidgetSnapshot`). The guess that a clock change triggers a snapshot is withdrawn. The steps need a re-run that writes a snapshot (a scan) after the clock or data change.
+
+5. **Snackbar (Restore):** visible for about 5 s (observed). The duration was not measured.
+
+6. **TalkBack: NOT VERIFIED (method).** Under TalkBack `input tap` moves focus and does not activate. A double-tap activates the focused node. The dump showed only the top bar (Swipe, Exit, Cleanup, Storage, Settings). The cause (TalkBack focus, or the deck still loading) is not established. The card content is not known to be missing from the accessibility tree: part A dumps show the card content-desc under normal access. Custom actions were not seen.
+
+7. **Item 4: finding.** The poll sampled for about 110 s. The labels had no scan text and no percentage. The library-changed notice appears only at the end of the analysis (about 125 s after the cold open at 17:47:33; the push was at 17:47:41 and the notice at 17:49:38).
+
+8. **Largest First (item 1, part B): expected behaviour, not a defect.** The deck holds undecided items only: 4,688 against a 4,702 library. The 96.58 MB `large_3_32s.mp4` is absent because one of the early Not Swiped Yet cards probably decided it (not traced).
+
+9. **End state, additions.** The widget (Storage and cleanup, 4x2) is left on the tb36 home screen. `POST_NOTIFICATIONS` is granted to `com.google.android.marvin.talkback`. Night mode is off. `accelerometer_rotation` is 0 (baseline not recorded; set to 0 during the run). The screenshot set and the motion set no longer match `seed.py`: `Screenshot_20240619-170000.png` was deleted, and the 10 old motion files were replaced by 3 new ones. Reseed before the next pass: `seed.py --clean`, then the full seed.
+
+10. **Thumbnail grid (item 3):** NOT VALID, as stated in the item 3 section. The 5 MB and grid-scroll checks are still open.

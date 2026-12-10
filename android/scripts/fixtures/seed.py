@@ -328,7 +328,7 @@ def burst_frames(seed, n, w=1600, h=1200):
     src = scene(KINDS[seed % 4], 400 + seed, w + 80, h + 80)
     rng = random.Random(seed)
     for i in range(n):
-        dx, dy = rng.randint(0, 20) + i * 4, rng.randint(0, 20)  # hand shake
+        dx, dy = rng.randint(0, 4) + i, rng.randint(0, 4)  # hand shake: at most 8 px across 5 frames (dHash bound 10)
         yield src.crop((dx, dy, dx + w, dy + h))
 
 
