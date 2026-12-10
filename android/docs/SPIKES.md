@@ -761,3 +761,435 @@ Thumbnails at 256 px, 100 items per pass, run 2 (0 nulls in every pass):
 - tb34: 45 seed files, 5 favorites, both APKs uninstalled. `accelerometer_rotation` was set to 0 during run 1 and to 1 after; it read 1 at the start of run 2. The value before run 1 was not read.
 - All emulators stopped.
 - The test APK was built 4 times on tb36 (first build, the SP5 shell fix, the SP5 activity fix, the thumbnail and partial-access probes), not once. tb30 and tb34 used the last build.
+
+## Wave 2 QA
+
+- **Date:** 2026-12-05
+- **Build:** `feat/android` at 989377a merged into `android/w0-qa` for items 1, 2, 5, 6 (debug and static) and 7. The items marked "d2bbb34" ran after the Wave 3 merge.
+- **AVDs:** tb36 (API 36, port 5580), tb30 (API 30, port 5582), tb34 (API 34, port 5584), tb36aosp (API 36, no Play services). One emulator at a time.
+- **Evidence:** `/private/tmp/claude-501/s/364389975306/scratchpad/w2qa/` (below: `w2qa/`). Each test run has `<name>.am.txt`, `<name>.logcat.txt` and `<name>.spike.txt`.
+- **Probes:** `app/src/androidTest/java/com/sakshammittal/tidybyte/spike/W2QaTest.kt` (`screenRecordings`, `queueMoves`, `reviewReasons`, `facesTiming`). They log to tag `SPIKE` and do not assert.
+- **tb36 baseline:** rotation 1, `animator_duration_scale` null, font 1.0, locale en-US, accessibility null, MANAGE_MEDIA default, 4,734 file rows, 5 favorites.
+
+### 1. Wave 1 fixes (tb30, tb36)
+
+| Check | Result |
+|---|---|
+| tb30 light, 3-button navigation | App bar and the band under it are both (235,237,248). Icons #666, 4.92:1. |
+| tb30 dark | Both (28,32,39). Icons white, 16.34:1. |
+| tb36 `seed.py --sets recordings` | 4 rows, one is `Movies/screen-20240703-180000.mp4`. `MediaQueries.screenRecordings` returns all 4. |
+| tb36 Quick Settings recording | `Movies/screen-20261205-094442.mp4`, owner `com.android.systemui`, 35 s (the stop tap was late). Returned as the 5th row. The file was deleted after. |
+
+Evidence: `w2qa/i1-tb30-*.png`, `w2qa/i1-recordings.*`.
+
+**Result:** PASS
+
+### 2. Access UI (tb34, tb36)
+
+| Step | Result |
+|---|---|
+| Fresh install | "TidyByte Needs Your Photos" page with Allow Access. |
+| Allow Access, then Back in the system dialog | "Photo Access Is Off" page with Open Settings. **FAIL**: the system still asks (no `USER_SET` or `USER_FIXED` flag). Same on tb36. |
+| Allow Access, then Cancel in the photo picker (0 items) | Same "Open Settings" page. **FAIL**, same cause. |
+| `pm clear`, Don't allow, Don't allow | First deny: Allow Access again. Second deny: Open Settings. Open Settings opens the Settings app-info page. PASS |
+| Partial access, 0 items | The system dialog "Allow TidyByte to access more photos…" with "Don't select more". Then "No Photos Shared Yet" with Select Photos, Open Settings, Try Again. PASS |
+| Select Photos, select 3, "Allow (3)" | Home with the long banner "Limited Photo Access / You shared some photos with TidyByte. To clean up your whole library, share all of them." and Add More Photos. PASS |
+| Cleanup tab, then back | Short text "TidyByte can only see the photos you selected." PASS |
+| Kill and relaunch, 0 selected | The dialog shows once per cold launch. No dialog on a hot resume. PASS |
+| Kill and relaunch, 3 selected | No picker. `AccessGate.shouldOfferPicker` offers it only when 0 items are visible. The brief expects one picker. |
+| Font scale 200% | No clipping. The permission page and the off page scroll (Allow Access is below the fold). The "Settings" nav label ends about 12 px from the screen edge. PASS |
+| Full access | No banner. PASS |
+
+- Cause of the FAIL: Back and Cancel return a non-empty map with all values false. The callback sets `hasRequestedMediaAccess = true`. `shouldShowRequestPermissionRationale` is false after a dismiss, so `PermissionAsk.of` reads DeniedForever.
+- Dialog labels: API 34 "Select photos and videos / Allow all / Don't allow". API 36 "Allow limited access / Allow all / Don't allow".
+- 0 FATAL. tb34 afterwards: `font_scale` deleted (it was null), APKs uninstalled.
+
+Evidence: `w2qa/i2-*.png`.
+
+**Result:** FAIL (Back or Cancel in the first dialog locks the user on Open Settings).
+
+### 5. Moves
+
+`MoveRoundTripDeviceTest`:
+
+| AVD | Move 3 | Reverse 3 |
+|---|---|---|
+| tb30 | 1 dialog, 2,553 ms | 1 dialog, 1,921 ms |
+| tb36, dialog | 1 dialog, 1,179 ms | 1 dialog, 1,113 ms |
+| tb36, MANAGE_MEDIA allowed | 0 dialogs, 1,076 ms | 0 dialogs, 1,144 ms |
+
+MANAGE_MEDIA was set back to default.
+
+Banner on tb36 (`W2QaTest#queueMoves` queues 2 Album decisions to `Pictures/TBSeed/W2Moves/`):
+
+- The Swipe tab shows "2 moves waiting / These files go to their new folders when you allow it." with Discard and Move Now.
+- Move Now: 1 dialog, "Allow TidyByte to modify 2 photos?". After Allow, both files are in `W2Moves/`, both rows are Applied, and the banner goes away.
+- Discard on a second pair (`-e skip 2`): the banner goes away, the 2 queued rows are deleted, and the files do not move.
+- Clean-up: the 2 moved files were moved back to `Bulk/` with `mv`. `W2Moves/` and `TBSeedMoved/` were removed with `rmdir`.
+
+**Result:** PASS
+
+### 6. ML Kit (debug and static, 989377a)
+
+- `MlKitDeviceTest` on tb36: OK (4 tests). Text set 7 of 7 heavy, Distinct 0 heavy. `face_01` 1 face (eye open 0.996), `face_02` 2 faces. Element confidences: n = 164, min 0.666, median 0.858.
+- `W2QaTest#facesTiming` on tb36, 100 non-bulk seed photos at the 512 px analysis edge, ACCURATE: first call 64.3 ms; warm p50 13.8 ms, p95 15.0 ms, max 21.5 ms. Host load about 9.9.
+- Static check on the plain `standardRelease` (R8, obfuscated), `mapping.txt`: `zao` → `lr4`, `MethodInvocation` → `mb2`, `zap` → `nr4`. `zzoe`, `zztf` and `zzue` are removed. `TelemetryLogging` is merged into `xk5` (`mlkit_vision_face_bundled.zzcj`). `new lr4` is only in `xk5.c`; `xk5.b` is called only from `GoogleApiManager.handleMessage`. `mb2` is created only in `zacd` and in an `ActivityResult` creator. No ML Kit class calls the telemetry client. PASS
+
+### 7. Review reasons (tb36)
+
+`W2QaTest#reviewReasons`, `AppContainer.reviewReasons.reason(item)`, two passes:
+
+| Input | Expected | Got | Cold ms | Warm ms |
+|---|---|---|---|---|
+| `Blurry/` first | Blurry | Blurry | 102.1 | 9.5 |
+| `Dark/` first | Dark | **Blurry** | 9.5 | 10.9 |
+| `Overexposed/` first | Bright | **null** | 199.1 | 36.2 |
+| Screenshot | Screenshot | Screenshot | 0.4 | 0.3 |
+| `Movies/TBSeed/Large/` | Large | Large | 0.2 | 0.1 |
+| Favorite | null | null | 0.0 | 0.0 |
+
+Host check at 512 px:
+
+- `dark_*` Laplacian variance is 1.5 to 5.3, below the Medium limit of 70. Mean luma is 0.036 to 0.077. Blurry is checked first, so it wins. The variance scales with the square of the contrast, so almost every dark photo also reads as blurry.
+- `overexposed_*` mean luma: 0.761, 0.856, 0.889, 0.998, 0.648, 0.963. Only 3 of 6 are above 0.88. `overexposed_5` has variance 22.9, so it reads as Blurry. `overexposed_0` (0.761) fell through to faces and returned null.
+
+**Result:** FAIL against the brief. The rules do what the code says; the seed and the rule order disagree with the expected labels.
+
+### 3. Deck on DeckPreviewScreen (989377a, superseded)
+
+This pass ran before the Wave 3 merge, on `DeckPreviewScreen`. It is kept for the numbers; the real-session pass is below.
+
+- Home: 7 cards in order (Not Swiped Yet, Worst Shots, Largest First, All Media 4,690, Photos Before a Date, Not in Any Album, Specific Album).
+- Date sheet: 6 Months, 1 Year (default), 3 Years. 3 Years gives "1 of 4423", equal to the MediaStore count.
+- Album sheet: "zzqq" gives "No Albums / Try a different search term". Distinct opens "1 of 32".
+- Drags from the centre: 300 px snaps back, 450 px commits (the limit is 0.4 x 996 = 398 px). A 200 px flick in 50 ms commits; a 1,500 ms slow drag snaps back. Up 700 px commits Album, but the ALBUM stamp is not visible: the card is cut at the deck top edge (y ≈ 300) during the drag.
+- Buttons and keys 22, 21, 19, 20, Ctrl+Z work.
+- Delete gate (an undecodable `broken_0.jpg`): Delete is dimmed; the button and key 21 do nothing; a left drag snaps back with "Delete is off until the photo loads." The card description says "Not loaded yet" while the card shows "Couldn't load this photo".
+- Worst Shots shows "Available after the quality scan ships" under the title "1 of 4680".
+- `animator_duration_scale 0`: no tilt, quarter travel, decisions commit.
+- TalkBack: focus and descriptions work ("Photo, May 11, 2024, 292 kB"). Injected gestures reach the app as drags, so the actions menu was not driven.
+- Arabic: the button row is mirrored (Delete on the right). A right drag shows the حذف stamp, a left drag the احتفاظ stamp. Keys 22 and 21 are mirrored. Recordings `w2qa/i3-ltr.mp4` (106 s), `w2qa/i3-ar.mp4` (35.6 s), screenshot `w2qa/i3-ar.png`.
+
+### 3. Deck on the real session (d2bbb34, tb36)
+
+`feat/android` at d2bbb34 merged (dea3438). The `deck/` files (`SwipeCardDeck`, `DeckCardFace`, `DeckGeometry`) did not change in Wave 3, so the gesture numbers above still apply. This pass checks what the session adds.
+
+Trash check: `adb shell "find /storage/emulated/0/ -name '.trashed-*' | wc -l"`. MediaProvider renames a trashed file to `.trashed-<expiry>-<name>`. (`find /sdcard` does not follow the link and always returns 0; the first counts were redone with the real path.)
+
+| Step | Trashed files |
+|---|---|
+| Not Swiped Yet, 3 marks (left drag 450 px, Delete button, key 21). The bar shows "3 items marked for deletion". | 0 |
+| Exit dialog: "3 items marked for deletion / Deleted items go to the trash, where you can restore them for 30 days." with Delete 3 items, Keep for Later, Keep All Items, Cancel. Keep for Later. | 0 |
+| Home, `am kill` (pid gone), relaunch. Home card: "3 items marked for deletion". | 0 |
+| `force-stop`, relaunch | 0 |
+| Delete 3 items: 1 system dialog "Allow TidyByte to move 3 videos to trash?". Deny. Snackbar "Nothing was deleted.", 3 marks kept. | 0 |
+| Delete 3 items again, the same 1 dialog, Allow. Snackbar "Moved 3 items to trash" with Restore. | 3 |
+| Restore: 1 dialog "Allow TidyByte to move 3 videos out of trash?", Allow. `_id` 70, 71, 74 have `is_trashed=0`. | 0 |
+
+Other checks:
+
+- Up drag 450 px opens "Select Album". Close sheet: no decision. Key 19 opens it too. Picking an album queues one `pending_move` row (`Queued`, `Movies/TBSeed/Videos/` → `Pictures/TBSeed/Distinct/`). Ctrl+Z removes the row with no dialog.
+- Keys 22 (keep), 21 (mark), 20 (skip) and Ctrl+Z (undo the skip) work.
+- **The ALBUM stamp is still not visible** during an up drag: the card is cut flat at the top of the deck area, and the stamp sits at the card's `TopCenter` (`DeckCardFace.kt:330-333`), so it moves out of view as it fades in. Evidence `w2qa/r3-hold-up-450-top.png`.
+- The top card's caption shows the review reason: "This item uses 96.58 MB; review whether you need it."
+- Delete gate (`broken_0.jpg` in `Pictures/TBSeed/W2Broken/`): the Delete button, key 21 and a left drag do not mark it. Key 22 then gives "All Caught Up! / Every photo in this deck has a decision. Start over to review them again." with Start Over and Undo. Start Over asks "Start this deck over?" and returns "1 of 1".
+- Worst Shots now shows only "Available after the quality scan ships". The "1 of 4680" title from the preview pass is gone.
+- Arabic: right drag shows the حذف stamp and marks; left drag shows the احتفاظ stamp; key 22 marks; Ctrl+Z works. Exit dialog buttons are Arabic, but its body is English: the 82 `platform_*` strings in `values/strings_platform.xml` are English-only (`tools:ignore="MissingTranslation"`). The mark count reads "2 عنصران محددان للحذف": the dual form already means "two", so the "2" is redundant. "Keep All Items" (الاحتفاظ بكل العناصر) leaves with 0 marks and 0 trashed files.
+- Cold `TotalTime` on this host was 10.0 s to 16.8 s (host load 38, other agents' Gradle runs).
+- 0 FATAL. The only app `E` lines are `hiddenapi` notices from the UI Automator dumps.
+- Not redone on this build (the deck code is the same): zoom, video playback, `animator_duration_scale 0`, TalkBack.
+
+Recordings: `w2qa/r3-ltr-part1.mp4` (171 s), `w2qa/r3-ltr-part2.mp4` (74 s), `w2qa/r3-trash.mp4` (165 s, the trash check), `w2qa/r3-ar.mp4` (160 s). Screenshots: `w2qa/r3-*.png`, `w2qa/r3b-*.png`.
+
+The first two recordings were written to `/sdcard/` and MediaStore indexed them; one showed as a deck card. Both were pulled and deleted. Later recordings went to `/data/local/tmp/`.
+
+**Result:** PASS for the trash check (nothing reaches the trash before "Delete N items" and its system dialog). Open: the ALBUM stamp is not visible.
+
+### 4. First card at 25,000 (tb36)
+
+Setup: `seed.py --serial emulator-5580 --sets bulk --count 25000` (25,000 files, 104.5 MB). MediaStore showed 25,000 rows, and "All Media" showed 25,190. `show_touches` on, animator scale 1, 1080 x 2400 screen.
+
+Steps for each run (`w2qa/i4/run.sh`):
+
+1. `am force-stop`, then start `screenrecord` (6 Mbps).
+2. `am start -W` (cold launch).
+3. Wait 4 s on Home.
+4. `input tap 563 832` on "Start with Not Swiped Yet".
+5. Read the frames with ffprobe (`pts_time`) and a frame-diff script (`w2qa/i4/analyze.py`). Tap frame: the first change in the button area. Photo frame: the first frame where the card shows content and the Delete button is enabled.
+
+| Run | Launch `TotalTime` (ms) | Tap (s) | First photo (s) | Tap to photo (ms) |
+|---|---|---|---|---|
+| 1 | 2,156 | 7.65 | 10.94 | 3,294 |
+| 2 | 1,976 | 7.13 | 9.06 | 1,929 |
+| 3 | 3,290 | 8.83 | 13.22 | 4,388 |
+
+Median 3,294 ms, max 4,388 ms. Host load was 12 to 15 during the runs (other agents' builds), emulator load 1.0 to 1.5.
+
+Run 1 timeline:
+
+- 7.65 s: the button shows its press state. Frames 7.80 to 10.43 s show the spinner on a blank screen.
+- 10.76 s: the card placeholder appears, Delete dimmed.
+- 10.94 s: card content and Delete enabled.
+
+Cause (read from source, not measured per step): `SwipeSessionViewModel.loadNow()` waits for `cards()`. That runs `media.query` over all 25,190 items and then `deckCards()`, which builds burst groups over every item before `show()`. The earlier SP6 measurement put `query(MediaQueries.all)` at 72 to 208 ms for 25,189 rows, so the rest of the time is probably in `deckCards()`. Not measured.
+
+Fix to check: build the first cards before the full pass, or group bursts lazily for the visible cards only. Re-run this item after the change.
+
+**Result:** FAIL. Target < 2 s; 1 of 3 runs passed (run 2, 1,929 ms).
+
+### 6. ML Kit under R8 (d2bbb34, release harness)
+
+Build: `standardRelease` harness (`release-test.init.gradle`: `-dontobfuscate`, keep file) and the plain `standardRelease` (R8, obfuscated). Both are signed with `~/.android/debug.keystore`. The harness APKs are in `w2qa/apk/d2/`.
+
+| Check | AVD | Result |
+|---|---|---|
+| `Sp7NoNetworkTest` (harness) | tb36 | OK (1). Text 8 blocks, 1,061 chars. Labels n = 11. Faces n = 3. SP7b probe: telemetry clients n = 0. `BoundBrokerSvc` telemetry lines in logcat: 0. |
+| `Sp7NoNetworkTest` (harness) | tb36aosp (port 5586) | OK (1). Text 8 blocks, 1,059 chars. Labels n = 11. Faces n = 3. `zap is not available`: **0**. `cct is not registered`: 14. FATAL: 0. |
+| `MlKitDeviceTest` (harness) | tb36 | **0 of 4**. Every test fails in `<clinit>` with `NoSuchFieldError: No field $stable of type I in class DefaultAnalysisEngine`. The test APK refers to a Compose stability field that R8 removed from the app. Harness problem, not an app result. The debug run on tb36 passed 4 of 4. |
+| `MlKitTelemetryRulesTest` (unit) | host | 2 of 2 pass. |
+| Static telemetry check (plain release, `mapping.txt`) | host | **OPEN.** See below. |
+
+Static check on the plain release (d2bbb34, not run on a device):
+
+- The rules in `app/proguard-rules.pro` name `mlkit_vision_text_common.zzue`, `mlkit_vision_label_bundled.zztf`, `mlkit_vision_face_bundled.zzsg` and `mlkit_vision_face.zzoe`. R8 removes the unused label and face classes, so those rules do nothing in this build. The rules are inert, not wrong.
+- The live class is `mlkit_vision_label_bundled.zzrd` (`se8`). In the mapping, `zzrd.b` contains `TelemetryLogging.getClient` (inlined) and `zao.<init>`, the telemetry client. `zzrd.a` calls `zzrd.b`, and `zzrd.a` is called from `GoogleApiManager.handleMessage`. No rule covers `zzrd`.
+- The `TelemetryLogging.getClient` rule works only as a call-site rule. R8 inlines `getClient` into `zzrd.b`, so the call site is gone and the rule does not match. This is the likely cause. Not confirmed.
+- The harness on tb36 did not bind the telemetry service, so the runtime effect is unconfirmed.
+- `MlKitTelemetryRulesTest` checks only that each named class and method exists. It cannot see a live path that no rule covers, so it passed.
+
+Suggested fix to test (not applied):
+
+1. Add `-assumenosideeffects class com.google.android.gms.common.internal.service.zao { <init>(...); }`, or add `-dontinline class com.google.android.gms.common.internal.TelemetryLogging { getClient(...); }` so the existing rule matches again.
+2. Rebuild the plain release. Check the mapping: `zzrd.b` must not contain `zao.<init>`.
+3. Run `MlKitTelemetryRulesTest` with a check that the telemetry constructor is not reachable from the `zzrd` class.
+4. Run the plain release on tb36 with a real text or label path, and check for `BoundBrokerSvc` telemetry lines.
+
+Restore, per the brief: tb36 `show_touches 0`, `animator_duration_scale` deleted (it was null), the harness pair uninstalled from tb36 and tb36aosp, app locale reset.
+
+**Result:** PARTIAL. The harness passes text, labels and faces under R8 on both AVDs. `zap` lines are 0 on tb36aosp. `MlKitDeviceTest` could not run as a harness. The plain release check is OPEN: a live telemetry path in `zzrd` is not covered by any rule.
+
+## Waves 3-5 QA
+
+Pass: W3-QA. Base commit `146ba3a` (merge of `feat/android`, which includes `faf7ff9`). Device: tb36 (`emulator-5580`). Evidence folder: `/private/tmp/claude-501/s/364389975306/scratchpad/w35qa/`.
+
+Scope of this pass: items 1 and 6 (the Text Photos part) were run. Items 2 to 5, and the rest of item 6 and item 7, are NOT RUN. See the last subsection.
+
+Release signing: the plain release APKs were signed with `~/.android/debug.keystore` (alias `androiddebugkey`). `keystore.properties` was not read.
+
+### 1. Plain release telemetry (146ba3a, tb36)
+
+Commands:
+
+1. `./gradlew :app:assembleStandardRelease` in `android/`
+2. `adb install -r <apk>`, then `pm clear com.sakshammittal.tidybyte`, then grant `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `POST_NOTIFICATIONS`.
+3. `logcat -c`, then `logcat -v threadtime` in the background.
+4. Poll `dumpsys activity services com.google.android.gms` every 3 s for 2 min. Grep for `sakshammittal`, `telemetry`, `BoundBroker`.
+5. Start `com.sakshammittal.tidybyte/.app.MainActivity`. Open Cleanup, scroll, open the "Old notes, tickets and receipts" card (Text Photos), tap Start Scan. Wait 60 s.
+
+Runs (fresh app data for each run):
+
+| Run | Build | ML Kit registrar failures | `telemetry` log lines | Result | App lines in `dumpsys` poll |
+| --- | --- | --- | --- | --- | --- |
+| A2 | `146ba3a` (log calls present) | 6 | 0 | "Nothing found" | 0 |
+| B | `3f16a93d` (log rule) | 6 | 0 | "Nothing found" | 0 |
+| D | `2e1b4938` (registrar rule only) | 0 | 0 | "7 text photos" | 0 |
+| C | `742bd3b7` (both rules) | 0 | 0 | "7 text photos" | 0 |
+
+Bytecode evidence (dexdump of the release APKs):
+
+- `146ba3a`: `GoogleApiManager.handleMessage` calls `TelemetryLoggingClient.log(TelemetryData)` (obfuscated `zao.b`) at 3 sites. The returned `Task` is not used at any site. The call site is live.
+- `3f16a93d`: 0 `log` call sites. The client constructors and the `GoogleApi.zae` calls remain. The `zae` calls belong to the ModuleInstall module-availability check that ML Kit runs, not to telemetry.
+
+Bind result: NOT CONFIRMED. The `telemetry` log count was 0 and the app did not appear in any `dumpsys` poll, in all four runs. The unattributed bind from the earlier W2 run (onRebind 23:22:00, onUnbind 23:22:05) did not reproduce. The BoundBroker lines that appear are GMS internal intents (`BIND_SHARED_PREFS`, `IFeedbackService`, `GMS_MODULE_RESTORE`).
+
+Permissions: `aapt2 dump permissions` on `146ba3a` shows no `android.permission.INTERNET`. **PASS.**
+
+Candidate rule (branch `android/w0-qa-scratch-telemetry`, commit `3f16a93d`; not merged):
+
+```
++# Scratch candidate (W3-QA item 1): GoogleApiManager.handleMessage discards the Task from zao.log(TelemetryData).
++-assumenosideeffects class com.google.android.gms.common.internal.service.zao { *** log(...); }
+```
+
+The first candidate in the earlier scratch (`zao { *** b(...); *** c(...); }`, branch `android/w0-qa-scratch-telemetry-b`) matched nothing. R8 matches original names, and `b` and `c` are obfuscated names.
+
+Status: OPEN. The rule removes the call sites (dex verified). The bind is not reproduced, so the runtime effect is unknown. Decide whether ML Kit telemetry must be off in release. If yes, merge the rule after a human review.
+
+### 1b. ML Kit component registrars under plain R8 (146ba3a, tb36): FAIL
+
+Log line in every fresh start of the plain release:
+
+```
+W ComponentDiscovery: n82: Could not instantiate com.google.mlkit.vision.face.internal.FaceRegistrar
+Caused by: java.lang.NoSuchMethodException: com.google.mlkit.vision.face.internal.FaceRegistrar.<init> []
+```
+
+Six registrars fail: `CommonComponentRegistrar`, `VisionCommonRegistrar`, `FaceRegistrar`, `BundledLabelRegistrar`, `TextRegistrar`, `VkpRegistrar`.
+
+Bytecode: in the `146ba3a` dex, each registrar class keeps only its static `a` method. The no-arg `<init>` is gone. `MlKitInitProvider` loads the classes by name, so it cannot create them.
+
+Effect: the fresh Text Photos scan on the seed reports "Nothing found" and "No photos full of text are this old." The seed has 7 text photos. The missing `TextRegistrar` is the likely cause. The Smart Categories label path (`BundledLabelRegistrar`) is probably affected too. Not verified.
+
+The `MlKitDeviceTest` harness passed because `release-test.init.gradle` sets `-dontobfuscate`. The harness never ran the R8 path that removes the constructor.
+
+Candidate fix (branch `android/w0-qa-scratch-keep-only`, commit `2e1b4938`; not merged):
+
+```
++# Scratch candidate (W3-QA item 6): ComponentDiscovery instantiates ML Kit registrars by name. R8 drops their no-arg constructor.
++-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }
+```
+
+Result: registrar failures 0. The fresh Text Photos scan reports "7 text photos", which matches the seed. Dex check: `TextRegistrar` and `FaceRegistrar` have an `<init>` method.
+
+Status: FAIL on `146ba3a`. Fix verified on tb36. The fix is not merged.
+
+Suggested fix: add the keep rule above to `app/proguard-rules.pro` on `feat/android`. Add a release check that fails when `Could not instantiate` appears in the logcat of a fresh plain-release start. This check catches a regression that the `-dontobfuscate` harness cannot see.
+
+### 2. Wave 2 items 2 and 7 on faf7ff9 (tb36): NOT RUN
+
+The access dialog (Back, Deny, Deny) and the six review reasons were not re-run in this pass. The time went to item 1 and to the registrar defect in 1b.
+
+### 3. Instrumented tests (tb36, seeded): NOT RUN
+
+No instrumented class was run in this pass.
+
+### 4. SP9 HEIF and SP10 foreground type (tb34, tb36): NOT RUN
+
+No run on tb34 or tb36 for `PhotoCompressionDeviceTest` or `VideoCompressionDeviceTest`.
+
+### 5. Swipe session on device (W3-A): NOT RUN
+
+The 10-step script, zoom, video, `animator_duration_scale 0`, TalkBack, SAFE-13 and the `am kill` checks were not run.
+
+### 6. Tool scripts W4-B, W4-C, W5-A, W5-D (tb36): PARTIAL
+
+Text Photos: the "Nothing found" result is the registrar defect in 1b. With the fix (run D), the scan reports 7 text photos. The rest of the scripts (W4-B, W4-C other steps, W5-A, W5-D, LTR, Arabic, 200 % font, screenshots) were NOT RUN.
+
+### 7. Thumbnail cache in grids (tb36): NOT RUN
+
+No `dumpsys gfxinfo` run and no fling test.
+
+### Emulator end state
+
+- `tb36` (`emulator-5580`): the `2e1b4938` plain release (candidate) was installed. No settings were changed in this pass.
+- Note: the app package was removed and the emulator was stopped at the end of the pass. See the report.
+
+### Pass 2 (merged plain release, 359fbac6, tb36)
+
+Build: `:app:assembleStandardRelease` on `359fbac6` (`feat/android` 28b827b and W5-C 0af0751 merged). Signed with the debug key. Plain release only, no `-dontobfuscate` harness.
+
+- Step 1 (merge and build): **PASS.** Dex has an `<init>` for `TextRegistrar`, `FaceRegistrar`, `BundledLabelRegistrar` and `VkpRegistrar`. `aapt2 dump permissions`: no `INTERNET`.
+- Item 6, Text Photos in LTR: **PASS.** Fresh scan after `pm clear` shows "Scanning… 91% / Cancel", then "7 text photos" under "Older than 1 month", with 0 `ComponentDiscovery` warnings.
+- Item 6, Smart Categories label path: **NOT FINISHED.** The scan reached 45% after about 35 min on tb36 and was still running at the end of the pass. The rate was about 1 point every 2 min. Cause not measured. Chips, Documents and Selfies were not checked.
+- Item 6, Worst Shots, `ar`, font scale 2, Motion Photos script, `MotionPhotoConvertDeviceTest` (SP11, SP13): **NOT RUN.** The Motion Photos script is not in the `manual-w3-w5.md` copy in this checkout. Time went to the Smart Categories scan.
+- Telemetry bind (one observation): on the merged plain build, GMS logged `onRebind` for `com.google.android.gms.common.telemetry.service.START` at 05:24:38 and `onUnbind` at 05:24:53. The log names no caller. The bind is not attributed to TidyByte. It occurred on app start, before the Text Photos scan. The `log` calls were present in this build. Not reproduced in the earlier four runs.
+- Items 2, 3, 4, 5, 7: **NOT RUN.** Time went to the scan and the emulator speed.
+- Emulator: tb36 stopped at the end of the pass.
+
+### Pass 3 (plain release 359fbac6, tb36)
+
+Build: same `m8` plain release as pass 2. The worktree has no code change since then.
+
+- Smart Categories start: **PASS.** Scan started at 2%. It reached 5% after about 2.5 min, with no full run. `logcat` held 0 `Could not instantiate` lines. Cancel was tapped. Scan speed is for the W7-C quiet-machine check.
+- Item 2, access dialog: **PASS.**
+  - Back on the system dialog returns to "TidyByte Needs Your Photos" with "Allow Access".
+  - Deny, then Allow Access, then Deny again shows "Photo Access Is Off" with "Open Settings".
+- Item 2 and 7, six review reasons: **PARTIAL.** Blurry Photos scan at Medium gives tabs Blurry (402), Dark (14), Bright (20). Tile labels: "Blur 78-99%", "Darkness 92-96%", "Brightness 88-96%". Seed folders hold 6 Blurry, 6 Dark and 6 Overexposed files. The screens show no file names, so the Dark-before-Blurry precedence is not confirmed. The six-reason list was not seen in full.
+
+### Pass 3, item 3: instrumented classes (debug APK `standardDebug` and androidTest `standardDebug`, tb36, seeded)
+
+Method: built `:app:assembleStandardDebug :app:assembleStandardDebugAndroidTest` once. Each class ran with `am instrument -w -r -e class <fqcn>` under `timeout 600`. This replaces one `connectedStandardDebugAndroidTest` run per class. No class hung, so no kill was needed.
+
+| Class | Methods | Result | Notes |
+| --- | --- | --- | --- |
+| `SwipeSessionDeviceTest` | 2 | PASS (2 of 2) | 6.6 s |
+| `ListToolsDeviceTest` | 4 | PASS (4 of 4) | 7.4 s |
+| `GroupToolsDeviceTest` | 3 | FAIL (2 of 3) | see below |
+| `ScanToolsDeviceTest` | 4 | PASS (4 of 4) | 2.1 s |
+| `CompressionDeviceTest` | 3 | PASS with the two-run protocol | see below |
+| `PhotoCompressionDeviceTest` | 1 | PASS (1 of 1) | SP9, see item 4 |
+| `VideoCompressionDeviceTest` | 2 | FAIL (1 of 2) | see below |
+
+- **GroupToolsDeviceTest, `burstsGroupPixelSamsungAndRapidShotsButNotTheControl`: FAIL.** The test expects 4 groups: Samsung (6), Pixel burst (5), Pixel RAW (5) and rapid (4). The scan logged 3 groups: Samsung 6, Pixel burst 5, rapid 4. The Pixel RAW series (`PXL_<stamp>.RAW-0n.*`, 5 files in `DCIM/TBSeed/BurstsPixel`) is not grouped. Its cover name contains `.MP.`, so the motion-photo rule may exclude it. Not verified. This is a product result, not a calibration result. The exception is `NoSuchElementException` from `groups.single { … }` for the Pixel RAW group. Line 230 in the stack does not exist in the 180-line source file. The APK may carry a different line map.
+- **GroupToolsDeviceTest, `duplicatesFindTheExactCopiesAndTheNearVariants`: PASS.** `deletingOneBurstSuggestionCreditsTheLedgerThenRestores`: PASS.
+- **VideoCompressionDeviceTest, `hd720CopyIsSmallerWithAudioInTheForeground`: FAIL.** `No scale at the source's own size expected:<(1280, 720)> but was:<(512, 288)>` at `VideoCompressionDeviceTest.kt:147`. The source `Movies/TBSeed/Large/large_3_32s.mp4` is h264 1280x720 (checked with `ffprobe`). The 720p copy is h264 or hevc at 512x288. The copy keeps the audio track and is smaller (96.6 MB to 16.8 MB). The fault is in the output size, not the test threshold. Product issue or emulator encoder limit. Not verified. The other method, `mp4` trash and date checks: see the spike log.
+- **VideoCompressionDeviceTest, the second method: PASS.** `SP10 api=36 dumpsys=[null] expected=0x2000`. No service type was read on API 36. SP10 needs tb34.
+- **CompressionDeviceTest, two-run kill check: PASS.** A combined run failed. JUnit ran `afterTheKill…` before `killAtCopy3`, so the state came from the earlier test. The KDoc requires two invocations. Run 1, `#killAtCopy3`: "Process crashed", as the KDoc expects. Run 2, `#afterTheKillReconcileKeepsTwoAndFailsOne`: `OK (1 test)`. Log `AND33 after kill: [Kept, Kept, Failed]`.
+- **Logcat `SPIKE` tag:** per-class `SPIKE` lines were written. Test logs use `Spike.log` (tag `SPIKE`).
+
+### Pass 3, item 5: swipe session on tb36 (debug APK, All Media, 4,683 items)
+
+Method: taps on the deck buttons (Delete, Skip, Keep, Add to Album, Undo). The position counter in the top bar was read after each step.
+
+1. Top bar `4 of 4683`, `Exit`, no trash count at start: **PASS.**
+2. Three Delete taps: trash count `3`, "Review Marked Items, 3 items marked for deletion". The toast had timed out before the tap. The toolbar Undo gave `3` after one extra mark, so the Undo path works. Toast Undo itself: **not verified.** Status: PARTIAL.
+3. Keep (`4` to `5`), Skip (`5` to `6`), Undo, Undo (`6` to `5` to `4`). Marks stay at `3`: **PASS.**
+4. Add to Album, Screenshots: the card leaves (`4` to `5`). Undo: back to `4`. No queued move check. Status: PASS, with the queue check not run.
+5. Trash count opens the "Review Marked Items" list. The script expects an exit dialog here. The exit dialog opens from Exit (`Review Changes`: Delete N items, Keep All Items, Resume Session). Delete 3 items, then the system dialog "Allow TidyByte to move 3 videos to trash?", then Allow: snackbar "Moved 3 items to trash" with Restore, and 3 `.trashed-` files on disk. The snackbar timed out before my Restore tap, so the in-app Restore is **not verified**. The three videos were moved back with `mv` at file level, and MediaStore rescanned. Status: PARTIAL (deviation in the first step, Restore not verified).
+6. Two marks, Exit, Resume Session. `am kill` with the app in background (HOME first). Relaunch: trash count `2`, deck position `6 of 4686`. The script says "Keep for Later". This build's dialog has no such button. Status: PASS for mark persistence, with the label deviation.
+9. SAFE-13 (rotate during the trash dialog): the system dialog "Allow TidyByte to move 2 videos to trash?" stayed open after rotation to `ROTATION_90`. Denied, so 0 files were trashed. Status: PASS for the trash dialog. Rotation during the exit dialog and the album picker: NOT RUN.
+7, 8, 10 (All Caught Up, All Photos Reviewed, Arabic and 200 %), zoom, video, `animator_duration_scale 0`, TalkBack: **NOT RUN.** Time.
+
+### Pass 3, item 5b: Motion Photos (plain release m8, tb36) and SP11, SP13
+
+Manual script: `.port-research/qa/manual-w6.md`, section Motion Photos.
+
+1. Cleanup, Motion Photos: one row, `PXL_20240729_101500123.MP.jpg`, 1600 x 1200, 2.39 MB, "Saves 2.08 MB". Only motion photos. **PASS.**
+2. Play Motion: the player dialog opened (`Close`). The second-row check was not run (one row only). **PARTIAL.**
+3. Convert: one system trash dialog "Allow TidyByte to move this photo to trash?" for the original, then Allow. The original is in trash. The copy `DCIM/TBSeed/MotionPhotos/PXL_20240729_101500123.MP (1).jpg` (316,901 bytes) is created. The row leaves the list. The "Saves X" done state was not seen. **PARTIAL.** Deviation: the row is removed at once, no done state.
+4. Decline and Retry, 5. Convert All: NOT RUN.
+6. Rotate during the trash dialog: the dialog stayed open (`ROTATION_90`), then Allow. **PASS.** The ledger credit was not checked.
+7. Font scale 2 and `ar`: NOT RUN.
+
+SP11 and SP13 (`MotionPhotoConvertDeviceTest`, debug): **the test as committed fails**. JUnit reports `Invalid test class: Method parsesPlaysAndStripsTheSeededMotionPhoto() should be void`. The method is `= runBlocking { … }` without `: Unit`. The fix is one token. I did not commit it (W5-C's file). I applied `: Unit` locally, rebuilt the androidTest APK, ran the test, then reverted the file (`git status` clean).
+
+- Run with the fix: `OK (1 test)`. SP11 lines: `video=2076542 offsetFromEnd=2076542`, `still=316817 original=2393359`. The still plus the video equals the original, exactly. SP13 line: `exifInterfaceStill=316863` (XMP write, EXIF kept by the test). **PASS** for both.
+- Device copy: 316,901 bytes against 316,817 in the test. The 84-byte gap is the XMP rewrite on the device path. Not confirmed.
+
+Fix to suggest (W5-C owner):
+```
+-    fun parsesPlaysAndStripsTheSeededMotionPhoto() = runBlocking {
++    fun parsesPlaysAndStripsTheSeededMotionPhoto(): Unit = runBlocking {
+```
+
+### Pass 3, item 4: SP9 and SP10 (debug APK, tb34 and tb36)
+
+SP9, `PhotoCompressionDeviceTest` (1 method, debug):
+
+- tb36, API 36: **PASS.** `format=Heic outcomes=[Kept, Kept, Kept]`. Inputs 12.18 MB each. Outputs `image/heic`, 4.49 MB, 4.49 MB, 4.49 MB. Dates kept.
+- tb34, API 34: **PASS.** Same result. Outputs 4.49 MB, 4.49 MB, 4.49 MB, `image/heic`.
+- No JPEG fallback was needed. Both emulators have an HEVC encoder.
+- Not checked: the 4000 x 3000 and under-5 s criteria of SP9. The test uses 12 MB seeded inputs. The GPS round trip is not in the logged output.
+
+SP10, `VideoCompressionDeviceTest` on tb34 (API 34):
+
+- As committed (`SERVICE_TYPE = FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING`): **FAIL.** The process crashes at the start of the foreground service:
+  ```
+  android.app.InvalidForegroundServiceTypeException: Starting FGS with type unknown callerApp=... targetSDK=36 has been prohibited
+      at android.app.Service.startForeground(Service.java:862)
+      at androidx.work.impl.foreground.SystemForegroundService$Api31Impl.startForeground(SystemForegroundService.java:192)
+      at androidx.work.impl.foreground.SystemForegroundService.startForeground(SystemForegroundService.java:141)
+  ```
+  The 0x2000 type is not known on API 34. It is added in API 35. The test runner reports `Process crashed`, and `hd720CopyIsSmallerWithAudioInTheForeground` never completes.
+- Fallback (local test only, not committed): `SERVICE_TYPE = if (SDK_INT >= 35) MEDIA_PROCESSING else DATA_SYNC`. Result on tb34: no crash. The compression ran for 13,129 ms and the row was Kept. The `SP10` line reads `dumpsys=[… types=00000001 …]`, which is `dataSync`. The PRD fallback works.
+- Same run, same failure as tb36: the output is `hevc`, **512 x 288**, not 1280 x 720. The test assertion at line 147 fails. The source is h264 1280 x 720 (`large_3_32s.mp4`). ffprobe on the copy from tb34 shows `hevc,video,512,288`, 16.8 MB, 32.02 s, and it decodes without errors. The 720p preset therefore gives a 512 x 288 output on both API levels. Product issue or encoder limit. Not verified.
+- Test defect found: the history query `db.compression().history().first().single()` fails when an earlier crashed run left a row. Clear app data before a rerun.
+
+Fix to suggest (one constant, product owner):
+```
+-    val SERVICE_TYPE: Int = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING
++    val SERVICE_TYPE: Int = if (Build.VERSION.SDK_INT >= 35) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING else ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+```
+
+Status: SP9 PASS on tb34 and tb36. SP10 FAIL as committed on API 34. The `dataSync` fallback passes the foreground start on API 34. The 512 x 288 output size is a separate FAIL.
+
+### Pass 3, item 7: thumbnail cache in grids: NOT RUN
+
+Reason: time. The pass used the device time for items 2 to 5 and the SP9 and SP10 runs on two AVDs. No fling test, no `dumpsys gfxinfo` capture, no tile reload check. Carry to the next pass on a quiet machine.
+
+### Pass 3 end state
+
+- tb34 (`emulator-5584`): debug app and test package uninstalled, emulator stopped. Its `Movies/TBSeed/Large` set was seeded by this pass.
+- tb36 (`emulator-5580`): stopped before the tb34 run. Its app package was not uninstalled in this pass. The plain release `m8` was the last install.
+- talkies_api36: not started and not touched.
+- The `CompressionWorker.kt` and `MotionPhotoConvertDeviceTest.kt` local patches were reverted. `git status` is clean.
