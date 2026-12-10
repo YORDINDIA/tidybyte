@@ -67,10 +67,12 @@ fun MotionPhotoScreen(
     onOpenHistory: () -> Unit,
     partialAccess: Boolean = false,
     onSelectMore: () -> Unit = {},
+    onReviewInSwipe: (List<String>) -> Unit = {},
 ) {
     val selection by vm.selection.collectAsStateWithLifecycle()
     val infos by vm.infos.collectAsStateWithLifecycle()
     val rows by vm.rows.collectAsStateWithLifecycle()
+    val visibleItems by vm.visible.collectAsStateWithLifecycle()
     val deleteOriginals by vm.deleteOriginals.collectAsStateWithLifecycle()
     val progress by vm.session.progress.collectAsStateWithLifecycle()
     val kept by vm.session.kept.collectAsStateWithLifecycle()
@@ -79,6 +81,8 @@ fun MotionPhotoScreen(
     val playError by vm.playError.collectAsStateWithLifecycle()
     val running = progress?.running == true
     if (running) KeepScreenOn()
+    // The swipe review takes the photos not converted yet. Nothing is offered while a batch runs.
+    val reviewable = visibleItems.orEmpty().filter { rows[it.key] != CompressionRow.Completed }
     ItemToolScreen(
         model = vm,
         tool = MotionPhotoViewModel.TOOL,
@@ -87,6 +91,7 @@ fun MotionPhotoScreen(
         onBack = onBack,
         partialAccess = partialAccess,
         onSelectMore = onSelectMore,
+        onReviewInSwipe = if (running || reviewable.isEmpty()) null else ({ onReviewInSwipe(reviewable.map { it.key }) }),
         alwaysActions = { CompressionHistoryButton(onOpenHistory) },
         bottomBar = { selected ->
             CompressionBar(selected, progress, onCompress = { vm.convert(selected) }, onCancel = vm::stop, action = R.string.cleanup_motion_convert) {}
