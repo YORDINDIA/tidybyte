@@ -27,6 +27,7 @@ import com.sakshammittal.tidybyte.spike.Answer
 import com.sakshammittal.tidybyte.spike.Consent
 import com.sakshammittal.tidybyte.spike.Spike
 import com.sakshammittal.tidybyte.spike.query
+import com.sakshammittal.tidybyte.testing.markOnboarded
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -83,6 +84,7 @@ class CompletionDeviceTest {
 
     @Test
     fun threeMarksTwoFiledFinishThenDeleteAsksAtMostTwice() = runBlocking {
+        markOnboarded()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             val consent = Consent(scenario)
             val dialogs = AtomicInteger()

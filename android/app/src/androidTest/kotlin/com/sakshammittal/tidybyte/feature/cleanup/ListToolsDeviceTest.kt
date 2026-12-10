@@ -30,6 +30,7 @@ import com.sakshammittal.tidybyte.feature.cleanup.screenshots.ScreenshotsScreen
 import com.sakshammittal.tidybyte.spike.Consent
 import com.sakshammittal.tidybyte.spike.Spike
 import com.sakshammittal.tidybyte.spike.query
+import com.sakshammittal.tidybyte.testing.onboardedRule
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -38,6 +39,8 @@ import org.junit.Before
 import org.junit.BeforeClass
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.RuleChain
+import org.junit.rules.TestRule
 import org.junit.runner.RunWith
 
 /**
@@ -47,8 +50,11 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class ListToolsDeviceTest {
-    @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
+
+    // The compose rule launches MainActivity when it applies, so onboarding is marked before it.
+    @get:Rule
+    val rules: TestRule = RuleChain.outerRule(onboardedRule()).around(compose)
 
     private val container get() = (Spike.ctx.applicationContext as TidyApplication).container
     private val res get() = Spike.ctx.resources

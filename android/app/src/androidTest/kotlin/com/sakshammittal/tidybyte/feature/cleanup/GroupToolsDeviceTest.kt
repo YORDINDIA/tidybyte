@@ -31,6 +31,7 @@ import com.sakshammittal.tidybyte.feature.cleanup.duplicates.DuplicateScanner
 import com.sakshammittal.tidybyte.spike.Answer
 import com.sakshammittal.tidybyte.spike.Consent
 import com.sakshammittal.tidybyte.spike.Spike
+import com.sakshammittal.tidybyte.testing.markOnboarded
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -141,6 +142,7 @@ class GroupToolsDeviceTest {
             PreferenceDataStoreFactory.create(scope = scope, produceFile = { File(Spike.ctx.cacheDir, "w3c-${System.nanoTime()}.preferences_pb") }),
         )
         val ledger = RoomCleanupLedger(db.ledger(), db.compression(), prefs)
+        markOnboarded()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             val consent = Consent(scenario)
             var step = 0

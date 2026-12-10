@@ -29,6 +29,7 @@ import com.sakshammittal.tidybyte.feature.cleanup.videocompression.VideoBatchEnc
 import com.sakshammittal.tidybyte.feature.cleanup.videocompression.VideoPreset
 import com.sakshammittal.tidybyte.feature.cleanup.videocompression.videoMimeType
 import com.sakshammittal.tidybyte.spike.Spike
+import com.sakshammittal.tidybyte.testing.markOnboarded
 import kotlin.math.abs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -115,6 +116,7 @@ class VideoCompressionDeviceTest {
         ) { CompressionWorker.enqueue(WorkManager.getInstance(Spike.ctx)) }
         var copy: MediaItem? = null
         // A foreground service starts only while the app is on screen.
+        markOnboarded()
         ActivityScenario.launch(MainActivity::class.java).use {
             try {
                 val started = System.currentTimeMillis()

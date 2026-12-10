@@ -14,6 +14,7 @@ import com.sakshammittal.tidybyte.spike.Spike.cr
 import com.sakshammittal.tidybyte.spike.Spike.ctx
 import com.sakshammittal.tidybyte.spike.Spike.images
 import com.sakshammittal.tidybyte.spike.Spike.log
+import com.sakshammittal.tidybyte.testing.markOnboarded
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -51,6 +52,7 @@ class Sp2ManageMediaTest {
             val forTrash = bulk(start + 5)
             val forFav = bulk(start + 10).map { it.uri }
             val tag = "sp2-aml$aml"
+            markOnboarded()
             ActivityScenario.launch(MainActivity::class.java).use { sc ->
                 val c = Consent(sc)
                 val write = c.run(MediaStore.createWriteRequest(cr, forWrite).intentSender, "$tag-write", Answer.Allow, 30_000)
@@ -92,6 +94,7 @@ class Sp2ManageMediaTest {
         assertFalse("run with the MANAGE_MEDIA appop at default", Spike.canManageMedia())
         val items = bulk(start + 15)
         val uris = items.map { it.uri }
+        markOnboarded()
         ActivityScenario.launch(MainActivity::class.java).use { sc ->
             val c = Consent(sc)
             val tag = "sp2-api${Build.VERSION.SDK_INT}-nomm"

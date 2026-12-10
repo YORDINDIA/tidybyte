@@ -522,6 +522,7 @@ private fun CardSlot(
         retry = retry,
         onRetry = onRetry,
         drag = { offset.value },
+        drawn = { drawnOffset(offset.value, reduceMotion) },
         zoom = zoom,
         player = player,
         onPlay = onPlay,

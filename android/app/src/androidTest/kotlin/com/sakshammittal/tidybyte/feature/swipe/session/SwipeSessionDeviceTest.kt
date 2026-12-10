@@ -27,6 +27,7 @@ import com.sakshammittal.tidybyte.spike.Answer
 import com.sakshammittal.tidybyte.spike.Consent
 import com.sakshammittal.tidybyte.spike.Spike
 import com.sakshammittal.tidybyte.spike.query
+import com.sakshammittal.tidybyte.testing.markOnboarded
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -112,6 +113,7 @@ class SwipeSessionDeviceTest {
 
     @Test
     fun fiveMarksOneConfirmFiveInTheTrashAndOneSwipeLedgerRow() = runBlocking {
+        markOnboarded()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             val vm = session(scenario, "commit")
             try {
@@ -135,6 +137,7 @@ class SwipeSessionDeviceTest {
 
     @Test
     fun keepForLaterMarksComeBackAfterARelaunch() = runBlocking {
+        markOnboarded()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             val first = session(scenario, "later")
             first.markAll()

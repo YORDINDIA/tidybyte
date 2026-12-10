@@ -11,6 +11,7 @@ import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.app.MainActivity
 import com.sakshammittal.tidybyte.spike.Spike.instr
 import com.sakshammittal.tidybyte.spike.Spike.log
+import com.sakshammittal.tidybyte.testing.markOnboarded
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -48,6 +49,7 @@ class Sp12LocalesTest {
         val pre = appLocales()
         log("SP12 system=${Resources.getSystem().configuration.locales.toLanguageTags()} appLocalesAtStart='$pre'")
         assertTrue("per-app locales must start empty", pre.isEmpty())
+        markOnboarded()
         ActivityScenario.launch(MainActivity::class.java).use { sc ->
             val en = sc.seen()
             log("SP12 baseline $en")
@@ -90,6 +92,7 @@ class Sp12LocalesTest {
         val sys = Resources.getSystem().configuration.locales.toLanguageTags()
         val app = appLocales()
         assumeTrue("set the system locale to zh-CN on the host first", sys.startsWith("zh"))
+        markOnboarded()
         ActivityScenario.launch(MainActivity::class.java).use { sc ->
             val s = sc.seen()
             log("SP12 system=$sys appLocales='$app' -> $s")

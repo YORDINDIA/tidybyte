@@ -121,7 +121,7 @@ fun SwipeGesturePreview(modifier: Modifier = Modifier, reduced: Boolean = reduce
             ) {
                 Box {
                     Image(painterResource(R.drawable.swipe_demo_photo), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                    Stamps(drag)
+                    Stamps(drag, drawn = { drag() * DEMO_DRAWN })
                 }
             }
             Row(
