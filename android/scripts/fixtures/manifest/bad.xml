@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.sakshammittal.tidybyte">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <application android:allowBackup="true">
+        <activity android:name="com.sakshammittal.tidybyte.app.MainActivity" android:exported="true" />
+        <activity android:name="com.sakshammittal.tidybyte.app.OtherActivity" android:exported="true" />
+        <receiver android:name="androidx.profileinstaller.ProfileInstallReceiver" android:exported="true" />
+        <service android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery">
+            <meta-data android:name="backend:com.google.android.datatransport.cct.CctBackendFactory" android:value="x" />
+        </service>
+    </application>
+</manifest>

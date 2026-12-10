@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.sakshammittal.tidybyte">
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <application android:allowBackup="false" android:fullBackupContent="false">
+        <activity android:name="com.sakshammittal.tidybyte.app.MainActivity" android:exported="true" />
+        <receiver android:name="com.sakshammittal.tidybyte.widget.StorageWidgetReceiver" android:exported="false" />
+        <service android:name="androidx.work.impl.background.systemjob.SystemJobService" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE" />
+    </application>
+</manifest>
