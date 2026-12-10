@@ -1,5 +1,6 @@
 package com.sakshammittal.tidybyte.feature.storage
 
+import android.os.Bundle
 import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -50,7 +51,7 @@ class RecentlyDeletedViewModel(
     private val loaded = MutableStateFlow(false)
     private val restoring = MutableStateFlow(false)
     private val restored = MutableStateFlow(0)
-    private val selected = handle.getStateFlow(SELECTED_KEY, emptyList<String>())
+    private val selected = MutableStateFlow(readSelection())
 
     val state: StateFlow<RecentlyDeletedState> = combine(items, loaded, restoring, restored, selected) { list, done, busy, count, picked ->
         val now = nowSec()
@@ -68,20 +69,21 @@ class RecentlyDeletedViewModel(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecentlyDeletedState())
 
     init {
+        if (handle.get<Any>(SELECTED_KEY) is List<*>) saveSelection(selected.value)
         viewModelScope.launch { reload() }
     }
 
     fun toggle(key: String) {
         val current = selected.value
-        handle[SELECTED_KEY] = if (key in current) current - key else current + key
+        saveSelection(if (key in current) current - key else current + key)
     }
 
     fun selectAll() {
-        handle[SELECTED_KEY] = items.value.map { it.item.key }
+        saveSelection(items.value.mapTo(HashSet()) { it.item.key })
     }
 
     fun clearSelection() {
-        handle[SELECTED_KEY] = emptyList<String>()
+        saveSelection(emptySet())
     }
 
     /** Un-trashes exactly the selected rows. A cancelled dialog restores nothing and keeps the selection. */
@@ -94,7 +96,7 @@ class RecentlyDeletedViewModel(
                 // The kind is not stored: a restore writes its own Restored row (CleanupDeleteFlow.restore).
                 val result = flow.restore(DeletionNotice(CleanupKind.Restored, chosen, restoreItems = chosen))
                 restored.value = result.affected.size
-                if (restored.value > 0) handle[SELECTED_KEY] = emptyList<String>()
+                if (restored.value > 0) saveSelection(emptySet())
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -104,6 +106,31 @@ class RecentlyDeletedViewModel(
                 reload()
             }
         }
+    }
+
+    private fun readSelection(): Set<String> = when (val saved = handle.get<Any>(SELECTED_KEY)) {
+        is Bundle -> buildSet {
+            for (volume in saved.keySet()) {
+                saved.getLongArray(volume)?.forEach { add("$volume:$it") }
+            }
+        }
+        is List<*> -> saved.filterIsInstance<String>().toSet()
+        else -> emptySet()
+    }
+
+    private fun saveSelection(keys: Set<String>) {
+        val idsByVolume = mutableMapOf<String, MutableList<Long>>()
+        for (key in keys) {
+            val separator = key.lastIndexOf(':')
+            if (separator <= 0) continue
+            val id = key.substring(separator + 1).toLongOrNull() ?: continue
+            idsByVolume.getOrPut(key.substring(0, separator)) { ArrayList() }.add(id)
+        }
+        // Keep large Select All results below the saved-state transaction limit.
+        handle[SELECTED_KEY] = Bundle().apply {
+            for ((volume, ids) in idsByVolume) putLongArray(volume, ids.toLongArray())
+        }
+        selected.value = keys
     }
 
     private suspend fun reload() {

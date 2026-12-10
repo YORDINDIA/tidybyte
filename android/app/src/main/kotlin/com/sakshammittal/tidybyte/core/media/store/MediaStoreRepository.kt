@@ -33,6 +33,20 @@ class MediaStoreRepository(
         volumes().flatMap { read(it, selection, args) }.filter(query::matches).sortedWith(query.sort.comparator)
     }
 
+    override suspend fun queryForReconciliation(query: MediaQuery, requiredKeys: Collection<String>): List<MediaItem>? =
+        withContext(Dispatchers.IO) {
+            val mounted = volumes().toSet()
+            if (!mounted.containsAll(reconciliationChunks(requiredKeys).map { it.first })) return@withContext null
+            val (selection, args) = prefilter(query)
+            val result = mutableListOf<MediaItem>()
+            for (volume in mounted) {
+                val cursor = context.contentResolver.queryFiles(volume, ITEM_COLUMNS, selection, args)
+                    ?: return@withContext null
+                cursor.use { result.addAll(it.toItems(volume)) }
+            }
+            result.filter(query::matches).sortedWith(query.sort.comparator).takeIf { volumes() == mounted }
+        }
+
     override suspend fun items(keys: Collection<String>): Map<String, MediaItem> = withContext(Dispatchers.IO) {
         keyChunks(keys, volumes())
             .flatMap { (volume, ids) -> read(volume, "$MEDIA_SELECTION AND ${idIn(ids)}", MEDIA_ARGS + ids.map(Long::toString)) }
@@ -41,7 +55,7 @@ class MediaStoreRepository(
 
     override suspend fun itemsForReconciliation(keys: Collection<String>): Map<String, MediaItem>? =
         withContext(Dispatchers.IO) {
-            val chunks = keyChunks(keys, keys.mapTo(mutableSetOf()) { it.substringBeforeLast(':') })
+            val chunks = reconciliationChunks(keys)
             val requestedVolumes = chunks.mapTo(mutableSetOf()) { it.first }
             // An absent volume is not evidence that its photos were deleted.
             if (!volumes().containsAll(requestedVolumes)) return@withContext null
@@ -71,6 +85,9 @@ class MediaStoreRepository(
             .map { Album(it, albumName(it), count = 0, coverKey = null, pendingOnly = true) }
         return (folders + pending).sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
     }
+
+    private fun reconciliationChunks(keys: Collection<String>) =
+        keyChunks(keys, keys.mapTo(mutableSetOf()) { it.substringBeforeLast(':') })
 
     private fun read(volume: String, selection: String, args: List<String>): List<MediaItem> =
         context.contentResolver.queryFiles(volume, ITEM_COLUMNS, selection, args)?.use { it.toItems(volume) }.orEmpty()

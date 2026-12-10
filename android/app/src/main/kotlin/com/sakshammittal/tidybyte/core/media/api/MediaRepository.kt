@@ -45,6 +45,9 @@ interface MediaRepository : LibraryChangeSource {
     /** One cursor on the IO dispatcher. Returns exactly the items [MediaQuery.matches] accepts, in its sort. */
     suspend fun query(query: MediaQuery): List<MediaItem>
 
+    /** Complete library snapshot for a destructive remap; null when a required volume or read is unavailable. */
+    suspend fun queryForReconciliation(query: MediaQuery, requiredKeys: Collection<String>): List<MediaItem>? = query(query)
+
     /** The items still present, by key. Absent = gone or not visible. */
     suspend fun items(keys: Collection<String>): Map<String, MediaItem>
 
