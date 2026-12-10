@@ -142,7 +142,7 @@ private fun MotionResults(
         if (showSwitch) {
             item { DeleteOriginalsSwitch(deleteOriginals, onDeleteOriginals, Modifier.padding(horizontal = Spacing.lg)) }
         }
-        if (visible.isNotEmpty()) {
+        if (visible.any { rows[it.key] != CompressionRow.Completed }) {
             item {
                 TextButton(onClick = onConvertAll, enabled = !running, modifier = Modifier.padding(horizontal = Spacing.sm)) {
                     Text(stringResource(R.string.platform_convert_all_live_photos))
@@ -178,10 +178,12 @@ private fun MotionRow(
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    // A converted row stays listed for this session but cannot be selected again.
+    val converted = row == CompressionRow.Completed
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Checkbox, onClick = onToggle)
+            .then(if (converted) Modifier else Modifier.clickable(role = Role.Checkbox, onClick = onToggle))
             .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
@@ -211,7 +213,7 @@ private fun MotionRow(
                 TextButton(onClick = onPlay) { Text(stringResource(R.string.swipe_play_motion)) }
             }
         }
-        Checkbox(checked = selected, onCheckedChange = null)
+        if (!converted) Checkbox(checked = selected, onCheckedChange = null)
     }
 }
 

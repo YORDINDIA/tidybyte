@@ -5,6 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.core.analysis.api.MotionPhotoInfo
 import com.sakshammittal.tidybyte.core.data.db.CompressionMediaType
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
+import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
 import com.sakshammittal.tidybyte.core.work.compression.CompressionFixture
 import com.sakshammittal.tidybyte.core.work.compression.CompressionRunner
@@ -16,6 +17,7 @@ import com.sakshammittal.tidybyte.feature.cleanup.common.KeepReason
 import com.sakshammittal.tidybyte.feature.cleanup.common.idleMain
 import com.sakshammittal.tidybyte.fakes.FakeAnalysisEngine
 import com.sakshammittal.tidybyte.fakes.FakeCleanupLedger
+import com.sakshammittal.tidybyte.fakes.FakeMediaRepository
 import com.sakshammittal.tidybyte.fakes.mediaItem
 import java.io.File
 import java.io.IOException
@@ -65,8 +67,8 @@ class MotionPhotoConvertTest {
         }
     }
 
-    private fun model(runner: CompressionRunner) = MotionPhotoViewModel(
-        SavedStateHandle(), f.repo, CleanupDeleteFlow(f.repo, f.access, f.mutations, FakeCleanupLedger()), appScope, runner, encoder, analysis,
+    private fun model(runner: CompressionRunner, media: MediaRepository = f.repo) = MotionPhotoViewModel(
+        SavedStateHandle(), media, CleanupDeleteFlow(f.repo, f.access, f.mutations, FakeCleanupLedger()), appScope, runner, encoder, analysis,
         { item, info -> File(tmp.root, "preview.mp4").apply { writeBytes(ByteArray(info.videoLength.toInt()) { item.id.toByte() }) } },
     )
 
@@ -188,5 +190,48 @@ class MotionPhotoConvertTest {
         val done = motion(3, "PXL_3.MP.jpg")
         val video = mediaItem(4, "PXL_4.MP.mp4", mimeType = "video/mp4")
         assertEquals(listOf(candidate), MotionPhotoPolicy.listed(listOf(plain, candidate, done, video), setOf(done.key)))
+    }
+
+    /** Bug 7: the original leaves the library after the convert. The row stays, Done, until a fresh load, and it cannot be selected or converted again. */
+    @Test
+    fun aConvertedRowStaysListedUntilAFreshLoadAndCannotBeSelectedAgain() {
+        val (confirmed, other) = runBlocking { f.seed(motion(1, "PXL_1.MP.jpg"), motion(2, "PXL_2.MP.jpg")) }
+        analysis.motionPhotos[confirmed.key] = info(3_200_000)
+        analysis.motionPhotos[other.key] = info(3_200_000)
+        val library = FakeMediaRepository(listOf(confirmed, other))
+        val runner = f.runner()
+        val vm = model(runner, library)
+        until { vm.visible.value?.size == 2 }
+        vm.convert(listOf(confirmed))
+        runBlocking { f.settle(runner) }
+        until { vm.rows.value[confirmed.key] == CompressionRow.Completed }
+        // Both originals leave the library. The query reruns asynchronously, so each wait below is true only after it.
+        runBlocking { library.emitChange(removedKeys = setOf(confirmed.key, other.key)) }
+        until { vm.visible.value?.map { it.key } == listOf(confirmed.key) }
+        assertEquals(3_200_000L, vm.infos.value.getValue(confirmed.key).videoLength)
+        vm.toggle(confirmed)
+        assertTrue(vm.selection.value.keys.isEmpty())
+        vm.convert(listOf(confirmed))
+        runBlocking { f.settle(runner) }
+        assertEquals(listOf(confirmed.key), encoder.calls)
+        vm.reload()
+        until { vm.visible.value.orEmpty().isEmpty() }
+    }
+
+    /** The original can leave the library while the convert still runs. The row must still come back as Done. */
+    @Test
+    fun aRowThatCompletesAfterTheOriginalLeftTheLibraryIsStillListed() {
+        val (confirmed) = runBlocking { f.seed(motion(1, "PXL_1.MP.jpg")) }
+        analysis.motionPhotos[confirmed.key] = info(3_200_000)
+        val library = FakeMediaRepository(listOf(confirmed))
+        val runner = f.runner()
+        val vm = model(runner, library)
+        until { vm.visible.value?.size == 1 }
+        vm.convert(listOf(confirmed))
+        runBlocking { library.emitChange(removedKeys = setOf(confirmed.key)) }
+        until { vm.visible.value?.isEmpty() == true }
+        runBlocking { f.settle(runner) }
+        until { vm.rows.value[confirmed.key] == CompressionRow.Completed }
+        until { vm.visible.value?.map { it.key } == listOf(confirmed.key) }
     }
 }

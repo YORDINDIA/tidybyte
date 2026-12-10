@@ -44,7 +44,7 @@ class MotionPhotoViewModel(
     private val encoder: Encoder,
     private val analysis: AnalysisEngine,
     private val preview: suspend (MediaItem, MotionPhotoInfo) -> File,
-) : ItemToolViewModel(handle, media, deleteFlow, TOOL, appScope, ItemSort.Largest, {
+) : ItemToolViewModel(handle, media, deleteFlow, TOOL, appScope, ItemSort.Largest, keepCompleted = true, query = {
     MotionPhotoPolicy.listed(query(MediaQueries.photos), compression.ownCopies() + compression.alreadyCompressed())
 }) {
     val session = CompressionSession(compression, CompressionMediaType.MotionPhoto, viewModelScope)
@@ -72,6 +72,9 @@ class MotionPhotoViewModel(
 
     init {
         viewModelScope.launch {
+            rows.collect { current -> complete(current.filterValues { it == CompressionRow.Completed }.keys) }
+        }
+        viewModelScope.launch {
             items.collectLatest { list ->
                 for (item in list.orEmpty()) {
                     if (item.key in confirmed.value) continue
@@ -85,9 +88,9 @@ class MotionPhotoViewModel(
         handle[DELETE] = value
     }
 
-    /** Converts [selected]. An item the parser has not confirmed is left out. */
+    /** Converts [selected]. An item the parser has not confirmed, or that is already converted, is left out. */
     fun convert(selected: List<MediaItem>) {
-        session.start(selected.filter { it.key in confirmed.value }, encoder, deleteOriginals.value)
+        session.start(selected.filter { it.key in confirmed.value && !isKept(it.key) }, encoder, deleteOriginals.value)
     }
 
     /** Converts the items with these keys. The swipe review (Forward = Convert) calls this. Keys that are not listed are ignored. */
