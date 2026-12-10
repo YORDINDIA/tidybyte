@@ -1,21 +1,330 @@
 {
-  "access_select_photos": { "draft": true, "en": "Select Photos" },
-  "access_manage_media_title": { "draft": true, "en": "Delete without the extra dialog?" },
+  "access_select_photos": {
+    "en": "Select Photos",
+    "hi": "फ़ोटो चुनें",
+    "bn": "ফটো বাছুন",
+    "ta": "புகைப்படங்களைத் தேர்ந்தெடு",
+    "te": "ఫోటోలను ఎంచుకోండి",
+    "mr": "फोटो निवडा",
+    "gu": "ફોટા પસંદ કરો",
+    "kn": "ಫೋಟೋಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+    "ml": "ഫോട്ടോകൾ തിരഞ്ഞെടുക്കുക",
+    "pa": "ਫ਼ੋਟੋਆਂ ਚੁਣੋ",
+    "es": "Seleccionar fotos",
+    "fr": "Sélectionner des photos",
+    "de": "Fotos auswählen",
+    "pt-BR": "Selecionar fotos",
+    "it": "Seleziona foto",
+    "ja": "写真を選択",
+    "ko": "사진 선택",
+    "zh-Hans": "选择照片",
+    "ru": "Выбрать фото",
+    "ar": "اختيار الصور",
+    "he": "בחר תמונות"
+  },
+  "access_manage_media_title": {
+    "en": "Delete without the extra dialog?",
+    "hi": "अतिरिक्त डायलॉग के बिना हटाएँ?",
+    "bn": "অতিরিক্ত ডায়ালগ ছাড়াই মুছবেন?",
+    "ta": "கூடுதல் உரையாடல் இல்லாமல் நீக்கவா?",
+    "te": "అదనపు డైలాగ్ లేకుండా తొలగించాలా?",
+    "mr": "अतिरिक्त डायलॉगशिवाय हटवायचे?",
+    "gu": "વધારાના ડાયલોગ વિના કાઢી નાખીએ?",
+    "kn": "ಹೆಚ್ಚುವರಿ ಡೈಲಾಗ್ ಇಲ್ಲದೆ ಅಳಿಸಬೇಕೇ?",
+    "ml": "അധിക ഡയലോഗ് ഇല്ലാതെ ഇല്ലാതാക്കണോ?",
+    "pa": "ਵਾਧੂ ਡਾਇਲਾਗ ਤੋਂ ਬਿਨਾਂ ਮਿਟਾਉਣਾ ਹੈ?",
+    "es": "¿Eliminar sin el cuadro de diálogo adicional?",
+    "fr": "Supprimer sans la boîte de dialogue supplémentaire ?",
+    "de": "Ohne den zusätzlichen Dialog löschen?",
+    "pt-BR": "Apagar sem a caixa de diálogo extra?",
+    "it": "Eliminare senza la finestra di conferma aggiuntiva?",
+    "ja": "追加のダイアログなしで削除しますか？",
+    "ko": "추가 대화상자 없이 삭제할까요?",
+    "zh-Hans": "无需额外对话框即可删除？",
+    "ru": "Удалять без дополнительного диалога?",
+    "ar": "هل تريد الحذف دون مربع الحوار الإضافي؟",
+    "he": "למחוק בלי תיבת הדיאלוג הנוספת?"
+  },
   "access_manage_media_body": {
-    "draft": true,
-    "en": "Android asks you to confirm each batch that TidyByte moves to the trash or to a folder. With the Media management permission, that dialog no longer shows. You still confirm every delete in TidyByte, and deleted items stay in the trash for 30 days."
+    "en": "Android asks you to confirm each batch that TidyByte moves to the trash or to a folder. With the Media management permission, that dialog no longer shows. You still confirm every delete in TidyByte, and deleted items stay in the trash for 30 days.",
+    "hi": "Android हर बैच के लिए पुष्टि माँगता है, जिसे TidyByte ट्रैश में या किसी फ़ोल्डर में भेजता है। मीडिया प्रबंधन की अनुमति होने पर यह डायलॉग नहीं दिखेगा। फिर भी हर हटाने की पुष्टि आप TidyByte में करेंगे, और हटाए गए आइटम 30 दिनों तक ट्रैश में रहेंगे।",
+    "bn": "TidyByte যখন কোনো ব্যাচ ট্র্যাশে বা কোনো ফোল্ডারে সরায়, Android প্রতিবার তা নিশ্চিত করতে বলে। মিডিয়া ম্যানেজমেন্ট অনুমতি থাকলে এই ডায়ালগ আর দেখানো হবে না। তবুও TidyByte-এ প্রতিটি মোছার আপনি নিশ্চিত করবেন, এবং মুছে ফেলা আইটেম 30 দিন ট্র্যাশে থাকবে।",
+    "ta": "TidyByte ஒரு தொகுதியைக் குப்பைக்கோ அல்லது ஒரு கோப்புறைக்கோ நகர்த்தும்போது, ஒவ்வொரு தொகுதிக்கும் Android உறுதிப்படுத்தக் கேட்கும். மீடியா நிர்வாகம் அனுமதி இருந்தால் அந்த உரையாடல் தோன்றாது. இருப்பினும் TidyByte-இல் ஒவ்வொரு நீக்கத்தையும் நீங்கள் உறுதிப்படுத்துவீர்கள்; நீக்கிய உருப்படிகள் 30 நாட்களுக்குக் குப்பைத் தொட்டியில் இருக்கும்.",
+    "te": "TidyByte ఒక బ్యాచ్‌ను ట్రాష్కు లేదా ఫోల్డర్కు తరలించినప్పుడు, ప్రతి బ్యాచ్కు Android నిర్ధారణ అడుగుతుంది. మీడియా మేనేజ్‌మెంట్ అనుమతి ఉంటే ఆ డైలాగ్ కనిపించదు. అయినా TidyByteలో ప్రతి తొలగింపును మీరే నిర్ధారిస్తారు, తొలగించిన అంశాలు 30 రోజుల పాటు ట్రాష్లో ఉంటాయి.",
+    "mr": "TidyByte जेव्हा एखादी बॅच ट्रॅशमध्ये किंवा फोल्डरमध्ये हलवते, तेव्हा Android प्रत्येक बॅचची पुष्टी मागतो. मीडिया व्यवस्थापन परवानगी असेल तर हा डायलॉग दिसणार नाही. तरीही TidyByte मध्ये प्रत्येक हटवण्याची पुष्टी तुम्हीच कराल, आणि हटवलेले आयटम 30 दिवस ट्रॅशमध्ये राहतील.",
+    "gu": "TidyByte જ્યારે કોઈ બેચને ટ્રેશમાં અથવા ફોલ્ડરમાં ખસેડે, ત્યારે Android દરેક બેચની પુષ્ટિ માગે છે. મીડિયા મેનેજમેન્ટની પરવાનગી સાથે આ ડાયલોગ દેખાશે નહીં. છતાં TidyByte માં દરેક કાઢી નાખવાની પુષ્ટિ તમે જ કરશો, અને કાઢી નાખેલા આઇટમ 30 દિવસ સુધી ટ્રેશમાં રહેશે.",
+    "kn": "TidyByte ಒಂದು ಬ್ಯಾಚ್ ಅನ್ನು ಟ್ರ್ಯಾಶ್‌ಗೆ ಅಥವಾ ಫೋಲ್ಡರ್‌ಗೆ ಸರಿಸಿದಾಗ, ಪ್ರತಿ ಬ್ಯಾಚ್‌ಗೂ Android ದೃಢೀಕರಣ ಕೇಳುತ್ತದೆ. ಮೀಡಿಯಾ ನಿರ್ವಹಣೆ ಅನುಮತಿ ಇದ್ದರೆ ಈ ಡೈಲಾಗ್ ತೋರಿಸುವುದಿಲ್ಲ. ಆದರೂ ಪ್ರತಿ ಅಳಿಸುವಿಕೆಯನ್ನು TidyByte ನಲ್ಲಿ ನೀವೇ ದೃಢೀಕರಿಸುತ್ತೀರಿ, ಮತ್ತು ಅಳಿಸಿದ ಐಟಂಗಳು 30 ದಿನಗಳವರೆಗೆ ಟ್ರ್ಯಾಶ್‌ನಲ್ಲಿ ಉಳಿಯುತ್ತವೆ.",
+    "ml": "TidyByte ഒരു ബാച്ച് ട്രാഷിലേക്കോ ഒരു ഫോൾഡറിലേക്കോ മാറ്റുമ്പോൾ, ഓരോ ബാച്ചിനും Android സ്ഥിരീകരണം ചോദിക്കുന്നു. മീഡിയ മാനേജ്മെന്റ് അനുമതിയുണ്ടെങ്കിൽ ആ ഡയലോഗ് കാണിക്കില്ല. എങ്കിലും TidyByte-ൽ ഓരോ ഇല്ലാതാക്കലും നിങ്ങൾ സ്ഥിരീകരിക്കും, ഇല്ലാതാക്കിയ ഇനങ്ങൾ 30 ദിവസം ട്രാഷിൽ തുടരും.",
+    "pa": "TidyByte ਜਦੋਂ ਕੋਈ ਬੈਚ ਟ੍ਰੈਸ਼ ਵਿੱਚ ਜਾਂ ਕਿਸੇ ਫੋਲਡਰ ਵਿੱਚ ਭੇਜਦਾ ਹੈ, ਤਾਂ Android ਹਰ ਬੈਚ ਦੀ ਪੁਸ਼ਟੀ ਮੰਗਦਾ ਹੈ। ਮੀਡੀਆ ਪ੍ਰਬੰਧਨ ਦੀ ਇਜਾਜ਼ਤ ਨਾਲ ਇਹ ਡਾਇਲਾਗ ਨਹੀਂ ਦਿਖੇਗਾ। ਫਿਰ ਵੀ ਤੁਸੀਂ TidyByte ਵਿੱਚ ਹਰ ਮਿਟਾਉਣ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋਗੇ, ਅਤੇ ਮਿਟਾਈਆਂ ਚੀਜ਼ਾਂ 30 ਦਿਨਾਂ ਤੱਕ ਟ੍ਰੈਸ਼ ਵਿੱਚ ਰਹਿਣਗੀਆਂ।",
+    "es": "Android te pide confirmar cada lote que TidyByte mueve a la papelera o a una carpeta. Con el permiso de gestión de multimedia, ese cuadro de diálogo ya no aparece. Aun así confirmas cada eliminación en TidyByte, y los elementos eliminados permanecen 30 días en la papelera.",
+    "fr": "Android vous demande de confirmer chaque lot que TidyByte déplace vers la corbeille ou dans un dossier. Avec l'autorisation de gestion des médias, cette boîte de dialogue n'apparaît plus. Vous confirmez toujours chaque suppression dans TidyByte, et les éléments supprimés restent 30 jours dans la corbeille.",
+    "de": "Android fragt bei jedem Stapel, den TidyByte in den Papierkorb oder in einen Ordner verschiebt, nach einer Bestätigung. Mit der Berechtigung zur Medienverwaltung erscheint dieser Dialog nicht mehr. Jede Löschung bestätigst du weiterhin in TidyByte, und gelöschte Objekte bleiben 30 Tage im Papierkorb.",
+    "pt-BR": "O Android pede para confirmar cada lote que o TidyByte move para a lixeira ou para uma pasta. Com a permissão de gerenciamento de mídia, essa caixa de diálogo não aparece mais. Você continua confirmando cada exclusão no TidyByte, e os itens excluídos ficam 30 dias na lixeira.",
+    "it": "Android chiede di confermare ogni gruppo che TidyByte sposta nel cestino o in una cartella. Con l'autorizzazione Gestione dei contenuti multimediali, questa finestra non compare più. Confermi comunque ogni eliminazione in TidyByte, e gli elementi eliminati restano 30 giorni nel cestino.",
+    "ja": "TidyByteがゴミ箱またはフォルダへ移動するファイルのまとまりごとに、Androidが確認を求めます。メディアの管理の権限があれば、この確認は表示されません。削除はTidyByte内で引き続き確認し、削除した項目は30日間ゴミ箱に残ります。",
+    "ko": "TidyByte가 휴지통이나 폴더로 옮기는 항목 묶음마다 Android가 확인을 요청합니다. 미디어 관리 권한이 있으면 이 대화상자가 표시되지 않습니다. 삭제는 TidyByte에서 계속 확인하며, 삭제한 항목은 30일 동안 휴지통에 남습니다.",
+    "zh-Hans": "TidyByte 每次将一批项目移到回收站或文件夹时，Android 都会要求确认。授予“媒体管理”权限后，将不再显示该对话框。你仍需在 TidyByte 中确认每次删除，已删除的项目会在回收站中保留 30 天。",
+    "ru": "Android запрашивает подтверждение для каждой группы, которую TidyByte перемещает в корзину или в папку. С разрешением на управление медиа это окно больше не появляется. Каждое удаление вы по-прежнему подтверждаете в TidyByte, а удаленные объекты хранятся в корзине 30 дней.",
+    "ar": "يطلب Android تأكيد كل دفعة تنقلها TidyByte إلى سلة المهملات أو إلى مجلد. مع إذن إدارة الوسائط، لن يظهر مربع الحوار هذا. ما زلت تؤكد كل عملية حذف في TidyByte، وتبقى العناصر المحذوفة في سلة المهملات لمدة 30 يومًا.",
+    "he": "Android מבקש אישור לכל קבוצה שהאפליקציה TidyByte מעבירה לאשפה או לתיקייה. עם הרשאת ניהול המדיה התיבה הזו לא תוצג עוד. כל מחיקה עדיין תאושר ב-TidyByte, והפריטים שנמחקו יישארו 30 יום באשפה."
   },
-  "access_manage_media_allow": { "draft": true, "en": "Allow in Settings" },
+  "access_manage_media_allow": {
+    "en": "Allow in Settings",
+    "hi": "सेटिंग्स में अनुमति दें",
+    "bn": "সেটিংসে অনুমতি দিন",
+    "ta": "அமைப்புகளில் அனுமதி",
+    "te": "సెట్టింగ్లలో అనుమతించు",
+    "mr": "सेटिंग्जमध्ये परवानगी द्या",
+    "gu": "સેટિંગ્સમાં મંજૂરી આપો",
+    "kn": "ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ ಅನುಮತಿಸಿ",
+    "ml": "ക്രമീകരണത്തിൽ അനുവദിക്കുക",
+    "pa": "ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਆਗਿਆ ਦਿਓ",
+    "es": "Permitir en Ajustes",
+    "fr": "Autoriser dans les Paramètres",
+    "de": "In den Einstellungen erlauben",
+    "pt-BR": "Permitir nas configurações",
+    "it": "Consenti nelle impostazioni",
+    "ja": "設定で許可",
+    "ko": "설정에서 허용",
+    "zh-Hans": "在设置中允许",
+    "ru": "Разрешить в настройках",
+    "ar": "السماح في الإعدادات",
+    "he": "אפשר בהגדרות"
+  },
   "access_n_moves_waiting": {
-    "draft": true,
     "quantity": true,
-    "en": { "one": "%d move waiting", "other": "%d moves waiting" }
+    "en": {
+      "one": "%d move waiting",
+      "other": "%d moves waiting"
+    },
+    "hi": {
+      "one": "%d मूव प्रतीक्षा में",
+      "other": "%d मूव प्रतीक्षा में"
+    },
+    "bn": {
+      "one": "%d টি স্থানান্তর অপেক্ষমাণ",
+      "other": "%d টি স্থানান্তর অপেক্ষমাণ"
+    },
+    "ta": {
+      "one": "%d நகர்வு காத்திருக்கிறது",
+      "other": "%d நகர்வுகள் காத்திருக்கின்றன"
+    },
+    "te": {
+      "one": "%d తరలింపు వేచి ఉంది",
+      "other": "%d తరలింపులు వేచి ఉన్నాయి"
+    },
+    "mr": {
+      "one": "%d स्थलांतर प्रलंबित",
+      "other": "%d स्थलांतरे प्रलंबित"
+    },
+    "gu": {
+      "one": "%d ખસેડવાનું બાકી",
+      "other": "%d ખસેડવાના બાકી"
+    },
+    "kn": {
+      "one": "%d ಸ್ಥಳಾಂತರ ಬಾಕಿ ಇದೆ",
+      "other": "%d ಸ್ಥಳಾಂತರಗಳು ಬಾಕಿ ಇವೆ"
+    },
+    "ml": {
+      "one": "%d നീക്കം കാത്തിരിക്കുന്നു",
+      "other": "%d നീക്കങ്ങൾ കാത്തിരിക്കുന്നു"
+    },
+    "pa": {
+      "one": "%d ਤਬਾਦਲਾ ਉਡੀਕ ਵਿੱਚ",
+      "other": "%d ਤਬਾਦਲੇ ਉਡੀਕ ਵਿੱਚ"
+    },
+    "es": {
+      "one": "%d traslado en espera",
+      "many": "%d de traslados en espera",
+      "other": "%d traslados en espera"
+    },
+    "fr": {
+      "one": "%d déplacement en attente",
+      "many": "%d de déplacements en attente",
+      "other": "%d déplacements en attente"
+    },
+    "de": {
+      "one": "%d Verschiebung wartet",
+      "other": "%d Verschiebungen warten"
+    },
+    "pt-BR": {
+      "one": "%d movimentação aguardando",
+      "many": "%d de movimentações aguardando",
+      "other": "%d movimentações aguardando"
+    },
+    "it": {
+      "one": "%d spostamento in attesa",
+      "many": "%d di spostamenti in attesa",
+      "other": "%d spostamenti in attesa"
+    },
+    "ja": {
+      "other": "%d 件の移動が待機中"
+    },
+    "ko": {
+      "other": "이동 %d건 대기 중"
+    },
+    "zh-Hans": {
+      "other": "%d 项移动等待中"
+    },
+    "ru": {
+      "one": "%d перемещение ожидает",
+      "few": "%d перемещения ожидают",
+      "many": "%d перемещений ожидают",
+      "other": "%d перемещения ожидают"
+    },
+    "ar": {
+      "zero": "%d عملية نقل في الانتظار",
+      "one": "%d عملية نقل في الانتظار",
+      "two": "%d عمليتا نقل في الانتظار",
+      "few": "%d عمليات نقل في الانتظار",
+      "many": "%d عملية نقل في الانتظار",
+      "other": "%d عملية نقل في الانتظار"
+    },
+    "he": {
+      "one": "%d העברה ממתינה",
+      "two": "%d העברות ממתינות",
+      "other": "%d העברות ממתינות"
+    }
   },
-  "access_moves_waiting_body": { "draft": true, "en": "These files go to their new folders when you allow it." },
-  "access_move_now": { "draft": true, "en": "Move Now" },
+  "access_moves_waiting_body": {
+    "en": "These files go to their new folders when you allow it.",
+    "hi": "अनुमति देने पर ये फ़ाइलें अपने नए फ़ोल्डरों में चली जाएँगी।",
+    "bn": "অনুমতি দিলে এই ফাইলগুলো নতুন ফোল্ডারে চলে যাবে।",
+    "ta": "நீங்கள் அனுமதித்ததும் இந்தக் கோப்புகள் அவற்றின் புதிய கோப்புறைகளுக்குச் செல்லும்.",
+    "te": "మీరు అనుమతించినప్పుడు ఈ ఫైళ్లు వాటి కొత్త ఫోల్డర్లకు వెళ్తాయి.",
+    "mr": "परवानगी दिल्यावर या फाइल्स त्यांच्या नवीन फोल्डरमध्ये जातील.",
+    "gu": "તમે મંજૂરી આપશો ત્યારે આ ફાઇલો તેમના નવા ફોલ્ડરમાં જશે.",
+    "kn": "ನೀವು ಅನುಮತಿ ನೀಡಿದಾಗ ಈ ಫೈಲ್‌ಗಳು ತಮ್ಮ ಹೊಸ ಫೋಲ್ಡರ್‌ಗಳಿಗೆ ಹೋಗುತ್ತವೆ.",
+    "ml": "അനുവദിക്കുമ്പോൾ ഈ ഫയലുകൾ അവയുടെ പുതിയ ഫോൾഡറുകളിലേക്ക് പോകും.",
+    "pa": "ਤੁਹਾਡੀ ਇਜਾਜ਼ਤ ਮਿਲਣ 'ਤੇ ਇਹ ਫ਼ਾਈਲਾਂ ਆਪਣੇ ਨਵੇਂ ਫੋਲਡਰਾਂ ਵਿੱਚ ਚਲੀਆਂ ਜਾਣਗੀਆਂ।",
+    "es": "Cuando lo permitas, estos archivos pasarán a sus nuevas carpetas.",
+    "fr": "Une fois l'accès autorisé, ces fichiers seront déplacés dans leurs nouveaux dossiers.",
+    "de": "Nach der Erlaubnis kommen diese Dateien in ihre neuen Ordner.",
+    "pt-BR": "Quando você permitir, estes arquivos vão para as novas pastas.",
+    "it": "Quando lo consenti, questi file vanno nelle nuove cartelle.",
+    "ja": "許可すると、これらのファイルは新しいフォルダに移動されます。",
+    "ko": "허용하면 이 파일은 새 폴더로 이동합니다.",
+    "zh-Hans": "允许后，这些文件会移到新文件夹。",
+    "ru": "После разрешения эти файлы переместятся в новые папки.",
+    "ar": "عند السماح بذلك، ستنتقل هذه الملفات إلى مجلداتها الجديدة.",
+    "he": "כשתאפשר זאת, הקבצים יועברו לתיקיות החדשות שלהם."
+  },
+  "access_move_now": {
+    "en": "Move Now",
+    "hi": "अभी ले जाएँ",
+    "bn": "এখনই সরান",
+    "ta": "இப்போதே நகர்த்து",
+    "te": "ఇప్పుడే తరలించు",
+    "mr": "आता हलवा",
+    "gu": "અત્યારે ખસેડો",
+    "kn": "ಈಗಲೇ ಸರಿಸು",
+    "ml": "ഇപ്പോൾ നീക്കുക",
+    "pa": "ਹੁਣੇ ਭੇਜੋ",
+    "es": "Mover ahora",
+    "fr": "Déplacer maintenant",
+    "de": "Jetzt verschieben",
+    "pt-BR": "Mover agora",
+    "it": "Sposta ora",
+    "ja": "今すぐ移動",
+    "ko": "지금 이동",
+    "zh-Hans": "立即移动",
+    "ru": "Переместить сейчас",
+    "ar": "نقل الآن",
+    "he": "העבר עכשיו"
+  },
   "access_couldn_t_move_n_items": {
-    "draft": true,
     "quantity": true,
-    "en": { "one": "Couldn't move %d item.", "other": "Couldn't move %d items." }
+    "en": {
+      "one": "Couldn't move %d item.",
+      "other": "Couldn't move %d items."
+    },
+    "hi": {
+      "one": "%d आइटम नहीं ले जा सका।",
+      "other": "%d आइटम नहीं ले जा सका।"
+    },
+    "bn": {
+      "one": "%d টি আইটেম সরানো যায়নি।",
+      "other": "%d টি আইটেম সরানো যায়নি।"
+    },
+    "ta": {
+      "one": "%d உருப்படியை நகர்த்த முடியவில்லை.",
+      "other": "%d உருப்படிகளை நகர்த்த முடியவில்லை."
+    },
+    "te": {
+      "one": "%d అంశాన్ని తరలించలేకపోయాము.",
+      "other": "%d అంశాలను తరలించలేకపోయాము."
+    },
+    "mr": {
+      "one": "%d आयटम हलवता आला नाही.",
+      "other": "%d आयटम हलवता आले नाहीत."
+    },
+    "gu": {
+      "one": "%d આઇટમ ખસેડી શકાઈ નહીં.",
+      "other": "%d આઇટમ ખસેડી શકાઈ નહીં."
+    },
+    "kn": {
+      "one": "%d ಐಟಂ ಅನ್ನು ಸರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
+      "other": "%d ಐಟಂಗಳನ್ನು ಸರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."
+    },
+    "ml": {
+      "one": "%d ഇനം നീക്കാനായില്ല.",
+      "other": "%d ഇനങ്ങൾ നീക്കാനായില്ല."
+    },
+    "pa": {
+      "one": "%d ਆਈਟਮ ਨਹੀਂ ਭੇਜੀ ਜਾ ਸਕੀ।",
+      "other": "%d ਆਈਟਮਾਂ ਨਹੀਂ ਭੇਜੀਆਂ ਜਾ ਸਕੀਆਂ।"
+    },
+    "es": {
+      "one": "No se pudo mover %d elemento.",
+      "many": "No se pudieron mover %d de elementos.",
+      "other": "No se pudieron mover %d elementos."
+    },
+    "fr": {
+      "one": "Impossible de déplacer %d élément.",
+      "many": "Impossible de déplacer %d d'éléments.",
+      "other": "Impossible de déplacer %d éléments."
+    },
+    "de": {
+      "one": "%d Objekt konnte nicht verschoben werden.",
+      "other": "%d Objekte konnten nicht verschoben werden."
+    },
+    "pt-BR": {
+      "one": "Não foi possível mover %d item.",
+      "many": "Não foi possível mover %d de itens.",
+      "other": "Não foi possível mover %d itens."
+    },
+    "it": {
+      "one": "Impossibile spostare %d elemento.",
+      "many": "Impossibile spostare %d di elementi.",
+      "other": "Impossibile spostare %d elementi."
+    },
+    "ja": {
+      "other": "%d 件の項目を移動できませんでした。"
+    },
+    "ko": {
+      "other": "항목 %d개를 이동하지 못했습니다."
+    },
+    "zh-Hans": {
+      "other": "无法移动 %d 项。"
+    },
+    "ru": {
+      "one": "Не удалось переместить %d объект.",
+      "few": "Не удалось переместить %d объекта.",
+      "many": "Не удалось переместить %d объектов.",
+      "other": "Не удалось переместить %d объекта."
+    },
+    "ar": {
+      "zero": "تعذّر نقل %d عنصر.",
+      "one": "تعذّر نقل %d عنصر.",
+      "two": "تعذّر نقل %d عنصرين.",
+      "few": "تعذّر نقل %d عناصر.",
+      "many": "تعذّر نقل %d عنصرًا.",
+      "other": "تعذّر نقل %d عنصر."
+    },
+    "he": {
+      "one": "לא ניתן היה להעביר %d פריט.",
+      "two": "לא ניתן היה להעביר %d פריטים.",
+      "other": "לא ניתן היה להעביר %d פריטים."
+    }
   }
 }
