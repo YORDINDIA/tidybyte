@@ -1215,3 +1215,44 @@ Build: plain release (unsigned, zipalign, re-signed with the debug key because `
    - SP7b telemetry recheck: NOT RUN (SP7b definition not located in the worktree).
 8. LocaleSwitchDeviceTest: PASS on API 36 (2 of 2) and API 30 (2 of 2).
    - Widget manual script: NOT RUN (time).
+
+## Pass 4, follow-up (W0-QA)
+
+Method note: no per-step code timing exists. Timings below come from logcat timestamps and UI polling (screenshot pixel sampling, or `uiautomator` labels) around each tap.
+
+1. **Pixel RAW burst fixture (fixed, committed `cf76ae19`).** Hand-shake drift in `burst_frames` changed from `rand(0,20) + i*4` to `rand(0,4) + i`. Reseeded bursts on tb36. GroupToolsDeviceTest: PASS (3 of 3). The PXL run forms with 5 frames.
+   - On-device dHash pairwise Hamming distances (bound 10), before the fix: 02 to 04 = 13, 02 to 05 = 15, 03 to 05 = 16 (max 16, FAIL).
+   - After the fix: 01-02 = 5, 01-03 = 4, 01-04 = 5, 01-05 = 3, 02-03 = 3, 02-04 = 4, 02-05 = 2, 03-04 = 5, 03-05 = 3, 04-05 = 2 (max 5, PASS).
+2. **Motion Photos (plain release m9, tb36).** Motion set was depleted by pass 3. Reseeded; made two more copies of the motion file for multi-row checks.
+   - Step 4 (decline): PASS. Deny gives "1 original kept" with Try Again, Remove Copies, Keep Both. Try Again shows the trash dialog again.
+   - Step 5 (Convert All): PARTIAL. One batch dialog for 2 photos. Both converted (`Done`). A third row stayed at Convert until the screen was reopened. After the reopen the list was empty: converted rows leave the tool and do not stay as Done. Expected behaviour (step 7 in the manual script) is that converted rows stay Done after the original leaves. This is a defect candidate.
+   - Step 7 (font scale 2 on Cleanup): partial. Cleanup home reads at 2x. Motion list was empty, so row layout at 2x and Arabic were NOT RUN.
+   - Ledger credit: NOT RUN.
+3. **SP7b on the plain release (tb36aosp, standard flavor): PASS for the method.**
+   - AOSP image: no `com.google.android.gms`, no `com.android.vending`.
+   - `aapt2 dump permissions` on `m9-release.apk`: no INTERNET line, no ACCESS_NETWORK_STATE line. `dumpsys package` lists neither.
+   - Scans: Largest First (deck at 3 s), Worst Shots (deck at 136 s). Full library seeded (4,690 files).
+   - `dumpsys netstats --full` for UID 10150 shows `uid=10150 set=1` with no byte counters before or after the scans. TrafficStats UID tx and rx stay 0. Method: `dumpsys netstats`; no per-UID byte counters exist on this image, which is consistent with no INTERNET permission. A direct TrafficStats call in-app was not made.
+4. **W7-C Worst Shots diagnostic (temporary test, deleted after the run; not committed).** `AnalysisEngine` on the 6 Dark and 6 Overexposed `quality` fixtures at 512 px, tb36. Throws: none on any photo.
+
+| Photo | lap | mean | S | E | Q | utility | Paper label |
+|---|---|---|---|---|---|---|---|
+| dark_0 | 2.8 | 0.056 | 0.009 | 0.045 | 0.218 | true | 0.23 |
+| dark_1 | 1.4 | 0.055 | 0.005 | 0.044 | 0.216 | false | none |
+| dark_2 | 5.9 | 0.065 | 0.020 | 0.052 | 0.225 | true | 0.26 |
+| dark_3 | 3.1 | 0.077 | 0.010 | 0.062 | 0.224 | false | none |
+| dark_4 | 4.1 | 0.036 | 0.014 | 0.029 | 0.215 | true | 0.43 |
+| dark_5 | 2.1 | 0.075 | 0.007 | 0.060 | 0.222 | false | none |
+| overexposed_0 | 1.8 | 0.946 | 0.006 | 0.043 | 0.216 | true | 0.57 |
+| overexposed_1 | 3.0 | 0.947 | 0.010 | 0.042 | 0.218 | true | 0.23 |
+| overexposed_2 | 5.7 | 0.953 | 0.019 | 0.037 | 0.221 | true | 0.69 |
+| overexposed_3 | 2.6 | 0.964 | 0.009 | 0.029 | 0.213 | true | 0.59 |
+| overexposed_4 | 3.8 | 0.929 | 0.013 | 0.057 | 0.223 | true | 0.68 |
+| overexposed_5 | 2.2 | 0.961 | 0.007 | 0.031 | 0.213 | true | 0.26 |
+
+   - Every Q is below 0.35, so the score is not the cause. The utility rule is the cause: `Paper` (Documents bucket) at or above the Balanced floor marks the photo utility.
+   - The 3 non-utility dark photos (dark_1, dark_3, dark_5) match the 3 cards the app showed.
+   - Suspect 1 (utility rule): TRUE. Suspect 2 (`scoreOrSkip` swallowing exceptions): FALSE for these 12.
+   - Note: the Q formula gives values near 0.22 for all 12, because S is near 0 (laplacian variance 1 to 6 against a reference of 300). That is a separate calibration question for W7-C.
+
+5. **Not run (time):** swipe steps 7, 8, 10, zoom, video, `animator_duration_scale 0`, TalkBack; the thumbnail grid (item 7); the Storage widget script; Smart Categories timing on 4,500 images and the first-card trace at 25,000; Motion Photos Arabic and ledger credit.
