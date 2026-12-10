@@ -13,6 +13,9 @@ import com.sakshammittal.tidybyte.core.media.api.AssetKeyGuard
 import com.sakshammittal.tidybyte.core.media.api.LibraryChange
 import com.sakshammittal.tidybyte.core.media.api.LibraryChangeSource
 import com.sakshammittal.tidybyte.core.media.api.MediaAccess
+import com.sakshammittal.tidybyte.core.media.store.MEDIA_ARGS
+import com.sakshammittal.tidybyte.core.media.store.MEDIA_SELECTION
+import com.sakshammittal.tidybyte.core.media.store.queryFiles
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -122,8 +125,8 @@ class MediaStoreChangeMonitor internal constructor(
             // A skipped re-map keeps the old version saved, so every refresh retries it. Announce the version once
             // per process; after that, report changes from the generations saved under the new version.
             if (!remap.skipped || version != announcedVersion) {
-                announcedVersion = version
                 known = index.keys()
+                announcedVersion = version
                 publish(removed = emptySet(), changed = emptySet(), versionChanged = true)
                 if (!remap.skipped) preferences.set(PrefKeys.mediaStoreVersion, version)
                 saveGenerations(generations)
@@ -188,7 +191,7 @@ internal interface MediaIndex {
     fun keys(): Set<String>
 }
 
-/** [MediaIndex] on `MediaStore.Files`. No JVM test: SP5 runs it on a device. */
+/** [MediaIndex] on `MediaStore.Files`. SP5 also verifies provider behavior on a device. */
 internal class MediaStoreIndex(private val context: Context) : MediaIndex {
     override fun version(): String = MediaStore.getVersion(context)
 
@@ -196,24 +199,21 @@ internal class MediaStoreIndex(private val context: Context) : MediaIndex {
         MediaStore.getExternalVolumeNames(context).associateWith { MediaStore.getGeneration(context, it) }
 
     override fun changedSince(volume: String, after: Long) = keys(
-        MediaStore.Files.getContentUri(volume),
-        "$MEDIA AND ${MediaStore.MediaColumns.GENERATION_MODIFIED} > ?",
-        arrayOf(after.toString()),
+        volume,
+        "$MEDIA_SELECTION AND ${MediaStore.MediaColumns.GENERATION_MODIFIED} > ?",
+        MEDIA_ARGS + after.toString(),
     )
 
-    override fun keys() = keys(MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL), MEDIA, null)
+    override fun keys() = keys(MediaStore.VOLUME_EXTERNAL, MEDIA_SELECTION, MEDIA_ARGS)
 
-    private fun keys(uri: Uri, selection: String, args: Array<String>?): Set<String> {
+    private fun keys(volume: String, selection: String, args: List<String>): Set<String> {
         val projection = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.VOLUME_NAME)
         val keys = HashSet<String>()
-        context.contentResolver.query(uri, projection, selection, args, null)?.use { cursor ->
-            while (cursor.moveToNext()) keys += "${cursor.getString(1)}:${cursor.getLong(0)}"
+        val cursor = context.contentResolver.queryFiles(volume, projection, selection, args)
+            ?: throw IllegalStateException("MediaStore index query returned no cursor")
+        cursor.use {
+            while (it.moveToNext()) keys += "${it.getString(1)}:${it.getLong(0)}"
         }
         return keys
-    }
-
-    private companion object {
-        val MEDIA = "${MediaStore.Files.FileColumns.MEDIA_TYPE} IN " +
-            "(${MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE}, ${MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO})"
     }
 }

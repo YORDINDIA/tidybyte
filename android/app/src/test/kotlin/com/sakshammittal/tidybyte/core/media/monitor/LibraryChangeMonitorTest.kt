@@ -15,6 +15,7 @@ import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.RemapResult
 import com.sakshammittal.tidybyte.fakes.FakeAccessRepository
+import com.sakshammittal.tidybyte.fakes.FakeMediaStore
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -153,6 +154,43 @@ class LibraryChangeMonitorTest {
         assertEquals(listOf(LibraryChange(1, setOf(K2), emptySet(), versionChanged = false)), seen)
     }
 
+    @Test
+    fun nullProviderCursorIsNotAnEmptyIndex() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val store = FakeMediaStore.install()
+        val mediaIndex = MediaStoreIndex(context)
+        assertEquals(emptySet<String>(), mediaIndex.keys())
+
+        store.nullCursor = true
+        val message = "MediaStore index query returned no cursor"
+        assertEquals(message, runCatching { mediaIndex.keys() }.exceptionOrNull()?.message)
+        assertEquals(message, runCatching { mediaIndex.changedSince(VOLUME, 0) }.exceptionOrNull()?.message)
+    }
+
+    @Test
+    fun failedKeyReadDoesNotPublishRemovalsOrAdvanceTheCheckpoint() = runTest {
+        index.put(K1, generation = 1)
+        index.put(K2, generation = 1)
+        synced(generation = 1)
+        val monitor = monitor()
+        monitor.sync()
+
+        index.rows.remove(K2)
+        index.put(K1, generation = 2)
+        index.failKeyRead = true
+        monitor.sync()
+        runCurrent()
+        assertEquals(emptyList<LibraryChange>(), seen)
+        assertEquals(0, monitor.epoch.value)
+        assertEquals(1L, preferences.get(PrefKeys.mediaGeneration(VOLUME)))
+
+        index.failKeyRead = false
+        monitor.sync()
+        runCurrent()
+        assertEquals(listOf(LibraryChange(1, setOf(K2), setOf(K1), versionChanged = false)), seen)
+        assertEquals(2L, preferences.get(PrefKeys.mediaGeneration(VOLUME)))
+    }
+
     /** SAFE-17: under partial access a missing key is not a removed key (PRD §1.4). */
     @Test
     fun partialAccessInvalidatesVisibilityWithoutReportingDeletedKeys() = runTest {
@@ -200,6 +238,7 @@ class LibraryChangeMonitorTest {
     /** Rows as key to `GENERATION_MODIFIED`; a volume's generation is its newest row. */
     private class FakeIndex : MediaIndex {
         var version = "v1"
+        var failKeyRead = false
         val rows = mutableMapOf<String, Long>()
         val queries = mutableListOf<Pair<String, Long>>()
 
@@ -216,7 +255,10 @@ class LibraryChangeMonitorTest {
             return rows.filter { it.key.startsWith("$volume:") && it.value > after }.keys
         }
 
-        override fun keys() = rows.keys.toSet()
+        override fun keys(): Set<String> {
+            check(!failKeyRead) { "MediaStore index query returned no cursor" }
+            return rows.keys.toSet()
+        }
     }
 
     /** DataStore in memory, so the test runs on virtual time only. */
