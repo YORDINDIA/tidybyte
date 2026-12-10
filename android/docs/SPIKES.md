@@ -1073,3 +1073,15 @@ No `dumpsys gfxinfo` run and no fling test.
 
 - `tb36` (`emulator-5580`): the `2e1b4938` plain release (candidate) was installed. No settings were changed in this pass.
 - Note: the app package was removed and the emulator was stopped at the end of the pass. See the report.
+
+### Pass 2 (merged plain release, 359fbac6, tb36)
+
+Build: `:app:assembleStandardRelease` on `359fbac6` (`feat/android` 28b827b and W5-C 0af0751 merged). Signed with the debug key. Plain release only, no `-dontobfuscate` harness.
+
+- Step 1 (merge and build): **PASS.** Dex has an `<init>` for `TextRegistrar`, `FaceRegistrar`, `BundledLabelRegistrar` and `VkpRegistrar`. `aapt2 dump permissions`: no `INTERNET`.
+- Item 6, Text Photos in LTR: **PASS.** Fresh scan after `pm clear` shows "Scanning… 91% / Cancel", then "7 text photos" under "Older than 1 month", with 0 `ComponentDiscovery` warnings.
+- Item 6, Smart Categories label path: **NOT FINISHED.** The scan reached 45% after about 35 min on tb36 and was still running at the end of the pass. The rate was about 1 point every 2 min. Cause not measured. Chips, Documents and Selfies were not checked.
+- Item 6, Worst Shots, `ar`, font scale 2, Motion Photos script, `MotionPhotoConvertDeviceTest` (SP11, SP13): **NOT RUN.** The Motion Photos script is not in the `manual-w3-w5.md` copy in this checkout. Time went to the Smart Categories scan.
+- Telemetry bind (one observation): on the merged plain build, GMS logged `onRebind` for `com.google.android.gms.common.telemetry.service.START` at 05:24:38 and `onUnbind` at 05:24:53. The log names no caller. The bind is not attributed to TidyByte. It occurred on app start, before the Text Photos scan. The `log` calls were present in this build. Not reproduced in the earlier four runs.
+- Items 2, 3, 4, 5, 7: **NOT RUN.** Time went to the scan and the emulator speed.
+- Emulator: tb36 stopped at the end of the pass.
