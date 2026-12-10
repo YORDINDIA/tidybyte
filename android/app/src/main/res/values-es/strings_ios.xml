@@ -15,7 +15,7 @@
     <string name="x_of_n_reviewed">%1$s de %2$d revisados</string>
     <string name="x_total">%s en total</string>
     <string name="x_used">%s en uso</string>
-    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s con TidyByte — una app privada de limpieza de fotos en el dispositivo. %2$s</string>
+    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%s con TidyByte: una app privada de limpieza de fotos en el dispositivo. %s</string>
     <plurals name="x_n_items_cleaned">
         <item quantity="one">%1$s · %2$d elemento limpiado</item>
         <item quantity="many">%1$s · %2$d elementos limpiados</item>
@@ -292,7 +292,7 @@
     <string name="by_year">Por año</string>
     <string name="camera">Cámara</string>
     <string name="can_t_fit">No cabe</string>
-    <string name="can_t_reach_the_size_limit_kept_original">No se alcanza el límite de tamaño — original conservado</string>
+    <string name="can_t_reach_the_size_limit_kept_original">No se alcanza el límite de tamaño: original conservado</string>
     <string name="cancel">Cancelar</string>
     <string name="cancel_compression">Cancelar compresión</string>
     <string name="cancel_new_album">Cancelar álbum nuevo</string>
@@ -344,7 +344,7 @@
     <string name="convert_to_stills_save_space">Convierte a fotos fijas y libera espacio</string>
     <string name="converted_n_of_n_n_failed">Se convirtieron %1$d de %2$d. No se pudieron convertir %3$d.</string>
     <string name="copy_saved">Copia guardada</string>
-    <string name="copy_saved_x_original_kept">Copia guardada (%s) — original conservado</string>
+    <string name="copy_saved_x_original_kept">Copia guardada (%s): original conservado</string>
     <string name="could_not_clear_swipe_history_please_try_again">No se pudo borrar el historial de deslizamientos. Inténtalo de nuevo.</string>
     <string name="could_not_open_the_sign_in_page">No se pudo abrir la página de inicio de sesión.</string>
     <string name="couldn_t_send_feedback">No se pudieron enviar los comentarios</string>
@@ -427,7 +427,7 @@
     <string name="deselect_photo">Deseleccionar foto</string>
     <string name="deselect_video">Deseleccionar vídeo</string>
     <string name="detect_low_quality_photos">Detectar fotos de baja calidad</string>
-    <string name="detected_by_file_name_heuristics_may_include_some_camera_pho">Detectadas por heurística del nombre de archivo — pueden incluir algunas fotos de cámara</string>
+    <string name="detected_by_file_name_heuristics_may_include_some_camera_pho">Detectadas por heurística del nombre de archivo: pueden incluir algunas fotos de cámara</string>
     <string name="device_storage">Almacenamiento del dispositivo</string>
     <string name="discard">Descartar</string>
     <string name="dismiss">Cerrar</string>
@@ -605,7 +605,7 @@
     <string name="no_photos_in_this_category">No hay fotos en esta categoría.</string>
     <string name="no_photos_larger_than_n_mb_lower_the_threshold_or_switch_to">No hay fotos de más de %d MB. Baja el umbral o cambia a Todo/Vídeos.</string>
     <string name="no_savings">Sin ahorro</string>
-    <string name="no_savings_kept_original">Sin ahorro — se conservó el original</string>
+    <string name="no_savings_kept_original">Sin ahorro: se conservó el original</string>
     <string name="no_screen_recordings_were_found">No se encontraron grabaciones de pantalla.</string>
     <string name="no_videos_larger_than_n_mb_lower_the_threshold_or_switch_to">No hay vídeos de más de %d MB. Baja el umbral o cambia a Todo/Fotos.</string>
     <string name="none">Ninguno</string>
@@ -645,7 +645,7 @@
     <string name="opens_the_photo_full_screen">Abre la foto a pantalla completa</string>
     <string name="opens_the_side_by_side_comparison">Abre la comparación en paralelo</string>
     <string name="organize_by_content">Organizar por contenido</string>
-    <string name="original_kept_both_versions_in_your_library">Original conservado — ambas versiones están en tu fototeca</string>
+    <string name="original_kept_both_versions_in_your_library">Original conservado: ambas versiones están en tu fototeca</string>
     <string name="originals_kept">Originales conservados</string>
     <string name="other">Otros</string>
     <string name="out_of_focus_poorly_lit">Desenfocadas y con poca luz</string>
@@ -726,7 +726,7 @@
     <string name="review_low_scoring_photos_lowest_first">Revisa las fotos con puntuación más baja, de menor a mayor</string>
     <string name="review_media_in_chat_albums">Revisa elementos en álbumes de chat</string>
     <string name="review_now">Revisar ahora</string>
-    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">Revisa una foto a la vez. Desliza a la izquierda para eliminarla, a la derecha para conservarla o hacia arriba para guardarla en un álbum — y deshaz cualquier error.</string>
+    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">Revisa una foto a la vez. Desliza a la izquierda para eliminarla, a la derecha para conservarla o hacia arriba para guardarla en un álbum, y deshaz cualquier error.</string>
     <string name="review_photos_and_videos_taken_on_or_before_a_date">Revisa las fotos y los vídeos tomados en una fecha o antes</string>
     <string name="review_photos_from_a_specific_album">Revisa las fotos de un álbum específico</string>
     <string name="review_progress">Progreso de revisión</string>
@@ -832,7 +832,7 @@
     <string name="start_this_deck_over">¿Empezar este mazo de nuevo?</string>
     <string name="start_with_x">Empezar con %s</string>
     <string name="step_1_of_2_saving_copy_n_of_n">Paso 1 de 2 · Guardando copia %1$d de %2$d</string>
-    <string name="still_adding_please_wait_a_moment_and_try_again">Aún añadiendo — espera un momento e inténtalo de nuevo.</string>
+    <string name="still_adding_please_wait_a_moment_and_try_again">Aún añadiendo. Espera un momento e inténtalo de nuevo.</string>
     <string name="still_image">Foto fija</string>
     <string name="stop">Detener</string>
     <string name="storage">Almacenamiento</string>

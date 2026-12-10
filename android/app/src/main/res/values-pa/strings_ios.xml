@@ -15,7 +15,7 @@
     <string name="x_of_n_reviewed">%2$d ਵਿੱਚੋਂ %1$s ਦੀ ਸਮੀਖਿਆ ਹੋਈ</string>
     <string name="x_total">ਕੁੱਲ %s</string>
     <string name="x_used">%s ਵਰਤਿਆ</string>
-    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s TidyByte ਨਾਲ — ਇੱਕ ਨਿੱਜੀ, ਡੀਵਾਈਸ ਉੱਤੇ ਹੀ ਚੱਲਣ ਵਾਲੀ ਫ਼ੋਟੋ ਸਫ਼ਾਈ ਐਪ. %2$s</string>
+    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%s TidyByte ਨਾਲ: ਇੱਕ ਨਿੱਜੀ, ਡੀਵਾਈਸ ਉੱਤੇ ਹੀ ਚੱਲਣ ਵਾਲੀ ਫ਼ੋਟੋ ਸਫ਼ਾਈ ਐਪ. %s</string>
     <plurals name="x_n_items_cleaned">
         <item quantity="one">%1$s · %2$d ਆਈਟਮ ਸਾਫ਼ ਕੀਤੀ</item>
         <item quantity="other">%1$s · %2$d ਆਈਟਮਾਂ ਸਾਫ਼ ਕੀਤੀਆਂ</item>
@@ -252,7 +252,7 @@
     <string name="by_year">ਸਾਲ ਅਨੁਸਾਰ</string>
     <string name="camera">ਕੈਮਰਾ</string>
     <string name="can_t_fit">ਫਿੱਟ ਨਹੀਂ ਹੋ ਸਕਦਾ</string>
-    <string name="can_t_reach_the_size_limit_kept_original">ਆਕਾਰ ਸੀਮਾ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚ ਸਕਿਆ — ਅਸਲੀ ਰੱਖੀ</string>
+    <string name="can_t_reach_the_size_limit_kept_original">ਆਕਾਰ ਸੀਮਾ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚ ਸਕਿਆ, ਅਸਲੀ ਰੱਖੀ</string>
     <string name="cancel">ਰੱਦ ਕਰੋ</string>
     <string name="cancel_compression">ਕੰਪਰੈਸ਼ਨ ਰੱਦ ਕਰੋ</string>
     <string name="cancel_new_album">ਨਵੀਂ ਐਲਬਮ ਰੱਦ ਕਰੋ</string>
@@ -302,7 +302,7 @@
     <string name="convert_to_stills_save_space">ਸਥਿਰ ਫ਼ੋਟੋਆਂ ਵਿੱਚ ਕਨਵਰਟ ਕਰੋ ਅਤੇ ਥਾਂ ਬਚਾਓ</string>
     <string name="converted_n_of_n_n_failed">%1$d ਵਿੱਚੋਂ %2$d ਕਨਵਰਟ ਕੀਤੇ. %3$d ਕਨਵਰਟ ਨਹੀਂ ਕੀਤੇ ਜਾ ਸਕੇ.</string>
     <string name="copy_saved">ਕਾਪੀ ਸੇਵ ਹੋਈ</string>
-    <string name="copy_saved_x_original_kept">ਕਾਪੀ ਸੇਵ ਹੋਈ (%s) — ਅਸਲੀ ਰੱਖੀ</string>
+    <string name="copy_saved_x_original_kept">ਕਾਪੀ ਸੇਵ ਹੋਈ (%s), ਅਸਲੀ ਰੱਖੀ</string>
     <string name="could_not_clear_swipe_history_please_try_again">ਸਵਾਈਪ ਇਤਿਹਾਸ ਸਾਫ਼ ਨਹੀਂ ਹੋ ਸਕਿਆ. ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ.</string>
     <string name="could_not_open_the_sign_in_page">ਸਾਈਨ ਇਨ ਪੇਜ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕਿਆ.</string>
     <string name="couldn_t_send_feedback">ਫੀਡਬੈਕ ਨਹੀਂ ਭੇਜਿਆ ਜਾ ਸਕਿਆ</string>
@@ -379,7 +379,7 @@
     <string name="deselect_photo">ਫ਼ੋਟੋ ਅਣਚੁਣੀ ਕਰੋ</string>
     <string name="deselect_video">ਵੀਡੀਓ ਅਣਚੁਣਿਆ ਕਰੋ</string>
     <string name="detect_low_quality_photos">ਘਟੀਆ ਗੁਣਵੱਤਾ ਵਾਲੀਆਂ ਫ਼ੋਟੋਆਂ ਪਛਾਣੋ</string>
-    <string name="detected_by_file_name_heuristics_may_include_some_camera_pho">ਫ਼ਾਈਲ ਨਾਮ ਦੇ ਅੰਦਾਜ਼ੇ ਤੋਂ ਪਛਾਣਿਆ — ਇਸ ਵਿੱਚ ਕੁਝ ਕੈਮਰਾ ਫ਼ੋਟੋਆਂ ਹੋ ਸਕਦੀਆਂ ਹਨ</string>
+    <string name="detected_by_file_name_heuristics_may_include_some_camera_pho">ਫ਼ਾਈਲ ਨਾਮ ਦੇ ਅੰਦਾਜ਼ੇ ਤੋਂ ਪਛਾਣਿਆ, ਇਸ ਵਿੱਚ ਕੁਝ ਕੈਮਰਾ ਫ਼ੋਟੋਆਂ ਹੋ ਸਕਦੀਆਂ ਹਨ</string>
     <string name="device_storage">ਡੀਵਾਈਸ ਸਟੋਰੇਜ</string>
     <string name="discard">ਤਿਆਗ ਦਿਓ</string>
     <string name="dismiss">ਬੰਦ ਕਰੋ</string>
@@ -556,7 +556,7 @@
     <string name="no_photos_in_this_category">ਇਸ ਸ਼੍ਰੇਣੀ ਵਿੱਚ ਕੋਈ ਫ਼ੋਟੋ ਨਹੀਂ.</string>
     <string name="no_photos_larger_than_n_mb_lower_the_threshold_or_switch_to">%d MB ਤੋਂ ਵੱਡੀਆਂ ਫ਼ੋਟੋਆਂ ਨਹੀਂ. ਹੱਦ ਘਟਾਓ ਜਾਂ ਸਭ/ਵੀਡੀਓ ਉੱਤੇ ਜਾਓ.</string>
     <string name="no_savings">ਕੋਈ ਬਚਤ ਨਹੀਂ</string>
-    <string name="no_savings_kept_original">ਕੋਈ ਬਚਤ ਨਹੀਂ — ਅਸਲੀ ਰੱਖੀ</string>
+    <string name="no_savings_kept_original">ਕੋਈ ਬਚਤ ਨਹੀਂ, ਅਸਲੀ ਰੱਖੀ</string>
     <string name="no_screen_recordings_were_found">ਕੋਈ ਸਕਰੀਨ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਮਿਲੀ.</string>
     <string name="no_videos_larger_than_n_mb_lower_the_threshold_or_switch_to">%d MB ਤੋਂ ਵੱਡੇ ਵੀਡੀਓ ਨਹੀਂ. ਹੱਦ ਘਟਾਓ ਜਾਂ ਸਭ/ਫ਼ੋਟੋ ਟੈਬ ਉੱਤੇ ਜਾਓ.</string>
     <string name="none">ਕੋਈ ਨਹੀਂ</string>
@@ -596,7 +596,7 @@
     <string name="opens_the_photo_full_screen">ਫ਼ੋਟੋ ਨੂੰ ਪੂਰੀ ਸਕਰੀਨ ਵਿੱਚ ਖੋਲ੍ਹਦਾ ਹੈ</string>
     <string name="opens_the_side_by_side_comparison">ਨਾਲ-ਨਾਲ ਤੁਲਨਾ ਖੋਲ੍ਹਦਾ ਹੈ</string>
     <string name="organize_by_content">ਸਮੱਗਰੀ ਅਨੁਸਾਰ ਸੰਗਠਿਤ ਕਰੋ</string>
-    <string name="original_kept_both_versions_in_your_library">ਅਸਲੀ ਰੱਖੀ — ਦੋਵੇਂ ਰੂਪ ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਹਨ</string>
+    <string name="original_kept_both_versions_in_your_library">ਅਸਲੀ ਰੱਖੀ, ਦੋਵੇਂ ਰੂਪ ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਹਨ</string>
     <string name="originals_kept">ਅਸਲੀ ਫ਼ਾਈਲਾਂ ਰੱਖੀਆਂ</string>
     <string name="other">ਹੋਰ</string>
     <string name="out_of_focus_poorly_lit">ਧੁੰਦਲੀਆਂ ਅਤੇ ਘੱਟ ਰੌਸ਼ਨੀ ਵਾਲੀਆਂ</string>
@@ -677,7 +677,7 @@
     <string name="review_low_scoring_photos_lowest_first">ਘੱਟ ਸਕੋਰ ਵਾਲੀਆਂ ਫ਼ੋਟੋਆਂ ਦੀ ਸਮੀਖਿਆ ਕਰੋ, ਸਭ ਤੋਂ ਘੱਟ ਪਹਿਲਾਂ</string>
     <string name="review_media_in_chat_albums">ਚੈਟ ਐਲਬਮਾਂ ਵਿੱਚ ਮੀਡੀਆ ਦੀ ਸਮੀਖਿਆ ਕਰੋ</string>
     <string name="review_now">ਹੁਣ ਸਮੀਖਿਆ ਕਰੋ</string>
-    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">ਇੱਕ ਵਾਰ ਵਿੱਚ ਇੱਕ ਫ਼ੋਟੋ ਵੇਖੋ. ਮਿਟਾਉਣ ਲਈ ਖੱਬੇ, ਰੱਖਣ ਲਈ ਸੱਜੇ ਜਾਂ ਐਲਬਮ ਵਿੱਚ ਪਾਉਣ ਲਈ ਉੱਪਰ ਸਵਾਈਪ ਕਰੋ — ਅਤੇ ਗਲਤੀ ਨਾਲ ਕੀਤਾ ਕੁਝ ਵੀ ਵਾਪਸ ਲਵੋ.</string>
+    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">ਇੱਕ ਵਾਰ ਵਿੱਚ ਇੱਕ ਫ਼ੋਟੋ ਵੇਖੋ. ਮਿਟਾਉਣ ਲਈ ਖੱਬੇ, ਰੱਖਣ ਲਈ ਸੱਜੇ ਜਾਂ ਐਲਬਮ ਵਿੱਚ ਪਾਉਣ ਲਈ ਉੱਪਰ ਸਵਾਈਪ ਕਰੋ, ਅਤੇ ਗਲਤੀ ਨਾਲ ਕੀਤਾ ਕੁਝ ਵੀ ਵਾਪਸ ਲਵੋ.</string>
     <string name="review_photos_and_videos_taken_on_or_before_a_date">ਕਿਸੇ ਤਾਰੀਖ਼ ਨੂੰ ਜਾਂ ਉਸ ਤੋਂ ਪਹਿਲਾਂ ਖਿੱਚੀਆਂ ਫ਼ੋਟੋਆਂ ਅਤੇ ਵੀਡੀਓ ਦੀ ਸਮੀਖਿਆ ਕਰੋ</string>
     <string name="review_photos_from_a_specific_album">ਕਿਸੇ ਖ਼ਾਸ ਐਲਬਮ ਦੀਆਂ ਫ਼ੋਟੋਆਂ ਦੀ ਸਮੀਖਿਆ ਕਰੋ</string>
     <string name="review_progress">ਸਮੀਖਿਆ ਦੀ ਪ੍ਰਗਤੀ</string>
@@ -783,7 +783,7 @@
     <string name="start_this_deck_over">ਕੀ ਇਹ ਡੈੱਕ ਸ਼ੁਰੂ ਤੋਂ ਸ਼ੁਰੂ ਕਰਨਾ ਹੈ?</string>
     <string name="start_with_x">%s ਨਾਲ ਸ਼ੁਰੂ ਕਰੋ</string>
     <string name="step_1_of_2_saving_copy_n_of_n">ਕਦਮ 1 / 2 · %1$d/%2$d ਕਾਪੀ ਸੇਵ ਹੋ ਰਹੀ ਹੈ</string>
-    <string name="still_adding_please_wait_a_moment_and_try_again">ਹਾਲੇ ਸ਼ਾਮਲ ਕਰ ਰਹੇ ਹਾਂ — ਕਿਰਪਾ ਕਰਕੇ ਥੋੜ੍ਹੀ ਦੇਰ ਉਡੀਕੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ.</string>
+    <string name="still_adding_please_wait_a_moment_and_try_again">ਹਾਲੇ ਸ਼ਾਮਲ ਕਰ ਰਹੇ ਹਾਂ, ਕਿਰਪਾ ਕਰਕੇ ਥੋੜ੍ਹੀ ਦੇਰ ਉਡੀਕੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ.</string>
     <string name="still_image">ਸਥਿਰ ਫ਼ੋਟੋ</string>
     <string name="stop">ਰੋਕੋ</string>
     <string name="storage">ਸਟੋਰੇਜ</string>

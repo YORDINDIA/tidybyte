@@ -15,7 +15,7 @@
     <string name="x_of_n_reviewed">נסקרו %1$s מתוך %2$d</string>
     <string name="x_total">%s בסך הכול</string>
     <string name="x_used">%s בשימוש</string>
-    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s עם TidyByte — אפליקציה פרטית לניקוי תמונות, על המכשיר. %2$s</string>
+    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%s עם TidyByte: אפליקציה פרטית לניקוי תמונות, על המכשיר. %s</string>
     <plurals name="x_n_items_cleaned">
         <item quantity="one">%1$s · פריט %2$d נוקה</item>
         <item quantity="two">%1$s · %2$d פריטים נוקו</item>
@@ -292,7 +292,7 @@
     <string name="by_year">לפי שנה</string>
     <string name="camera">מצלמה</string>
     <string name="can_t_fit">לא נכנס למגבלה</string>
-    <string name="can_t_reach_the_size_limit_kept_original">לא ניתן להגיע למגבלת הגודל — נשמר המקורי</string>
+    <string name="can_t_reach_the_size_limit_kept_original">לא ניתן להגיע למגבלת הגודל, נשמר המקורי</string>
     <string name="cancel">ביטול</string>
     <string name="cancel_compression">ביטול הכיווץ</string>
     <string name="cancel_new_album">ביטול אלבום חדש</string>
@@ -344,7 +344,7 @@
     <string name="convert_to_stills_save_space">המר לתמונות סטטיות ופנה מקום</string>
     <string name="converted_n_of_n_n_failed">הומרו %1$d מתוך %2$d. %3$d לא ניתן היה להמיר.</string>
     <string name="copy_saved">העותק נשמר</string>
-    <string name="copy_saved_x_original_kept">העותק נשמר (%s) — נשמר המקורי</string>
+    <string name="copy_saved_x_original_kept">העותק נשמר (%s), נשמר המקורי</string>
     <string name="could_not_clear_swipe_history_please_try_again">לא ניתן לנקות את היסטוריית ההחלקות. נסה שוב.</string>
     <string name="could_not_open_the_sign_in_page">לא ניתן לפתוח את עמוד הכניסה.</string>
     <string name="couldn_t_send_feedback">לא ניתן לשלוח משוב</string>
@@ -427,7 +427,7 @@
     <string name="deselect_photo">בטל בחירת תמונה</string>
     <string name="deselect_video">בטל בחירת סרטון</string>
     <string name="detect_low_quality_photos">איתור תמונות באיכות נמוכה</string>
-    <string name="detected_by_file_name_heuristics_may_include_some_camera_pho">זוהה לפי ניתוח שם הקובץ — עשוי לכלול גם תמונות מצלמה</string>
+    <string name="detected_by_file_name_heuristics_may_include_some_camera_pho">זוהה לפי ניתוח שם הקובץ, עשוי לכלול גם תמונות מצלמה</string>
     <string name="device_storage">אחסון המכשיר</string>
     <string name="discard">ביטול הבחירות</string>
     <string name="dismiss">סגור</string>
@@ -605,7 +605,7 @@
     <string name="no_photos_in_this_category">אין תמונות בקטגוריה הזו.</string>
     <string name="no_photos_larger_than_n_mb_lower_the_threshold_or_switch_to">אין תמונות גדולות מ-%d MB. הורד את הסף או עבור אל \"הכול\"/\"סרטונים\".</string>
     <string name="no_savings">אין חיסכון</string>
-    <string name="no_savings_kept_original">אין חיסכון — נשמר המקורי</string>
+    <string name="no_savings_kept_original">אין חיסכון, נשמר המקורי</string>
     <string name="no_screen_recordings_were_found">לא נמצאו הקלטות מסך.</string>
     <string name="no_videos_larger_than_n_mb_lower_the_threshold_or_switch_to">אין סרטונים גדולים מ-%d MB. הורד את הסף או עבור אל \"הכול\"/\"תמונות\".</string>
     <string name="none">ללא</string>
@@ -645,7 +645,7 @@
     <string name="opens_the_photo_full_screen">פותח את התמונה במסך מלא</string>
     <string name="opens_the_side_by_side_comparison">פותח השוואה זה לצד זה</string>
     <string name="organize_by_content">סידור לפי תוכן</string>
-    <string name="original_kept_both_versions_in_your_library">המקורי נשמר — שתי הגרסאות בספרייה שלך</string>
+    <string name="original_kept_both_versions_in_your_library">המקורי נשמר, שתי הגרסאות בספרייה שלך</string>
     <string name="originals_kept">מקוריים נשמרו</string>
     <string name="other">אחר</string>
     <string name="out_of_focus_poorly_lit">לא ממוקדות ובתאורה לקויה</string>
@@ -726,7 +726,7 @@
     <string name="review_low_scoring_photos_lowest_first">סקור תמונות עם ציון נמוך, מהנמוך לגבוה</string>
     <string name="review_media_in_chat_albums">סקור מדיה באלבומי צ\'אט</string>
     <string name="review_now">סקור כעת</string>
-    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">סקור תמונה אחת בכל פעם. החלק שמאלה כדי למחוק, ימינה כדי לשמור, או למעלה כדי לשייך אותה לאלבום — ואפשר לבטל כל טעות.</string>
+    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">סקור תמונה אחת בכל פעם. החלק ימינה כדי למחוק, שמאלה כדי לשמור, או למעלה כדי לשייך אותה לאלבום. אפשר לבטל כל טעות.</string>
     <string name="review_photos_and_videos_taken_on_or_before_a_date">סקור תמונות וסרטונים שצולמו בתאריך מסוים או לפניו</string>
     <string name="review_photos_from_a_specific_album">סקור תמונות מאלבום מסוים</string>
     <string name="review_progress">התקדמות הסקירה</string>
@@ -832,7 +832,7 @@
     <string name="start_this_deck_over">להתחיל את החבילה הזו מחדש?</string>
     <string name="start_with_x">התחל עם %s</string>
     <string name="step_1_of_2_saving_copy_n_of_n">שלב 1 מתוך 2 · שומר עותק %1$d מתוך %2$d</string>
-    <string name="still_adding_please_wait_a_moment_and_try_again">עדיין מוסיף — המתן רגע ונסה שוב.</string>
+    <string name="still_adding_please_wait_a_moment_and_try_again">עדיין מוסיף, המתן רגע ונסה שוב.</string>
     <string name="still_image">תמונה סטטית</string>
     <string name="stop">עצור</string>
     <string name="storage">אחסון</string>
