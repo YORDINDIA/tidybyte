@@ -73,7 +73,7 @@
     <string name="storage_by_year">По годам</string>
     <string name="storage_by_source">По источникам</string>
     <string name="storage_source_camera">Камера</string>
-    <string name="storage_source_saved_from_apps">Сохранено из приложений</string>
+    <string name="storage_source_saved_from_apps">Из приложений</string>
     <string name="storage_unknown">Неизвестно</string>
     <string name="storage_trend">Размер медиатеки за 30 дней</string>
     <string name="storage_trend_empty">Пока недостаточно данных. TidyByte записывает размер раз в день при открытии приложения.</string>

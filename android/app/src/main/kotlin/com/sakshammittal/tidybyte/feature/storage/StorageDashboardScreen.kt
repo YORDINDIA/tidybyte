@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -266,7 +267,7 @@ private fun LibraryLegendRow(part: LibraryPart, onOpenTool: (CleanupTool) -> Uni
     val tool = part.tool
     val rowModifier = Modifier
         .fillMaxWidth()
-        .height(48.dp)
+        .heightIn(min = 48.dp)
         .let { if (tool != null) it.clickable { onOpenTool(tool) } else it }
     Row(rowModifier, verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(10.dp).clip(RoundedCornerShape(2.dp)).background(part.color))
@@ -408,7 +409,7 @@ private fun WhereSection(
         }
         groups.forEach { group ->
             Row(
-                Modifier.fillMaxWidth().height(48.dp).clickable { onOpenSwipe(group.keys) },
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onOpenSwipe(group.keys) },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(groupLabel(group.key), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
