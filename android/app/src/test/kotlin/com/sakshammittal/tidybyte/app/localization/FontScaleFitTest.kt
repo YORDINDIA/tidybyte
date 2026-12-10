@@ -253,11 +253,11 @@ class FontScaleFitTest {
         )
     }
 
-    @Test @Config(qualifiers = "ar-w412dp-h915dp") fun arabicStorageClip() = storageClips(setOf("الصور المتحركة"))
-    @Test @Config(qualifiers = "ru-w412dp-h915dp") fun russianStorageClip() = storageClips(setOf("Движущиеся фото"))
-    @Test @Config(qualifiers = "de-w412dp-h915dp") fun germanStorageClip() = storageClips(setOf("Bewegungsfotos"))
-    @Test @Config(qualifiers = "ta-w412dp-h915dp") fun tamilStorageClip() = storageClips(setOf("வீடியோக்கள்", "ஸ்கிரீன்ஷாட்கள்", "மோஷன் புகைப்படங்கள்"))
-    @Test @Config(qualifiers = "ml-w412dp-h915dp") fun malayalamStorageClip() = storageClips(setOf("വീഡിയോകൾ", "സ്ക്രീൻഷോട്ടുകൾ", "മോഷൻ ഫോട്ടോകൾ"))
+    @Test @Config(qualifiers = "ar-w412dp-h915dp") fun arabicStorageClip() = storageClips(setOf())
+    @Test @Config(qualifiers = "ru-w412dp-h915dp") fun russianStorageClip() = storageClips(setOf())
+    @Test @Config(qualifiers = "de-w412dp-h915dp") fun germanStorageClip() = storageClips(setOf())
+    @Test @Config(qualifiers = "ta-w412dp-h915dp") fun tamilStorageClip() = storageClips(setOf())
+    @Test @Config(qualifiers = "ml-w412dp-h915dp") fun malayalamStorageClip() = storageClips(setOf())
 
     /** Recently Deleted, with nothing selected and with one row selected (the restore bar). */
     private fun recentlyDeletedClips() {
