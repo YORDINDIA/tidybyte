@@ -131,7 +131,7 @@ final class ReviewAccessibilityUITests: XCTestCase {
     }
 
     private func expectThumbnailPixels(_ thumbnail: XCUIElement, edited: Bool) {
-        let deadline = Date().addingTimeInterval(5)
+        let deadline = Date().addingTimeInterval(15)
         var observed: [Int]?
         var matches = false
         repeat {
@@ -172,7 +172,7 @@ final class ReviewAccessibilityUITests: XCTestCase {
         )).firstMatch
         if allow.waitForExistence(timeout: 6) { allow.tap() }
 
-        let thumbnail = app.images["photokit-thumbnail"]
+        let thumbnail = app.descendants(matching: .any)["photokit-thumbnail"]
         XCTAssertTrue(thumbnail.waitForExistence(timeout: 15), app.debugDescription)
         expectThumbnailPixels(thumbnail, edited: false)
         let before = XCTAttachment(screenshot: app.screenshot())

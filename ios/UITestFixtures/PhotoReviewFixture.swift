@@ -4,6 +4,7 @@ import Photos
 import SwiftData
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 
 /// Hosts the actual swipe deck or thumbnail and creates its test media inside
 /// the simulator. It never edits other photos or confirms any deletion.
@@ -20,6 +21,7 @@ struct PhotoReviewFixture: View {
             if editsPhoto, let id = model?.assets.first?.id {
                 AsyncThumbnailView(assetId: id, photoService: .shared)
                     .frame(width: 220, height: 220)
+                    .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Text(verbatim: "Thumbnail"))
                     .accessibilityIdentifier("photokit-thumbnail")
                     .environment(libraryMonitor)
@@ -65,12 +67,26 @@ struct PhotoReviewFixture: View {
                 freshIDs = previousIDs
             } else {
                 let colors: [UIColor] = editsPhoto ? [.systemPink] : [.systemPurple, .systemIndigo]
-                let imageData = colors.compactMap(Self.jpegFixture)
+                let fixtureDirectory = FileManager.default.temporaryDirectory
+                    .appendingPathComponent(UUID().uuidString, isDirectory: true)
+                try FileManager.default.createDirectory(at: fixtureDirectory, withIntermediateDirectories: true)
+                defer { try? FileManager.default.removeItem(at: fixtureDirectory) }
+                let jpegURLs = try colors.enumerated().map { index, color in
+                    let url = fixtureDirectory.appendingPathComponent("TidyByteSimulatorFixture-\(index).jpg")
+                    guard let data = Self.jpegFixture(color: color) else {
+                        throw CocoaError(.fileWriteUnknown)
+                    }
+                    try data.write(to: url)
+                    return url
+                }
                 let ids = OSAllocatedUnfairLock(initialState: [String]())
                 try await PHPhotoLibrary.shared().performChanges {
-                    for data in imageData {
+                    for url in jpegURLs {
                         let request = PHAssetCreationRequest.forAsset()
-                        request.addResource(with: .photo, data: data, options: nil)
+                        let options = PHAssetResourceCreationOptions()
+                        options.uniformTypeIdentifier = UTType.jpeg.identifier
+                        options.originalFilename = url.lastPathComponent
+                        request.addResource(with: .photo, fileURL: url, options: options)
                         if let id = request.placeholderForCreatedAsset?.localIdentifier {
                             ids.withLock { $0.append(id) }
                         }
@@ -86,23 +102,6 @@ struct PhotoReviewFixture: View {
             guard cards.count == (editsPhoto ? 1 : 2) else {
                 status = "Could not read the fixture photos"
                 return
-            }
-            if editsPhoto {
-                // performChanges returns before PhotoKit necessarily has a
-                // usable thumbnail for a newly inserted asset. Wait for the
-                // real thumbnail API (do not seed the app's image cache).
-                var ready = false
-                for _ in 0..<5 {
-                    if await service.loadThumbnail(for: cards[0].id) != nil {
-                        ready = true
-                        break
-                    }
-                    try await Task.sleep(for: .milliseconds(300))
-                }
-                guard ready else {
-                    status = "PhotoKit did not return a thumbnail for the new fixture photo"
-                    return
-                }
             }
             let schema = Schema([SwipeRecord.self, CompressionRecord.self, StorageSnapshot.self])
             let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)

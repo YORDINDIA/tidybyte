@@ -333,6 +333,20 @@ struct SwipeCardDeck: View {
             // card doesn't span the full width of an iPad. The cap is a no-op on
             // iPhone (screen is narrower than 560pt), preserving the 16pt inset.
             cardStack
+                .focusable()
+                .focused($keyboardDeckFocused)
+                .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow], phases: .down) { press in
+                    // The card stack is a focus target separate from the action buttons.
+                    // When the user tabs to a button, arrows remain native navigation.
+                    guard keyboardDeckFocused, press.modifiers.isEmpty, !decisionsDisabled,
+                          !isTopCardZoomed, !motion.isDragging,
+                          let direction = [SwipeDirection.delete, .keep, .album, .skip].first(where: {
+                              $0.keyboardShortcut(isRightToLeft: isRightToLeft).key == press.key
+                          }) else { return .ignored }
+                    guard direction != .delete || canDeleteTopCard else { return .handled }
+                    commit(direction)
+                    return .handled
+                }
                 .readableWidth(560)
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
@@ -344,20 +358,13 @@ struct SwipeCardDeck: View {
                 .padding(.top, 12)
                 .padding(.bottom, 8)
         }
-        .focusable(interactions: .edit)
-        .focused($keyboardDeckFocused)
-        .defaultFocus($keyboardDeckFocused, true)
-        .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow], phases: .down) { press in
-            // When the deck has keyboard focus, do not let iOS treat the
-            // arrows as navigation between the action bar's buttons.
-            guard keyboardDeckFocused, press.modifiers.isEmpty, !decisionsDisabled,
-                  !isTopCardZoomed, !motion.isDragging,
-                  let direction = [SwipeDirection.delete, .keep, .album, .skip].first(where: {
-                      $0.keyboardShortcut(isRightToLeft: isRightToLeft).key == press.key
-                  }) else { return .ignored }
-            guard direction != .delete || canDeleteTopCard else { return .handled }
-            commit(direction)
-            return .handled
+        .defaultFocus($keyboardDeckFocused, true, priority: .userInitiated)
+        .task {
+            // Request focus only when opening the deck, not when the card changes
+            // or a user moves focus to an action button.
+            await Task.yield()
+            guard !Task.isCancelled else { return }
+            keyboardDeckFocused = true
         }
         .onAppear {
             // Warm the Taptic Engine so the drag-start impact is not the one

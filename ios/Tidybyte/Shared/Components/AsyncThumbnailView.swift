@@ -94,7 +94,8 @@ struct AsyncThumbnailView: View {
                 let (loaded, isDegraded) = await photoService.loadThumbnailWithQuality(
                     for: assetId,
                     size: targetSize,
-                    contentMode: photoContentMode
+                    contentMode: photoContentMode,
+                    fallbackToLocalDecode: true
                 )
                 guard !Task.isCancelled else { return }
                 guard let loaded else { break }
