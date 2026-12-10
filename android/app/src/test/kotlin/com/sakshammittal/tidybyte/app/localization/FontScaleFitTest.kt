@@ -331,8 +331,8 @@ class FontScaleFitTest {
     @Test @Config(qualifiers = "ar-w412dp-h915dp") fun arabicActivityClip() = activityClips(setOf())
     @Test @Config(qualifiers = "ru-w412dp-h915dp") fun russianActivityClip() = activityClips(setOf())
     @Test @Config(qualifiers = "de-w412dp-h915dp") fun germanActivityClip() = activityClips(setOf())
-    @Test @Config(qualifiers = "ta-w412dp-h915dp") fun tamilActivityClip() = activityClips(setOf("மோஷன் புகைப்படங்கள்", "புகைப்பட சுருக்கம்", "பர்ஸ்ட் புகைப்படங்கள்", "மங்கலான புகைப்படங்கள்", "உரைப் புகைப்படங்கள்", "ஒத்த புகைப்படங்கள்"))
-    @Test @Config(qualifiers = "ml-w412dp-h915dp") fun malayalamActivityClip() = activityClips(setOf("സ്ക്രീൻ റെക്കോർഡിംഗുകൾ"))
+    @Test @Config(qualifiers = "ta-w412dp-h915dp") fun tamilActivityClip() = activityClips(setOf())
+    @Test @Config(qualifiers = "ml-w412dp-h915dp") fun malayalamActivityClip() = activityClips(setOf())
 
     /** Delete confirmation, the delete bar, and the originals-kept dialog, over the counts that select each plural. */
     private fun deleteDialogsClips() {

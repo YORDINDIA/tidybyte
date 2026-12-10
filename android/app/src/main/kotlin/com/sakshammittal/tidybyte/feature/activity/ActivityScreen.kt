@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -169,7 +170,7 @@ private fun ByKind(summary: LedgerSummary) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         Text(stringResource(R.string.activity_by_kind), style = MaterialTheme.typography.titleMedium)
         summary.byKind.forEach { total ->
-            Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(kindLabel(total.kind), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                 Text(
                     pluralStringResource(R.plurals.activity_items, total.itemCount, total.itemCount),
