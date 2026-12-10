@@ -1439,7 +1439,7 @@ Entries above that conflict with this section are superseded by it.
 
 6. **TalkBack: NOT VERIFIED (method).** Under TalkBack `input tap` moves focus and does not activate. A double-tap activates the focused node. The dump showed only the top bar (Swipe, Exit, Cleanup, Storage, Settings). The cause (TalkBack focus, or the deck still loading) is not established. The card content is not known to be missing from the accessibility tree: part A dumps show the card content-desc under normal access. Custom actions were not seen.
 
-7. **Item 4: finding.** The poll sampled for about 110 s. The labels had no scan text and no percentage. The library-changed notice appears only at the end of the analysis (about 125 s after the cold open, 4 min after... see item 4 table; the push was at 17:47:41 and the notice at 17:49:38).
+7. **Item 4: finding.** The poll sampled for about 110 s. The labels had no scan text and no percentage. The library-changed notice appears only at the end of the analysis (about 125 s after the cold open at 17:47:33; the push was at 17:47:41 and the notice at 17:49:38).
 
 8. **Largest First (item 1, part B): expected behaviour, not a defect.** The deck holds undecided items only: 4,688 against a 4,702 library. The 96.58 MB `large_3_32s.mp4` is absent because one of the early Not Swiped Yet cards probably decided it (not traced).
 
