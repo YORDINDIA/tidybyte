@@ -409,7 +409,7 @@ private fun WhereSection(
         }
         groups.forEach { group ->
             Row(
-                Modifier.fillMaxWidth().height(48.dp).clickable { onOpenSwipe(group.keys) },
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onOpenSwipe(group.keys) },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(groupLabel(group.key), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
