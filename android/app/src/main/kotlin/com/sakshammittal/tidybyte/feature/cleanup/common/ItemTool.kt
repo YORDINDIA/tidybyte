@@ -72,9 +72,11 @@ abstract class ItemListViewModel(
         handle[SORT] = sort
     }
 
-    fun toggle(item: MediaItem) = setMarks(marks.value.toggle(item.key))
+    fun toggle(item: MediaItem) {
+        if (!isKept(item.key)) setMarks(marks.value.toggle(item.key))
+    }
 
-    fun selectAll(items: List<MediaItem>) = setMarks(marks.value.selectAll(items.map { it.key }))
+    fun selectAll(items: List<MediaItem>) = setMarks(marks.value.selectAll(items.filterNot { isKept(it.key) }.map { it.key }))
 
     fun deselectAll(items: List<MediaItem>) = setMarks(marks.value.deselectAll(items.map { it.key }))
 
@@ -100,6 +102,9 @@ abstract class ItemListViewModel(
 
     /** The snackbar's Restore put [keys] back. A query tool reads them again on the library change that follows. */
     protected open fun restored(keys: Set<String>) = Unit
+
+    /** A row that stays listed as converted (ItemToolViewModel keepCompleted). It cannot be marked. */
+    protected open fun isKept(key: String) = false
 
     // One LongArray of IDs per volume: 8 bytes a mark, so Select All on 25,000 items stays far under the Binder limit.
     private fun setMarks(selection: Selection) {
@@ -131,14 +136,20 @@ abstract class ItemToolViewModel(
     appScope: CoroutineScope,
     defaultSort: ItemSort,
     private val query: suspend MediaRepository.() -> List<MediaItem>,
+    /** Off for every tool but Motion Photos: [complete] keeps a converted row listed, with its item, until [reload]. */
+    private val keepCompleted: Boolean = false,
 ) : ItemListViewModel(handle, flow, tool, appScope, defaultSort) {
     private val reloads = MutableStateFlow(0)
+
+    // keepCompleted only. Declared before init: the query can publish during construction.
+    private val listedByKey = HashMap<String, MediaItem>()
+    private val completedKeys = HashSet<String>()
 
     init {
         viewModelScope.launch {
             combine(media.epoch, reloads) { epoch, reload -> epoch to reload }.collectLatest {
                 try {
-                    publish(media.query())
+                    publish(listed(media.query()))
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -149,9 +160,33 @@ abstract class ItemToolViewModel(
         }
     }
 
-    /** The query runs again. */
+    /** The query runs again. A reload is a fresh load: the converted rows leave the list. */
     override fun reload() {
+        completedKeys.clear()
+        listedByKey.clear()
         reloads.value++
+    }
+
+    override fun isKept(key: String) = key in completedKeys
+
+    /**
+     * The converted rows [keys] stay listed with their items, and cannot be marked, until [reload]. A key whose item has
+     * not been listed is ignored. Off unless keepCompleted.
+     */
+    protected fun complete(keys: Collection<String>) {
+        if (!keepCompleted) return
+        val added = keys.filter { it in listedByKey && completedKeys.add(it) }
+        if (added.isEmpty()) return
+        deselectAll(added.map { listedByKey.getValue(it) })
+        items.value?.let { publish(listed(it)) }
+    }
+
+    /** [result] plus the converted rows that the query no longer returns. Caches every listed item when keepCompleted. */
+    private fun listed(result: List<MediaItem>): List<MediaItem> {
+        if (!keepCompleted) return result
+        result.forEach { listedByKey[it.key] = it }
+        val keys = result.mapTo(HashSet()) { it.key }
+        return result + completedKeys.filter { it !in keys }.mapNotNull { listedByKey[it] }
     }
 
     private companion object {
