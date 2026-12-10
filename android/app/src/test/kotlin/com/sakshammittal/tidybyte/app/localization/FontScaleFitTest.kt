@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.activity.ComponentActivity
@@ -68,10 +69,53 @@ import com.sakshammittal.tidybyte.feature.swipe.completion.SessionCompletion
 import com.sakshammittal.tidybyte.feature.swipe.session.SessionEnd
 import com.sakshammittal.tidybyte.feature.swipe.session.SessionEndPanel
 import com.sakshammittal.tidybyte.feature.swipe.session.SessionStats
+import com.sakshammittal.tidybyte.feature.cleanup.common.CleanupToolScreen
+import com.sakshammittal.tidybyte.feature.cleanup.common.GroupList
+import com.sakshammittal.tidybyte.feature.cleanup.common.ItemSort
+import com.sakshammittal.tidybyte.feature.cleanup.common.MediaGroup
+import com.sakshammittal.tidybyte.feature.cleanup.common.Selection
+import com.sakshammittal.tidybyte.feature.cleanup.common.ToolPhase
+import com.sakshammittal.tidybyte.feature.cleanup.motionphotos.MotionPhotoScreen
+import com.sakshammittal.tidybyte.feature.cleanup.motionphotos.MotionPhotoViewModel
+import com.sakshammittal.tidybyte.feature.cleanup.textphotos.TextPhotoScanner
+import com.sakshammittal.tidybyte.feature.cleanup.textphotos.TextPhotosScreen
+import com.sakshammittal.tidybyte.feature.cleanup.textphotos.TextPhotosViewModel
+import com.sakshammittal.tidybyte.feature.cleanup.videocompression.CompressionHistoryScreen
+import com.sakshammittal.tidybyte.feature.swipe.deck.DeckCard
+import com.sakshammittal.tidybyte.feature.swipe.deck.DeckHarness
+import com.sakshammittal.tidybyte.feature.swipe.motion.MotionReviewContent
+import com.sakshammittal.tidybyte.feature.swipe.motion.MotionReviewDeck
+import com.sakshammittal.tidybyte.core.analysis.api.MotionPhotoInfo
+import com.sakshammittal.tidybyte.core.analysis.api.TextAmount
+import com.sakshammittal.tidybyte.core.data.db.CompressionMediaType
+import com.sakshammittal.tidybyte.core.data.db.CompressionOutcome
+import com.sakshammittal.tidybyte.core.data.db.CompressionRecord
+import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
+import com.sakshammittal.tidybyte.core.platform.Formatters
+import com.sakshammittal.tidybyte.core.work.compression.CompressionFixture
+import com.sakshammittal.tidybyte.core.work.compression.EncodeResult
+import com.sakshammittal.tidybyte.core.work.compression.Encoder
+import com.sakshammittal.tidybyte.fakes.FakeAccessRepository
+import com.sakshammittal.tidybyte.fakes.FakeAnalysisEngine
+import com.sakshammittal.tidybyte.fakes.FakeCleanupLedger
+import com.sakshammittal.tidybyte.fakes.FakeMediaMutations
+import com.sakshammittal.tidybyte.fakes.FakeMediaRepository
+import com.sakshammittal.tidybyte.fakes.FakeScanRepository
 import com.sakshammittal.tidybyte.fakes.FakeThumbnailLoader
 import com.sakshammittal.tidybyte.fakes.mediaItem
+import java.io.File
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.ZoneOffset
+import java.time.ZonedDateTime
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
+import androidx.lifecycle.SavedStateHandle
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -494,6 +538,357 @@ class FontScaleFitTest {
     @Test @Config(qualifiers = "de-w412dp-h915dp") fun germanGooglePhotosClip() = googlePhotosClips()
     @Test @Config(qualifiers = "ta-w412dp-h915dp") fun tamilGooglePhotosClip() = googlePhotosClips()
     @Test @Config(qualifiers = "ml-w412dp-h915dp") fun malayalamGooglePhotosClip() = googlePhotosClips()
+
+    // ---- AND-47 length pass round 3: screens that had no clip check, at font scale 1.3 -------------------------------
+
+    /** The cleanup tool shell: idle, scanning, empty, failed, and results with the partial-access banner. */
+    private fun cleanupToolClips() {
+        val states = listOf(
+            ToolPhase.Idle,
+            ToolPhase.Scanning(0.37f),
+            ToolPhase.Empty,
+            ToolPhase.Failed(IllegalStateException("The library could not be read.")),
+            ToolPhase.Results,
+        )
+        val scan = scanStates(states) { phase ->
+            CleanupToolScreen(
+                title = context.getString(R.string.screenshots),
+                icon = R.drawable.ic_screenshot,
+                explainer = context.getString(R.string.review_clean_up_screenshots),
+                emptyBody = context.getString(R.string.you_don_t_have_any_screenshots_in_your_library),
+                phase = phase,
+                selected = emptyList(),
+                onDelete = {},
+                snackbar = remember { SnackbarHostState() },
+                onScan = {},
+                onCancel = {},
+                onBack = {},
+                partialAccess = phase == ToolPhase.Results,
+                skipped = if (phase == ToolPhase.Results) 12 else 0,
+                onReviewInSwipe = {},
+                results = {},
+            )
+        }
+        scan.assertFits(
+            mapOf(
+                "screenshots" to s(R.string.screenshots),
+                "review_clean_up_screenshots" to s(R.string.review_clean_up_screenshots),
+                "start_scan" to s(R.string.start_scan),
+                "cancel" to s(R.string.cancel),
+                "cleanup_nothing_found" to s(R.string.cleanup_nothing_found),
+                "you_don_t_have_any_screenshots_in_your_library" to s(R.string.you_don_t_have_any_screenshots_in_your_library),
+                "scan_again" to s(R.string.scan_again),
+                "something_went_wrong" to s(R.string.something_went_wrong),
+                "try_again" to s(R.string.try_again),
+                "review_with_swipe" to s(R.string.review_with_swipe),
+                "cleanup_n_skipped" to p(R.plurals.cleanup_n_skipped),
+            ),
+        )
+    }
+
+    @Test @Config(qualifiers = "ar-w412dp-h915dp") fun arabicCleanupToolClip() = cleanupToolClips()
+    @Test @Config(qualifiers = "ru-w412dp-h915dp") fun russianCleanupToolClip() = cleanupToolClips()
+    @Test @Config(qualifiers = "de-w412dp-h915dp") fun germanCleanupToolClip() = cleanupToolClips()
+    @Test @Config(qualifiers = "ta-w412dp-h915dp") fun tamilCleanupToolClip() = cleanupToolClips()
+    @Test @Config(qualifiers = "ml-w412dp-h915dp") fun malayalamCleanupToolClip() = cleanupToolClips()
+
+    /** Motion Photos: the list with its estimate, then one mark, which shows the bar with Convert All and the switch. */
+    private fun motionPhotoClips() {
+        val fixture = CompressionFixture()
+        val appScope = CoroutineScope(Dispatchers.Unconfined + Job())
+        try {
+            val analysis = FakeAnalysisEngine()
+            // Nothing converts in these renders.
+            val encoder = object : Encoder {
+                override val mediaType = CompressionMediaType.MotionPhoto
+                override fun preset(item: MediaItem) = "still"
+                override suspend fun encode(original: MediaItem, out: File): EncodeResult? = null
+            }
+            fun motion(id: Long, name: String, bytes: Long) =
+                mediaItem(id, name, mimeType = "image/jpeg", sizeBytes = bytes, dateTakenMs = 1_700_000_000_000 + id * 86_400_000)
+                    .copy(width = 4032, height = 3024)
+            val items = runBlocking {
+                fixture.seed(motion(1, "PXL_20260102_181502123.MP.jpg", 9_400_000), motion(2, "PXL_20251224_093011456.MP.jpg", 6_100_000))
+            }
+            items.forEach { analysis.motionPhotos[it.key] = MotionPhotoInfo(3_200_000, 3_200_000, null) }
+            val vm = MotionPhotoViewModel(
+                SavedStateHandle(),
+                fixture.repo,
+                CleanupDeleteFlow(fixture.repo, fixture.access, fixture.mutations, FakeCleanupLedger()),
+                appScope,
+                fixture.runner(),
+                encoder,
+                analysis,
+            ) { _, _ -> error("no preview in renders") }
+            setAt13 { MotionPhotoScreen(vm, FakeThumbnailLoader(), onBack = {}, onOpenHistory = {}) }
+            waitForText(context.getString(R.string.cleanup_motion_saves_x, Formatters.fileSize(context, 3_200_000)))
+            val scan = ClipScan(FONT)
+            scan.record(composeRule)
+            composeRule.runOnIdle { vm.toggle(vm.visible.value!!.first()) }
+            waitForText(context.getString(R.string.delete_originals))
+            settle()
+            scan.record(composeRule)
+            scan.assertFits(
+                mapOf(
+                    "cleanup_motion_saves_x" to s(R.string.cleanup_motion_saves_x),
+                    "cleanup_motion_convert" to s(R.string.cleanup_motion_convert),
+                    "swipe_play_motion" to s(R.string.swipe_play_motion),
+                    "platform_convert_all_live_photos" to s(R.string.platform_convert_all_live_photos),
+                    "delete_originals" to s(R.string.delete_originals),
+                ),
+            )
+        } finally {
+            appScope.cancel()
+            fixture.close()
+        }
+    }
+
+    @Test @Config(qualifiers = "ar-w412dp-h915dp") fun arabicMotionPhotoClip() = motionPhotoClips()
+    @Test @Config(qualifiers = "ru-w412dp-h915dp") fun russianMotionPhotoClip() = motionPhotoClips()
+    @Test @Config(qualifiers = "de-w412dp-h915dp") fun germanMotionPhotoClip() = motionPhotoClips()
+    @Test @Config(qualifiers = "ta-w412dp-h915dp") fun tamilMotionPhotoClip() = motionPhotoClips()
+    @Test @Config(qualifiers = "ml-w412dp-h915dp") fun malayalamMotionPhotoClip() = motionPhotoClips()
+
+    /** Compression history: the totals and a row of every outcome, then the empty history. */
+    private fun compressionHistoryClips(known: Set<String> = emptySet()) {
+        val records = listOf(
+            CompressionRecord(1, "v:1", "v:9", CompressionMediaType.Video, 412_000_000, 96_000_000, "720p", CompressionOutcome.Completed, true, true, 1_733_000_000_000),
+            CompressionRecord(2, "v:2", "v:8", CompressionMediaType.Photo, 6_400_000, 1_900_000, "balanced", CompressionOutcome.Kept, true, false, 1_732_000_000_000),
+            CompressionRecord(3, "v:3", null, CompressionMediaType.Photo, 2_100_000, 0, "max-1000000", CompressionOutcome.Skipped, false, true, 1_731_000_000_000),
+            CompressionRecord(4, "v:4", null, CompressionMediaType.Video, 88_000_000, 0, "1080p", CompressionOutcome.Failed, true, true, 1_730_000_000_000),
+        )
+        val scan = scanStates(listOf(records, emptyList<CompressionRecord>())) { list ->
+            CompressionHistoryScreen(list, ItemSort.Newest, {}, {})
+        }
+        scan.assertFits(
+            mapOf(
+                "compression_history" to s(R.string.compression_history),
+                "n_compressions" to p(R.plurals.n_compressions),
+                "total_saved_x" to s(R.string.total_saved_x),
+                "saved_x" to s(R.string.saved_x),
+                "kept" to s(R.string.kept),
+                "failed" to s(R.string.failed),
+                "no_savings" to s(R.string.no_savings),
+                "no_history" to s(R.string.no_history),
+                "compressed_photos_and_videos_will_appear_here" to s(R.string.compressed_photos_and_videos_will_appear_here),
+            ),
+            known,
+        )
+    }
+
+    @Test @Config(qualifiers = "ar-w412dp-h915dp") fun arabicCompressionHistoryClip() = compressionHistoryClips()
+    @Test @Config(qualifiers = "ru-w412dp-h915dp") fun russianCompressionHistoryClip() = compressionHistoryClips()
+    // Known: the ToolScaffold title (ToolScaffold.kt, maxLines 1, ellipsis) clips in de and ta. Not a length-pass fix.
+    @Test @Config(qualifiers = "de-w412dp-h915dp") fun germanCompressionHistoryClip() = compressionHistoryClips(setOf("Komprimierungsverlauf"))
+    @Test @Config(qualifiers = "ta-w412dp-h915dp") fun tamilCompressionHistoryClip() = compressionHistoryClips(setOf("சுருக்க வரலாறு"))
+    @Test @Config(qualifiers = "ml-w412dp-h915dp") fun malayalamCompressionHistoryClip() = compressionHistoryClips()
+
+    /** Text Photos: idle, scanning, the one-month results with both notes, and the age menu with nothing this old. */
+    private fun textPhotosClips(known: Set<String> = emptySet()) {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        try {
+            var tick = 0L
+            val scans = FakeScanRepository(scope) { ++tick }
+            val access = FakeAccessRepository()
+            val media = FakeMediaRepository()
+            val flow = CleanupDeleteFlow(media, access, FakeMediaMutations(), FakeCleanupLedger())
+            val scannedAt = ZonedDateTime.of(2026, 3, 31, 10, 0, 0, 0, ZoneId.systemDefault())
+            fun ago(days: Long) = scannedAt.minusDays(days).toInstant().toEpochMilli()
+            // Text photos 3 weeks, 2 months and 5 months old; a plain photo; one with no image; one that fails to read.
+            val weeks3 = mediaItem(1, dateTakenMs = ago(21), sizeBytes = 3_000_000)
+            val months2 = mediaItem(2, dateTakenMs = ago(60), sizeBytes = 1_000_000)
+            val months5 = mediaItem(3, dateTakenMs = ago(150), sizeBytes = 2_000_000)
+            val plain = mediaItem(4, dateTakenMs = ago(60))
+            val noImage = mediaItem(5, dateTakenMs = ago(60))
+            val unreadable = mediaItem(6, dateTakenMs = ago(60))
+            var hold: CompletableDeferred<Unit>? = null
+            val scanner = TextPhotoScanner { item ->
+                hold?.await()
+                when (item) {
+                    weeks3, months2, months5 -> TextAmount(120, 6, 0.3f)
+                    plain -> TextAmount(5, 1, 0.01f)
+                    noImage -> null
+                    else -> TextAmount(0, 0, 0f, succeeded = false)
+                }
+            }
+            media.library = listOf(weeks3, months2, months5, plain, noImage, unreadable)
+            val vm = TextPhotosViewModel(SavedStateHandle(), scans, media, access, flow, scope, scanner) { scannedAt.toInstant().toEpochMilli() }
+            setAt13 {
+                TextPhotosScreen(vm, scans, access, FakeThumbnailLoader(), onBack = {}, onReviewInSwipe = { _, _ -> })
+            }
+            val scan = ClipScan(FONT)
+            settle()
+            scan.record(composeRule)
+            hold = CompletableDeferred()
+            composeRule.onNodeWithText(context.getString(R.string.start_scan)).performClick()
+            waitForText(context.getString(R.string.cancel))
+            settle()
+            scan.record(composeRule)
+            hold.complete(Unit)
+            waitForText(context.resources.getQuantityString(R.plurals.n_text_photo, 2, 2))
+            settle()
+            scan.record(composeRule)
+            composeRule.onNodeWithText(context.getString(R.string.older_than_1_month)).performClick()
+            settle()
+            scan.record(composeRule)
+            composeRule.onNodeWithText(context.getString(R.string.older_than_1_year)).performClick()
+            waitForText(context.getString(R.string.all_clear))
+            settle()
+            scan.record(composeRule)
+            scan.assertFits(
+                mapOf(
+                    "notes_tickets_receipts_and_boards_you_photographed_are_often" to
+                        s(R.string.notes_tickets_receipts_and_boards_you_photographed_are_often),
+                    "screenshots_and_favorites_are_not_included" to s(R.string.screenshots_and_favorites_are_not_included),
+                    "start_scan" to s(R.string.start_scan),
+                    "cancel" to s(R.string.cancel),
+                    "n_text_photo" to p(R.plurals.n_text_photo),
+                    "platform_n_photo_had_no_local_analysis_image" to p(R.plurals.platform_n_photo_had_no_local_analysis_image),
+                    "n_photo_could_not_be_analyzed" to p(R.plurals.n_photo_could_not_be_analyzed),
+                    "older_than_1_month" to s(R.string.older_than_1_month),
+                    "older_than_2_weeks" to s(R.string.older_than_2_weeks),
+                    "older_than_3_months" to s(R.string.older_than_3_months),
+                    "older_than_1_year" to s(R.string.older_than_1_year),
+                    "new_scan" to s(R.string.new_scan),
+                    "review_with_swipe" to s(R.string.review_with_swipe),
+                    "sort" to s(R.string.sort),
+                    "all_clear" to s(R.string.all_clear),
+                    "no_photos_full_of_text_are_this_old" to s(R.string.no_photos_full_of_text_are_this_old),
+                ),
+                known,
+            )
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test @Config(qualifiers = "ar-w412dp-h915dp") fun arabicTextPhotosClip() = textPhotosClips()
+    @Test @Config(qualifiers = "ru-w412dp-h915dp") fun russianTextPhotosClip() = textPhotosClips()
+    @Test @Config(qualifiers = "de-w412dp-h915dp") fun germanTextPhotosClip() = textPhotosClips()
+    // Known: the ToolScaffold title (ToolScaffold.kt, maxLines 1, ellipsis) clips in ta and ml. Not a length-pass fix.
+    @Test @Config(qualifiers = "ta-w412dp-h915dp") fun tamilTextPhotosClip() = textPhotosClips(setOf("உரைப் புகைப்படங்கள்"))
+    @Test @Config(qualifiers = "ml-w412dp-h915dp") fun malayalamTextPhotosClip() = textPhotosClips(setOf("ടെക്സ്റ്റ് ഫോട്ടോകൾ"))
+
+    /** The group list: one group marked by the suggestion, one not, each with its Compare and Delete actions. */
+    private fun groupListClips() {
+        val first = (1L..3L).map { mediaItem(it, sizeBytes = 2_000_000) }
+        val second = (4L..5L).map { mediaItem(it, sizeBytes = 2_000_000) }
+        val groups = listOf(MediaGroup("a", first, first.first().key), MediaGroup("b", second, second.first().key))
+        val scan = scanStates(listOf(Unit)) {
+            GroupList(
+                groups = groups,
+                selection = Selection.suggested(groups.take(1)),
+                thumbnails = FakeThumbnailLoader(),
+                caption = { context.getString(R.string.exact) },
+                onToggle = { _, _ -> },
+                onToggleGroup = {},
+                onOpen = {},
+                onDeleteGroup = {},
+            )
+        }
+        scan.assertFits(
+            mapOf(
+                "exact" to s(R.string.exact),
+                "cleanup_deselect" to s(R.string.cleanup_deselect),
+                "select" to s(R.string.select),
+                "compare" to s(R.string.compare),
+                "delete_n" to p(R.plurals.delete_n),
+            ),
+        )
+    }
+
+    @Test @Config(qualifiers = "ar-w412dp-h915dp") fun arabicGroupListClip() = groupListClips()
+    @Test @Config(qualifiers = "ru-w412dp-h915dp") fun russianGroupListClip() = groupListClips()
+    @Test @Config(qualifiers = "de-w412dp-h915dp") fun germanGroupListClip() = groupListClips()
+    @Test @Config(qualifiers = "ta-w412dp-h915dp") fun tamilGroupListClip() = groupListClips()
+    @Test @Config(qualifiers = "ml-w412dp-h915dp") fun malayalamGroupListClip() = groupListClips()
+
+    /**
+     * The swipe deck with four photos, a burst and a Live Photo on the top card. The action labels clear their own
+     * semantics (the circle carries the name), so TextClipCheck cannot read them: the buttons are checked by their
+     * description instead. Their text width is not measured, so a label that clips at 1.3 is not caught here.
+     */
+    private fun swipeDeckClips() {
+        val harness = DeckHarness(listOf(mediaItem(1, isFavorite = true), mediaItem(2, mimeType = "video/mp4"), mediaItem(3), mediaItem(4)))
+        val scan = scanStates(listOf(Unit)) {
+            harness.Deck(cardFor = { DeckCard(it, isBurst = it.id == 1L, isMotionPhoto = it.id == 1L) }, onPlayMotion = {})
+        }
+        listOf(R.string.delete_2, R.string.skip, R.string.undo, R.string.add_to_album, R.string.keep_2).forEach { id ->
+            composeRule.onNodeWithContentDescription(context.getString(id)).assertExists()
+        }
+        scan.assertFits(
+            mapOf(
+                "platform_live_photo" to s(R.string.platform_live_photo),
+                "burst" to s(R.string.burst),
+            ),
+        )
+    }
+
+    @Test @Config(qualifiers = "ar-w412dp-h915dp") fun arabicSwipeDeckClip() = swipeDeckClips()
+    @Test @Config(qualifiers = "ru-w412dp-h915dp") fun russianSwipeDeckClip() = swipeDeckClips()
+    @Test @Config(qualifiers = "de-w412dp-h915dp") fun germanSwipeDeckClip() = swipeDeckClips()
+    @Test @Config(qualifiers = "ta-w412dp-h915dp") fun tamilSwipeDeckClip() = swipeDeckClips()
+    @Test @Config(qualifiers = "ml-w412dp-h915dp") fun malayalamSwipeDeckClip() = swipeDeckClips()
+
+    /**
+     * The Motion Photo review: the deck at its first photo, then the end grid after three decisions. The Keep, Undo and
+     * Convert button labels clear their semantics (ReviewButton, MotionReviewScreen.kt), so they are not measured here.
+     * A clip in one of them is not caught by this check.
+     */
+    private fun motionReviewClips() {
+        val library = (1L..3L).map { mediaItem(it, "PXL_$it.MP.jpg", sizeBytes = 6_000_000) }
+        val keys = library.map { it.key }
+        val items = library.associateBy { it.key }
+        val fresh = MotionReviewDeck(ids = keys)
+        // undoFloor 2: this visit's last decision can still be undone, so the top bar offers Undo.
+        val finished = MotionReviewDeck.of(keys, mapOf(keys[0] to true, keys[1] to false, keys[2] to true)).copy(index = 3, undoFloor = 2)
+        val scan = scanStates(listOf(false, true)) { done ->
+            MotionReviewContent(
+                deck = if (done) finished else fresh,
+                review = done,
+                reviewKeys = if (done) listOf(keys[0], keys[2]) else emptyList(),
+                items = items,
+                shown = if (done) emptySet() else setOf(keys[0]),
+                deleteOriginals = true,
+                thumbnails = FakeThumbnailLoader(),
+                reduceMotion = true,
+                snackbar = remember { SnackbarHostState() },
+                onExit = {},
+                onDecide = { true },
+                onUndo = {},
+                onShown = { _, _ -> },
+                onOpenReview = {},
+                onResume = {},
+                onToggle = {},
+                onDeleteOriginals = {},
+                onConvertNow = {},
+                onDiscard = {},
+                onStartOver = {},
+            )
+        }
+        scan.assertFits(
+            mapOf(
+                "convert" to s(R.string.convert),
+                "keep_2" to s(R.string.keep_2),
+                "platform_live_photo" to s(R.string.platform_live_photo),
+                "undo" to s(R.string.undo),
+                "convert_now" to s(R.string.convert_now),
+                "keep_for_later" to s(R.string.keep_for_later),
+                "discard" to s(R.string.discard),
+                "start_over" to s(R.string.start_over),
+            ),
+        )
+    }
+
+    @Test @Config(qualifiers = "ar-w412dp-h915dp") fun arabicMotionReviewClip() = motionReviewClips()
+    @Test @Config(qualifiers = "ru-w412dp-h915dp") fun russianMotionReviewClip() = motionReviewClips()
+    @Test @Config(qualifiers = "de-w412dp-h915dp") fun germanMotionReviewClip() = motionReviewClips()
+    @Test @Config(qualifiers = "ta-w412dp-h915dp") fun tamilMotionReviewClip() = motionReviewClips()
+    @Test @Config(qualifiers = "ml-w412dp-h915dp") fun malayalamMotionReviewClip() = motionReviewClips()
+
+    /** Waits until a text is on screen. A machine under load can take longer than the render tests allow. */
+    private fun waitForText(value: String) =
+        composeRule.waitUntil(20_000) { composeRule.onAllNodes(hasText(value)).fetchSemanticsNodes().isNotEmpty() }
 
     /** Sets [content] at font scale 1.3 with the light theme. */
     /** The activity configuration carries the scale too: dialogs and sheets take their density from it, not from LocalDensity. */
