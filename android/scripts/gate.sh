@@ -8,8 +8,9 @@
 #   1. strings     node scripts/localization/build.mjs --check, node --test scripts/localization/
 #   2. boundary    scripts/check-boundary.sh
 #   3. delete      scripts/check-no-permanent-delete.sh
-#   4. gradle      assembleStandardDebug lintStandardDebug testStandardDebugUnitTest
-#   5. schema      the exported Room schema in app/schemas has no unstaged change or untracked file
+#   4. selfchecks  the --self-test modes of the release scripts (R8, manifest, release, device start)
+#   5. gradle      assembleStandardDebug lintStandardDebug testStandardDebugUnitTest
+#   6. schema      the exported Room schema in app/schemas has no unstaged change or untracked file
 # Standard variants only: tasks for every variant also build google, which fails without
 # GOOGLE_OAUTH_CLIENT_ID by design.
 set -euo pipefail
@@ -26,6 +27,10 @@ case "${1:-}" in
 esac
 
 strings_check() { node scripts/localization/build.mjs --check && node --test scripts/localization/; }
+selfchecks() {
+  scripts/check-r8-rules.sh --self-test && scripts/check-manifest.sh --self-test &&
+    scripts/check-release-start.sh --self-test && scripts/release.sh --self-test
+}
 gradle_build() { ./gradlew assembleStandardDebug ${lint:+"$lint"} testStandardDebugUnitTest; }
 schema_check() {
   local untracked
@@ -49,6 +54,7 @@ step() {
 step strings strings_check
 step boundary scripts/check-boundary.sh
 step delete scripts/check-no-permanent-delete.sh
+step selfchecks selfchecks
 step gradle gradle_build
 step schema schema_check
 
