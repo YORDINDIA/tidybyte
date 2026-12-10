@@ -1,0 +1,166 @@
+# Google Play listing and policy text (AND-48)
+
+This document holds the Play Console copy for the `standard` flavor, and the answers for the policy forms. The copy is in English. The text states only features that are in the tracker. Run the checks in the last section before each upload.
+
+## Owner decisions
+
+These items need an answer from the owner before the listing is submitted.
+
+1. **Support link.** Include the Buy Me a Coffee link in the Play build, or leave it out. See section 6. The `standard` build leaves it out by default (`Feedback.SHOW_SUPPORT_LINK = false`).
+2. **Target audience.** This draft says 18 and over, and not designed for children. Confirm it.
+3. **Signing certificate subject.** Check the subject of the `upload` certificate before the first upload. See `docs/RELEASE_AUDIT.md`, O2.
+4. **Feature filter.** Every row in `FEATURE_TRACKER.md` reads "Not tested", so no row has the status Done or Partial. This copy uses the stories that are merged on `feat/android`. Confirm that this is the right filter.
+
+## 1. Store listing
+
+**App name** (30 characters maximum)
+
+```
+TidyByte: Photo Cleaner
+```
+
+**Short description** (80 characters maximum)
+
+```
+Swipe to free up storage. Clean duplicate, blurry and large files on your phone.
+```
+
+**Full description** (4000 characters maximum)
+
+```
+Free up storage in minutes. TidyByte finds duplicate photos, blurry shots, screenshots, screen recordings and large files. You clear them with a swipe.
+
+SWIPE TO CLEAN
+Review your library one photo at a time. Swipe left to mark a photo for delete. Swipe right to keep it. Nothing is deleted until you confirm. Deleted items go to the trash first, where you can restore them.
+
+CLEANUP TOOLS
+- Duplicates: exact and visually similar copies
+- Similar photos: near-identical shots taken close together
+- Blurry photos: out-of-focus and poorly exposed shots
+- Screenshots and screen recordings
+- Chat media: images and videos saved by messaging apps
+- Bursts: pick the best shot from a burst
+- Text photos: photos that contain text
+- Large files: the biggest files in your library
+- Smart categories: sort photos by what they show, and search by words
+- Motion photos: convert motion photos to still photos
+- Video compression: make videos smaller and keep them watchable
+- Photo compression: re-encode photos to save space
+
+STORAGE AND PROGRESS
+- Storage dashboard: see what uses your space
+- Activity: see what you cleaned and the space you freed
+- Home screen widget with your storage figures
+- Launcher shortcuts for the most common cleanups
+- Optional weekly cleanup reminder
+
+PRIVACY
+Your photos stay on your phone. TidyByte has no account, no ads and no analytics. Photo analysis runs on your device. The app does not request internet access.
+
+FREE
+TidyByte has no ads, no subscription and no in-app purchases.
+```
+
+## 2. Photo and video permission declaration
+
+Play asks for a declaration for `READ_MEDIA_IMAGES` and `READ_MEDIA_VIDEO`. Use the text below.
+
+**Core functionality.** TidyByte finds and removes unwanted photos and videos across the whole device library. The app needs to read every image and video to detect duplicate, similar and blurry items, and to find the largest files. Without this access, the main functions do not work.
+
+**Why the Photo Picker does not fit.** The Photo Picker returns only the items that the user picks, one selection at a time. It does not give the app access to the library for a full scan. It cannot find duplicates or similar photos across the library. It cannot move items to an album or send items to the trash in bulk after the user confirms them.
+
+**Partial access.** The app supports partial access on Android 14 and later. If the user selects some photos, the app works with those photos. A banner offers to select more photos. The app does not treat a photo that it cannot see as deleted.
+
+**Demo steps for the reviewer.** Use a device with at least 50 photos and two or three duplicate or blurry photos. The labels below follow the English strings in the code. Confirm them against the release build before submission.
+1. Open the app. On the permission prompt, choose "Allow all" for full access.
+2. On the Swipe screen, tap Start. Swipe left on a photo to mark it for delete, and swipe right to keep it.
+3. Tap Delete at the end of the session, and confirm. The items go to the trash.
+4. Open the Cleanup tab, then Duplicates. Select a group, then tap Delete and confirm.
+5. For partial access, reinstall the app. On the prompt, choose "Select photos". Then open the Swipe screen. A banner shows the selected count and an option to select more.
+
+**MANAGE_MEDIA (optional).** Without this permission, each trash or move batch shows a system confirmation. The app explains the permission and opens the system page that grants it. The app works without it. Demo: Settings, then Manage media. Explain that it removes the per-batch prompt.
+
+**ACCESS_MEDIA_LOCATION.** The app reads the original file so that a compressed copy keeps the location data. The location is not shown or sent anywhere.
+
+**POST_NOTIFICATIONS.** The app asks for this permission only when the user turns on the weekly cleanup reminder in Settings. Demo: Settings, then Reminders, then turn on the reminder.
+
+**Foreground services (`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PROCESSING`).** The compression jobs run as a foreground service while they process media. A notification shows the progress.
+
+## 3. Data safety form
+
+Answer the form as follows.
+
+- **Does the app collect or share any of the required user data types?** No.
+- **Is all user data encrypted in transit?** Not applicable. The app has no network permission.
+- **Can users request that data be deleted?** Not applicable. The app holds no user data off the device. Users can clear the app's saved data in Android settings.
+
+These answers depend on the following facts. Each fact has a check.
+
+| Fact | Check |
+|---|---|
+| The `standard` build has no `INTERNET` permission. | `scripts/check-manifest.sh --apk`, and `scripts/check-boundary.sh --apk` (SAFE-12) |
+| No network API is used outside the `google` source set. | `scripts/check-boundary.sh` rule 1 |
+| No analytics, advertising or crash-reporting SDK is a dependency. | `scripts/check-boundary.sh` rule 3 (approved libraries only) |
+| ML Kit runs on the device. The text and label models ship in the app. The face detector also pulls `play-services-mlkit-face-detection` (a transitive artifact, see the dependency report), which can fetch its model through Play services. | `gradle/libs.versions.toml`, the runtime dependency report, and SP7b in `docs/SPIKES.md`. Confirm the face model source before the form is final (owner or QA). |
+| ML Kit does not send telemetry to Play services. | `scripts/check-r8-rules.sh` (the keep rules are matched in the release build) |
+| Deletes go to the MediaStore trash only. | `scripts/check-no-permanent-delete.sh` (SAFE-04) |
+| No billing library is on the runtime classpath. | `scripts/check-manifest.sh --deps` |
+
+If the `google` flavor is published, its Data safety answers change. Google sign-in and the Google Photos source send data to Google. The `google` flavor needs its own form. Do not reuse these answers for it.
+
+## 4. Content rating
+
+Use the IARC questionnaire with these answers.
+
+- Violence, sexual content, profanity, drugs, gambling: none.
+- User-generated content or chat: no. The app shows the user's own media and shares nothing.
+- Users can interact or exchange information: no.
+- Shares the user's location: no.
+- Digital purchases: no.
+
+The app shows the user's own photos. The app itself contains no objectionable material.
+
+## 5. Target audience and ads
+
+- Target audience: 18 and over. Not designed for children. (Owner decision, see the top of this document.)
+- Ads: the app contains no ads.
+
+## 6. Payments policy note
+
+The `standard` build has no billing library and no purchase flow. The Buy Me a Coffee link appears in the iOS listing and in `FEATURE_TRACKER.md` (row 4.3.15). The tracker says the link stays out of the Play build unless the payments policy check clears it.
+
+Options for the owner:
+
+- **Option A: leave the link out (current default).** The Play build has no support link. `Feedback.SHOW_SUPPORT_LINK` stays `false`. No policy review is needed for this option.
+- **Option B: include an external link.** The Settings screen opens a web page that accepts a voluntary donation. The page opens in the browser, and the app does not process a payment.
+
+This document did not verify the current Google Play payments policy text. Read the policy before choosing option B. The decision belongs to the owner. This document does not recommend either option.
+
+## 7. Screenshots
+
+Do not generate screenshots for the listing. Capture them from a device or an emulator with real or sample photos. Use the same screens in light and dark themes.
+
+| Order | Screen | Phone | 7-inch tablet | 10-inch tablet |
+|---|---|---|---|---|
+| 1 | Swipe home (filters and the Start action) | light, dark | light, dark | light, dark |
+| 2 | Swipe deck with the keep and delete stamps | light, dark | light, dark | light, dark |
+| 3 | Cleanup home | light, dark | light, dark | light, dark |
+| 4 | Duplicates, with a group open for comparison | light, dark | light, dark | light, dark |
+| 5 | Blurry photos | light, dark | light, dark | light, dark |
+| 6 | Storage dashboard | light, dark | light, dark | light, dark |
+| 7 | Activity and savings | light, dark | light, dark | light, dark |
+| 8 | Settings | light, dark | not required | not required |
+
+Notes:
+- Phone screenshots are required. Tablet screenshots are optional in Play. This list includes them because the layout changes on tablets (navigation rail).
+- Check the current Play Console size rules before upload. This document did not verify them.
+- Do not add text overlays that claim features outside section 1.
+
+## 8. Before each upload
+
+Run these checks from `android/`:
+
+1. `scripts/release.sh` (gate, signed AAB, jarsigner, alias, INTERNET, version).
+2. `scripts/check-manifest.sh --apk app/build/outputs/apk/standard/release/app-standard-release.apk --deps <deps file>`.
+3. Confirm the title is 30 characters or fewer, the short description is 80 or fewer, and the full description is 4000 or fewer.
+4. Confirm the copy has no em dash and no Google Photos claim.
