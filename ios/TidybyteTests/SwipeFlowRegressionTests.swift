@@ -67,7 +67,7 @@ final class SwipeFlowRegressionTests: XCTestCase {
             input.scale = scale
             let expected = CGSize(width: points.width * scale, height: points.height * scale)
             let updated = await waitFor { deck.renderTarget == expected }
-            guard updated else { return XCTFail("Scale \(scale) did not republish the unchanged point-size deck") }
+            guard updated else { return XCTFail("Scale \(scale): expected \(expected) pixels, observed \(deck.renderTarget)") }
             observedTargets.append(deck.renderTarget)
         }
 

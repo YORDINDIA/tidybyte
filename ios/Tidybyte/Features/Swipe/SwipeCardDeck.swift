@@ -360,6 +360,11 @@ struct SwipeCardDeck: View {
                 .padding(.top, 12)
                 .padding(.bottom, 8)
         }
+        .onChange(of: renderTarget, initial: true) { _, target in
+            // Cards read the same pixel target, regardless of whether geometry,
+            // display density, or both changed. A zero size is ignored by the model.
+            viewModel.updateRenderTarget(target)
+        }
         .background {
             SwipeArrowCommands(active: !viewModel.showAlbumPicker && !albumSheetVisible, canHandle: { keyboardDecision(for: $0) != nil }) { input in
                 guard let direction = keyboardDecision(for: input) else { return }
@@ -490,19 +495,6 @@ struct SwipeCardDeck: View {
             .frame(width: geometry.size.width, height: geometry.size.height)
             .onGeometryChange(for: CGSize.self) { $0.size } action: { newSize in
                 deckSize = newSize
-                // Publish the render target: the session sizes its prefetch and
-                // cache release from it, and the cards size their own loads from
-                // it, so all three agree on one decode size through a resize.
-                viewModel.updateRenderTarget(
-                    CGSize(width: newSize.width * displayScale, height: newSize.height * displayScale)
-                )
-            }
-            .onChange(of: displayScale) { _, _ in
-                // The deck's own size did not change, so the geometry observer
-                // stays silent: a scale-only change (an external display, or a
-                // Stage Manager pane on a different-density screen) would leave
-                // the prefetch and the cache release on the old pixel size.
-                viewModel.updateRenderTarget(renderTarget)
             }
         }
     }
