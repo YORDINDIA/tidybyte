@@ -249,6 +249,20 @@ class SmartCategoriesTest {
         assertEquals(5, calls.size)
     }
 
+    @Test
+    fun invalidCheckpointRestartsInsteadOfSkippingPhotos() {
+        val items = (1L..12).map { analysed(mediaItem(it)) }
+        val stopped = FakeScanRun<SmartCheckpoint>(stopAfter = 1)
+        runCatching { scan(items, run = stopped) }
+        val checkpoint = stopped.checkpoints.single()
+        val expected = scan(items)
+        for (bad in listOf(checkpoint.copy(next = -1), checkpoint.copy(next = 13), checkpoint.copy(skipped = 11))) {
+            calls.clear()
+            assertEquals(expected, scan(items, run = FakeScanRun(resumeFrom = bad)))
+            assertEquals(12, calls.size)
+        }
+    }
+
     // The ViewModel
 
     private var now = 0L

@@ -111,6 +111,17 @@ class CompressionJournalTest {
         assertEquals(listOf(original), media.library)
     }
 
+    @Test
+    fun replacedCopyIdCannotTurnACrashIntoACompletedSwap() = runTest {
+        val id = begin()
+        journal.markSaveAttempted(id)
+        journal.recordReplacement(id, copy, copy.sizeBytes)
+        media.library = listOf(copy.copy(displayName = "another-photo.jpg"))
+        journal.reconcile()
+        assertEquals(Failed, row(id).outcome)
+        assertEquals(0L, row(id).savedBytes)
+    }
+
     /** PRD §1.1: both keys of a row follow their files through a MediaStore rebuild, or read as gone. */
     @Test
     fun aVersionChangeReKeysJournalRows() = runTest {

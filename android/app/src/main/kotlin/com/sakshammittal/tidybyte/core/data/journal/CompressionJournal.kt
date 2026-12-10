@@ -85,11 +85,22 @@ class CompressionJournal(
         if (pending.isEmpty()) return
         // A `dropped:` key lost its file in a MediaStore rebuild: absent, and no valid key to ask about.
         val keys = pending.flatMap { listOfNotNull(it.originalKey, it.replacementKey) }.filterNot { it.startsWith("dropped:") }
-        val present = media.items(keys).keys
+        val present = media.items(keys)
+        val verified = verifiedKeys(present.values)
+        if (access.state.value.media != MediaAccess.Full) return
         for (row in pending) {
-            val outcome = resolve(originalPresent = row.originalKey in present, replacementPresent = row.replacementKey in present)
+            val outcome = resolve(
+                originalPresent = row.originalKey in present,
+                replacementPresent = verifiedReplacement(row, present, verified) != null,
+            )
             dao.update(row.copy(outcome = outcome))
         }
+    }
+
+    /** Uses the stored fingerprints, not just the existence of these MediaStore IDs. */
+    private suspend fun verifiedKeys(items: Collection<MediaItem>): Set<String> {
+        val stored = fingerprints.get(items.map { it.key }).associateBy { it.assetKey }
+        return items.filter { stored[it.key] == AssetFingerprint.of(it) }.mapTo(HashSet()) { it.key }
     }
 
     private suspend fun edit(id: Long, change: (CompressionRecord) -> CompressionRecord) {
@@ -97,6 +108,18 @@ class CompressionJournal(
     }
 
     companion object {
+        internal fun verifiedReplacement(
+            row: CompressionRecord,
+            present: Map<String, MediaItem>,
+            verified: Set<String>,
+        ): MediaItem? {
+            val key = row.replacementKey ?: return null
+            return present[key]?.takeIf {
+                key != row.originalKey && key in verified &&
+                    it.sizeBytes == row.compressedSizeBytes && it.sizeBytes in 1 until row.originalSizeBytes
+            }
+        }
+
         /**
          * "Present" = in MediaStore, not pending and not trashed. A copy and no original: the swap finished. Both:
          * the crash came before the trash consent, so both stay. No copy: the original is the only version left.

@@ -1,5 +1,6 @@
 package com.sakshammittal.tidybyte.feature.cleanup.smartcategories
 
+import android.os.Trace
 import com.sakshammittal.tidybyte.core.analysis.api.AnalysisEngine
 import com.sakshammittal.tidybyte.core.analysis.image.ANALYSIS_EDGE
 import com.sakshammittal.tidybyte.core.analysis.ml.ContentSignals
@@ -11,6 +12,7 @@ import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
 import com.sakshammittal.tidybyte.feature.cleanup.common.SavedItem
 import com.sakshammittal.tidybyte.feature.cleanup.common.libraryDigest
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -61,10 +63,16 @@ internal const val SMART_PARALLEL = 4
  * at 512 px. [analyze] returns null when the photo cannot be decoded. The rules are `LabelTaxonomy.categories`.
  */
 class SmartCategoriesScanner(private val analyze: suspend (MediaItem, CategorySensitivity) -> ContentSignals?) {
-    suspend fun scan(run: ScanRun<SmartCheckpoint>, sensitivity: CategorySensitivity, items: List<MediaItem>): SmartResult {
-        val photos = items.filter { !it.isVideo }.sortedBy { it.key }
-        val library = libraryDigest(photos)
-        val resume = run.resumeFrom?.takeIf { it.sensitivity == sensitivity && it.library == library }
+    suspend fun scan(run: ScanRun<SmartCheckpoint>, sensitivity: CategorySensitivity, items: List<MediaItem>): SmartResult =
+        traceSmart("TidyByte.Smart.scan") { scanPhotos(run, sensitivity, items) }
+
+    private suspend fun scanPhotos(run: ScanRun<SmartCheckpoint>, sensitivity: CategorySensitivity, items: List<MediaItem>): SmartResult {
+        val photos = traceSmart("TidyByte.Smart.sort") { items.filterNot { it.isVideo }.sortedBy { it.key } }
+        val library = traceSmart("TidyByte.Smart.digest") { libraryDigest(photos) }
+        val resume = run.resumeFrom?.takeIf {
+            it.sensitivity == sensitivity && it.library == library &&
+                it.next in 0..photos.size && it.skipped in 0..it.next && it.photos.size <= it.next
+        }
         val found = resume?.photos.orEmpty().toMutableList()
         var skipped = resume?.skipped ?: 0
         val gate = Semaphore(SMART_PARALLEL)
@@ -86,7 +94,9 @@ class SmartCategoriesScanner(private val analyze: suspend (MediaItem, CategorySe
             }
             if (end % SMART_CHECKPOINT_EVERY == 0) {
                 run.progress(end.toFloat() / photos.size)
-                run.checkpoint(SmartCheckpoint(sensitivity, library, end, found.toList(), skipped))
+                traceSmart("TidyByte.Smart.checkpoint") {
+                    run.checkpoint(SmartCheckpoint(sensitivity, library, end, found.toList(), skipped))
+                }
             }
         }
         run.progress(1f)
@@ -96,17 +106,31 @@ class SmartCategoriesScanner(private val analyze: suspend (MediaItem, CategorySe
     companion object {
         /** The scanner on the app's engine and loader. Each bitmap is decoded at 512 px and recycled after use. */
         fun of(engine: AnalysisEngine, thumbnails: ThumbnailLoader) = SmartCategoriesScanner { item, sensitivity ->
-            thumbnails.decodeForAnalysis(item, ANALYSIS_EDGE)?.let { bitmap ->
+            traceSmart("TidyByte.Smart.decode") { thumbnails.decodeForAnalysis(item, ANALYSIS_EDGE) }?.let { bitmap ->
                 try {
                     ContentSignals(
-                        engine.labels(bitmap, sensitivity.confidenceFloor),
-                        engine.text(bitmap).coverage,
-                        engine.faces(bitmap).largestFaceFraction,
+                        traceSmart("TidyByte.Smart.labels") { engine.labels(bitmap, sensitivity.confidenceFloor) },
+                        traceSmart("TidyByte.Smart.text") { engine.text(bitmap).coverage },
+                        traceSmart("TidyByte.Smart.faces") { engine.faces(bitmap).largestFaceFraction },
                     )
                 } finally {
                     bitmap.recycle()
                 }
             }
         }
+    }
+}
+
+private val smartTraceCookie = AtomicInteger()
+
+/** Opt-in Android system tracing. Async sections survive suspension and contain no media metadata. */
+private suspend fun <T> traceSmart(name: String, block: suspend () -> T): T {
+    if (!Trace.isEnabled()) return block()
+    val cookie = smartTraceCookie.getAndIncrement()
+    Trace.beginAsyncSection(name, cookie)
+    return try {
+        block()
+    } finally {
+        Trace.endAsyncSection(name, cookie)
     }
 }

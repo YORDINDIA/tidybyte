@@ -235,6 +235,47 @@ class ScanRepositoryTest {
     }
 
     @Test
+    fun losingFullAccessHidesInMemoryResultsAndCounts() = runTest {
+        val scans = repository()
+        scans.start(Blurry, "s1", int, int) {
+            recordCount(11)
+            5
+        }
+        assertEquals(5, scans.awaitResult(Blurry, "s1").value)
+        assertEquals(11, scans.counts.first { Blurry in it }[Blurry])
+
+        access.current.value = access.current.value.copy(media = MediaAccess.Partial)
+        assertNull(scans.result(Blurry, "s1", int).first())
+        scans.counts.first { Blurry !in it }
+        scans.start(Blurry, "s1", int, int) { 7 }
+        assertEquals(7, scans.awaitResult(Blurry, "s1").value)
+        assertEquals(5, store.load("blurry", "s1", int)?.value)
+
+        access.current.value = access.current.value.copy(media = MediaAccess.None)
+        assertNull(scans.result(Blurry, "s1", int).first())
+        access.current.value = access.current.value.copy(media = MediaAccess.Full)
+        assertEquals(5, scans.awaitResult(Blurry, "s1").value)
+        access.current.value = access.current.value.copy(media = MediaAccess.Partial)
+        assertNull(scans.result(Blurry, "s1", int).first())
+    }
+
+    @Test
+    fun permissionChangeDuringScanCannotPublishOrFlushStaleData() = runTest {
+        val scans = repository()
+        val running = Script(result = 99)
+        scans.start(Blurry, "s1", int, int, running.block)
+        running.step { checkpoint(13) }
+
+        access.current.value = access.current.value.copy(media = MediaAccess.Partial)
+        scans.flush()
+        assertNull(store.load("blurry.progress", "s1", int))
+        running.finish()
+        scans.progress.first { Blurry !in it }
+        assertNull(scans.result(Blurry, "s1", int).first())
+        assertNull(store.load("blurry", "s1", int))
+    }
+
+    @Test
     fun flushWritesThePendingCheckpoint() = runTest {
         val scans = repository()
         val script = Script()

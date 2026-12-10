@@ -17,42 +17,65 @@ import kotlinx.coroutines.withContext
 /**
  * Shows MediaStore consent dialogs, one at a time. App-scoped: `MainActivity.onCreate` calls [attach].
  * A result that arrives after rotation reaches the new activity's callback and completes the same request.
+ * All attachment and pending-dialog state is confined to the main thread.
  */
 class ConsentLauncher {
+    private class Attachment(val activity: ComponentActivity) {
+        lateinit var launcher: ActivityResultLauncher<IntentSenderRequest>
+    }
+    private class InFlight(var owner: Attachment?, val answer: CompletableDeferred<Boolean>)
+
     private val mutex = Mutex()
-    private var launcher: ActivityResultLauncher<IntentSenderRequest>? = null
-    private var pending: CompletableDeferred<Boolean>? = null
+    private var attached: Attachment? = null
+    private var pending: InFlight? = null
 
     fun attach(activity: ComponentActivity) {
-        val registered = activity.registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
-            pending?.complete(it.resultCode == Activity.RESULT_OK)
-            pending = null
+        val attachment = Attachment(activity)
+        // Only an activity undergoing configuration change may hand its pending result to its replacement.
+        pending?.let {
+            if (it.owner == null || it.owner?.activity?.isChangingConfigurations == true) it.owner = attachment
         }
-        launcher = registered
+        attachment.launcher = activity.registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
+            finish(attachment, it.resultCode == Activity.RESULT_OK)
+        }
+        attached = attachment
         activity.lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onDestroy(owner: LifecycleOwner) {
-                if (launcher === registered) launcher = null
-                // A finished activity never delivers the result: answer "declined" so the caller does not hang.
-                if (!activity.isChangingConfigurations) {
-                    pending?.complete(false)
-                    pending = null
+                if (attached === attachment) attached = null
+                if (pending?.owner !== attachment) return
+                if (activity.isChangingConfigurations) {
+                    pending?.owner = null
+                } else {
+                    // Only the owner can decline its own unanswered request.
+                    finish(attachment, false)
                 }
             }
         })
     }
 
+    private fun finish(owner: Attachment, answer: Boolean) {
+        val dialog = pending ?: return
+        if (dialog.owner !== owner) return
+        pending = null
+        dialog.answer.complete(answer)
+    }
+
     /** True only on `RESULT_OK`. False when declined, or when no activity is attached. */
     suspend fun launch(sender: IntentSender): Boolean = mutex.withLock {
-        val request = CompletableDeferred<Boolean>()
-        withContext(Dispatchers.Main.immediate) {
-            val current = launcher
-            if (current == null) {
-                request.complete(false)
-            } else {
-                pending = request
-                current.launch(IntentSenderRequest.Builder(sender).build())
+        val request = withContext(Dispatchers.Main.immediate) {
+            val current = attached ?: return@withContext null
+            // Cancellation of a caller doesn't dismiss the Android dialog. Don't hand its answer to another caller.
+            if (pending != null) return@withContext null
+            val dialog = InFlight(current, CompletableDeferred())
+            pending = dialog
+            try {
+                current.launcher.launch(IntentSenderRequest.Builder(sender).build())
+            } catch (e: RuntimeException) {
+                finish(current, false)
+                throw e
             }
+            dialog.answer
         }
-        request.await()
+        request?.await() ?: false
     }
 }

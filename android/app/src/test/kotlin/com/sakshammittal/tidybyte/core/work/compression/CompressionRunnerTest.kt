@@ -4,6 +4,7 @@ import android.provider.MediaStore.MediaColumns
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.core.data.api.CleanupKind
 import com.sakshammittal.tidybyte.core.data.db.CompressionOutcome.Completed
+import com.sakshammittal.tidybyte.core.data.db.CompressionOutcome.Failed
 import com.sakshammittal.tidybyte.core.data.db.CompressionOutcome.Kept
 import com.sakshammittal.tidybyte.core.data.db.CompressionOutcome.Pending
 import com.sakshammittal.tidybyte.core.data.db.CompressionOutcome.Skipped
@@ -242,6 +243,76 @@ class CompressionRunnerTest {
         assertEquals(listOf(Call.Trash(setOf(items[1].key))), f.mutations.calls)
         assertEquals(mapOf(items[0].key to Kept, items[1].key to Completed), runner.progress.value.outcomes)
         assertEquals(0, f.trashed(items[0].key))
+    }
+
+    @Test
+    fun aReusedReplacementIdIsNeverEnoughToTrashItsOriginal() = runBlocking {
+        val items = f.seed(f.photo(1), f.photo(2))
+        val runner = f.runner()
+        runner.start(items, FakeEncoder(onEncode = { item ->
+            if (item.id == 2L) {
+                val saved = f.rows().first().replacementKey!!
+                // Same URI and same bytes count, but the row is no longer the copy we journaled.
+                f.store.set(listOf(saved), MediaColumns.DATE_TAKEN, 42)
+            }
+        }), replaceOriginals = true)
+        f.settle(runner)
+        assertEquals(listOf(Call.Trash(setOf(items[1].key))), f.mutations.calls)
+        assertEquals(Failed, f.rows().first().outcome)
+        assertEquals(0, f.trashed(items[0].key))
+    }
+
+    @Test
+    fun retryKeepsOriginalWhenReplacementRowHasNoReadableFile() = runBlocking {
+        val item = f.seed(f.photo(1)).single()
+        val runner = f.runner()
+        f.mutations.declined = true
+        runner.start(listOf(item), FakeEncoder(), replaceOriginals = true)
+        f.settle(runner)
+        val kept = runner.keptOriginals()
+        assertEquals(1, kept.size)
+        val copyKey = kept.single().replacementKey!!
+        f.store.files.remove(copyKey)
+        assertTrue(copyKey in f.repo.items(listOf(copyKey)))
+
+        f.mutations.declined = false
+        assertEquals(Start.Started, runner.trashOriginals(kept))
+        f.settle(runner)
+        assertEquals(listOf(Call.Trash(setOf(item.key))), f.mutations.calls) // The earlier decline only.
+        assertEquals(Failed, f.rows().single().outcome)
+        assertEquals(0, f.trashed(item.key))
+    }
+
+    @Test
+    fun noSavingsAreCreditedWhenCopyDisappearsWhileSystemConfirms() = runBlocking {
+        val item = f.seed(f.photo(1)).single()
+        val runner = f.runner()
+        f.mutations.affected = { keys ->
+            f.store.vanish(f.store.files.keys - item.key)
+            f.store.set(keys, MediaColumns.IS_TRASHED, 1)
+            keys
+        }
+        runner.start(listOf(item), FakeEncoder(), replaceOriginals = true)
+        f.settle(runner)
+        assertEquals(1, f.trashed(item.key)) // The OS acted before returning; its trash is reversible.
+        assertEquals(Failed, f.rows().single().outcome)
+        assertEquals(0L, f.rows().single().savedBytes)
+    }
+
+    @Test
+    fun staleRemoveCopiesDoesNotTrashTheOnlyRemainingVersion() = runBlocking {
+        val item = f.seed(f.photo(1)).single()
+        val runner = f.runner()
+        f.mutations.declined = true
+        runner.start(listOf(item), FakeEncoder(), replaceOriginals = true)
+        f.settle(runner)
+        val kept = runner.keptOriginals()
+        f.store.vanish(listOf(item.key))
+        f.mutations.declined = false
+        runner.removeCopies(kept)
+        f.settle(runner)
+        assertEquals(listOf(Call.Trash(setOf(item.key))), f.mutations.calls) // The earlier decline only.
+        assertEquals(0, f.trashed(kept.single().replacementKey!!))
     }
 
     /** W5-A: each row keeps its own preset (iOS `PhotoItem.selectedPreset`); null from the encoder saves nothing. */

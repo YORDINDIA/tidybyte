@@ -8,6 +8,7 @@ import android.net.Uri
 import android.provider.MediaStore
 import android.provider.MediaStore.MediaColumns
 import android.util.Log
+import com.sakshammittal.tidybyte.core.data.db.AssetFingerprint
 import com.sakshammittal.tidybyte.core.data.db.MoveDao
 import com.sakshammittal.tidybyte.core.data.db.MoveState
 import com.sakshammittal.tidybyte.core.data.db.PendingMove
@@ -131,7 +132,15 @@ class MediaStoreMutations internal constructor(
     override suspend fun requestWrite(items: Collection<MediaItem>) =
         mutate(items, send = { it.present }, request = requests::write) { it?.present == true }
 
-    private class Row(val trashed: Boolean, val favorite: Boolean) {
+    private class Row(
+        val trashed: Boolean,
+        val favorite: Boolean,
+        val fingerprint: AssetFingerprint,
+        val generationModified: Long,
+    ) {
+        fun matches(item: MediaItem) =
+            fingerprint == AssetFingerprint.of(item) && generationModified == item.generationModified
+
         val present get() = !trashed
     }
 
@@ -146,13 +155,20 @@ class MediaStoreMutations internal constructor(
         for (chunk in byKey.values.chunked(CHUNK)) {
             try {
                 val before = rows(chunk.map { it.key })
-                val sent = chunk.filter { item -> before[item.key]?.let(send) == true }
+                // Each dialog can take a while. Never send a later chunk using only the old volume/id.
+                val sent = chunk.filter { item -> before[item.key]?.let { it.matches(item) && send(it) } == true }
                 if (sent.isEmpty()) continue
                 if (!launch(request(sent.map { it.uri }))) return MutationResult(byKey.keys, affected, declined = true)
                 // A re-query that cannot see a sent key's volume confirms nothing, so it must not read as "absent".
                 check(volumes().containsAll(sent.map { it.volume })) { "A volume was detached during the request" }
                 val after = rows(sent.map { it.key })
-                sent.forEach { if (credit(after[it.key])) affected += it.key }
+                sent.forEach { item ->
+                    val current = after[item.key]
+                    // The operation itself may bump the generation. The stable identity must still match.
+                    if ((current == null || current.fingerprint == AssetFingerprint.of(item)) && credit(current)) {
+                        affected += item.key
+                    }
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -201,21 +217,42 @@ class MediaStoreMutations internal constructor(
             val (already, toMove) = requested.partition { there(present[it], it) }
             already.forEach { done(it); affected += it }
             for (chunk in toMove.chunked(CHUNK)) {
-                if (!launch(requests.write(chunk.map { present.getValue(it).uri }))) {
+                suspend fun currentMatching(keys: List<String>, prior: Map<String, MediaItem>): Map<String, MediaItem> {
+                    val current = q.media.items(keys)
+                    val verifiedNow = q.keyGuard.verify(current.values)
+                    val attached = volumes()
+                    return current.filter { (key, item) ->
+                        val previous = prior[key]
+                        key in verifiedNow && previous != null && item.volume in attached &&
+                            AssetFingerprint.of(item) == AssetFingerprint.of(previous) &&
+                            item.generationModified == previous.generationModified &&
+                            item.relativePath == previous.relativePath &&
+                            q.dao.get(key) == byKey[key]
+                    }
+                }
+
+                // Don't approve stale items in later chunks, or trust an ID still pointing to the old file after approval.
+                val before = currentMatching(chunk, present)
+                if (before.isEmpty()) continue
+                if (!launch(requests.write(before.values.map { it.uri }))) {
                     return MutationResult(requested, affected, declined = true, dropped = dropped)
                 }
-                withContext(Dispatchers.IO) {
-                    chunk.forEach { key ->
-                        // One failed update must not stop the rest; the re-read below decides each row.
+                val approved = currentMatching(before.keys.toList(), before)
+                val updated = withContext(Dispatchers.IO) {
+                    approved.values.mapNotNull { item ->
                         try {
-                            q.relocate(present.getValue(key), target(byKey.getValue(key)))
+                            q.relocate(item, target(byKey.getValue(item.key)))
+                            item.key
+                        } catch (e: CancellationException) {
+                            throw e
                         } catch (e: Exception) {
-                            Log.w(TAG, "Move of $key failed", e)
+                            Log.w(TAG, "Move of ${item.key} failed", e)
+                            null
                         }
                     }
                 }
-                val after = q.media.items(chunk)
-                chunk.forEach { key ->
+                val after = q.media.items(updated)
+                approved.forEach { (key, _) ->
                     if (there(after[key], key)) {
                         done(key)
                         affected += key
@@ -241,12 +278,24 @@ class MediaStoreMutations internal constructor(
         keyChunks(keys, volumes()).flatMap { (volume, ids) ->
             context.contentResolver.queryFiles(
                 volume,
-                arrayOf(MediaColumns._ID, MediaColumns.IS_TRASHED, MediaColumns.IS_FAVORITE),
+                arrayOf(
+                    MediaColumns._ID, MediaColumns.IS_TRASHED, MediaColumns.IS_FAVORITE,
+                    MediaColumns.SIZE, MediaColumns.DATE_TAKEN, MediaColumns.DISPLAY_NAME,
+                    MediaColumns.MIME_TYPE, MediaColumns.GENERATION_MODIFIED,
+                ),
                 "$MEDIA_SELECTION AND ${idIn(ids)}",
                 MEDIA_ARGS + ids.map(Long::toString),
                 MediaStore.MATCH_INCLUDE,
             ).let { checkNotNull(it) { "MediaStore returned no cursor" } }.use { c ->
-                buildList { while (c.moveToNext()) add("$volume:${c.getLong(0)}" to Row(c.getInt(1) == 1, c.getInt(2) == 1)) }
+                buildList {
+                    while (c.moveToNext()) {
+                        val key = "$volume:${c.getLong(0)}"
+                        val name = c.getString(5).orEmpty()
+                        val mime = c.getString(6).orEmpty()
+                        val fingerprint = AssetFingerprint(key, c.getLong(3), if (c.isNull(4)) null else c.getLong(4), name, mime)
+                        add(key to Row(c.getInt(1) == 1, c.getInt(2) == 1, fingerprint, c.getLong(7)))
+                    }
+                }
             }
         }.toMap()
     }

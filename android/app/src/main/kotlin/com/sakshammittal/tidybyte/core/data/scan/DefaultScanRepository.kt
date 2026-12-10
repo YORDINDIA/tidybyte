@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -48,9 +49,14 @@ class DefaultScanRepository(
     private val nowMs: () -> Long = System::currentTimeMillis,
 ) : ScanRepository {
     /** [epoch] is the library epoch of the run that counted, or null for a derived count, which never expires. */
-    private class Count(val value: Int, val epoch: Int?)
+    private class Count(val value: Int, val epoch: Int?, val scope: AccessScope)
 
-    private class Run(val epoch: Int) {
+    /** Identity changes on a permission transition, even if the same permission level is granted again. */
+    private class AccessScope(val media: MediaAccess)
+
+    private class Result(val stamp: String, val scope: AccessScope, val saved: Saved<*>)
+
+    private class Run(val epoch: Int, val scope: AccessScope) {
         lateinit var job: Job
 
         @Volatile var dropCheckpoint = false
@@ -60,18 +66,33 @@ class DefaultScanRepository(
     }
 
     private val lock = Any()
+    private val accessScopes = MutableStateFlow(AccessScope(access.state.value.media))
+
+    private fun currentAccessScope(): AccessScope = synchronized(lock) {
+        val media = access.state.value.media
+        val previous = accessScopes.value
+        if (media == previous.media) previous else AccessScope(media).also { accessScopes.value = it }
+    }
+
+    init {
+        appScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            access.state.collect { currentAccessScope() }
+        }
+    }
+
     private val runs = HashMap<CleanupTool, Run>()
     private val progressFlow = MutableStateFlow<Map<CleanupTool, Float>>(emptyMap())
     private val countFlow = MutableStateFlow<Map<CleanupTool, Count>>(emptyMap())
-    private val results = MutableStateFlow<Map<CleanupTool, Pair<String, Saved<*>>>>(emptyMap())
+    private val results = MutableStateFlow<Map<CleanupTool, Result>>(emptyMap())
     private val errorFlow = MutableStateFlow<Map<CleanupTool, Throwable>>(emptyMap())
 
     override val progress: StateFlow<Map<CleanupTool, Float>> = progressFlow.asStateFlow()
     override val errors: StateFlow<Map<CleanupTool, Throwable>> = errorFlow.asStateFlow()
 
     override val counts: StateFlow<Map<CleanupTool, Int>> =
-        combine(countFlow, library.epoch) { counts, epoch ->
-            counts.filterValues { it.epoch == null || it.epoch == epoch }.mapValues { it.value.value }
+        combine(countFlow, library.epoch, accessScopes) { counts, epoch, scope ->
+            counts.filterValues { scope.media != MediaAccess.None && it.scope === scope && (it.epoch == null || it.epoch == epoch) }
+                .mapValues { it.value.value }
         }.stateIn(appScope, SharingStarted.Eagerly, emptyMap())
 
     override fun <R, C> start(
@@ -81,8 +102,7 @@ class DefaultScanRepository(
         checkpoint: KSerializer<C>,
         block: suspend ScanRun<C>.() -> R,
     ) {
-        val full = access.state.value.media == MediaAccess.Full
-        val run = Run(library.epoch.value)
+        val run = Run(library.epoch.value, currentAccessScope())
         synchronized(lock) {
             val previous = runs[tool]
             previous?.job?.cancel()
@@ -90,7 +110,7 @@ class DefaultScanRepository(
             // Every read of run.job is under the lock, so none comes before this assignment.
             run.job = appScope.launch(start = CoroutineStart.ATOMIC) {
                 try {
-                    execute(tool, stamp, run, previous?.job, full, result, checkpoint, block)
+                    execute(tool, stamp, run, previous?.job, result, checkpoint, block)
                 } finally {
                     synchronized(lock) {
                         if (runs[tool] === run) {
@@ -123,13 +143,15 @@ class DefaultScanRepository(
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun <R> result(tool: CleanupTool, stamp: String, serializer: KSerializer<R>): Flow<Saved<R>?> =
         combine(
-            access.state.map { it.media == MediaAccess.Full }.distinctUntilChanged(),
+            accessScopes.onStart { currentAccessScope() },
             results.map { it[tool] }.distinctUntilChanged(),
-        ) { full, latest -> full to latest }
-            .mapLatest { (full, latest) ->
+        ) { scope, latest -> scope to latest }
+            .mapLatest { (scope, latest) ->
+                if (scope.media == MediaAccess.None || scope !== currentAccessScope()) return@mapLatest null
                 @Suppress("UNCHECKED_CAST")
-                latest?.takeIf { it.first == stamp }?.second as Saved<R>?
-                    ?: if (full) store.load(tool.key, stamp, serializer) else null
+                val result = latest?.takeIf { it.stamp == stamp && it.scope === scope }?.saved as Saved<R>?
+                    ?: if (scope.media == MediaAccess.Full) store.load(tool.key, stamp, serializer) else null
+                result.takeIf { scope === currentAccessScope() }
             }
 
     override suspend fun flush() {
@@ -144,7 +166,7 @@ class DefaultScanRepository(
     }
 
     override fun recordCount(tool: CleanupTool, count: Int) {
-        countFlow.update { it + (tool to Count(count, null)) }
+        countFlow.update { it + (tool to Count(count, null, currentAccessScope())) }
     }
 
     private suspend fun <R, C> execute(
@@ -152,24 +174,29 @@ class DefaultScanRepository(
         stamp: String,
         run: Run,
         previous: Job?,
-        full: Boolean,
         resultSerializer: KSerializer<R>,
         checkpointSerializer: KSerializer<C>,
         block: suspend ScanRun<C>.() -> R,
     ) {
         val checkpointName = checkpointName(tool)
+        val full = run.scope.media == MediaAccess.Full
+        fun hasSameAccess() = run.scope.media != MediaAccess.None && run.scope === currentAccessScope()
+        suspend fun checkAccess() {
+            currentCoroutineContext().ensureActive()
+            if (!hasSameAccess()) throw CancellationException("Media access changed during scan")
+        }
         // Orders this run's checkpoint writes, a flush from another coroutine, and the final save or remove.
         val files = Mutex()
         var unsaved: C? = null
         suspend fun saveUnsaved() = files.withLock {
-            unsaved?.let { store.save(checkpointName, stamp, it, checkpointSerializer, nowMs()) }
+            if (hasSameAccess()) unsaved?.let { store.save(checkpointName, stamp, it, checkpointSerializer, nowMs()) }
             unsaved = null
         }
         try {
             // The old run writes its checkpoint as it unwinds. Wait for it even when this run is cancelled, so
             // runs of one tool finish in start order and a later run resumes from, or drops, the newest file.
             withContext(NonCancellable) { previous?.join() }
-            currentCoroutineContext().ensureActive()
+            checkAccess()
             val resume = if (full) store.load(checkpointName, stamp, checkpointSerializer)?.value else null
             run.flush = { saveUnsaved() }
             val scan = object : ScanRun<C> {
@@ -178,7 +205,7 @@ class DefaultScanRepository(
                 private var lastWriteMs = nowMs()
 
                 override suspend fun progress(fraction: Float) {
-                    currentCoroutineContext().ensureActive()
+                    checkAccess()
                     val step = (fraction.coerceIn(0f, 1f) * 100).toInt()
                     if (step == percent) return
                     percent = step
@@ -188,7 +215,7 @@ class DefaultScanRepository(
                 }
 
                 override suspend fun checkpoint(state: C) {
-                    currentCoroutineContext().ensureActive()
+                    checkAccess()
                     if (!full) return
                     files.withLock { unsaved = state }
                     if (nowMs() - lastWriteMs < CHECKPOINT_INTERVAL_MS) return
@@ -198,12 +225,13 @@ class DefaultScanRepository(
 
                 override fun recordCount(count: Int) {
                     synchronized(lock) {
-                        if (run.job.isCancelled || run.epoch != library.epoch.value) return
-                        countFlow.update { it + (tool to Count(count, run.epoch)) }
+                        if (run.job.isCancelled || run.epoch != library.epoch.value || !hasSameAccess()) return
+                        countFlow.update { it + (tool to Count(count, run.epoch, run.scope)) }
                     }
                 }
             }
             val value = scan.block()
+            checkAccess()
             val saved = Saved(value, nowMs())
             if (full) {
                 files.withLock {
@@ -212,7 +240,8 @@ class DefaultScanRepository(
                     store.remove(checkpointName)
                 }
             }
-            results.update { it + (tool to (stamp to saved)) }
+            checkAccess()
+            results.update { it + (tool to Result(stamp, run.scope, saved)) }
         } catch (e: CancellationException) {
             withContext(NonCancellable) {
                 if (run.dropCheckpoint) {
@@ -228,7 +257,7 @@ class DefaultScanRepository(
         } catch (e: Exception) {
             // The run ends with no result and keeps its checkpoint, so a retry resumes.
             Log.e(TAG, "Scan of ${tool.key} failed", e)
-            synchronized(lock) { if (runs[tool] === run) errorFlow.update { it + (tool to e) } }
+            synchronized(lock) { if (runs[tool] === run && hasSameAccess()) errorFlow.update { it + (tool to e) } }
             runCatching { saveUnsaved() }
         }
     }

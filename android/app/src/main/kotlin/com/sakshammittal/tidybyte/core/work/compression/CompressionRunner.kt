@@ -17,6 +17,7 @@ import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaMutations
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
+import com.sakshammittal.tidybyte.core.media.mutation.MediaStoreMutations
 import com.sakshammittal.tidybyte.core.media.write.MediaWriter
 import java.io.File
 import kotlin.coroutines.cancellation.CancellationException
@@ -166,10 +167,20 @@ class CompressionRunner(
 
     /** "Remove Copies" on the kept-originals list: trashes the copies; their originals stay, outcome `Skipped`. */
     fun removeCopies(rows: List<CompressionRecord>): Start = retry(rows) {
-        val now = media.items(rows.mapNotNull { it.replacementKey })
-        val same = guard.verify(now.values)
-        val trashed = if (same.isEmpty()) emptySet() else mutations.trash(now.values.filter { it.key in same }).affected
-        rows.filter { it.replacementKey in trashed }.forEach { finish(it.originalKey, it.id, Skipped) }
+        for (ids in rows.map { it.id }.distinct().chunked(MediaStoreMutations.CHUNK)) {
+            val batch = ids.mapNotNull { records.get(it) }.filter { it.deletesOriginal && it.outcome == Kept }
+            val now = readPairRows(batch)
+            val same = guard.verify(now.values)
+            val send = batch.mapNotNull { row ->
+                // Don't remove a copy if its original disappeared or was replaced since the kept list loaded.
+                if (row.originalKey !in same || now[row.originalKey]?.sizeBytes != row.originalSizeBytes) null
+                else CompressionJournal.verifiedReplacement(row, now, same)
+            }
+            if (send.isEmpty()) continue
+            val result = mutations.trash(send)
+            batch.filter { it.replacementKey in result.affected }.forEach { finish(it.originalKey, it.id, Skipped) }
+            if (result.declined || result.error != null) break
+        }
     }
 
     /** "Keep Both" on the kept-originals list: both versions stay, and the list leaves [rows] out from now on. */
@@ -251,6 +262,9 @@ class CompressionRunner(
             // if QA sees it (Wave 7 bug buffer).
             val copy = checkNotNull(media.items(listOf(key))[key]) { "The saved copy $key is not readable" }
             journal.recordReplacement(id, copy, copy.sizeBytes)
+            check(key != item.key && copy.sizeBytes == output.length() && writer.isReadableCopy(copy)) {
+                "The saved copy cannot be verified"
+            }
             if (!replace) {
                 finish(item.key, id, Kept)
                 return null
@@ -269,26 +283,50 @@ class CompressionRunner(
     /**
      * Step 2: one trash consent for the originals of the rows [ids], with the app on screen. An original goes only
      * when its copy is present and it still matches the fingerprint stored at `beginPending` (PRD §1.1). The rest
-     * settle like [CompressionJournal.resolve], so nothing is ever trashed without its copy.
+     * stay untouched. Recheck both versions before each separate system prompt.
      */
     private suspend fun commit(ids: List<Long>) {
-        visible.first { it }
-        val batch = ids.mapNotNull { records.get(it) }.filter { it.replacementKey != null }
-        val now = media.items(batch.flatMap { listOf(it.originalKey, it.replacementKey!!) })
-        val same = guard.verify(batch.mapNotNull { now[it.originalKey] })
-        val send = batch.filter { it.replacementKey in now && it.originalKey in same }
-        val trashed = if (send.isEmpty()) emptySet() else mutations.trash(send.map { now.getValue(it.originalKey) }).affected
-        // Under partial access a missing original may only be hidden (SAFE-17): it counts as present.
-        val full = access.state.value.media == MediaAccess.Full
-        for (row in batch) {
-            val outcome = when {
-                row.originalKey in trashed -> Completed
-                row in send -> Kept
-                else -> CompressionJournal.resolve(row.originalKey in now || !full, row.replacementKey in now)
+        var mayRequest = true
+        for (chunk in ids.distinct().chunked(MediaStoreMutations.CHUNK)) {
+            if (mayRequest) visible.first { it }
+            val batch = chunk.mapNotNull { records.get(it) }.filter {
+                it.deletesOriginal && (it.outcome == Pending || it.outcome == Kept) && it.replacementKey != null
             }
-            finish(row.originalKey, row.id, outcome)
+            val now = readPairRows(batch)
+            val same = guard.verify(now.values)
+            val goodCopies = batch.filter { row ->
+                CompressionJournal.verifiedReplacement(row, now, same)?.let { writer.isReadableCopy(it) } == true
+            }
+            val send = goodCopies.filter { row ->
+                mayRequest && row.originalKey in same && now[row.originalKey]?.sizeBytes == row.originalSizeBytes
+            }
+            val result = if (send.isEmpty()) null else mutations.trash(send.map { now.getValue(it.originalKey) })
+            if (result?.declined == true || result?.error != null) mayRequest = false
+
+            val trashed = result?.affected.orEmpty()
+            // MediaStore performs trash before returning; it can't make our replacement check atomic with that
+            // operation. If the copy vanished while consent was open, don't record a successful swap.
+            val affectedRows = send.filter { it.originalKey in trashed }
+            val after = if (affectedRows.isEmpty()) emptyMap() else readPairRows(affectedRows)
+            val stillSame = guard.verify(after.values)
+            val full = access.state.value.media == MediaAccess.Full
+            for (row in batch) {
+                val outcome = when {
+                    row.originalKey in trashed -> {
+                        val copy = CompressionJournal.verifiedReplacement(row, after, stillSame)
+                        if (copy != null && writer.isReadableCopy(copy)) Completed else Failed
+                    }
+                    row in goodCopies && row.originalKey in now -> Kept
+                    row in goodCopies && !full -> Kept
+                    else -> Failed
+                }
+                finish(row.originalKey, row.id, outcome)
+            }
         }
     }
+
+    private suspend fun readPairRows(rows: List<CompressionRecord>): Map<String, MediaItem> =
+        if (rows.isEmpty()) emptyMap() else media.items(rows.flatMap { listOfNotNull(it.originalKey, it.replacementKey) })
 
     private suspend fun finish(key: String, id: Long, outcome: CompressionOutcome) {
         journal.finalize(id, outcome)

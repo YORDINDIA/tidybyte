@@ -23,6 +23,26 @@ import kotlinx.coroutines.withContext
 class MediaWriter(private val context: Context) {
     private val resolver get() = context.contentResolver
 
+    /** A published copy must still open and contain the number of bytes MediaStore indexed. */
+    internal suspend fun isReadableCopy(item: MediaItem): Boolean = withContext(Dispatchers.IO) {
+        if (item.sizeBytes <= 0) return@withContext false
+        try {
+            val descriptor = resolver.openFileDescriptor(item.uri, "r") ?: return@withContext false
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(descriptor).use { stream ->
+                // A regular file with both endpoints readable. Do not decode every copy again on a consent path.
+                if (descriptor.statSize != item.sizeBytes || stream.read() == -1) {
+                    false
+                } else {
+                    stream.channel.position(item.sizeBytes - 1)
+                    stream.read() != -1
+                }
+            }
+        } catch (e: Exception) {
+            if (e is kotlin.coroutines.cancellation.CancellationException) throw e
+            false
+        }
+    }
+
     /**
      * Copies the EXIF dates and GPS, and the XMP dates, of [original] into [file]. Run it before the size check: the
      * tags add bytes. Not the orientation: a re-encoded photo has upright pixels, and a byte copy keeps its own tag.

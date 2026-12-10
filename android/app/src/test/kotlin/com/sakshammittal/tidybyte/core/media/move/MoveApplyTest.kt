@@ -84,6 +84,50 @@ class MoveApplyTest {
         assertEquals("DCIM/Camera/", h.pathOf(items.last()))
     }
 
+    @Test
+    fun aReusedIdWhileConsentIsOpenIsNeverRelocated() = runTest {
+        val items = h.library(2)
+        h.file(items)
+        h.answer = {
+            h.media.library = h.media.library.map { if (it.key == items[0].key) it.copy(sizeBytes = 5) else it }
+            true
+        }
+        val result = h.engine.applyPendingMoves()
+        assertEquals(setOf(items[1].key), result.affected)
+        assertEquals(MoveState.Queued, h.stateOf(items[0]))
+        assertEquals("DCIM/Camera/", h.pathOf(items[0]))
+        assertEquals(trips, h.pathOf(items[1]))
+    }
+
+    @Test
+    fun aStaleSecondChunkGetsNoWriteRequest() = runTest {
+        val items = h.library(2001)
+        h.file(items)
+        h.answer = {
+            h.media.library = h.media.library.map {
+                if (it.key == items.last().key) it.copy(generationModified = it.generationModified + 1) else it
+            }
+            true
+        }
+        val result = h.engine.applyPendingMoves()
+        assertEquals(listOf(2000), h.requests.map { it.size })
+        assertEquals(2000, result.affected.size)
+        assertEquals(MoveState.Queued, h.stateOf(items.last()))
+        assertEquals("DCIM/Camera/", h.pathOf(items.last()))
+    }
+
+    @Test
+    fun removingTheQueuedMoveDuringConsentDoesNotMoveTheFile() = runTest {
+        val item = h.library(1).single()
+        h.file(listOf(item))
+        h.answer = {
+            kotlinx.coroutines.runBlocking { h.db.moves().deleteQueued(item.key) }
+            true
+        }
+        assertTrue(h.engine.applyPendingMoves().affected.isEmpty())
+        assertEquals("DCIM/Camera/", h.pathOf(item))
+    }
+
     /** A file the user already put in the target folder is applied with no request (PRD §2.6). */
     @Test
     fun fileAlreadyInTargetFolderIsAppliedWithNoRequest() = runTest {

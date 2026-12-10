@@ -175,6 +175,37 @@ class TrashEngineTest {
     }
 
     @Test
+    fun trashRestoreAndFavoriteSkipAnIdReusedDuringAnEarlierConsent() = runTest {
+        for (kind in listOf("trash", "restore", "favorite")) {
+            val items = library(2001, trashed = kind == "restore")
+            system.answer = {
+                store.set(listOf(items.last().key), MediaColumns.SIZE, 45)
+                true
+            }
+            val result = when (kind) {
+                "trash" -> engine.trash(items)
+                "restore" -> engine.restore(items)
+                else -> engine.setFavorite(items, favorite = true)
+            }
+            assertEquals("$kind should prompt only for the first chunk", listOf(2000), system.requests.map { it.keys.size })
+            assertEquals(2000, result.affected.size)
+            assertEquals(setOf(items.last().key), result.failed)
+            store.vanish(items.map { it.key })
+            system.requests.clear()
+        }
+    }
+
+    @Test
+    fun sameKeyWithDifferentFingerprintAfterConsentIsNotCredited() = runTest {
+        val item = library(1).single()
+        system.apply = { request ->
+            store.set(request.keys, MediaColumns.SIZE, 45)
+            store.set(request.keys, MediaColumns.IS_TRASHED, 1)
+        }
+        assertTrue(engine.trash(listOf(item)).affected.isEmpty())
+    }
+
+    @Test
     fun chunksAt2000Boundary() = runTest {
         val items = library(2001)
         engine.trash(items.take(2000))
