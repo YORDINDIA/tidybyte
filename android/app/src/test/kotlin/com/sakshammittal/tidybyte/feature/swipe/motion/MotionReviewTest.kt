@@ -20,6 +20,7 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -302,6 +303,9 @@ class MotionReviewTest {
 
         vm.startOver()?.join()
         vm.idle()
+        // reviewKeys is a derived StateFlow; Room's write barrier does not
+        // advance its combine collector on the main test dispatcher.
+        runCurrent()
         assertEquals(emptyMap<String, DeckDecision>(), decisions())
         assertEquals(0, vm.state.value!!.index)
         assertFalse(vm.review.value)
