@@ -73,6 +73,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -664,17 +665,22 @@ private fun ReviewGrid(
     }
 }
 
+/** Finds the switch in the render test. */
+internal const val DELETE_ORIGINALS_SWITCH_TAG = "delete_originals_switch"
+
 @Composable
 private fun DeleteOriginalsRow(checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .clickable(role = Role.Switch, onClick = { onChange(!checked) }),
+            .clickable(role = Role.Switch, onClick = { onChange(!checked) })
+            .padding(horizontal = Spacing.lg),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(stringResource(R.string.delete_originals), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-        Switch(checked = checked, onCheckedChange = null)
+        Switch(checked = checked, onCheckedChange = null, modifier = Modifier.testTag(DELETE_ORIGINALS_SWITCH_TAG))
     }
 }
 
