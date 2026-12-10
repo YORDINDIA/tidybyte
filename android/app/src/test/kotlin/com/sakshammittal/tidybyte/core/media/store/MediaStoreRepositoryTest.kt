@@ -120,6 +120,20 @@ class MediaStoreRepositoryTest {
     }
 
     @Test
+    fun reconciliationKeepsDetachedVolumeInconclusiveUntilItReattaches() = runTest {
+        val removable = mediaItem(7, volume = "1234-abcd")
+        val primary = mediaItem(1)
+        store.add(removable, primary)
+        val keys = listOf(removable.key, primary.key)
+
+        assertNull(repo.itemsForReconciliation(keys))
+        assertTrue(store.queries.isEmpty())
+        volumes = volumes + "1234-abcd"
+        assertEquals(mapOf(removable.key to removable, primary.key to primary), repo.itemsForReconciliation(keys))
+        assertEquals(emptyMap<String, MediaItem>(), repo.itemsForReconciliation(listOf("1234-abcd:999")))
+    }
+
+    @Test
     fun itemsChunksIdsAtTheSqlArgumentLimit() = runTest {
         store.add(*(1L..1000L).map { mediaItem(it) }.toTypedArray())
         store.queries.clear()

@@ -41,14 +41,19 @@ class MediaStoreRepository(
 
     override suspend fun itemsForReconciliation(keys: Collection<String>): Map<String, MediaItem>? =
         withContext(Dispatchers.IO) {
+            val chunks = keyChunks(keys, keys.mapTo(mutableSetOf()) { it.substringBeforeLast(':') })
+            val requestedVolumes = chunks.mapTo(mutableSetOf()) { it.first }
+            // An absent volume is not evidence that its photos were deleted.
+            if (!volumes().containsAll(requestedVolumes)) return@withContext null
             val result = mutableMapOf<String, MediaItem>()
-            for ((volume, ids) in keyChunks(keys, volumes())) {
+            for ((volume, ids) in chunks) {
                 val cursor = context.contentResolver.queryFiles(
                     volume, ITEM_COLUMNS, "$MEDIA_SELECTION AND ${idIn(ids)}", MEDIA_ARGS + ids.map(Long::toString),
                 ) ?: return@withContext null
                 cursor.use { rows -> rows.toItems(volume).forEach { result[it.key] = it } }
             }
-            result
+            // The volume may have detached after the initial snapshot.
+            result.takeIf { volumes().containsAll(requestedVolumes) }
         }
 
     override suspend fun count(): Int = withContext(Dispatchers.IO) {
