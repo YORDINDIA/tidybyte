@@ -111,7 +111,7 @@ jobs:
 
   motion-device:
     name: Motion Photos on an Android emulator
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     defaults:
       run:
@@ -140,6 +140,11 @@ jobs:
         with:
           cache-provider: basic
 
+      - name: Install emulator runtime and synthetic fixture tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libpulse0 ffmpeg python3-pil
+
       - name: Boot a clean emulator
         run: |
           test -c /dev/kvm
@@ -157,14 +162,12 @@ jobs:
           adb shell wm dismiss-keyguard
 
       - name: Seed one synthetic Motion Photo
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg python3-pil
-          /usr/bin/python3 scripts/fixtures/seed.py --sets motion
+        run: /usr/bin/python3 scripts/fixtures/seed.py --sets motion
 
       - name: Run Motion Photos device tests
         run: |
           ./gradlew :app:connectedStandardDebugAndroidTest -PTIDY_EMULATOR_X86_64=true \
+            -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true \
             -Pandroid.testInstrumentationRunnerArguments.class=com.sakshammittal.tidybyte.feature.swipe.motion.MotionReviewDeviceTest,com.sakshammittal.tidybyte.feature.cleanup.motionphotos.MotionPhotoConvertDeviceTest
 
       - name: Collect screenshots and emulator diagnostics
@@ -177,7 +180,8 @@ jobs:
       - name: Require the three in-app screenshots
         run: |
           for screenshot in motion-01-review-deck motion-02-confirm-still motion-03-after-conversion; do
-            test -s "screenshots/${screenshot}.png"
+            signature=$(od -An -tx1 -N8 "screenshots/${screenshot}.png" | tr -d ' \n')
+            test "$signature" = 89504e470d0a1a0a
           done
 
       - name: Upload Motion Photos screenshots and test reports

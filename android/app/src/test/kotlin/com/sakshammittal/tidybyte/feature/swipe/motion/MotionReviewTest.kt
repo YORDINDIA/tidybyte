@@ -133,13 +133,19 @@ class MotionReviewTest {
         assertEquals(2, decisions().count { it.value == DeckDecision.Convert })
     }
 
-    @Test fun convertNowLeavesOutAPhotoThatIsNotAMotionPhoto() = runTest {
+    @Test fun convertNowRequiresReviewAgainWhenOneMarkedItemIsNotAMotionPhoto() = runTest {
         analysis.motionPhotos.remove(keys[1])
         val vm = vm().ready()
         keys.forEach { vm.setShown(it, true) }
         vm.decide(convert = true)?.join()
         vm.decide(convert = true)?.join()
         vm.decide(convert = false)?.join()
+
+        vm.convertNow {}
+        advanceUntilIdle()
+        assertTrue(starts.isEmpty())
+        assertEquals(MotionNotice.LibraryChanged, vm.notice.value)
+        assertEquals(listOf(keys[0]), vm.state.value!!.markedIds)
 
         vm.convertNow {}
         advanceUntilIdle()
@@ -150,7 +156,8 @@ class MotionReviewTest {
         val vm = vm().ready()
         vm.setShown(keys[0], true)
         vm.decide(convert = true)?.join()
-        media.library = library.map { if (it.key == keys[0]) it.copy(sizeBytes = 99_000) else it }
+        // Same name, size and capture date: only the MediaStore edit generation changed.
+        media.library = library.map { if (it.key == keys[0]) it.copy(generationModified = it.generationModified + 1) else it }
 
         vm.convertNow { error("changed media must not start conversion") }
         advanceUntilIdle()

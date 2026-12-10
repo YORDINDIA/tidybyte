@@ -197,7 +197,7 @@ class MotionReviewViewModel(
                 val found = media.items(marked)
                 val unchanged = marked.mapNotNull { key ->
                     val before = expected[key] ?: return@mapNotNull null
-                    found[key]?.takeIf { AssetFingerprint.of(it) == AssetFingerprint.of(before) }
+                    found[key]?.takeIf { sameMotionAsset(it, before) }
                 }
                 if (unchanged.size != marked.size) {
                     dropUnavailable(marked.toSet() - unchanged.map { it.key }.toSet())
@@ -205,11 +205,20 @@ class MotionReviewViewModel(
                 }
                 val skip = excluded()
                 val ready = unchanged.filter { it.key !in skip && analysis.motionPhoto(it) != null }
-                if (ready.isEmpty()) {
-                    dropUnavailable(marked.toSet())
+                if (ready.size != unchanged.size) {
+                    dropUnavailable(marked.toSet() - ready.map { it.key }.toSet())
                     return@launch
                 }
-                when (val result = start(ready, replace)) {
+                // Parsing reads files and can suspend. Recheck the full selection before handing it off.
+                val checked = media.items(marked)
+                val final = ready.mapNotNull { before ->
+                    checked[before.key]?.takeIf { sameMotionAsset(it, before) }
+                }
+                if (final.size != marked.size) {
+                    dropUnavailable(marked.toSet() - final.map { it.key }.toSet())
+                    return@launch
+                }
+                when (val result = start(final, replace)) {
                     CompressionRunner.Start.Started -> onStarted()
                     else -> notes.value = MotionNotice.NotStarted(result)
                 }
@@ -222,6 +231,11 @@ class MotionReviewViewModel(
             }
         }
     }
+
+    private fun sameMotionAsset(now: MediaItem, before: MediaItem): Boolean =
+        now.generationModified == before.generationModified &&
+            now.dateModifiedMs == before.dateModifiedMs &&
+            AssetFingerprint.of(now) == AssetFingerprint.of(before)
 
     private fun dropUnavailable(keys: Set<String>) {
         val current = loaded.value ?: return
