@@ -129,7 +129,10 @@ class NavShellTest {
     private fun storageSavingsRow(): SemanticsNodeInteraction {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodes(hasTestTag(DASHBOARD_LIST_TAG)).fetchSemanticsNodes().isNotEmpty() &&
-                runCatching { composeRule.onNodeWithTag(DASHBOARD_LIST_TAG).performScrollToNode(hasText(text(R.string.storage_your_savings))) }.isSuccess
+                runCatching {
+                    composeRule.onNodeWithTag(DASHBOARD_LIST_TAG).performScrollToNode(hasText(text(R.string.storage_your_savings)))
+                    composeRule.onNodeWithText(text(R.string.storage_your_savings)).assertIsDisplayed()
+                }.isSuccess
         }
         return composeRule.onNodeWithText(text(R.string.storage_your_savings))
     }

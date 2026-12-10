@@ -265,7 +265,10 @@ class DeepLinkNavigationTest {
         // The list exists before its rows do: the dashboard fills from flows on another dispatcher. Retry the scroll.
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodes(hasTestTag(DASHBOARD_LIST_TAG)).fetchSemanticsNodes().isNotEmpty() &&
-                runCatching { composeRule.onNodeWithTag(DASHBOARD_LIST_TAG).performScrollToNode(hasText(text(R.string.storage_your_savings))) }.isSuccess
+                runCatching {
+                    composeRule.onNodeWithTag(DASHBOARD_LIST_TAG).performScrollToNode(hasText(text(R.string.storage_your_savings)))
+                    composeRule.onNodeWithText(text(R.string.storage_your_savings)).assertIsDisplayed()
+                }.isSuccess
         }
         return composeRule.onNodeWithText(text(R.string.storage_your_savings))
     }

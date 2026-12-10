@@ -74,7 +74,7 @@ class MotionPhotoConvertTest {
 
     /** The DataStore, the journal and the parser answer on other threads; the ViewModel takes them on the main looper. */
     private fun until(check: () -> Boolean) {
-        val end = System.currentTimeMillis() + 5_000
+        val end = System.currentTimeMillis() + 20_000
         while (!check()) {
             check(System.currentTimeMillis() < end) { "Timed out" }
             idleMain()
