@@ -15,6 +15,7 @@ import com.sakshammittal.tidybyte.core.media.api.BlurSensitivity
 import com.sakshammittal.tidybyte.feature.googlephotos.api.CloudItem
 import com.sakshammittal.tidybyte.feature.googlephotos.api.GooglePhotosError
 import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -37,16 +38,19 @@ data class CloudScanResult(
     val screenshots: List<String>,
     val largeVideos: List<String>,
 ) {
-    val recoverableBytes: Long
-        get() {
-            val ids = LinkedHashSet<String>()
-            ids += blurry
-            ids += screenshots
-            ids += largeVideos
-            for (group in duplicateGroups + similarGroups) ids += group.itemIds.drop(1)
-            return ids.sumOf { sizes[it] ?: 0L }
-        }
+    fun recoverableBytes(hidden: Set<String> = emptySet()): Long {
+        val ids = LinkedHashSet<String>()
+        ids += blurry.filterNot { it in hidden }
+        ids += screenshots.filterNot { it in hidden }
+        ids += largeVideos.filterNot { it in hidden }
+        ids += extraIds(duplicateGroups + similarGroups, hidden)
+        return ids.sumOf { sizes[it] ?: 0L }
+    }
 }
+
+/** The copies a user can drop from each group: every member that is not hidden, except the best one that is shown. */
+fun extraIds(groups: List<CloudGroup>, hidden: Set<String>): List<String> =
+    groups.flatMap { group -> group.itemIds.filterNot { it in hidden }.drop(1) }
 
 /**
  * The scan of PRD §8 step 7. Photos: an aHash prefilter (core `candidatePairs`), then the embedder on the candidate
@@ -158,6 +162,8 @@ class GooglePhotosScanner(private val backend: GooglePhotosBackend, private val 
     } catch (e: GooglePhotosError.Unauthorized) {
         throw e
     } catch (e: GooglePhotosError.NoNetwork) {
+        throw e
+    } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
         null

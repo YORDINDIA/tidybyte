@@ -138,7 +138,7 @@ class GooglePhotosScanTest {
         )
         // Every flat fixture is blurry too, so a, b and c are flagged (100 + 40 + 10). c is also a group extra,
         // and it is counted once: the total is 150, not 160.
-        assertEquals(150L, result.recoverableBytes)
+        assertEquals(150L, result.recoverableBytes())
     }
 
     @Test
