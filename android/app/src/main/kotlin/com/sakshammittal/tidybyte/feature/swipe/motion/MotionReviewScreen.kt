@@ -102,7 +102,6 @@ import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
 import com.sakshammittal.tidybyte.core.platform.Formatters
 import com.sakshammittal.tidybyte.core.platform.rememberHaptics
 import com.sakshammittal.tidybyte.core.work.compression.CompressionRunner
-import com.sakshammittal.tidybyte.feature.cleanup.common.replaceOriginalsExplainer
 import kotlinx.coroutines.launch
 
 /**
@@ -667,7 +666,8 @@ private fun ReviewGrid(
             if (keys.isNotEmpty()) {
                 item {
                     Text(
-                        if (deleteOriginals) replaceOriginalsExplainer(
+                        if (deleteOriginals) stringResource(
+                            R.string.platform_s_1_tidybyte_saves_x_2_when_all_copies_are_saved_ios_asks_yo,
                             stringResource(R.string.a_new_smaller_copy_of_each_photo),
                             stringResource(R.string.the_original_photos),
                         ) else stringResource(R.string.cleanup_motion_explainer),
