@@ -370,8 +370,9 @@ struct SwipeCardDeck: View {
                 guard let direction = keyboardDecision(for: input) else { return }
                 commit(direction)
             }
-            .frame(width: 0, height: 0)
-            .accessibilityHidden(true)
+            // Keep a mounted UIKit view with real geometry for first responder.
+            // The view itself opts out of touch and accessibility hit testing.
+            .frame(width: 1, height: 1)
         }
         .onAppear {
             // Warm the Taptic Engine so the drag-start impact is not the one
@@ -782,6 +783,8 @@ private struct SwipeArrowCommands: UIViewRepresentable {
 
         private var needsInitialFocus = false
 
+        override func point(inside point: CGPoint, with event: UIEvent?) -> Bool { false }
+
         override var canBecomeFirstResponder: Bool { active && !assistiveNavigation }
         private var assistiveNavigation: Bool {
             UIAccessibility.isVoiceOverRunning || UIAccessibility.isSwitchControlRunning
@@ -853,14 +856,32 @@ private struct SwipeArrowCommands: UIViewRepresentable {
 
         private func attemptInitialFocus() {
             Task { @MainActor [weak self] in
-                guard let self, needsInitialFocus, let window, window.isKeyWindow,
-                      window.rootViewController?.presentedViewController == nil,
-                      canBecomeFirstResponder else { return }
-                if isFirstResponder || becomeFirstResponder() { needsInitialFocus = false }
+                guard let self, needsInitialFocus else { return }
+                let windowIsKey = window?.isKeyWindow == true
+                let presentsOverlay = window?.rootViewController?.presentedViewController != nil
+                let eligible = canBecomeFirstResponder
+                #if DEBUG
+                if ProcessInfo.processInfo.arguments.contains("-uitest-photo-review") {
+                    print("Swipe keyboard focus: key=\(windowIsKey), overlay=\(presentsOverlay), eligible=\(eligible)")
+                }
+                #endif
+                guard windowIsKey, !presentsOverlay, eligible else { return }
+                let acquired = isFirstResponder || becomeFirstResponder()
+                if acquired { needsInitialFocus = false }
+                #if DEBUG
+                if ProcessInfo.processInfo.arguments.contains("-uitest-photo-review") {
+                    print("Swipe keyboard focus acquired: \(acquired)")
+                }
+                #endif
             }
         }
 
         @objc private func handleArrow(_ command: UIKeyCommand) {
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("-uitest-photo-review") {
+                print("Swipe keyboard command delivered; acceptsArrow=\(acceptsArrow)")
+            }
+            #endif
             guard acceptsArrow, let input = command.input, command.modifierFlags.isEmpty,
                   canHandle?(input) == true else { return }
             onArrow?(input)
