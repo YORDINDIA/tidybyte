@@ -492,7 +492,7 @@ private fun NoticeEffect(vm: SwipeSessionViewModel, snackbar: SnackbarHostState)
                 val text = resources.getString(
                     if (notice.long) R.string.marked_for_deletion_nothing_is_deleted_until_you_confirm_at else R.string.marked_for_deletion,
                 )
-                val answer = snackbar.showSnackbar(text, resources.getString(R.string.undo), duration = SnackbarDuration.Short)
+                val answer = snackbar.showSnackbar(text, resources.getString(R.string.undo), duration = SnackbarDuration.Long)
                 vm.consume(notice)
                 if (answer == SnackbarResult.ActionPerformed) vm.undoMark(notice.key)
             }
