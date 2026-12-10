@@ -1400,3 +1400,25 @@ Note: the end grid appears only after the last card. The per-card action is ther
 | 8. Clock +1 day "Updated 1 day ago"; +7 days "Open TidyByte to refresh" | NOT VERIFIED | `auto_time` 0, `date` set to Dec 19 (+9 days). No freshness label. An APPWIDGET_UPDATE broadcast did not add one. `StorageWidget.kt` `ageLabel` reads `snapshot.capturedAt`. A clock change may trigger a new snapshot, which would reset the age. Not confirmed. |
 
 Steps 6 and 8 changed the clock and the app data. Restored: `auto_time` 1 (device and host clock agree to 1 s). `adb root` was needed to set the clock (`restarting adbd as root`): the emulator now runs adbd as root.
+
+### Item 4: Worst Shots timing and the library-changed notice (release m10, tb36)
+
+Method: `qa6/poll.py` (labels every 1 to 2 s, states DECK, SCAN and OTHER). Timing resolution is about 1 to 2 s (one `uiautomator dump` per sample). Load average 11 to 16 during the runs (below 20). The library had 4,684 images and 10 videos after the cleanup below, about 4,690 files for the 4,690-file check.
+
+| Open | Start | Result | Time |
+|---|---|---|---|
+| First open, cold (after `pm clear`, permissions re-granted, onboarding done) | 17:44:49 | Deck "1 of 3" | 112.8 s (plus about 2 s before the first poll). The scan state was not sampled. |
+| Second open (same session, after Back to home) | 17:46:52 | Deck "1 of 3" at the first sample | At most about 2.3 s (first sample). The result is cached. |
+| Library change during the scan | Cold open at 17:47:33. Photo pushed and scanned at 17:47:41 (`Pictures/TBSeed/Notice/notice_new.jpg`) | Notice at 17:49:38: "Your library changed during analysis. Try Worst Shots again." with the Try Again button | Notice about 125 s after the open. |
+| Try Again | Tap at 540,1321 | Deck "This photo has very low brightness." | About 2 s. |
+
+Result: PASS for the notice and Try Again. Second open: PASS, under the sample resolution (2 s). The first cold open on tb36 release took 113 s, close to the 136 s of pass 4 (tb36aosp release). The debug figure from pass 4 (about 40 s) is for a different build, so the two are not comparable.
+Not measured: the scan progress (the poll did not sample a percent), the true second-open time below 2 s (needs logcat timestamps), and the Worst Shots card content on the 4,690 library.
+
+### End state (QA pass 6)
+
+- Animator scale 1. Rotation 0 (`accelerometer_rotation` 0, `user_rotation` 0). Font scale 1.0. App locale `en`. TalkBack off (`enabled_accessibility_services` null, `accessibility_enabled` 0). `auto_time` 1, device clock equal to the host clock.
+- `adb root` was used to set the clock (adbd restarted as root). `adb unroot` is run before the emulator is stopped.
+- Seed set changes: the 10 old motion files were replaced by 3 new Motion Photos (`PXL_20240801/02/03_101500123.MP.jpg`). The `Screenshot_20240619-170000.png` screenshot was deleted (item 3, widget step 7). The QA-only fixtures (`W2Broken/broken_0.jpg`, `Notice/notice_new.jpg`) were removed and rescanned. The trash has 11 `.trashed-` files from earlier passes (unchanged).
+- Images 4,684, videos 10 (MediaStore). App data: cleared at 17:47 and re-set by onboarding and grants.
+- Emulator: tb36 stopped at the end of the run (see the commit log).
