@@ -47,6 +47,7 @@ import com.sakshammittal.tidybyte.feature.cleanup.common.afterProcessDeath
 import com.sakshammittal.tidybyte.feature.cleanup.common.confirmDelete
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
@@ -208,8 +209,26 @@ class SmartCategoriesTest {
         runCatching { scan(items, run = stopped) }.also { assertTrue(it.exceptionOrNull() is CancellationException) }
         calls.clear()
         val resumed = scan(items, run = FakeScanRun(resumeFrom = stopped.checkpoints.last()))
-        assertEquals(items.sortedBy { it.key }.drop(20).map { it.key }, calls)
+        assertEquals(items.sortedBy { it.key }.drop(20).map { it.key }, calls.sorted())
         assertEquals(expected, resumed)
+    }
+
+    /** W7-C bug 3: up to [SMART_PARALLEL] photos are analysed at once, and the result keeps the key order. */
+    @Test
+    fun analysesRunInParallelInKeyOrder() {
+        var inFlight = 0
+        var maxInFlight = 0
+        val parallel = SmartCategoriesScanner { _, _ ->
+            inFlight++
+            maxInFlight = maxOf(maxInFlight, inFlight)
+            delay(5)
+            inFlight--
+            null
+        }
+        val items = (1L..20).map { chat(it) }
+        val result = runBlocking { parallel.scan(FakeScanRun(), Balanced, items) }
+        assertEquals(SMART_PARALLEL, maxInFlight)
+        assertEquals(items.sortedBy { it.key }.map { it.id }, result.photos.map { it.item.id })
     }
 
     /** A checkpoint of another sensitivity or another library (an edit) is not resumed. */
