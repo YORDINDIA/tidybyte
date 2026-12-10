@@ -15,7 +15,7 @@
     <string name="x_of_n_reviewed">%1$s-ൽ %2$d പരിശോധിച്ചു</string>
     <string name="x_total">ആകെ %s</string>
     <string name="x_used">%s ഉപയോഗിച്ചു</string>
-    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s — TidyByte ഉപയോഗിച്ച്, സ്വകാര്യവും ഉപകരണത്തിൽ തന്നെ പ്രവർത്തിക്കുന്നതുമായ ഫോട്ടോ ക്ലീനപ്പ് ആപ്പ്. %2$s</string>
+    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%s TidyByte ഉപയോഗിച്ച്, സ്വകാര്യവും ഉപകരണത്തിൽ തന്നെ പ്രവർത്തിക്കുന്നതുമായ ഫോട്ടോ ക്ലീനപ്പ് ആപ്പ്. %s</string>
     <plurals name="x_n_items_cleaned">
         <item quantity="one">%1$s · %2$d ഇനം ക്ലീൻ ചെയ്തു</item>
         <item quantity="other">%1$s · %2$d ഇനങ്ങൾ ക്ലീൻ ചെയ്തു</item>
@@ -252,7 +252,7 @@
     <string name="by_year">വർഷം അനുസരിച്ച്</string>
     <string name="camera">ക്യാമറ</string>
     <string name="can_t_fit">യോജിപ്പിക്കാനാകില്ല</string>
-    <string name="can_t_reach_the_size_limit_kept_original">വലിപ്പ പരിധിയിൽ എത്താനായില്ല — ഒറിജിനൽ നിലനിർത്തി</string>
+    <string name="can_t_reach_the_size_limit_kept_original">വലിപ്പ പരിധിയിൽ എത്താനായില്ല, ഒറിജിനൽ നിലനിർത്തി</string>
     <string name="cancel">റദ്ദാക്കുക</string>
     <string name="cancel_compression">കംപ്രഷൻ റദ്ദാക്കുക</string>
     <string name="cancel_new_album">പുതിയ ആൽബം റദ്ദാക്കുക</string>
@@ -302,7 +302,7 @@
     <string name="convert_to_stills_save_space">സ്റ്റിലുകളാക്കി മാറ്റി സ്ഥലം ലാഭിക്കുക</string>
     <string name="converted_n_of_n_n_failed">%1$d ൽ %2$d കൺവേർട്ട് ചെയ്തു. %3$d കൺവേർട്ട് ചെയ്യാനായില്ല.</string>
     <string name="copy_saved">പകർപ്പ് സേവ് ചെയ്തു</string>
-    <string name="copy_saved_x_original_kept">പകർപ്പ് സേവ് ചെയ്തു (%s) — ഒറിജിനൽ നിലനിർത്തി</string>
+    <string name="copy_saved_x_original_kept">പകർപ്പ് സേവ് ചെയ്തു (%s), ഒറിജിനൽ നിലനിർത്തി</string>
     <string name="could_not_clear_swipe_history_please_try_again">സ്വൈപ്പ് ചരിത്രം മായ്ക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="could_not_open_the_sign_in_page">സൈൻ-ഇൻ പേജ് തുറക്കാനായില്ല.</string>
     <string name="couldn_t_send_feedback">ഫീഡ്ബാക്ക് അയയ്ക്കാനായില്ല</string>
@@ -379,7 +379,7 @@
     <string name="deselect_photo">ഫോട്ടോ തിരഞ്ഞെടുപ്പ് മാറ്റുക</string>
     <string name="deselect_video">വീഡിയോ തിരഞ്ഞെടുപ്പ് മാറ്റുക</string>
     <string name="detect_low_quality_photos">കുറഞ്ഞ ഗുണനിലവാരമുള്ള ഫോട്ടോകൾ കണ്ടെത്തുക</string>
-    <string name="detected_by_file_name_heuristics_may_include_some_camera_pho">ഫയൽ പേരിന്റെ ഊഹത്തിൽ നിന്ന് കണ്ടെത്തിയത് — ഇതിൽ ചില ക്യാമറ ഫോട്ടോകൾ ഉണ്ടാകാം</string>
+    <string name="detected_by_file_name_heuristics_may_include_some_camera_pho">ഫയൽ പേരിന്റെ ഊഹത്തിൽ നിന്ന് കണ്ടെത്തിയത്, ഇതിൽ ചില ക്യാമറ ഫോട്ടോകൾ ഉണ്ടാകാം</string>
     <string name="device_storage">ഉപകരണ സ്റ്റോറേജ്</string>
     <string name="discard">ഉപേക്ഷിക്കുക</string>
     <string name="dismiss">അടയ്ക്കുക</string>
@@ -556,7 +556,7 @@
     <string name="no_photos_in_this_category">ഈ വിഭാഗത്തിൽ ഫോട്ടോകളില്ല.</string>
     <string name="no_photos_larger_than_n_mb_lower_the_threshold_or_switch_to">%d MB-യിൽ കൂടുതലുള്ള ഫോട്ടോകൾ ഇല്ല. പരിധി കുറയ്ക്കുക അല്ലെങ്കിൽ എല്ലാം/വീഡിയോകൾ എന്നതിലേക്ക് മാറുക.</string>
     <string name="no_savings">ലാഭമില്ല</string>
-    <string name="no_savings_kept_original">ലാഭമില്ല — ഒറിജിനൽ നിലനിർത്തി</string>
+    <string name="no_savings_kept_original">ലാഭമില്ല, ഒറിജിനൽ നിലനിർത്തി</string>
     <string name="no_screen_recordings_were_found">സ്ക്രീൻ റെക്കോർഡിംഗുകൾ ഒന്നും കണ്ടെത്തിയില്ല.</string>
     <string name="no_videos_larger_than_n_mb_lower_the_threshold_or_switch_to">%d MB-യിൽ കൂടുതലുള്ള വീഡിയോകൾ ഇല്ല. പരിധി കുറയ്ക്കുക അല്ലെങ്കിൽ എല്ലാം/ഫോട്ടോകൾ എന്നതിലേക്ക് മാറുക.</string>
     <string name="none">ഒന്നുമില്ല</string>
@@ -596,7 +596,7 @@
     <string name="opens_the_photo_full_screen">ഫോട്ടോ ഫുൾ സ്ക്രീനിൽ തുറക്കുന്നു</string>
     <string name="opens_the_side_by_side_comparison">അരികിൽ അരികിൽ താരതമ്യം തുറക്കുന്നു</string>
     <string name="organize_by_content">ഉള്ളടക്കം അനുസരിച്ച് ക്രമീകരിക്കുക</string>
-    <string name="original_kept_both_versions_in_your_library">ഒറിജിനൽ നിലനിർത്തി — രണ്ട് പതിപ്പുകളും നിങ്ങളുടെ ലൈബ്രറിയിലുണ്ട്</string>
+    <string name="original_kept_both_versions_in_your_library">ഒറിജിനൽ നിലനിർത്തി, രണ്ട് പതിപ്പുകളും നിങ്ങളുടെ ലൈബ്രറിയിലുണ്ട്</string>
     <string name="originals_kept">ഒറിജിനലുകൾ നിലനിർത്തി</string>
     <string name="other">മറ്റുള്ളവ</string>
     <string name="out_of_focus_poorly_lit">ഫോക്കസ് ഇല്ലാത്തതും കുറഞ്ഞ വെളിച്ചത്തിലുള്ളതും</string>
@@ -677,7 +677,7 @@
     <string name="review_low_scoring_photos_lowest_first">കുറഞ്ഞ സ്കോറുള്ള ഫോട്ടോകൾ പരിശോധിക്കുക, ഏറ്റവും കുറഞ്ഞവ ആദ്യം</string>
     <string name="review_media_in_chat_albums">ചാറ്റ് ആൽബങ്ങളിലെ മീഡിയ പരിശോധിക്കുക</string>
     <string name="review_now">ഇപ്പോൾ പരിശോധിക്കുക</string>
-    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">ഒരു സമയത്ത് ഒരു ഫോട്ടോ പരിശോധിക്കുക. ഇല്ലാതാക്കാൻ ഇടത്തോട്ട്, നിലനിർത്താൻ വലത്തോട്ട്, അല്ലെങ്കിൽ ആൽബത്തിൽ ചേർക്കാൻ മുകളിലോട്ട് സ്വൈപ്പ് ചെയ്യുക — തെറ്റുകൾ പഴയപടിയാക്കാം.</string>
+    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">ഒരു സമയത്ത് ഒരു ഫോട്ടോ പരിശോധിക്കുക. ഇല്ലാതാക്കാൻ ഇടത്തോട്ട്, നിലനിർത്താൻ വലത്തോട്ട്, അല്ലെങ്കിൽ ആൽബത്തിൽ ചേർക്കാൻ മുകളിലോട്ട് സ്വൈപ്പ് ചെയ്യുക. തെറ്റുകൾ പഴയപടിയാക്കാം.</string>
     <string name="review_photos_and_videos_taken_on_or_before_a_date">ഒരു തീയതിയിലോ അതിനു മുമ്പോ എടുത്ത ഫോട്ടോകളും വീഡിയോകളും പരിശോധിക്കുക</string>
     <string name="review_photos_from_a_specific_album">ഒരു നിർദിഷ്ട ആൽബത്തിൽ നിന്ന് ഫോട്ടോകൾ പരിശോധിക്കുക</string>
     <string name="review_progress">പരിശോധന പുരോഗതി</string>
@@ -783,7 +783,7 @@
     <string name="start_this_deck_over">ഈ ഡെക്ക് വീണ്ടും ആരംഭിക്കണോ?</string>
     <string name="start_with_x">%s ഉപയോഗിച്ച് ആരംഭിക്കുക</string>
     <string name="step_1_of_2_saving_copy_n_of_n">ഘട്ടം 1 / 2 · %1$d/%2$d പകർപ്പ് സേവ് ചെയ്യുന്നു</string>
-    <string name="still_adding_please_wait_a_moment_and_try_again">ഇപ്പോഴും ചേർക്കുന്നു — ഒരു നിമിഷം കാത്തിരുന്ന് വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="still_adding_please_wait_a_moment_and_try_again">ഇപ്പോഴും ചേർക്കുന്നു, ഒരു നിമിഷം കാത്തിരുന്ന് വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="still_image">സ്റ്റിൽ ഫോട്ടോ</string>
     <string name="stop">നിർത്തുക</string>
     <string name="storage">സ്റ്റോറേജ്</string>

@@ -193,7 +193,9 @@ test('en-overrides.json replaces English only; em dashes in English fail', withC
   const english = readFileSync(join(res, 'values/strings_ios.xml'), 'utf8');
   assert.match(english, /<string name="no_savings_kept_original">No savings: kept original<\/string>/);
   assert.equal(english.includes('\u2014'), false);
-  const german = JSON.parse(readFileSync(catalog, 'utf8')).strings[key].localizations.de.stringUnit.value;
+  // translation-overrides.json replaces the catalog's German text (its em dash is removed there).
+  const germanOverride = JSON.parse(readFileSync(join(dir, 'translation-overrides.json'), 'utf8')).de?.[key];
+  const german = germanOverride ?? JSON.parse(readFileSync(catalog, 'utf8')).strings[key].localizations.de.stringUnit.value;
   assert.ok(
     readFileSync(join(res, 'values-de/strings_ios.xml'), 'utf8').includes(
       `<string name="no_savings_kept_original">${escapeAndroid(german)}</string>`,

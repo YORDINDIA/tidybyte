@@ -15,7 +15,7 @@
     <string name="x_of_n_reviewed">%2$dలో %1$s సమీక్షించబడింది</string>
     <string name="x_total">%s మొత్తం</string>
     <string name="x_used">%s వాడబడింది</string>
-    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s — TidyByteతో, ప్రైవేట్గా పరికరంలోనే పనిచేసే ఫోటో క్లీన్అప్ యాప్. %2$s</string>
+    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%s TidyByteతో, ప్రైవేట్గా పరికరంలోనే పనిచేసే ఫోటో క్లీన్అప్ యాప్. %s</string>
     <plurals name="x_n_items_cleaned">
         <item quantity="one">%1$s · %2$d అంశం శుభ్రం చేయబడింది</item>
         <item quantity="other">%1$s · %2$d అంశాలు శుభ్రం చేయబడ్డాయి</item>
@@ -252,7 +252,7 @@
     <string name="by_year">సంవత్సరం ప్రకారం</string>
     <string name="camera">కెమెరా</string>
     <string name="can_t_fit">సరిపోదు</string>
-    <string name="can_t_reach_the_size_limit_kept_original">పరిమాణ పరిమితిని చేరుకోలేకపోయాం — అసలైనది ఉంచబడింది</string>
+    <string name="can_t_reach_the_size_limit_kept_original">పరిమాణ పరిమితిని చేరుకోలేకపోయాం, అసలైనది ఉంచబడింది</string>
     <string name="cancel">రద్దు చేయి</string>
     <string name="cancel_compression">కుదింపును రద్దు చేయి</string>
     <string name="cancel_new_album">కొత్త ఆల్బమ్ను రద్దు చేయి</string>
@@ -302,7 +302,7 @@
     <string name="convert_to_stills_save_space">స్థిర చిత్రాలుగా మార్చి స్థలం ఆదా చేయండి</string>
     <string name="converted_n_of_n_n_failed">%1$dలో %2$d మార్చబడ్డాయి. %3$d మార్చలేకపోయాం.</string>
     <string name="copy_saved">కాపీ సేవ్ అయింది</string>
-    <string name="copy_saved_x_original_kept">కాపీ సేవ్ అయింది (%s) — అసలైనది ఉంచబడింది</string>
+    <string name="copy_saved_x_original_kept">కాపీ సేవ్ అయింది (%s), అసలైనది ఉంచబడింది</string>
     <string name="could_not_clear_swipe_history_please_try_again">స్వైప్ చరిత్రను క్లియర్ చేయలేకపోయాం. మళ్లీ ప్రయత్నించండి.</string>
     <string name="could_not_open_the_sign_in_page">సైన్-ఇన్ పేజీని తెరవలేకపోయాం.</string>
     <string name="couldn_t_send_feedback">అభిప్రాయం పంపలేకపోయాం</string>
@@ -379,7 +379,7 @@
     <string name="deselect_photo">ఫోటో ఎంపిక తీసివేయి</string>
     <string name="deselect_video">వీడియో ఎంపిక తీసివేయి</string>
     <string name="detect_low_quality_photos">నాణ్యత తక్కువ ఉన్న ఫోటోలను గుర్తించండి</string>
-    <string name="detected_by_file_name_heuristics_may_include_some_camera_pho">ఫైల్ పేరు ఆధారంగా అంచనా వేయబడింది — కొన్ని కెమెరా ఫోటోలు ఉండవచ్చు</string>
+    <string name="detected_by_file_name_heuristics_may_include_some_camera_pho">ఫైల్ పేరు ఆధారంగా అంచనా వేయబడింది, కొన్ని కెమెరా ఫోటోలు ఉండవచ్చు</string>
     <string name="device_storage">పరికర నిల్వ</string>
     <string name="discard">వదిలేయండి</string>
     <string name="dismiss">విస్మరించు</string>
@@ -556,7 +556,7 @@
     <string name="no_photos_in_this_category">ఈ వర్గంలో ఫోటోలు లేవు.</string>
     <string name="no_photos_larger_than_n_mb_lower_the_threshold_or_switch_to">%d MB కంటే పెద్ద ఫోటోలు లేవు. పరిమితిని తగ్గించండి లేదా అన్నీ/వీడియోలు ట్యాబ్కు మారండి.</string>
     <string name="no_savings">పొదుపు లేదు</string>
-    <string name="no_savings_kept_original">పొదుపు లేదు — అసలైనది ఉంచబడింది</string>
+    <string name="no_savings_kept_original">పొదుపు లేదు, అసలైనది ఉంచబడింది</string>
     <string name="no_screen_recordings_were_found">స్క్రీన్ రికార్డింగ్లు ఏవీ కనుగొనబడలేదు.</string>
     <string name="no_videos_larger_than_n_mb_lower_the_threshold_or_switch_to">%d MB కంటే పెద్ద వీడియోలు లేవు. పరిమితిని తగ్గించండి లేదా అన్నీ/ఫోటోలు ట్యాబ్కు మారండి.</string>
     <string name="none">ఏదీ లేదు</string>
@@ -596,7 +596,7 @@
     <string name="opens_the_photo_full_screen">ఫోటోను పూర్తి స్క్రీన్లో తెరుస్తుంది</string>
     <string name="opens_the_side_by_side_comparison">పక్కపక్కన పోలికను తెరుస్తుంది</string>
     <string name="organize_by_content">కంటెంట్ ప్రకారం క్రమబద్ధీకరించండి</string>
-    <string name="original_kept_both_versions_in_your_library">అసలైనది ఉంచబడింది — రెండు వెర్షన్లు మీ లైబ్రరీలో ఉన్నాయి</string>
+    <string name="original_kept_both_versions_in_your_library">అసలైనది ఉంచబడింది, రెండు వెర్షన్లు మీ లైబ్రరీలో ఉన్నాయి</string>
     <string name="originals_kept">అసలైనవి ఉంచబడ్డాయి</string>
     <string name="other">ఇతర</string>
     <string name="out_of_focus_poorly_lit">ఫోకస్ బయట &amp; తక్కువ వెలుతురు</string>
@@ -677,7 +677,7 @@
     <string name="review_low_scoring_photos_lowest_first">తక్కువ స్కోరు ఫోటోలను సమీక్షించండి, అత్యంత తక్కువవి ముందుగా</string>
     <string name="review_media_in_chat_albums">చాట్ ఆల్బమ్లలో మీడియాను సమీక్షించండి</string>
     <string name="review_now">ఇప్పుడే సమీక్షించండి</string>
-    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">ఒకసారి ఒక ఫోటోను సమీక్షించండి. తొలగించడానికి ఎడమవైపు, ఉంచడానికి కుడివైపు, లేదా ఆల్బమ్లో చేర్చడానికి పైకి స్వైప్ చేయండి — పొరపాట్లను అన్డూ చేయవచ్చు.</string>
+    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">ఒకసారి ఒక ఫోటోను సమీక్షించండి. తొలగించడానికి ఎడమవైపు, ఉంచడానికి కుడివైపు, లేదా ఆల్బమ్లో చేర్చడానికి పైకి స్వైప్ చేయండి. పొరపాట్లను అన్డూ చేయవచ్చు.</string>
     <string name="review_photos_and_videos_taken_on_or_before_a_date">ఒక తేదీన లేదా అంతకు ముందు తీసిన ఫోటోలు మరియు వీడియోలను సమీక్షించండి</string>
     <string name="review_photos_from_a_specific_album">నిర్దిష్ట ఆల్బమ్ నుండి ఫోటోలను సమీక్షించండి</string>
     <string name="review_progress">సమీక్ష పురోగతి</string>
@@ -783,7 +783,7 @@
     <string name="start_this_deck_over">ఈ డెక్‌ను మళ్లీ మొదలుపెట్టాలా?</string>
     <string name="start_with_x">%sతో ప్రారంభించండి</string>
     <string name="step_1_of_2_saving_copy_n_of_n">దశ 1 / 2 · %1$d/%2$d కాపీ సేవ్ అవుతోంది</string>
-    <string name="still_adding_please_wait_a_moment_and_try_again">ఇంకా జోడిస్తోంది — కొద్దిసేపు ఆగి మళ్లీ ప్రయత్నించండి.</string>
+    <string name="still_adding_please_wait_a_moment_and_try_again">ఇంకా జోడిస్తోంది, కొద్దిసేపు ఆగి మళ్లీ ప్రయత్నించండి.</string>
     <string name="still_image">స్థిర చిత్రం</string>
     <string name="stop">ఆపు</string>
     <string name="storage">నిల్వ</string>

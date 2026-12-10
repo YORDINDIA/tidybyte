@@ -1,8 +1,120 @@
 {
-  "designsystem_back": { "draft": true, "en": "Back" },
+  "designsystem_back": {
+    "en": "Back",
+    "hi": "वापस",
+    "bn": "পিছনে",
+    "ta": "பின்செல்",
+    "te": "వెనక్కి",
+    "mr": "मागे",
+    "gu": "પાછળ",
+    "kn": "ಹಿಂದೆ",
+    "ml": "പിന്നോട്ട്",
+    "pa": "ਪਿੱਛੇ",
+    "es": "Atrás",
+    "fr": "Retour",
+    "de": "Zurück",
+    "pt-BR": "Voltar",
+    "it": "Indietro",
+    "ja": "戻る",
+    "ko": "뒤로",
+    "zh-Hans": "返回",
+    "ru": "Назад",
+    "ar": "رجوع",
+    "he": "חזרה"
+  },
   "designsystem_delete_n_size": {
-    "draft": true,
     "quantity": true,
-    "en": { "one": "Delete %1$d · %2$s", "other": "Delete %1$d · %2$s" }
+    "en": {
+      "one": "Delete %1$d · %2$s",
+      "other": "Delete %1$d · %2$s"
+    },
+    "hi": {
+      "one": "%1$d हटाएँ · %2$s",
+      "other": "%1$d हटाएँ · %2$s"
+    },
+    "bn": {
+      "one": "%1$d টি মুছুন · %2$s",
+      "other": "%1$d টি মুছুন · %2$s"
+    },
+    "ta": {
+      "one": "%1$d நீக்கு · %2$s",
+      "other": "%1$d நீக்கு · %2$s"
+    },
+    "te": {
+      "one": "%1$d ను తొలగించు · %2$s",
+      "other": "%1$d ను తొలగించు · %2$s"
+    },
+    "mr": {
+      "one": "%1$d हटवा · %2$s",
+      "other": "%1$d हटवा · %2$s"
+    },
+    "gu": {
+      "one": "%1$d કાઢી નાખો · %2$s",
+      "other": "%1$d કાઢી નાખો · %2$s"
+    },
+    "kn": {
+      "one": "%1$d ಅನ್ನು ಅಳಿಸಿ · %2$s",
+      "other": "%1$d ಅನ್ನು ಅಳಿಸಿ · %2$s"
+    },
+    "ml": {
+      "one": "%1$d ഇല്ലാതാക്കുക · %2$s",
+      "other": "%1$d ഇല്ലാതാക്കുക · %2$s"
+    },
+    "pa": {
+      "one": "%1$d ਮਿਟਾਓ · %2$s",
+      "other": "%1$d ਮਿਟਾਓ · %2$s"
+    },
+    "es": {
+      "one": "Eliminar %1$d · %2$s",
+      "many": "Eliminar %1$d · %2$s",
+      "other": "Eliminar %1$d · %2$s"
+    },
+    "fr": {
+      "one": "Supprimer %1$d · %2$s",
+      "many": "Supprimer %1$d · %2$s",
+      "other": "Supprimer %1$d · %2$s"
+    },
+    "de": {
+      "one": "%1$d löschen · %2$s",
+      "other": "%1$d löschen · %2$s"
+    },
+    "pt-BR": {
+      "one": "Apagar %1$d · %2$s",
+      "many": "Apagar %1$d · %2$s",
+      "other": "Apagar %1$d · %2$s"
+    },
+    "it": {
+      "one": "Elimina %1$d · %2$s",
+      "many": "Elimina %1$d · %2$s",
+      "other": "Elimina %1$d · %2$s"
+    },
+    "ja": {
+      "other": "%1$d 件を削除 · %2$s"
+    },
+    "ko": {
+      "other": "%1$d개 삭제 · %2$s"
+    },
+    "zh-Hans": {
+      "other": "删除 %1$d 项 · %2$s"
+    },
+    "ru": {
+      "one": "Удалить %1$d · %2$s",
+      "few": "Удалить %1$d · %2$s",
+      "many": "Удалить %1$d · %2$s",
+      "other": "Удалить %1$d · %2$s"
+    },
+    "ar": {
+      "zero": "حذف %1$d · %2$s",
+      "one": "حذف %1$d · %2$s",
+      "two": "حذف %1$d · %2$s",
+      "few": "حذف %1$d · %2$s",
+      "many": "حذف %1$d · %2$s",
+      "other": "حذف %1$d · %2$s"
+    },
+    "he": {
+      "one": "מחק %1$d · %2$s",
+      "two": "מחק %1$d · %2$s",
+      "other": "מחק %1$d · %2$s"
+    }
   }
 }

@@ -1,43 +1,637 @@
 {
   "cleanup_moved_n_items_to_trash": {
-    "draft": true,
     "quantity": true,
-    "en": { "one": "Moved %d item to trash", "other": "Moved %d items to trash" }
+    "en": {
+      "one": "Moved %d item to trash",
+      "other": "Moved %d items to trash"
+    },
+    "hi": {
+      "one": "%d आइटम ट्रैश में ले जाया गया",
+      "other": "%d आइटम ट्रैश में ले जाए गए"
+    },
+    "bn": {
+      "one": "%d টি আইটেম ট্র্যাশে সরানো হয়েছে",
+      "other": "%d টি আইটেম ট্র্যাশে সরানো হয়েছে"
+    },
+    "ta": {
+      "one": "%d உருப்படி குப்பைத் தொட்டிக்கு நகர்த்தப்பட்டது",
+      "other": "%d உருப்படிகள் குப்பைத் தொட்டிக்கு நகர்த்தப்பட்டன"
+    },
+    "te": {
+      "one": "%d అంశం ట్రాష్కు తరలించబడింది",
+      "other": "%d అంశాలు ట్రాష్కు తరలించబడ్డాయి"
+    },
+    "mr": {
+      "one": "%d आयटम ट्रॅशमध्ये हलवला",
+      "other": "%d आयटम ट्रॅशमध्ये हलवले"
+    },
+    "gu": {
+      "one": "%d આઇટમ ટ્રેશમાં ખસેડવામાં આવી",
+      "other": "%d આઇટમો ટ્રેશમાં ખસેડવામાં આવી"
+    },
+    "kn": {
+      "one": "%d ಐಟಂ ಟ್ರ್ಯಾಶ್‌ಗೆ ಸರಿಸಲಾಗಿದೆ",
+      "other": "%d ಐಟಂಗಳನ್ನು ಟ್ರ್ಯಾಶ್‌ಗೆ ಸರಿಸಲಾಗಿದೆ"
+    },
+    "ml": {
+      "one": "%d ഇനം ട്രാഷിലേക്ക് നീക്കി",
+      "other": "%d ഇനങ്ങൾ ട്രാഷിലേക്ക് നീക്കി"
+    },
+    "pa": {
+      "one": "%d ਆਈਟਮ ਟ੍ਰੈਸ਼ ਵਿੱਚ ਭੇਜੀ ਗਈ",
+      "other": "%d ਆਈਟਮਾਂ ਟ੍ਰੈਸ਼ ਵਿੱਚ ਭੇਜੀਆਂ ਗਈਆਂ"
+    },
+    "es": {
+      "one": "Se movió %d elemento a la papelera",
+      "many": "Se movieron %d de elementos a la papelera",
+      "other": "Se movieron %d elementos a la papelera"
+    },
+    "fr": {
+      "one": "%d élément déplacé vers la corbeille",
+      "many": "%d d'éléments déplacés vers la corbeille",
+      "other": "%d éléments déplacés vers la corbeille"
+    },
+    "de": {
+      "one": "%d Objekt in den Papierkorb verschoben",
+      "other": "%d Objekte in den Papierkorb verschoben"
+    },
+    "pt-BR": {
+      "one": "%d item movido para a lixeira",
+      "many": "%d de itens movidos para a lixeira",
+      "other": "%d itens movidos para a lixeira"
+    },
+    "it": {
+      "one": "%d elemento spostato nel cestino",
+      "many": "%d di elementi spostati nel cestino",
+      "other": "%d elementi spostati nel cestino"
+    },
+    "ja": {
+      "other": "%d 件をゴミ箱に移動"
+    },
+    "ko": {
+      "other": "항목 %d개를 휴지통으로 이동"
+    },
+    "zh-Hans": {
+      "other": "已将 %d 项移到回收站"
+    },
+    "ru": {
+      "one": "%d объект перемещен в корзину",
+      "few": "%d объекта перемещены в корзину",
+      "many": "%d объектов перемещены в корзину",
+      "other": "%d объекта перемещены в корзину"
+    },
+    "ar": {
+      "zero": "نُقل %d عنصر إلى سلة المهملات",
+      "one": "نُقل %d عنصر إلى سلة المهملات",
+      "two": "نُقل %d عنصران إلى سلة المهملات",
+      "few": "نُقلت %d عناصر إلى سلة المهملات",
+      "many": "نُقل %d عنصرًا إلى سلة المهملات",
+      "other": "نُقل %d عنصر إلى سلة المهملات"
+    },
+    "he": {
+      "one": "%d פריט הועבר לאשפה",
+      "two": "%d פריטים הועברו לאשפה",
+      "other": "%d פריטים הועברו לאשפה"
+    }
   },
-  "cleanup_restore": { "draft": true, "en": "Restore" },
-  "cleanup_nothing_found": { "draft": true, "en": "Nothing found" },
+  "cleanup_restore": {
+    "en": "Restore",
+    "hi": "पुनर्स्थापित करें",
+    "bn": "পুনরুদ্ধার করুন",
+    "ta": "மீட்டெடு",
+    "te": "పునరుద్ధరించు",
+    "mr": "पुनर्संचयित करा",
+    "gu": "પુનઃસ્થાપિત કરો",
+    "kn": "ಮರುಸ್ಥಾಪಿಸಿ",
+    "ml": "പുനഃസ്ഥാപിക്കുക",
+    "pa": "ਬਹਾਲ ਕਰੋ",
+    "es": "Restaurar",
+    "fr": "Restaurer",
+    "de": "Wiederherstellen",
+    "pt-BR": "Restaurar",
+    "it": "Ripristina",
+    "ja": "復元",
+    "ko": "복원",
+    "zh-Hans": "恢复",
+    "ru": "Восстановить",
+    "ar": "استعادة",
+    "he": "שחזר"
+  },
+  "cleanup_nothing_found": {
+    "en": "Nothing found",
+    "hi": "कुछ नहीं मिला",
+    "bn": "কিছু পাওয়া যায়নি",
+    "ta": "எதுவும் கிடைக்கவில்லை",
+    "te": "ఏమీ కనుగొనబడలేదు",
+    "mr": "काहीही सापडले नाही",
+    "gu": "કંઈ મળ્યું નહીં",
+    "kn": "ಏನೂ ಸಿಗಲಿಲ್ಲ",
+    "ml": "ഒന്നും കണ്ടെത്തിയില്ല",
+    "pa": "ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ",
+    "es": "No se encontró nada",
+    "fr": "Aucun résultat",
+    "de": "Nichts gefunden",
+    "pt-BR": "Nada encontrado",
+    "it": "Nessun risultato",
+    "ja": "見つかりませんでした",
+    "ko": "찾은 항목 없음",
+    "zh-Hans": "未找到任何内容",
+    "ru": "Ничего не найдено",
+    "ar": "لم يُعثر على شيء",
+    "he": "לא נמצא דבר"
+  },
   "cleanup_n_skipped": {
-    "draft": true,
     "quantity": true,
-    "en": { "one": "%d item skipped", "other": "%d items skipped" }
+    "en": {
+      "one": "%d item skipped",
+      "other": "%d items skipped"
+    },
+    "hi": {
+      "one": "%d आइटम छोड़ा गया",
+      "other": "%d आइटम छोड़े गए"
+    },
+    "bn": {
+      "one": "%d টি আইটেম এড়িয়ে যাওয়া হয়েছে",
+      "other": "%d টি আইটেম এড়িয়ে যাওয়া হয়েছে"
+    },
+    "ta": {
+      "one": "%d உருப்படி தவிர்க்கப்பட்டது",
+      "other": "%d உருப்படிகள் தவிர்க்கப்பட்டன"
+    },
+    "te": {
+      "one": "%d అంశం దాటవేయబడింది",
+      "other": "%d అంశాలు దాటవేయబడ్డాయి"
+    },
+    "mr": {
+      "one": "%d आयटम वगळले",
+      "other": "%d आयटम वगळले"
+    },
+    "gu": {
+      "one": "%d આઇટમ છોડી દીધી",
+      "other": "%d આઇટમો છોડી દીધી"
+    },
+    "kn": {
+      "one": "%d ಐಟಂ ಬಿಟ್ಟುಬಿಡಲಾಗಿದೆ",
+      "other": "%d ಐಟಂಗಳು ಬಿಟ್ಟುಬಿಡಲಾಗಿದೆ"
+    },
+    "ml": {
+      "one": "%d ഇനം ഒഴിവാക്കി",
+      "other": "%d ഇനങ്ങൾ ഒഴിവാക്കി"
+    },
+    "pa": {
+      "one": "%d ਆਈਟਮ ਛੱਡੀ ਗਈ",
+      "other": "%d ਆਈਟਮਾਂ ਛੱਡੀਆਂ ਗਈਆਂ"
+    },
+    "es": {
+      "one": "Se omitió %d elemento",
+      "many": "Se omitieron %d de elementos",
+      "other": "Se omitieron %d elementos"
+    },
+    "fr": {
+      "one": "%d élément ignoré",
+      "many": "%d d'éléments ignorés",
+      "other": "%d éléments ignorés"
+    },
+    "de": {
+      "one": "%d Objekt übersprungen",
+      "other": "%d Objekte übersprungen"
+    },
+    "pt-BR": {
+      "one": "%d item ignorado",
+      "many": "%d de itens ignorados",
+      "other": "%d itens ignorados"
+    },
+    "it": {
+      "one": "%d elemento saltato",
+      "many": "%d di elementi saltati",
+      "other": "%d elementi saltati"
+    },
+    "ja": {
+      "other": "%d 件をスキップ"
+    },
+    "ko": {
+      "other": "항목 %d개 건너뜀"
+    },
+    "zh-Hans": {
+      "other": "已跳过 %d 项"
+    },
+    "ru": {
+      "one": "%d объект пропущен",
+      "few": "%d объекта пропущено",
+      "many": "%d объектов пропущено",
+      "other": "%d объекта пропущено"
+    },
+    "ar": {
+      "zero": "تم تخطي %d عنصر",
+      "one": "تم تخطي %d عنصر",
+      "two": "تم تخطي %d عنصرين",
+      "few": "تم تخطي %d عناصر",
+      "many": "تم تخطي %d عنصرًا",
+      "other": "تم تخطي %d عنصر"
+    },
+    "he": {
+      "one": "%d פריט דולג",
+      "two": "%d פריטים דולגו",
+      "other": "%d פריטים דולגו"
+    }
   },
   "cleanup_size_and_date": { "translatable": false, "en": "%1$s · %2$s" },
-  "cleanup_deselect": { "draft": true, "en": "Deselect" },
-  "cleanup_blurry_sensitivity_changed": { "draft": true, "en": "Scanned at %1$s sensitivity. The setting is now %2$s." },
+  "cleanup_deselect": {
+    "en": "Deselect",
+    "hi": "चयन हटाएँ",
+    "bn": "নির্বাচন বাতিল করুন",
+    "ta": "தேர்வுநீக்கு",
+    "te": "ఎంపిక తీసివేయి",
+    "mr": "निवड रद्द करा",
+    "gu": "પસંદગી દૂર કરો",
+    "kn": "ಆಯ್ಕೆ ರದ್ದುಮಾಡಿ",
+    "ml": "തിരഞ്ഞെടുപ്പ് മാറ്റുക",
+    "pa": "ਅਣਚੁਣਿਆ ਕਰੋ",
+    "es": "Deseleccionar",
+    "fr": "Désélectionner",
+    "de": "Abwählen",
+    "pt-BR": "Desmarcar",
+    "it": "Deseleziona",
+    "ja": "選択解除",
+    "ko": "선택 해제",
+    "zh-Hans": "取消选择",
+    "ru": "Снять выбор",
+    "ar": "إلغاء التحديد",
+    "he": "בטל בחירה"
+  },
+  "cleanup_blurry_sensitivity_changed": {
+    "en": "Scanned at %1$s sensitivity. The setting is now %2$s.",
+    "hi": "%1$s संवेदनशीलता पर स्कैन किया गया। सेटिंग अब %2$s है।",
+    "bn": "%1$s সংবেদনশীলতায় স্ক্যান করা হয়েছে। সেটিং এখন %2$s।",
+    "ta": "%1$s உணர்திறனில் ஸ்கேன் செய்யப்பட்டது. அமைப்பு இப்போது %2$s.",
+    "te": "%1$s సున్నితత్వంతో స్కాన్ చేయబడింది. సెట్టింగ్ ఇప్పుడు %2$s.",
+    "mr": "%1$s संवेदनशीलतेवर स्कॅन केले. सेटिंग आता %2$s आहे.",
+    "gu": "%1$s સંવેદનશીલતા પર સ્કેન કર્યું. સેટિંગ હવે %2$s છે.",
+    "kn": "%1$s ಸಂವೇದನೆಯಲ್ಲಿ ಸ್ಕ್ಯಾನ್ ಮಾಡಲಾಗಿದೆ. ಸೆಟ್ಟಿಂಗ್ ಈಗ %2$s ಆಗಿದೆ.",
+    "ml": "%1$s സെൻസിറ്റിവിറ്റിയിൽ സ്കാൻ ചെയ്തു. ക്രമീകരണം ഇപ്പോൾ %2$s ആണ്.",
+    "pa": "%1$s ਸੰਵੇਦਨਸ਼ੀਲਤਾ 'ਤੇ ਸਕੈਨ ਕੀਤਾ ਗਿਆ। ਸੈਟਿੰਗ ਹੁਣ %2$s ਹੈ।",
+    "es": "Se escaneó con sensibilidad %1$s. El ajuste ahora es %2$s.",
+    "fr": "Analyse effectuée avec une sensibilité %1$s. Le réglage est maintenant %2$s.",
+    "de": "Gescannt mit Empfindlichkeit %1$s. Die Einstellung ist jetzt %2$s.",
+    "pt-BR": "Verificado com sensibilidade %1$s. A configuração agora é %2$s.",
+    "it": "Scansione eseguita con sensibilità %1$s. L'impostazione ora è %2$s.",
+    "ja": "感度「%1$s」でスキャンしました。現在の設定は「%2$s」です。",
+    "ko": "%1$s 민감도로 검사했습니다. 현재 설정은 %2$s입니다.",
+    "zh-Hans": "已以%1$s灵敏度扫描。当前设置为%2$s。",
+    "ru": "Сканирование выполнено с чувствительностью «%1$s». Теперь настройка: %2$s.",
+    "ar": "تم الفحص بحساسية %1$s. الإعداد الآن %2$s.",
+    "he": "הסריקה בוצעה ברגישות %1$s. ההגדרה עכשיו היא %2$s."
+  },
   "cleanup_n_originals_kept": {
-    "draft": true,
     "quantity": true,
-    "en": { "one": "%d original kept", "other": "%d originals kept" }
+    "en": {
+      "one": "%d original kept",
+      "other": "%d originals kept"
+    },
+    "hi": {
+      "one": "%d मूल फ़ाइल रखी गई",
+      "other": "%d मूल फ़ाइलें रखी गईं"
+    },
+    "bn": {
+      "one": "%d টি মূল ফাইল রাখা হয়েছে",
+      "other": "%d টি মূল ফাইল রাখা হয়েছে"
+    },
+    "ta": {
+      "one": "%d மூலம் வைக்கப்பட்டது",
+      "other": "%d மூலங்கள் வைக்கப்பட்டன"
+    },
+    "te": {
+      "one": "%d అసలైనది ఉంచబడింది",
+      "other": "%d అసలైనవి ఉంచబడ్డాయి"
+    },
+    "mr": {
+      "one": "%d मूळ प्रत ठेवली",
+      "other": "%d मूळ प्रती ठेवल्या"
+    },
+    "gu": {
+      "one": "%d મૂળ જાળવી રાખ્યું",
+      "other": "%d મૂળ જાળવી રાખ્યા"
+    },
+    "kn": {
+      "one": "%d ಮೂಲ ಇರಿಸಲಾಗಿದೆ",
+      "other": "%d ಮೂಲಗಳನ್ನು ಇರಿಸಲಾಗಿದೆ"
+    },
+    "ml": {
+      "one": "%d ഒറിജിനൽ നിലനിർത്തി",
+      "other": "%d ഒറിജിനലുകൾ നിലനിർത്തി"
+    },
+    "pa": {
+      "one": "%d ਅਸਲੀ ਫ਼ਾਈਲ ਰੱਖੀ ਗਈ",
+      "other": "%d ਅਸਲੀ ਫ਼ਾਈਲਾਂ ਰੱਖੀਆਂ ਗਈਆਂ"
+    },
+    "es": {
+      "one": "Se conservó %d original",
+      "many": "Se conservaron %d de originales",
+      "other": "Se conservaron %d originales"
+    },
+    "fr": {
+      "one": "%d original conservé",
+      "many": "%d d'originaux conservés",
+      "other": "%d originaux conservés"
+    },
+    "de": {
+      "one": "%d Original behalten",
+      "other": "%d Originale behalten"
+    },
+    "pt-BR": {
+      "one": "%d original mantido",
+      "many": "%d de originais mantidos",
+      "other": "%d originais mantidos"
+    },
+    "it": {
+      "one": "%d originale conservato",
+      "many": "%d di originali conservati",
+      "other": "%d originali conservati"
+    },
+    "ja": {
+      "other": "%d 件の元ファイルを保持"
+    },
+    "ko": {
+      "other": "원본 %d개 보관"
+    },
+    "zh-Hans": {
+      "other": "已保留 %d 个原件"
+    },
+    "ru": {
+      "one": "%d оригинал сохранен",
+      "few": "%d оригинала сохранены",
+      "many": "%d оригиналов сохранены",
+      "other": "%d оригинала сохранены"
+    },
+    "ar": {
+      "zero": "تم الاحتفاظ بـ%d أصل",
+      "one": "تم الاحتفاظ بـ%d أصل",
+      "two": "تم الاحتفاظ بـ%d أصلين",
+      "few": "تم الاحتفاظ بـ%d أصول",
+      "many": "تم الاحتفاظ بـ%d أصلًا",
+      "other": "تم الاحتفاظ بـ%d أصل"
+    },
+    "he": {
+      "one": "%d קובץ מקורי נשמר",
+      "two": "%d קבצים מקוריים נשמרו",
+      "other": "%d קבצים מקוריים נשמרו"
+    }
   },
-  "cleanup_size_unknown_skipped": { "draft": true, "en": "Size unknown, skipped" },
-  "cleanup_compression_busy": { "draft": true, "en": "A compression is already running. Try again when it is done." },
-  "cleanup_compression_not_visible": { "draft": true, "en": "Keep TidyByte on screen, then try again." },
+  "cleanup_size_unknown_skipped": {
+    "en": "Size unknown, skipped",
+    "hi": "आकार अज्ञात, छोड़ा गया",
+    "bn": "আকার অজানা, এড়িয়ে যাওয়া হয়েছে",
+    "ta": "அளவு தெரியவில்லை, தவிர்க்கப்பட்டது",
+    "te": "పరిమాణం తెలియదు, దాటవేయబడింది",
+    "mr": "आकार माहीत नाही, वगळले",
+    "gu": "સાઇઝ અજાણી, છોડી દીધી",
+    "kn": "ಗಾತ್ರ ತಿಳಿದಿಲ್ಲ, ಬಿಟ್ಟುಬಿಡಲಾಗಿದೆ",
+    "ml": "വലിപ്പം അറിയില്ല, ഒഴിവാക്കി",
+    "pa": "ਆਕਾਰ ਅਣਜਾਣ, ਛੱਡਿਆ ਗਿਆ",
+    "es": "Tamaño desconocido, omitido",
+    "fr": "Taille inconnue, ignoré",
+    "de": "Größe unbekannt, übersprungen",
+    "pt-BR": "Tamanho desconhecido, ignorado",
+    "it": "Dimensione sconosciuta, saltato",
+    "ja": "サイズ不明のためスキップ",
+    "ko": "크기를 알 수 없어 건너뜀",
+    "zh-Hans": "大小未知，已跳过",
+    "ru": "Размер неизвестен, пропущено",
+    "ar": "الحجم غير معروف، تم التخطي",
+    "he": "הגודל לא ידוע, דולג"
+  },
+  "cleanup_compression_busy": {
+    "en": "A compression is already running. Try again when it is done.",
+    "hi": "एक कंप्रेशन पहले से चल रहा है। पूरा होने पर फिर से कोशिश करें।",
+    "bn": "একটি কম্প্রেশন ইতিমধ্যেই চলছে। শেষ হলে আবার চেষ্টা করুন।",
+    "ta": "ஒரு சுருக்கம் ஏற்கனவே நடைபெறுகிறது. அது முடிந்ததும் மீண்டும் முயற்சிக்கவும்.",
+    "te": "ఒక కంప్రెషన్ ఇప్పటికే నడుస్తోంది. అది పూర్తయ్యాక మళ్లీ ప్రయత్నించండి.",
+    "mr": "एक कॉम्प्रेशन आधीच सुरू आहे. ते पूर्ण झाल्यावर पुन्हा प्रयत्न करा.",
+    "gu": "એક કમ્પ્રેશન પહેલેથી ચાલી રહ્યું છે. પૂરું થાય ત્યારે ફરી પ્રયાસ કરો.",
+    "kn": "ಒಂದು ಕಂಪ್ರೆಷನ್ ಈಗಾಗಲೇ ನಡೆಯುತ್ತಿದೆ. ಅದು ಮುಗಿದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    "ml": "ഒരു കംപ്രഷൻ ഇപ്പോൾ തന്നെ നടക്കുന്നു. അത് പൂർത്തിയായ ശേഷം വീണ്ടും ശ്രമിക്കുക.",
+    "pa": "ਇੱਕ ਕੰਪ੍ਰੈਸ਼ਨ ਪਹਿਲਾਂ ਹੀ ਚੱਲ ਰਿਹਾ ਹੈ। ਇਹ ਮੁਕੰਮਲ ਹੋਣ ਤੋਂ ਬਾਅਦ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+    "es": "Ya hay una compresión en curso. Inténtalo de nuevo cuando termine.",
+    "fr": "Une compression est déjà en cours. Réessayez une fois qu'elle est terminée.",
+    "de": "Eine Komprimierung läuft bereits. Versuch es erneut, wenn sie fertig ist.",
+    "pt-BR": "Uma compressão já está em andamento. Tente novamente quando ela terminar.",
+    "it": "Una compressione è già in corso. Riprova al termine.",
+    "ja": "別の圧縮が実行中です。完了してから再度お試しください。",
+    "ko": "이미 압축이 진행 중입니다. 완료된 후 다시 시도하세요.",
+    "zh-Hans": "压缩已在进行中。请等它完成后再试。",
+    "ru": "Сжатие уже выполняется. Повторите попытку после его завершения.",
+    "ar": "هناك عملية ضغط قيد التشغيل بالفعل. حاول مرة أخرى عند انتهائها.",
+    "he": "כבר פועל כיווץ. נסה שוב כשיסתיים."
+  },
+  "cleanup_compression_not_visible": {
+    "en": "Keep TidyByte on screen, then try again.",
+    "hi": "TidyByte को स्क्रीन पर खुला रखें, फिर से कोशिश करें।",
+    "bn": "TidyByte স্ক্রিনে রাখুন, তারপর আবার চেষ্টা করুন।",
+    "ta": "TidyByte-ஐத் திரையில் வைத்திருந்து, மீண்டும் முயற்சிக்கவும்.",
+    "te": "TidyByteను స్క్రీన్పై ఉంచండి, తర్వాత మళ్లీ ప్రయత్నించండి.",
+    "mr": "TidyByte स्क्रीनवर ठेवा, मग पुन्हा प्रयत्न करा.",
+    "gu": "TidyByte સ્ક્રીન પર રાખો, પછી ફરી પ્રયાસ કરો.",
+    "kn": "TidyByte ಅನ್ನು ಪರದೆಯಲ್ಲಿಯೇ ಇರಿಸಿ, ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    "ml": "TidyByte സ്ക്രീനിൽ തുറന്നു വെക്കുക, തുടർന്ന് വീണ്ടും ശ്രമിക്കുക.",
+    "pa": "TidyByte ਨੂੰ ਸਕਰੀਨ 'ਤੇ ਰੱਖੋ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+    "es": "Mantén TidyByte en pantalla y vuelve a intentarlo.",
+    "fr": "Gardez TidyByte à l'écran, puis réessayez.",
+    "de": "Lass TidyByte auf dem Bildschirm geöffnet und versuch es dann erneut.",
+    "pt-BR": "Mantenha o TidyByte na tela e tente novamente.",
+    "it": "Tieni TidyByte sullo schermo, poi riprova.",
+    "ja": "TidyByteを画面に表示したまま、もう一度お試しください。",
+    "ko": "TidyByte를 화면에 띄운 상태에서 다시 시도하세요.",
+    "zh-Hans": "请让 TidyByte 保持在屏幕上，然后重试。",
+    "ru": "Оставьте TidyByte открытым на экране и повторите попытку.",
+    "ar": "أبقِ TidyByte معروضًا على الشاشة، ثم حاول مرة أخرى.",
+    "he": "השאר את TidyByte מוצג על המסך, ואז נסה שוב."
+  },
   "cleanup_video_copies_keep_originals": {
-    "draft": true,
-    "en": "TidyByte saves a new, smaller copy of each video and keeps the originals. You get both versions in your library."
+    "en": "TidyByte saves a new, smaller copy of each video and keeps the originals. You get both versions in your library.",
+    "hi": "TidyByte हर वीडियो की एक नई, छोटी कॉपी सहेजता है और मूल वीडियो रखता है। आपकी लाइब्रेरी में दोनों संस्करण रहेंगे।",
+    "bn": "TidyByte প্রতিটি ভিডিওর একটি নতুন, ছোট কপি সংরক্ষণ করে এবং মূলগুলো রাখে। আপনার লাইব্রেরিতে দুটো সংস্করণই থাকবে।",
+    "ta": "TidyByte ஒவ்வொரு வீடியோவின் புதிய, சிறிய நகலைச் சேமித்து, மூலங்களை வைத்திருக்கும். உங்கள் நூலகத்தில் இரண்டு பதிப்புகளும் இருக்கும்.",
+    "te": "TidyByte ప్రతి వీడియోకు కొత్త, చిన్న కాపీని సేవ్ చేసి, అసలైన వాటిని ఉంచుతుంది. మీ లైబ్రరీలో రెండు వెర్షన్లూ ఉంటాయి.",
+    "mr": "TidyByte प्रत्येक व्हिडिओची नवीन, लहान प्रत सेव्ह करते आणि मूळ व्हिडिओ ठेवते. तुमच्या लायब्ररीत दोन्ही आवृत्त्या असतील.",
+    "gu": "TidyByte દરેક વિડિયોની નવી, નાની કૉપી સાચવે છે અને મૂળ રાખે છે. તમારી લાઇબ્રેરીમાં બંને વર્ઝન મળશે.",
+    "kn": "TidyByte ಪ್ರತಿ ವೀಡಿಯೊದ ಹೊಸ, ಚಿಕ್ಕ ಪ್ರತಿಯನ್ನು ಉಳಿಸುತ್ತದೆ ಮತ್ತು ಮೂಲಗಳನ್ನು ಇರಿಸುತ್ತದೆ. ನಿಮ್ಮ ಲೈಬ್ರರಿಯಲ್ಲಿ ಎರಡೂ ಆವೃತ್ತಿಗಳು ಇರುತ್ತವೆ.",
+    "ml": "TidyByte ഓരോ വീഡിയോയുടെയും പുതിയതും ചെറുതുമായ ഒരു പകർപ്പ് സേവ് ചെയ്ത് ഒറിജിനലുകൾ സൂക്ഷിക്കുന്നു. നിങ്ങളുടെ ലൈബ്രറിയിൽ രണ്ട് പതിപ്പുകളും ഉണ്ടാകും.",
+    "pa": "TidyByte ਹਰ ਵੀਡੀਓ ਦੀ ਨਵੀਂ, ਛੋਟੀ ਕਾਪੀ ਸੰਭਾਲਦਾ ਹੈ ਅਤੇ ਅਸਲੀ ਰੱਖਦਾ ਹੈ। ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਦੋਵੇਂ ਵਰਜਨ ਹੋਣਗੇ।",
+    "es": "TidyByte guarda una copia nueva y más pequeña de cada vídeo y conserva los originales. Tendrás ambas versiones en tu biblioteca.",
+    "fr": "TidyByte enregistre une copie plus petite de chaque vidéo et conserve les originaux. Les deux versions restent dans votre bibliothèque.",
+    "de": "TidyByte speichert von jedem Video eine neue, kleinere Kopie und behält die Originale. Beide Versionen sind in deiner Mediathek.",
+    "pt-BR": "O TidyByte salva uma cópia nova e menor de cada vídeo e mantém os originais. Você fica com as duas versões na sua biblioteca.",
+    "it": "TidyByte salva una copia nuova e più piccola di ogni video e conserva gli originali. Nella libreria trovi entrambe le versioni.",
+    "ja": "TidyByteは各動画の小さい新しいコピーを保存し、元の動画は残します。ライブラリには両方のバージョンが残ります。",
+    "ko": "TidyByte는 각 동영상의 작은 새 사본을 저장하고 원본은 그대로 둡니다. 보관함에 두 버전이 모두 남습니다.",
+    "zh-Hans": "TidyByte 会为每个视频保存一份更小的新副本，并保留原件。图库中会同时保留两个版本。",
+    "ru": "TidyByte сохраняет новую, уменьшенную копию каждого видео и оставляет оригиналы. Обе версии останутся в медиатеке.",
+    "ar": "يحفظ TidyByte نسخة جديدة وأصغر من كل فيديو ويحتفظ بالأصول. ستجد النسختين في مكتبتك.",
+    "he": "TidyByte שומר עותק חדש וקטן יותר של כל סרטון ושומר את המקורות. שתי הגרסאות יהיו בספרייה שלך."
   },
-  "cleanup_compression_in_progress": { "draft": true, "en": "In progress" },
+  "cleanup_compression_in_progress": {
+    "en": "In progress",
+    "hi": "जारी है",
+    "bn": "চলছে",
+    "ta": "நடந்து கொண்டிருக்கிறது",
+    "te": "జరుగుతోంది",
+    "mr": "सुरू आहे",
+    "gu": "ચાલુ છે",
+    "kn": "ಪ್ರಗತಿಯಲ್ಲಿದೆ",
+    "ml": "പുരോഗമിക്കുന്നു",
+    "pa": "ਜਾਰੀ ਹੈ",
+    "es": "En curso",
+    "fr": "En cours",
+    "de": "Läuft",
+    "pt-BR": "Em andamento",
+    "it": "In corso",
+    "ja": "処理中",
+    "ko": "진행 중",
+    "zh-Hans": "进行中",
+    "ru": "Выполняется",
+    "ar": "قيد التنفيذ",
+    "he": "בתהליך"
+  },
   "cleanup_preset_1080p": { "translatable": false, "en": "1080p HD" },
   "cleanup_preset_720p": { "translatable": false, "en": "720p" },
   "cleanup_preset_480p": { "translatable": false, "en": "480p" },
   "cleanup_dimensions": { "translatable": false, "en": "%1$d × %2$d" },
   "cleanup_chat_media_notice": {
-    "draft": true,
-    "en": "These files belong to the chat app. Deleting moves them to the trash, and the chat shows them as missing. Your messages are not deleted."
+    "en": "These files belong to the chat app. Deleting moves them to the trash, and the chat shows them as missing. Your messages are not deleted.",
+    "hi": "ये फ़ाइलें चैट ऐप की हैं। हटाने पर ये ट्रैश में चली जाती हैं, और चैट में ये गायब दिखेंगी। आपके संदेश नहीं हटाए जाते।",
+    "bn": "এই ফাইলগুলো চ্যাট অ্যাপের। মুছলে এগুলো ট্র্যাশে যাবে, এবং চ্যাটে এগুলো নেই দেখাবে। আপনার বার্তা মোছা হবে না।",
+    "ta": "இந்தக் கோப்புகள் அரட்டை பயன்பாட்டுக்குச் சொந்தமானவை. நீக்கினால் இவை குப்பைத் தொட்டிக்குச் செல்லும், அரட்டையில் இவை இல்லாதவையாகக் காட்டப்படும். உங்கள் செய்திகள் நீக்கப்படாது.",
+    "te": "ఈ ఫైళ్లు చాట్ యాప్కు చెందినవి. తొలగిస్తే అవి ట్రాష్కు వెళ్తాయి, చాట్లో అవి లేనివిగా కనిపిస్తాయి. మీ సందేశాలు తొలగించబడవు.",
+    "mr": "या फाइल्स चॅट ॲपच्या आहेत. हटवल्यावर त्या ट्रॅशमध्ये जातील आणि चॅटमध्ये त्या गहाळ दिसतील. तुमचे संदेश हटवले जाणार नाहीत.",
+    "gu": "આ ફાઇલો ચેટ ઍપની છે. કાઢી નાખવાથી તે ટ્રેશમાં જશે, અને ચેટમાં તે ગુમ બતાવશે. તમારા સંદેશા કાઢી નાખવામાં આવશે નહીં.",
+    "kn": "ಈ ಫೈಲ್‌ಗಳು ಚಾಟ್ ಆ್ಯಪ್‌ಗೆ ಸೇರಿವೆ. ಅಳಿಸುವುದರಿಂದ ಅವು ಟ್ರ್ಯಾಶ್‌ಗೆ ಹೋಗುತ್ತವೆ, ಮತ್ತು ಚಾಟ್‌ನಲ್ಲಿ ಅವು ಕಾಣೆಯಾಗಿವೆ ಎಂದು ತೋರಿಸುತ್ತದೆ. ನಿಮ್ಮ ಸಂದೇಶಗಳನ್ನು ಅಳಿಸಲಾಗುವುದಿಲ್ಲ.",
+    "ml": "ഈ ഫയലുകൾ ചാറ്റ് ആപ്പിന്റേതാണ്. ഇല്ലാതാക്കിയാൽ ഇവ ട്രാഷിലേക്ക് പോകും, ചാറ്റിൽ ഇവ കാണാതാകും. നിങ്ങളുടെ സന്ദേശങ്ങൾ ഇല്ലാതാകില്ല.",
+    "pa": "ਇਹ ਫ਼ਾਈਲਾਂ ਚੈਟ ਐਪ ਦੀਆਂ ਹਨ। ਮਿਟਾਉਣ ਨਾਲ ਇਹ ਟ੍ਰੈਸ਼ ਵਿੱਚ ਚਲੀਆਂ ਜਾਣਗੀਆਂ, ਅਤੇ ਚੈਟ ਵਿੱਚ ਇਹ ਗੁੰਮ ਦਿਖਣਗੀਆਂ। ਤੁਹਾਡੇ ਸੁਨੇਹੇ ਨਹੀਂ ਮਿਟਾਏ ਜਾਣਗੇ।",
+    "es": "Estos archivos pertenecen a la app de chat. Al eliminarlos se mueven a la papelera, y el chat los mostrará como que faltan. Tus mensajes no se eliminan.",
+    "fr": "Ces fichiers appartiennent à l'application de messagerie. Les supprimer les déplace vers la corbeille, et la conversation les affiche comme manquants. Vos messages ne sont pas supprimés.",
+    "de": "Diese Dateien gehören zur Chat-App. Beim Löschen landen sie im Papierkorb, und der Chat zeigt sie als fehlend an. Deine Nachrichten werden nicht gelöscht.",
+    "pt-BR": "Estes arquivos pertencem ao app de conversa. Ao excluir, eles vão para a lixeira e o chat os mostra como ausentes. Suas mensagens não são excluídas.",
+    "it": "Questi file appartengono all'app di chat. Eliminandoli finiscono nel cestino e la chat li mostra come mancanti. I tuoi messaggi non vengono eliminati.",
+    "ja": "これらのファイルはチャットアプリのものです。削除するとゴミ箱に移動し、チャットでは欠落として表示されます。メッセージは削除されません。",
+    "ko": "이 파일은 채팅 앱의 파일입니다. 삭제하면 휴지통으로 이동하며, 채팅에서는 누락된 것으로 표시됩니다. 메시지는 삭제되지 않습니다.",
+    "zh-Hans": "这些文件属于聊天应用。删除后会移到回收站，聊天中会显示为缺失。你的消息不会被删除。",
+    "ru": "Эти файлы принадлежат приложению для чатов. При удалении они перемещаются в корзину, а в чате отображаются как отсутствующие. Ваши сообщения не удаляются.",
+    "ar": "هذه الملفات تابعة لتطبيق المحادثات. عند الحذف تُنقل إلى سلة المهملات، ويعرضها التطبيق على أنها مفقودة. رسائلك لا تُحذف.",
+    "he": "הקבצים האלה שייכים לאפליקציית הצ'אט. מחיקה תעביר אותם לאשפה, והצ'אט יציג אותם כחסרים. ההודעות שלך לא יימחקו."
   },
-  "cleanup_motion_explainer": {"draft": true, "en": "TidyByte saves a new, still copy of each motion photo without its video, and keeps the original."},
-  "cleanup_motion_empty": {"draft": true, "en": "You don't have any motion photos in your library."},
-  "cleanup_motion_convert": {"draft": true, "en": "Convert"},
-  "cleanup_motion_saves_x": {"draft": true, "en": "Saves %1$s"},
-  "cleanup_motion_close": {"draft": true, "en": "Close"}
+  "cleanup_motion_explainer": {
+    "en": "TidyByte saves a new, still copy of each motion photo without its video, and keeps the original.",
+    "hi": "TidyByte हर मोशन फ़ोटो की एक नई, स्थिर कॉपी बिना वीडियो के सहेजता है और मूल रखता है।",
+    "bn": "TidyByte প্রতিটি মোশন ফটোর একটি নতুন, স্থির কপি ভিডিও ছাড়া সংরক্ষণ করে এবং মূলটি রাখে।",
+    "ta": "TidyByte ஒவ்வொரு மோஷன் புகைப்படத்தின் வீடியோ இல்லாத புதிய, நிலையான நகலைச் சேமித்து, மூலத்தை வைத்திருக்கும்.",
+    "te": "TidyByte ప్రతి మోషన్ ఫోటోకు వీడియో లేకుండా కొత్త, స్థిరమైన కాపీని సేవ్ చేసి, అసలైనదాన్ని ఉంచుతుంది.",
+    "mr": "TidyByte प्रत्येक मोशन फोटोची व्हिडिओशिवाय नवीन, स्थिर प्रत सेव्ह करते आणि मूळ ठेवते.",
+    "gu": "TidyByte દરેક મોશન ફોટાની વિડિયો વગરની નવી, સ્થિર કૉપી સાચવે છે અને મૂળ રાખે છે.",
+    "kn": "TidyByte ಪ್ರತಿ ಮೋಷನ್ ಫೋಟೋದ ವೀಡಿಯೊ ಇಲ್ಲದ ಹೊಸ, ನಿಶ್ಚಲ ಪ್ರತಿಯನ್ನು ಉಳಿಸಿ, ಮೂಲವನ್ನು ಇರಿಸುತ್ತದೆ.",
+    "ml": "TidyByte ഓരോ മോഷൻ ഫോട്ടോയുടെയും വീഡിയോ ഇല്ലാത്ത, നിശ്ചലമായ പുതിയ പകർപ്പ് സേവ് ചെയ്ത് ഒറിജിനൽ സൂക്ഷിക്കുന്നു.",
+    "pa": "TidyByte ਹਰ ਮੋਸ਼ਨ ਫ਼ੋਟੋ ਦੀ ਵੀਡੀਓ ਤੋਂ ਬਿਨਾਂ ਨਵੀਂ, ਸਥਿਰ ਕਾਪੀ ਸੰਭਾਲਦਾ ਹੈ ਅਤੇ ਅਸਲੀ ਰੱਖਦਾ ਹੈ।",
+    "es": "TidyByte guarda una copia nueva y fija de cada foto en movimiento, sin su vídeo, y conserva el original.",
+    "fr": "TidyByte enregistre une copie fixe de chaque photo animée, sans sa vidéo, et conserve l'original.",
+    "de": "TidyByte speichert von jedem Bewegungsfoto eine neue Standbild-Kopie ohne Video und behält das Original.",
+    "pt-BR": "O TidyByte salva uma cópia nova e estática de cada foto em movimento, sem o vídeo, e mantém o original.",
+    "it": "TidyByte salva una copia nuova e fissa di ogni foto in movimento, senza il video, e conserva l'originale.",
+    "ja": "TidyByteは各モーションフォトの動画部分を除いた静止画の新しいコピーを保存し、元の写真は残します。",
+    "ko": "TidyByte는 각 모션 사진의 동영상을 뺀 새 정지 사진 사본을 저장하고 원본은 그대로 둡니다.",
+    "zh-Hans": "TidyByte 会保存每张动态照片的新静态副本（不含视频），并保留原件。",
+    "ru": "TidyByte сохраняет новую неподвижную копию каждого фото с движением без видео и оставляет оригинал.",
+    "ar": "يحفظ TidyByte نسخة جديدة ثابتة من كل صورة متحركة بدون الفيديو، ويحتفظ بالأصل.",
+    "he": "TidyByte שומר עותק חדש וסטטי של כל תמונה נעה, בלי הסרטון, ומשאיר את המקור."
+  },
+  "cleanup_motion_empty": {
+    "en": "You don't have any motion photos in your library.",
+    "hi": "आपकी लाइब्रेरी में कोई मोशन फ़ोटो नहीं है।",
+    "bn": "আপনার লাইব্রেরিতে কোনও মোশন ফটো নেই।",
+    "ta": "உங்கள் நூலகத்தில் மோஷன் புகைப்படங்கள் எதுவும் இல்லை.",
+    "te": "మీ లైబ్రరీలో మోషన్ ఫోటోలు ఏవీ లేవు.",
+    "mr": "तुमच्या लायब्ररीत एकही मोशन फोटो नाही.",
+    "gu": "તમારી લાઇબ્રેરીમાં કોઈ મોશન ફોટો નથી.",
+    "kn": "ನಿಮ್ಮ ಲೈಬ್ರರಿಯಲ್ಲಿ ಯಾವುದೇ ಮೋಷನ್ ಫೋಟೋಗಳಿಲ್ಲ.",
+    "ml": "നിങ്ങളുടെ ലൈബ്രറിയിൽ മോഷൻ ഫോട്ടോകളൊന്നുമില്ല.",
+    "pa": "ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਕੋਈ ਮੋਸ਼ਨ ਫ਼ੋਟੋ ਨਹੀਂ ਹੈ।",
+    "es": "No tienes fotos en movimiento en tu biblioteca.",
+    "fr": "Vous n'avez aucune photo animée dans votre bibliothèque.",
+    "de": "Du hast keine Bewegungsfotos in deiner Mediathek.",
+    "pt-BR": "Você não tem fotos em movimento na sua biblioteca.",
+    "it": "Nella libreria non ci sono foto in movimento.",
+    "ja": "ライブラリにモーションフォトはありません。",
+    "ko": "보관함에 모션 사진이 없습니다.",
+    "zh-Hans": "图库中没有动态照片。",
+    "ru": "В медиатеке нет фото с движением.",
+    "ar": "لا توجد صور متحركة في مكتبتك.",
+    "he": "אין לך תמונות נעות בספרייה שלך."
+  },
+  "cleanup_motion_convert": {
+    "en": "Convert",
+    "hi": "कन्वर्ट करें",
+    "bn": "রূপান্তর করুন",
+    "ta": "மாற்று",
+    "te": "మార్చండి",
+    "mr": "रूपांतरित करा",
+    "gu": "કન્વર્ટ કરો",
+    "kn": "ಪರಿವರ್ತಿಸಿ",
+    "ml": "കൺവേർട്ട് ചെയ്യുക",
+    "pa": "ਕਨਵਰਟ ਕਰੋ",
+    "es": "Convertir",
+    "fr": "Convertir",
+    "de": "Konvertieren",
+    "pt-BR": "Converter",
+    "it": "Converti",
+    "ja": "変換",
+    "ko": "변환",
+    "zh-Hans": "转换",
+    "ru": "Преобразовать",
+    "ar": "تحويل",
+    "he": "המר"
+  },
+  "cleanup_motion_saves_x": {
+    "en": "Saves %1$s",
+    "hi": "%1$s बचाता है",
+    "bn": "%1$s বাঁচায়",
+    "ta": "%1$s சேமிக்கும்",
+    "te": "%1$s ఆదా చేస్తుంది",
+    "mr": "%1$s वाचवते",
+    "gu": "%1$s બચાવે છે",
+    "kn": "%1$s ಉಳಿಸುತ್ತದೆ",
+    "ml": "%1$s ലാഭിക്കും",
+    "pa": "%1$s ਬਚਾਉਂਦਾ ਹੈ",
+    "es": "Ahorra %1$s",
+    "fr": "Économise %1$s",
+    "de": "Spart %1$s",
+    "pt-BR": "Economiza %1$s",
+    "it": "Risparmia %1$s",
+    "ja": "%1$s 節約",
+    "ko": "%1$s 절약",
+    "zh-Hans": "节省 %1$s",
+    "ru": "Экономия %1$s",
+    "ar": "توفير %1$s",
+    "he": "חוסך %1$s"
+  },
+  "cleanup_motion_close": {
+    "en": "Close",
+    "hi": "बंद करें",
+    "bn": "বন্ধ করুন",
+    "ta": "மூடு",
+    "te": "మూసివేయి",
+    "mr": "बंद करा",
+    "gu": "બંધ કરો",
+    "kn": "ಮುಚ್ಚಿ",
+    "ml": "അടയ്ക്കുക",
+    "pa": "ਬੰਦ ਕਰੋ",
+    "es": "Cerrar",
+    "fr": "Fermer",
+    "de": "Schließen",
+    "pt-BR": "Fechar",
+    "it": "Chiudi",
+    "ja": "閉じる",
+    "ko": "닫기",
+    "zh-Hans": "关闭",
+    "ru": "Закрыть",
+    "ar": "إغلاق",
+    "he": "סגור"
+  }
 }

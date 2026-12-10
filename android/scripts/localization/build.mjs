@@ -38,6 +38,7 @@ const IOS_SPECIFIC_PATH = join(HERE, 'ios-specific.json');
 const PLURAL_ARGS_PATH = join(HERE, 'plural-args.json');
 const FILTERS_PATH = join(HERE, 'locale-filters.txt');
 const EN_OVERRIDES_PATH = join(HERE, 'en-overrides.json');
+const TRANSLATION_OVERRIDES_PATH = join(HERE, 'translation-overrides.json');
 
 /**
  * Catalog keys with iPhone wording; each must be listed in ios-specific.json.
@@ -125,6 +126,19 @@ for (const key of Object.keys(enOverrides)) {
   else if (iosForms(catalog[key].localizations?.en)?.plural) fail(`${where} is a plural; overrides take plain strings only`);
 }
 
+// translation-overrides.json: a non-English translation of a catalog key, in Android format, keyed by iOS language.
+const translationOverrides = readJson(TRANSLATION_OVERRIDES_PATH, {});
+for (const [language, entries] of Object.entries(translationOverrides)) {
+  if (!LANGUAGES.includes(language) || language === 'en') fail(`translation-overrides.json: ${language} is not a translated language`);
+  for (const [key, value] of Object.entries(entries)) {
+    const where = `translation-overrides.json [${language}] ${JSON.stringify(key)}`;
+    if (!catalog[key]) fail(`${where} is not in the catalog`);
+    else if (excluded.has(key)) fail(`${where} is in ios-specific.json; use strings/platform.json`);
+    else if (iosForms(catalog[key].localizations?.en)?.plural) fail(`${where} is a plural; overrides take plain strings only`);
+    else if (value.includes(EM_DASH)) fail(`${where} has an em dash`);
+  }
+}
+
 /** files: relative path -> content */
 const files = new Map();
 const byLocale = new Map(LOCALES.map((locale) => [locale.ios, []]));
@@ -170,6 +184,8 @@ for (const key of catalogKeys) {
       } else if (language === 'en' && key in enOverrides) {
         value = enOverrides[key];
         androidArgumentCount(value);
+      } else if (translationOverrides[language]?.[key] !== undefined) {
+        value = translationOverrides[language][key];
       } else {
         value = convertTranslation(english.value, forms.value);
       }

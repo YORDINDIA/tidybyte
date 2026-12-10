@@ -1,78 +1,586 @@
 {
   "activity_hero_freed": {
-    "draft": true,
-    "en": "%1$s freed"
+    "en": "%1$s freed",
+    "hi": "%1$s खाली हुआ",
+    "bn": "%1$s খালি হয়েছে",
+    "ta": "%1$s விடுவிக்கப்பட்டது",
+    "te": "%1$s ఖాళీ అయింది",
+    "mr": "%1$s मोकळे झाले",
+    "gu": "%1$s ખાલી થયું",
+    "kn": "%1$s ಬಿಡುಗಡೆಯಾಗಿದೆ",
+    "ml": "%1$s ഒഴിവായി",
+    "pa": "%1$s ਖਾਲੀ ਹੋਇਆ",
+    "es": "%1$s liberados",
+    "fr": "%1$s libérés",
+    "de": "%1$s freigegeben",
+    "pt-BR": "%1$s liberados",
+    "it": "%1$s liberati",
+    "ja": "%1$s を解放",
+    "ko": "%1$s 확보",
+    "zh-Hans": "已释放 %1$s",
+    "ru": "освобождено %1$s",
+    "ar": "تم تحرير %1$s",
+    "he": "%1$s התפנו"
   },
   "activity_hero_detail": {
-    "draft": true,
-    "en": "Cleaned up since you started using TidyByte"
+    "en": "Cleaned up since you started using TidyByte",
+    "hi": "TidyByte इस्तेमाल करना शुरू करने के बाद से साफ़ किया गया",
+    "bn": "TidyByte ব্যবহার শুরু করার পর থেকে পরিষ্কার করা হয়েছে",
+    "ta": "TidyByte-ஐப் பயன்படுத்தத் தொடங்கியதிலிருந்து சுத்தம் செய்யப்பட்டது",
+    "te": "మీరు TidyByte వాడటం మొదలుపెట్టినప్పటి నుండి శుభ్రం చేయబడింది",
+    "mr": "TidyByte वापरायला सुरू केल्यापासून स्वच्छ केलेले",
+    "gu": "TidyByte વાપરવાનું શરૂ કર્યું ત્યારથી સાફ કર્યું",
+    "kn": "ನೀವು TidyByte ಬಳಸಲು ಪ್ರಾರಂಭಿಸಿದಾಗಿನಿಂದ ಸ್ವಚ್ಛಗೊಳಿಸಲಾಗಿದೆ",
+    "ml": "നിങ്ങൾ TidyByte ഉപയോഗിച്ചു തുടങ്ങിയതിനു ശേഷം ക്ലീൻ ചെയ്തത്",
+    "pa": "TidyByte ਵਰਤਣਾ ਸ਼ੁਰੂ ਕਰਨ ਤੋਂ ਬਾਅਦ ਸਾਫ਼ ਕੀਤਾ",
+    "es": "Limpiado desde que empezaste a usar TidyByte",
+    "fr": "Nettoyé depuis que vous utilisez TidyByte",
+    "de": "Seit deinem Start mit TidyByte bereinigt",
+    "pt-BR": "Limpo desde que você começou a usar o TidyByte",
+    "it": "Pulito da quando usi TidyByte",
+    "ja": "TidyByteを使い始めてからクリーンアップした量",
+    "ko": "TidyByte를 사용하기 시작한 이후 정리한 용량",
+    "zh-Hans": "自开始使用 TidyByte 以来清理的空间",
+    "ru": "Очищено с тех пор, как вы начали пользоваться TidyByte",
+    "ar": "تم تنظيفها منذ أن بدأت استخدام TidyByte",
+    "he": "נוקו מאז שהתחלת להשתמש ב-TidyByte"
   },
   "activity_items_all_time": {
-    "draft": true,
     "quantity": true,
     "en": {
       "one": "%d item, all time",
       "other": "%d items, all time"
+    },
+    "hi": {
+      "one": "अब तक %d आइटम",
+      "other": "अब तक %d आइटम"
+    },
+    "bn": {
+      "one": "%d টি আইটেম, এখন পর্যন্ত",
+      "other": "%d টি আইটেম, এখন পর্যন্ত"
+    },
+    "ta": {
+      "one": "%d உருப்படி, இதுவரை",
+      "other": "%d உருப்படிகள், இதுவரை"
+    },
+    "te": {
+      "one": "%d అంశం, ఇప్పటివరకు",
+      "other": "%d అంశాలు, ఇప్పటివరకు"
+    },
+    "mr": {
+      "one": "%d आयटम, आजवर",
+      "other": "%d आयटम, आजवर"
+    },
+    "gu": {
+      "one": "%d આઇટમ, અત્યાર સુધી",
+      "other": "%d આઇટમ, અત્યાર સુધી"
+    },
+    "kn": {
+      "one": "%d ಐಟಂ, ಇಲ್ಲಿಯವರೆಗೆ",
+      "other": "%d ಐಟಂಗಳು, ಇಲ್ಲಿಯವರೆಗೆ"
+    },
+    "ml": {
+      "one": "%d ഇനം, ഇതുവരെ",
+      "other": "%d ഇനങ്ങൾ, ഇതുവരെ"
+    },
+    "pa": {
+      "one": "%d ਆਈਟਮ, ਹੁਣ ਤੱਕ",
+      "other": "%d ਆਈਟਮਾਂ, ਹੁਣ ਤੱਕ"
+    },
+    "es": {
+      "one": "%d elemento, en total",
+      "many": "%d de elementos, en total",
+      "other": "%d elementos, en total"
+    },
+    "fr": {
+      "one": "%d élément, au total",
+      "many": "%d d'éléments, au total",
+      "other": "%d éléments, au total"
+    },
+    "de": {
+      "one": "%d Objekt, insgesamt",
+      "other": "%d Objekte, insgesamt"
+    },
+    "pt-BR": {
+      "one": "%d item, no total",
+      "many": "%d de itens, no total",
+      "other": "%d itens, no total"
+    },
+    "it": {
+      "one": "%d elemento, in totale",
+      "many": "%d di elementi, in totale",
+      "other": "%d elementi, in totale"
+    },
+    "ja": {
+      "other": "累計 %d 件"
+    },
+    "ko": {
+      "other": "누적 %d개"
+    },
+    "zh-Hans": {
+      "other": "累计 %d 项"
+    },
+    "ru": {
+      "one": "%d объект, за всё время",
+      "few": "%d объекта, за всё время",
+      "many": "%d объектов, за всё время",
+      "other": "%d объекта, за всё время"
+    },
+    "ar": {
+      "zero": "%d عنصر، منذ البداية",
+      "one": "%d عنصر، منذ البداية",
+      "two": "%d عنصران، منذ البداية",
+      "few": "%d عناصر، منذ البداية",
+      "many": "%d عنصرًا، منذ البداية",
+      "other": "%d عنصر، منذ البداية"
+    },
+    "he": {
+      "one": "%d פריט, בסך הכול",
+      "two": "%d פריטים, בסך הכול",
+      "other": "%d פריטים, בסך הכול"
     }
   },
   "activity_active_days": {
-    "draft": true,
     "quantity": true,
     "en": {
       "one": "%d active day, 30 days",
       "other": "%d active days, 30 days"
+    },
+    "hi": {
+      "one": "%d सक्रिय दिन, 30 दिन",
+      "other": "%d सक्रिय दिन, 30 दिन"
+    },
+    "bn": {
+      "one": "%d সক্রিয় দিন, 30 দিন",
+      "other": "%d সক্রিয় দিন, 30 দিন"
+    },
+    "ta": {
+      "one": "%d செயலில் உள்ள நாள், 30 நாட்கள்",
+      "other": "%d செயலில் உள்ள நாட்கள், 30 நாட்கள்"
+    },
+    "te": {
+      "one": "%d యాక్టివ్ రోజు, 30 రోజులు",
+      "other": "%d యాక్టివ్ రోజులు, 30 రోజులు"
+    },
+    "mr": {
+      "one": "%d सक्रिय दिवस, 30 दिवस",
+      "other": "%d सक्रिय दिवस, 30 दिवस"
+    },
+    "gu": {
+      "one": "%d સક્રિય દિવસ, 30 દિવસ",
+      "other": "%d સક્રિય દિવસો, 30 દિવસ"
+    },
+    "kn": {
+      "one": "%d ಸಕ್ರಿಯ ದಿನ, 30 ದಿನಗಳು",
+      "other": "%d ಸಕ್ರಿಯ ದಿನಗಳು, 30 ದಿನಗಳು"
+    },
+    "ml": {
+      "one": "%d സജീവ ദിവസം, 30 ദിവസം",
+      "other": "%d സജീവ ദിവസങ്ങൾ, 30 ദിവസം"
+    },
+    "pa": {
+      "one": "%d ਸਰਗਰਮ ਦਿਨ, 30 ਦਿਨ",
+      "other": "%d ਸਰਗਰਮ ਦਿਨ, 30 ਦਿਨ"
+    },
+    "es": {
+      "one": "%d día activo, 30 días",
+      "many": "%d de días activos, 30 días",
+      "other": "%d días activos, 30 días"
+    },
+    "fr": {
+      "one": "%d jour actif, 30 jours",
+      "many": "%d de jours actifs, 30 jours",
+      "other": "%d jours actifs, 30 jours"
+    },
+    "de": {
+      "one": "%d aktiver Tag, 30 Tage",
+      "other": "%d aktive Tage, 30 Tage"
+    },
+    "pt-BR": {
+      "one": "%d dia ativo, 30 dias",
+      "many": "%d de dias ativos, 30 dias",
+      "other": "%d dias ativos, 30 dias"
+    },
+    "it": {
+      "one": "%d giorno attivo, 30 giorni",
+      "many": "%d di giorni attivi, 30 giorni",
+      "other": "%d giorni attivi, 30 giorni"
+    },
+    "ja": {
+      "other": "30日中 %d 日がアクティブ"
+    },
+    "ko": {
+      "other": "30일 중 활동한 날 %d일"
+    },
+    "zh-Hans": {
+      "other": "30 天内活跃 %d 天"
+    },
+    "ru": {
+      "one": "%d активный день за 30 дней",
+      "few": "%d активных дня за 30 дней",
+      "many": "%d активных дней за 30 дней",
+      "other": "%d активного дня за 30 дней"
+    },
+    "ar": {
+      "zero": "%d يوم نشط خلال 30 يومًا",
+      "one": "%d يوم نشط خلال 30 يومًا",
+      "two": "%d يومان نشطان خلال 30 يومًا",
+      "few": "%d أيام نشطة خلال 30 يومًا",
+      "many": "%d يومًا نشطًا خلال 30 يومًا",
+      "other": "%d يوم نشط خلال 30 يومًا"
+    },
+    "he": {
+      "one": "%d יום פעיל, 30 ימים",
+      "two": "%d ימים פעילים, 30 ימים",
+      "other": "%d ימים פעילים, 30 ימים"
     }
   },
   "activity_this_month": {
-    "draft": true,
-    "en": "%1$s this month"
+    "en": "%1$s this month",
+    "hi": "इस महीने %1$s",
+    "bn": "এই মাসে %1$s",
+    "ta": "இந்த மாதம் %1$s",
+    "te": "ఈ నెలలో %1$s",
+    "mr": "या महिन्यात %1$s",
+    "gu": "આ મહિને %1$s",
+    "kn": "ಈ ತಿಂಗಳು %1$s",
+    "ml": "ഈ മാസം %1$s",
+    "pa": "ਇਸ ਮਹੀਨੇ %1$s",
+    "es": "%1$s este mes",
+    "fr": "%1$s ce mois-ci",
+    "de": "%1$s diesen Monat",
+    "pt-BR": "%1$s neste mês",
+    "it": "%1$s questo mese",
+    "ja": "今月 %1$s",
+    "ko": "이번 달 %1$s",
+    "zh-Hans": "本月 %1$s",
+    "ru": "%1$s в этом месяце",
+    "ar": "%1$s هذا الشهر",
+    "he": "%1$s החודש"
   },
   "activity_chart_title": {
-    "draft": true,
-    "en": "Last 30 days"
+    "en": "Last 30 days",
+    "hi": "पिछले 30 दिन",
+    "bn": "গত 30 দিন",
+    "ta": "கடந்த 30 நாட்கள்",
+    "te": "గత 30 రోజులు",
+    "mr": "गेले 30 दिवस",
+    "gu": "છેલ્લા 30 દિવસ",
+    "kn": "ಕಳೆದ 30 ದಿನಗಳು",
+    "ml": "കഴിഞ്ഞ 30 ദിവസം",
+    "pa": "ਪਿਛਲੇ 30 ਦਿਨ",
+    "es": "Últimos 30 días",
+    "fr": "30 derniers jours",
+    "de": "Letzte 30 Tage",
+    "pt-BR": "Últimos 30 dias",
+    "it": "Ultimi 30 giorni",
+    "ja": "過去30日間",
+    "ko": "최근 30일",
+    "zh-Hans": "过去 30 天",
+    "ru": "Последние 30 дней",
+    "ar": "آخر 30 يومًا",
+    "he": "30 הימים האחרונים"
   },
   "activity_chart_start": {
-    "draft": true,
-    "en": "30 days ago"
+    "en": "30 days ago",
+    "hi": "30 दिन पहले",
+    "bn": "30 দিন আগে",
+    "ta": "30 நாட்களுக்கு முன்பு",
+    "te": "30 రోజుల క్రితం",
+    "mr": "30 दिवसांपूर्वी",
+    "gu": "30 દિવસ પહેલાં",
+    "kn": "30 ದಿನಗಳ ಹಿಂದೆ",
+    "ml": "30 ദിവസം മുമ്പ്",
+    "pa": "30 ਦਿਨ ਪਹਿਲਾਂ",
+    "es": "Hace 30 días",
+    "fr": "Il y a 30 jours",
+    "de": "Vor 30 Tagen",
+    "pt-BR": "Há 30 dias",
+    "it": "30 giorni fa",
+    "ja": "30日前",
+    "ko": "30일 전",
+    "zh-Hans": "30 天前",
+    "ru": "30 дней назад",
+    "ar": "قبل 30 يومًا",
+    "he": "לפני 30 ימים"
   },
   "activity_chart_today": {
-    "draft": true,
-    "en": "Today"
+    "en": "Today",
+    "hi": "आज",
+    "bn": "আজ",
+    "ta": "இன்று",
+    "te": "ఈరోజు",
+    "mr": "आज",
+    "gu": "આજે",
+    "kn": "ಇಂದು",
+    "ml": "ഇന്ന്",
+    "pa": "ਅੱਜ",
+    "es": "Hoy",
+    "fr": "Aujourd'hui",
+    "de": "Heute",
+    "pt-BR": "Hoje",
+    "it": "Oggi",
+    "ja": "今日",
+    "ko": "오늘",
+    "zh-Hans": "今天",
+    "ru": "Сегодня",
+    "ar": "اليوم",
+    "he": "היום"
   },
   "activity_by_kind": {
-    "draft": true,
-    "en": "Where it came from"
+    "en": "Where it came from",
+    "hi": "यह कहाँ से आया",
+    "bn": "এটি কোথা থেকে এসেছে",
+    "ta": "இது எங்கிருந்து வந்தது",
+    "te": "ఇది ఎక్కడి నుండి వచ్చింది",
+    "mr": "ते कुठून आले",
+    "gu": "તે ક્યાંથી આવ્યું",
+    "kn": "ಅದು ಎಲ್ಲಿಂದ ಬಂತು",
+    "ml": "അത് എവിടെ നിന്ന് വന്നു",
+    "pa": "ਇਹ ਕਿੱਥੋਂ ਆਇਆ",
+    "es": "De dónde vino",
+    "fr": "D'où ça vient",
+    "de": "Woher es stammt",
+    "pt-BR": "De onde veio",
+    "it": "Da dove arriva",
+    "ja": "由来",
+    "ko": "출처",
+    "zh-Hans": "来源",
+    "ru": "Откуда это",
+    "ar": "من أين جاءت",
+    "he": "מהיכן זה הגיע"
   },
   "activity_recent": {
-    "draft": true,
-    "en": "Recent cleanups"
+    "en": "Recent cleanups",
+    "hi": "हाल के क्लीनअप",
+    "bn": "সাম্প্রতিক পরিষ্কার",
+    "ta": "சமீபத்திய சுத்தங்கள்",
+    "te": "ఇటీవలి క్లీన్అప్లు",
+    "mr": "अलीकडील क्लीनअप",
+    "gu": "તાજેતરના ક્લીનઅપ",
+    "kn": "ಇತ್ತೀಚಿನ ಕ್ಲೀನ್ಅಪ್ಗಳು",
+    "ml": "സമീപകാല ക്ലീനപ്പുകൾ",
+    "pa": "ਹਾਲੀਆ ਸਫ਼ਾਈਆਂ",
+    "es": "Limpiezas recientes",
+    "fr": "Nettoyages récents",
+    "de": "Letzte Bereinigungen",
+    "pt-BR": "Limpezas recentes",
+    "it": "Pulizie recenti",
+    "ja": "最近のクリーンアップ",
+    "ko": "최근 정리",
+    "zh-Hans": "最近清理",
+    "ru": "Недавние очистки",
+    "ar": "عمليات التنظيف الأخيرة",
+    "he": "ניקויים אחרונים"
   },
   "activity_kind_swipe": {
-    "draft": true,
-    "en": "Swipe cleanup"
+    "en": "Swipe cleanup",
+    "hi": "स्वाइप क्लीनअप",
+    "bn": "সোয়াইপ পরিষ্কার",
+    "ta": "ஸ்வைப் சுத்தம்",
+    "te": "స్వైప్ క్లీన్అప్",
+    "mr": "स्वाइप क्लीनअप",
+    "gu": "સ્વાઇપ ક્લીનઅપ",
+    "kn": "ಸ್ವೈಪ್ ಕ್ಲೀನ್ಅಪ್",
+    "ml": "സ്വൈപ്പ് ക്ലീനപ്പ്",
+    "pa": "ਸਵਾਈਪ ਸਫ਼ਾਈ",
+    "es": "Limpieza con deslizamiento",
+    "fr": "Nettoyage par balayage",
+    "de": "Bereinigung per Wischen",
+    "pt-BR": "Limpeza por deslize",
+    "it": "Pulizia con scorrimento",
+    "ja": "スワイプでクリーンアップ",
+    "ko": "스와이프 정리",
+    "zh-Hans": "滑动清理",
+    "ru": "Очистка свайпом",
+    "ar": "تنظيف بالسحب",
+    "he": "ניקוי בהחלקה"
   },
   "activity_kind_restored": {
-    "draft": true,
-    "en": "Restored"
+    "en": "Restored",
+    "hi": "वापस लाया गया",
+    "bn": "পুনরুদ্ধার করা হয়েছে",
+    "ta": "மீட்டமைக்கப்பட்டது",
+    "te": "పునరుద్ధరించబడింది",
+    "mr": "पुनर्संचयित",
+    "gu": "પુનઃસ્થાપિત",
+    "kn": "ಮರುಸ್ಥಾಪಿಸಲಾಗಿದೆ",
+    "ml": "പുനഃസ്ഥാപിച്ചു",
+    "pa": "ਬਹਾਲ ਕੀਤਾ ਗਿਆ",
+    "es": "Restaurado",
+    "fr": "Restauré",
+    "de": "Wiederhergestellt",
+    "pt-BR": "Restaurado",
+    "it": "Ripristinato",
+    "ja": "復元済み",
+    "ko": "복원됨",
+    "zh-Hans": "已恢复",
+    "ru": "Восстановлено",
+    "ar": "تمت الاستعادة",
+    "he": "שוחזר"
   },
   "activity_items": {
-    "draft": true,
     "quantity": true,
     "en": {
       "one": "%d item",
       "other": "%d items"
+    },
+    "hi": {
+      "one": "%d आइटम",
+      "other": "%d आइटम"
+    },
+    "bn": {
+      "one": "%d আইটেম",
+      "other": "%d আইটেম"
+    },
+    "ta": {
+      "one": "%d உருப்படி",
+      "other": "%d உருப்படிகள்"
+    },
+    "te": {
+      "one": "%d అంశం",
+      "other": "%d అంశాలు"
+    },
+    "mr": {
+      "one": "%d आयटम",
+      "other": "%d आयटम"
+    },
+    "gu": {
+      "one": "%d આઇટમ",
+      "other": "%d આઇટમો"
+    },
+    "kn": {
+      "one": "%d ಐಟಂ",
+      "other": "%d ಐಟಂಗಳು"
+    },
+    "ml": {
+      "one": "%d ഇനം",
+      "other": "%d ഇനങ്ങൾ"
+    },
+    "pa": {
+      "one": "%d ਆਈਟਮ",
+      "other": "%d ਆਈਟਮਾਂ"
+    },
+    "es": {
+      "one": "%d elemento",
+      "many": "%d de elementos",
+      "other": "%d elementos"
+    },
+    "fr": {
+      "one": "%d élément",
+      "many": "%d d'éléments",
+      "other": "%d éléments"
+    },
+    "de": {
+      "one": "%d Objekt",
+      "other": "%d Objekte"
+    },
+    "pt-BR": {
+      "one": "%d item",
+      "many": "%d itens",
+      "other": "%d itens"
+    },
+    "it": {
+      "one": "%d elemento",
+      "many": "%d di elementi",
+      "other": "%d elementi"
+    },
+    "ja": {
+      "other": "%d 件"
+    },
+    "ko": {
+      "other": "%d개"
+    },
+    "zh-Hans": {
+      "other": "%d 项"
+    },
+    "ru": {
+      "one": "%d объект",
+      "few": "%d объекта",
+      "many": "%d объектов",
+      "other": "%d объекта"
+    },
+    "ar": {
+      "zero": "%d عناصر",
+      "one": "%d عنصر",
+      "two": "%d عنصران",
+      "few": "%d عناصر",
+      "many": "%d عنصرًا",
+      "other": "%d عنصر"
+    },
+    "he": {
+      "one": "%d פריט",
+      "two": "%d פריטים",
+      "other": "%d פריטים"
     }
   },
   "activity_empty": {
-    "draft": true,
-    "en": "No activity"
+    "en": "No activity",
+    "hi": "कोई गतिविधि नहीं",
+    "bn": "কোনও কার্যকলাপ নেই",
+    "ta": "செயல்பாடு இல்லை",
+    "te": "యాక్టివిటీ లేదు",
+    "mr": "कोणतीही क्रिया नाही",
+    "gu": "કોઈ પ્રવૃત્તિ નથી",
+    "kn": "ಯಾವುದೇ ಚಟುವಟಿಕೆ ಇಲ್ಲ",
+    "ml": "പ്രവർത്തനങ്ങൾ ഇല്ല",
+    "pa": "ਕੋਈ ਗਤੀਵਿਧੀ ਨਹੀਂ",
+    "es": "Sin actividad",
+    "fr": "Aucune activité",
+    "de": "Keine Aktivität",
+    "pt-BR": "Sem atividade",
+    "it": "Nessuna attività",
+    "ja": "アクティビティなし",
+    "ko": "활동 없음",
+    "zh-Hans": "无活动",
+    "ru": "Нет активности",
+    "ar": "لا نشاط",
+    "he": "אין פעילות"
   },
   "activity_empty_detail": {
-    "draft": true,
-    "en": "Your cleanups and their savings appear here."
+    "en": "Your cleanups and their savings appear here.",
+    "hi": "आपकी सफ़ाई और उनसे बची जगह यहाँ दिखेगी।",
+    "bn": "আপনার পরিষ্কার-কাজ ও তাতে সাশ্রয় হওয়া জায়গা এখানে দেখা যাবে।",
+    "ta": "உங்கள் சுத்தம் செய்தல்களும் அவற்றின் சேமிப்பும் இங்கே தோன்றும்.",
+    "te": "మీ క్లీనప్లు, వాటి ఆదా ఇక్కడ కనిపిస్తాయి.",
+    "mr": "तुमची स्वच्छता आणि त्यातून वाचलेली जागा इथे दिसेल.",
+    "gu": "તમારા ક્લીનઅપ અને તેનાથી બચેલી જગ્યા અહીં દેખાશે.",
+    "kn": "ನಿಮ್ಮ ಕ್ಲೀನ್‌ಅಪ್‌ಗಳು ಮತ್ತು ಅವುಗಳಿಂದ ಉಳಿಸಿದ ಸ್ಥಳ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.",
+    "ml": "നിങ്ങളുടെ ക്ലീനപ്പുകളും അവ ലാഭിച്ച സ്ഥലവും ഇവിടെ കാണാം.",
+    "pa": "ਤੁਹਾਡੀਆਂ ਸਫ਼ਾਈਆਂ ਅਤੇ ਉਨ੍ਹਾਂ ਨਾਲ ਬਚੀ ਜਗ੍ਹਾ ਇੱਥੇ ਦਿਖਾਈ ਦੇਵੇਗੀ।",
+    "es": "Aquí aparecen tus limpiezas y el espacio que liberaron.",
+    "fr": "Vos nettoyages et l'espace libéré apparaissent ici.",
+    "de": "Hier erscheinen deine Bereinigungen und der dabei freigegebene Speicher.",
+    "pt-BR": "Suas limpezas e o espaço liberado aparecem aqui.",
+    "it": "Qui compaiono le tue pulizie e lo spazio che hanno liberato.",
+    "ja": "クリーンアップの履歴と削減した容量がここに表示されます。",
+    "ko": "정리 기록과 확보한 용량이 여기에 표시됩니다.",
+    "zh-Hans": "清理记录和节省的空间会显示在这里。",
+    "ru": "Здесь появятся ваши очистки и освобожденное место.",
+    "ar": "تظهر هنا عمليات التنظيف والمساحة التي وفّرتها.",
+    "he": "כאן יופיעו הניקויים שלך והמקום שחסכת."
   },
   "activity_cached_note": {
-    "draft": true,
-    "en": "Showing the last figures. The latest ones could not be read."
+    "en": "Showing the last figures. The latest ones could not be read.",
+    "hi": "पिछले आंकड़े दिखाए जा रहे हैं। नवीनतम आंकड़े पढ़े नहीं जा सके।",
+    "bn": "শেষ হিসাব দেখানো হচ্ছে। সর্বশেষ হিসাব পড়া যায়নি।",
+    "ta": "கடைசி எண்ணிக்கைகள் காட்டப்படுகின்றன. சமீபத்தியவற்றைப் படிக்க முடியவில்லை.",
+    "te": "చివరి గణాంకాలు చూపిస్తున్నాం. తాజావి చదవలేకపోయాం.",
+    "mr": "शेवटचे आकडे दाखवत आहोत. नवीनतम आकडे वाचता आले नाहीत.",
+    "gu": "છેલ્લા આંકડા બતાવી રહ્યા છીએ. નવીનતમ આંકડા વાંચી શકાયા નહીં.",
+    "kn": "ಕೊನೆಯ ಅಂಕಿಅಂಶಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ. ಇತ್ತೀಚಿನವುಗಳನ್ನು ಓದಲಾಗಲಿಲ್ಲ.",
+    "ml": "അവസാനം ലഭിച്ച കണക്കുകൾ കാണിക്കുന്നു. ഏറ്റവും പുതിയവ വായിക്കാനായില്ല.",
+    "pa": "ਆਖ਼ਰੀ ਅੰਕੜੇ ਦਿਖਾਏ ਜਾ ਰਹੇ ਹਨ। ਨਵੀਨਤਮ ਅੰਕੜੇ ਪੜ੍ਹੇ ਨਹੀਂ ਜਾ ਸਕੇ।",
+    "es": "Se muestran las últimas cifras. No se pudieron leer las más recientes.",
+    "fr": "Affichage des derniers chiffres. Les plus récents n'ont pas pu être lus.",
+    "de": "Es werden die letzten Werte angezeigt. Die neuesten konnten nicht gelesen werden.",
+    "pt-BR": "Mostrando os últimos números. Não foi possível ler os mais recentes.",
+    "it": "Mostro le ultime cifre. Non è stato possibile leggere le più recenti.",
+    "ja": "最後に取得した数値を表示しています。最新の数値を読み込めませんでした。",
+    "ko": "마지막으로 확인한 수치를 표시합니다. 최신 수치를 가져오지 못했습니다.",
+    "zh-Hans": "正在显示上次的数据。无法读取最新数据。",
+    "ru": "Показаны последние данные. Не удалось загрузить актуальные.",
+    "ar": "تُعرض آخر الأرقام. تعذّرت قراءة أحدث الأرقام.",
+    "he": "מוצגים הנתונים האחרונים. לא ניתן היה לקרוא את העדכניים ביותר."
   }
 }
