@@ -1,7 +1,9 @@
 package com.sakshammittal.tidybyte.feature.swipe.decks
 
 import com.sakshammittal.tidybyte.core.analysis.api.AnalysisEngine
+import com.sakshammittal.tidybyte.core.analysis.api.TextAmount
 import com.sakshammittal.tidybyte.core.analysis.image.ANALYSIS_EDGE
+import com.sakshammittal.tidybyte.core.analysis.image.GrayBuffer
 import com.sakshammittal.tidybyte.core.analysis.image.exposure
 import com.sakshammittal.tidybyte.core.analysis.image.grayBuffer
 import com.sakshammittal.tidybyte.core.analysis.image.laplacianVariance
@@ -39,6 +41,27 @@ data class CachedScore(val fingerprint: String, val photo: PhotoScore)
 /** Candidates of Worst Shots: one frame per burst, no favorites, no screenshots (iOS `isWorstShotCandidate`). */
 internal fun worstShotCandidates(cards: List<DeckCard>): List<MediaItem> =
     cards.map { it.item }.filterNot { it.isFavorite || MediaQueries.isScreenshot(it) }
+
+/** The engine's answers for one photo. Asked only for a photo that may be worst (see [scorePhoto]). */
+internal data class PhotoChecks(val labels: Collection<String>, val text: TextAmount, val minEyeOpen: Float?)
+
+/**
+ * The score of one photo from its luma. Q = 0.5·S + 0.3·E + 0.2·F with F ≥ 0, so Q is at least the score with F = 0.
+ * When that bound is at or above [LOW_QUALITY_SCORE] the photo is not worst, and [checks] does not run. Such a photo
+ * scores that bound, not its exact Q, and is not a utility photo. The result is the same as the exact score for every
+ * worst photo, because only a photo below the edge runs [checks].
+ */
+internal suspend fun scorePhoto(gray: GrayBuffer, checks: suspend () -> PhotoChecks): PhotoScore {
+    val lap = laplacianVariance(gray.luma, gray.width, gray.height)
+    val expo = exposure(gray.luma)
+    val bound = qualityScore(lap, expo, 0f)
+    if (!mayBeWorst(bound)) return PhotoScore(bound, utility = false)
+    val c = checks()
+    return PhotoScore(qualityScore(lap, expo, c.minEyeOpen), isUtility(c.labels, c.text))
+}
+
+/** A photo whose Q is at least [bound] is not worst: Q below [LOW_QUALITY_SCORE] is the only worst case. */
+internal fun mayBeWorst(bound: Float): Boolean = bound < LOW_QUALITY_SCORE
 
 /**
  * The Worst Shots scan (PRD §2.11, iOS `SwipeSessionViewModel.swift:247-275`). [analyze] scores one photo, or returns
@@ -86,8 +109,8 @@ class WorstShotsScanner(private val store: SavedScanStore?, private val analyze:
     companion object {
         const val CACHE = "worstShots.scores"
 
-        /** One score rule for every saved score. Bump when the Q terms change. */
-        const val STAMP = "v1"
+        /** One score rule for every saved score. Bump when the Q terms or the stored values change (v2: lower bounds). */
+        const val STAMP = "v2"
 
         /** Photos scored at once. */
         const val PARALLEL = 4
@@ -108,14 +131,15 @@ class WorstShotsScanner(private val store: SavedScanStore?, private val analyze:
         fun of(store: SavedScanStore?, engine: AnalysisEngine, thumbnails: ThumbnailLoader) = WorstShotsScanner(store) { item ->
             thumbnails.decodeForAnalysis(item, ANALYSIS_EDGE)?.let { bitmap ->
                 try {
-                    // shortcut: utility labels use the Smart Categories Balanced floor, calibrate the floor on a device.
-                    val labels = engine.labels(bitmap, CategorySensitivity.Balanced.confidenceFloor)
-                    val text = engine.text(bitmap)
-                    val eyes = engine.faces(bitmap).minEyeOpenProbability
                     withContext(Dispatchers.Default) {
-                        val gray = grayBuffer(bitmap)
-                        val lap = laplacianVariance(gray.luma, gray.width, gray.height)
-                        PhotoScore(qualityScore(lap, exposure(gray.luma), eyes), isUtility(labels.keys, text))
+                        scorePhoto(grayBuffer(bitmap)) {
+                            // shortcut: utility labels use the Smart Categories Balanced floor, calibrate the floor on a device.
+                            PhotoChecks(
+                                labels = engine.labels(bitmap, CategorySensitivity.Balanced.confidenceFloor).keys,
+                                text = engine.text(bitmap),
+                                minEyeOpen = engine.faces(bitmap).minEyeOpenProbability,
+                            )
+                        }
                     }
                 } finally {
                     bitmap.recycle()
