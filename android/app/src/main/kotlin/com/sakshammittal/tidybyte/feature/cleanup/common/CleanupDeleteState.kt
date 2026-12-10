@@ -117,7 +117,7 @@ fun CleanupDeleteEffects(state: CleanupDeleteState, snackbar: SnackbarHostState)
         val moved = resources.getQuantityString(R.plurals.cleanup_moved_n_items_to_trash, notice.itemCount, notice.itemCount)
         val answer = snackbar.showSnackbar(
             problem ?: moved,
-            actionLabel = resources.getString(R.string.cleanup_restore),
+            actionLabel = resources.getString(R.string.cleanup_restore).takeIf { notice.restoreItems.isNotEmpty() },
             duration = SnackbarDuration.Long,
         )
         state.consume(outcome)

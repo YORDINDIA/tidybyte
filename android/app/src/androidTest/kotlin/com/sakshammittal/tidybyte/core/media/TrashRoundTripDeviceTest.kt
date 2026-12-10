@@ -56,7 +56,7 @@ class TrashRoundTripDeviceTest {
                 Spike.log("W1A trash affected=${trashed.affected.size} declined=${trashed.declined}")
                 assertEquals(items.map { it.key }.toSet(), trashed.affected)
             } finally {
-                val restored = engine.restore(items)
+                val restored = engine.restore(trashed.restoreItems)
                 Spike.log("W1A restore affected=${restored.affected.size} declined=${restored.declined}")
                 assertEquals(trashed.affected, restored.affected)
                 db.close()

@@ -2,6 +2,7 @@ package com.sakshammittal.tidybyte.feature.cleanup.duplicates
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.sakshammittal.tidybyte.core.analysis.image.cosineSimilarity
 import com.sakshammittal.tidybyte.core.data.api.CleanupKind
 import com.sakshammittal.tidybyte.core.media.api.AccessState
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
@@ -16,6 +17,7 @@ import com.sakshammittal.tidybyte.fakes.FakeScanRepository
 import com.sakshammittal.tidybyte.fakes.FakeScanRun
 import com.sakshammittal.tidybyte.fakes.mediaItem
 import com.sakshammittal.tidybyte.feature.cleanup.common.MediaGroup
+import com.sakshammittal.tidybyte.feature.cleanup.common.libraryDigest
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.sqrt
 import kotlinx.coroutines.CompletableDeferred
@@ -118,6 +120,42 @@ class DuplicateScanTest {
         val result = scan(DuplicateScanType.Visual, items)
         assertEquals(setOf(keys(1, 2).toSet()), result.visual.keySets())
         assertFalse("13 bits apart: never embedded", items[2].key in embedded)
+    }
+
+    @Test
+    fun visualResumePreservesGreedyNonTransitiveGroupingAndAnchorOrder() {
+        val items = (1L..5).map { mediaItem(it) }
+        items.take(3).forEach { aHashes[it.key] = -1L }
+        items.drop(3).forEach { aHashes[it.key] = 1L }
+        vectors[items[0].key] = base
+        vectors[items[1].key] = vector(0.97f)
+        vectors[items[2].key] = vector(0.89f)
+        items.drop(3).forEach { vectors[it.key] = base }
+        assertTrue(isNearDuplicate(cosineSimilarity(vectors.getValue(items[1].key), vectors.getValue(items[2].key))))
+
+        val full = scan(DuplicateScanType.Visual, items.reversed())
+        assertEquals(setOf(keys(1, 2).toSet(), keys(4, 5).toSet()), full.visual.keySets())
+        val checkpoint = DuplicateCheckpoint(
+            DuplicateScanType.Visual,
+            libraryDigest(items),
+            visual = VisualProgress(items.size, aHashes.toMap(), anchor = 1, groups = listOf(keys(1, 2))),
+        )
+        assertEquals(full, scan(DuplicateScanType.Visual, items.reversed(), FakeScanRun(resumeFrom = checkpoint)))
+    }
+
+    @Test
+    fun denseIdenticalHashesDoNotRevisitGroupedAnchors() {
+        val items = (1L..5_000).map { mediaItem(it) }
+        items.forEach {
+            aHashes[it.key] = -1L
+            vectors[it.key] = base
+        }
+
+        val result = scan(DuplicateScanType.Visual, items.reversed())
+
+        assertEquals(items.map { it.key }.sorted(), result.visual.single().items.map { it.key })
+        assertEquals(items.size, embedded.size)
+        assertEquals(items.size, embedded.toSet().size)
     }
 
     @Test

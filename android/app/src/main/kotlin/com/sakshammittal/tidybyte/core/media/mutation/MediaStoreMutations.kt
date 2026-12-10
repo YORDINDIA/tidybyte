@@ -91,7 +91,7 @@ class MediaStoreMutations internal constructor(
 
     /** Credits a key that was present and is now trashed, or now absent under full access only (SAFE-07, SAFE-17). */
     override suspend fun trash(items: Collection<MediaItem>) =
-        mutate(items, send = { it.present }, request = { requests.trash(it, true) }) { after ->
+        mutate(items, send = { it.present }, request = { requests.trash(it, true) }, captureTrash = true) { after ->
             after?.trashed == true || (after == null && access.state.value.media == MediaAccess.Full)
         }
 
@@ -148,17 +148,19 @@ class MediaStoreMutations internal constructor(
         items: Collection<MediaItem>,
         send: (Row) -> Boolean,
         request: (List<Uri>) -> IntentSender,
+        captureTrash: Boolean = false,
         credit: (after: Row?) -> Boolean,
     ): MutationResult {
         val byKey = items.associateBy { it.key }
         val affected = mutableSetOf<String>()
+        val restoreItems = mutableListOf<MediaItem>()
         for (chunk in byKey.values.chunked(CHUNK)) {
             try {
                 val before = rows(chunk.map { it.key })
                 // Each dialog can take a while. Never send a later chunk using only the old volume/id.
                 val sent = chunk.filter { item -> before[item.key]?.let { it.matches(item) && send(it) } == true }
                 if (sent.isEmpty()) continue
-                if (!launch(request(sent.map { it.uri }))) return MutationResult(byKey.keys, affected, declined = true)
+                if (!launch(request(sent.map { it.uri }))) return MutationResult(byKey.keys, affected, declined = true, restoreItems = restoreItems)
                 // A re-query that cannot see a sent key's volume confirms nothing, so it must not read as "absent".
                 check(volumes().containsAll(sent.map { it.volume })) { "A volume was detached during the request" }
                 val after = rows(sent.map { it.key })
@@ -167,16 +169,19 @@ class MediaStoreMutations internal constructor(
                     // The operation itself may bump the generation. The stable identity must still match.
                     if ((current == null || current.fingerprint == AssetFingerprint.of(item)) && credit(current)) {
                         affected += item.key
+                        if (captureTrash && current?.trashed == true) {
+                            restoreItems += item.copy(generationModified = current.generationModified)
+                        }
                     }
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "Consent request failed; ${affected.size} of ${byKey.size} credited", e)
-                return MutationResult(byKey.keys, affected, declined = false, error = e)
+                return MutationResult(byKey.keys, affected, declined = false, error = e, restoreItems = restoreItems)
             }
         }
-        return MutationResult(byKey.keys, affected, declined = false)
+        return MutationResult(byKey.keys, affected, declined = false, restoreItems = restoreItems)
     }
 
     /**

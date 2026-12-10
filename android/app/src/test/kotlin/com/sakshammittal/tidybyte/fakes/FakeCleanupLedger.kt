@@ -23,9 +23,14 @@ class FakeCleanupLedger(private val nowMs: () -> Long = { 0L }) : CleanupLedger 
         events.value += LedgerEvent(kind, sign * itemCount, sign * freedBytes, atMs)
     }
 
-    override suspend fun recordDeletion(kind: CleanupKind, items: Collection<MediaItem>, atMs: Long) {
+    override suspend fun recordDeletion(
+        kind: CleanupKind,
+        items: Collection<MediaItem>,
+        atMs: Long,
+        restoreItems: List<MediaItem>,
+    ) {
         if (items.isEmpty()) return
-        val deleted = DeletionNotice(kind, items.toList())
+        val deleted = DeletionNotice(kind, items.toList(), restoreItems.toList())
         record(kind, deleted.itemCount, deleted.knownBytes, atMs)
         notice.value = deleted
     }

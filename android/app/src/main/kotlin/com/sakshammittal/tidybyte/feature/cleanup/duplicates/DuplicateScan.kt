@@ -5,8 +5,8 @@ import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.analysis.api.AnalysisEngine
 import com.sakshammittal.tidybyte.core.analysis.embed.NEAR_DUPLICATE_COSINE
 import com.sakshammittal.tidybyte.core.analysis.image.ANALYSIS_EDGE
+import com.sakshammittal.tidybyte.core.analysis.image.CandidatePairIndex
 import com.sakshammittal.tidybyte.core.analysis.image.averageHash
-import com.sakshammittal.tidybyte.core.analysis.image.candidatePairs
 import com.sakshammittal.tidybyte.core.analysis.image.cosineSimilarity
 import com.sakshammittal.tidybyte.core.analysis.image.luminanceGrid
 import com.sakshammittal.tidybyte.core.data.api.ScanRun
@@ -17,6 +17,8 @@ import com.sakshammittal.tidybyte.feature.cleanup.common.MediaGroup
 import com.sakshammittal.tidybyte.feature.cleanup.common.SavedGroup
 import com.sakshammittal.tidybyte.feature.cleanup.common.libraryDigest
 import com.sakshammittal.tidybyte.feature.cleanup.common.live
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.Serializable
 
 /** iOS `DuplicateScanType`. */
@@ -160,10 +162,10 @@ class DuplicateScanner(
             if ((i + 1) % every == 0) run.checkpoint(checkpoint(VisualProgress(i + 1, HashMap(hashes), 0, emptyList())))
         }
         // Greedy groups around an anchor: each later neighbour that the embedder confirms joins the anchor's group.
-        val later = HashMap<String, MutableList<String>>()
-        for ((a, b) in candidatePairs(hashes, AHASH_MAX_DISTANCE)) later.getOrPut(a) { ArrayList() } += b
-        later.values.forEach { it.sort() }
+        val candidates = CandidatePairIndex(hashes, AHASH_MAX_DISTANCE)
+        // Keep persisted anchor offsets tied to photo order, not the candidate index's order.
         val anchors = photos.map { it.key }.filter { it in hashes }
+        val context = currentCoroutineContext()
         val byKey = photos.associateBy { it.key }
         val groups = resume?.groups.orEmpty().toMutableList()
         val visited = groups.flatten().toHashSet()
@@ -173,12 +175,16 @@ class DuplicateScanner(
         suspend fun vector(key: String): FloatArray? =
             if (cache.containsKey(key)) cache[key] else embedding(byKey.getValue(key)).also { cache[key] = it }
         for (a in (resume?.anchor ?: 0) until anchors.size) {
+            context.ensureActive()
             val anchor = anchors[a]
-            val neighbours = later[anchor].orEmpty().filter { it !in visited }
-            if (anchor !in visited && neighbours.isNotEmpty()) {
-                vector(anchor)?.let { base ->
+            if (anchor !in visited) {
+                val neighbours = candidates.later(candidates.keys.binarySearch(anchor), context::ensureActive) {
+                    it in visited || it !in byKey
+                }
+                if (neighbours.isNotEmpty()) vector(anchor)?.let { base ->
                     val members = mutableListOf(anchor)
                     for (key in neighbours) {
+                        context.ensureActive()
                         val other = vector(key) ?: continue
                         if (isNearDuplicate(cosineSimilarity(base, other))) members += key
                     }

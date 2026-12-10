@@ -11,7 +11,11 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.core.media.api.AccessState
 import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
+import com.sakshammittal.tidybyte.core.data.api.CleanupKind
+import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
 import com.sakshammittal.tidybyte.fakes.FakeAccessRepository
+import com.sakshammittal.tidybyte.fakes.FakeCleanupLedger
+import com.sakshammittal.tidybyte.fakes.FakeMediaRepository
 import com.sakshammittal.tidybyte.fakes.FakeMediaStore
 import com.sakshammittal.tidybyte.fakes.mediaItem
 import kotlinx.coroutines.test.runTest
@@ -245,13 +249,43 @@ class TrashEngineTest {
         assertEquals(items.take(2).map { it.key }.toSet(), engine.restore(items).affected)
     }
 
+    @Test
+    fun snackbarUsesConfirmedTrashGenerationButCannotRestoreAnEditedOrUnverifiedRow() = runTest {
+        val items = library(4)
+        val (unchanged, edited, absent, unrelated) = items
+        store.set(listOf(unrelated.key), MediaColumns.IS_TRASHED, 1)
+        system.apply = { request ->
+            if (request.value) {
+                val confirmed = request.keys - absent.key
+                store.set(confirmed, MediaColumns.IS_TRASHED, 1)
+                store.set(confirmed, MediaColumns.GENERATION_MODIFIED, unchanged.generationModified.toInt() + 1)
+                store.vanish(listOf(absent.key))
+            } else {
+                store.set(request.keys, MediaColumns.IS_TRASHED, 0)
+            }
+        }
+        val ledger = FakeCleanupLedger()
+        val flow = CleanupDeleteFlow(FakeMediaRepository(items), access, engine, ledger)
+        val outcome = flow.delete(CleanupKind.Screenshots, items.take(3))
+        val notice = checkNotNull(outcome.notice)
+        assertEquals(items.take(3), outcome.credited)
+        assertEquals(items.take(2).map { it.copy(generationModified = it.generationModified + 1) }, notice.restoreItems)
+        store.set(listOf(edited.key), MediaColumns.GENERATION_MODIFIED, edited.generationModified.toInt() + 2)
+        // A row absent at confirmation can reappear; it must still not be sent from this notice.
+        store.insert(store.values(absent.copy(generationModified = absent.generationModified + 1), trashed = true))
+        assertEquals(setOf(unchanged.key), flow.restore(notice).affected)
+        assertEquals(listOf(unchanged.key), system.requests.last().keys)
+        assertTrue(listOf(edited, absent, unrelated).all(::trashed))
+        assertEquals(listOf(3, -1), ledger.events.value.map { it.itemCount })
+    }
+
     /** SAFE-04: a trashed row stays in MediaStore and comes back on restore; nothing is deleted. */
     @Test
     fun safe04_trashKeepsTheRowRestorable() = runTest {
         val items = library(2)
-        engine.trash(items)
+        val trash = engine.trash(items)
         assertTrue(items.all(::trashed))
-        assertEquals(items.map { it.key }.toSet(), engine.restore(items).affected)
+        assertEquals(items.map { it.key }.toSet(), engine.restore(trash.restoreItems).affected)
         assertFalse(items.any(::trashed))
         assertTrue(system.requests.all { it.kind == "trash" })
     }

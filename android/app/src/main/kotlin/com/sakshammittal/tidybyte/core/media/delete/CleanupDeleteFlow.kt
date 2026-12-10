@@ -72,8 +72,10 @@ class CleanupDeleteFlow(
         }
         // Sizes come from the snapshot taken before the request; unknown sizes count as items with no bytes (SAFE-19).
         val credited = same.filter { it.key in result.affected }
-        ledger.recordDeletion(kind, credited)
-        val notice = ledger.lastDeletion.value?.takeIf { credited.isNotEmpty() && it.kind == kind && it.items == credited }
+        ledger.recordDeletion(kind, credited, restoreItems = result.restoreItems)
+        val notice = ledger.lastDeletion.value?.takeIf {
+            credited.isNotEmpty() && it.kind == kind && it.items == credited && it.restoreItems == result.restoreItems
+        }
         return DeleteOutcome(credited, dropped, result.failed + unseen, result.declined, result.error, notice)
     }
 
@@ -86,7 +88,7 @@ class CleanupDeleteFlow(
      */
     suspend fun restore(notice: DeletionNotice): MutationResult {
         ledger.dismissDeletion(notice)
-        val result = mutations.restore(notice.items)
+        val result = mutations.restore(notice.restoreItems)
         val restored = notice.items.filter { it.key in result.affected }
         if (restored.isNotEmpty()) {
             ledger.record(CleanupKind.Restored, restored.size, restored.sumOf { maxOf(0L, it.sizeBytes) })

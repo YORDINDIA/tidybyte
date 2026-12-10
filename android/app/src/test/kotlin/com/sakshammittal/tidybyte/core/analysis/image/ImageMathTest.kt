@@ -72,4 +72,36 @@ class ImageMathTest {
         assertEquals(setOf("a" to "b", "b" to "c"), candidatePairs(hashes))
         assertEquals(emptySet<Pair<String, String>>(), candidatePairs(mapOf("a" to 0L)))
     }
+
+    @Test
+    fun perAnchorLookupsAreOrderedUniqueAndMatchBruteForce() {
+        val random = java.util.Random(17)
+        val hashes = (0..1999).associate { i ->
+            "photo-$i" to when {
+                i % 11 == 0 -> 0L
+                i % 5 == 0 -> 0x1234567890ABCDEFL xor (1L shl (i % 64))
+                else -> random.nextLong() or 1L
+            }
+        }
+        val excluded: (String) -> Boolean = { it.endsWith("1") }
+        val index = CandidatePairIndex(hashes)
+        for ((i, key) in index.keys.withIndex()) {
+            val hash = hashes.getValue(key)
+            val expected = index.keys.drop(i + 1).filter { other ->
+                val otherHash = hashes.getValue(other)
+                !excluded(other) && (hash == 0L || otherHash == 0L || hammingDistance(hash, otherHash) <= 12)
+            }
+            assertEquals(expected, index.later(i, excluded = excluded))
+        }
+    }
+    @Test
+    fun denseCandidateLookupChecksForCancellationWithinAnAnchor() {
+        val index = CandidatePairIndex((1..5_000).associate { "photo-$it" to -1L })
+        val stopped = kotlin.coroutines.cancellation.CancellationException()
+        var checks = 0
+        val result = runCatching {
+            index.later(0, checkCancelled = { if (++checks == 2) throw stopped })
+        }
+        assertEquals(stopped, result.exceptionOrNull())
+    }
 }

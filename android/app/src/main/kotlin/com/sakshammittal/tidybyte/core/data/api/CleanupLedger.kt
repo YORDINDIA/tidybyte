@@ -32,7 +32,12 @@ interface CleanupLedger {
      * Records a credited delete batch under [kind] (unknown sizes count as items, add no bytes) and publishes it
      * as [lastDeletion] for the Restore snackbar.
      */
-    suspend fun recordDeletion(kind: CleanupKind, items: Collection<MediaItem>, atMs: Long = System.currentTimeMillis())
+    suspend fun recordDeletion(
+        kind: CleanupKind,
+        items: Collection<MediaItem>,
+        atMs: Long = System.currentTimeMillis(),
+        restoreItems: List<MediaItem> = emptyList(),
+    )
 
     /** Includes completed `compression_record` rows. */
     val summary: Flow<LedgerSummary>
@@ -43,8 +48,12 @@ interface CleanupLedger {
     fun dismissDeletion(notice: DeletionNotice? = null)
 }
 
-/** The last credited delete batch. The snackbar's Restore un-trashes exactly [items] (SAFE-20). */
-data class DeletionNotice(val kind: CleanupKind, val items: List<MediaItem>) {
+/** The last credited delete batch. The snackbar restores only the confirmed trash snapshots (SAFE-20). */
+data class DeletionNotice(
+    val kind: CleanupKind,
+    val items: List<MediaItem>,
+    val restoreItems: List<MediaItem> = emptyList(),
+) {
     val itemCount: Int get() = items.size
     val knownBytes: Long get() = items.sumOf { maxOf(0L, it.sizeBytes) }
     val unknownSizeCount: Int get() = items.count { it.sizeBytes <= 0 }

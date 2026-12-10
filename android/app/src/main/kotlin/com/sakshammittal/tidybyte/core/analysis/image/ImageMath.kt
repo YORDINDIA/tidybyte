@@ -30,7 +30,88 @@ fun differenceHash(grid9x8: IntArray): Long {
 fun hammingDistance(a: Long, b: Long): Int = java.lang.Long.bitCount(a xor b)
 
 /**
+ * Indexed aHash candidate lookup. Keeps only the index and one anchor's neighbours in memory,
+ * not all O(n²) pairs. Each lookup returns later keys in the same order as [keys].
+ */
+internal class CandidatePairIndex(hashes: Map<String, Long>, private val maxDistance: Int = 12) {
+    val keys = hashes.keys.sorted()
+    private val values = LongArray(keys.size) { hashes.getValue(keys[it]) }
+    // Pigeonhole: each matching pair shares a chunk within maxDistance / 8 bits.
+    private val near = Array(256) { v ->
+        (0 until 256).filter { Integer.bitCount(it xor v) <= maxDistance / 8 }.toIntArray()
+    }
+    private val buckets = Array(8) { Array(256) { ArrayList<Int>() } }
+    private val sentinels = ArrayList<Int>()
+    // Positions are visited once per lookup even when many chunks match. This index is scan-local.
+    private val seen = IntArray(keys.size)
+    private var lookup = 0
+
+    init {
+        values.forEachIndexed { i, hash ->
+            if (hash == 0L) sentinels += i
+            else for (c in 0 until 8) buckets[c][chunk(hash, c)] += i
+        }
+    }
+
+    fun later(
+        anchor: Int,
+        checkCancelled: () -> Unit = {},
+        excluded: (String) -> Boolean = { false },
+    ): List<String> {
+        val hash = values[anchor]
+        val suffix = keys.size - anchor - 1
+        if (suffix == 0) return emptyList()
+        val matches = ArrayList<Int>()
+        var steps = 0
+        fun add(j: Int) {
+            if (steps++ % 256 == 0) checkCancelled()
+            val other = values[j]
+            if (!excluded(keys[j]) && (hash == 0L || other == 0L || hammingDistance(hash, other) <= maxDistance)) {
+                matches += j
+            }
+        }
+        if (hash == 0L) {
+            // An uninformative hash pairs with every other hash.
+            for (j in anchor + 1 until keys.size) add(j)
+        } else {
+            // If buckets are dense, walk the suffix once instead of revisiting the same candidates.
+            var postings = sentinels.size.toLong()
+            for (c in 0 until 8) {
+                for (v in near[chunk(hash, c)]) postings += buckets[c][v].size
+            }
+            if (postings >= suffix) {
+                for (j in anchor + 1 until keys.size) add(j)
+            } else {
+                if (lookup == Int.MAX_VALUE) {
+                    seen.fill(0)
+                    lookup = 0
+                }
+                val stamp = ++lookup
+                fun visit(indices: List<Int>) {
+                    val start = indices.binarySearch(anchor + 1).let { if (it >= 0) it else -it - 1 }
+                    for (offset in start until indices.size) {
+                        if (steps++ % 256 == 0) checkCancelled()
+                        val j = indices[offset]
+                        if (seen[j] != stamp) {
+                            seen[j] = stamp
+                            add(j)
+                        }
+                    }
+                }
+                for (c in 0 until 8) {
+                    for (v in near[chunk(hash, c)]) visit(buckets[c][v])
+                }
+                visit(sentinels)
+                matches.sort()
+            }
+        }
+        return matches.map { keys[it] }
+    }
+}
+
+/**
  * Every pair of keys whose aHashes are within [maxDistance] bits, each pair ordered (smaller key first).
+ * Materializes the full set for the cloud scanner; use [CandidatePairIndex] for anchor-by-anchor matching.
  * A 0 hash carries no information, so it pairs with every other key (iOS `candidatePairs`).
  */
 fun candidatePairs(hashes: Map<String, Long>, maxDistance: Int = 12): Set<Pair<String, String>> {

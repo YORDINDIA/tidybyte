@@ -60,9 +60,14 @@ class RoomCleanupLedger(
     }
 
     /** iOS publishes the notice before it writes the row (`CleanupLedger.swift:85-88`). */
-    override suspend fun recordDeletion(kind: CleanupKind, items: Collection<MediaItem>, atMs: Long) {
+    override suspend fun recordDeletion(
+        kind: CleanupKind,
+        items: Collection<MediaItem>,
+        atMs: Long,
+        restoreItems: List<MediaItem>,
+    ) {
         if (items.isEmpty()) return
-        val deleted = DeletionNotice(kind, items.toList())
+        val deleted = DeletionNotice(kind, items.toList(), restoreItems.toList())
         // A StateFlow keeps the old instance when the new one is equal; clear first so dismiss(old) cannot hide this one.
         notice.value = null
         notice.value = deleted

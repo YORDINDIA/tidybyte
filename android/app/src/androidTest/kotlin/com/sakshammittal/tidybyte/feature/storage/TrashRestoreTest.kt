@@ -48,7 +48,9 @@ class TrashRestoreTest {
             assertTrue("expires in about 30 days, was $days", days in 28..30)
         }
 
-        container.cleanupDelete.restore(DeletionNotice(CleanupKind.Screenshots, photos.take(2)))
+        val chosenKeys = photos.take(2).map { it.key }.toSet()
+        val chosen = trashed.map { it.item }.filter { it.key in chosenKeys }
+        container.cleanupDelete.restore(DeletionNotice(CleanupKind.Screenshots, chosen, restoreItems = chosen))
         val remaining = media.trashed().map { it.item.key }.filter { it in keys }
         assertEquals(listOf(photos[2].key), remaining)
     }

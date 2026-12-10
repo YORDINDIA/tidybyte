@@ -92,7 +92,7 @@ class RecentlyDeletedViewModel(
             restoring.value = true
             try {
                 // The kind is not stored: a restore writes its own Restored row (CleanupDeleteFlow.restore).
-                val result = flow.restore(DeletionNotice(CleanupKind.Restored, chosen))
+                val result = flow.restore(DeletionNotice(CleanupKind.Restored, chosen, restoreItems = chosen))
                 restored.value = result.affected.size
                 if (restored.value > 0) handle[SELECTED_KEY] = emptyList<String>()
             } catch (e: CancellationException) {

@@ -25,7 +25,10 @@ class FakeMediaMutations : MediaMutations {
     /** What [applyPendingMoves] returns; the fake has no move queue. */
     var moveResult = MutationResult(emptySet(), emptySet(), declined = false)
 
-    override suspend fun trash(items: Collection<MediaItem>) = answer(items) { calls += Call.Trash(it) }
+    override suspend fun trash(items: Collection<MediaItem>): MutationResult {
+        val result = answer(items) { calls += Call.Trash(it) }
+        return result.copy(restoreItems = items.filter { it.key in result.affected })
+    }
 
     override suspend fun restore(items: Collection<MediaItem>) = answer(items) { calls += Call.Restore(it) }
 

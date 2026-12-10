@@ -525,7 +525,8 @@ private fun NoticeEffect(vm: SwipeSessionViewModel, snackbar: SnackbarHostState)
                     vm.consume(notice)
                     return@LaunchedEffect
                 }
-                val answer = snackbar.showSnackbar(text, batch?.let { resources.getString(R.string.swipe_restore) }, duration = SnackbarDuration.Long)
+                val restore = batch?.takeIf { it.restoreItems.isNotEmpty() }?.let { resources.getString(R.string.swipe_restore) }
+                val answer = snackbar.showSnackbar(text, restore, duration = SnackbarDuration.Long)
                 vm.consume(notice)
                 if (batch != null) {
                     if (answer == SnackbarResult.ActionPerformed) vm.restore(batch) else vm.dismissDeletion(batch)

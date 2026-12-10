@@ -142,7 +142,7 @@ class W1QaTest {
             delay(2_000)
             Spike.log("W1QA sp5 raw onChange count=${raw.size}")
             // Clean up: restore the 2 trashed items, then remove the SP5 folder.
-            val restored = engine.restore(pushed.take(2))
+            val restored = engine.restore(trashed.restoreItems)
             Spike.log("W1QA sp5 restore affected=${restored.affected} declined=${restored.declined}")
         }
         Spike.shell("sh /data/local/tmp/sp5.sh clean")

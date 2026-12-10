@@ -11,6 +11,8 @@ data class MutationResult(
     val declined: Boolean,
     val error: Throwable? = null,
     val dropped: Set<String> = emptySet(),
+    /** Confirmed trashed rows only, carrying the generation read after consent (no snapshot for a missing row). */
+    val restoreItems: List<MediaItem> = emptyList(),
 ) {
     val failed: Set<String> get() = requested - affected
 }
