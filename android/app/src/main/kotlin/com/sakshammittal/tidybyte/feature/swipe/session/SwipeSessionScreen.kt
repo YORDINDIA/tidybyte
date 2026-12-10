@@ -202,7 +202,7 @@ internal fun SwipeSession(
         marked = vm.pending.size,
         onReview = { reviewOpen = true }.takeIf { !completion },
         onExit = vm::requestExit.takeIf { !completion },
-        error = vm.deletionError,
+        error = if (vm.deletionLookupUnavailable) stringResource(R.string.something_went_wrong) else vm.deletionError,
         onRetry = { vm.commit() },
         onDismissError = vm::dismissError,
         snackbar = snackbar,

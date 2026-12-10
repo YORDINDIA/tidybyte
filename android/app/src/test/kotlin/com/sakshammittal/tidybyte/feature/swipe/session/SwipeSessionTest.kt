@@ -366,6 +366,23 @@ class SwipeSessionTest {
     }
 
     @Test
+    fun unavailableMediaLookupPreservesMarksAndSendsNothingUntilRetry() = runTest {
+        val vm = harness().started()
+        vm.swipe(DeckAction.Delete)
+        h.media.reconciliationUnavailable = true
+        vm.commit()!!.join()
+        assertTrue(vm.deletionLookupUnavailable)
+        assertEquals(listOf(keys[0]), vm.pending)
+        assertEquals(mapOf(keys[0] to DeckDecision.Marked), decisions())
+        assertTrue(h.mutations.calls.isEmpty())
+        h.media.reconciliationUnavailable = false
+        vm.commit()!!.join()
+        assertFalse(vm.deletionLookupUnavailable)
+        assertEquals(Call.Trash(setOf(keys[0])), h.mutations.calls.first())
+        assertTrue(vm.pending.isEmpty())
+    }
+
+    @Test
     fun safe08_aDeclineKeepsEveryMark() = runTest {
         val vm = harness().started()
         repeat(3) { vm.swipe(DeckAction.Delete) }

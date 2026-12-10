@@ -108,6 +108,17 @@ class MediaStoreRepositoryTest {
     }
 
     @Test
+    fun reconciliationDistinguishesUnavailableFromMissingAndRetries() = runTest {
+        val item = mediaItem(1)
+        store.add(item)
+        store.nullCursor = true
+        assertNull(repo.itemsForReconciliation(listOf(item.key)))
+        store.nullCursor = false
+        assertEquals(mapOf(item.key to item), repo.itemsForReconciliation(listOf(item.key)))
+        assertEquals(emptyMap<String, MediaItem>(), repo.itemsForReconciliation(listOf("external_primary:999")))
+    }
+
+    @Test
     fun itemsChunksIdsAtTheSqlArgumentLimit() = runTest {
         store.add(*(1L..1000L).map { mediaItem(it) }.toTypedArray())
         store.queries.clear()

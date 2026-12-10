@@ -172,6 +172,8 @@ class SwipeSessionViewModel(
     /** The last commit's error text, for the "Deletion Error" banner with Try Again. */
     var deletionError by mutableStateOf<String?>(null)
         private set
+    var deletionLookupUnavailable by mutableStateOf(false)
+        private set
 
     var exitDialog by mutableStateOf<ExitReason?>(null)
         private set
@@ -242,6 +244,7 @@ class SwipeSessionViewModel(
     fun load(): Job {
         if (filter != SwipeFilter.WorstShots) {
             upcoming = null
+            analysisFailed = false
             return serial(viewModelScope) { loadNow() }
         }
         // Coalesce repeat taps. Scoring never holds the lock used for commit/leave.
@@ -351,6 +354,7 @@ class SwipeSessionViewModel(
         val reason = exitDialog
         exitDialog = null
         deletionError = null
+        deletionLookupUnavailable = false
         committing = true
         return serial(appScope) {
             try {
@@ -370,6 +374,7 @@ class SwipeSessionViewModel(
 
     fun dismissError() {
         deletionError = null
+        deletionLookupUnavailable = false
     }
 
     /** The screen showed [shown]. A newer notice stays. */
@@ -475,7 +480,11 @@ class SwipeSessionViewModel(
         base = cards.associateBy { it.item.key }
         baseCount = cards.size
         if (deckKey != null && !marksRestored) {
-            restoreSavedMarks(decided.filter { it.decision == DeckDecision.Marked }.map { it.assetKey }, isCurrent)
+            val marked = decided.filter { it.decision == DeckDecision.Marked }.map { it.assetKey }
+            if (!restoreSavedMarks(marked, isCurrent)) {
+                analysisFailed = true
+                return
+            }
             marksRestored = true
         }
         if (!isCurrent()) throw WorstShotsInvalidated()
@@ -538,14 +547,15 @@ class SwipeSessionViewModel(
     }
 
     /** A saved deck's marks come back once per session (`SwipeSessionViewModel.swift:380-404`). */
-    private suspend fun restoreSavedMarks(marked: List<String>, isCurrent: () -> Boolean) {
-        if (marked.isEmpty()) return
-        val found = media.items(marked)
+    private suspend fun restoreSavedMarks(marked: List<String>, isCurrent: () -> Boolean): Boolean {
+        if (marked.isEmpty()) return true
+        val found = media.itemsForReconciliation(marked) ?: return false
         if (!isCurrent()) throw WorstShotsInvalidated()
         // Partial access hides files that still exist: only full access proves a file is gone (SAFE-17).
         if (access.state.value.media == MediaAccess.Full) deck.removeEverywhere(marked.filterNot { it in found })
         if (!isCurrent()) throw WorstShotsInvalidated()
         savePending(pending + marked.filter { it in found && it !in pending })
+        return true
     }
 
     private fun mark(item: MediaItem): Job {
@@ -614,7 +624,10 @@ class SwipeSessionViewModel(
         }
         val keys = pending
         if (keys.isNotEmpty()) {
-            val now = media.items(keys)
+            val now = media.itemsForReconciliation(keys) ?: run {
+                deletionLookupUnavailable = true
+                return
+            }
             val prints = deck.fingerprints(keys).associateBy { it.assetKey }
             // The reference is the file as it was marked, so a changed file never reaches the trash (PRD §1.1).
             val marked = keys.mapNotNull { key ->

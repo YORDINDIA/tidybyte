@@ -41,6 +41,11 @@ class FakeMediaRepository(
 
     override suspend fun trashed(): List<TrashedItem> = trashed
 
+    var reconciliationUnavailable = false
+
+    override suspend fun itemsForReconciliation(keys: Collection<String>): Map<String, MediaItem>? =
+        if (reconciliationUnavailable) null else items(keys)
+
     override suspend fun items(keys: Collection<String>): Map<String, MediaItem> {
         val wanted = keys.toSet()
         itemReads += wanted

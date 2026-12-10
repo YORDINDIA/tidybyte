@@ -39,6 +39,18 @@ class MediaStoreRepository(
             .associateBy { it.key }
     }
 
+    override suspend fun itemsForReconciliation(keys: Collection<String>): Map<String, MediaItem>? =
+        withContext(Dispatchers.IO) {
+            val result = mutableMapOf<String, MediaItem>()
+            for ((volume, ids) in keyChunks(keys, volumes())) {
+                val cursor = context.contentResolver.queryFiles(
+                    volume, ITEM_COLUMNS, "$MEDIA_SELECTION AND ${idIn(ids)}", MEDIA_ARGS + ids.map(Long::toString),
+                ) ?: return@withContext null
+                cursor.use { rows -> rows.toItems(volume).forEach { result[it.key] = it } }
+            }
+            result
+        }
+
     override suspend fun count(): Int = withContext(Dispatchers.IO) {
         volumes().sumOf { volume ->
             context.contentResolver.queryFiles(volume, arrayOf(MediaColumns._ID), MEDIA_SELECTION, MEDIA_ARGS)?.use { it.count } ?: 0

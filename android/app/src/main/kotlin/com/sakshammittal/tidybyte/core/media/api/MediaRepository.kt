@@ -48,6 +48,9 @@ interface MediaRepository : LibraryChangeSource {
     /** The items still present, by key. Absent = gone or not visible. */
     suspend fun items(keys: Collection<String>): Map<String, MediaItem>
 
+    /** For decisions that remove local state: null means the provider could not confirm present or missing. */
+    suspend fun itemsForReconciliation(keys: Collection<String>): Map<String, MediaItem>? = items(keys)
+
     /** Visible items. Tells "the filter ran out" apart from "the library is not visible". */
     suspend fun count(): Int
 
