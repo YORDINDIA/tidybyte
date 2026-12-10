@@ -52,9 +52,11 @@ class PhotoCompressionViewModel(
     private val preferences: Preferences,
     private val compressor: PhotoCompressor,
     private val cacheDir: File,
-) : ItemToolViewModel(handle, media, deleteFlow, TOOL, appScope, ItemSort.Largest, {
-    PhotoCompressionPolicy.listed(query(MediaQueries.photos), compression.ownCopies() + compression.alreadyCompressed())
-}) {
+) : ItemToolViewModel(
+    handle, media, deleteFlow, TOOL, appScope, ItemSort.Largest, MediaQueries.photos,
+    excludedKeys = { compression.ownCopies() + compression.alreadyCompressed() },
+    filter = { PhotoCompressionPolicy.listed(it, emptySet()) },
+) {
     val session = CompressionSession(compression, CompressionMediaType.Photo, viewModelScope)
 
     private val settings: StateFlow<AppSettings?> = preferences.settings.stateIn(viewModelScope, SharingStarted.Eagerly, null)

@@ -49,7 +49,7 @@ class ScreenshotsViewModel(
     media: MediaRepository,
     flow: CleanupDeleteFlow,
     appScope: CoroutineScope,
-) : ItemToolViewModel(handle, media, flow, CleanupTool.Screenshots, appScope, ItemSort.Newest, { query(MediaQueries.screenshots) }) {
+) : ItemToolViewModel(handle, media, flow, CleanupTool.Screenshots, appScope, ItemSort.Newest, MediaQueries.screenshots) {
     override val visible: StateFlow<List<MediaItem>?> =
         combine(items, sort, ::sorted).stateIn(viewModelScope, SharingStarted.Eagerly, null)
 }

@@ -9,6 +9,8 @@ data class LibraryChange(
     val removedKeys: Set<String>,
     val changedKeys: Set<String>,
     val versionChanged: Boolean,
+    /** A partial selection shrank; no missing key is reported as a deletion. */
+    val visibilityChanged: Boolean = false,
 )
 
 /** A folder the app shows as an album. `pendingOnly` = only queued moves target it; no file is there yet. */
@@ -29,6 +31,9 @@ interface LibraryChangeSource {
     /** Bumps on every [LibraryChange]; the iOS `LibraryChangeMonitor.generation`. */
     val epoch: StateFlow<Int>
     val changes: SharedFlow<LibraryChange>
+
+    /** Current read scope, when known. Consumers must not infer full access in its absence. */
+    val accessState: StateFlow<AccessState>? get() = null
 
     /** On resume: compares the saved version and generations, and emits what changed while unobserved. */
     suspend fun sync()

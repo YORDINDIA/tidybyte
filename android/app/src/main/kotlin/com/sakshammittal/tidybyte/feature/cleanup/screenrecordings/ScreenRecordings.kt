@@ -50,7 +50,7 @@ class ScreenRecordingsViewModel(
     flow: CleanupDeleteFlow,
     appScope: CoroutineScope,
 ) : ItemToolViewModel(
-    handle, media, flow, CleanupTool.ScreenRecordings, appScope, ItemSort.Largest, { query(MediaQueries.screenRecordings) },
+    handle, media, flow, CleanupTool.ScreenRecordings, appScope, ItemSort.Largest, MediaQueries.screenRecordings,
 ) {
     override val visible: StateFlow<List<MediaItem>?> =
         combine(items, sort, ::sorted).stateIn(viewModelScope, SharingStarted.Eagerly, null)

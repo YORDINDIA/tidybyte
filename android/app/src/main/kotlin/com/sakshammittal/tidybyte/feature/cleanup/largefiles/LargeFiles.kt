@@ -100,7 +100,7 @@ class LargeFilesViewModel(
     flow: CleanupDeleteFlow,
     appScope: CoroutineScope,
     private val preferences: Preferences,
-) : ItemToolViewModel(handle, media, flow, CleanupTool.LargeFiles, appScope, ItemSort.Largest, { query(MediaQueries.all) }) {
+) : ItemToolViewModel(handle, media, flow, CleanupTool.LargeFiles, appScope, ItemSort.Largest, MediaQueries.all) {
     private val state = handle
 
     /** Followed live, so this screen and Settings never disagree on the threshold (LF-06). */

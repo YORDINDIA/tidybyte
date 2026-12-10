@@ -69,6 +69,7 @@ class MediaStoreChangeMonitor internal constructor(
 
     private val changeFlow = MutableSharedFlow<LibraryChange>(extraBufferCapacity = 16)
     override val changes: SharedFlow<LibraryChange> = changeFlow.asSharedFlow()
+    override val accessState = access.state
 
     // A conflated channel keeps a notification that arrives before the collector starts.
     private val notified = Channel<Unit>(Channel.CONFLATED)
@@ -144,13 +145,21 @@ class MediaStoreChangeMonitor internal constructor(
         val removed = if (previous != null && fullAccess) previous - current else emptySet()
         saveGenerations(generations)
         known = current
-        if (removed.isNotEmpty() || changed.isNotEmpty()) publish(removed, changed, versionChanged = false)
+        val visibilityChanged = !fullAccess && previous?.any { it !in current } == true
+        if (removed.isNotEmpty() || changed.isNotEmpty() || visibilityChanged) {
+            publish(removed, changed, versionChanged = false, visibilityChanged = visibilityChanged)
+        }
     }
 
-    private suspend fun publish(removed: Set<String>, changed: Set<String>, versionChanged: Boolean) {
+    private suspend fun publish(
+        removed: Set<String>,
+        changed: Set<String>,
+        versionChanged: Boolean,
+        visibilityChanged: Boolean = false,
+    ) {
         val epoch = epochState.value + 1
         epochState.value = epoch
-        changeFlow.emit(LibraryChange(epoch, removed, changed, versionChanged))
+        changeFlow.emit(LibraryChange(epoch, removed, changed, versionChanged, visibilityChanged))
     }
 
     private suspend fun saveGenerations(generations: Map<String, Long>) {

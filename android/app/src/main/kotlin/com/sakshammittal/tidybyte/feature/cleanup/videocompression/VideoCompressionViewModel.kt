@@ -44,9 +44,11 @@ class VideoCompressionViewModel(
     preferences: Preferences,
     private val transcoder: VideoTranscoder,
     fraction: Flow<Float?>,
-) : ItemToolViewModel(handle, media, deleteFlow, TOOL, appScope, ItemSort.Largest, {
-    VideoCompressionPolicy.listed(query(MediaQueries.videos), compression.ownCopies() + compression.alreadyCompressed())
-}) {
+) : ItemToolViewModel(
+    handle, media, deleteFlow, TOOL, appScope, ItemSort.Largest, MediaQueries.videos,
+    excludedKeys = { compression.ownCopies() + compression.alreadyCompressed() },
+    filter = { VideoCompressionPolicy.listed(it, emptySet()) },
+) {
     val session = CompressionSession(compression, CompressionMediaType.Video, viewModelScope)
 
     private val settings: StateFlow<AppSettings?> = preferences.settings.stateIn(viewModelScope, SharingStarted.Eagerly, null)

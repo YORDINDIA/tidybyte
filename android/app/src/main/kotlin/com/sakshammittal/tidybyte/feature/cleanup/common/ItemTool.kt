@@ -15,7 +15,10 @@ import androidx.lifecycle.viewModelScope
 import com.sakshammittal.tidybyte.core.designsystem.iconRes
 import com.sakshammittal.tidybyte.core.designsystem.titleRes
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
+import com.sakshammittal.tidybyte.core.media.api.LibraryChange
+import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
+import com.sakshammittal.tidybyte.core.media.api.MediaQuery
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
 import kotlin.coroutines.cancellation.CancellationException
@@ -23,8 +26,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.launch
 
 /**
@@ -125,19 +132,21 @@ abstract class ItemListViewModel(
 }
 
 /**
- * An [ItemListViewModel] on a library query (Screenshots, Screen Recordings, Large Files). It runs [query] again on each
- * library change and on [reload].
+ * A query tool: load the list once, then patch the changed MediaStore keys while access and IDs are stable.
+ * [filter] must be itemwise; globally changing inputs reload or are returned by [excludedKeys].
  */
 abstract class ItemToolViewModel(
     handle: SavedStateHandle,
-    media: MediaRepository,
+    private val media: MediaRepository,
     flow: CleanupDeleteFlow,
-    tool: CleanupTool,
+    private val tool: CleanupTool,
     appScope: CoroutineScope,
     defaultSort: ItemSort,
-    private val query: suspend MediaRepository.() -> List<MediaItem>,
+    private val query: MediaQuery,
     /** Off for every tool but Motion Photos: [complete] keeps a converted row listed, with its item, until [reload]. */
     private val keepCompleted: Boolean = false,
+    private val excludedKeys: suspend () -> Set<String> = { emptySet() },
+    private val filter: suspend (List<MediaItem>) -> List<MediaItem> = { it },
 ) : ItemListViewModel(handle, flow, tool, appScope, defaultSort) {
     private val reloads = MutableStateFlow(0)
 
@@ -145,14 +154,51 @@ abstract class ItemToolViewModel(
     private val listedByKey = HashMap<String, MediaItem>()
     private val completedKeys = HashSet<String>()
 
+    private val candidates = LinkedHashMap<String, MediaItem>()
+    private val removedDuringRead = HashSet<String>()
+    private var excluded = emptySet<String>()
+    private var loadedEpoch: Int? = null
+    private var loadedAccess: MediaAccess? = null
+
     init {
         viewModelScope.launch {
-            combine(media.epoch, reloads) { epoch, reload -> epoch to reload }.collectLatest {
+            // Subscribe to the non-replaying change feed before taking the initial snapshot.
+            val subscribed = media.changes.onSubscription { emit(INITIAL_CHANGE) }.map {
+                if (it === INITIAL_CHANGE) Refresh.Reload else Refresh.Delta(it)
+            }
+            val permissions = media.accessState
+                ?.map { it.media }
+                ?.distinctUntilChanged()
+                ?.map { Refresh.Scope }
+                ?: emptyFlow()
+            merge(subscribed, reloads.drop(1).map { Refresh.Reload }, permissions).collect { refresh ->
                 try {
-                    publish(listed(media.query()))
+                    removedDuringRead.clear()
+                    val access = media.accessState?.value?.media
+                    val change = (refresh as? Refresh.Delta)?.value
+                    val last = loadedEpoch
+                    val scopeChanged = last != null && access != loadedAccess
+                    if (refresh == Refresh.Scope && !scopeChanged) return@collect
+                    val identityChanged = change?.versionChanged == true || change?.visibilityChanged == true
+                    if (!identityChanged && !scopeChanged && change != null && last != null && change.epoch <= last) return@collect
+                    val gap = change != null && last != null && change.epoch != last + 1
+                    val invalidate = scopeChanged || gap || identityChanged
+                    if (invalidate) {
+                        // Permission/identity edges: never leave old rows actionable during the replacement read.
+                        completedKeys.clear()
+                        listedByKey.clear()
+                        candidates.clear()
+                        publish(null)
+                    }
+                    if (change == null || last == null || invalidate || access != MediaAccess.Full) {
+                        load(access)
+                    } else {
+                        patch(change, access)
+                    }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
+                    loadedEpoch = null
                     Log.e(TAG, "Query of ${tool.key} failed", e)
                     failure.value = e
                 }
@@ -160,11 +206,65 @@ abstract class ItemToolViewModel(
         }
     }
 
-    /** The query runs again. A reload is a fresh load: the converted rows leave the list. */
+    private suspend fun load(access: MediaAccess?) {
+        val epoch = media.epoch.value
+        val rows = if (access == MediaAccess.None) emptyList() else media.query(query)
+        val nextExcluded = if (access == MediaAccess.None) emptySet() else excludedKeys()
+        val result = filter(rows).filter { it.key !in nextExcluded }
+        // A permission transition may have cancelled this snapshot while the next signal was queued.
+        if (access != media.accessState?.value?.media) {
+            reloads.value++
+            return
+        }
+        candidates.clear()
+        result.filterNot { it.key in removedDuringRead }.associateByTo(candidates) { it.key }
+        excluded = nextExcluded
+        loadedEpoch = epoch
+        loadedAccess = access
+        publish(listed(candidates.values.toList()))
+    }
+
+    private suspend fun patch(change: LibraryChange, access: MediaAccess) {
+        val nextExcluded = excludedKeys()
+        // A saved copy can hide or restore its original without that original changing in MediaStore.
+        val read = (change.changedKeys + (excluded - nextExcluded)) - change.removedKeys - nextExcluded
+        val reread = if (read.isEmpty()) emptyList() else filter(media.items(read).values.filter(query::matches))
+        if (access != media.accessState?.value?.media) {
+            reloads.value++
+            return
+        }
+        var changed = false
+        val updates = reread.filterNot { it.key in removedDuringRead }.associateBy { it.key }
+        for (key in change.removedKeys + read + (nextExcluded - excluded)) {
+            val replacement = updates[key]
+            if (replacement == null) {
+                changed = (candidates.remove(key) != null) || changed
+            } else {
+                changed = (candidates.put(key, replacement) != replacement) || changed
+            }
+        }
+        excluded = nextExcluded
+        loadedEpoch = change.epoch
+        if (changed) publish(listed(candidates.values.toList()))
+    }
+
+    /** An explicit reload is a fresh load: the converted rows leave the list. */
     override fun reload() {
         completedKeys.clear()
         listedByKey.clear()
         reloads.value++
+    }
+
+    override fun removed(keys: Set<String>) {
+        removedDuringRead += keys
+        keys.forEach { candidates.remove(it) }
+        super.removed(keys)
+    }
+
+    private sealed interface Refresh {
+        data class Delta(val value: LibraryChange) : Refresh
+        data object Reload : Refresh
+        data object Scope : Refresh
     }
 
     override fun isKept(key: String) = key in completedKeys
@@ -191,6 +291,7 @@ abstract class ItemToolViewModel(
 
     private companion object {
         const val TAG = "ItemTool"
+        val INITIAL_CHANGE = LibraryChange(-1, emptySet(), emptySet(), versionChanged = false)
     }
 }
 

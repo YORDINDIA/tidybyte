@@ -46,9 +46,12 @@ class MotionPhotoViewModel(
     private val analysis: AnalysisEngine,
     private val preview: suspend (MediaItem, MotionPhotoInfo) -> File,
     private val removeConvertedMarks: suspend (Set<String>) -> Unit = {},
-) : ItemToolViewModel(handle, media, deleteFlow, TOOL, appScope, ItemSort.Largest, keepCompleted = true, query = {
-    MotionPhotoPolicy.listed(query(MediaQueries.photos), compression.ownCopies() + compression.alreadyCompressed())
-}) {
+) : ItemToolViewModel(
+    handle, media, deleteFlow, TOOL, appScope, ItemSort.Largest, MediaQueries.photos,
+    keepCompleted = true,
+    excludedKeys = { compression.ownCopies() + compression.alreadyCompressed() },
+    filter = { MotionPhotoPolicy.listed(it, emptySet()) },
+) {
     val session = CompressionSession(compression, CompressionMediaType.MotionPhoto, viewModelScope)
 
     private val confirmed = MutableStateFlow<Map<String, MotionPhotoInfo>>(emptyMap())

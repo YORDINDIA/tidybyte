@@ -155,7 +155,7 @@ class LibraryChangeMonitorTest {
 
     /** SAFE-17: under partial access a missing key is not a removed key (PRD §1.4). */
     @Test
-    fun partialAccessReportsNoRemovals() = runTest {
+    fun partialAccessInvalidatesVisibilityWithoutReportingDeletedKeys() = runTest {
         access.current.value = AccessState(MediaAccess.Partial, canManageMedia = false, canNotify = false)
         listOf(K1, K2).forEach { index.put(it, generation = 1) }
         synced(generation = 1)
@@ -164,7 +164,7 @@ class LibraryChangeMonitorTest {
         index.rows.remove(K2)
         monitor.sync()
         runCurrent()
-        assertEquals(emptyList<LibraryChange>(), seen)
+        assertEquals(listOf(LibraryChange(1, emptySet(), emptySet(), versionChanged = false, visibilityChanged = true)), seen)
     }
 
     private suspend fun synced(generation: Long) {

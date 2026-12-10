@@ -1,5 +1,6 @@
 package com.sakshammittal.tidybyte.fakes
 
+import com.sakshammittal.tidybyte.core.media.api.AccessState
 import com.sakshammittal.tidybyte.core.media.api.Album
 import com.sakshammittal.tidybyte.core.media.api.LibraryChange
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
@@ -15,7 +16,13 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /** An in-memory library. [query] uses `MediaQuery.matches` and the sort comparator, like the contract says. */
-class FakeMediaRepository(var library: List<MediaItem> = emptyList()) : MediaRepository {
+class FakeMediaRepository(
+    var library: List<MediaItem> = emptyList(),
+    override val accessState: StateFlow<AccessState>? = null,
+) : MediaRepository {
+    var queryCalls = 0
+        private set
+    val itemReads = mutableListOf<Set<String>>()
     private val epochFlow = MutableStateFlow(0)
     private val changeFlow = MutableSharedFlow<LibraryChange>(replay = 1)
     var syncCalls = 0
@@ -27,12 +34,16 @@ class FakeMediaRepository(var library: List<MediaItem> = emptyList()) : MediaRep
     /** The trash rows a test sets. */
     var trashed: List<TrashedItem> = emptyList()
 
-    override suspend fun query(query: MediaQuery) = library.filter(query::matches).sortedWith(query.sort.comparator)
+    override suspend fun query(query: MediaQuery): List<MediaItem> {
+        queryCalls++
+        return library.filter(query::matches).sortedWith(query.sort.comparator)
+    }
 
     override suspend fun trashed(): List<TrashedItem> = trashed
 
     override suspend fun items(keys: Collection<String>): Map<String, MediaItem> {
         val wanted = keys.toSet()
+        itemReads += wanted
         return library.filter { it.key in wanted }.associateBy { it.key }
     }
 

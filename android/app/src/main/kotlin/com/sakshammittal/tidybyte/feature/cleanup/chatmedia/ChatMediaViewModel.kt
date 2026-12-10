@@ -44,11 +44,9 @@ class ChatMediaViewModel(
     flow: CleanupDeleteFlow,
     appScope: CoroutineScope,
     private val preferences: Preferences,
-) : ItemToolViewModel(handle, media, flow, TOOL, appScope, ItemSort.Largest, {
-    // shortcut: MediaQuery has no bucket-name rule, so the whole library is read and filtered here; add one to
-    // MediaQuery if a large library makes this query slow.
+) : ItemToolViewModel(handle, media, flow, TOOL, appScope, ItemSort.Largest, MediaQueries.all, filter = { items ->
     val entries = preferences.settings.first().chatAlbumIDs.entries()
-    query(MediaQueries.all).filter { chatBucket(it, entries) != null }
+    items.filter { chatBucket(it, entries) != null }
 }) {
     /** The bucket entries: the setting, or the defaults. */
     val entries: StateFlow<List<String>> =

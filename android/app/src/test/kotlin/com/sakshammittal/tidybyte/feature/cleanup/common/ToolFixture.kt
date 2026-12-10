@@ -17,10 +17,10 @@ import org.robolectric.Shadows.shadowOf
 
 /** The fakes behind one Cleanup tool test: the library, the trash engine, the ledger and the app scope. */
 class ToolFixture(library: List<MediaItem>) {
-    val media = FakeMediaRepository(library)
+    val access = FakeAccessRepository()
+    val media = FakeMediaRepository(library, access.state)
     val mutations = FakeMediaMutations()
     val ledger = FakeCleanupLedger()
-    val access = FakeAccessRepository()
 
     /** `AppContainer.appScope`; unconfined, so a confirmed delete runs before the next line of the test. */
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
