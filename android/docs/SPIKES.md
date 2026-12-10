@@ -1129,3 +1129,25 @@ Method: taps on the deck buttons (Delete, Skip, Keep, Add to Album, Undo). The p
 6. Two marks, Exit, Resume Session. `am kill` with the app in background (HOME first). Relaunch: trash count `2`, deck position `6 of 4686`. The script says "Keep for Later". This build's dialog has no such button. Status: PASS for mark persistence, with the label deviation.
 9. SAFE-13 (rotate during the trash dialog): the system dialog "Allow TidyByte to move 2 videos to trash?" stayed open after rotation to `ROTATION_90`. Denied, so 0 files were trashed. Status: PASS for the trash dialog. Rotation during the exit dialog and the album picker: NOT RUN.
 7, 8, 10 (All Caught Up, All Photos Reviewed, Arabic and 200 %), zoom, video, `animator_duration_scale 0`, TalkBack: **NOT RUN.** Time.
+
+### Pass 3, item 5b: Motion Photos (plain release m8, tb36) and SP11, SP13
+
+Manual script: `.port-research/qa/manual-w6.md`, section Motion Photos.
+
+1. Cleanup, Motion Photos: one row, `PXL_20240729_101500123.MP.jpg`, 1600 x 1200, 2.39 MB, "Saves 2.08 MB". Only motion photos. **PASS.**
+2. Play Motion: the player dialog opened (`Close`). The second-row check was not run (one row only). **PARTIAL.**
+3. Convert: one system trash dialog "Allow TidyByte to move this photo to trash?" for the original, then Allow. The original is in trash. The copy `DCIM/TBSeed/MotionPhotos/PXL_20240729_101500123.MP (1).jpg` (316,901 bytes) is created. The row leaves the list. The "Saves X" done state was not seen. **PARTIAL.** Deviation: the row is removed at once, no done state.
+4. Decline and Retry, 5. Convert All: NOT RUN.
+6. Rotate during the trash dialog: the dialog stayed open (`ROTATION_90`), then Allow. **PASS.** The ledger credit was not checked.
+7. Font scale 2 and `ar`: NOT RUN.
+
+SP11 and SP13 (`MotionPhotoConvertDeviceTest`, debug): **the test as committed fails**. JUnit reports `Invalid test class: Method parsesPlaysAndStripsTheSeededMotionPhoto() should be void`. The method is `= runBlocking { … }` without `: Unit`. The fix is one token. I did not commit it (W5-C's file). I applied `: Unit` locally, rebuilt the androidTest APK, ran the test, then reverted the file (`git status` clean).
+
+- Run with the fix: `OK (1 test)`. SP11 lines: `video=2076542 offsetFromEnd=2076542`, `still=316817 original=2393359`. The still plus the video equals the original, exactly. SP13 line: `exifInterfaceStill=316863` (XMP write, EXIF kept by the test). **PASS** for both.
+- Device copy: 316,901 bytes against 316,817 in the test. The 84-byte gap is the XMP rewrite on the device path. Not confirmed.
+
+Fix to suggest (W5-C owner):
+```
+-    fun parsesPlaysAndStripsTheSeededMotionPhoto() = runBlocking {
++    fun parsesPlaysAndStripsTheSeededMotionPhoto(): Unit = runBlocking {
+```
