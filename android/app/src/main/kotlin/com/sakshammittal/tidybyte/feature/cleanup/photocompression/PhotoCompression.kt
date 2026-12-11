@@ -42,7 +42,7 @@ data class PhotoPreset(val id: String, val maxEdge: Int?, val quality: Float, va
 }
 
 @StringRes
-private fun PhotoPreset.labelRes(): Int? = when (this) {
+internal fun PhotoPreset.labelRes(): Int? = when (this) {
     PhotoPreset.High -> R.string.high_quality
     PhotoPreset.Balanced -> R.string.balanced
     PhotoPreset.SpaceSaver -> R.string.space_saver

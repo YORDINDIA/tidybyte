@@ -19,6 +19,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -52,7 +53,10 @@ class SettingsTest {
     private fun fakeAccess(canNotify: Boolean) =
         FakeAccessRepository(AccessState(MediaAccess.Full, canManageMedia = false, canNotify = canNotify))
 
-    private fun viewModel(access: FakeAccessRepository = fakeAccess(canNotify = true)): SettingsViewModel = SettingsViewModel(
+    private fun viewModel(
+        access: FakeAccessRepository = fakeAccess(canNotify = true),
+        movesQueued: Int = 0,
+    ): SettingsViewModel = SettingsViewModel(
         preferences = preferences,
         access = access,
         resetSwipeHistory = {
@@ -63,6 +67,7 @@ class SettingsTest {
         writeSnapshot = { snapshotWrites++ },
         applyReminders = { enabled, day -> applied += enabled to day },
         appScope = appScope,
+        movesQueued = flowOf(movesQueued),
     ).also { vm -> appScope.launch { vm.messages.collect { messages += it } } }
 
     private fun settings(): AppSettings = runBlocking { preferences.settings.first() }
@@ -170,6 +175,15 @@ class SettingsTest {
         resetFails = true
         viewModel().resetSwipeSessions()
         until { messages.isNotEmpty() }
+        assertEquals(listOf(SettingsMessage.SwipeResetFailed), messages)
+    }
+
+    /** PRD §2.8, §6.1: a move queued while the confirm dialog was open still blocks the reset. */
+    @Test
+    fun resetIsRefusedWhileAMoveIsQueued() {
+        viewModel(movesQueued = 1).resetSwipeSessions()
+        until { messages.isNotEmpty() }
+        assertEquals(0, swipeResets)
         assertEquals(listOf(SettingsMessage.SwipeResetFailed), messages)
     }
 

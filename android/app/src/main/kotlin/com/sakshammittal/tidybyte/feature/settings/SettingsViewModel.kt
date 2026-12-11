@@ -13,6 +13,7 @@ import com.sakshammittal.tidybyte.core.media.api.AccessRepository
 import com.sakshammittal.tidybyte.core.media.api.AccessState
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -66,6 +68,7 @@ class SettingsViewModel(
     private val writeSnapshot: suspend () -> Unit,
     private val applyReminders: (enabled: Boolean, weekday: Int) -> Unit,
     private val appScope: CoroutineScope,
+    private val movesQueued: Flow<Int> = flowOf(0),
 ) : ViewModel(), SettingsActions {
     val settings: StateFlow<AppSettings> =
         preferences.settings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AppSettings())
@@ -127,6 +130,11 @@ class SettingsViewModel(
     override fun resetSwipeSessions() {
         appScope.launch {
             try {
+                // The row is disabled while a move is queued; a move can be queued while the dialog is open.
+                if (movesQueued.first() > 0) {
+                    messageFlow.emit(SettingsMessage.SwipeResetFailed)
+                    return@launch
+                }
                 resetSwipeHistory()
                 messageFlow.emit(SettingsMessage.SwipeSessionsCleared)
             } catch (e: CancellationException) {

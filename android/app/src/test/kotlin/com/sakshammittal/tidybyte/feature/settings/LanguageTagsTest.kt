@@ -26,6 +26,16 @@ class LanguageTagsTest {
         assertEquals(configured.sorted(), LANGUAGE_TAGS.sorted())
     }
 
+    /** The platform reads Hebrew back as "he"; the list's "iw" row is the selected one. */
+    @Test
+    fun theStoredTagMapsToItsListEntry() {
+        assertEquals("iw", languageOption("he"))
+        assertEquals("iw", languageOption("iw"))
+        assertEquals("pt-BR", languageOption("pt-BR"))
+        assertEquals("zh-Hans", languageOption("zh-Hans"))
+        assertEquals("", languageOption(""))
+    }
+
     private companion object {
         const val ANDROID_NS = "http://schemas.android.com/apk/res/android"
     }
