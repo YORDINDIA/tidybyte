@@ -44,15 +44,12 @@ object PrefKeys {
     val reminderWeekday = intPreferencesKey("reminderWeekday")
     /** Up to 5 `RELATIVE_PATH` values, newest first, joined with '\n' (a set would lose the order). */
     val recentAlbumIds = stringPreferencesKey("recentAlbumIds")
-    /** Epoch ms. */
-    val lastStorageScanAt = longPreferencesKey("lastStorageScanAt")
     val successfulActionCount = intPreferencesKey("successfulActionCount")
     /** Epoch ms. */
     val lastReviewPromptAt = longPreferencesKey("lastReviewPromptAt")
     val pendingReviewMilestone = booleanPreferencesKey("pendingReviewMilestone")
     /** `RELATIVE_PATH` values such as `Pictures/WhatsApp/`. Unset = the default chat-folder match (PRD §3.2). */
     val chatAlbumIDs = stringSetPreferencesKey("chatAlbumIDs")
-    val hasRatedApp = booleanPreferencesKey("hasRatedApp")
     val lifetimeFreedBytes = longPreferencesKey("lifetimeFreedBytes")
     val lifetimeItemCount = intPreferencesKey("lifetimeItemCount")
     val hasCompletedOnboarding = booleanPreferencesKey("hasCompletedOnboarding")
@@ -92,14 +89,8 @@ data class AppSettings(
     /** Unset = the device's first weekday, as iOS (`AppPreferences.swift:149-152`). */
     val reminderWeekday: Int = deviceFirstWeekday(),
     val recentAlbumIds: List<String> = emptyList(),
-    val lastStorageScanAt: Long? = null,
     val successfulActionCount: Int = 0,
-    val lastReviewPromptAt: Long? = null,
-    val pendingReviewMilestone: Boolean = false,
     val chatAlbumIDs: Set<String>? = null,
-    val hasRatedApp: Boolean = false,
-    val lifetimeFreedBytes: Long = 0,
-    val lifetimeItemCount: Int = 0,
     val hasCompletedOnboarding: Boolean = false,
     val hasSeenLimitedLibraryNotice: Boolean = false,
     val hapticsEnabled: Boolean = true,
@@ -137,7 +128,6 @@ class Preferences(private val store: DataStore<StorePreferences>) {
             show = shouldRequestReview(
                 successCount = count,
                 lastPromptAtMs = it[PrefKeys.lastReviewPromptAt]?.takeIf { at -> at != 0L },
-                hasRated = it[PrefKeys.hasRatedApp] == true,
                 nowMs = nowMs,
             )
         }
@@ -148,9 +138,11 @@ class Preferences(private val store: DataStore<StorePreferences>) {
         private val reviewMilestones = setOf(1, 3, 10, 25)
         private const val REVIEW_COOLDOWN_MS = 60L * 24 * 60 * 60 * 1000
 
-        /** iOS `shouldRequestReview` (`AppPreferences.swift:270-304`): milestones 1, 3, 10, 25, then every 50th; 60-day cooldown; never after rating. */
-        fun shouldRequestReview(successCount: Int, lastPromptAtMs: Long?, hasRated: Boolean, nowMs: Long): Boolean {
-            if (hasRated) return false
+        /**
+         * iOS `shouldRequestReview` (`AppPreferences.swift:270-304`): milestones 1, 3, 10, 25, then every 50th;
+         * 60-day cooldown. Android has no Yes/No rating card, so it keeps no "has rated" flag.
+         */
+        fun shouldRequestReview(successCount: Int, lastPromptAtMs: Long?, nowMs: Long): Boolean {
             val isMilestone = successCount in reviewMilestones || (successCount > 0 && successCount % 50 == 0)
             if (!isMilestone) return false
             return lastPromptAtMs == null || nowMs - lastPromptAtMs >= REVIEW_COOLDOWN_MS
@@ -174,14 +166,8 @@ class Preferences(private val store: DataStore<StorePreferences>) {
             cleanupRemindersEnabled = p[PrefKeys.cleanupRemindersEnabled] ?: false,
             reminderWeekday = p[PrefKeys.reminderWeekday]?.takeIf { it in 1..7 } ?: deviceFirstWeekday(),
             recentAlbumIds = p[PrefKeys.recentAlbumIds]?.split('\n')?.filter { it.isNotEmpty() }.orEmpty(),
-            lastStorageScanAt = p[PrefKeys.lastStorageScanAt]?.takeIf { it != 0L },
             successfulActionCount = p[PrefKeys.successfulActionCount] ?: 0,
-            lastReviewPromptAt = p[PrefKeys.lastReviewPromptAt]?.takeIf { it != 0L },
-            pendingReviewMilestone = p[PrefKeys.pendingReviewMilestone] ?: false,
             chatAlbumIDs = p[PrefKeys.chatAlbumIDs],
-            hasRatedApp = p[PrefKeys.hasRatedApp] ?: false,
-            lifetimeFreedBytes = p[PrefKeys.lifetimeFreedBytes] ?: 0,
-            lifetimeItemCount = p[PrefKeys.lifetimeItemCount] ?: 0,
             hasCompletedOnboarding = p[PrefKeys.hasCompletedOnboarding] ?: false,
             hasSeenLimitedLibraryNotice = p[PrefKeys.hasSeenLimitedLibraryNotice] ?: false,
             hapticsEnabled = p[PrefKeys.hapticsEnabled] ?: true,

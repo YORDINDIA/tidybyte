@@ -23,8 +23,7 @@ class ReviewPolicyTest {
     @After
     fun tearDown() = scope.cancel()
 
-    private fun ask(count: Int, last: Long? = null, rated: Boolean = false) =
-        Preferences.shouldRequestReview(count, last, rated, now)
+    private fun ask(count: Int, last: Long? = null) = Preferences.shouldRequestReview(count, last, now)
 
     @Test
     fun promptsOnMilestonesAndEveryFiftieth() {
@@ -36,12 +35,6 @@ class ReviewPolicyTest {
     fun waitsSixtyDaysBetweenPrompts() {
         assertFalse(ask(10, last = now - 59 * day))
         assertTrue(ask(10, last = now - 60 * day))
-    }
-
-    @Test
-    fun neverPromptsAfterRating() {
-        assertFalse(ask(1, rated = true))
-        assertFalse(ask(50, last = 0, rated = true))
     }
 
     @Test

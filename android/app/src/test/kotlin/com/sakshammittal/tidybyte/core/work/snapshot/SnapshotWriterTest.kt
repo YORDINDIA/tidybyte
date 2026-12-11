@@ -3,7 +3,6 @@ package com.sakshammittal.tidybyte.core.work.snapshot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.core.data.api.CleanupKind
 import com.sakshammittal.tidybyte.core.data.db.StorageSnapshot
-import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
 import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.fakes.mediaItem
 import java.time.LocalDateTime
@@ -51,7 +50,6 @@ class SnapshotWriterTest {
             f.widget.load(),
         )
         assertTrue(f.writer.hasToday())
-        assertEquals(capturedAt, f.prefs.get(PrefKeys.lastStorageScanAt))
     }
 
     /** The hook fires once per write, and a second write the same day replaces the day's row. */
@@ -90,7 +88,6 @@ class SnapshotWriterTest {
         assertNull(f.widget.load())
         assertTrue(f.writes.isEmpty)
         assertFalse(f.writer.hasToday())
-        assertNull(f.prefs.get(PrefKeys.lastStorageScanAt))
     }
 
     /** 21:00 in Los Angeles is already the next day in UTC; the row belongs to the local day. */

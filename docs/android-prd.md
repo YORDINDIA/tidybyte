@@ -185,8 +185,7 @@ Room v1 (`core/data/db/TidyDatabase.kt`). The schema is exported to `app/schemas
 | `reminderWeekday` | ISO day 1-7, Monday = 1. Unset = the first weekday of the device locale (`WeekFields.of(Locale.getDefault())`), as iOS (`AppPreferences.swift:149-152`). iOS stores Sunday as 1. No conversion is needed, because data does not move between the platforms. |
 | `recentAlbumIds` | empty. Holds up to 5 recent `RELATIVE_PATH` values, for example `Pictures/Trips/`, newest first, in one string joined with `\n` (a string set loses the order). |
 | `chatAlbumIDs` | the default chat folders (§3.2). Holds `RELATIVE_PATH` values, for example `Pictures/WhatsApp/`, because the media query filters on `RELATIVE_PATH`. |
-| `lastStorageScanAt` | unset. Epoch ms (iOS stores seconds as a Double). |
-| `successfulActionCount`, `lastReviewPromptAt`, `pendingReviewMilestone`, `hasRatedApp` | review prompt state (§6.2) |
+| `successfulActionCount`, `lastReviewPromptAt`, `pendingReviewMilestone` | review prompt state (§6.2). Android keeps no `hasRatedApp` (it has no Yes/No card) and no `lastStorageScanAt` (the daily scan reads `storage_snapshot`). |
 | `lifetimeFreedBytes`, `lifetimeItemCount` | ledger totals cache (§5) |
 | `hasCompletedOnboarding` | false |
 | `hasSeenLimitedLibraryNotice` | false |
@@ -736,7 +735,7 @@ Sources: `Shared/Components/HappyPathPromptCard.swift`, `Shared/Components/Happy
 
 - **Trigger.** Cleanup milestones 1, 3, 10 and 25, then every 50th (`Shared/Utilities/AppPreferences.swift:270`). At most once in 60 days (:275). Never again after the user rates. A milestone that an early exit misses waits for the next success (`pendingReviewMilestone`).
 - **Step 1.** "Enjoying TidyByte?" with Yes and No.
-- **Yes.** Request the Play In-App Review flow (D3). Also show "Rate on Google Play" (the `market://` fallback) and "Share TidyByte". Play does not tell the app whether the user rated, so Yes sets `hasRatedApp`.
+- **Yes.** Request the Play In-App Review flow (D3). Also show "Rate on Google Play" (the `market://` fallback) and "Share TidyByte". Play does not tell the app whether the user rated. The Android build has no Yes/No card (it never draws its own rating dialog), so it keeps no `hasRatedApp` flag.
 - **No.** Offer to send feedback by email.
 - Never attach the In-App Review flow directly to a button. Catch its failures.
 
