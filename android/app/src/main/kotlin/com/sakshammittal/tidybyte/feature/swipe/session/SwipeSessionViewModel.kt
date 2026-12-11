@@ -34,6 +34,7 @@ import com.sakshammittal.tidybyte.core.media.burst.Burst
 import com.sakshammittal.tidybyte.core.media.burst.BurstGrouping
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
 import com.sakshammittal.tidybyte.core.media.delete.DeleteOutcome
+import com.sakshammittal.tidybyte.feature.swipe.album.picturesFolders
 import com.sakshammittal.tidybyte.feature.swipe.deck.DeckAction
 import com.sakshammittal.tidybyte.feature.swipe.deck.DeckCard
 import com.sakshammittal.tidybyte.feature.swipe.decks.WorstShotsInvalidated
@@ -150,6 +151,10 @@ class SwipeSessionViewModel(
     var albumFor by mutableStateOf<MediaItem?>(null)
         private set
 
+    /** The album picker's `Pictures` folders: one library read per epoch, null until the first Album decision loads them. */
+    var albumFolders by mutableStateOf<List<String>?>(null)
+        private set
+
     var committing by mutableStateOf(false)
         private set
 
@@ -239,6 +244,11 @@ class SwipeSessionViewModel(
     private var undoHints: Int? = null
     private var reasonKey: String? = null
     private var reasonJob: Job? = null
+    private var foldersEpoch: Int? = null
+    private var foldersJob: Job? = null
+
+    /** Folders picked this session: a New Album shows in the next picker before its move applies. */
+    private val pickedFolders = mutableListOf<String>()
 
     /** Builds the deck again: the first load, Try Again. */
     fun load(): Job {
@@ -272,7 +282,10 @@ class SwipeSessionViewModel(
 
     fun decide(item: MediaItem, action: DeckAction): Job? = when (action) {
         // The deck parks the card; the picker decides (PRD §2.6).
-        DeckAction.Album -> null.also { albumFor = item }
+        DeckAction.Album -> null.also {
+            albumFor = item
+            loadAlbumFolders()
+        }
         DeckAction.Delete -> mark(item)
         DeckAction.Keep -> settle(item, DeckDecision.Keep, SwipeDecision.Kept, null)
         DeckAction.Skip -> settle(item, DeckDecision.Skip, SwipeDecision.Skipped, null)
@@ -284,6 +297,8 @@ class SwipeSessionViewModel(
         albumFor = null
         val recents = (listOf(relativePath) + settings.value?.recentAlbumIds.orEmpty()).distinctBy { it.lowercase() }.take(MAX_RECENTS)
         appScope.launch { preferences.set(PrefKeys.recentAlbumIds, recents.joinToString("\n")) }
+        pickedFolders += relativePath
+        albumFolders = albumFolders?.let { picturesFolders(it + relativePath) }
         return settle(item, DeckDecision.Album, SwipeDecision.AddedToAlbum, relativePath)
     }
 
@@ -493,6 +508,15 @@ class SwipeSessionViewModel(
         if (!isCurrent()) throw WorstShotsInvalidated()
         val hidden = decided.mapTo(HashSet()) { it.assetKey } + pending
         show(cards.filterNot { it.item.key in hidden })
+    }
+
+    /** A full library read, so it runs again only after the library changes. */
+    private fun loadAlbumFolders() {
+        val epoch = media.epoch.value
+        if (epoch == foldersEpoch) return
+        foldersEpoch = epoch
+        foldersJob?.cancel()
+        foldersJob = viewModelScope.launch { albumFolders = picturesFolders(media.albums().map { it.relativePath } + pickedFolders) }
     }
 
     private fun clearWorstDeck() {

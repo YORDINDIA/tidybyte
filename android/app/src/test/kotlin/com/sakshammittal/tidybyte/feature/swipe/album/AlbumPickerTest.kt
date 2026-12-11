@@ -62,7 +62,7 @@ class AlbumPickerTest {
             Album("Pictures/", "Pictures", 1, "k5"),
             Album("Pictures/New/", "New", 0, null, pendingOnly = true),
         )
-        assertEquals(listOf("Pictures/family/", "Pictures/New/", "Pictures/Trips/"), picturesFolders(albums))
+        assertEquals(listOf("Pictures/family/", "Pictures/New/", "Pictures/Trips/"), picturesFolders(albums.map { it.relativePath }))
     }
 
     @Test

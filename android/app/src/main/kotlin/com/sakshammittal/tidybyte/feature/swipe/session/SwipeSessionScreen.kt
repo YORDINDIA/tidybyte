@@ -308,7 +308,7 @@ internal fun SwipeSession(
     vm.albumFor?.let { item ->
         SessionAlbumPicker(
             item = item,
-            media = media,
+            folders = vm.albumFolders,
             recents = settings?.recentAlbumIds.orEmpty(),
             chatFolders = settings?.chatAlbumIDs,
             partialAccess = vm.partialAccess,
