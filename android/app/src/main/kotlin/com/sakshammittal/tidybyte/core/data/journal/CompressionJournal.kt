@@ -6,6 +6,7 @@ import com.sakshammittal.tidybyte.core.data.db.CompressionMediaType
 import com.sakshammittal.tidybyte.core.data.db.CompressionOutcome
 import com.sakshammittal.tidybyte.core.data.db.CompressionRecord
 import com.sakshammittal.tidybyte.core.data.db.FingerprintDao
+import com.sakshammittal.tidybyte.core.data.guard.verifiedKeys
 import com.sakshammittal.tidybyte.core.media.api.AccessRepository
 import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
@@ -59,12 +60,12 @@ class CompressionJournal(
     suspend fun markSaveAttempted(id: Long) = edit(id) { it.copy(saveAttempted = true) }
 
     /**
-     * The saved copy, as re-read from MediaStore, and its real size: what [reconcile] trusts when the bookkeeping
+     * The saved copy, as re-read from MediaStore, with its real size: what [reconcile] trusts when the bookkeeping
      * after it is lost.
      */
-    suspend fun recordReplacement(id: Long, replacement: MediaItem, compressedSizeBytes: Long) {
+    suspend fun recordReplacement(id: Long, replacement: MediaItem) {
         fingerprints.upsert(listOf(AssetFingerprint.of(replacement)))
-        edit(id) { it.copy(replacementKey = replacement.key, compressedSizeBytes = compressedSizeBytes) }
+        edit(id) { it.copy(replacementKey = replacement.key, compressedSizeBytes = replacement.sizeBytes) }
     }
 
     suspend fun finalize(id: Long, outcome: CompressionOutcome) {
@@ -86,7 +87,8 @@ class CompressionJournal(
         // A `dropped:` key lost its file in a MediaStore rebuild: absent, and no valid key to ask about.
         val keys = pending.flatMap { listOfNotNull(it.originalKey, it.replacementKey) }.filterNot { it.startsWith("dropped:") }
         val present = media.items(keys)
-        val verified = verifiedKeys(present.values)
+        // The stored fingerprints, not just the existence of these MediaStore IDs.
+        val verified = fingerprints.verifiedKeys(present.values)
         if (access.state.value.media != MediaAccess.Full) return
         for (row in pending) {
             val outcome = resolve(
@@ -95,12 +97,6 @@ class CompressionJournal(
             )
             dao.update(row.copy(outcome = outcome))
         }
-    }
-
-    /** Uses the stored fingerprints, not just the existence of these MediaStore IDs. */
-    private suspend fun verifiedKeys(items: Collection<MediaItem>): Set<String> {
-        val stored = fingerprints.get(items.map { it.key }).associateBy { it.assetKey }
-        return items.filter { stored[it.key] == AssetFingerprint.of(it) }.mapTo(HashSet()) { it.key }
     }
 
     private suspend fun edit(id: Long, change: (CompressionRecord) -> CompressionRecord) {

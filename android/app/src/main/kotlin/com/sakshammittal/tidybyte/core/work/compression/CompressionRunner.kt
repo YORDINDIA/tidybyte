@@ -261,7 +261,7 @@ class CompressionRunner(
             // shortcut: a copy saved but not readable here ends Failed and stays in the library; record its key first
             // if QA sees it (Wave 7 bug buffer).
             val copy = checkNotNull(media.items(listOf(key))[key]) { "The saved copy $key is not readable" }
-            journal.recordReplacement(id, copy, copy.sizeBytes)
+            journal.recordReplacement(id, copy)
             check(key != item.key && copy.sizeBytes == output.length() && writer.isReadableCopy(copy)) {
                 "The saved copy cannot be verified"
             }

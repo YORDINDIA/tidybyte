@@ -10,16 +10,19 @@ import com.sakshammittal.tidybyte.core.media.api.MediaQueries
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.api.RemapResult
 
+/** The keys of [items] that still match their stored fingerprint: [AssetKeyGuard.verify] and the compression journal. */
+internal suspend fun FingerprintDao.verifiedKeys(items: Collection<MediaItem>): Set<String> {
+    val stored = get(items.map { it.key }).associateBy { it.assetKey }
+    return items.filter { stored[it.key] == AssetFingerprint.of(it) }.mapTo(HashSet()) { it.key }
+}
+
 /** [AssetKeyGuard] on `asset_fingerprint` (PRD §1.1). */
 class FingerprintAssetKeyGuard(
     private val dao: FingerprintDao,
     private val media: MediaRepository,
     private val access: AccessRepository,
 ) : AssetKeyGuard {
-    override suspend fun verify(items: Collection<MediaItem>): Set<String> {
-        val stored = dao.get(items.map { it.key }).associateBy { it.assetKey }
-        return items.filter { stored[it.key] == AssetFingerprint.of(it) }.mapTo(HashSet()) { it.key }
-    }
+    override suspend fun verify(items: Collection<MediaItem>): Set<String> = dao.verifiedKeys(items)
 
     /**
      * Keeps a key that still matches, moves a key to the one current item with its fingerprint, and drops it
