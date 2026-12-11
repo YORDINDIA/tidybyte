@@ -36,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -53,6 +54,7 @@ import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
 import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
 import com.sakshammittal.tidybyte.core.media.api.deckKey
+import java.text.NumberFormat
 import java.time.LocalDate
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -141,12 +143,12 @@ internal fun SwipeHomeContent(
                 Hero(counts, default, onStart = { onStart(default) })
                 Column(Modifier.padding(horizontal = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
                     val c = counts
-                    FilterCard(R.drawable.ic_auto_awesome, R.string.not_swiped_yet, R.string.photos_you_haven_t_reviewed_yet, isDefault = default == SwipeFilter.NotSwipedYet, marked = c?.marked(SwipeFilter.NotSwipedYet)) { onStart(SwipeFilter.NotSwipedYet) }
+                    FilterCard(R.drawable.ic_auto_awesome, R.string.not_swiped_yet, R.string.photos_you_haven_t_reviewed_yet, marked = c?.marked(SwipeFilter.NotSwipedYet)) { onStart(SwipeFilter.NotSwipedYet) }
                     FilterCard(R.drawable.ic_blur_on, R.string.worst_shots, R.string.review_low_scoring_photos_lowest_first, scansLibrary = true, marked = c?.marked(SwipeFilter.WorstShots)) { onStart(SwipeFilter.WorstShots) }
                     FilterCard(R.drawable.ic_swap_vert, R.string.largest_first, R.string.biggest_photos_and_videos_first, scansLibrary = true, marked = c?.marked(SwipeFilter.LargestFirst)) { onStart(SwipeFilter.LargestFirst) }
-                    FilterCard(R.drawable.ic_photo_library, R.string.all_media, R.string.every_photo_and_video_including_ones_you_skipped, isDefault = default == SwipeFilter.AllMedia, count = c?.total?.takeIf { it > 0 }, marked = c?.marked(SwipeFilter.AllMedia)) { onStart(SwipeFilter.AllMedia) }
+                    FilterCard(R.drawable.ic_photo_library, R.string.all_media, R.string.every_photo_and_video_including_ones_you_skipped, count = c?.total?.takeIf { it > 0 }, marked = c?.marked(SwipeFilter.AllMedia)) { onStart(SwipeFilter.AllMedia) }
                     FilterCard(R.drawable.ic_calendar_month, R.string.photos_before_a_date, R.string.review_photos_and_videos_taken_on_or_before_a_date, marked = c?.marked("allMediaBefore."), onClick = onPickDate)
-                    FilterCard(R.drawable.ic_folder_off, R.string.platform_not_in_any_user_album, R.string.photos_not_organized_into_your_albums, isDefault = default == SwipeFilter.NotInAnyAlbum, marked = c?.marked(SwipeFilter.NotInAnyAlbum)) { onStart(SwipeFilter.NotInAnyAlbum) }
+                    FilterCard(R.drawable.ic_folder_off, R.string.platform_not_in_any_user_album, R.string.photos_not_organized_into_your_albums, marked = c?.marked(SwipeFilter.NotInAnyAlbum)) { onStart(SwipeFilter.NotInAnyAlbum) }
                     FilterCard(R.drawable.ic_folder, R.string.specific_album, R.string.review_photos_from_a_specific_album, marked = c?.marked("album."), onClick = onPickAlbum)
                 }
             }
@@ -214,7 +216,6 @@ private fun FilterCard(
     @DrawableRes icon: Int,
     @StringRes title: Int,
     @StringRes description: Int,
-    isDefault: Boolean = false,
     scansLibrary: Boolean = false,
     count: Int? = null,
     marked: Int? = null,
@@ -229,11 +230,12 @@ private fun FilterCard(
             Icon(painterResource(icon), null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.primary)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
-                if (isDefault || scansLibrary) {
+                // The hero's Start button already names the default filter, so its card carries no extra line.
+                if (scansLibrary) {
                     Text(
-                        stringResource(if (isDefault) R.string.s_default else R.string.scans_library),
+                        stringResource(R.string.scans_library),
                         style = MaterialTheme.typography.labelMedium,
-                        color = if (isDefault) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 Text(stringResource(description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -250,7 +252,7 @@ private fun FilterCard(
                 }
             }
             if (count != null) {
-                Text("$count", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(NumberFormat.getIntegerInstance(LocalConfiguration.current.locales[0]).format(count), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Icon(painterResource(R.drawable.ic_chevron_right), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.outline)
         }

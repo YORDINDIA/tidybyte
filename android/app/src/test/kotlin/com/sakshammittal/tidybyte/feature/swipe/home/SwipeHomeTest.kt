@@ -124,7 +124,8 @@ class SwipeHomeTest {
         show()
         composeRule.onNodeWithText("Start with All Media").performClick()
         assertEquals(listOf<SwipeFilter>(SwipeFilter.AllMedia), started)
-        composeRule.onNode(hasText("All Media") and hasText("Default")).assertExists()
+        // The hero button names the default, so no card repeats it.
+        composeRule.onNodeWithText("Default").assertDoesNotExist()
     }
 
     @Test

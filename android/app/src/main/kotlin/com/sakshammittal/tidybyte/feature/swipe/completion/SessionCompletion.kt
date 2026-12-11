@@ -29,6 +29,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -128,8 +129,15 @@ fun SessionCompletion(
                         Text(stringResource(R.string.resume_session))
                     }
                 }
-                Button(onClick = onStartAnother, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.start_another_session))
+                // One filled button per screen: with marks waiting, the pending block's Delete is the primary action.
+                if (markedCount > 0) {
+                    OutlinedButton(onClick = onStartAnother, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                        Text(stringResource(R.string.start_another_session))
+                    }
+                } else {
+                    Button(onClick = onStartAnother, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                        Text(stringResource(R.string.start_another_session))
+                    }
                 }
                 TextButton(onClick = onCleanup, enabled = !busy) { Text(stringResource(R.string.go_to_cleanup_tools)) }
                 // Only after a credited delete: a share for a session that freed nothing reads as spam.

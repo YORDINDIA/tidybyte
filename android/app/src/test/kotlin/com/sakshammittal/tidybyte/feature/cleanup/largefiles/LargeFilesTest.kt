@@ -249,7 +249,7 @@ class LargeFilesTest {
         composeRule.onNodeWithText(deleteBar(4, 387_000_000)).assertIsDisplayed()
         composeRule.onNodeWithText(context.getString(R.string.deselect_all)).performClick()
         composeRule.onNodeWithText(context.getString(R.string.select_all)).assertIsDisplayed()
-        composeRule.onNodeWithText(deleteBar(0, 0)).assertIsDisplayed()
+        composeRule.onNodeWithText(deleteBar(0, 0)).assertDoesNotExist()
     }
 
     /** PRD §3.1: the slider moves in 5 MB steps, so a drag to 13 MB writes 15. */

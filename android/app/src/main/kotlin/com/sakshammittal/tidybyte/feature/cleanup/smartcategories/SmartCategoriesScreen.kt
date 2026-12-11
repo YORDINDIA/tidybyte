@@ -272,14 +272,24 @@ private fun Notes(vm: SmartCategoriesViewModel) {
     val guess by vm.savedFromAppsIsAGuess.collectAsStateWithLifecycle()
     val note = MaterialTheme.typography.bodyMedium
     Column(Modifier.padding(top = Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        if (guess) {
-            Text(stringResource(R.string.detected_by_file_name_heuristics_may_include_some_camera_pho), style = note, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
         val scanned = scannedWith
         if (scanned != null && scanned != sensitivity) {
             Text(stringResource(R.string.cleanup_blurry_sensitivity_changed, stringResource(scanned.label), stringResource(sensitivity.label)), style = note)
         }
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.End)) {
+        // The heuristics note shares its row with Scan Again, so the grid starts one row higher.
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.End),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (guess) {
+                Text(
+                    stringResource(R.string.detected_by_file_name_heuristics_may_include_some_camera_pho),
+                    style = note,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+            }
             TextButton(onClick = vm::scan) { Text(stringResource(R.string.scan_again)) }
         }
     }

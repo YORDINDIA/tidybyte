@@ -178,17 +178,19 @@ private fun BucketChips(buckets: List<Pair<String, Int>>, open: String?, onSelec
 /** The PRD §3.2 notice: the chat app owns these files. Albums changes the folders; null when the screen has its own. */
 @Composable
 private fun Notice(onAlbums: (() -> Unit)?) {
-    Column(Modifier.padding(top = Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+    // Albums sits beside the notice, not on a row of its own under it.
+    FlowRow(
+        Modifier.fillMaxWidth().padding(top = Spacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.End),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
         Text(
             stringResource(R.string.cleanup_chat_media_notice),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
         )
-        if (onAlbums != null) {
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.End)) {
-                TextButton(onClick = onAlbums) { Text(stringResource(R.string.albums)) }
-            }
-        }
+        if (onAlbums != null) TextButton(onClick = onAlbums) { Text(stringResource(R.string.albums)) }
     }
 }
 

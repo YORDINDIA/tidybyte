@@ -221,10 +221,20 @@ private fun Notes(vm: BlurryViewModel) {
         if (scanned != null && scanned != sensitivity) {
             Text(stringResource(R.string.cleanup_blurry_sensitivity_changed, stringResource(scanned.label), stringResource(sensitivity.label)), style = note)
         }
-        if (screenshots > 0) {
-            Text(pluralStringResource(R.plurals.n_screenshots_skipped_covered_by_the_screenshots_tool, screenshots, screenshots), style = note, color = muted)
-        }
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.End)) {
+        // The skipped note shares its row with the buttons, so the grid starts one row higher.
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.End),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (screenshots > 0) {
+                Text(
+                    pluralStringResource(R.plurals.n_screenshots_skipped_covered_by_the_screenshots_tool, screenshots, screenshots),
+                    style = note,
+                    color = muted,
+                    modifier = Modifier.weight(1f),
+                )
+            }
             if (scanned != null && scanned != sensitivity) {
                 TextButton(onClick = vm::scan) { Text(stringResource(R.string.scan_again)) }
             }

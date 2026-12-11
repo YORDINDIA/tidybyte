@@ -166,7 +166,8 @@ class ChatMediaRenderTest {
         text(R.string.select_all).performClick()
         composeRule.onNodeWithText(deleteBar(3)).assertIsDisplayed()
         composeRule.onNodeWithText(chip("Telegram Images", 1)).performScrollTo().performClick()
-        composeRule.onNodeWithText(deleteBar(0)).assertExists()
+        // Nothing selected yet, so no delete bar.
+        composeRule.onNodeWithText(deleteBar(0)).assertDoesNotExist()
         composeRule.onNodeWithText(chip(string(R.string.all_albums_2), 5)).performScrollTo().performClick()
         composeRule.onNodeWithText(deleteBar(3)).assertIsDisplayed()
 

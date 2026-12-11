@@ -48,7 +48,8 @@ import java.text.NumberFormat
 
 /**
  * The shared screen of every Cleanup tool (iOS `CleanupToolScaffold`, PRD §3.0) on [ToolScaffold]: the explainer and
- * Start Scan, the scan percent and Cancel, Nothing found, the error and Try Again, and the results with the delete bar.
+ * Start Scan, the scan percent and Cancel, Nothing found, the error and Try Again, and the results with the delete bar,
+ * which shows once something is selected.
  *
  * [selected] is what the delete bar counts; [onDelete] is `delete.request(selected)` on the tool's
  * [CleanupDeleteState], and the tool runs [CleanupDeleteEffects] with the same [snackbar]. Under [partialAccess] the
@@ -100,7 +101,8 @@ fun CleanupToolScreen(
         bottomBar = {
             if (phase == ToolPhase.Results && bottomBar != null) {
                 bottomBar()
-            } else if (phase == ToolPhase.Results) {
+            } else if (phase == ToolPhase.Results && selected.isNotEmpty()) {
+                // Only with a selection: a disabled "Delete 0" bar took a row on every results screen and read as an error.
                 // An unknown size (0) makes the total unknown: the bar then shows the count only (SAFE-19).
                 val bytes = if (selected.any { it.sizeBytes <= 0 }) null else selected.sumOf { it.sizeBytes }
                 DeleteActionBar(selected.size, bytes, onDelete = onDelete)

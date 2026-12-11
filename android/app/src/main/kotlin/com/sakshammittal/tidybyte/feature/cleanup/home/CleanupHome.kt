@@ -284,23 +284,13 @@ private fun ToolCard(tool: CleanupTool, badge: Badge?, startHere: Boolean, onCli
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.weight(1f))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (startHere) {
-                    Text(
-                        stringResource(R.string.start_here),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = LocalTidyColors.current.actionText,
-                        modifier = Modifier.weight(1f),
-                    )
-                } else {
-                    Spacer(Modifier.weight(1f))
-                }
-                Icon(
-                    painterResource(R.drawable.ic_chevron_right),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
+            // The whole card opens the tool, so no chevron row: only Start here earns a line at the bottom.
+            if (startHere) {
+                Spacer(Modifier.weight(1f))
+                Text(
+                    stringResource(R.string.start_here),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = LocalTidyColors.current.actionText,
                 )
             }
         }
@@ -321,9 +311,10 @@ private fun BadgeText(badge: Badge?) {
     }
 }
 
+/** Smaller than a count, so the cards with something to clean stand out from the rest. */
 @Composable
 private fun Quiet(text: String) =
-    Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(text, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
 /** iOS `CleanupToolCategory.subtitle`. */
 @get:StringRes

@@ -20,10 +20,10 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -134,9 +134,10 @@ private fun GroupCard(
                 TextButton(onClick = { onOpen(group) }) { Text(stringResource(R.string.compare)) }
                 if (onDeleteGroup != null) {
                     val tidy = LocalTidyColors.current
-                    Button(
+                    // Outlined, not filled: a list of red filled buttons outshouts the bottom Delete bar.
+                    OutlinedButton(
                         onClick = { onDeleteGroup(group) },
-                        colors = ButtonDefaults.buttonColors(containerColor = tidy.deleteFill, contentColor = tidy.onFill),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = tidy.deleteText),
                         modifier = Modifier.heightIn(min = 48.dp),
                     ) { Text(pluralStringResource(R.plurals.delete_n, count - 1, count - 1)) }
                 }
