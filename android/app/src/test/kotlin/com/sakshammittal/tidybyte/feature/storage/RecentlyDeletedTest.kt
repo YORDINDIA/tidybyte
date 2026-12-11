@@ -1,5 +1,7 @@
 package com.sakshammittal.tidybyte.feature.storage
 
+import android.os.Bundle
+import android.os.Parcel
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.core.data.api.CleanupKind
@@ -46,8 +48,11 @@ class RecentlyDeletedTest {
     @After
     fun tearDown() = appScope.cancel()
 
-    private fun viewModel(handle: SavedStateHandle = SavedStateHandle()): RecentlyDeletedViewModel {
-        val media = FakeMediaRepository(listOf(one, two, three)).apply { trashed = this@RecentlyDeletedTest.trashed }
+    private fun viewModel(
+        handle: SavedStateHandle = SavedStateHandle(),
+        trash: List<TrashedItem> = trashed,
+    ): RecentlyDeletedViewModel {
+        val media = FakeMediaRepository(trash.map { it.item }).apply { trashed = trash }
         val flow = CleanupDeleteFlow(media, FakeAccessRepository(), mutations, ledger)
         val vm = RecentlyDeletedViewModel(
             handle = handle,
@@ -130,6 +135,33 @@ class RecentlyDeletedTest {
         first.await { it.selected == setOf(three.key) }
         val recreated = viewModel(handle)
         assertEquals(setOf(three.key), recreated.await { it.loaded }.selected)
+    }
+
+    @Test
+    fun largeSelectionUsesCompactSavedStateAndSurvivesRecreation() {
+        val largeTrash = (1L..25_000L).map { TrashedItem(one.copy(id = it), null) }
+        val handle = SavedStateHandle()
+        val vm = viewModel(handle, largeTrash)
+        vm.await { it.loaded }
+        vm.selectAll()
+        assertEquals(25_000, vm.await { it.selected.size == 25_000 }.selected.size)
+        val saved = checkNotNull(handle.get<Bundle>("selected"))
+        assertEquals(25_000, saved.getLongArray(one.volume)?.size)
+        val parcel = Parcel.obtain()
+        try {
+            parcel.writeBundle(saved)
+            assertTrue(parcel.dataSize() < 256 * 1024)
+        } finally {
+            parcel.recycle()
+        }
+        assertEquals(largeTrash.map { it.item.key }.toSet(), viewModel(handle, largeTrash).await { it.loaded }.selected)
+    }
+
+    @Test
+    fun legacySelectionIsRestoredAndRewrittenCompactly() {
+        val handle = SavedStateHandle(mapOf("selected" to arrayListOf(three.key)))
+        assertEquals(setOf(three.key), viewModel(handle).await { it.loaded }.selected)
+        assertEquals(1, handle.get<Bundle>("selected")?.getLongArray(three.volume)?.size)
     }
 
     @Test

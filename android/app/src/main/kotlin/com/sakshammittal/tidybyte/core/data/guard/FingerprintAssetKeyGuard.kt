@@ -24,19 +24,20 @@ class FingerprintAssetKeyGuard(
     /**
      * Keeps a key that still matches, moves a key to the one current item with its fingerprint, and drops it
      * when no item or more than one item has that fingerprint. Without full access, or with an empty library,
-     * an unseen key is not a deleted key, so nothing changes (SAFE-17).
+     * an unseen key is not a deleted key. Detached volumes and incomplete scans are inconclusive as well (SAFE-17).
      */
     override suspend fun onVersionChanged(): RemapResult {
         if (access.state.value.media != MediaAccess.Full) return RemapResult(0, 0, skipped = true)
-        val current = media.query(MediaQueries.all)
-        if (current.isEmpty()) return RemapResult(0, 0, skipped = true)
+        val stored = dao.all()
+        val current = media.queryForReconciliation(MediaQueries.all, stored.map { it.assetKey })
+        if (current.isNullOrEmpty()) return RemapResult(0, 0, skipped = true)
         val byKey = current.associateBy { it.key }
         val byPrint = current.groupBy { print(AssetFingerprint.of(it)) }
 
         val kept = HashSet<String>()
         val moves = HashMap<String, String>()
         val dropped = ArrayList<String>()
-        for (row in dao.all()) {
+        for (row in stored) {
             val item = byKey[row.assetKey]
             val candidates = byPrint[print(row)].orEmpty()
             when {
@@ -51,6 +52,9 @@ class FingerprintAssetKeyGuard(
         dropped += ambiguous
         moves -= ambiguous
 
+        if (access.state.value.media != MediaAccess.Full || dao.all().toSet() != stored.toSet()) {
+            return RemapResult(0, 0, skipped = true)
+        }
         dao.remap(moves, dropped)
         return RemapResult(remapped = moves.size, dropped = dropped.size)
     }

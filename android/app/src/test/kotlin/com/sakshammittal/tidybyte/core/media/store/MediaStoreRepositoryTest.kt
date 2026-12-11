@@ -7,14 +7,17 @@ import android.provider.MediaStore.MediaColumns
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.sakshammittal.tidybyte.core.data.db.AssetFingerprint
 import com.sakshammittal.tidybyte.core.data.db.MAX_SQL_ARGS
 import com.sakshammittal.tidybyte.core.data.db.MoveState
 import com.sakshammittal.tidybyte.core.data.db.PendingMove
 import com.sakshammittal.tidybyte.core.data.db.TidyDatabase
+import com.sakshammittal.tidybyte.core.data.guard.FingerprintAssetKeyGuard
 import com.sakshammittal.tidybyte.core.media.api.Album
 import com.sakshammittal.tidybyte.core.media.api.MediaQueries
 import com.sakshammittal.tidybyte.core.media.api.MediaQuery
 import com.sakshammittal.tidybyte.core.media.api.MediaSort
+import com.sakshammittal.tidybyte.fakes.FakeAccessRepository
 import com.sakshammittal.tidybyte.fakes.FakeMediaRepository
 import com.sakshammittal.tidybyte.fakes.FakeMediaStore
 import com.sakshammittal.tidybyte.fakes.mediaItem
@@ -117,6 +120,51 @@ class MediaStoreRepositoryTest {
         store.nullCursor = false
         assertEquals(mapOf(item.key to item), repo.itemsForReconciliation(listOf(item.key)))
         assertEquals(emptyMap<String, MediaItem>(), repo.itemsForReconciliation(listOf("external_primary:999")))
+    }
+
+    @Test
+    fun reconciliationKeepsDetachedVolumeInconclusiveUntilItReattaches() = runTest {
+        val removable = mediaItem(7, volume = "1234-abcd")
+        val primary = mediaItem(1)
+        store.add(removable, primary)
+        val keys = listOf(removable.key, primary.key)
+
+        assertNull(repo.itemsForReconciliation(keys))
+        assertTrue(store.queries.isEmpty())
+        volumes = volumes + "1234-abcd"
+        assertEquals(mapOf(removable.key to removable, primary.key to primary), repo.itemsForReconciliation(keys))
+        assertEquals(emptyMap<String, MediaItem>(), repo.itemsForReconciliation(listOf("1234-abcd:999")))
+    }
+
+    @Test
+    fun fullReconciliationRejectsMissingVolumesAndIncompleteCursors() = runTest {
+        val removable = mediaItem(7, volume = "1234-abcd")
+        val primary = mediaItem(1)
+        store.add(removable, primary)
+        assertNull(repo.queryForReconciliation(MediaQueries.all, listOf(removable.key)))
+        assertTrue(store.queries.isEmpty())
+        volumes = volumes + "1234-abcd"
+        store.nullCursor = true
+        assertNull(repo.queryForReconciliation(MediaQueries.all, listOf(removable.key)))
+        store.nullCursor = false
+        assertEquals(setOf(primary, removable), repo.queryForReconciliation(MediaQueries.all, listOf(removable.key))?.toSet())
+    }
+
+    @Test
+    fun fingerprintRemapKeepsDetachedRowsUntilACompleteReadSucceeds() = runTest {
+        val removable = mediaItem(7, volume = "1234-abcd")
+        val primary = mediaItem(1)
+        store.add(removable, primary)
+        val fingerprints = listOf(AssetFingerprint.of(removable), AssetFingerprint.of(primary))
+        db.fingerprints().upsert(fingerprints)
+        val guard = FingerprintAssetKeyGuard(db.fingerprints(), repo, FakeAccessRepository())
+        assertTrue(guard.onVersionChanged().skipped)
+        assertEquals(fingerprints.toSet(), db.fingerprints().all().toSet())
+        volumes = volumes + "1234-abcd"
+        val remap = guard.onVersionChanged()
+        assertTrue(!remap.skipped)
+        assertEquals(0, remap.dropped)
+        assertEquals(fingerprints.toSet(), db.fingerprints().all().toSet())
     }
 
     @Test

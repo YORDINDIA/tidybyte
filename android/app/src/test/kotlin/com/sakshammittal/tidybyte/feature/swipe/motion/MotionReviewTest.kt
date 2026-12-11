@@ -16,11 +16,12 @@ import com.sakshammittal.tidybyte.fakes.FakeMediaRepository
 import com.sakshammittal.tidybyte.fakes.mediaItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -291,11 +292,13 @@ class MotionReviewTest {
         vm.decide(convert = true)?.join()
         // Finishing the deck opens the grid with the marked photos listed.
         assertTrue(vm.review.value)
-        assertEquals(listOf(keys[0], keys[2]), vm.reviewKeys.value)
+        val marked = listOf(keys[0], keys[2])
+        // The Room write barrier does not synchronize the eagerly combined grid flow.
+        assertEquals(marked, withTimeout(5_000) { vm.reviewKeys.first { it.isNotEmpty() } })
 
         vm.toggle(keys[0])?.join()
         assertEquals(DeckDecision.KeepMotion, decisions()[keys[0]])
-        assertEquals(listOf(keys[0], keys[2]), vm.reviewKeys.value)
+        assertEquals(marked, vm.reviewKeys.value)
 
         vm.discard()?.join()
         vm.idle()
@@ -303,13 +306,10 @@ class MotionReviewTest {
 
         vm.startOver()?.join()
         vm.idle()
-        // reviewKeys is a derived StateFlow; Room's write barrier does not
-        // advance its combine collector on the main test dispatcher.
-        runCurrent()
         assertEquals(emptyMap<String, DeckDecision>(), decisions())
         assertEquals(0, vm.state.value!!.index)
         assertFalse(vm.review.value)
-        assertTrue(vm.reviewKeys.value.isEmpty())
+        assertTrue(withTimeout(5_000) { vm.reviewKeys.first { it.isEmpty() } }.isEmpty())
     }
 
     @Test fun keepForLaterLeavesTheDecisionsInTheDeck() = runTest {
