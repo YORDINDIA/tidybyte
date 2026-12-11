@@ -418,10 +418,7 @@ class SmartCategoriesTest {
         assertEquals(R.string.these_words_do_not_form_a_supported_label_search_try_visible, vm.search.value!!.message)
     }
 
-    /**
-     * 300 characters pass, 301 do not; 8 words (groups) pass, 9 do not. The 16-exclusion limit is not reachable from the
-     * search field (it never builds an exclusion), so `KeywordQueryTest` covers it in core.
-     */
+    /** 300 characters pass, 301 do not; 8 words (terms) pass, 9 do not. */
     @Test
     fun searchLimits() {
         val vm = scanned()

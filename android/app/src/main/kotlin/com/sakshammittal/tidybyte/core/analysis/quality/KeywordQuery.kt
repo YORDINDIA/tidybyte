@@ -6,35 +6,17 @@ import com.sakshammittal.tidybyte.core.analysis.ml.LabelTaxonomy
 
 /**
  * A label search over the labels a Smart Categories scan stored (iOS `PhotoSearchQuery`,
- * `LocalPhotoIntelligence.swift:6-41`). Every required group must share a label with the photo, and no excluded label
- * may match. Android has no local language model, so [search] (the iOS label search) is the only way to build one.
+ * `LocalPhotoIntelligence.swift:6-41`). The photo must have every term. Android has no local language model, so
+ * [search] (the iOS label search) is the only way to build one, and it never builds the iOS exclusions or alternatives.
  */
-data class KeywordQuery(val requiredGroups: List<Set<String>>, val excludedLabels: Set<String> = emptySet()) {
+data class KeywordQuery(val terms: List<String>) {
     /** [labels] are the photo's stored labels, in any form. */
-    fun matches(labels: Set<String>): Boolean {
-        val available = labels.mapTo(HashSet(), LabelTaxonomy::normalize)
-        return (requiredGroups.isNotEmpty() || excludedLabels.isNotEmpty()) &&
-            requiredGroups.all { group -> group.any { it in available } } &&
-            excludedLabels.none { it in available }
-    }
-
-    /** Normalised; null when a limit is broken or a required concept is not in [vocabulary] (:17-29). */
-    internal fun validated(vocabulary: Set<String>): KeywordQuery? {
-        if (requiredGroups.isEmpty() && excludedLabels.isEmpty()) return null
-        if (requiredGroups.size > MAX_GROUPS || excludedLabels.size > MAX_EXCLUSIONS) return null
-        if (requiredGroups.any { it.isEmpty() || it.size > MAX_ALTERNATIVES }) return null
-        val groups = requiredGroups.map { group -> group.map(LabelTaxonomy::normalize).filterTo(LinkedHashSet()) { it in vocabulary } }
-        val excluded = excludedLabels.mapTo(LinkedHashSet(), LabelTaxonomy::normalize)
-        // An excluded label absent from the scan stays: it matches nothing, and an exclusion-only query is valid.
-        if (groups.any { it.isEmpty() } || excluded.any { it.isEmpty() }) return null
-        return KeywordQuery(groups, excluded)
-    }
+    fun matches(labels: Set<String>): Boolean =
+        terms.isNotEmpty() && labels.mapTo(HashSet(), LabelTaxonomy::normalize).containsAll(terms)
 
     companion object {
         const val MAX_CHARACTERS = 300
         const val MAX_GROUPS = 8
-        const val MAX_ALTERNATIVES = 8
-        const val MAX_EXCLUSIONS = 16
 
         private val unsupported = setOf("not", "no", "without", "excluding", "except", "or")
         private val connectors = setOf(
@@ -69,7 +51,9 @@ data class KeywordQuery(val requiredGroups: List<Set<String>>, val excludedLabel
             } else {
                 normalized.split('_').filter { it.isNotEmpty() && it !in connectors }
             }
-            return KeywordQuery(terms.map { setOf(it) }).validated(vocabulary)
+            // Null when the term limit is broken or a term is not in [vocabulary] (:17-29). Every term is already normalised.
+            if (terms.isEmpty() || terms.size > MAX_GROUPS || terms.any { it !in vocabulary }) return null
+            return KeywordQuery(terms)
         }
     }
 }

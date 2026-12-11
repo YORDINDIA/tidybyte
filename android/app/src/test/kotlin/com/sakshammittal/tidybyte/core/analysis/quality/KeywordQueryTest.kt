@@ -10,7 +10,7 @@ import org.junit.Test
 class KeywordQueryTest {
     private val vocabulary = setOf("dog", "beach", "hot_dog", "sky", "cat", "food", "pizza", "tree", "car", "bus", "boat")
 
-    private fun groups(text: String) = KeywordQuery.parse(text, vocabulary)?.requiredGroups
+    private fun terms(text: String) = KeywordQuery.parse(text, vocabulary)?.terms
 
     @Test
     fun everyUnsupportedWordRejectsTheSearch() {
@@ -25,14 +25,14 @@ class KeywordQueryTest {
 
     @Test
     fun connectorWordsAreRemoved() {
-        assertEquals(listOf(setOf("dog"), setOf("beach")), groups("Show me photos of a dog on the beach"))
-        assertEquals(listOf(setOf("dog"), setOf("beach")), groups("dog and beach, with pictures"))
+        assertEquals(listOf("dog", "beach"), terms("Show me photos of a dog on the beach"))
+        assertEquals(listOf("dog", "beach"), terms("dog and beach, with pictures"))
     }
 
     @Test
     fun aWholePhraseInTheVocabularyIsOneTerm() {
-        assertEquals(listOf(setOf("hot_dog")), groups("Hot dog"))
-        assertEquals(listOf(setOf("hot_dog")), groups("hot-dog"))
+        assertEquals(listOf("hot_dog"), terms("Hot dog"))
+        assertEquals(listOf("hot_dog"), terms("hot-dog"))
     }
 
     @Test
@@ -45,17 +45,8 @@ class KeywordQueryTest {
     @Test
     fun limitIsEightGroups() {
         val eight = "dog beach sky cat food pizza tree car"
-        assertEquals(8, groups(eight)?.size)
+        assertEquals(8, terms(eight)?.size)
         assertNull(KeywordQuery.parse("$eight bus", vocabulary))
-    }
-
-    @Test
-    fun limitIsSixteenExclusionsAndEightAlternatives() {
-        val dog = listOf(setOf("dog"))
-        assertEquals(16, KeywordQuery(dog, (1..16).map { "x$it" }.toSet()).validated(vocabulary)?.excludedLabels?.size)
-        assertNull(KeywordQuery(dog, (1..17).map { "x$it" }.toSet()).validated(vocabulary))
-        assertEquals(dog, KeywordQuery(listOf((1..7).map { "x$it" }.toSet() + "dog")).validated(vocabulary)?.requiredGroups)
-        assertNull(KeywordQuery(listOf((1..8).map { "x$it" }.toSet() + "dog")).validated(vocabulary))
     }
 
     @Test
@@ -68,11 +59,10 @@ class KeywordQueryTest {
     }
 
     @Test
-    fun matchesNeedEveryGroupAndNoExclusion() {
-        val query = KeywordQuery(listOf(setOf("dog", "cat"), setOf("beach")), setOf("car"))
+    fun matchesNeedEveryTerm() {
+        val query = KeywordQuery(listOf("cat", "beach"))
         assertTrue(query.matches(setOf("Cat", "Beach", "Sky")))
-        assertFalse(query.matches(setOf("dog")))
-        assertFalse(query.matches(setOf("dog", "beach", "car")))
+        assertFalse(query.matches(setOf("cat")))
         assertTrue(checkNotNull(KeywordQuery.parse("hot dog", vocabulary)).matches(setOf("Hot dog")))
         assertFalse(KeywordQuery(emptyList()).matches(setOf("dog")))
     }
