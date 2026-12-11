@@ -84,7 +84,7 @@ class DeepLinkNavigationTest {
             assertEquals(listOf<Route>(Route.Swipe), stack(Tab.Swipe))
             assertEquals(listOf<Route>(Route.Storage), stack(Tab.Storage))
         }
-        storageSavingsRow().assertIsDisplayed()
+        storageSavingsRow() // Waits until the row is scrolled into view and displayed.
 
         open("tidybyte://activity")
         composeRule.runOnIdle {

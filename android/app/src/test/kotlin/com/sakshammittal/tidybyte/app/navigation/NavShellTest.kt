@@ -66,7 +66,7 @@ class NavShellTest {
         composeRule.onAllNodesWithText(text(R.string.duplicates)).onFirst().assertIsDisplayed()
 
         tab(R.string.storage).performClick()
-        storageSavingsRow().assertIsDisplayed()
+        storageSavingsRow() // Waits until the row is scrolled into view and displayed.
 
         tab(R.string.cleanup).performClick()
         composeRule.onNodeWithContentDescription(text(R.string.designsystem_back)).assertIsDisplayed()
@@ -88,7 +88,7 @@ class NavShellTest {
             assertEquals(Tab.Storage, navigator.state.selected)
             assertEquals(listOf<Route>(Route.Storage), navigator.state.currentStack.toList())
         }
-        storageSavingsRow().assertIsDisplayed()
+        storageSavingsRow() // Waits until the row is scrolled into view and displayed.
     }
 
     @Test
