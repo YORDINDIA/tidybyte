@@ -3,7 +3,9 @@ package com.sakshammittal.tidybyte.feature.cleanup.textphotos
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.core.analysis.api.TextAmount
+import com.sakshammittal.tidybyte.core.media.api.AccessState
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
+import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
 import com.sakshammittal.tidybyte.fakes.FakeAccessRepository
 import com.sakshammittal.tidybyte.fakes.FakeCleanupLedger
@@ -65,5 +67,20 @@ class TextPhotosViewModelTest {
         media.emitChange(removedKeys = library.map { it.key }.toSet())
         assertEquals(3, vm.visible.value!!.size)
         assertEquals(3, scans.counts.value[CleanupTool.TextPhotos])
+    }
+
+    /**
+     * A photo favorited since the scan leaves the list, also under partial access. A ViewModel rebuilt from the handle
+     * prunes while it is built, and records the count of the saved age.
+     */
+    @Test
+    fun aNewFavoriteLeavesAndARebuiltViewModelCountsTheSavedAge() {
+        val handle = SavedStateHandle()
+        scanned(handle).chooseAge(TextPhotoAge.TwoWeeks)
+        access.current.value = AccessState(MediaAccess.Partial, canManageMedia = false, canNotify = false)
+        media.library = media.library.map { if (it.id == 1L) it.copy(isFavorite = true) else it }
+        val rebuilt = TextPhotosViewModel(handle, scans, media, access, flow, scope, TextPhotoScanner { null }) { scannedAt }
+        assertEquals(listOf(2L, 3L), rebuilt.visible.value!!.map { it.id }.sorted())
+        assertEquals(2, scans.counts.value[CleanupTool.TextPhotos])
     }
 }

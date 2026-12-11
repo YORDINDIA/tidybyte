@@ -32,7 +32,7 @@ import kotlinx.coroutines.flow.stateIn
  * marks live in [handle] (SAFE-13).
  */
 class SmartCategoriesViewModel(
-    private val handle: SavedStateHandle,
+    handle: SavedStateHandle,
     scans: ScanRepository,
     media: MediaRepository,
     private val access: AccessRepository,
