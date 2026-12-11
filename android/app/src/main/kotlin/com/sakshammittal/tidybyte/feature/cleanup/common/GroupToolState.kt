@@ -12,6 +12,7 @@ import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.api.MutationResult
 import com.sakshammittal.tidybyte.core.media.delete.DeleteOutcome
+import com.sakshammittal.tidybyte.core.platform.SavedKeys
 
 /**
  * What a group tool (duplicates, bursts, similar) keeps over its saved groups (iOS `normalizeGroups`,
@@ -48,13 +49,14 @@ class GroupToolState(private val handle: SavedStateHandle) {
 
     fun select(value: Selection) {
         selection = value
-        handle[SELECTION] = ArrayList(value.keys)
+        // Packed: an adopted result can auto-select 25,000 extras, which as strings pass the Binder limit.
+        handle[SELECTION] = SavedKeys.packSet(value.keys)
     }
 
     /** "Keep as Best": [item] keeps [group]; it and the old keeper leave the selection (SAFE-06). */
     fun pick(group: MediaGroup, item: MediaItem) {
         picks = picks.withKeeper(group, item)
-        handle[PICKS] = ArrayList(picks)
+        handle[PICKS] = SavedKeys.packSet(picks)
         select(selection.keeperChanged(item.key, group.keeperKey))
     }
 
@@ -146,7 +148,7 @@ class GroupToolState(private val handle: SavedStateHandle) {
         const val PICKS = "group.picks"
         const val RESULT_AT = "group.resultAt"
 
-        fun SavedStateHandle.strings(key: String): Set<String> = get<ArrayList<String>>(key).orEmpty().toSet()
+        fun SavedStateHandle.strings(key: String): Set<String> = SavedKeys.unpack(get<Any>(key)).toSet()
 
         /** [MediaGroup]s whose items carry the flag in [favorites] where it has one; the scan's flag otherwise. */
         fun List<MediaGroup>.withFavorites(favorites: Map<String, Boolean>): List<MediaGroup> =

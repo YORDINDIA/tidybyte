@@ -1,5 +1,6 @@
 package com.sakshammittal.tidybyte.feature.swipe.session
 
+import android.os.Parcel
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.core.data.db.AssetFingerprint
@@ -9,6 +10,7 @@ import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.SwipeDecision
 import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
+import com.sakshammittal.tidybyte.core.platform.SavedKeys
 import com.sakshammittal.tidybyte.fakes.mediaItem
 import com.sakshammittal.tidybyte.feature.swipe.deck.DeckAction
 import com.sakshammittal.tidybyte.feature.swipe.deck.DeckCard
@@ -74,7 +76,7 @@ class SavedSessionTest {
         assertEquals(old.map { it.key }, second.pending)
         h.now = 1_000_000
         second.swipe(DeckAction.Delete)
-        assertEquals(listOf(keys[0]), handle.get<ArrayList<String>>("marks"))
+        assertEquals(listOf(keys[0]), SavedKeys.unpack(handle.get<Any>("marks")))
         val third = h.started(handle = handle.restored())
         assertEquals(old.map { it.key } + keys[0], third.pending)
         assertEquals(keys.drop(1), third.cardKeys)
@@ -86,7 +88,25 @@ class SavedSessionTest {
         harness().started().swipe(DeckAction.Delete)
         val handle = SavedStateHandle()
         h.started(handle = handle).swipe(DeckAction.Delete)
-        assertEquals(keys.take(2), handle.get<ArrayList<String>>("marks"))
+        assertEquals(keys.take(2), SavedKeys.unpack(handle.get<Any>("marks")))
+    }
+
+    /** Binder limit: marks go into saved state packed, so 5,000 of them take a few dozen KB, and they come back whole. */
+    @Test
+    fun marksAtTheSavedStateCapSaveCompactlyAndComeBack() = runTest {
+        val old = (100_000L until 105_000L).map { mediaItem(it, dateTakenMs = 1) }
+        harness(library + old)
+        old.forEachIndexed { i, item -> h.deck.record("allMedia", AssetFingerprint.of(item), DeckDecision.Marked, null, item.relativePath, "old", i.toLong()) }
+        val handle = SavedStateHandle()
+        h.started(handle = handle)
+        val parcel = Parcel.obtain()
+        try {
+            parcel.writeValue(handle.get<Any>("marks"))
+            assertTrue("saved ${parcel.dataSize()} bytes", parcel.dataSize() < 64 * 1024)
+        } finally {
+            parcel.recycle()
+        }
+        assertEquals(old.map { it.key }, h.started(handle = handle.restored()).pending)
     }
 
     @Test
