@@ -112,17 +112,13 @@ class DuplicatesViewModel(
                 loaded = true
             }
         }
-        viewModelScope.launch { media.changes.collect { prune() } }
+        viewModelScope.launch { media.changes.collect { groupState.changed(it, media, access) } }
         viewModelScope.launch {
             // A grant of full access makes "gone" knowable again.
-            access.state.collect { if (it.media == MediaAccess.Full) prune() }
+            access.state.collect { if (it.media == MediaAccess.Full) groupState.prune(media, access) }
         }
     }
 
-    private suspend fun prune() {
-        val result = saved?.value ?: return
-        groupState.prune(result.items(), media, access)
-    }
 
     private fun DuplicateResult.items() = (exact + visual).flatMap { it.items }
 

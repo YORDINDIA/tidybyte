@@ -47,10 +47,10 @@ class GroupToolStateTest {
     fun safe05_aMarkLeavesWhenItsPhotoBecomesAFavorite() = runBlocking {
         adopt()
         favorite(2)
-        state.prune(saved.items, media, access)
+        state.prune(media, access)
         assertEquals(setOf(items[2].key, items[3].key), state.selection.keys)
         state.select(state.selection.toggle(items[1].key, live()))
-        state.prune(saved.items, media, access)
+        state.prune(media, access)
         assertTrue(items[1].key in state.selection)
     }
 
@@ -71,11 +71,47 @@ class GroupToolStateTest {
         adopt()
         media.library = emptyList()
         media.reconciliationUnavailable = true
-        state.prune(saved.items, media, access)
+        state.prune(media, access)
         assertEquals(4, live().items.size)
         media.reconciliationUnavailable = false
-        state.prune(saved.items, media, access)
+        state.prune(media, access)
         assertTrue(state.live(listOf(saved.group())).isEmpty())
+    }
+
+    private suspend fun change(removed: Set<String> = emptySet(), changed: Set<String> = emptySet()) {
+        media.emitChange(removed, changed)
+        state.changed(media.changes.replayCache.single(), media, access)
+    }
+
+    /** A library change reads back only the result keys it names: a removal leaves, a restore returns. */
+    @Test
+    fun aChangeReadsOnlyTheKeysItNames() = runBlocking {
+        adopt()
+        media.itemReads.clear()
+        change(removed = setOf(items[3].key, "external_primary:99"))
+        assertEquals(listOf(setOf(items[3].key)), media.itemReads)
+        assertEquals(3, live().items.size)
+        media.library = media.library + items[3]
+        change(changed = setOf(items[3].key))
+        assertEquals(4, live().items.size)
+        media.itemReads.clear()
+        change(changed = setOf("external_primary:99"))
+        assertTrue(media.itemReads.isEmpty())
+    }
+
+    /** A change after a missed one, or a version change, reads every key again. */
+    @Test
+    fun aMissedChangeReadsEverything() = runBlocking {
+        adopt()
+        media.emitChange(removedKeys = setOf(items[3].key))
+        media.itemReads.clear()
+        change(changed = setOf(items[2].key))
+        assertEquals(listOf(items.map { it.key }.toSet()), media.itemReads)
+        assertEquals(3, live().items.size)
+        media.itemReads.clear()
+        media.emitChange(versionChanged = true)
+        state.changed(media.changes.replayCache.single(), media, access)
+        assertEquals(listOf(items.map { it.key }.toSet()), media.itemReads)
     }
 
     /** SAFE-06: after the keeper leaves the library, Keep as Best on another photo does not mark the keeper the ladder picked. */
@@ -83,7 +119,7 @@ class GroupToolStateTest {
     fun safe06_aPickAfterThePrunedKeeperLeavesTheNewKeeperUnmarked() = runBlocking {
         adopt()
         media.library = media.library.filter { it.id != 1L }
-        state.prune(saved.items, media, access)
+        state.prune(media, access)
         val group = live()
         val ladderKeeper = group.keeperKey
         assertTrue(ladderKeeper in state.selection)

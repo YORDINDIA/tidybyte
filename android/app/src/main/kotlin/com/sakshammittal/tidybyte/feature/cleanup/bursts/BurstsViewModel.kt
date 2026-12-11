@@ -141,14 +141,10 @@ class BurstsViewModel(
                 loaded = true
             }
         }
-        viewModelScope.launch { media.changes.collect { prune() } }
-        viewModelScope.launch { access.state.collect { if (it.media == MediaAccess.Full) prune() } }
+        viewModelScope.launch { media.changes.collect { groupState.changed(it, media, access) } }
+        viewModelScope.launch { access.state.collect { if (it.media == MediaAccess.Full) groupState.prune(media, access) } }
     }
 
-    private suspend fun prune() {
-        val result = saved?.value ?: return
-        groupState.prune(result.items(), media, access)
-    }
 
     private fun BurstResult.items() = groups.flatMap { it.items }
 

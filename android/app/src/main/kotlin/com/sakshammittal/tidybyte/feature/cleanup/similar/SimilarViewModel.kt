@@ -140,10 +140,10 @@ class SimilarViewModel(
                 loaded = true
             }
         }
-        viewModelScope.launch { media.changes.collect { prune() } }
+        viewModelScope.launch { media.changes.collect { groupState.changed(it, media, access) } }
         viewModelScope.launch {
             // A grant of full access makes "gone" knowable again.
-            access.state.collect { if (it.media == MediaAccess.Full) prune() }
+            access.state.collect { if (it.media == MediaAccess.Full) groupState.prune(media, access) }
         }
         // shortcut: an older settings emission can land just after setWindow and hold the old window for a few ms; count
         // the writes in flight and skip emissions until they end if a scan ever starts with a stale window.
@@ -152,10 +152,6 @@ class SimilarViewModel(
         }
     }
 
-    private suspend fun prune() {
-        val result = saved?.value ?: return
-        groupState.prune(result.items(), media, access)
-    }
 
     private fun SimilarResult.items() = groups.flatMap { it.group.items }
 

@@ -327,6 +327,16 @@ class BlurryScanTest {
         assertEquals(listOf(4L), vm.shown())
     }
 
+    /** A library change reads back only the result's photos it names, not the whole result. */
+    @Test
+    fun aChangeReadsOnlyThePhotosItNames() = runBlocking {
+        val vm = scanned()
+        media.itemReads.clear()
+        media.emitChange(removedKeys = setOf(key(1), key(5)))
+        assertEquals(listOf(setOf(key(1))), media.itemReads)
+        assertEquals(listOf(4L), vm.shown())
+    }
+
     /** A read the provider could not answer (a null cursor) does not empty the list or the count. */
     @Test
     fun anUnansweredReadKeepsTheList() = runBlocking {

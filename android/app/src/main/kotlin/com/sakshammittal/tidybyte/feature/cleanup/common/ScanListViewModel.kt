@@ -6,6 +6,7 @@ import com.sakshammittal.tidybyte.core.data.api.Saved
 import com.sakshammittal.tidybyte.core.data.api.ScanRepository
 import com.sakshammittal.tidybyte.core.media.api.AccessRepository
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
+import com.sakshammittal.tidybyte.core.media.api.LibraryChange
 import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
@@ -46,8 +47,11 @@ abstract class ScanListViewModel<R : Any>(
     /** The saved result; null while there is none. */
     val saved: StateFlow<Saved<R>?> = savedState.asStateFlow()
 
-    /** [stale] on the last check. */
+    /** [stale] on the last check of each item. */
     private var gone = emptySet<String>()
+
+    /** The library epoch [gone] is current to; null = read everything on the next change. */
+    private var readEpoch: Int? = null
 
     /** Trashed or dropped by this tool's delete, until a Restore. */
     // shortcut: kept in memory as in GroupToolState, so under partial access a new screen (or process death) shows the
@@ -72,7 +76,7 @@ abstract class ScanListViewModel<R : Any>(
                 prune()
             }
         }
-        viewModelScope.launch { media.changes.collect { prune() } }
+        viewModelScope.launch { media.changes.collect { changed(it) } }
         // A grant of full access makes "gone" knowable again.
         viewModelScope.launch { access.state.collect { if (it.media == MediaAccess.Full) prune() } }
     }
@@ -89,22 +93,51 @@ abstract class ScanListViewModel<R : Any>(
 
     /**
      * The saved [items] to leave out, given [now], what the library returned for them by key. By default the ones not
-     * found under [full] access: under partial access a missing key is not gone (SAFE-17). Runs during the base `init`,
-     * so it must not read a subclass field.
+     * found under [full] access: under partial access a missing key is not gone (SAFE-17). Item by item, so a change can
+     * check only the items it names. Runs during the base `init`, so it must not read a subclass field.
      */
     protected open fun stale(items: List<SavedItem>, now: Map<String, MediaItem>, full: Boolean): Set<String> =
         if (full) items.mapTo(HashSet()) { it.key } - now.keys else emptySet()
 
-    /** Reads the result's keys again. A read the provider could not answer changes nothing. */
+    /** Reads every item of the result again: on a new result, and when full access is granted. */
     private suspend fun prune() {
         val result = savedState.value?.value ?: return
+        val epoch = media.epoch.value
+        readEpoch = null
         val full = access.state.value.media == MediaAccess.Full
         if (!full && !checksWithoutFullAccess) return
         val items = itemsOf(result)
         val now = media.itemsForReconciliation(items.map { it.key }) ?: return
-        val found = stale(items, now, full)
-        if (found == gone) return
-        gone = found
+        readEpoch = epoch
+        update(stale(items, now, full))
+    }
+
+    /**
+     * A library [change]: checks only the result's items it names (AGENTS.md "Patch lists from LibraryChange IDs"). A
+     * version or visibility change, or a missed change, can hide others, so those read everything.
+     */
+    private suspend fun changed(change: LibraryChange) {
+        val result = savedState.value?.value ?: return
+        val last = readEpoch
+        if (last != null && change.epoch <= last) return
+        if (last == null || change.versionChanged || change.visibilityChanged || change.epoch != last + 1) return prune()
+        readEpoch = change.epoch
+        val full = access.state.value.media == MediaAccess.Full
+        val named = change.changedKeys + change.removedKeys
+        val items = itemsOf(result).filter { it.key in named }
+        if (items.isEmpty() || (!full && !checksWithoutFullAccess)) return
+        val now = media.itemsForReconciliation(items.map { it.key })
+        if (now == null) {
+            readEpoch = null
+            return
+        }
+        update(gone - items.mapTo(HashSet()) { it.key } + stale(items, now, full))
+    }
+
+    /** [stale] is what the last read found. */
+    private fun update(stale: Set<String>) {
+        if (stale == gone) return
+        gone = stale
         republish()
         recordCount()
     }
