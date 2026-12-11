@@ -1,9 +1,6 @@
 package com.sakshammittal.tidybyte.core.analysis.motion
 
-import androidx.exifinterface.media.ExifInterface
 import com.sakshammittal.tidybyte.core.analysis.api.MotionPhotoInfo
-import java.io.File
-import java.io.FileOutputStream
 import java.io.IOException
 import java.io.OutputStream
 
@@ -29,23 +26,14 @@ object MotionPhotoStrip {
         copy(source, segment.offset + segment.length, videoStart, out)
     }
 
-    /** Copies only the embedded video, for playback. [info] must come from [MotionPhotoParser.parse] on the same [source]. */
+    /**
+     * Copies only the embedded video, for playback. [info] can come from an earlier parse, and the file can change in place
+     * since then, so [source] is parsed again: a different result throws [IOException].
+     */
     fun writeVideo(source: ByteSource, info: MotionPhotoInfo, out: OutputStream) {
+        if (MotionPhotoParser.parse(source) != info) throw IOException("the file changed since it was parsed")
         val start = source.length - info.videoOffsetFromEnd
         copy(source, start, start + info.videoLength, out)
-    }
-
-    /**
-     * SP13 variant, not the default (AGENTS.md: a platform behaviour waits for its spike). Writes the bytes before the video
-     * to [file], then `ExifInterface.TAG_XMP` replaces the XMP. ExifInterface 1.4.x writes into the existing XMP segment.
-     */
-    fun writeWithExifInterface(source: ByteSource, info: MotionPhotoInfo, file: File) {
-        val videoStart = source.length - info.videoOffsetFromEnd
-        val segment = MotionPhotoParser.xmpSegment(source) ?: throw IOException("no XMP segment")
-        FileOutputStream(file).use { copy(source, 0, videoStart, it) }
-        val exif = ExifInterface(file)
-        exif.setAttribute(ExifInterface.TAG_XMP, rewriteXmp(segment.xmp))
-        exif.saveAttributes()
     }
 
     /**
@@ -85,6 +73,7 @@ object MotionPhotoStrip {
         text.substring(0, from) + blank(text.substring(from, to)) + text.substring(to)
 
     private fun copy(source: ByteSource, from: Long, to: Long, out: OutputStream) {
+        if (from < 0 || from > to || to > source.length) throw IOException("range $from..$to is outside the file")
         var at = from
         while (at < to) {
             val bytes = source.read(at, minOf(CHUNK.toLong(), to - at).toInt())

@@ -37,10 +37,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 /**
- * AND-34 on a device (SP11, SP13). It runs against the seeded Motion Photo that `scripts/fixtures/seed.py` writes to
- * `DCIM/TBSeed/MotionPhotos/`. It checks the parser, that ExoPlayer reports a video track for the extracted video, that the
- * still is smaller by the video length with no motion left, and the SP13 ExifInterface write. The trash dialog is a manual
- * QA step, because the system shows it. Logs `SPIKE SP11` and `SPIKE SP13` lines. Not run in this change.
+ * AND-34 on a device (SP11). It runs against the seeded Motion Photo that `scripts/fixtures/seed.py` writes to
+ * `DCIM/TBSeed/MotionPhotos/`. It checks the parser, that ExoPlayer reports a video track for the extracted video, and that
+ * the still is smaller by the video length with no motion left. The trash dialog is a manual QA step, because the system
+ * shows it. Logs `SPIKE SP11` lines. Not run in this change.
  */
 @RunWith(AndroidJUnit4::class)
 class MotionPhotoConvertDeviceTest {
@@ -78,12 +78,6 @@ class MotionPhotoConvertDeviceTest {
         assertEquals(item.sizeBytes - info.videoLength, still.length())
         assertNull("no video left in the still", parseFile(still))
         Log.i(TAG, "SPIKE SP11 still=${still.length()} original=${item.sizeBytes}")
-
-        // SP13: the ExifInterface write, on the same source.
-        val viaExif = File(Spike.ctx.cacheDir, "motion_still_exif.jpg")
-        Spike.ctx.withMotionBytes(item) { source -> MotionPhotoStrip.writeWithExifInterface(source, info, viaExif) }
-        assertNull("ExifInterface variant leaves no motion", parseFile(viaExif))
-        Log.i(TAG, "SPIKE SP13 exifInterfaceStill=${viaExif.length()}")
     }
 
     private fun parseFile(file: File) = RandomAccessFile(file, "r").use { MotionPhotoParser.parse(FileChannelSource(it.channel)) }
