@@ -192,6 +192,22 @@ class MoveApplyTest {
         assertTrue(h.requests.isEmpty())
     }
 
+    /** SAFE-14: a failed MediaStore read is an error, not "every file is gone"; every row stays queued. */
+    @Test
+    fun safe14_failedReadKeepsEveryRowQueued() = runTest {
+        val items = h.library(2)
+        h.file(items)
+        h.media.reconciliationUnavailable = true
+        val result = h.engine.applyPendingMoves()
+        assertNotNull(result.error)
+        assertTrue(result.dropped.isEmpty())
+        assertTrue(h.requests.isEmpty())
+        items.forEach {
+            assertEquals(MoveState.Queued, h.stateOf(it))
+            assertEquals("DCIM/Camera/", h.pathOf(it))
+        }
+    }
+
     /** SAFE-14: undo after apply sends a new write request and moves the file back; the row goes. */
     @Test
     fun safe14_reverseMoveSendsNewRequestAndReturnsTheFile() = runTest {
