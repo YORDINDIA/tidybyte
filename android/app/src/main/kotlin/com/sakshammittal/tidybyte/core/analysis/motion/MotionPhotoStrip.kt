@@ -10,6 +10,12 @@ import java.io.OutputStream
  */
 object MotionPhotoStrip {
     private const val CHUNK = 64 * 1024
+    private val FLAG_ELEMENT = Regex("""(<\w+:(?:MotionPhoto|MicroVideo)\s*>\s*)1(\s*</\w+:(?:MotionPhoto|MicroVideo)\s*>)""")
+    private val FLAG_ATTRIBUTE = Regex("""((?<![\w:.])\w+:(?:MotionPhoto|MicroVideo)\s*=\s*")1(")""")
+    private val OFFSET_ATTRIBUTE = Regex("""\s+\w+:(?:MicroVideoOffset|MicroVideoPresentationTimestampUs|MotionPhotoPresentationTimestampUs)\s*=\s*"[^"]*"""")
+    private val OFFSET_ELEMENT = Regex("""\s*<\w+:(?:MicroVideoOffset|MicroVideoPresentationTimestampUs|MotionPhotoPresentationTimestampUs)\s*>[^<]*</\w+:(?:MicroVideoOffset|MicroVideoPresentationTimestampUs|MotionPhotoPresentationTimestampUs)\s*>""")
+    private val WRAP_OPEN = Regex("""<rdf:li\b[^>]*>\s*$""")
+    private val WRAP_CLOSE = Regex("""^\s*</rdf:li>""")
 
     /**
      * Default. Copies the bytes before the video and replaces the XMP APP1 segment by hand. Every other segment, EXIF
@@ -41,14 +47,10 @@ object MotionPhotoStrip {
      * `Container:Item` blanked with its `rdf:li` wrapper. Every other property is kept. The length does not change.
      */
     internal fun rewriteXmp(xmp: String): String {
-        var out = Regex("""(<\w+:(?:MotionPhoto|MicroVideo)\s*>\s*)1(\s*</\w+:(?:MotionPhoto|MicroVideo)\s*>)""")
-            .replace(xmp) { it.groupValues[1] + "0" + it.groupValues[2] }
-        out = Regex("""((?<![\w:.])\w+:(?:MotionPhoto|MicroVideo)\s*=\s*")1(")""")
-            .replace(out) { it.groupValues[1] + "0" + it.groupValues[2] }
-        out = Regex("""\s+\w+:(?:MicroVideoOffset|MicroVideoPresentationTimestampUs|MotionPhotoPresentationTimestampUs)\s*=\s*"[^"]*"""")
-            .replace(out) { blank(it.value) }
-        out = Regex("""\s*<\w+:(?:MicroVideoOffset|MicroVideoPresentationTimestampUs|MotionPhotoPresentationTimestampUs)\s*>[^<]*</\w+:(?:MicroVideoOffset|MicroVideoPresentationTimestampUs|MotionPhotoPresentationTimestampUs)\s*>""")
-            .replace(out) { blank(it.value) }
+        var out = FLAG_ELEMENT.replace(xmp) { it.groupValues[1] + "0" + it.groupValues[2] }
+        out = FLAG_ATTRIBUTE.replace(out) { it.groupValues[1] + "0" + it.groupValues[2] }
+        out = OFFSET_ATTRIBUTE.replace(out) { blank(it.value) }
+        out = OFFSET_ELEMENT.replace(out) { blank(it.value) }
         return removeVideoItem(out)
     }
 
@@ -57,8 +59,8 @@ object MotionPhotoStrip {
             ?: return xmp
         val start = xmp.indexOf(item)
         val end = start + item.length
-        val wrapOpen = Regex("""<rdf:li\b[^>]*>\s*$""").find(xmp.substring(0, start))
-        val wrapClose = Regex("""^\s*</rdf:li>""").find(xmp.substring(end))
+        val wrapOpen = WRAP_OPEN.find(xmp.substring(0, start))
+        val wrapClose = WRAP_CLOSE.find(xmp.substring(end))
         return if (wrapOpen != null && wrapClose != null) {
             blankRange(xmp, wrapOpen.range.first, end + wrapClose.value.length)
         } else {

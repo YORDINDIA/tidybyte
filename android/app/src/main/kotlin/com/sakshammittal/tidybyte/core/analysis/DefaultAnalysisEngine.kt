@@ -1,10 +1,7 @@
 package com.sakshammittal.tidybyte.core.analysis
 
-import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
 import android.graphics.Bitmap
-import android.provider.MediaStore
 import android.util.Log
 import com.sakshammittal.tidybyte.core.analysis.api.AnalysisEngine
 import com.sakshammittal.tidybyte.core.analysis.api.MotionPhotoInfo
@@ -14,6 +11,7 @@ import com.sakshammittal.tidybyte.core.analysis.ml.MlKitFaces
 import com.sakshammittal.tidybyte.core.analysis.ml.MlKitLabels
 import com.sakshammittal.tidybyte.core.analysis.ml.MlKitText
 import com.sakshammittal.tidybyte.core.analysis.motion.MotionPhotoParser
+import com.sakshammittal.tidybyte.core.analysis.motion.originalBytesUri
 import com.sakshammittal.tidybyte.core.analysis.motion.withMotionBytes
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import java.io.IOException
@@ -41,10 +39,7 @@ class DefaultAnalysisEngine(
     }
 
     /** Original bytes when `ACCESS_MEDIA_LOCATION` is granted; else the redacted bytes, the same for every item. */
-    override suspend fun sha256(item: MediaItem): String? {
-        val original = context.checkSelfPermission(Manifest.permission.ACCESS_MEDIA_LOCATION) == PackageManager.PERMISSION_GRANTED
-        return sha256(context.contentResolver, if (original) MediaStore.setRequireOriginal(item.uri) else item.uri)
-    }
+    override suspend fun sha256(item: MediaItem): String? = sha256(context.contentResolver, context.originalBytesUri(item))
 
     override suspend fun embedding(bitmap: Bitmap): FloatArray? = withContext(Dispatchers.Default) { embedder.value?.embed(bitmap) }
 

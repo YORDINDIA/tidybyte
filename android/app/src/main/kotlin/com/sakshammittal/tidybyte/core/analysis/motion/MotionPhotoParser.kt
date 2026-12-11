@@ -92,29 +92,40 @@ object MotionPhotoParser {
             if (head[0] != 0xFF.toByte() || marker == SOS) return null
             val length = ((head[2].toInt() and 0xFF) shl 8) or (head[3].toInt() and 0xFF)
             if (length < 2) return null
-            if (marker == APP1 && length - 2 >= XMP_PREFIX.size) {
-                val body = source.read(pos + 4, length - 2)
-                if (body.size >= XMP_PREFIX.size && body.sliceArray(0 until XMP_PREFIX.size).contentEquals(XMP_PREFIX)) {
-                    val xmp = String(body, XMP_PREFIX.size, body.size - XMP_PREFIX.size, Charsets.UTF_8)
-                    return XmpSegment(pos, 2 + length, xmp)
-                }
+            // The prefix comes first, so an EXIF APP1 (often tens of KB with its thumbnail) is never read in full.
+            if (marker == APP1 && length - 2 >= XMP_PREFIX.size && source.read(pos + 4, XMP_PREFIX.size).contentEquals(XMP_PREFIX)) {
+                val start = pos + 4 + XMP_PREFIX.size
+                val xmp = String(source.read(start, length - 2 - XMP_PREFIX.size), Charsets.UTF_8)
+                return XmpSegment(pos, 2 + length, xmp)
             }
             pos += 2 + length
         }
         return null
     }
 
-    /** Each `Container:Item` element, self-closing or with children. */
-    internal fun containerItems(xmp: String): List<String> =
+    private val CONTAINER_ITEM =
         Regex("""<Container:Item\b[^>]*/>|<Container:Item\b[^>]*>.*?</Container:Item>""", RegexOption.DOT_MATCHES_ALL)
-            .findAll(xmp).map { it.value }.toList()
+
+    /** Each `Container:Item` element, self-closing or with children. */
+    internal fun containerItems(xmp: String): List<String> = CONTAINER_ITEM.findAll(xmp).map { it.value }.toList()
 
     private fun size(text: String, local: String): Long? = value(text, local)?.toLongOrNull()?.takeIf { it >= 0 }
 
+    /** The attribute-form and element-form patterns of one local name. Any prefix matches. */
+    private fun patterns(local: String): Pair<Regex, Regex> {
+        val name = "\\w+:$local"
+        return Regex("""(?<![\w:.])$name\s*=\s*"([^"]*)"""") to Regex("""<$name\s*>\s*([^<]*?)\s*</""")
+    }
+
+    /** The patterns of every name [parse] reads, compiled once. Read-only, so parses on several threads can share it. */
+    private val KNOWN = listOf(
+        "MotionPhoto", "MicroVideo", "Semantic", "Length", "Padding", "MicroVideoOffset",
+        "MotionPhotoPresentationTimestampUs", "MicroVideoPresentationTimestampUs",
+    ).associateWith { patterns(it) }
+
     /** The value of an XMP property by local name, in attribute form or element form. Any prefix matches. */
     internal fun value(text: String, local: String): String? {
-        val name = "\\w+:$local"
-        return Regex("""(?<![\w:.])$name\s*=\s*"([^"]*)"""").find(text)?.groupValues?.get(1)
-            ?: Regex("""<$name\s*>\s*([^<]*?)\s*</""").find(text)?.groupValues?.get(1)
+        val (attribute, element) = KNOWN[local] ?: patterns(local)
+        return attribute.find(text)?.groupValues?.get(1) ?: element.find(text)?.groupValues?.get(1)
     }
 }
