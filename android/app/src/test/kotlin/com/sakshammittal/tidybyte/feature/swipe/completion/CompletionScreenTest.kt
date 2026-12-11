@@ -334,4 +334,21 @@ class CompletionScreenTest {
         shown(text(R.string.session_complete))
         shown(text(R.string.share_tidybyte))
     }
+
+    @Test
+    fun keepAllAfterAnErrorHidesTheErrorBanner() {
+        val vm = open(items = library.take(1), mutations = { harness ->
+            object : MediaMutations by harness.mutations {
+                override suspend fun trash(items: Collection<MediaItem>) =
+                    MutationResult(items.map { it.key }.toSet(), emptySet(), declined = false, error = IllegalStateException("Disk full"))
+            }
+        })
+        vm.act { decide(top, DeckAction.Delete) }
+        composeRule.onNodeWithText(plural(R.plurals.delete_n_item, 1)).performScrollTo().performClick()
+        composeRule.awaitMain { vm.deletionError != null && !vm.committing }
+        composeRule.onNodeWithText(text(R.string.deletion_error)).assertIsDisplayed()
+        composeRule.onNodeWithText(text(R.string.keep_all_items)).performScrollTo().performClick()
+        composeRule.awaitMain { vm.pending.isEmpty() }
+        absent(text(R.string.deletion_error))
+    }
 }

@@ -438,6 +438,8 @@ class SwipeSessionViewModel(
         val gone = keys.toSet() intersect pending.toSet()
         if (gone.isEmpty()) return
         savePending(pending.filterNot { it in gone })
+        // Nothing left to retry: the "Deletion Error" banner goes with the last mark.
+        if (pending.isEmpty()) dismissError()
         history = saveHistory(history.filterNot { it.kind == DeckDecision.Marked && it.key in gone })
         serial(appScope) { deckKey?.let { deck.remove(gone, it) } }
     }
