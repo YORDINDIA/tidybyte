@@ -171,6 +171,21 @@ final class LanguageSwitchUITests: XCTestCase {
 
     // MARK: - The flow
 
+    func testCanadianFrenchOnboardingUsesItsOwnRegionalBundle() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uitest-reset-onboarding", "-AppleLanguages", "(fr-CA)", "-AppleLocale", "fr_CA"]
+        app.launch()
+
+        // France French uses different wording for this title, so a fallback
+        // to the base French bundle must not pass.
+        XCTAssertTrue(app.staticTexts["Parcourez votre photothèque"].waitForExistence(timeout: timeout))
+        XCTAssertTrue(app.buttons["Ignorer"].exists)
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "iOS Canadian French onboarding"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
     /// Claim 1: the Cleanup grid's tool name is built in code, and it re-resolves
     /// in place. This is the string the `.id` key was added for.
     func testSwitchingLanguageRerendersCodeBuiltTextInPlace() {

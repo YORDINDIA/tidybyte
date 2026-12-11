@@ -54,6 +54,10 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
     case swedish = "sv"
     case urdu = "ur"
     case odia = "or"
+    case englishAustralia = "en-AU"
+    case englishCanada = "en-CA"
+    case englishUnitedKingdom = "en-GB"
+    case frenchCanada = "fr-CA"
 
     var id: String { rawValue }
 
@@ -112,6 +116,22 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
         case .swedish: "Svenska"
         case .urdu: "اردو"
         case .odia: "ଓଡ଼ିଆ"
+        case .englishAustralia: "English (Australia)"
+        case .englishCanada: "English (Canada)"
+        case .englishUnitedKingdom: "English (U.K.)"
+        case .frenchCanada: "Français (Canada)"
+        }
+    }
+
+    /// The SwiftUI text environment must keep the selected bundle's language
+    /// and region for language families with several shipped variants.
+    var regionalTextLocale: Locale? {
+        switch self {
+        case .english, .englishAustralia, .englishCanada, .englishUnitedKingdom,
+             .french, .frenchCanada:
+            Locale(identifier: rawValue)
+        default:
+            nil
         }
     }
 
@@ -140,22 +160,18 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
     /// Maps a single BCP-47 identifier onto a shipped language, ignoring region
     /// and script subtags that we do not differentiate on.
     ///
-    /// Two cases get special handling:
-    ///
-    /// - `pt-BR` is the only Portuguese we ship, so every Portuguese variant
-    ///   resolves to it.
-    /// - Chinese resolves by script, then by region. An explicit script wins.
-    ///   Otherwise Taiwan, Hong Kong, and Macao resolve to Traditional; other
-    ///   Chinese preferences resolve to Simplified.
+    /// Supported English and French regions resolve to their own bundles.
+    /// Other regional tags use the shipped base language; Portuguese resolves
+    /// to Brazilian Portuguese. Chinese resolves by script, then by region.
     static func match(identifier: String) -> AppLanguage? {
         let tag = identifier.replacingOccurrences(of: "_", with: "-")
         let parts = tag.split(separator: "-").map(String.init)
         guard let base = parts.first?.lowercased() else { return nil }
 
+        // A singleton starts an extension or private-use suffix. Its values
+        // cannot select the language's script or region.
+        let subtags = parts.dropFirst().prefix { $0.count > 1 }.map { $0.lowercased() }
         if base == "zh" {
-            // A singleton starts an extension or private-use suffix. Its values
-            // cannot select the language’s script or region.
-            let subtags = parts.dropFirst().prefix { $0.count > 1 }.map { $0.lowercased() }
             if subtags.contains("hant") { return .chineseTraditional }
             // An explicit script wins over the region, including zh-Hans-HK.
             if subtags.contains("hans") { return .chineseSimplified }
@@ -165,8 +181,15 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
             return .chineseSimplified
         }
 
+        let region = subtags.first { $0.count == 2 && $0.utf8.allSatisfy { $0 >= 97 && $0 <= 122 } }
         switch base {
-        case "en": return .english
+        case "en":
+            switch region {
+            case "au": return .englishAustralia
+            case "ca": return .englishCanada
+            case "gb": return .englishUnitedKingdom
+            default: return .english
+            }
         case "hi": return .hindi
         case "bn": return .bengali
         case "ta": return .tamil
@@ -177,7 +200,7 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
         case "ml": return .malayalam
         case "pa": return .punjabi
         case "es": return .spanish
-        case "fr": return .french
+        case "fr": return region == "ca" ? .frenchCanada : .french
         case "de": return .german
         case "pt": return .portugueseBrazil
         case "it": return .italian

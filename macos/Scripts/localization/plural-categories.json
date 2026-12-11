@@ -90,5 +90,22 @@
     "one",
     "two",
     "other"
+  ],
+  "en-AU": [
+    "one",
+    "other"
+  ],
+  "en-CA": [
+    "one",
+    "other"
+  ],
+  "en-GB": [
+    "one",
+    "other"
+  ],
+  "fr-CA": [
+    "one",
+    "many",
+    "other"
   ]
 }

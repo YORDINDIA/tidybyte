@@ -108,6 +108,8 @@ jobs:
         #   NotificationSchedulerTests  UNUserNotificationCenter authorization
         #                           never completes without a notification
         #                           session.
+        env:
+          TEST_RUNNER_TIDYBYTE_MAC_LOCALE_SCREENSHOTS: ${{ runner.temp }}/tidybyte-macos-locale-screenshots
         run: xcodebuild -scheme Tidybyte-Package -destination 'platform=macOS' -skip-testing:MacOSCleanerTests/NearDuplicateTests -skip-testing:MacOSCleanerTests/NotificationSchedulerTests test 2>&1 | tee test.log
 
       - name: MCP end-to-end (fold and undo on APFS)
@@ -136,6 +138,15 @@ jobs:
           assert plistlib.loads(entitlements)["com.apple.security.cs.disable-library-validation"] is True
           PYTHON
           python3 Scripts/localization/check-compiled-catalogs.py .build/Tidybyte.app
+
+      - name: Upload localized settings screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-localized-settings
+          path: ${{ runner.temp }}/tidybyte-macos-locale-screenshots/*.png
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Upload test log
         if: always()

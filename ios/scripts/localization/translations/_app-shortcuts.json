@@ -787,5 +787,89 @@
     "Show my savings in ${applicationName}": [
       "${applicationName}ରେ ମୁଁ କେତେ ଜାଗା ବଞ୍ଚାଇଛି ଦେଖାଅ"
     ]
+  },
+  "en-AU": {
+    "Start a cleanup session with ${applicationName}": [
+      "Start a cleanup session with ${applicationName}",
+      "Clean up photos with ${applicationName}",
+      "Tidy my photos with ${applicationName}"
+    ],
+    "Show storage in ${applicationName}": [
+      "Show storage in ${applicationName}",
+      "Check my storage with ${applicationName}"
+    ],
+    "Clean screenshots with ${applicationName}": [
+      "Clean screenshots with ${applicationName}"
+    ],
+    "How much can I free with ${applicationName}": [
+      "How much can I free with ${applicationName}",
+      "Check free space with ${applicationName}"
+    ],
+    "Show my savings in ${applicationName}": [
+      "Show my savings in ${applicationName}"
+    ]
+  },
+  "en-CA": {
+    "Start a cleanup session with ${applicationName}": [
+      "Start a cleanup session with ${applicationName}",
+      "Clean up photos with ${applicationName}",
+      "Tidy my photos with ${applicationName}"
+    ],
+    "Show storage in ${applicationName}": [
+      "Show storage in ${applicationName}",
+      "Check my storage with ${applicationName}"
+    ],
+    "Clean screenshots with ${applicationName}": [
+      "Clean screenshots with ${applicationName}"
+    ],
+    "How much can I free with ${applicationName}": [
+      "How much can I free with ${applicationName}",
+      "Check free space with ${applicationName}"
+    ],
+    "Show my savings in ${applicationName}": [
+      "Show my savings in ${applicationName}"
+    ]
+  },
+  "en-GB": {
+    "Start a cleanup session with ${applicationName}": [
+      "Start a cleanup session with ${applicationName}",
+      "Clean up photos with ${applicationName}",
+      "Tidy my photos with ${applicationName}"
+    ],
+    "Show storage in ${applicationName}": [
+      "Show storage in ${applicationName}",
+      "Check my storage with ${applicationName}"
+    ],
+    "Clean screenshots with ${applicationName}": [
+      "Clean screenshots with ${applicationName}"
+    ],
+    "How much can I free with ${applicationName}": [
+      "How much can I free with ${applicationName}",
+      "Check free space with ${applicationName}"
+    ],
+    "Show my savings in ${applicationName}": [
+      "Show my savings in ${applicationName}"
+    ]
+  },
+  "fr-CA": {
+    "Start a cleanup session with ${applicationName}": [
+      "Démarre une séance de nettoyage avec ${applicationName}",
+      "Nettoie les photos avec ${applicationName}",
+      "Fais le ménage dans mes photos avec ${applicationName}"
+    ],
+    "Show storage in ${applicationName}": [
+      "Affiche le stockage dans ${applicationName}",
+      "Vérifie le stockage avec ${applicationName}"
+    ],
+    "Clean screenshots with ${applicationName}": [
+      "Nettoie les captures d’écran avec ${applicationName}"
+    ],
+    "How much can I free with ${applicationName}": [
+      "Combien d’espace puis-je libérer avec ${applicationName}",
+      "Vérifie l’espace libre avec ${applicationName}"
+    ],
+    "Show my savings in ${applicationName}": [
+      "Affiche l’espace économisé dans ${applicationName}"
+    ]
   }
 }

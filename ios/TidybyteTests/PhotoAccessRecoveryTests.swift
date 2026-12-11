@@ -315,7 +315,7 @@ final class PhotoAccessRecoveryTests: XCTestCase {
         // every key exists in every shipped translation at all — a missing key
         // falls back to the English text and looks translated in the base
         // language. Pure bundle lookups, so the whole sweep is instant.
-        let languages = AppLanguage.concreteLanguages.filter { $0 != .english }
+        let languages = AppLanguage.concreteLanguages.filter { !$0.isEnglishLocalization }
         // Exercise the same live app locales the catalog validator requires.
         // Do not hard-code a count: the bundle coverage test verifies the
         // entire settings registry against the compiled app.
@@ -377,7 +377,7 @@ final class PhotoAccessRecoveryTests: XCTestCase {
             for key in keys {
                 let resolved = L10n.string(key)
                 XCTAssertEqual(resolved, L10n.string(key, language: language))
-                if language != .english { XCTAssertNotEqual(resolved, key, language.rawValue) }
+                if !language.isEnglishLocalization { XCTAssertNotEqual(resolved, key, language.rawValue) }
             }
         }
     }

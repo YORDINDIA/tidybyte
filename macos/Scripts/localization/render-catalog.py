@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+ENGLISH_REGIONS = {"en-AU", "en-CA", "en-GB"}
 
 
 def read(path):
@@ -40,6 +41,16 @@ def catalog(target):
             if "strings" in data or "infoPlist" in data:
                 strings = {**literals, **strings, **data.get("infoPlist", {}), **data.get("strings", {})}
             translations[language] = {**data, "strings": strings}
+    # French Canada shares fully translated copy with French except for its
+    # reviewed regional overrides; untranslated parent entries stay missing.
+    french = translations.get("fr")
+    canadian = translations.get("fr-CA")
+    if french and canadian:
+        canadian["strings"] = {**french["strings"], **canadian["strings"]}
+        canadian["plurals"] = {
+            key: {**french.get("plurals", {}).get(key, {}), **canadian.get("plurals", {}).get(key, {})}
+            for key in french.get("plurals", {}).keys() | canadian.get("plurals", {}).keys()
+        }
     if target == "InfoPlist":
         strings = {}
         for key, metadata in entries.items():
@@ -49,7 +60,7 @@ def catalog(target):
                 text = english if key == "CFBundleDisplayName" else (
                     data.get("strings", {}).get(english) or data.get("infoPlist", {}).get(english)
                 )
-                localizations[language] = unit(text) if text else unit(english, "needs_review")
+                localizations[language] = unit(text or english, "translated" if text or language in ENGLISH_REGIONS else "needs_review")
             strings[key] = {"comment": metadata["comment"], "extractionState": "manual", "localizations": localizations}
         return {"sourceLanguage": "en", "strings": strings, "version": "1.0"}
 
@@ -78,13 +89,15 @@ def catalog(target):
                     category: unit(forms[category])
                     for category in categories[language] if forms.get(category)
                 }
+                if language in ENGLISH_REGIONS:
+                    translated = {**english_value["variations"]["plural"], **translated}
                 if translated:
                     localizations[language] = variations(translated)
                     continue
                 if text:
                     localizations[language] = variations({"other": unit(text)})
                     continue
-            localizations[language] = unit(text) if text else unit(english["value"], "needs_review")
+            localizations[language] = unit(text or english["value"], "translated" if text or language in ENGLISH_REGIONS else "needs_review")
         entry["localizations"] = localizations
         strings[key] = entry
     return {"sourceLanguage": "en", "strings": strings, "version": "1.0"}

@@ -64,7 +64,14 @@ final class LanguageStore {
     /// The `\.locale` injected at the root. `Text` resolves its own key through
     /// this value, which is what makes the switch work without a relaunch.
     var locale: Locale {
-        Formatters.locale(for: language == .system ? nil : language)
+        // Replacing the region would turn e.g. English (UK) into English
+        // (US) on a US device. That is useful for numeric formatting, but not
+        // for `Text` lookup when we ship both variants. Explicit formatters
+        // still get the device's region through Formatters.
+        if language != .system, let textLocale = language.regionalTextLocale {
+            return textLocale
+        }
+        return Formatters.locale(for: language == .system ? nil : language)
     }
 
     /// Mirrors the choice for RTL languages, so the whole layout flips.

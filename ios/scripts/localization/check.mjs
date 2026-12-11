@@ -64,6 +64,8 @@ const EXPECTED_CATEGORIES = {
   uk: ['one', 'few', 'many', 'other'], ms: ['other'], ro: ['one', 'few', 'other'],
   cs: ['one', 'few', 'many', 'other'], el: ['one', 'other'], sv: ['one', 'other'],
   ur: ['one', 'other'], or: ['one', 'other'],
+  'en-AU': ['one', 'other'], 'en-CA': ['one', 'other'], 'en-GB': ['one', 'other'],
+  'fr-CA': ['one', 'many', 'other'],
 };
 
 const strict = process.argv.includes('--strict');

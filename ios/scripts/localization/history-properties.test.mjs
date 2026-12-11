@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { LANGUAGES } from './plural-categories.mjs';
+import { generateCatalogs, REGIONAL_BASE } from './build-catalog.mjs';
 
 function fixture(t, files) {
   const root = mkdtempSync(join(tmpdir(), 'localization history '));
@@ -109,8 +110,16 @@ test('editing each English listing section regenerates precisely its shipped fie
 
 test('translations distinguish discard from cancel and use the reviewed term across scan summaries', () => {
   const shipped = LANGUAGES.filter(code => code !== 'en');
+  const { app } = generateCatalogs();
   for (const language of shipped) {
     const { strings } = read(new URL('translations/' + language + '.json', import.meta.url));
+    if (Object.hasOwn(REGIONAL_BASE, language)) {
+      for (const key of ['Discard', 'Cancel']) {
+        const unit = app.strings[key].localizations[language].stringUnit;
+        assert.equal(unit.state, 'translated', language + ': ' + key);
+        strings[key] = unit.value;
+      }
+    }
     const collator = new Intl.Collator(language, { sensitivity: 'base', ignorePunctuation: true });
     assert.ok(strings.Discard && strings.Cancel, language);
     assert.notEqual(collator.compare(strings.Discard, strings.Cancel), 0, language);
@@ -149,6 +158,18 @@ test('recovery instructions name the same Full Access setting and Photos app thr
   }
 });
 
+test('Canadian French uses one Photos album name across all recovery instructions', () => {
+  const { app } = generateCatalogs();
+  const keys = Object.keys(app.strings).filter(key => key.includes('Recently Deleted'));
+  assert.ok(keys.length >= 10);
+  for (const key of keys) {
+    const unit = app.strings[key].localizations['fr-CA'].stringUnit;
+    assert.equal(unit.state, 'translated', key);
+    assert.ok(unit.value.includes('Suppressions récentes'), key);
+  }
+  assert.equal(app.strings['Kept: favorite'].localizations['fr-CA'].stringUnit.value, 'Conservée : déjà dans les favoris');
+});
+
 test('counted deletion and scan messages select the reviewed noun and verb for each count', () => {
   const dict = code => read(new URL('translations/' + code + '.json', import.meta.url));
   const gu = dict('gu').plurals;
@@ -174,8 +195,18 @@ test('renamed code-built plurals match their Swift lookups in every dictionary',
     '%lld group found', '%lld groups found', 'Failed to delete %lld photo', 'Failed to delete %lld photo: %@'];
   const definitions = read(new URL('translations/_plural-keys.json', import.meta.url));
   for (const key of keys) assert.equal(Object.hasOwn(definitions, key), live.has(key), key);
+  const { app: catalog } = generateCatalogs();
   for (const code of LANGUAGES.filter(code => code !== 'en')) {
     const { plurals } = read(new URL('translations/' + code + '.json', import.meta.url));
-    for (const key of keys) assert.equal(Object.hasOwn(plurals, key), live.has(key), code + ': ' + key);
+    for (const key of keys) {
+      const path = code + ': ' + key;
+      if (Object.hasOwn(REGIONAL_BASE, code)) {
+        const forms = catalog.strings[key]?.localizations[code]?.variations?.plural;
+        assert.equal(Boolean(forms), live.has(key), path);
+        if (forms) assert.ok(Object.values(forms).every(form => form.stringUnit.state === 'translated'), path);
+      } else {
+        assert.equal(Object.hasOwn(plurals, key), live.has(key), path);
+      }
+    }
   }
 });

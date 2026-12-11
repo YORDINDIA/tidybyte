@@ -1,0 +1,21 @@
+{
+  "strings": {
+    " Favorites are kept.": " Favourites are kept.",
+    "Analyzing photos...": "Analysing photos...",
+    "Favorite": "Favourite",
+    "Google does not let other apps delete from Google Photos. Open Google Photos, find these items by date and name, and move them to Trash. Then come back and tap Mark as Deleted.": "Google does not let other apps delete from Google Photos. Open Google Photos, find these items by date and name, and move them to Bin. Then come back and tap Mark as Deleted.",
+    "Kept: favorite": "Kept: favourite",
+    "Organize by Content": "Organise by Content",
+    "Photos not organized into your albums": "Photos not organised into your albums",
+    "Quality analyzed from a low-resolution copy": "Quality analysed from a low-resolution copy",
+    "Review & Organize": "Review & Organise",
+    "Screenshots and favorites are not included.": "Screenshots and favourites are not included.",
+    "Swipe to Organize": "Swipe to Organise"
+  },
+  "plurals": {
+    "%lld photo could not be analyzed.": {
+      "one": "%lld photo could not be analysed.",
+      "other": "%lld photos could not be analysed."
+    }
+  }
+}
