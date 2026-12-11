@@ -44,7 +44,7 @@ enum class BestReason(@param:StringRes val label: Int) {
 @Serializable
 data class PhotoQuality(val variance: Float, val luminance: Float) {
     /** For the pager's bars. They read the blur score and the luma only, so the sensitivity has no effect. */
-    fun imageQuality() = ImageQuality(variance, Exposure(luminance, 0f, 0f), BlurSensitivity.Medium)
+    fun imageQuality() = ImageQuality(variance, Exposure(luminance), BlurSensitivity.Medium)
 
     /** iOS `sharpness`: 1 - blurScore. */
     val sharpness: Float get() = 1 - imageQuality().blurScore

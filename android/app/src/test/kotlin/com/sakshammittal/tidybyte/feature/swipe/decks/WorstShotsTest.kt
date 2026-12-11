@@ -50,9 +50,9 @@ class WorstShotsTest {
 
     @Test fun qualityWeightsSharpnessExposureAndEyesAsPrdSection211() {
         // S = 150 / 300 = 0.5, E = 1, F = 1 (no face): 0.5 x 0.5 + 0.3 x 1 + 0.2 x 1.
-        assertEquals(0.75f, qualityScore(150f, Exposure(0.5f, 0f, 0f), null), 1e-6f)
+        assertEquals(0.75f, qualityScore(150f, Exposure(0.5f), null), 1e-6f)
         // A dark photo: E = (1 - 2 x 0.4) x 0.4 = 0.08, and a closed eye at 0.5: 0.25 + 0.024 + 0.1.
-        assertEquals(0.374f, qualityScore(150f, Exposure(0.1f, 0f, 0f), 0.5f), 1e-6f)
+        assertEquals(0.374f, qualityScore(150f, Exposure(0.1f), 0.5f), 1e-6f)
     }
 
     @Test fun aPhotoIsWorstOnlyBelowTheEdge() = runTest {

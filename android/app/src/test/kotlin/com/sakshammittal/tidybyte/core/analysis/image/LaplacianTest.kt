@@ -8,7 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LaplacianTest {
-    private val midGrey = Exposure(0.5f, 0f, 0f)
+    private val midGrey = Exposure(0.5f)
 
     @Test
     fun flatIsZero() {

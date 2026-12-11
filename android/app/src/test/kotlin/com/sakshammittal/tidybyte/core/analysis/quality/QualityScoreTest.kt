@@ -9,7 +9,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class QualityScoreTest {
-    private fun luma(value: Float) = Exposure(value, 0f, 0f)
+    private fun luma(value: Float) = Exposure(value)
 
     private val noText = TextAmount(characterCount = 0, lineCount = 0, coverage = 0f)
 

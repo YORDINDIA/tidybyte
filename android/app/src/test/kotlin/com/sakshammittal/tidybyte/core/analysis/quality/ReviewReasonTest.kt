@@ -36,7 +36,7 @@ class ReviewReasonTest {
     private val recording = mediaItem(4, displayName = "screen-20240101.mp4", relativePath = "Movies/Screen recordings/", mimeType = "video/mp4", sizeBytes = 20_000_000)
     private val bigVideo = mediaItem(5, displayName = "VID_1.mp4", mimeType = "video/mp4", sizeBytes = 20_000_000)
 
-    private fun quality(variance: Float, luma: Float) = ImageQuality(variance, Exposure(luma, 0f, 0f), BlurSensitivity.Medium)
+    private fun quality(variance: Float, luma: Float) = ImageQuality(variance, Exposure(luma), BlurSensitivity.Medium)
 
     private val good = quality(300f, 0.5f)
 

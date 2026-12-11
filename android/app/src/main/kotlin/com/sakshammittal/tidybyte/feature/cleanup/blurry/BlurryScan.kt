@@ -31,7 +31,7 @@ enum class BlurryTab(@param:StringRes val count: Int, @param:StringRes val score
 /** A flagged photo as the scan saw it: its Laplacian variance and mean luma (0-1). */
 @Serializable
 data class BlurryPhoto(val item: SavedItem, val variance: Float, val luminance: Float) {
-    fun quality(sensitivity: BlurSensitivity) = ImageQuality(variance, Exposure(luminance, 0f, 0f), sensitivity)
+    fun quality(sensitivity: BlurSensitivity) = ImageQuality(variance, Exposure(luminance), sensitivity)
 
     /** The tabs that show this photo at [sensitivity]. A photo can be blurry and dark. */
     fun tabs(sensitivity: BlurSensitivity): Set<BlurryTab> {

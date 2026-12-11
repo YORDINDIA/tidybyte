@@ -66,7 +66,7 @@ class BlurryScanTest {
     private val calls = mutableListOf<String>()
     private val scanner = BlurryScanner { item, sensitivity ->
         calls += item.key
-        measured[item.key]?.let { (variance, luma) -> ImageQuality(variance, Exposure(luma, 0f, 0f), sensitivity) }
+        measured[item.key]?.let { (variance, luma) -> ImageQuality(variance, Exposure(luma), sensitivity) }
     }
 
     private fun photo(id: Long, variance: Float = 300f, luma: Float = 0.5f, name: String = "IMG_$id.jpg", path: String = "DCIM/Camera/") =
@@ -176,7 +176,7 @@ class BlurryScanTest {
             most = maxOf(most, ++inFlight)
             yield()
             inFlight--
-            measured[item.key]?.let { (variance, luma) -> ImageQuality(variance, Exposure(luma, 0f, 0f), sensitivity) }
+            measured[item.key]?.let { (variance, luma) -> ImageQuality(variance, Exposure(luma), sensitivity) }
         }
         val result = runBlocking { parallel.scan(FakeScanRun(), BlurSensitivity.Medium, items) }
         assertEquals(BLURRY_PARALLEL, most)
