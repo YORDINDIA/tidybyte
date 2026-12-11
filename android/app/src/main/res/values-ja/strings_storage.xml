@@ -5,7 +5,6 @@
     <string name="storage_almost_full">ほぼ一杯</string>
     <string name="storage_apps_and_other">アプリとその他</string>
     <string name="storage_what_else">他に容量を使うもの</string>
-    <string name="storage_open_settings">設定を開く</string>
     <string name="storage_library_breakdown">ライブラリの内訳</string>
     <string name="storage_library_note">これはライブラリのサイズであり、端末の空き容量ではありません。</string>
     <string name="storage_size_unknown">サイズ不明</string>

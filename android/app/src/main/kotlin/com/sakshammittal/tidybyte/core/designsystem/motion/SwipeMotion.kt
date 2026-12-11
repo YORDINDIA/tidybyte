@@ -43,10 +43,6 @@ object SwipeMotion {
     /** Reduce Swipe Motion: the card moves this fraction of the drag, without tilt or stack scale. Thresholds use the full drag. */
     const val REDUCED_TRAVEL = 0.25f
 
-    /** List rows slide in with a delay of index x this, capped at [STAGGER_MAX_DELAY_MS]. */
-    const val STAGGER_DELAY_MS = 30
-    const val STAGGER_MAX_DELAY_MS = 300
-
     /** Card fling: interpolatingSpring(duration 0.35, bounce 0). */
     fun <T> fling(): SpringSpec<T> = spring(dampingRatio = 1f, stiffness = 322f)
 
@@ -62,17 +58,8 @@ object SwipeMotion {
     /** Zoom toggle: spring(0.25, 0.8). */
     fun <T> zoom(): SpringSpec<T> = spring(dampingRatio = 0.8f, stiffness = 632f)
 
-    /** Button press scale 0.97: spring(0.2, 0.7). */
-    fun <T> press(): SpringSpec<T> = spring(dampingRatio = 0.7f, stiffness = 987f)
-
     /** Completion checkmark scale 0.8 to 1: spring(0.5, 0.7). */
     fun <T> completionCheck(): SpringSpec<T> = spring(dampingRatio = 0.7f, stiffness = 158f)
-
-    /** List rows sliding in (y 12 dp to 0): spring(0.45, 0.85). */
-    fun <T> staggerAppear(): SpringSpec<T> = spring(dampingRatio = 0.85f, stiffness = 195f)
-
-    /** Screen state change and toast: spring(0.35, 0.85). */
-    fun <T> stateChange(): SpringSpec<T> = spring(dampingRatio = 0.85f, stiffness = 322f)
 
     /** Reduce Swipe Motion: a decided card fades out instead of flying off. */
     fun <T> reducedFade(): TweenSpec<T> = tween(durationMillis = 200, easing = EaseOut)

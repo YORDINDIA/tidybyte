@@ -5,7 +5,6 @@
     <string name="storage_almost_full">Quase cheio</string>
     <string name="storage_apps_and_other">Apps e outros</string>
     <string name="storage_what_else">O que mais usa armazenamento</string>
-    <string name="storage_open_settings">Abrir Configurações</string>
     <string name="storage_library_breakdown">Detalhamento da biblioteca</string>
     <string name="storage_library_note">Este é o tamanho da biblioteca, não o espaço livre no dispositivo.</string>
     <string name="storage_size_unknown">Tamanho desconhecido</string>

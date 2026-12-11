@@ -5,7 +5,6 @@
     <string name="storage_almost_full">快满了</string>
     <string name="storage_apps_and_other">应用和其他</string>
     <string name="storage_what_else">其他占用存储空间的内容</string>
-    <string name="storage_open_settings">打开设置</string>
     <string name="storage_library_breakdown">图库明细</string>
     <string name="storage_library_note">这是图库的大小，不是设备的可用空间。</string>
     <string name="storage_size_unknown">大小未知</string>

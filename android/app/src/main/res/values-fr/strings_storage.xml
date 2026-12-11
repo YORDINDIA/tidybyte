@@ -5,7 +5,6 @@
     <string name="storage_almost_full">Presque plein</string>
     <string name="storage_apps_and_other">Applis et autres</string>
     <string name="storage_what_else">Ce qui utilise aussi le stockage</string>
-    <string name="storage_open_settings">Ouvrir les paramètres</string>
     <string name="storage_library_breakdown">Répartition de la photothèque</string>
     <string name="storage_library_note">Il s\'agit de la taille de la bibliothèque, pas de l\'espace libre sur l\'appareil.</string>
     <string name="storage_size_unknown">Taille inconnue</string>

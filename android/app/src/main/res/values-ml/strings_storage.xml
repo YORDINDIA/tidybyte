@@ -5,7 +5,6 @@
     <string name="storage_almost_full">ഏകദേശം നിറഞ്ഞു</string>
     <string name="storage_apps_and_other">ആപ്പുകളും മറ്റുള്ളവയും</string>
     <string name="storage_what_else">സ്റ്റോറേജ് മറ്റെന്തൊക്കെ ഉപയോഗിക്കുന്നു</string>
-    <string name="storage_open_settings">ക്രമീകരണങ്ങൾ തുറക്കുക</string>
     <string name="storage_library_breakdown">ലൈബ്രറി വിഭജനം</string>
     <string name="storage_library_note">ഇത് ലൈബ്രറിയുടെ വലിപ്പമാണ്, ഉപകരണത്തിലെ ഒഴിവുള്ള സ്ഥലമല്ല.</string>
     <string name="storage_size_unknown">വലിപ്പം അറിയില്ല</string>

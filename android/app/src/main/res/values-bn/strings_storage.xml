@@ -5,7 +5,6 @@
     <string name="storage_almost_full">প্রায় ভরে গেছে</string>
     <string name="storage_apps_and_other">অ্যাপ ও অন্যান্য</string>
     <string name="storage_what_else">আর কী স্টোরেজ নেয়</string>
-    <string name="storage_open_settings">সেটিংস খুলুন</string>
     <string name="storage_library_breakdown">লাইব্রেরির বিবরণ</string>
     <string name="storage_library_note">এটি লাইব্রেরির আকার, ডিভাইসের খালি জায়গা নয়।</string>
     <string name="storage_size_unknown">আকার অজানা</string>

@@ -70,7 +70,6 @@ class ComponentsRenderTest {
             ToolScaffold("Duplicates", ToolState.Results, onBack = {}, modifier = Modifier.testTag(TAG), results = { Text("results") })
         },
         "EmptyState" to { EmptyState(R.drawable.ic_check_circle, "Title", "Body", Modifier.testTag(TAG)) },
-        "ScanProgressCard" to { ScanProgressCard(3, 10, {}, Modifier.testTag(TAG)) },
         "DeleteActionBar" to { DeleteActionBar(12, 48_000_000, {}, Modifier.testTag(TAG)) },
         "TidySnackbarHost" to {
             val host = remember { SnackbarHostState() }

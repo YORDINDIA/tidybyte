@@ -5,7 +5,6 @@
     <string name="storage_almost_full">Почти заполнено</string>
     <string name="storage_apps_and_other">Приложения и прочее</string>
     <string name="storage_what_else">Что еще занимает место</string>
-    <string name="storage_open_settings">Открыть настройки</string>
     <string name="storage_library_breakdown">Состав медиатеки</string>
     <string name="storage_library_note">Это размер медиатеки, а не свободное место на устройстве.</string>
     <string name="storage_size_unknown">Размер неизвестен</string>
