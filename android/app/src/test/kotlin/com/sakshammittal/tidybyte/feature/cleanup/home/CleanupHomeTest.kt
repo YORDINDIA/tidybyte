@@ -1,6 +1,7 @@
 package com.sakshammittal.tidybyte.feature.cleanup.home
 
 import android.content.Context
+import android.os.Looper
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -33,6 +34,7 @@ import com.sakshammittal.tidybyte.fakes.FakeAccessRepository
 import com.sakshammittal.tidybyte.fakes.FakeMediaRepository
 import com.sakshammittal.tidybyte.fakes.mediaItem
 import java.io.File
+import java.time.Duration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -48,6 +50,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
 
@@ -85,6 +88,36 @@ class CleanupHomeTest {
         assertEquals(Badge.None, home.badge(CleanupTool.ScreenRecordings))
         assertEquals(Badge.None, home.badge(CleanupTool.Duplicates))
         assertEquals(Badge.NotScanned, home.badge(CleanupTool.Similar))
+    }
+
+    /** The Photo Compression badge counts the tool's default list: 2 MB or more, not HEIC, no motion photo or video. */
+    @Test
+    fun photoCompressionBadgeCountsTheToolsDefaultList() {
+        val small = mediaItem(7, "IMG_7.jpg", sizeBytes = 500_000)
+        val heic = mediaItem(8, "IMG_8.heic", mimeType = "image/heic", sizeBytes = 6_000_000)
+        val home = CleanupHome.of(library + listOf(small, heic), 10_000_000, emptyMap())
+        // The three 2 MB screenshots and the 12 MB photo.
+        assertEquals(Badge.Count(4), home.badge(CleanupTool.PhotoCompression))
+        assertEquals(Badge.None, CleanupHome.of(listOf(small, heic, motion, bigVideo), 10_000_000, emptyMap()).badge(CleanupTool.PhotoCompression))
+    }
+
+    /** Back from a tool after more than 5 s with no library change: the counts come back without a new library query. */
+    @Test
+    fun aReturnWithNoLibraryChangeDoesNotQueryAgain() {
+        val vm = CleanupHomeViewModel(media, scans, settings)
+        val first = appScope.launch(Dispatchers.Main.immediate) { vm.home.collect {} }
+        composeRule.waitUntil(5_000) { ShadowLooper.idleMainLooper(); vm.home.value != null }
+        val queries = media.queryCalls
+        first.cancel()
+        // Past WhileSubscribed(5_000): the upstream stops.
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6))
+        appScope.launch(Dispatchers.Main.immediate) { vm.home.collect {} }
+        ShadowLooper.idleMainLooper()
+        assertEquals(queries, media.queryCalls)
+        // A library change still queries once.
+        runBlocking { media.emitChange(removedKeys = setOf(shots[0].key)) }
+        composeRule.waitUntil(5_000) { ShadowLooper.idleMainLooper(); vm.home.value?.badge(CleanupTool.Screenshots) == Badge.Count(2) }
+        assertEquals(queries + 1, media.queryCalls)
     }
 
     /** The Chat Media badge counts the library on home; a count recorded by the tool does not set it. */

@@ -70,11 +70,9 @@ fun ItemHeader(
     allSelected: Boolean,
     onSelectAll: () -> Unit,
     onDeselectAll: () -> Unit,
-    modifier: Modifier = Modifier,
-    inset: Boolean = true,
 ) {
     FlowRow(
-        modifier.fillMaxWidth().padding(horizontal = if (inset) Spacing.lg else 0.dp),
+        Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
@@ -125,7 +123,6 @@ fun ItemGrid(
                 allSelected = items.isNotEmpty() && items.all { it.key in selection },
                 onSelectAll = onSelectAll,
                 onDeselectAll = onDeselectAll,
-                inset = false,
             )
         }
         items(items, key = { it.key }, contentType = { "item" }) { item ->

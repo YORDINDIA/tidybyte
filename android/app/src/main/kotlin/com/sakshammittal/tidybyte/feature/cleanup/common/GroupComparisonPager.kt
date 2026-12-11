@@ -3,8 +3,6 @@ package com.sakshammittal.tidybyte.feature.cleanup.common
 import com.sakshammittal.tidybyte.core.media.api.BlurSensitivity
 import com.sakshammittal.tidybyte.core.analysis.image.Exposure
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
-import androidx.compose.ui.graphics.ImageBitmap
-import android.graphics.Bitmap
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -180,8 +178,11 @@ private fun Page(item: MediaItem, status: Status, thumbnails: ThumbnailLoader, q
         }
         Column(Modifier.widthIn(max = 560.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             Detail(stringResource(R.string.resolution), "${item.width} × ${item.height}")
-            // An unknown size (0, SAFE-19) shows a dash, not "0 B".
-            Detail(stringResource(R.string.file_size), if (item.sizeBytes > 0) Formatters.fileSize(context, item.sizeBytes) else "–")
+            // An unknown size (0, SAFE-19) shows "Size unknown", as in the grid, not "0 B".
+            Detail(
+                stringResource(R.string.file_size),
+                if (item.sizeBytes > 0) Formatters.fileSize(context, item.sizeBytes) else stringResource(R.string.size_unknown),
+            )
             Detail(stringResource(R.string.date), Formatters.dateTime(item.dateTakenMs ?: item.dateModifiedMs, locale))
             if (quality != null) {
                 // blurScore is 0 = sharp, so the sharpness bar is its complement.
@@ -227,32 +228,17 @@ private fun Meter(label: String, value: Float, locale: java.util.Locale) {
     }
 }
 
-/** No thumbnails in a preview: the page shows its empty frame. */
-private object PreviewThumbnails : ThumbnailLoader {
-    override suspend fun load(item: MediaItem, sizePx: Int): ImageBitmap? = null
-    override suspend fun decodeForAnalysis(item: MediaItem, maxEdgePx: Int): Bitmap? = null
-    override fun evict(keys: Collection<String>) = Unit
-    override fun clear() = Unit
-}
-
-private fun previewItem(id: Long, size: Long) = MediaItem(
-    id = id, volume = "external_primary", displayName = "IMG_$id.jpg", relativePath = "DCIM/Camera/", bucketId = 1,
-    bucketName = "Camera", mimeType = "image/jpeg", sizeBytes = size, dateTakenMs = 1_700_000_000_000 + id * 1_000,
-    dateModifiedMs = 1_700_000_000_000, width = 4000, height = 3000, orientation = 0, durationMs = 0,
-    isFavorite = false, generationModified = 1,
-)
-
 @ThemePreviews
 @Composable
 private fun GroupComparisonPagerPreview() = TidyTheme {
-    val group = MediaGroup("g", listOf(previewItem(1, 3_400_000), previewItem(2, 3_100_000)), keeperKey = "external_primary:2")
+    val group = MediaGroup("g", listOf(sampleItem(1, 3_400_000), sampleItem(2, 3_100_000)), keeperKey = "external_primary:2")
     Surface {
         GroupComparisonPager(
             group,
             Selection.suggested(listOf(group)),
             onSelectionChange = {},
             onSetKeeper = {},
-            thumbnails = PreviewThumbnails,
+            thumbnails = NoThumbnails,
             quality = { ImageQuality(210f, Exposure(0.46f, 0f, 0f), BlurSensitivity.Medium) },
         )
     }

@@ -7,6 +7,7 @@ import com.sakshammittal.tidybyte.core.data.api.ScanRepository
 import com.sakshammittal.tidybyte.core.media.api.AccessRepository
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
 import com.sakshammittal.tidybyte.core.media.api.MediaAccess
+import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
 import kotlinx.coroutines.CoroutineScope
@@ -21,12 +22,17 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.KSerializer
 
 /**
- * An [ItemListViewModel] on the saved result of a scan that lists single items (Blurry and Smart Categories). The list is the result's items without the ones a delete removed (until a Restore) and, under full
- * access, without the ones that left the library (SAFE-17). A new result clears the marks; the result the marks belong
- * to keeps them (SAFE-13). [itemsOf] gives the items of a result.
+ * An [ItemListViewModel] on the saved result of a scan that lists single items (Blurry, Smart Categories and Text
+ * Photos). The list is the result's items without the ones a delete removed (until a Restore) and without the stale
+ * ones: by default, under full access, the ones that left the library (SAFE-17). A new result clears the marks; the
+ * result the marks belong to keeps them (SAFE-13). [itemsOf] gives the items of a result.
+ *
+ * [isStale] replaces the default rule: it gets a saved item, the library's item now (null when the library did not
+ * return it) and whether access is full, and it runs under partial access too. It must not read the subclass: the first
+ * result can arrive while the subclass is still being built. [liveCount] has the same limit.
  */
 abstract class ScanListViewModel<R : Any>(
-    private val handle: SavedStateHandle,
+    protected val handle: SavedStateHandle,
     protected val scans: ScanRepository,
     protected val media: MediaRepository,
     private val access: AccessRepository,
@@ -37,6 +43,7 @@ abstract class ScanListViewModel<R : Any>(
     stamp: String,
     serializer: KSerializer<R>,
     private val itemsOf: (R) -> List<SavedItem>,
+    private val isStale: ((saved: SavedItem, now: MediaItem?, full: Boolean) -> Boolean)? = null,
 ) : ItemListViewModel(handle, flow, tool, appScope, defaultSort) {
     private val savedState = MutableStateFlow<Saved<R>?>(null)
     private val loaded = MutableStateFlow(false)
@@ -44,8 +51,8 @@ abstract class ScanListViewModel<R : Any>(
     /** The saved result; null while there is none. */
     val saved: StateFlow<Saved<R>?> = savedState.asStateFlow()
 
-    /** Not in the library on the last check (full access only, SAFE-17). */
-    private var gone = emptySet<String>()
+    /** Stale on the last check: by default, not in the library under full access (SAFE-17). */
+    private var stale = emptySet<String>()
 
     /** Trashed or dropped by this tool's delete, until a Restore. */
     // shortcut: kept in memory as in GroupToolState, so under partial access a new screen (or process death) shows the
@@ -60,7 +67,7 @@ abstract class ScanListViewModel<R : Any>(
             scans.result(tool, stamp, serializer).collect { result ->
                 if (result != null && handle.get<Long>(RESULT_AT) != result.savedAt) {
                     handle[RESULT_AT] = result.savedAt
-                    gone = emptySet()
+                    stale = emptySet()
                     deleted = emptySet()
                     clearMarks()
                 }
@@ -76,17 +83,19 @@ abstract class ScanListViewModel<R : Any>(
     }
 
     private fun republish() {
-        publish(savedState.value?.value?.let(itemsOf)?.filter { it.key !in deleted && it.key !in gone }?.map { it.item() })
+        publish(savedState.value?.value?.let(itemsOf)?.filter { it.key !in deleted && it.key !in stale }?.map { it.item() })
     }
 
-    /** Reads the result's keys again under full access; the ones not found left the library. */
+    /** Reads the result's keys again and hides the stale ones. Without [isStale], only full access can tell. */
     private suspend fun prune() {
         val result = savedState.value?.value ?: return
-        if (access.state.value.media != MediaAccess.Full) return
-        val keys = itemsOf(result).map { it.key }
-        val missing = keys.toSet() - media.items(keys).keys
-        if (missing == gone) return
-        gone = missing
+        val full = access.state.value.media == MediaAccess.Full
+        if (!full && isStale == null) return
+        val saved = itemsOf(result)
+        val now = media.items(saved.map { it.key })
+        val found = saved.filter { isStale?.invoke(it, now[it.key], full) ?: (it.key !in now) }.mapTo(HashSet()) { it.key }
+        if (found == stale) return
+        stale = found
         republish()
         recordCount()
     }
@@ -104,7 +113,10 @@ abstract class ScanListViewModel<R : Any>(
     }
 
     /** A count from the live list: it survives the library change a delete causes (iOS `ScanResults.record`). */
-    private fun recordCount() = scans.recordCount(tool, items.value.orEmpty().size)
+    protected fun recordCount() = scans.recordCount(tool, liveCount())
+
+    /** The count to record; the live list by default. */
+    protected open fun liveCount(): Int = items.value.orEmpty().size
 
     private companion object {
         const val RESULT_AT = "scan.resultAt"

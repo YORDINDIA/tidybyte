@@ -20,6 +20,7 @@ import com.sakshammittal.tidybyte.core.media.api.MutationResult
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
 import com.sakshammittal.tidybyte.core.media.delete.DeleteOutcome
 import com.sakshammittal.tidybyte.core.media.delete.kind
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -70,7 +71,15 @@ class CleanupDeleteState(
         deleting = true
         scope.launch {
             try {
-                val result = flow.delete(tool.kind, items)
+                val result = try {
+                    flow.delete(tool.kind, items)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // The flow keeps trash and ledger errors in its outcome, so this failed before the trash request:
+                    // nothing was trashed, and every item stays marked (SAFE-09). [scope] has no handler to catch it.
+                    DeleteOutcome(emptyList(), emptySet(), items.mapTo(HashSet()) { it.key }, declined = false, error = e, notice = null)
+                }
                 onDeleted(result)
                 outcome = result
             } finally {
@@ -87,7 +96,16 @@ class CleanupDeleteState(
     /** The snackbar's Restore: that batch only (SAFE-20). */
     fun restore(notice: DeletionNotice) {
         onRestore()
-        scope.launch { onRestored(flow.restore(notice)) }
+        scope.launch {
+            val result = try {
+                flow.restore(notice)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                MutationResult(notice.restoreItems.mapTo(HashSet()) { it.key }, emptySet(), declined = false, error = e)
+            }
+            onRestored(result)
+        }
     }
 
     /** The snackbar went away without Restore. */

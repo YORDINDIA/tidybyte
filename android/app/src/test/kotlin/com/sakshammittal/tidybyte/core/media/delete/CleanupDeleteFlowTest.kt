@@ -1,6 +1,7 @@
 package com.sakshammittal.tidybyte.core.media.delete
 
 import com.sakshammittal.tidybyte.core.data.api.CleanupKind
+import com.sakshammittal.tidybyte.core.data.api.CleanupLedger
 import com.sakshammittal.tidybyte.core.media.api.AccessState
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
 import com.sakshammittal.tidybyte.core.media.api.MediaAccess
@@ -12,6 +13,7 @@ import com.sakshammittal.tidybyte.fakes.FakeCleanupLedger
 import com.sakshammittal.tidybyte.fakes.FakeMediaMutations
 import com.sakshammittal.tidybyte.fakes.FakeMediaRepository
 import com.sakshammittal.tidybyte.fakes.mediaItem
+import java.io.IOException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -165,5 +167,32 @@ class CleanupDeleteFlowTest {
         assertEquals(second, ledger.lastDeletion.value)
         flow.dismiss(second)
         assertNull(ledger.lastDeletion.value)
+    }
+
+    /** The ledger publishes the notice, then fails to save (a full disk). The trash still happened: credit it and offer Restore. */
+    private val failingLedger = object : CleanupLedger by ledger {
+        override suspend fun record(kind: CleanupKind, itemCount: Int, freedBytes: Long, atMs: Long) =
+            throw IOException("disk full")
+
+        override suspend fun recordDeletion(kind: CleanupKind, items: Collection<MediaItem>, atMs: Long, restoreItems: List<MediaItem>) {
+            ledger.recordDeletion(kind, items, atMs, restoreItems)
+            throw IOException("disk full")
+        }
+    }
+
+    @Test
+    fun aLedgerFailureAfterTheTrashKeepsTheOutcomeAndTheRestore() = runTest {
+        val outcome = CleanupDeleteFlow(media, access, mutations, failingLedger).delete(kind, items.take(2))
+        assertEquals(items.take(2), outcome.credited)
+        assertTrue(outcome.failed.isEmpty())
+        assertNull(outcome.message)
+        assertEquals(items.take(2), checkNotNull(outcome.notice).items)
+    }
+
+    @Test
+    fun aLedgerFailureAfterTheRestoreStillReturnsTheResult() = runTest {
+        val notice = checkNotNull(flow.delete(kind, items.take(2)).notice)
+        val result = CleanupDeleteFlow(media, access, mutations, failingLedger).restore(notice)
+        assertEquals(keys(items.take(2)), result.affected)
     }
 }

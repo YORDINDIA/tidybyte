@@ -253,7 +253,6 @@ private fun PhotoResults(
                     allSelected = visible.all { it.key in selection },
                     onSelectAll = onSelectAll,
                     onDeselectAll = onDeselectAll,
-                    inset = false,
                 )
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.md),

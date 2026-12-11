@@ -504,7 +504,7 @@ Logs: `w0close/logcat-tb36.txt` (92,982 lines), `w0close/logcat-tb30.txt` (65,98
 
 1. **Light mode, selected tab label:** the selected label has less contrast than the unselected labels. tb36 (dynamic color): #575e71 at 5.6:1 against #44464f at 8.1:1. tb30 (static palette): #405f91 at 5.5:1 against #414754 at 8.0:1. Both pass 4.5:1. Dark mode on tb36 is 9.7:1 for both.
 2. **API 30, 3-button navigation:** the system bar band (#fdfdfe light, #111317 dark) does not match the app's NavigationBar (#ebedf8, #1c2027), so the bottom shows two bands. The light value matches the `enableEdgeToEdge` default scrim over the bar color.
-3. **RTL strings:** "Coming in a later build" (`shell_coming_later`) and the back button content description "Back" (`designsystem_back`) stay English in `ar` and `iw`. Both strings use `tools:ignore="MissingTranslation"`. The untranslated "Back" is an accessibility gap for TalkBack users.
+3. **RTL strings:** the back button content description "Back" (`designsystem_back`) stays English in `ar` and `iw`. It uses `tools:ignore="MissingTranslation"`. The untranslated "Back" is an accessibility gap for TalkBack users. The placeholder text "Coming in a later build" did too; it was removed with the last placeholder screen.
 4. **Placeholders:** the top bar title repeats as the EmptyState title on every tool placeholder.
 5. **Launcher icon:** `AndroidManifest.xml` has no `android:icon`, so Settings shows the default Android icon.
 6. **Wide window:** pixel_7 landscape (about 914x411 dp) stays on the bottom bar and loses about 210 of 1080 px to it. A compact height can correctly keep the bar, so this is not a defect yet. The rail path was not verified.

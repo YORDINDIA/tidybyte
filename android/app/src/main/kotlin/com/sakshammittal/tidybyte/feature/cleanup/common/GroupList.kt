@@ -1,6 +1,5 @@
 package com.sakshammittal.tidybyte.feature.cleanup.common
 
-import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,7 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -192,32 +190,18 @@ private fun Thumb(item: MediaItem, isKeeper: Boolean, marked: Boolean, thumbnail
     }
 }
 
-private object PreviewLoader : ThumbnailLoader {
-    override suspend fun load(item: MediaItem, sizePx: Int): ImageBitmap? = null
-    override suspend fun decodeForAnalysis(item: MediaItem, maxEdgePx: Int): Bitmap? = null
-    override fun evict(keys: Collection<String>) = Unit
-    override fun clear() = Unit
-}
-
-private fun previewItem(id: Long, favorite: Boolean = false) = MediaItem(
-    id = id, volume = "external_primary", displayName = "IMG_$id.jpg", relativePath = "DCIM/Camera/", bucketId = 1,
-    bucketName = "Camera", mimeType = "image/jpeg", sizeBytes = 3_000_000, dateTakenMs = 1_700_000_000_000 + id * 1_000,
-    dateModifiedMs = 1_700_000_000_000, width = 4000, height = 3000, orientation = 0, durationMs = 0,
-    isFavorite = favorite, generationModified = 1,
-)
-
 @ThemePreviews
 @Composable
 private fun GroupListPreview() = TidyTheme {
     val groups = listOf(
-        MediaGroup("a", (1L..3).map { previewItem(it) }, "external_primary:3"),
-        MediaGroup("b", listOf(previewItem(4), previewItem(5, favorite = true)), "external_primary:5"),
+        MediaGroup("a", (1L..3).map { sampleItem(it, 3_000_000) }, "external_primary:3"),
+        MediaGroup("b", listOf(sampleItem(4, 3_000_000), sampleItem(5, 3_000_000).copy(isFavorite = true)), "external_primary:5"),
     )
     Surface {
         GroupList(
             groups,
             Selection.suggested(groups.take(1)),
-            PreviewLoader,
+            NoThumbnails,
             caption = { stringResource(R.string.exact) },
             onToggle = { _, _ -> },
             onToggleGroup = {},

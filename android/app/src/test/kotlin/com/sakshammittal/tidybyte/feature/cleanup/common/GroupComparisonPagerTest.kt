@@ -125,4 +125,14 @@ class GroupComparisonPagerTest {
         assertEquals(LayoutDirection.Rtl, show())
         composeRule.onNodeWithContentDescription(string(R.string.next)).assertIsDisplayed()
     }
+
+    /** SAFE-19: an unknown size reads "Size unknown", as in the grid, never "0 B" or a bare dash. */
+    @Test
+    fun safe19_unknownSizeReadsSizeUnknown() {
+        val unknown = listOf(mediaItem(1, sizeBytes = 0)) + items.drop(1)
+        group = MediaGroup("g", unknown, unknown[1].key)
+        show()
+        composeRule.onNodeWithText(string(R.string.size_unknown)).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("–").assertDoesNotExist()
+    }
 }

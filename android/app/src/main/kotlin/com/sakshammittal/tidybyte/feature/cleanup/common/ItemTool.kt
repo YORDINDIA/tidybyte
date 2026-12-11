@@ -20,18 +20,22 @@ import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaQuery
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
+import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onSubscription
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
@@ -295,6 +299,22 @@ abstract class ItemToolViewModel(
     }
 }
 
+/** A query tool that shows every item in the chosen sort: Screenshots, Screen Recordings and Video Compression. */
+abstract class SortedItemToolViewModel(
+    handle: SavedStateHandle,
+    media: MediaRepository,
+    flow: CleanupDeleteFlow,
+    tool: CleanupTool,
+    appScope: CoroutineScope,
+    defaultSort: ItemSort,
+    query: MediaQuery,
+    excludedKeys: suspend () -> Set<String> = { emptySet() },
+    filter: suspend (List<MediaItem>) -> List<MediaItem> = { it },
+) : ItemToolViewModel(handle, media, flow, tool, appScope, defaultSort, query, excludedKeys = excludedKeys, filter = filter) {
+    final override val visible: StateFlow<List<MediaItem>?> =
+        combine(items, sort, ::sorted).stateIn(viewModelScope, SharingStarted.Eagerly, null)
+}
+
 /**
  * The screen of an [ItemListViewModel] tool on [CleanupToolScreen]: the phase, the delete bar on the visible marks, and
  * the confirm dialog and snackbar. [phase] null is the phase of a query tool; a scan tool passes its scan phase, with
@@ -350,4 +370,48 @@ fun ItemToolScreen(
         alwaysActions = alwaysActions,
         bottomBar = bottomBar?.let { bar -> { bar(selected) } },
     ) { results(shown, selected) }
+}
+
+/**
+ * A query tool on a grid (Screenshots, Screen Recordings): [ItemToolScreen] with [sorts] in its sort menu, and an
+ * [ItemGrid] of the visible rows under [summary].
+ */
+@Composable
+fun QueryGridTool(
+    model: ItemListViewModel,
+    tool: CleanupTool,
+    sorts: List<ItemSort>,
+    explainer: String,
+    emptyBody: String,
+    summary: @Composable (visible: List<MediaItem>) -> String,
+    thumbnails: ThumbnailLoader,
+    onBack: () -> Unit,
+    partialAccess: Boolean,
+    onSelectMore: () -> Unit,
+    onReviewInSwipe: (() -> Unit)? = null,
+) {
+    val sort by model.sort.collectAsStateWithLifecycle()
+    val selection by model.selection.collectAsStateWithLifecycle()
+    ItemToolScreen(
+        model = model,
+        tool = tool,
+        explainer = explainer,
+        emptyBody = emptyBody,
+        onBack = onBack,
+        partialAccess = partialAccess,
+        onSelectMore = onSelectMore,
+        onReviewInSwipe = onReviewInSwipe,
+        actions = { _ -> SortMenu(sort, sorts, { it.label }, model::setSort) },
+    ) { visible, _ ->
+        ItemGrid(
+            summary = summary(visible),
+            items = visible,
+            loader = thumbnails,
+            selection = selection,
+            onToggle = model::toggle,
+            onSelectAll = { model.selectAll(visible) },
+            onDeselectAll = { model.deselectAll(visible) },
+            onDelete = { model.delete.request(listOf(it)) },
+        )
+    }
 }

@@ -31,7 +31,7 @@ import kotlinx.coroutines.launch
  * tabs; Delete sends the marks on the open tab. The tab, the sort, the marks and New Scan live in [handle] (SAFE-13).
  */
 class BlurryViewModel(
-    private val handle: SavedStateHandle,
+    handle: SavedStateHandle,
     scans: ScanRepository,
     media: MediaRepository,
     access: AccessRepository,

@@ -13,6 +13,7 @@ import com.sakshammittal.tidybyte.core.data.db.LedgerDao
 import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
 import com.sakshammittal.tidybyte.core.data.prefs.Preferences
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
+import java.io.IOException
 import java.time.ZoneId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -54,8 +55,13 @@ class RoomCleanupLedger(
                 return
             }
             // iOS order (`CleanupLedger.swift:64-73`, `AppPreferences.addLifetimeFreed`): row first, then bytes, then items.
-            prefs.set(PrefKeys.lifetimeFreedBytes, (prefs.get(PrefKeys.lifetimeFreedBytes) ?: 0L) + row.freedBytes)
-            prefs.set(PrefKeys.lifetimeItemCount, (prefs.get(PrefKeys.lifetimeItemCount) ?: 0) + row.itemCount)
+            try {
+                prefs.set(PrefKeys.lifetimeFreedBytes, (prefs.get(PrefKeys.lifetimeFreedBytes) ?: 0L) + row.freedBytes)
+                prefs.set(PrefKeys.lifetimeItemCount, (prefs.get(PrefKeys.lifetimeItemCount) ?: 0) + row.itemCount)
+            } catch (_: IOException) {
+                // A full disk must not fail the delete or restore that called this: the row is in, and the summary
+                // saves the totals again from the rows.
+            }
         }
     }
 
@@ -100,11 +106,15 @@ class RoomCleanupLedger(
     }
 
     private suspend fun saveTotals(summary: LedgerSummary) = cacheLock.withLock {
-        if (prefs.get(PrefKeys.lifetimeFreedBytes) != summary.lifetimeFreedBytes) {
-            prefs.set(PrefKeys.lifetimeFreedBytes, summary.lifetimeFreedBytes)
-        }
-        if (prefs.get(PrefKeys.lifetimeItemCount) != summary.lifetimeItemCount) {
-            prefs.set(PrefKeys.lifetimeItemCount, summary.lifetimeItemCount)
+        try {
+            if (prefs.get(PrefKeys.lifetimeFreedBytes) != summary.lifetimeFreedBytes) {
+                prefs.set(PrefKeys.lifetimeFreedBytes, summary.lifetimeFreedBytes)
+            }
+            if (prefs.get(PrefKeys.lifetimeItemCount) != summary.lifetimeItemCount) {
+                prefs.set(PrefKeys.lifetimeItemCount, summary.lifetimeItemCount)
+            }
+        } catch (_: IOException) {
+            // The old cache stays; the next emission tries again.
         }
     }
 

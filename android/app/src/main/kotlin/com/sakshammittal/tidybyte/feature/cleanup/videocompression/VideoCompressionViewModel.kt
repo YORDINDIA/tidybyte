@@ -14,8 +14,8 @@ import com.sakshammittal.tidybyte.core.work.compression.CompressionRunner
 import com.sakshammittal.tidybyte.feature.cleanup.common.CompressionRow
 import com.sakshammittal.tidybyte.feature.cleanup.common.CompressionSession
 import com.sakshammittal.tidybyte.feature.cleanup.common.ItemSort
-import com.sakshammittal.tidybyte.feature.cleanup.common.ItemToolViewModel
 import com.sakshammittal.tidybyte.feature.cleanup.common.KeepReason
+import com.sakshammittal.tidybyte.feature.cleanup.common.SortedItemToolViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,7 +44,7 @@ class VideoCompressionViewModel(
     preferences: Preferences,
     private val transcoder: VideoTranscoder,
     fraction: Flow<Float?>,
-) : ItemToolViewModel(
+) : SortedItemToolViewModel(
     handle, media, deleteFlow, TOOL, appScope, ItemSort.Largest, MediaQueries.videos,
     excludedKeys = { compression.ownCopies() + compression.alreadyCompressed() },
     filter = { VideoCompressionPolicy.listed(it, emptySet()) },
@@ -62,9 +62,6 @@ class VideoCompressionViewModel(
     val presets: StateFlow<VideoPresets> = combine(chosen, settings, ::presetsOf).stateIn(viewModelScope, SharingStarted.Eagerly, VideoPresets())
 
     val rows: StateFlow<Map<String, CompressionRow>> = session.rows(fraction).stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
-
-    override val visible: StateFlow<List<MediaItem>?> =
-        combine(items, sort) { items, sort -> sorted(items, sort) }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     fun setDeleteOriginals(value: Boolean) {
         handle[DELETE] = value

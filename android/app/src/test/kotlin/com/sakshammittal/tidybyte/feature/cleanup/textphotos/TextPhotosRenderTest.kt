@@ -22,6 +22,8 @@ import com.sakshammittal.tidybyte.core.data.api.CleanupKind
 import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.platform.Formatters
+import com.sakshammittal.tidybyte.core.media.api.AccessState
+import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
 import com.sakshammittal.tidybyte.fakes.FakeAccessRepository
 import com.sakshammittal.tidybyte.fakes.FakeCleanupLedger
@@ -39,6 +41,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -47,6 +50,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowLooper
 
 /**
  * AND-30 on screen in light, dark, Arabic and 200 % font: idle with its footnote, scanning, results per age, the
@@ -212,5 +216,26 @@ class TextPhotosRenderTest {
         waitFor(plural(R.plurals.n_text_photo, 1))
         assertEquals(listOf(FakeMediaMutations.Call.Trash(setOf(months2.key))), mutations.calls.toList())
         assertEquals(listOf(CleanupKind.TextPhotos), ledger.events.value.map { it.kind })
+    }
+
+    /**
+     * Under partial access a photo that became a favorite still leaves the list ([TextPhotoPolicy.isStale]); one the
+     * library does not return stays (SAFE-17). A new view model on the same saved result prunes while it is built.
+     */
+    @Test
+    fun partialAccessStillDropsAFavoritedPhoto() {
+        media.library = listOf(weeks3, months2, months5)
+        val handle = SavedStateHandle()
+        val clock = { scannedAt.toInstant().toEpochMilli() }
+        val vm = TextPhotosViewModel(handle, scans, media, access, flow, scope, scanner, clock)
+        vm.reload()
+        composeRule.waitUntil(5_000) { ShadowLooper.idleMainLooper(); vm.items.value?.size == 3 }
+        access.current.value = AccessState(MediaAccess.Partial, canManageMedia = false, canNotify = false)
+        media.library = listOf(weeks3, months2.copy(isFavorite = true))
+        runBlocking { media.emitChange(changedKeys = setOf(months2.key)) }
+        val left = setOf(weeks3.key, months5.key)
+        composeRule.waitUntil(5_000) { ShadowLooper.idleMainLooper(); vm.items.value?.mapTo(HashSet()) { it.key } == left }
+        val again = TextPhotosViewModel(handle, scans, media, access, flow, scope, scanner, clock)
+        composeRule.waitUntil(5_000) { ShadowLooper.idleMainLooper(); again.items.value?.mapTo(HashSet()) { it.key } == left }
     }
 }
