@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -165,6 +166,29 @@ class DefaultScanRepository(
         }
     }
 
+    /**
+     * Settings > Clear Saved Scans: stops every run without keeping its checkpoint, deletes the files, then forgets
+     * the results, counts and errors, so every tool scans again next time.
+     */
+    // shortcut: not on ScanRepository, which is frozen; RootScaffold casts until a contract commit adds it there.
+    suspend fun clear() {
+        val jobs = synchronized(lock) {
+            progressFlow.value = emptyMap()
+            runs.values.map { run ->
+                run.dropCheckpoint = true
+                run.job.cancel()
+                run.job
+            }
+        }
+        jobs.joinAll()
+        store.clear()
+        synchronized(lock) {
+            results.value = emptyMap()
+            countFlow.value = emptyMap()
+            errorFlow.value = emptyMap()
+        }
+    }
+
     override fun recordCount(tool: CleanupTool, count: Int) {
         countFlow.update { it + (tool to Count(count, null, currentAccessScope())) }
     }
@@ -219,7 +243,12 @@ class DefaultScanRepository(
                     if (!full) return
                     files.withLock { unsaved = state }
                     if (nowMs() - lastWriteMs < CHECKPOINT_INTERVAL_MS) return
-                    saveUnsaved()
+                    // A full disk loses this checkpoint, not the scan. The next try waits a full interval.
+                    try {
+                        saveUnsaved()
+                    } catch (e: IOException) {
+                        Log.e(TAG, "Checkpoint save failed", e)
+                    }
                     lastWriteMs = nowMs()
                 }
 
@@ -236,8 +265,13 @@ class DefaultScanRepository(
             if (full) {
                 files.withLock {
                     unsaved = null
-                    store.save(tool.key, stamp, value, resultSerializer, saved.savedAt)
-                    store.remove(checkpointName)
+                    // A full disk keeps the result in memory and the old checkpoint on disk.
+                    try {
+                        store.save(tool.key, stamp, value, resultSerializer, saved.savedAt)
+                        store.remove(checkpointName)
+                    } catch (e: IOException) {
+                        Log.e(TAG, "Saving the ${tool.key} result failed", e)
+                    }
                 }
             }
             checkAccess()
