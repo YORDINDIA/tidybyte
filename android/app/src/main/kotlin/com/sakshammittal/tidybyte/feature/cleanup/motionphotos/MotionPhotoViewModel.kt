@@ -77,15 +77,18 @@ class MotionPhotoViewModel(
 
     init {
         viewModelScope.launch {
-            // Each saved key once: the rows change at every step of a batch, and the check reads the library.
-            val handled = HashSet<String>()
+            // Each converted key once: the rows change at every step of a batch, and the check reads the library.
+            val removed = HashSet<String>()
             rows.collect { current ->
                 complete(current.filterValues { it == CompressionRow.Completed }.keys)
                 val saved = current.filterValues { it == CompressionRow.Completed ||
-                    it == CompressionRow.KeptOriginal(KeepReason.BothVersions) }.keys - handled
+                    it == CompressionRow.KeptOriginal(KeepReason.BothVersions) }.keys - removed
                 if (saved.isNotEmpty()) {
-                    handled += saved
-                    removeConvertedMarks(saved.intersect(compression.alreadyCompressed()))
+                    val converted = saved.intersect(compression.alreadyCompressed())
+                    if (converted.isNotEmpty()) {
+                        removed += converted
+                        removeConvertedMarks(converted)
+                    }
                 }
             }
         }
