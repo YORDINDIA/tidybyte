@@ -179,6 +179,26 @@ class CleanupToolScreenTest {
         text(R.string.scan_again).assertIsDisplayed()
     }
 
+    /** A scan that could not check its items (for example no embedder) must not read as a clean "Nothing found". */
+    @Test
+    fun emptyResultShowsTheSkippedCount() {
+        scan = { emptyList() }
+        show(skipped = 249)
+        text(R.string.start_scan).performClick()
+        waitFor(context.getString(R.string.cleanup_nothing_found))
+        composeRule.onNodeWithText(context.resources.getQuantityString(R.plurals.cleanup_n_skipped, 249, 249)).assertIsDisplayed()
+        text(R.string.scan_again).assertIsDisplayed()
+    }
+
+    @Test
+    fun emptyResultWithNothingSkippedSaysNoCount() {
+        scan = { emptyList() }
+        show()
+        text(R.string.start_scan).performClick()
+        waitFor(context.getString(R.string.cleanup_nothing_found))
+        composeRule.onNodeWithText(context.resources.getQuantityString(R.plurals.cleanup_n_skipped, 0, 0)).assertDoesNotExist()
+    }
+
     @Test
     fun failedScanShowsTheErrorAndTryAgainScansAgain() {
         scan = { error("Disk read failed") }
