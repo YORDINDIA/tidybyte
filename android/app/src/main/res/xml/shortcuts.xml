@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The four iOS App Shortcuts (PRD §7): Show Storage, Show Savings, Start Cleanup, Clean Screenshots. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:shortcutId="storage"
+        android:shortcutShortLabel="@string/storage"
+        android:shortcutLongLabel="@string/show_storage">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="tidybyte://storage"
+            android:targetPackage="com.sakshammittal.tidybyte"
+            android:targetClass="com.sakshammittal.tidybyte.app.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:shortcutId="activity"
+        android:shortcutShortLabel="@string/widget_shortcut_activity"
+        android:shortcutLongLabel="@string/show_savings">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="tidybyte://activity"
+            android:targetPackage="com.sakshammittal.tidybyte"
+            android:targetClass="com.sakshammittal.tidybyte.app.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:shortcutId="swipe"
+        android:shortcutShortLabel="@string/widget_shortcut_swipe"
+        android:shortcutLongLabel="@string/start_cleanup">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="tidybyte://swipe"
+            android:targetPackage="com.sakshammittal.tidybyte"
+            android:targetClass="com.sakshammittal.tidybyte.app.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:shortcutId="screenshots"
+        android:shortcutShortLabel="@string/screenshots"
+        android:shortcutLongLabel="@string/clean_screenshots">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="tidybyte://cleanup/screenshots"
+            android:targetPackage="com.sakshammittal.tidybyte"
+            android:targetClass="com.sakshammittal.tidybyte.app.MainActivity" />
+    </shortcut>
+</shortcuts>

@@ -1,0 +1,202 @@
+{
+  "ar": {
+    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "راجع صورة واحدة في كل مرة. اسحب يمينًا للحذف، أو يسارًا للاحتفاظ، أو لأعلى لوضعها في ألبوم. يمكنك التراجع عن أي خطأ.",
+    "%@ with TidyByte — a private, on-device photo cleanup app. %@": "%s باستخدام TidyByte: تطبيق خاص لتنظيف الصور على جهازك. %s",
+    "Can't reach the size limit — kept original": "تعذّر الوصول إلى حد الحجم، تم الاحتفاظ بالأصل",
+    "Copy saved (%@) — original kept": "تم حفظ النسخة (%s)، تم الاحتفاظ بالأصل",
+    "Detected by file name heuristics — may include some camera photos": "تم اكتشافها استنادًا إلى اسم الملف، قد تشمل بعض صور الكاميرا",
+    "No savings — kept original": "بلا توفير، تم الاحتفاظ بالأصل",
+    "Original kept — both versions in your library": "تم الاحتفاظ بالأصل، النسختان في مكتبتك",
+    "Still adding — please wait a moment and try again.": "جارٍ الإضافة، انتظر لحظة وحاول مرة أخرى."
+  },
+  "he": {
+    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "סקור תמונה אחת בכל פעם. החלק ימינה כדי למחוק, שמאלה כדי לשמור, או למעלה כדי לשייך אותה לאלבום. אפשר לבטל כל טעות.",
+    "%@ with TidyByte — a private, on-device photo cleanup app. %@": "%s עם TidyByte: אפליקציה פרטית לניקוי תמונות, על המכשיר. %s",
+    "Can't reach the size limit — kept original": "לא ניתן להגיע למגבלת הגודל, נשמר המקורי",
+    "Copy saved (%@) — original kept": "העותק נשמר (%s), נשמר המקורי",
+    "Detected by file name heuristics — may include some camera photos": "זוהה לפי ניתוח שם הקובץ, עשוי לכלול גם תמונות מצלמה",
+    "No savings — kept original": "אין חיסכון, נשמר המקורי",
+    "Original kept — both versions in your library": "המקורי נשמר, שתי הגרסאות בספרייה שלך",
+    "Still adding — please wait a moment and try again.": "עדיין מוסיף, המתן רגע ונסה שוב."
+  },
+  "es": {
+    "%@ with TidyByte — a private, on-device photo cleanup app. %@": "%s con TidyByte: una app privada de limpieza de fotos en el dispositivo. %s",
+    "Can't reach the size limit — kept original": "No se alcanza el límite de tamaño: original conservado",
+    "Copy saved (%@) — original kept": "Copia guardada (%s): original conservado",
+    "Detected by file name heuristics — may include some camera photos": "Detectadas por heurística del nombre de archivo: pueden incluir algunas fotos de cámara",
+    "No savings — kept original": "Sin ahorro: se conservó el original",
+    "Original kept — both versions in your library": "Original conservado: ambas versiones están en tu fototeca",
+    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "Revisa una foto a la vez. Desliza a la izquierda para eliminarla, a la derecha para conservarla o hacia arriba para guardarla en un álbum, y deshaz cualquier error.",
+    "Still adding — please wait a moment and try again.": "Aún añadiendo. Espera un momento e inténtalo de nuevo."
+  },
+  "fr": {
+    "%@ with TidyByte — a private, on-device photo cleanup app. %@": "%s avec TidyByte : une app privée de nettoyage de photos sur l'appareil. %s",
+    "Can't reach the size limit — kept original": "Impossible d’atteindre la limite de taille : original conservé",
+    "Copy saved (%@) — original kept": "Copie enregistrée (%s) : original conservé",
+    "Detected by file name heuristics — may include some camera photos": "Détectées par heuristique sur le nom du fichier : peuvent inclure des photos prises avec l'appareil photo",
+    "No savings — kept original": "Aucune économie : original conservé",
+    "Original kept — both versions in your library": "Original conservé : les deux versions sont dans votre photothèque",
+    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "Examinez une photo à la fois. Balayez vers la gauche pour supprimer, vers la droite pour garder, ou vers le haut pour la ranger dans un album, et annulez en cas d'erreur.",
+    "Still adding — please wait a moment and try again.": "Ajout en cours. Patientez un instant et réessayez."
+  },
+  "de": {
+    "%@ with TidyByte — a private, on-device photo cleanup app. %@": "%s mit TidyByte: einer privaten App zum Aufräumen deiner Fotos, die auf dem Gerät arbeitet. %s",
+    "Can't reach the size limit — kept original": "Größenlimit nicht erreichbar: Original behalten",
+    "Copy saved (%@) — original kept": "Kopie gesichert (%s): Original behalten",
+    "Detected by file name heuristics — may include some camera photos": "Anhand von Dateinamen-Heuristiken erkannt: kann einige Kamerafotos enthalten",
+    "No savings — kept original": "Keine Einsparung: Original behalten",
+    "Original kept — both versions in your library": "Original behalten: beide Versionen sind in deiner Mediathek",
+    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "Prüfe ein Foto nach dem anderen. Wische nach links, um zu löschen, nach rechts, um zu behalten, oder nach oben, um es in ein Album abzulegen, und mache Fehler rückgängig.",
+    "Still adding — please wait a moment and try again.": "Wird noch hinzugefügt. Warte einen Moment und versuche es erneut."
+  },
+  "pt-BR": {
+    "%@ with TidyByte — a private, on-device photo cleanup app. %@": "%s com o TidyByte: um app privado de limpeza de fotos no dispositivo. %s",
+    "Can't reach the size limit — kept original": "Não foi possível atingir o limite de tamanho: original mantido",
+    "Copy saved (%@) — original kept": "Cópia salva (%s): original mantido",
+    "Detected by file name heuristics — may include some camera photos": "Detectadas por heurística de nome de arquivo: podem incluir algumas fotos da câmera",
+    "No savings — kept original": "Sem economia: original mantido",
+    "Original kept — both versions in your library": "Original mantido: as duas versões estão na sua biblioteca",
+    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "Revise uma foto por vez. Deslize para a esquerda para apagar, para a direita para manter, ou para cima para arquivá-la em um álbum, e desfaça qualquer engano.",
+    "Still adding — please wait a moment and try again.": "Ainda adicionando. Aguarde um momento e tente novamente."
+  },
+  "it": {
+    "%@ with TidyByte — a private, on-device photo cleanup app. %@": "%s con TidyByte: un'app privata per pulire le foto sul dispositivo. %s",
+    "Can't reach the size limit — kept original": "Impossibile raggiungere il limite di dimensione: originale mantenuto",
+    "Copy saved (%@) — original kept": "Copia salvata (%s): originale mantenuto",
+    "Detected by file name heuristics — may include some camera photos": "Rilevate tramite euristica sul nome del file: possono includere foto della fotocamera",
+    "No savings — kept original": "Nessun risparmio: originale conservato",
+    "Original kept — both versions in your library": "Originale conservato: entrambe le versioni sono nella tua libreria",
+    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "Esamina una foto alla volta. Scorri a sinistra per eliminarla, a destra per tenerla o verso l'alto per archiviarla in un album, e annulla qualsiasi errore.",
+    "Still adding — please wait a moment and try again.": "Aggiunta in corso. Attendi un momento e riprova."
+  },
+  "ja": {
+    "%@ with TidyByte — a private, on-device photo cleanup app. %@": "%s：写真を端末内だけで整理できるプライベートなアプリ、TidyByteで。 %s",
+    "Can't reach the size limit — kept original": "サイズの上限に達しません：元を保持",
+    "Copy saved (%@) — original kept": "コピーを保存しました (%s)：元を保持",
+    "Detected by file name heuristics — may include some camera photos": "ファイル名からの推定で検出：カメラで撮影した写真が含まれる場合があります",
+    "No savings — kept original": "節約なし：元のまま残しました",
+    "Original kept — both versions in your library": "元のまま残しました：両方のバージョンがライブラリにあります",
+    "Still adding — please wait a moment and try again.": "追加中です。少し待ってからもう一度お試しください。"
+  },
+  "ko": {
+    "%@ with TidyByte — a private, on-device photo cleanup app. %@": "%s: 기기에서만 사진을 정리하는 비공개 앱, TidyByte로. %s",
+    "Can't reach the size limit — kept original": "크기 제한에 도달하지 못함: 원본 유지됨",
+    "Copy saved (%@) — original kept": "복사본 저장됨 (%s): 원본 유지됨",
+    "Detected by file name heuristics — may include some camera photos": "파일 이름 추정으로 감지됨: 카메라로 찍은 사진이 일부 포함될 수 있습니다",
+    "No savings — kept original": "절약 없음: 원본 유지됨",
+    "Original kept — both versions in your library": "원본 유지됨: 두 버전 모두 보관함에 있음",
+    "Still adding — please wait a moment and try again.": "아직 추가하는 중입니다. 잠시 기다렸다가 다시 시도하세요."
+  },
+  "zh-Hans": {
+    "%@ with TidyByte — a private, on-device photo cleanup app. %@": "%s：TidyByte 是一款在设备本地运行的私密照片清理应用。%s",
+    "Can't reach the size limit — kept original": "无法达到大小上限：已保留原件",
+    "Copy saved (%@) — original kept": "副本已保存（%s）：已保留原件",
+    "Detected by file name heuristics — may include some camera photos": "通过文件名推测检测：可能包含一些相机拍摄的照片",
+    "No savings — kept original": "无节省：已保留原件",
+    "Original kept — both versions in your library": "原件已保留：两个版本都在你的图库中",
+    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "一次查看一张照片。向左滑动删除，向右滑动保留，向上滑动归入相簿，误操作也可以撤销。",
+    "Still adding — please wait a moment and try again.": "仍在添加中。请稍等片刻后重试。"
+  },
+  "ru": {
+    "%@ with TidyByte — a private, on-device photo cleanup app. %@": "%s с TidyByte: приватным приложением для очистки фото, которое работает только на вашем устройстве. %s",
+    "Can't reach the size limit — kept original": "Не удалось уложиться в лимит размера: оригинал сохранен",
+    "Copy saved (%@) — original kept": "Копия сохранена (%s): оригинал сохранен",
+    "Detected by file name heuristics — may include some camera photos": "Определено по имени файла: может включать фото с камеры",
+    "No savings — kept original": "Без экономии: оригинал сохранен",
+    "Original kept — both versions in your library": "Оригинал сохранен: обе версии в вашей медиатеке",
+    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "Просматривайте фото по одному. Смахните влево, чтобы удалить, вправо, чтобы оставить, или вверх, чтобы поместить в альбом, а любую ошибку можно отменить.",
+    "Sign in, pick the photos and videos to check, and TidyByte finds duplicates, blurry shots, screenshots, and large videos. TidyByte connects to Google only after you sign in here, and reads only the items you pick. Nothing goes to a TidyByte server.": "Войдите, выберите фото и видео для проверки, и TidyByte найдет дубликаты, размытые снимки, скриншоты и большие видео. TidyByte подключается к Google только после входа здесь и читает только выбранные вами объекты. Ничего не отправляется на сервер TidyByte.",
+    "Still adding — please wait a moment and try again.": "Еще добавляется. Подождите немного и повторите попытку.",
+    "Time window: photos taken this close together count as similar. Higher blur sensitivity flags more photos. Broad sorting puts more photos in categories, with more mistakes.": "Временное окно: снимки, сделанные с таким интервалом, считаются похожими. Чем выше чувствительность к размытию, тем больше фото отмечается. Широкая сортировка относит больше фото к категориям, но и ошибок больше."
+  },
+  "hi": {
+    "%@ with TidyByte — a private, on-device photo cleanup app. %@": "%s TidyByte के साथ, एक निजी, डिवाइस पर ही चलने वाला फ़ोटो क्लीनअप ऐप. %s",
+    "Can't reach the size limit — kept original": "साइज़ सीमा तक नहीं पहुँच सका, मूल रखा गया",
+    "Copy saved (%@) — original kept": "कॉपी सहेजी गई (%s), मूल रखा गया",
+    "Detected by file name heuristics — may include some camera photos": "फ़ाइल नाम के अनुमान से पहचाना गया, इसमें कुछ कैमरा फ़ोटो भी शामिल हो सकती हैं",
+    "No savings — kept original": "कोई बचत नहीं, मूल रखा गया",
+    "Original kept — both versions in your library": "मूल रखा गया, आपकी लाइब्रेरी में दोनों वर्शन हैं",
+    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "एक बार में एक फ़ोटो देखें. हटाने के लिए बाईं ओर स्वाइप करें, रखने के लिए दाईं ओर, या किसी एल्बम में डालने के लिए ऊपर की ओर, और गलती से किए गए किसी भी बदलाव को पूर्ववत करें.",
+    "Still adding — please wait a moment and try again.": "अभी जोड़ा जा रहा है, कृपया एक पल रुकें और फिर से प्रयास करें."
+  },
+  "bn": {
+    "%@ with TidyByte — a private, on-device photo cleanup app. %@": "%s TidyByte দিয়ে একটি ব্যক্তিগত, ডিভাইসেই চলা ফটো পরিষ্কার অ্যাপ. %s",
+    "Can't reach the size limit — kept original": "আকারের সীমায় পৌঁছানো যায়নি, মূলটি রাখা হয়েছে",
+    "Copy saved (%@) — original kept": "কপি সেভ হয়েছে (%s), মূলটি রাখা হয়েছে",
+    "Detected by file name heuristics — may include some camera photos": "ফাইলের নাম বিশ্লেষণ করে শনাক্ত, কিছু ক্যামেরার ফটোও থাকতে পারে",
+    "No savings — kept original": "কোনও সঞ্চয় নেই, মূল রাখা হয়েছে",
+    "Original kept — both versions in your library": "মূল রাখা হয়েছে, দুইটি ভার্সনই আপনার লাইব্রেরিতে আছে",
+    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "একবারে একটি ফটো দেখুন. মুছতে বাঁদিকে সোয়াইপ করুন, রাখতে ডানদিকে, বা কোনও অ্যালবামে রাখতে উপরে, আর ভুলে কিছু হলে আনডু করতে পারবেন.",
+    "Still adding — please wait a moment and try again.": "এখনও যোগ করা হচ্ছে, একটু অপেক্ষা করে আবার চেষ্টা করুন."
+  },
+  "ta": {
+    "%@ with TidyByte — a private, on-device photo cleanup app. %@": "%s TidyByte உடன்: தனியுரிமை கொண்ட, சாதனத்திலேயே இயங்கும் புகைப்பட சுத்தம் செய்யும் ஆப். %s",
+    "Can't reach the size limit — kept original": "அளவு வரம்பை எட்ட முடியவில்லை, மூலம் வைக்கப்பட்டது",
+    "Copy saved (%@) — original kept": "நகல் சேமிக்கப்பட்டது (%s), மூலம் வைக்கப்பட்டது",
+    "Detected by file name heuristics — may include some camera photos": "கோப்புப் பெயரின் ஊகத்தால் கண்டறியப்பட்டது, சில கேமரா புகைப்படங்களும் இருக்கலாம்",
+    "No savings — kept original": "சேமிப்பு இல்லை, மூலம் வைக்கப்பட்டது",
+    "Original kept — both versions in your library": "மூலம் வைக்கப்பட்டது, இரண்டு பதிப்புகளும் உங்கள் நூலகத்தில் உள்ளன",
+    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "ஒரு நேரத்தில் ஒரு புகைப்படத்தைப் பாருங்கள். நீக்க இடது பக்கம், வைத்திருக்க வலது பக்கம், ஆல்பத்தில் சேர்க்க மேல் பக்கம் ஸ்வைப் செய்யுங்கள். தவறுதலாகச் செய்த எதையும் மீளச் செய்யுங்கள்.",
+    "Still adding — please wait a moment and try again.": "இன்னும் சேர்க்கிறது, சிறிது நேரம் காத்திருந்து மீண்டும் முயற்சிக்கவும்."
+  },
+  "te": {
+    "%@ with TidyByte — a private, on-device photo cleanup app. %@": "%s TidyByteతో, ప్రైవేట్గా పరికరంలోనే పనిచేసే ఫోటో క్లీన్అప్ యాప్. %s",
+    "Can't reach the size limit — kept original": "పరిమాణ పరిమితిని చేరుకోలేకపోయాం, అసలైనది ఉంచబడింది",
+    "Copy saved (%@) — original kept": "కాపీ సేవ్ అయింది (%s), అసలైనది ఉంచబడింది",
+    "Detected by file name heuristics — may include some camera photos": "ఫైల్ పేరు ఆధారంగా అంచనా వేయబడింది, కొన్ని కెమెరా ఫోటోలు ఉండవచ్చు",
+    "No savings — kept original": "పొదుపు లేదు, అసలైనది ఉంచబడింది",
+    "Original kept — both versions in your library": "అసలైనది ఉంచబడింది, రెండు వెర్షన్లు మీ లైబ్రరీలో ఉన్నాయి",
+    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "ఒకసారి ఒక ఫోటోను సమీక్షించండి. తొలగించడానికి ఎడమవైపు, ఉంచడానికి కుడివైపు, లేదా ఆల్బమ్లో చేర్చడానికి పైకి స్వైప్ చేయండి. పొరపాట్లను అన్డూ చేయవచ్చు.",
+    "Still adding — please wait a moment and try again.": "ఇంకా జోడిస్తోంది, కొద్దిసేపు ఆగి మళ్లీ ప్రయత్నించండి."
+  },
+  "mr": {
+    "%@ with TidyByte — a private, on-device photo cleanup app. %@": "%s TidyByte सोबत: एक खाजगी, डिव्हाइसवर चालणारे फोटो क्लीनअप अ‍ॅप. %s",
+    "Can't reach the size limit — kept original": "आकार मर्यादेपर्यंत पोहोचता आले नाही, मूळ ठेवले",
+    "Copy saved (%@) — original kept": "प्रत सेव्ह केली (%s), मूळ ठेवले",
+    "Detected by file name heuristics — may include some camera photos": "फाइल नावाच्या अंदाजावरून ओळखले, त्यात काही कॅमेरा फोटो असू शकतात",
+    "No savings — kept original": "बचत नाही, मूळ ठेवले",
+    "Original kept — both versions in your library": "मूळ ठेवले, दोन्ही आवृत्त्या तुमच्या लायब्ररीत आहेत",
+    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "एका वेळी एक फोटो पहा. हटवण्यासाठी डावीकडे, ठेवण्यासाठी उजवीकडे किंवा अल्बममध्ये ठेवण्यासाठी वर स्वाइप करा, आणि चुकून केलेले काहीही पूर्ववत करा.",
+    "Still adding — please wait a moment and try again.": "अजून जोडत आहे, कृपया थोडा वेळ थांबा आणि पुन्हा प्रयत्न करा."
+  },
+  "gu": {
+    "%@ with TidyByte — a private, on-device photo cleanup app. %@": "%s TidyByte સાથે: એક ખાનગી, ડિવાઇસ પર જ ચાલતી ફોટો ક્લીનઅપ એપ. %s",
+    "Can't reach the size limit — kept original": "સાઇઝ મર્યાદા સુધી પહોંચી શકાયું નથી, મૂળ રાખ્યું",
+    "Copy saved (%@) — original kept": "કૉપી સાચવી (%s), મૂળ રાખ્યું",
+    "Detected by file name heuristics — may include some camera photos": "ફાઇલ નામના અંદાજ પરથી ઓળખાયું, તેમાં થોડા કૅમેરા ફોટા હોઈ શકે છે",
+    "No savings — kept original": "બચત નથી, મૂળ રાખ્યું",
+    "Original kept — both versions in your library": "મૂળ રાખ્યું, બંને આવૃત્તિ તમારી લાઇબ્રેરીમાં છે",
+    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "એક સમયે એક ફોટો જુઓ. કાઢી નાખવા માટે ડાબે, રાખવા માટે જમણે અથવા આલ્બમમાં મૂકવા માટે ઉપર સ્વાઇપ કરો, અને ભૂલથી કંઈ કરી નાખ્યું હોય તો પાછું લાવો.",
+    "Still adding — please wait a moment and try again.": "હજી ઉમેરી રહ્યાં છીએ, થોડી વાર રાહ જુઓ અને ફરી પ્રયાસ કરો."
+  },
+  "kn": {
+    "%@ with TidyByte — a private, on-device photo cleanup app. %@": "%s TidyByte ನೊಂದಿಗೆ, ಖಾಸಗಿಯಾಗಿ ನಿಮ್ಮ ಸಾಧನದಲ್ಲೇ ಕೆಲಸ ಮಾಡುವ ಫೋಟೋ ಕ್ಲೀನ್ಅಪ್ ಆ್ಯಪ್. %s",
+    "Can't reach the size limit — kept original": "ಗಾತ್ರ ಮಿತಿಯನ್ನು ತಲುಪಲಾಗಲಿಲ್ಲ, ಮೂಲ ಇರಿಸಲಾಗಿದೆ",
+    "Copy saved (%@) — original kept": "ಪ್ರತಿ ಉಳಿಸಲಾಗಿದೆ (%s), ಮೂಲ ಇರಿಸಲಾಗಿದೆ",
+    "Detected by file name heuristics — may include some camera photos": "ಫೈಲ್ ಹೆಸರಿನ ಅಂದಾಜಿನಿಂದ ಪತ್ತೆಯಾಗಿದೆ, ಇದರಲ್ಲಿ ಕೆಲವು ಕ್ಯಾಮೆರಾ ಫೋಟೋಗಳು ಇರಬಹುದು",
+    "No savings — kept original": "ಉಳಿತಾಯ ಇಲ್ಲ, ಮೂಲ ಇರಿಸಲಾಗಿದೆ",
+    "Original kept — both versions in your library": "ಮೂಲ ಇರಿಸಲಾಗಿದೆ, ಎರಡೂ ಆವೃತ್ತಿಗಳು ನಿಮ್ಮ ಲೈಬ್ರರಿಯಲ್ಲಿವೆ",
+    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "ಒಂದು ಬಾರಿಗೆ ಒಂದು ಫೋಟೋವನ್ನು ಪರಿಶೀಲಿಸಿ. ಅಳಿಸಲು ಎಡಕ್ಕೆ, ಇರಿಸಲು ಬಲಕ್ಕೆ, ಅಥವಾ ಆಲ್ಬಮ್ಗೆ ಸೇರಿಸಲು ಮೇಲಕ್ಕೆ ಸ್ವೈಪ್ ಮಾಡಿ. ತಪ್ಪುಗಳನ್ನು ಹಿಂತಿರುಗಿಸಬಹುದು.",
+    "Still adding — please wait a moment and try again.": "ಇನ್ನೂ ಸೇರಿಸುತ್ತಿದೆ, ಸ್ವಲ್ಪ ಕಾಯಿರಿ ಮತ್ತು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+  },
+  "ml": {
+    "%@ with TidyByte — a private, on-device photo cleanup app. %@": "%s TidyByte ഉപയോഗിച്ച്, സ്വകാര്യവും ഉപകരണത്തിൽ തന്നെ പ്രവർത്തിക്കുന്നതുമായ ഫോട്ടോ ക്ലീനപ്പ് ആപ്പ്. %s",
+    "Can't reach the size limit — kept original": "വലിപ്പ പരിധിയിൽ എത്താനായില്ല, ഒറിജിനൽ നിലനിർത്തി",
+    "Copy saved (%@) — original kept": "പകർപ്പ് സേവ് ചെയ്തു (%s), ഒറിജിനൽ നിലനിർത്തി",
+    "Detected by file name heuristics — may include some camera photos": "ഫയൽ പേരിന്റെ ഊഹത്തിൽ നിന്ന് കണ്ടെത്തിയത്, ഇതിൽ ചില ക്യാമറ ഫോട്ടോകൾ ഉണ്ടാകാം",
+    "No savings — kept original": "ലാഭമില്ല, ഒറിജിനൽ നിലനിർത്തി",
+    "Original kept — both versions in your library": "ഒറിജിനൽ നിലനിർത്തി, രണ്ട് പതിപ്പുകളും നിങ്ങളുടെ ലൈബ്രറിയിലുണ്ട്",
+    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "ഒരു സമയത്ത് ഒരു ഫോട്ടോ പരിശോധിക്കുക. ഇല്ലാതാക്കാൻ ഇടത്തോട്ട്, നിലനിർത്താൻ വലത്തോട്ട്, അല്ലെങ്കിൽ ആൽബത്തിൽ ചേർക്കാൻ മുകളിലോട്ട് സ്വൈപ്പ് ചെയ്യുക. തെറ്റുകൾ പഴയപടിയാക്കാം.",
+    "Still adding — please wait a moment and try again.": "ഇപ്പോഴും ചേർക്കുന്നു, ഒരു നിമിഷം കാത്തിരുന്ന് വീണ്ടും ശ്രമിക്കുക."
+  },
+  "pa": {
+    "%@ with TidyByte — a private, on-device photo cleanup app. %@": "%s TidyByte ਨਾਲ: ਇੱਕ ਨਿੱਜੀ, ਡੀਵਾਈਸ ਉੱਤੇ ਹੀ ਚੱਲਣ ਵਾਲੀ ਫ਼ੋਟੋ ਸਫ਼ਾਈ ਐਪ. %s",
+    "Can't reach the size limit — kept original": "ਆਕਾਰ ਸੀਮਾ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚ ਸਕਿਆ, ਅਸਲੀ ਰੱਖੀ",
+    "Copy saved (%@) — original kept": "ਕਾਪੀ ਸੇਵ ਹੋਈ (%s), ਅਸਲੀ ਰੱਖੀ",
+    "Detected by file name heuristics — may include some camera photos": "ਫ਼ਾਈਲ ਨਾਮ ਦੇ ਅੰਦਾਜ਼ੇ ਤੋਂ ਪਛਾਣਿਆ, ਇਸ ਵਿੱਚ ਕੁਝ ਕੈਮਰਾ ਫ਼ੋਟੋਆਂ ਹੋ ਸਕਦੀਆਂ ਹਨ",
+    "No savings — kept original": "ਕੋਈ ਬਚਤ ਨਹੀਂ, ਅਸਲੀ ਰੱਖੀ",
+    "Original kept — both versions in your library": "ਅਸਲੀ ਰੱਖੀ, ਦੋਵੇਂ ਰੂਪ ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਹਨ",
+    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "ਇੱਕ ਵਾਰ ਵਿੱਚ ਇੱਕ ਫ਼ੋਟੋ ਵੇਖੋ. ਮਿਟਾਉਣ ਲਈ ਖੱਬੇ, ਰੱਖਣ ਲਈ ਸੱਜੇ ਜਾਂ ਐਲਬਮ ਵਿੱਚ ਪਾਉਣ ਲਈ ਉੱਪਰ ਸਵਾਈਪ ਕਰੋ, ਅਤੇ ਗਲਤੀ ਨਾਲ ਕੀਤਾ ਕੁਝ ਵੀ ਵਾਪਸ ਲਵੋ.",
+    "Still adding — please wait a moment and try again.": "ਹਾਲੇ ਸ਼ਾਮਲ ਕਰ ਰਹੇ ਹਾਂ, ਕਿਰਪਾ ਕਰਕੇ ਥੋੜ੍ਹੀ ਦੇਰ ਉਡੀਕੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ."
+  }
+}

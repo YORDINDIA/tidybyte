@@ -1,0 +1,76 @@
+package com.sakshammittal.tidybyte.core.analysis
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.util.Log
+import com.sakshammittal.tidybyte.core.analysis.api.AnalysisEngine
+import com.sakshammittal.tidybyte.core.analysis.api.MotionPhotoInfo
+import com.sakshammittal.tidybyte.core.analysis.embed.LiteRtEmbedder
+import com.sakshammittal.tidybyte.core.analysis.hash.sha256
+import com.sakshammittal.tidybyte.core.analysis.ml.MlKitFaces
+import com.sakshammittal.tidybyte.core.analysis.ml.MlKitLabels
+import com.sakshammittal.tidybyte.core.analysis.ml.MlKitText
+import com.sakshammittal.tidybyte.core.analysis.motion.MotionPhotoParser
+import com.sakshammittal.tidybyte.core.analysis.motion.originalBytesUri
+import com.sakshammittal.tidybyte.core.analysis.motion.withMotionBytes
+import com.sakshammittal.tidybyte.core.media.api.MediaItem
+import java.io.IOException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/**
+ * The app's [AnalysisEngine]. The embedder and the ML Kit clients load on first use. When the embedder cannot load,
+ * [embedding] is null, and visual Duplicates and Similar find no groups (exact SHA-256 duplicates are still found).
+ */
+class DefaultAnalysisEngine(
+    private val context: Context,
+    private val mlText: MlKitText = MlKitText(),
+    private val mlLabels: MlKitLabels = MlKitLabels(),
+    private val mlFaces: MlKitFaces = MlKitFaces(),
+    openEmbedder: () -> LiteRtEmbedder = { LiteRtEmbedder.open(context) },
+) : AnalysisEngine {
+    private val embedder = lazy {
+        try {
+            openEmbedder()
+        } catch (e: Throwable) { // A missing native library is a LinkageError, not an Exception.
+            Log.w(TAG, "Embedder unavailable, visual duplicate and similar groups are not found", e)
+            null
+        }
+    }
+
+    /** Original bytes when `ACCESS_MEDIA_LOCATION` is granted; else the redacted bytes, the same for every item. */
+    override suspend fun sha256(item: MediaItem): String? = sha256(context.contentResolver, context.originalBytesUri(item))
+
+    override suspend fun embedding(bitmap: Bitmap): FloatArray? = withContext(Dispatchers.Default) { embedder.value?.embed(bitmap) }
+
+    override suspend fun text(bitmap: Bitmap) = mlText.read(bitmap)
+
+    override suspend fun labels(bitmap: Bitmap, confidenceFloor: Float) = mlLabels.labels(bitmap, confidenceFloor)
+
+    override suspend fun faces(bitmap: Bitmap) = mlFaces.faces(bitmap)
+
+    // shortcut: HEIC Motion Photos read as not a motion photo, JPEG only; add the HEIC box walk when QA finds one.
+    override suspend fun motionPhoto(item: MediaItem): MotionPhotoInfo? {
+        if (item.mimeType.lowercase() != "image/jpeg") return null
+        return withContext(Dispatchers.IO) {
+            try {
+                context.withMotionBytes(item) { MotionPhotoParser.parse(it) }
+            } catch (_: IOException) {
+                null
+            } catch (_: SecurityException) {
+                null
+            }
+        }
+    }
+
+    override fun close() {
+        if (embedder.isInitialized()) embedder.value?.close()
+        mlText.close()
+        mlLabels.close()
+        mlFaces.close()
+    }
+
+    private companion object {
+        const val TAG = "AnalysisEngine"
+    }
+}

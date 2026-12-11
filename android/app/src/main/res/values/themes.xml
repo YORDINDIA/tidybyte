@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AppCompat parent: per-app language on API 30-32 needs AppCompatActivity with an AppCompat theme. -->
+    <style name="Theme.TidyByte" parent="Theme.AppCompat.DayNight.NoActionBar" />
+</resources>

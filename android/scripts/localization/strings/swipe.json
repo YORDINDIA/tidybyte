@@ -1,0 +1,773 @@
+{
+  "swipe_play_motion": {
+    "en": "Play Motion",
+    "hi": "मोशन चलाएँ",
+    "bn": "মোশন চালান",
+    "ta": "மோஷனை இயக்கு",
+    "te": "మోషన్ ప్లే చేయి",
+    "mr": "मोशन प्ले करा",
+    "gu": "મોશન ચલાવો",
+    "kn": "ಮೋಷನ್ ಪ್ಲೇ ಮಾಡಿ",
+    "ml": "മോഷൻ പ്ലേ ചെയ്യുക",
+    "pa": "ਮੋਸ਼ਨ ਚਲਾਓ",
+    "es": "Reproducir movimiento",
+    "fr": "Lire l'animation",
+    "de": "Bewegung abspielen",
+    "pt-BR": "Reproduzir movimento",
+    "it": "Riproduci movimento",
+    "ja": "モーションを再生",
+    "ko": "모션 재생",
+    "zh-Hans": "播放动态",
+    "ru": "Воспроизвести движение",
+    "ar": "تشغيل الحركة",
+    "he": "הפעל תנועה"
+  },
+  "swipe_click_keep": {
+    "en": "keep this photo",
+    "hi": "इस फ़ोटो को रखें",
+    "bn": "এই ফটো রাখুন",
+    "ta": "இந்தப் புகைப்படத்தை வைத்திரு",
+    "te": "ఈ ఫోటోను ఉంచు",
+    "mr": "हा फोटो ठेवा",
+    "gu": "આ ફોટો રાખો",
+    "kn": "ಈ ಫೋಟೋ ಇರಿಸಿ",
+    "ml": "ഈ ഫോട്ടോ നിലനിർത്തുക",
+    "pa": "ਇਹ ਫ਼ੋਟੋ ਰੱਖੋ",
+    "es": "conservar esta foto",
+    "fr": "garder cette photo",
+    "de": "dieses Foto behalten",
+    "pt-BR": "manter esta foto",
+    "it": "tenere questa foto",
+    "ja": "この写真を残す",
+    "ko": "이 사진 남기기",
+    "zh-Hans": "保留此照片",
+    "ru": "сохранить это фото",
+    "ar": "الاحتفاظ بهذه الصورة",
+    "he": "לשמור את התמונה הזו"
+  },
+  "swipe_click_delete": {
+    "en": "mark this photo for deletion",
+    "hi": "इस फ़ोटो को हटाने के लिए चिह्नित करें",
+    "bn": "এই ফটো মোছার জন্য চিহ্নিত করুন",
+    "ta": "இந்தப் புகைப்படத்தை நீக்குவதற்காகக் குறி",
+    "te": "ఈ ఫోటోను తొలగింపు కోసం గుర్తించు",
+    "mr": "हा फोटो हटवण्यासाठी चिन्हांकित करा",
+    "gu": "આ ફોટો કાઢી નાખવા માટે ચિહ્નિત કરો",
+    "kn": "ಈ ಫೋಟೋವನ್ನು ಅಳಿಸಲು ಗುರುತಿಸಿ",
+    "ml": "ഈ ഫോട്ടോ ഇല്ലാതാക്കാൻ അടയാളപ്പെടുത്തുക",
+    "pa": "ਇਹ ਫ਼ੋਟੋ ਮਿਟਾਉਣ ਲਈ ਨਿਸ਼ਾਨ ਲਗਾਓ",
+    "es": "marcar esta foto para eliminarla",
+    "fr": "marquer cette photo pour suppression",
+    "de": "dieses Foto zum Löschen markieren",
+    "pt-BR": "marcar esta foto para exclusão",
+    "it": "contrassegnare questa foto per l'eliminazione",
+    "ja": "この写真を削除対象に設定",
+    "ko": "이 사진을 삭제 대상으로 표시",
+    "zh-Hans": "将此照片标记为待删除",
+    "ru": "пометить это фото для удаления",
+    "ar": "وضع علامة على هذه الصورة للحذف",
+    "he": "לסמן את התמונה הזו למחיקה"
+  },
+  "swipe_click_skip": {
+    "en": "skip this photo",
+    "hi": "इस फ़ोटो को छोड़ें",
+    "bn": "এই ফটো এড়িয়ে যান",
+    "ta": "இந்தப் புகைப்படத்தைத் தவிர்",
+    "te": "ఈ ఫోటోను దాటవేయి",
+    "mr": "हा फोटो वगळा",
+    "gu": "આ ફોટો છોડો",
+    "kn": "ಈ ಫೋಟೋ ಬಿಟ್ಟುಬಿಡಿ",
+    "ml": "ഈ ഫോട്ടോ ഒഴിവാക്കുക",
+    "pa": "ਇਹ ਫ਼ੋਟੋ ਛੱਡੋ",
+    "es": "omitir esta foto",
+    "fr": "passer cette photo",
+    "de": "dieses Foto überspringen",
+    "pt-BR": "pular esta foto",
+    "it": "saltare questa foto",
+    "ja": "この写真をスキップ",
+    "ko": "이 사진 건너뛰기",
+    "zh-Hans": "跳过此照片",
+    "ru": "пропустить это фото",
+    "ar": "تخطي هذه الصورة",
+    "he": "לדלג על התמונה הזו"
+  },
+  "swipe_click_undo": {
+    "en": "undo your last swipe",
+    "hi": "आपका पिछला स्वाइप पूर्ववत करें",
+    "bn": "আপনার শেষ সোয়াইপ ফিরিয়ে আনুন",
+    "ta": "உங்கள் கடைசி ஸ்வைப்பை மீளச் செய்",
+    "te": "మీ చివరి స్వైప్ను రద్దు చేయి",
+    "mr": "तुमचा शेवटचा स्वाइप पूर्ववत करा",
+    "gu": "તમારું છેલ્લું સ્વાઇપ પૂર્વવત્ કરો",
+    "kn": "ನಿಮ್ಮ ಕೊನೆಯ ಸ್ವೈಪ್ ಅನ್ನು ರದ್ದುಮಾಡಿ",
+    "ml": "നിങ്ങളുടെ അവസാന സ്വൈപ്പ് പഴയപടിയാക്കുക",
+    "pa": "ਆਪਣੀ ਪਿਛਲੀ ਸਵਾਈਪ ਵਾਪਸ ਲਓ",
+    "es": "deshacer tu último deslizamiento",
+    "fr": "annuler votre dernier balayage",
+    "de": "dein letztes Wischen rückgängig machen",
+    "pt-BR": "desfazer seu último deslize",
+    "it": "annullare l'ultimo scorrimento",
+    "ja": "最後のスワイプを取り消す",
+    "ko": "마지막 스와이프 실행 취소",
+    "zh-Hans": "撤销上一次滑动",
+    "ru": "отменить последний свайп",
+    "ar": "التراجع عن آخر سحب",
+    "he": "לבטל את ההחלקה האחרונה"
+  },
+  "swipe_click_album": {
+    "en": "add this photo to an album",
+    "hi": "इस फ़ोटो को एल्बम में जोड़ें",
+    "bn": "এই ফটো একটি অ্যালবামে যোগ করুন",
+    "ta": "இந்தப் புகைப்படத்தை ஓர் ஆல்பத்தில் சேர்",
+    "te": "ఈ ఫోటోను ఒక ఆల్బమ్కు జోడించు",
+    "mr": "हा फोटो एका अल्बममध्ये जोडा",
+    "gu": "આ ફોટો આલ્બમમાં ઉમેરો",
+    "kn": "ಈ ಫೋಟೋವನ್ನು ಆಲ್ಬಮ್‌ಗೆ ಸೇರಿಸಿ",
+    "ml": "ഈ ഫോട്ടോ ഒരു ആൽബത്തിലേക്ക് ചേർക്കുക",
+    "pa": "ਇਹ ਫ਼ੋਟੋ ਇੱਕ ਐਲਬਮ ਵਿੱਚ ਸ਼ਾਮਲ ਕਰੋ",
+    "es": "añadir esta foto a un álbum",
+    "fr": "ajouter cette photo à un album",
+    "de": "dieses Foto zu einem Album hinzufügen",
+    "pt-BR": "adicionar esta foto a um álbum",
+    "it": "aggiungere questa foto a un album",
+    "ja": "この写真をアルバムに追加",
+    "ko": "이 사진을 앨범에 추가",
+    "zh-Hans": "将此照片添加到相册",
+    "ru": "добавить это фото в альбом",
+    "ar": "إضافة هذه الصورة إلى ألبوم",
+    "he": "להוסיף את התמונה הזו לאלבום"
+  },
+  "swipe_moved_n_items_to_trash": {
+    "quantity": true,
+    "en": {
+      "one": "Moved %d item to trash",
+      "other": "Moved %d items to trash"
+    },
+    "hi": {
+      "one": "%d आइटम ट्रैश में ले जाया गया",
+      "other": "%d आइटम ट्रैश में ले जाए गए"
+    },
+    "bn": {
+      "one": "%d টি আইটেম ট্র্যাশে সরানো হয়েছে",
+      "other": "%d টি আইটেম ট্র্যাশে সরানো হয়েছে"
+    },
+    "ta": {
+      "one": "%d உருப்படி குப்பைத் தொட்டிக்கு நகர்த்தப்பட்டது",
+      "other": "%d உருப்படிகள் குப்பைத் தொட்டிக்கு நகர்த்தப்பட்டன"
+    },
+    "te": {
+      "one": "%d అంశం ట్రాష్కు తరలించబడింది",
+      "other": "%d అంశాలు ట్రాష్కు తరలించబడ్డాయి"
+    },
+    "mr": {
+      "one": "%d आयटम ट्रॅशमध्ये हलवला",
+      "other": "%d आयटम ट्रॅशमध्ये हलवले"
+    },
+    "gu": {
+      "one": "%d આઇટમ ટ્રેશમાં ખસેડવામાં આવી",
+      "other": "%d આઇટમો ટ્રેશમાં ખસેડવામાં આવી"
+    },
+    "kn": {
+      "one": "%d ಐಟಂ ಟ್ರ್ಯಾಶ್‌ಗೆ ಸರಿಸಲಾಗಿದೆ",
+      "other": "%d ಐಟಂಗಳನ್ನು ಟ್ರ್ಯಾಶ್‌ಗೆ ಸರಿಸಲಾಗಿದೆ"
+    },
+    "ml": {
+      "one": "%d ഇനം ട്രാഷിലേക്ക് നീക്കി",
+      "other": "%d ഇനങ്ങൾ ട്രാഷിലേക്ക് നീക്കി"
+    },
+    "pa": {
+      "one": "%d ਆਈਟਮ ਟ੍ਰੈਸ਼ ਵਿੱਚ ਭੇਜੀ ਗਈ",
+      "other": "%d ਆਈਟਮਾਂ ਟ੍ਰੈਸ਼ ਵਿੱਚ ਭੇਜੀਆਂ ਗਈਆਂ"
+    },
+    "es": {
+      "one": "Se movió %d elemento a la papelera",
+      "many": "Se movieron %d de elementos a la papelera",
+      "other": "Se movieron %d elementos a la papelera"
+    },
+    "fr": {
+      "one": "%d élément déplacé vers la corbeille",
+      "many": "%d d'éléments déplacés vers la corbeille",
+      "other": "%d éléments déplacés vers la corbeille"
+    },
+    "de": {
+      "one": "%d Objekt in den Papierkorb verschoben",
+      "other": "%d Objekte in den Papierkorb verschoben"
+    },
+    "pt-BR": {
+      "one": "%d item movido para a lixeira",
+      "many": "%d de itens movidos para a lixeira",
+      "other": "%d itens movidos para a lixeira"
+    },
+    "it": {
+      "one": "%d elemento spostato nel cestino",
+      "many": "%d di elementi spostati nel cestino",
+      "other": "%d elementi spostati nel cestino"
+    },
+    "ja": {
+      "other": "%d 件をゴミ箱に移動"
+    },
+    "ko": {
+      "other": "항목 %d개를 휴지통으로 이동"
+    },
+    "zh-Hans": {
+      "other": "已将 %d 项移到回收站"
+    },
+    "ru": {
+      "one": "%d объект перемещен в корзину",
+      "few": "%d объекта перемещены в корзину",
+      "many": "%d объектов перемещены в корзину",
+      "other": "%d объекта перемещены в корзину"
+    },
+    "ar": {
+      "zero": "نُقل %d عنصر إلى سلة المهملات",
+      "one": "نُقل %d عنصر إلى سلة المهملات",
+      "two": "نُقل %d عنصران إلى سلة المهملات",
+      "few": "نُقلت %d عناصر إلى سلة المهملات",
+      "many": "نُقل %d عنصرًا إلى سلة المهملات",
+      "other": "نُقل %d عنصر إلى سلة المهملات"
+    },
+    "he": {
+      "one": "%d פריט הועבר לאשפה",
+      "two": "%d פריטים הועברו לאשפה",
+      "other": "%d פריטים הועברו לאשפה"
+    }
+  },
+  "swipe_restore": {
+    "en": "Restore",
+    "hi": "पुनर्स्थापित करें",
+    "bn": "পুনরুদ্ধার করুন",
+    "ta": "மீட்டெடு",
+    "te": "పునరుద్ధరించు",
+    "mr": "पुनर्संचयित करा",
+    "gu": "પુનઃસ્થાપિત કરો",
+    "kn": "ಮರುಸ್ಥಾಪಿಸಿ",
+    "ml": "പുനഃസ്ഥാപിക്കുക",
+    "pa": "ਬਹਾਲ ਕਰੋ",
+    "es": "Restaurar",
+    "fr": "Restaurer",
+    "de": "Wiederherstellen",
+    "pt-BR": "Restaurar",
+    "it": "Ripristina",
+    "ja": "復元",
+    "ko": "복원",
+    "zh-Hans": "恢复",
+    "ru": "Восстановить",
+    "ar": "استعادة",
+    "he": "שחזר"
+  },
+  "swipe_n_changed_not_deleted": {
+    "quantity": true,
+    "en": {
+      "one": "%d item changed since you marked it and was not deleted.",
+      "other": "%d items changed since you marked them and were not deleted."
+    },
+    "hi": {
+      "one": "%d आइटम आपके चिह्नित करने के बाद बदल गया, इसलिए हटाया नहीं गया।",
+      "other": "%d आइटम आपके चिह्नित करने के बाद बदल गए, इसलिए हटाए नहीं गए।"
+    },
+    "bn": {
+      "one": "%d টি আইটেম চিহ্নিত করার পর বদলে গেছে, তাই মোছা হয়নি।",
+      "other": "%d টি আইটেম চিহ্নিত করার পর বদলে গেছে, তাই মোছা হয়নি।"
+    },
+    "ta": {
+      "one": "நீங்கள் குறித்த பின் %d உருப்படி மாறியதால் நீக்கப்படவில்லை.",
+      "other": "நீங்கள் குறித்த பின் %d உருப்படிகள் மாறியதால் நீக்கப்படவில்லை."
+    },
+    "te": {
+      "one": "మీరు గుర్తించిన తర్వాత %d అంశం మారింది, కాబట్టి తొలగించలేదు.",
+      "other": "మీరు గుర్తించిన తర్వాత %d అంశాలు మారాయి, కాబట్టి తొలగించలేదు."
+    },
+    "mr": {
+      "one": "तुम्ही चिन्हांकित केल्यानंतर %d आयटम बदलला, म्हणून तो हटवला नाही.",
+      "other": "तुम्ही चिन्हांकित केल्यानंतर %d आयटम बदलले, म्हणून ते हटवले नाहीत."
+    },
+    "gu": {
+      "one": "તમે ચિહ્નિત કર્યા પછી %d આઇટમ બદલાઈ, તેથી તે કાઢી નાખી નથી.",
+      "other": "તમે ચિહ્નિત કર્યા પછી %d આઇટમો બદલાઈ, તેથી તેમને કાઢી નાખ્યા નથી."
+    },
+    "kn": {
+      "one": "ನೀವು ಗುರುತಿಸಿದ ನಂತರ %d ಐಟಂ ಬದಲಾಗಿದ್ದರಿಂದ ಅಳಿಸಲಾಗಿಲ್ಲ.",
+      "other": "ನೀವು ಗುರುತಿಸಿದ ನಂತರ %d ಐಟಂಗಳು ಬದಲಾಗಿದ್ದರಿಂದ ಅಳಿಸಲಾಗಿಲ್ಲ."
+    },
+    "ml": {
+      "one": "നിങ്ങൾ അടയാളപ്പെടുത്തിയ ശേഷം %d ഇനം മാറിയതിനാൽ ഇല്ലാതാക്കിയില്ല.",
+      "other": "നിങ്ങൾ അടയാളപ്പെടുത്തിയ ശേഷം %d ഇനങ്ങൾ മാറിയതിനാൽ ഇല്ലാതാക്കിയില്ല."
+    },
+    "pa": {
+      "one": "ਤੁਹਾਡੇ ਨਿਸ਼ਾਨ ਲਾਉਣ ਤੋਂ ਬਾਅਦ %d ਆਈਟਮ ਬਦਲ ਗਈ, ਇਸ ਲਈ ਮਿਟਾਈ ਨਹੀਂ ਗਈ।",
+      "other": "ਤੁਹਾਡੇ ਨਿਸ਼ਾਨ ਲਾਉਣ ਤੋਂ ਬਾਅਦ %d ਆਈਟਮਾਂ ਬਦਲ ਗਈਆਂ, ਇਸ ਲਈ ਮਿਟਾਈਆਂ ਨਹੀਂ ਗਈਆਂ।"
+    },
+    "es": {
+      "one": "%d elemento cambió después de marcarlo y no se eliminó.",
+      "many": "%d de elementos cambiaron después de marcarlos y no se eliminaron.",
+      "other": "%d elementos cambiaron después de marcarlos y no se eliminaron."
+    },
+    "fr": {
+      "one": "%d élément a changé après son marquage et n'a pas été supprimé.",
+      "many": "%d d'éléments ont changé après leur marquage et n'ont pas été supprimés.",
+      "other": "%d éléments ont changé après leur marquage et n'ont pas été supprimés."
+    },
+    "de": {
+      "one": "%d Objekt hat sich seit der Markierung geändert und wurde nicht gelöscht.",
+      "other": "%d Objekte haben sich seit der Markierung geändert und wurden nicht gelöscht."
+    },
+    "pt-BR": {
+      "one": "%d item mudou depois de ser marcado e não foi excluído.",
+      "many": "%d de itens mudaram depois de serem marcados e não foram excluídos.",
+      "other": "%d itens mudaram depois de serem marcados e não foram excluídos."
+    },
+    "it": {
+      "one": "%d elemento è cambiato dopo essere stato contrassegnato e non è stato eliminato.",
+      "many": "%d di elementi sono cambiati dopo essere stati contrassegnati e non sono stati eliminati.",
+      "other": "%d elementi sono cambiati dopo essere stati contrassegnati e non sono stati eliminati."
+    },
+    "ja": {
+      "other": "%d 件は、マーク後に変更されたため削除されませんでした。"
+    },
+    "ko": {
+      "other": "%d개 항목은 표시한 뒤 변경되어 삭제되지 않았습니다."
+    },
+    "zh-Hans": {
+      "other": "有 %d 项在你标记后发生了变化，因此未被删除。"
+    },
+    "ru": {
+      "one": "%d объект изменился после отметки, поэтому не был удален.",
+      "few": "%d объекта изменились после отметки, поэтому не были удалены.",
+      "many": "%d объектов изменились после отметки, поэтому не были удалены.",
+      "other": "%d объекта изменились после отметки, поэтому не были удалены."
+    },
+    "ar": {
+      "zero": "تغيّر %d عنصر بعد تحديده، فلم يُحذف.",
+      "one": "تغيّر %d عنصر بعد تحديده، فلم يُحذف.",
+      "two": "تغيّر %d عنصرين بعد تحديدهما، فلم يُحذفا.",
+      "few": "تغيّرت %d عناصر بعد تحديدها، فلم تُحذف.",
+      "many": "تغيّر %d عنصرًا بعد تحديده، فلم يُحذف.",
+      "other": "تغيّر %d عنصر بعد تحديده، فلم يُحذف."
+    },
+    "he": {
+      "one": "%d פריט השתנה מאז שסימנת אותו, ולכן לא נמחק.",
+      "two": "%d פריטים השתנו מאז שסימנת אותם, ולכן לא נמחקו.",
+      "other": "%d פריטים השתנו מאז שסימנת אותם, ולכן לא נמחקו."
+    }
+  },
+  "swipe_n_changed_not_moved": {
+    "quantity": true,
+    "en": {
+      "one": "%d item changed since you filed it and was not moved.",
+      "other": "%d items changed since you filed them and were not moved."
+    },
+    "hi": {
+      "one": "%d आइटम आपके छाँटने के बाद बदल गया, इसलिए ले जाया नहीं गया।",
+      "other": "%d आइटम आपके छाँटने के बाद बदल गए, इसलिए ले जाए नहीं गए।"
+    },
+    "bn": {
+      "one": "%d টি আইটেম সাজানোর পর বদলে গেছে, তাই সরানো হয়নি।",
+      "other": "%d টি আইটেম সাজানোর পর বদলে গেছে, তাই সরানো হয়নি।"
+    },
+    "ta": {
+      "one": "நீங்கள் வகைப்படுத்திய பின் %d உருப்படி மாறியதால் நகர்த்தப்படவில்லை.",
+      "other": "நீங்கள் வகைப்படுத்திய பின் %d உருப்படிகள் மாறியதால் நகர்த்தப்படவில்லை."
+    },
+    "te": {
+      "one": "మీరు వర్గీకరించిన తర్వాత %d అంశం మారింది, కాబట్టి తరలించలేదు.",
+      "other": "మీరు వర్గీకరించిన తర్వాత %d అంశాలు మారాయి, కాబట్టి తరలించలేదు."
+    },
+    "mr": {
+      "one": "तुम्ही वर्गीकृत केल्यानंतर %d आयटम बदलला, म्हणून तो हलवला नाही.",
+      "other": "तुम्ही वर्गीकृत केल्यानंतर %d आयटम बदलले, म्हणून ते हलवले नाहीत."
+    },
+    "gu": {
+      "one": "તમે ગોઠવ્યા પછી %d આઇટમ બદલાઈ, તેથી તે ખસેડી નથી.",
+      "other": "તમે ગોઠવ્યા પછી %d આઇટમો બદલાઈ, તેથી તેમને ખસેડ્યા નથી."
+    },
+    "kn": {
+      "one": "ನೀವು ವರ್ಗೀಕರಿಸಿದ ನಂತರ %d ಐಟಂ ಬದಲಾಗಿದ್ದರಿಂದ ಸ್ಥಳಾಂತರಿಸಲಾಗಿಲ್ಲ.",
+      "other": "ನೀವು ವರ್ಗೀಕರಿಸಿದ ನಂತರ %d ಐಟಂಗಳು ಬದಲಾಗಿದ್ದರಿಂದ ಸ್ಥಳಾಂತರಿಸಲಾಗಿಲ್ಲ."
+    },
+    "ml": {
+      "one": "നിങ്ങൾ തരംതിരിച്ച ശേഷം %d ഇനം മാറിയതിനാൽ നീക്കിയില്ല.",
+      "other": "നിങ്ങൾ തരംതിരിച്ച ശേഷം %d ഇനങ്ങൾ മാറിയതിനാൽ നീക്കിയില്ല."
+    },
+    "pa": {
+      "one": "ਤੁਹਾਡੇ ਛਾਂਟਣ ਤੋਂ ਬਾਅਦ %d ਆਈਟਮ ਬਦਲ ਗਈ, ਇਸ ਲਈ ਭੇਜੀ ਨਹੀਂ ਗਈ।",
+      "other": "ਤੁਹਾਡੇ ਛਾਂਟਣ ਤੋਂ ਬਾਅਦ %d ਆਈਟਮਾਂ ਬਦਲ ਗਈਆਂ, ਇਸ ਲਈ ਭੇਜੀਆਂ ਨਹੀਂ ਗਈਆਂ।"
+    },
+    "es": {
+      "one": "%d elemento cambió después de clasificarlo y no se movió.",
+      "many": "%d de elementos cambiaron después de clasificarlos y no se movieron.",
+      "other": "%d elementos cambiaron después de clasificarlos y no se movieron."
+    },
+    "fr": {
+      "one": "%d élément a changé après son classement et n'a pas été déplacé.",
+      "many": "%d d'éléments ont changé après leur classement et n'ont pas été déplacés.",
+      "other": "%d éléments ont changé après leur classement et n'ont pas été déplacés."
+    },
+    "de": {
+      "one": "%d Objekt hat sich seit dem Einsortieren geändert und wurde nicht verschoben.",
+      "other": "%d Objekte haben sich seit dem Einsortieren geändert und wurden nicht verschoben."
+    },
+    "pt-BR": {
+      "one": "%d item mudou depois de ser organizado e não foi movido.",
+      "many": "%d de itens mudaram depois de serem organizados e não foram movidos.",
+      "other": "%d itens mudaram depois de serem organizados e não foram movidos."
+    },
+    "it": {
+      "one": "%d elemento è cambiato dopo essere stato archiviato e non è stato spostato.",
+      "many": "%d di elementi sono cambiati dopo essere stati archiviati e non sono stati spostati.",
+      "other": "%d elementi sono cambiati dopo essere stati archiviati e non sono stati spostati."
+    },
+    "ja": {
+      "other": "%d 件は、振り分け後に変更されたため移動されませんでした。"
+    },
+    "ko": {
+      "other": "%d개 항목은 분류한 뒤 변경되어 이동되지 않았습니다."
+    },
+    "zh-Hans": {
+      "other": "有 %d 项在你归类后发生了变化，因此未被移动。"
+    },
+    "ru": {
+      "one": "%d объект изменился после сортировки, поэтому не был перемещен.",
+      "few": "%d объекта изменились после сортировки, поэтому не были перемещены.",
+      "many": "%d объектов изменились после сортировки, поэтому не были перемещены.",
+      "other": "%d объекта изменились после сортировки, поэтому не были перемещены."
+    },
+    "ar": {
+      "zero": "تغيّر %d عنصر بعد تصنيفه، فلم يُنقل.",
+      "one": "تغيّر %d عنصر بعد تصنيفه، فلم يُنقل.",
+      "two": "تغيّر %d عنصرين بعد تصنيفهما، فلم يُنقلا.",
+      "few": "تغيّرت %d عناصر بعد تصنيفها، فلم تُنقل.",
+      "many": "تغيّر %d عنصرًا بعد تصنيفه، فلم يُنقل.",
+      "other": "تغيّر %d عنصر بعد تصنيفه، فلم يُنقل."
+    },
+    "he": {
+      "one": "%d פריט השתנה אחרי שמיינת אותו, ולכן לא הועבר.",
+      "two": "%d פריטים השתנו אחרי שמיינת אותם, ולכן לא הועברו.",
+      "other": "%d פריטים השתנו אחרי שמיינת אותם, ולכן לא הועברו."
+    }
+  },
+  "swipe_move_back_cancelled": {
+    "en": "The move back was cancelled.",
+    "hi": "वापस ले जाने का काम रद्द कर दिया गया।",
+    "bn": "ফিরিয়ে আনার কাজ বাতিল করা হয়েছে।",
+    "ta": "திரும்ப நகர்த்துவது ரத்து செய்யப்பட்டது.",
+    "te": "వెనక్కి తరలించడం రద్దు చేయబడింది.",
+    "mr": "परत हलवणे रद्द झाले.",
+    "gu": "પાછું ખસેડવાનું રદ કરવામાં આવ્યું.",
+    "kn": "ಹಿಂದಕ್ಕೆ ಸರಿಸುವಿಕೆಯನ್ನು ರದ್ದುಮಾಡಲಾಗಿದೆ.",
+    "ml": "തിരികെ നീക്കുന്നത് റദ്ദാക്കി.",
+    "pa": "ਵਾਪਸ ਭੇਜਣਾ ਰੱਦ ਕੀਤਾ ਗਿਆ।",
+    "es": "Se canceló el movimiento de vuelta.",
+    "fr": "Le déplacement de retour a été annulé.",
+    "de": "Das Zurückverschieben wurde abgebrochen.",
+    "pt-BR": "A movimentação de volta foi cancelada.",
+    "it": "Lo spostamento di ritorno è stato annullato.",
+    "ja": "元に戻す移動はキャンセルされました。",
+    "ko": "되돌리기 이동이 취소되었습니다.",
+    "zh-Hans": "已取消移回操作。",
+    "ru": "Перемещение назад отменено.",
+    "ar": "أُلغي النقل إلى الخلف.",
+    "he": "העברה חזרה בוטלה."
+  },
+  "swipe_start_over_after_moves": {
+    "en": "Start Over turns on after the waiting moves finish.",
+    "hi": "प्रतीक्षारत मूव पूरे होने के बाद 'फिर से शुरू करें' चालू होगा।",
+    "bn": "অপেক্ষমাণ স্থানান্তর শেষ হলে 'আবার শুরু করুন' চালু হবে।",
+    "ta": "காத்திருக்கும் நகர்வுகள் முடிந்ததும் 'மீண்டும் தொடங்கு' செயல்படும்.",
+    "te": "వేచి ఉన్న తరలింపులు పూర్తయ్యాక 'మళ్లీ ప్రారంభించు' ఆన్ అవుతుంది.",
+    "mr": "प्रलंबित स्थलांतरे पूर्ण झाल्यावर 'पुन्हा सुरू करा' सुरू होईल.",
+    "gu": "રાહ જોતા ખસેડવાના કામ પૂરા થયા પછી 'ફરીથી શરૂ કરો' ચાલુ થશે.",
+    "kn": "ಬಾಕಿ ಇರುವ ಸ್ಥಳಾಂತರಗಳು ಮುಗಿದ ನಂತರ 'ಮತ್ತೆ ಪ್ರಾರಂಭಿಸಿ' ಆನ್ ಆಗುತ್ತದೆ.",
+    "ml": "കാത്തിരിക്കുന്ന നീക്കങ്ങൾ പൂർത്തിയായ ശേഷം 'വീണ്ടും തുടങ്ങുക' പ്രവർത്തനക്ഷമമാകും.",
+    "pa": "ਉਡੀਕ ਵਿੱਚ ਪਏ ਤਬਾਦਲੇ ਮੁਕੰਮਲ ਹੋਣ ਤੋਂ ਬਾਅਦ 'ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ' ਚਾਲੂ ਹੋਵੇਗਾ।",
+    "es": "«Empezar de nuevo» se activa cuando terminen los traslados pendientes.",
+    "fr": "« Recommencer » s'active une fois les déplacements en attente terminés.",
+    "de": "„Neu starten“ wird aktiviert, sobald die wartenden Verschiebungen abgeschlossen sind.",
+    "pt-BR": "“Começar de novo” é ativado quando os movimentos em espera terminarem.",
+    "it": "«Ricomincia» si attiva quando finiscono gli spostamenti in attesa.",
+    "ja": "待機中の移動が完了すると「最初からやり直す」が有効になります。",
+    "ko": "대기 중인 이동이 끝나면 '처음부터 다시'를 사용할 수 있습니다.",
+    "zh-Hans": "等待中的移动完成后，“重新开始”即可使用。",
+    "ru": "«Начать заново» станет доступно после завершения ожидающих перемещений.",
+    "ar": "يصبح خيار «البدء من جديد» متاحًا بعد انتهاء عمليات النقل المنتظرة.",
+    "he": "האפשרות «התחל מחדש» תופעל אחרי שההעברות הממתינות יסתיימו."
+  },
+  "swipe_n_items_to_move": {
+    "quantity": true,
+    "en": {
+      "one": "%d item to move",
+      "other": "%d items to move"
+    },
+    "hi": {
+      "one": "%d आइटम ले जाना है",
+      "other": "%d आइटम ले जाने हैं"
+    },
+    "bn": {
+      "one": "%d টি আইটেম সরাতে হবে",
+      "other": "%d টি আইটেম সরাতে হবে"
+    },
+    "ta": {
+      "one": "நகர்த்த வேண்டிய %d உருப்படி",
+      "other": "நகர்த்த வேண்டிய %d உருப்படிகள்"
+    },
+    "te": {
+      "one": "తరలించాల్సిన %d అంశం",
+      "other": "తరలించాల్సిన %d అంశాలు"
+    },
+    "mr": {
+      "one": "हलवायचा %d आयटम",
+      "other": "हलवायचे %d आयटम"
+    },
+    "gu": {
+      "one": "ખસેડવાની %d આઇટમ",
+      "other": "ખસેડવાની %d આઇટમો"
+    },
+    "kn": {
+      "one": "ಸ್ಥಳಾಂತರಿಸಬೇಕಾದ %d ಐಟಂ",
+      "other": "ಸ್ಥಳಾಂತರಿಸಬೇಕಾದ %d ಐಟಂಗಳು"
+    },
+    "ml": {
+      "one": "നീക്കേണ്ട %d ഇനം",
+      "other": "നീക്കേണ്ട %d ഇനങ്ങൾ"
+    },
+    "pa": {
+      "one": "ਭੇਜਣ ਵਾਲੀ %d ਆਈਟਮ",
+      "other": "ਭੇਜਣ ਵਾਲੀਆਂ %d ਆਈਟਮਾਂ"
+    },
+    "es": {
+      "one": "%d elemento por mover",
+      "many": "%d de elementos por mover",
+      "other": "%d elementos por mover"
+    },
+    "fr": {
+      "one": "%d élément à déplacer",
+      "many": "%d d'éléments à déplacer",
+      "other": "%d éléments à déplacer"
+    },
+    "de": {
+      "one": "%d Objekt zum Verschieben",
+      "other": "%d Objekte zum Verschieben"
+    },
+    "pt-BR": {
+      "one": "%d item para mover",
+      "many": "%d de itens para mover",
+      "other": "%d itens para mover"
+    },
+    "it": {
+      "one": "%d elemento da spostare",
+      "many": "%d di elementi da spostare",
+      "other": "%d elementi da spostare"
+    },
+    "ja": {
+      "other": "移動する項目 %d 件"
+    },
+    "ko": {
+      "other": "이동할 항목 %d개"
+    },
+    "zh-Hans": {
+      "other": "待移动 %d 项"
+    },
+    "ru": {
+      "one": "%d объект для перемещения",
+      "few": "%d объекта для перемещения",
+      "many": "%d объектов для перемещения",
+      "other": "%d объекта для перемещения"
+    },
+    "ar": {
+      "zero": "%d عنصر للنقل",
+      "one": "%d عنصر للنقل",
+      "two": "%d عنصران للنقل",
+      "few": "%d عناصر للنقل",
+      "many": "%d عنصرًا للنقل",
+      "other": "%d عنصر للنقل"
+    },
+    "he": {
+      "one": "%d פריט להעברה",
+      "two": "%d פריטים להעברה",
+      "other": "%d פריטים להעברה"
+    }
+  },
+  "swipe_moves_into": {
+    "en": "Into %s",
+    "hi": "%s में",
+    "bn": "%s-তে",
+    "ta": "%s இல்",
+    "te": "%s లో",
+    "mr": "%s मध्ये",
+    "gu": "%s માં",
+    "kn": "%s ನಲ್ಲಿ",
+    "ml": "%s-ൽ",
+    "pa": "%s ਵਿੱਚ",
+    "es": "A %s",
+    "fr": "Dans %s",
+    "de": "In %s",
+    "pt-BR": "Em %s",
+    "it": "In %s",
+    "ja": "%s へ",
+    "ko": "%s(으)로",
+    "zh-Hans": "移至 %s",
+    "ru": "В %s",
+    "ar": "إلى %s",
+    "he": "אל %s"
+  },
+  "swipe_deck_gone_title": {
+    "en": "Deck No Longer Available",
+    "hi": "डेक अब उपलब्ध नहीं है",
+    "bn": "ডেক আর উপলব্ধ নেই",
+    "ta": "டெக் இனி கிடைக்கவில்லை",
+    "te": "డెక్ ఇకపై అందుబాటులో లేదు",
+    "mr": "डेक आता उपलब्ध नाही",
+    "gu": "ડેક હવે ઉપલબ્ધ નથી",
+    "kn": "ಡೆಕ್ ಇನ್ನು ಲಭ್ಯವಿಲ್ಲ",
+    "ml": "ഡെക്ക് ഇനി ലഭ്യമല്ല",
+    "pa": "ਡੈੱਕ ਹੁਣ ਉਪਲਬਧ ਨਹੀਂ ਹੈ",
+    "es": "La baraja ya no está disponible",
+    "fr": "Le paquet n'est plus disponible",
+    "de": "Stapel nicht mehr verfügbar",
+    "pt-BR": "O baralho não está mais disponível",
+    "it": "Il mazzo non è più disponibile",
+    "ja": "デッキは利用できなくなりました",
+    "ko": "덱을 더 이상 사용할 수 없음",
+    "zh-Hans": "卡组已不可用",
+    "ru": "Колода больше недоступна",
+    "ar": "لم تعد المجموعة متاحة",
+    "he": "החפיסה אינה זמינה עוד"
+  },
+  "swipe_deck_gone_body": {
+    "en": "The list for this deck closed with the app. Open it again from the tool that made it.",
+    "hi": "इस डेक की सूची ऐप के साथ बंद हो गई। जिस टूल से इसे बनाया गया था, वहीं से इसे फिर से खोलें।",
+    "bn": "এই ডেকের তালিকা অ্যাপের সঙ্গে বন্ধ হয়ে গেছে। যে টুল দিয়ে এটি তৈরি হয়েছিল, সেখান থেকে আবার খুলুন।",
+    "ta": "இந்த டெக்கின் பட்டியல் ஆப் மூடப்பட்டபோது மூடப்பட்டது. அதை உருவாக்கிய கருவியிலிருந்து மீண்டும் திறக்கவும்.",
+    "te": "ఈ డెక్ జాబితా యాప్తో పాటు మూసివేయబడింది. దాన్ని సృష్టించిన టూల్ నుండి మళ్లీ తెరవండి.",
+    "mr": "या डेकची यादी ॲप बंद झाल्यावर बंद झाली. ती तयार करणाऱ्या टूलमधून पुन्हा उघडा.",
+    "gu": "આ ડેકની યાદી ઍપ સાથે બંધ થઈ ગઈ. જે ટૂલે તે બનાવી હતી ત્યાંથી તેને ફરી ખોલો.",
+    "kn": "ಈ ಡೆಕ್‌ನ ಪಟ್ಟಿ ಆ್ಯಪ್‌ನೊಂದಿಗೆ ಮುಚ್ಚಲ್ಪಟ್ಟಿತು. ಅದನ್ನು ರಚಿಸಿದ ಟೂಲ್‌ನಿಂದ ಮತ್ತೆ ತೆರೆಯಿರಿ.",
+    "ml": "ഈ ഡെക്കിന്റെ പട്ടിക ആപ്പിനൊപ്പം അടഞ്ഞു. അത് സൃഷ്ടിച്ച ടൂളിൽ നിന്ന് വീണ്ടും തുറക്കുക.",
+    "pa": "ਇਸ ਡੈੱਕ ਦੀ ਸੂਚੀ ਐਪ ਨਾਲ ਬੰਦ ਹੋ ਗਈ ਸੀ। ਇਸਨੂੰ ਬਣਾਉਣ ਵਾਲੇ ਟੂਲ ਤੋਂ ਦੁਬਾਰਾ ਖੋਲ੍ਹੋ।",
+    "es": "La lista de esta baraja se cerró con la app. Vuelve a abrirla desde la herramienta que la creó.",
+    "fr": "La liste de ce paquet s'est fermée avec l'application. Rouvrez-la depuis l'outil qui l'a créée.",
+    "de": "Die Liste für diesen Stapel wurde mit der App geschlossen. Öffne sie erneut über das Werkzeug, mit dem sie erstellt wurde.",
+    "pt-BR": "A lista deste baralho foi fechada junto com o app. Abra-a de novo pela ferramenta que a criou.",
+    "it": "L'elenco di questo mazzo si è chiuso con l'app. Riaprilo dallo strumento che l'ha creato.",
+    "ja": "このデッキの一覧はアプリと一緒に閉じられました。作成したツールから開き直してください。",
+    "ko": "이 덱의 목록은 앱과 함께 닫혔습니다. 덱을 만든 도구에서 다시 여세요.",
+    "zh-Hans": "此卡组的列表已随应用关闭。请从创建它的工具中重新打开。",
+    "ru": "Список этой колоды закрылся вместе с приложением. Откройте его снова в инструменте, в котором он был создан.",
+    "ar": "أُغلقت قائمة هذه المجموعة مع التطبيق. أعد فتحها من الأداة التي أنشأتها.",
+    "he": "הרשימה של החפיסה הזו נסגרה יחד עם האפליקציה. פתח אותה שוב מהכלי שיצר אותה."
+  },
+  "swipe_go_back": {
+    "en": "Go Back",
+    "hi": "वापस जाएँ",
+    "bn": "ফিরে যান",
+    "ta": "திரும்பிச் செல்",
+    "te": "వెనక్కి వెళ్లు",
+    "mr": "मागे जा",
+    "gu": "પાછા જાઓ",
+    "kn": "ಹಿಂದೆ ಹೋಗಿ",
+    "ml": "തിരികെ പോകുക",
+    "pa": "ਵਾਪਸ ਜਾਓ",
+    "es": "Volver",
+    "fr": "Retour",
+    "de": "Zurück",
+    "pt-BR": "Voltar",
+    "it": "Torna indietro",
+    "ja": "戻る",
+    "ko": "돌아가기",
+    "zh-Hans": "返回",
+    "ru": "Назад",
+    "ar": "العودة",
+    "he": "חזרה"
+  },
+  "swipe_album_partial": {
+    "en": "TidyByte sees only the photos you selected, so some folders may be missing here.",
+    "hi": "TidyByte केवल आपके चुने फ़ोटो देखता है, इसलिए यहाँ कुछ फ़ोल्डर गायब हो सकते हैं।",
+    "bn": "TidyByte শুধু আপনার নির্বাচিত ফটোগুলো দেখে, তাই এখানে কিছু ফোল্ডার নাও থাকতে পারে।",
+    "ta": "நீங்கள் தேர்ந்தெடுத்த புகைப்படங்களை மட்டுமே TidyByte பார்க்கும், அதனால் இங்கே சில கோப்புறைகள் இல்லாமல் இருக்கலாம்.",
+    "te": "మీరు ఎంచుకున్న ఫోటోలను మాత్రమే TidyByte చూస్తుంది, కాబట్టి ఇక్కడ కొన్ని ఫోల్డర్లు కనిపించకపోవచ్చు.",
+    "mr": "तुम्ही निवडलेलेच फोटो TidyByte पाहते, त्यामुळे इथे काही फोल्डर दिसणार नाहीत.",
+    "gu": "TidyByte ફક્ત તમે પસંદ કરેલા ફોટા જુએ છે, તેથી અહીં કેટલાક ફોલ્ડર ગુમ હોઈ શકે છે.",
+    "kn": "TidyByte ನೀವು ಆಯ್ಕೆಮಾಡಿದ ಫೋಟೋಗಳನ್ನು ಮಾತ್ರ ನೋಡುತ್ತದೆ, ಆದ್ದರಿಂದ ಇಲ್ಲಿ ಕೆಲವು ಫೋಲ್ಡರ್‌ಗಳು ಕಾಣೆಯಾಗಿರಬಹುದು.",
+    "ml": "നിങ്ങൾ തിരഞ്ഞെടുത്ത ഫോട്ടോകൾ മാത്രമേ TidyByte കാണൂ, അതിനാൽ ചില ഫോൾഡറുകൾ ഇവിടെ കാണാതിരിക്കാം.",
+    "pa": "TidyByte ਸਿਰਫ਼ ਉਹ ਫ਼ੋਟੋਆਂ ਦੇਖਦਾ ਹੈ ਜੋ ਤੁਸੀਂ ਚੁਣੀਆਂ ਹਨ, ਇਸ ਲਈ ਇੱਥੇ ਕੁਝ ਫੋਲਡਰ ਗੁੰਮ ਹੋ ਸਕਦੇ ਹਨ।",
+    "es": "TidyByte solo ve las fotos que seleccionaste, así que es posible que falten algunas carpetas aquí.",
+    "fr": "TidyByte ne voit que les photos que vous avez sélectionnées. Certains dossiers peuvent donc manquer ici.",
+    "de": "TidyByte sieht nur die Fotos, die du ausgewählt hast. Deshalb fehlen hier möglicherweise einige Ordner.",
+    "pt-BR": "O TidyByte vê apenas as fotos que você selecionou, então algumas pastas podem estar faltando aqui.",
+    "it": "TidyByte vede solo le foto che hai selezionato, quindi alcune cartelle potrebbero mancare qui.",
+    "ja": "TidyByteは選択した写真だけを表示するため、ここには一部のフォルダが表示されない場合があります。",
+    "ko": "TidyByte는 선택한 사진만 볼 수 있으므로 일부 폴더가 여기에 보이지 않을 수 있습니다.",
+    "zh-Hans": "TidyByte 只能看到你选择的照片，因此此处可能缺少部分文件夹。",
+    "ru": "TidyByte видит только выбранные вами фото, поэтому некоторые папки здесь могут отсутствовать.",
+    "ar": "يرى TidyByte الصور التي حددتها فقط، لذلك قد تغيب بعض المجلدات هنا.",
+    "he": "TidyByte רואה רק את התמונות שבחרת, לכן ייתכן שחלק מהתיקיות לא יופיעו כאן."
+  },
+  "swipe_album_name_rule": {
+    "en": "Use a name with no / that does not start with a period.",
+    "hi": "ऐसा नाम इस्तेमाल करें जिसमें / न हो और जो बिंदु से शुरू न होता हो।",
+    "bn": "এমন নাম দিন যাতে / নেই এবং যা বিন্দু দিয়ে শুরু হয় না।",
+    "ta": "/ இல்லாத, புள்ளியில் தொடங்காத பெயரைப் பயன்படுத்தவும்.",
+    "te": "/ లేని, చుక్కతో మొదలవని పేరును ఉపయోగించండి.",
+    "mr": "/ नसलेले आणि बिंदूने सुरू न होणारे नाव वापरा.",
+    "gu": "/ ન હોય અને ટપકાંથી શરૂ ન થતું હોય એવું નામ વાપરો.",
+    "kn": "/ ಇಲ್ಲದ ಮತ್ತು ಚುಕ್ಕೆಯಿಂದ ಆರಂಭವಾಗದ ಹೆಸರನ್ನು ಬಳಸಿ.",
+    "ml": "/ ഇല്ലാത്തതും കുത്തിൽ തുടങ്ങാത്തതുമായ ഒരു പേര് ഉപയോഗിക്കുക.",
+    "pa": "/ ਨਾ ਹੋਵੇ ਅਤੇ ਬਿੰਦੀ ਨਾਲ ਸ਼ੁਰੂ ਨਾ ਹੁੰਦਾ ਹੋਵੇ, ਅਜਿਹਾ ਨਾਮ ਵਰਤੋ।",
+    "es": "Usa un nombre sin «/» y que no empiece por un punto.",
+    "fr": "Utilisez un nom sans « / » et qui ne commence pas par un point.",
+    "de": "Verwende einen Namen ohne „/“, der nicht mit einem Punkt beginnt.",
+    "pt-BR": "Use um nome sem “/” e que não comece com ponto.",
+    "it": "Usa un nome senza « / » e che non inizi con un punto.",
+    "ja": "「/」を含まず、ピリオドで始まらない名前を使用してください。",
+    "ko": "'/'가 없고 마침표로 시작하지 않는 이름을 사용하세요.",
+    "zh-Hans": "请使用不含“/”且不以句点开头的名称。",
+    "ru": "Используйте имя без символа «/», которое не начинается с точки.",
+    "ar": "استخدم اسمًا لا يحتوي على «/» ولا يبدأ بنقطة.",
+    "he": "השתמש בשם שאינו מכיל / ואינו מתחיל בנקודה."
+  },
+  "swipe_album_chat_warning": {
+    "en": "This file belongs to %s. After the move, the chat may show it as missing.",
+    "hi": "यह फ़ाइल %s की है। ले जाने के बाद चैट इसे गायब दिखा सकती है।",
+    "bn": "এই ফাইলটি %s-এর। সরানোর পর চ্যাট এটিকে নেই দেখাতে পারে।",
+    "ta": "இந்தக் கோப்பு %s-க்குச் சொந்தமானது. நகர்த்திய பின் அரட்டை இதை இல்லாததாகக் காட்டலாம்.",
+    "te": "ఈ ఫైల్ %s కు చెందినది. తరలించిన తర్వాత చాట్ దీన్ని కనిపించనిదిగా చూపవచ్చు.",
+    "mr": "ही फाइल %s ची आहे. हलवल्यानंतर चॅट ती गहाळ दाखवू शकते.",
+    "gu": "આ ફાઇલ %s ની છે. ખસેડ્યા પછી ચેટ તેને ગુમ બતાવી શકે છે.",
+    "kn": "ಈ ಫೈಲ್ %s ಗೆ ಸೇರಿದೆ. ಸ್ಥಳಾಂತರಿಸಿದ ನಂತರ ಚಾಟ್ ಅದನ್ನು ಕಾಣೆಯಾಗಿದೆ ಎಂದು ತೋರಿಸಬಹುದು.",
+    "ml": "ഈ ഫയൽ %s-ന്റേതാണ്. നീക്കിയ ശേഷം ചാറ്റ് ഇത് കാണാതായതായി കാണിച്ചേക്കാം.",
+    "pa": "ਇਹ ਫ਼ਾਈਲ %s ਦੀ ਹੈ। ਭੇਜਣ ਤੋਂ ਬਾਅਦ ਚੈਟ ਇਸਨੂੰ ਗੁੰਮ ਦਿਖਾ ਸਕਦੀ ਹੈ।",
+    "es": "Este archivo pertenece a %s. Después de moverlo, el chat puede mostrarlo como si faltara.",
+    "fr": "Ce fichier appartient à %s. Après le déplacement, la conversation peut l'afficher comme manquant.",
+    "de": "Diese Datei gehört zu %s. Nach dem Verschieben zeigt der Chat sie möglicherweise als fehlend an.",
+    "pt-BR": "Este arquivo pertence a %s. Depois de movê-lo, o chat pode mostrá-lo como ausente.",
+    "it": "Questo file appartiene a %s. Dopo lo spostamento, la chat potrebbe mostrarlo come mancante.",
+    "ja": "このファイルは%sのものです。移動後、チャットでは欠落として表示される場合があります。",
+    "ko": "이 파일은 %s의 파일입니다. 이동한 뒤 채팅에서 누락된 것으로 표시될 수 있습니다.",
+    "zh-Hans": "此文件属于 %s。移动后，聊天中可能会显示为缺失。",
+    "ru": "Этот файл принадлежит приложению %s. После перемещения в чате он может отображаться как отсутствующий.",
+    "ar": "هذا الملف يتبع %s. بعد النقل، قد يعرضه التطبيق على أنه مفقود.",
+    "he": "הקובץ הזה שייך ל-%s. אחרי ההעברה, הצ'אט עלול להציג אותו כחסר."
+  },
+  "swipe_motion_keep_it_convert_off": {
+    "en": "You can keep it. Convert is off until it shows.",
+    "hi": "आप इसे रख सकते हैं। यह दिखने तक कन्वर्ट बंद है।",
+    "bn": "আপনি এটি রাখতে পারেন। এটি না দেখা পর্যন্ত রূপান্তর বন্ধ থাকবে।",
+    "ta": "இதை வைத்திருக்கலாம். இது தெரியும் வரை மாற்றுதல் முடக்கப்பட்டுள்ளது.",
+    "te": "దీన్ని ఉంచవచ్చు. ఇది కనిపించే వరకు మార్చడం ఆఫ్‌లో ఉంటుంది.",
+    "mr": "तुम्ही हे ठेवू शकता. हे दिसेपर्यंत रूपांतर बंद आहे.",
+    "gu": "તમે તેને રાખી શકો છો. તે દેખાય ત્યાં સુધી કન્વર્ટ બંધ છે.",
+    "kn": "ನೀವು ಇದನ್ನು ಇರಿಸಿಕೊಳ್ಳಬಹುದು. ಇದು ಕಾಣುವವರೆಗೆ ಪರಿವರ್ತನೆ ಆಫ್ ಆಗಿದೆ.",
+    "ml": "നിങ്ങൾക്ക് ഇത് നിലനിർത്താം. ഇത് കാണുന്നതുവരെ കൺവേർട്ട് ഓഫാണ്.",
+    "pa": "ਤੁਸੀਂ ਇਸ ਨੂੰ ਰੱਖ ਸਕਦੇ ਹੋ। ਇਹ ਦਿਸਣ ਤੱਕ ਕਨਵਰਟ ਬੰਦ ਹੈ।",
+    "es": "Puedes conservarla. Convertir está desactivado hasta que se muestre.",
+    "fr": "Vous pouvez la garder. La conversion est désactivée tant qu’elle ne s’affiche pas.",
+    "de": "Du kannst es behalten. Konvertieren ist aus, bis es angezeigt wird.",
+    "pt-BR": "Você pode mantê-la. Converter fica desativado até ela aparecer.",
+    "it": "Puoi tenerla. La conversione è disattivata finché non viene mostrata.",
+    "ja": "残すことができます。表示されるまで変換はオフです。",
+    "ko": "남길 수 있습니다. 표시될 때까지 변환은 꺼져 있습니다.",
+    "zh-Hans": "你可以保留它。显示之前无法转换。",
+    "ru": "Можно оставить. Преобразование недоступно, пока фото не покажется.",
+    "ar": "يمكنك الاحتفاظ بها. التحويل معطّل حتى تظهر.",
+    "he": "אפשר לשמור אותה. ההמרה כבויה עד שהיא תוצג."
+  }
+}

@@ -1,0 +1,1898 @@
+{
+  "storage_used": {
+    "en": "%1$s used",
+    "hi": "%1$s उपयोग हुआ",
+    "bn": "%1$s ব্যবহৃত",
+    "ta": "%1$s பயன்படுத்தப்பட்டது",
+    "te": "%1$s ఉపయోగించబడింది",
+    "mr": "%1$s वापरले",
+    "gu": "%1$s વપરાયું",
+    "kn": "%1$s ಬಳಸಲಾಗಿದೆ",
+    "ml": "%1$s ഉപയോഗിച്ചു",
+    "pa": "%1$s ਵਰਤਿਆ ਗਿਆ",
+    "es": "%1$s usados",
+    "fr": "%1$s utilisés",
+    "de": "%1$s belegt",
+    "pt-BR": "%1$s usados",
+    "it": "%1$s usati",
+    "ja": "%1$s 使用中",
+    "ko": "%1$s 사용 중",
+    "zh-Hans": "已用 %1$s",
+    "ru": "Занято: %1$s",
+    "ar": "%1$s مستخدمة",
+    "he": "%1$s בשימוש"
+  },
+  "storage_available": {
+    "en": "%1$s available",
+    "hi": "%1$s उपलब्ध",
+    "bn": "%1$s উপলব্ধ",
+    "ta": "%1$s கிடைக்கிறது",
+    "te": "%1$s అందుబాటులో ఉంది",
+    "mr": "%1$s उपलब्ध",
+    "gu": "%1$s ઉપલબ્ધ",
+    "kn": "%1$s ಲಭ್ಯವಿದೆ",
+    "ml": "%1$s ലഭ്യമാണ്",
+    "pa": "%1$s ਉਪਲਬਧ",
+    "es": "%1$s disponibles",
+    "fr": "%1$s disponibles",
+    "de": "%1$s frei",
+    "pt-BR": "%1$s disponíveis",
+    "it": "%1$s disponibili",
+    "ja": "%1$s 空き",
+    "ko": "%1$s 사용 가능",
+    "zh-Hans": "可用 %1$s",
+    "ru": "Свободно: %1$s",
+    "ar": "%1$s متاحة",
+    "he": "%1$s פנויים"
+  },
+  "storage_almost_full": {
+    "en": "Almost full",
+    "hi": "लगभग भरा हुआ",
+    "bn": "প্রায় ভরে গেছে",
+    "ta": "கிட்டத்தட்ட நிரம்பியது",
+    "te": "దాదాపు నిండింది",
+    "mr": "जवळपास भरलेले",
+    "gu": "લગભગ ભરાઈ ગયું",
+    "kn": "ಬಹುತೇಕ ತುಂಬಿದೆ",
+    "ml": "ഏകദേശം നിറഞ്ഞു",
+    "pa": "ਲਗਭਗ ਭਰ ਗਿਆ",
+    "es": "Casi lleno",
+    "fr": "Presque plein",
+    "de": "Fast voll",
+    "pt-BR": "Quase cheio",
+    "it": "Quasi pieno",
+    "ja": "ほぼ一杯",
+    "ko": "거의 가득 참",
+    "zh-Hans": "快满了",
+    "ru": "Почти заполнено",
+    "ar": "شبه ممتلئ",
+    "he": "כמעט מלא"
+  },
+  "storage_apps_and_other": {
+    "en": "Apps and other",
+    "hi": "ऐप्स और अन्य",
+    "bn": "অ্যাপ ও অন্যান্য",
+    "ta": "ஆப்கள் மற்றும் பிற",
+    "te": "యాప్‌లు, ఇతరాలు",
+    "mr": "ऐप्स आणि इतर",
+    "gu": "ઍપ્સ અને અન્ય",
+    "kn": "ಆ್ಯಪ್‌ಗಳು ಮತ್ತು ಇತರೆ",
+    "ml": "ആപ്പുകളും മറ്റുള്ളവയും",
+    "pa": "ਐਪਾਂ ਅਤੇ ਹੋਰ",
+    "es": "Apps y otros",
+    "fr": "Applis et autres",
+    "de": "Apps und Sonstiges",
+    "pt-BR": "Apps e outros",
+    "it": "App e altro",
+    "ja": "アプリとその他",
+    "ko": "앱 및 기타",
+    "zh-Hans": "应用和其他",
+    "ru": "Приложения и прочее",
+    "ar": "التطبيقات وأخرى",
+    "he": "אפליקציות ואחר"
+  },
+  "storage_what_else": {
+    "en": "What else uses storage",
+    "hi": "और क्या स्टोरेज इस्तेमाल करता है",
+    "bn": "আর কী স্টোরেজ নেয়",
+    "ta": "வேறு எது சேமிப்பகத்தைப் பயன்படுத்துகிறது",
+    "te": "ఇంకా ఏమి నిల్వను వాడుతుంది",
+    "mr": "स्टोरेज आणखी काय वापरते",
+    "gu": "સ્ટોરેજ બીજું શું વાપરે છે",
+    "kn": "ಸಂಗ್ರಹಣೆಯನ್ನು ಇನ್ನೇನು ಬಳಸುತ್ತದೆ",
+    "ml": "സ്റ്റോറേജ് മറ്റെന്തൊക്കെ ഉപയോഗിക്കുന്നു",
+    "pa": "ਹੋਰ ਕੀ ਸਟੋਰੇਜ ਵਰਤਦਾ ਹੈ",
+    "es": "Qué más usa almacenamiento",
+    "fr": "Ce qui utilise aussi le stockage",
+    "de": "Was sonst Speicher belegt",
+    "pt-BR": "O que mais usa armazenamento",
+    "it": "Cos'altro occupa spazio",
+    "ja": "他に容量を使うもの",
+    "ko": "저장 공간을 사용하는 다른 항목",
+    "zh-Hans": "其他占用存储空间的内容",
+    "ru": "Что еще занимает место",
+    "ar": "ما الذي يستخدم التخزين أيضًا",
+    "he": "מה עוד משתמש באחסון"
+  },
+  "storage_library_breakdown": {
+    "en": "Library breakdown",
+    "hi": "लाइब्रेरी विवरण",
+    "bn": "লাইব্রেরির বিবরণ",
+    "ta": "நூலக விவரம்",
+    "te": "లైబ్రరీ విభజన",
+    "mr": "लायब्ररी विभाजन",
+    "gu": "લાઇબ્રેરી વિભાજન",
+    "kn": "ಲೈಬ್ರರಿ ವಿಭಜನೆ",
+    "ml": "ലൈബ്രറി വിഭജനം",
+    "pa": "ਲਾਇਬ੍ਰੇਰੀ ਵੰਡ",
+    "es": "Desglose de la fototeca",
+    "fr": "Répartition de la photothèque",
+    "de": "Mediathek-Aufschlüsselung",
+    "pt-BR": "Detalhamento da biblioteca",
+    "it": "Dettaglio libreria",
+    "ja": "ライブラリの内訳",
+    "ko": "보관함 구성",
+    "zh-Hans": "图库明细",
+    "ru": "Состав медиатеки",
+    "ar": "تفصيل المكتبة",
+    "he": "פירוט הספרייה"
+  },
+  "storage_library_note": {
+    "en": "This is library size, not free space on the device.",
+    "hi": "यह लाइब्रेरी का आकार है, डिवाइस पर खाली जगह नहीं।",
+    "bn": "এটি লাইব্রেরির আকার, ডিভাইসের খালি জায়গা নয়।",
+    "ta": "இது நூலகத்தின் அளவு, சாதனத்தின் காலி இடம் அல்ல.",
+    "te": "ఇది లైబ్రరీ పరిమాణం, పరికరంలో ఖాళీ స్థలం కాదు.",
+    "mr": "हा लायब्ररीचा आकार आहे, डिव्हाइसवरील मोकळी जागा नाही.",
+    "gu": "આ લાઇબ્રેરીનું કદ છે, ડિવાઇસ પરની ખાલી જગ્યા નથી.",
+    "kn": "ಇದು ಲೈಬ್ರರಿಯ ಗಾತ್ರ, ಸಾಧನದಲ್ಲಿನ ಖಾಲಿ ಜಾಗವಲ್ಲ.",
+    "ml": "ഇത് ലൈബ്രറിയുടെ വലിപ്പമാണ്, ഉപകരണത്തിലെ ഒഴിവുള്ള സ്ഥലമല്ല.",
+    "pa": "ਇਹ ਲਾਇਬ੍ਰੇਰੀ ਦਾ ਆਕਾਰ ਹੈ, ਡੀਵਾਈਸ ਦੀ ਖਾਲੀ ਥਾਂ ਨਹੀਂ।",
+    "es": "Es el tamaño de la biblioteca, no el espacio libre del dispositivo.",
+    "fr": "Il s'agit de la taille de la bibliothèque, pas de l'espace libre sur l'appareil.",
+    "de": "Dies ist die Größe der Mediathek, nicht der freie Speicher des Geräts.",
+    "pt-BR": "Este é o tamanho da biblioteca, não o espaço livre no dispositivo.",
+    "it": "Questa è la dimensione della libreria, non lo spazio libero sul dispositivo.",
+    "ja": "これはライブラリのサイズであり、端末の空き容量ではありません。",
+    "ko": "라이브러리 크기이며, 기기의 남은 저장 공간이 아닙니다.",
+    "zh-Hans": "这是图库的大小，不是设备的可用空间。",
+    "ru": "Это размер медиатеки, а не свободное место на устройстве.",
+    "ar": "هذا حجم المكتبة، وليس المساحة الحرة على الجهاز.",
+    "he": "זהו גודל הספרייה, לא שטח האחסון הפנוי במכשיר."
+  },
+  "storage_size_unknown": {
+    "en": "Size unknown",
+    "hi": "आकार अज्ञात",
+    "bn": "আকার অজানা",
+    "ta": "அளவு தெரியவில்லை",
+    "te": "పరిమాణం తెలియదు",
+    "mr": "आकार माहीत नाही",
+    "gu": "સાઇઝ અજાણી",
+    "kn": "ಗಾತ್ರ ತಿಳಿದಿಲ್ಲ",
+    "ml": "വലിപ്പം അറിയില്ല",
+    "pa": "ਆਕਾਰ ਅਣਜਾਣ",
+    "es": "Tamaño desconocido",
+    "fr": "Taille inconnue",
+    "de": "Größe unbekannt",
+    "pt-BR": "Tamanho desconhecido",
+    "it": "Dimensione sconosciuta",
+    "ja": "サイズ不明",
+    "ko": "크기 알 수 없음",
+    "zh-Hans": "大小未知",
+    "ru": "Размер неизвестен",
+    "ar": "الحجم غير معروف",
+    "he": "גודל לא ידוע"
+  },
+  "storage_legend_photos": {
+    "en": "Photos",
+    "hi": "फ़ोटो",
+    "bn": "ফটো",
+    "ta": "படங்கள்",
+    "te": "ఫోటోలు",
+    "mr": "फोटो",
+    "gu": "ફોટા",
+    "kn": "ಫೋಟೋಗಳು",
+    "ml": "ഫോട്ടോകൾ",
+    "pa": "ਫ਼ੋਟੋ",
+    "es": "Fotos",
+    "fr": "Photos",
+    "de": "Fotos",
+    "pt-BR": "Fotos",
+    "it": "Foto",
+    "ja": "写真",
+    "ko": "사진",
+    "zh-Hans": "照片",
+    "ru": "Фото",
+    "ar": "الصور",
+    "he": "תמונות"
+  },
+  "storage_legend_videos": {
+    "en": "Videos",
+    "hi": "वीडियो",
+    "bn": "ভিডিও",
+    "ta": "வீடியோக்கள்",
+    "te": "వీడియోలు",
+    "mr": "व्हिडिओ",
+    "gu": "વિડિયો",
+    "kn": "ವೀಡಿಯೊಗಳು",
+    "ml": "വീഡിയോകൾ",
+    "pa": "ਵੀਡੀਓ",
+    "es": "Vídeos",
+    "fr": "Vidéos",
+    "de": "Videos",
+    "pt-BR": "Vídeos",
+    "it": "Video",
+    "ja": "ビデオ",
+    "ko": "동영상",
+    "zh-Hans": "视频",
+    "ru": "Видео",
+    "ar": "الفيديوهات",
+    "he": "סרטונים"
+  },
+  "storage_legend_screenshots": {
+    "en": "Screenshots",
+    "hi": "स्क्रीनशॉट",
+    "bn": "স্ক্রিনশট",
+    "ta": "ஸ்கிரீன்ஷாட்கள்",
+    "te": "స్క్రీన్షాట్లు",
+    "mr": "स्क्रीनशॉट",
+    "gu": "સ્ક્રીનશોટ",
+    "kn": "ಸ್ಕ್ರೀನ್ಶಾಟ್ಗಳು",
+    "ml": "സ്ക്രീൻഷോട്ടുകൾ",
+    "pa": "ਸਕਰੀਨਸ਼ਾਟ",
+    "es": "Capturas de pantalla",
+    "fr": "Captures d'écran",
+    "de": "Screenshots",
+    "pt-BR": "Capturas de tela",
+    "it": "Schermate",
+    "ja": "スクリーンショット",
+    "ko": "스크린샷",
+    "zh-Hans": "截屏",
+    "ru": "Скриншоты",
+    "ar": "لقطات الشاشة",
+    "he": "צילומי מסך"
+  },
+  "storage_legend_motion": {
+    "en": "Motion photos",
+    "hi": "मोशन फ़ोटो",
+    "bn": "মোশন ফটো",
+    "ta": "மோஷன் புகைப்படங்கள்",
+    "te": "మోషన్ ఫోటోలు",
+    "mr": "मोशन फोटो",
+    "gu": "મોશન ફોટા",
+    "kn": "ಮೋಷನ್ ಫೋಟೋಗಳು",
+    "ml": "മോഷൻ ഫോട്ടോകൾ",
+    "pa": "ਮੋਸ਼ਨ ਫ਼ੋਟੋਆਂ",
+    "es": "Fotos en movimiento",
+    "fr": "Photos animées",
+    "de": "Bewegungsfotos",
+    "pt-BR": "Fotos em movimento",
+    "it": "Foto in movimento",
+    "ja": "モーションフォト",
+    "ko": "모션 사진",
+    "zh-Hans": "动态照片",
+    "ru": "Движущиеся фото",
+    "ar": "الصور المتحركة",
+    "he": "תמונות נעות"
+  },
+  "storage_legend_other": {
+    "en": "Other",
+    "hi": "अन्य",
+    "bn": "অন্যান্য",
+    "ta": "மற்றவை",
+    "te": "ఇతర",
+    "mr": "इतर",
+    "gu": "અન્ય",
+    "kn": "ಇತರೆ",
+    "ml": "മറ്റുള്ളവ",
+    "pa": "ਹੋਰ",
+    "es": "Otros",
+    "fr": "Autres",
+    "de": "Andere",
+    "pt-BR": "Outros",
+    "it": "Altro",
+    "ja": "その他",
+    "ko": "기타",
+    "zh-Hans": "其他",
+    "ru": "Другое",
+    "ar": "أخرى",
+    "he": "אחר"
+  },
+  "storage_items": {
+    "quantity": true,
+    "en": {
+      "one": "%d item",
+      "other": "%d items"
+    },
+    "hi": {
+      "one": "%d आइटम",
+      "other": "%d आइटम"
+    },
+    "bn": {
+      "one": "%d টি আইটেম",
+      "other": "%d টি আইটেম"
+    },
+    "ta": {
+      "one": "%d உருப்படி",
+      "other": "%d உருப்படிகள்"
+    },
+    "te": {
+      "one": "%d అంశం",
+      "other": "%d అంశాలు"
+    },
+    "mr": {
+      "one": "%d आयटम",
+      "other": "%d आयटम"
+    },
+    "gu": {
+      "one": "%d આઇટમ",
+      "other": "%d આઇટમ"
+    },
+    "kn": {
+      "one": "%d ಐಟಂ",
+      "other": "%d ಐಟಂಗಳು"
+    },
+    "ml": {
+      "one": "%d ഇനം",
+      "other": "%d ഇനങ്ങൾ"
+    },
+    "pa": {
+      "one": "%d ਆਈਟਮ",
+      "other": "%d ਆਈਟਮਾਂ"
+    },
+    "es": {
+      "one": "%d elemento",
+      "many": "%d elementos",
+      "other": "%d elementos"
+    },
+    "fr": {
+      "one": "%d élément",
+      "many": "%d éléments",
+      "other": "%d éléments"
+    },
+    "de": {
+      "one": "%d Objekt",
+      "other": "%d Objekte"
+    },
+    "pt-BR": {
+      "one": "%d item",
+      "many": "%d itens",
+      "other": "%d itens"
+    },
+    "it": {
+      "one": "%d elemento",
+      "many": "%d elementi",
+      "other": "%d elementi"
+    },
+    "ja": {
+      "other": "%d 件"
+    },
+    "ko": {
+      "other": "%d개 항목"
+    },
+    "zh-Hans": {
+      "other": "%d 个项目"
+    },
+    "ru": {
+      "one": "%d элемент",
+      "few": "%d элемента",
+      "many": "%d элементов",
+      "other": "%d элемента"
+    },
+    "ar": {
+      "zero": "%d عنصر",
+      "one": "%d عنصر",
+      "two": "%d عنصر",
+      "few": "%d عناصر",
+      "many": "%d عنصرًا",
+      "other": "%d عنصر"
+    },
+    "he": {
+      "one": "%d פריט",
+      "two": "%d פריטים",
+      "other": "%d פריטים"
+    }
+  },
+  "storage_you_could_free": {
+    "en": "You could free",
+    "hi": "आप खाली कर सकते हैं",
+    "bn": "আপনি খালি করতে পারেন",
+    "ta": "நீங்கள் விடுவிக்கலாம்",
+    "te": "మీరు ఖాళీ చేయగలరు",
+    "mr": "तुम्ही मोकळे करू शकता",
+    "gu": "તમે ખાલી કરી શકો",
+    "kn": "ನೀವು ಖಾಲಿ ಮಾಡಬಹುದು",
+    "ml": "നിങ്ങൾക്ക് ഒഴിവാക്കാം",
+    "pa": "ਤੁਸੀਂ ਖਾਲੀ ਕਰ ਸਕਦੇ ਹੋ",
+    "es": "Podrías liberar",
+    "fr": "Vous pourriez libérer",
+    "de": "Du könntest freigeben",
+    "pt-BR": "Você pode liberar",
+    "it": "Potresti liberare",
+    "ja": "削減できる容量",
+    "ko": "확보할 수 있는 공간",
+    "zh-Hans": "可释放",
+    "ru": "Можно освободить",
+    "ar": "يمكنك تحرير",
+    "he": "אפשר לפנות"
+  },
+  "storage_up_to": {
+    "en": "Up to %1$s",
+    "hi": "%1$s तक",
+    "bn": "%1$s পর্যন্ত",
+    "ta": "%1$s வரை",
+    "te": "%1$s వరకు",
+    "mr": "%1$s पर्यंत",
+    "gu": "%1$s સુધી",
+    "kn": "%1$s ವರೆಗೆ",
+    "ml": "%1$s വരെ",
+    "pa": "%1$s ਤੱਕ",
+    "es": "Hasta %1$s",
+    "fr": "Jusqu'à %1$s",
+    "de": "Bis zu %1$s",
+    "pt-BR": "Até %1$s",
+    "it": "Fino a %1$s",
+    "ja": "最大 %1$s",
+    "ko": "최대 %1$s",
+    "zh-Hans": "最多 %1$s",
+    "ru": "До %1$s",
+    "ar": "حتى %1$s",
+    "he": "עד %1$s"
+  },
+  "storage_review_now": {
+    "en": "Review now",
+    "hi": "अभी समीक्षा करें",
+    "bn": "এখনই পর্যালোচনা করুন",
+    "ta": "இப்போது மதிப்பாய்வு செய்",
+    "te": "ఇప్పుడే సమీక్షించండి",
+    "mr": "आता पुनरावलोकन करा",
+    "gu": "હમણાં સમીક્ષા કરો",
+    "kn": "ಈಗಲೇ ಪರಿಶೀಲಿಸಿ",
+    "ml": "ഇപ്പോൾ പരിശോധിക്കുക",
+    "pa": "ਹੁਣ ਸਮੀਖਿਆ ਕਰੋ",
+    "es": "Revisar ahora",
+    "fr": "Examiner maintenant",
+    "de": "Jetzt prüfen",
+    "pt-BR": "Revisar agora",
+    "it": "Esamina ora",
+    "ja": "今すぐ確認",
+    "ko": "지금 검토",
+    "zh-Hans": "立即查看",
+    "ru": "Просмотреть сейчас",
+    "ar": "المراجعة الآن",
+    "he": "סקור כעת"
+  },
+  "storage_win_screenshots": {
+    "quantity": true,
+    "en": {
+      "one": "%d screenshot",
+      "other": "%d screenshots"
+    },
+    "hi": {
+      "one": "%d स्क्रीनशॉट",
+      "other": "%d स्क्रीनशॉट"
+    },
+    "bn": {
+      "one": "%d টি স্ক্রিনশট",
+      "other": "%d টি স্ক্রিনশট"
+    },
+    "ta": {
+      "one": "%d ஸ்கிரீன்ஷாட்",
+      "other": "%d ஸ்கிரீன்ஷாட்கள்"
+    },
+    "te": {
+      "one": "%d స్క్రీన్‌షాట్",
+      "other": "%d స్క్రీన్‌షాట్‌లు"
+    },
+    "mr": {
+      "one": "%d स्क्रीनशॉट",
+      "other": "%d स्क्रीनशॉट"
+    },
+    "gu": {
+      "one": "%d સ્ક્રીનશોટ",
+      "other": "%d સ્ક્રીનશોટ"
+    },
+    "kn": {
+      "one": "%d ಸ್ಕ್ರೀನ್‌ಶಾಟ್",
+      "other": "%d ಸ್ಕ್ರೀನ್‌ಶಾಟ್‌ಗಳು"
+    },
+    "ml": {
+      "one": "%d സ്ക്രീൻഷോട്ട്",
+      "other": "%d സ്ക്രീൻഷോട്ടുകൾ"
+    },
+    "pa": {
+      "one": "%d ਸਕਰੀਨਸ਼ਾਟ",
+      "other": "%d ਸਕਰੀਨਸ਼ਾਟ"
+    },
+    "es": {
+      "one": "%d captura de pantalla",
+      "many": "%d capturas de pantalla",
+      "other": "%d capturas de pantalla"
+    },
+    "fr": {
+      "one": "%d capture d'écran",
+      "many": "%d captures d'écran",
+      "other": "%d captures d'écran"
+    },
+    "de": {
+      "one": "%d Screenshot",
+      "other": "%d Screenshots"
+    },
+    "pt-BR": {
+      "one": "%d captura de tela",
+      "many": "%d capturas de tela",
+      "other": "%d capturas de tela"
+    },
+    "it": {
+      "one": "%d schermata",
+      "many": "%d schermate",
+      "other": "%d schermate"
+    },
+    "ja": {
+      "other": "%d 件のスクリーンショット"
+    },
+    "ko": {
+      "other": "스크린샷 %d개"
+    },
+    "zh-Hans": {
+      "other": "%d 张截屏"
+    },
+    "ru": {
+      "one": "%d скриншот",
+      "few": "%d скриншота",
+      "many": "%d скриншотов",
+      "other": "%d скриншота"
+    },
+    "ar": {
+      "zero": "%d لقطة شاشة",
+      "one": "%d لقطة شاشة",
+      "two": "%d لقطة شاشة",
+      "few": "%d لقطة شاشة",
+      "many": "%d لقطة شاشة",
+      "other": "%d لقطة شاشة"
+    },
+    "he": {
+      "one": "%d צילום מסך",
+      "two": "%d צילומי מסך",
+      "other": "%d צילומי מסך"
+    }
+  },
+  "storage_win_motion_photos": {
+    "quantity": true,
+    "en": {
+      "one": "%d motion photo",
+      "other": "%d motion photos"
+    },
+    "hi": {
+      "one": "%d मोशन फ़ोटो",
+      "other": "%d मोशन फ़ोटो"
+    },
+    "bn": {
+      "one": "%d টি মোশন ফটো",
+      "other": "%d টি মোশন ফটো"
+    },
+    "ta": {
+      "one": "%d மோஷன் புகைப்படம்",
+      "other": "%d மோஷன் புகைப்படங்கள்"
+    },
+    "te": {
+      "one": "%d మోషన్ ఫోటో",
+      "other": "%d మోషన్ ఫోటోలు"
+    },
+    "mr": {
+      "one": "%d मोशन फोटो",
+      "other": "%d मोशन फोटो"
+    },
+    "gu": {
+      "one": "%d મોશન ફોટો",
+      "other": "%d મોશન ફોટા"
+    },
+    "kn": {
+      "one": "%d ಮೋಷನ್ ಫೋಟೋ",
+      "other": "%d ಮೋಷನ್ ಫೋಟೋಗಳು"
+    },
+    "ml": {
+      "one": "%d മോഷൻ ഫോട്ടോ",
+      "other": "%d മോഷൻ ഫോട്ടോകൾ"
+    },
+    "pa": {
+      "one": "%d ਮੋਸ਼ਨ ਫ਼ੋਟੋ",
+      "other": "%d ਮੋਸ਼ਨ ਫ਼ੋਟੋਆਂ"
+    },
+    "es": {
+      "one": "%d foto en movimiento",
+      "many": "%d fotos en movimiento",
+      "other": "%d fotos en movimiento"
+    },
+    "fr": {
+      "one": "%d photo animée",
+      "many": "%d photos animées",
+      "other": "%d photos animées"
+    },
+    "de": {
+      "one": "%d Bewegungsfoto",
+      "other": "%d Bewegungsfotos"
+    },
+    "pt-BR": {
+      "one": "%d foto em movimento",
+      "many": "%d fotos em movimento",
+      "other": "%d fotos em movimento"
+    },
+    "it": {
+      "one": "%d foto in movimento",
+      "many": "%d foto in movimento",
+      "other": "%d foto in movimento"
+    },
+    "ja": {
+      "other": "%d 件のモーションフォト"
+    },
+    "ko": {
+      "other": "모션 사진 %d개"
+    },
+    "zh-Hans": {
+      "other": "%d 张动态照片"
+    },
+    "ru": {
+      "one": "%d движущееся фото",
+      "few": "%d движущихся фото",
+      "many": "%d движущихся фото",
+      "other": "%d движущегося фото"
+    },
+    "ar": {
+      "zero": "%d صورة متحركة",
+      "one": "%d صورة متحركة",
+      "two": "%d صورة متحركة",
+      "few": "%d صورة متحركة",
+      "many": "%d صورة متحركة",
+      "other": "%d صورة متحركة"
+    },
+    "he": {
+      "one": "%d תמונה נעה",
+      "two": "%d תמונות נעות",
+      "other": "%d תמונות נעות"
+    }
+  },
+  "storage_win_large_videos": {
+    "quantity": true,
+    "en": {
+      "one": "%d video over 100 MB",
+      "other": "%d videos over 100 MB"
+    },
+    "hi": {
+      "one": "100 MB से बड़ा %d वीडियो",
+      "other": "100 MB से बड़े %d वीडियो"
+    },
+    "bn": {
+      "one": "100 MB এর চেয়ে বড় %d টি ভিডিও",
+      "other": "100 MB এর চেয়ে বড় %d টি ভিডিও"
+    },
+    "ta": {
+      "one": "100 MB ஐ விடப் பெரிய %d வீடியோ",
+      "other": "100 MB ஐ விடப் பெரிய %d வீடியோக்கள்"
+    },
+    "te": {
+      "one": "100 MB కంటే పెద్ద %d వీడియో",
+      "other": "100 MB కంటే పెద్ద %d వీడియోలు"
+    },
+    "mr": {
+      "one": "100 MB पेक्षा मोठा %d व्हिडिओ",
+      "other": "100 MB पेक्षा मोठे %d व्हिडिओ"
+    },
+    "gu": {
+      "one": "100 MB કરતાં મોટો %d વિડિયો",
+      "other": "100 MB કરતાં મોટા %d વિડિયો"
+    },
+    "kn": {
+      "one": "100 MB ಗಿಂತ ದೊಡ್ಡದಾದ %d ವೀಡಿಯೊ",
+      "other": "100 MB ಗಿಂತ ದೊಡ್ಡದಾದ %d ವೀಡಿಯೊಗಳು"
+    },
+    "ml": {
+      "one": "100 MB യിൽ കൂടുതലുള്ള %d വീഡിയോ",
+      "other": "100 MB യിൽ കൂടുതലുള്ള %d വീഡിയോകൾ"
+    },
+    "pa": {
+      "one": "100 MB ਤੋਂ ਵੱਡੀ %d ਵੀਡੀਓ",
+      "other": "100 MB ਤੋਂ ਵੱਡੀਆਂ %d ਵੀਡੀਓ"
+    },
+    "es": {
+      "one": "%d vídeo de más de 100 MB",
+      "many": "%d vídeos de más de 100 MB",
+      "other": "%d vídeos de más de 100 MB"
+    },
+    "fr": {
+      "one": "%d vidéo de plus de 100 MB",
+      "many": "%d vidéos de plus de 100 MB",
+      "other": "%d vidéos de plus de 100 MB"
+    },
+    "de": {
+      "one": "%d Video über 100 MB",
+      "other": "%d Videos über 100 MB"
+    },
+    "pt-BR": {
+      "one": "%d vídeo com mais de 100 MB",
+      "many": "%d vídeos com mais de 100 MB",
+      "other": "%d vídeos com mais de 100 MB"
+    },
+    "it": {
+      "one": "%d video oltre 100 MB",
+      "many": "%d video oltre 100 MB",
+      "other": "%d video oltre 100 MB"
+    },
+    "ja": {
+      "other": "100 MB を超える動画 %d 件"
+    },
+    "ko": {
+      "other": "100 MB 넘는 동영상 %d개"
+    },
+    "zh-Hans": {
+      "other": "超过 100 MB 的视频 %d 个"
+    },
+    "ru": {
+      "one": "%d видео больше 100 MB",
+      "few": "%d видео больше 100 MB",
+      "many": "%d видео больше 100 MB",
+      "other": "%d видео больше 100 MB"
+    },
+    "ar": {
+      "zero": "%d فيديو يتجاوز 100 MB",
+      "one": "%d فيديو يتجاوز 100 MB",
+      "two": "%d فيديو يتجاوز 100 MB",
+      "few": "%d فيديوهات تتجاوز 100 MB",
+      "many": "%d فيديو يتجاوز 100 MB",
+      "other": "%d فيديو يتجاوز 100 MB"
+    },
+    "he": {
+      "one": "%d סרטון מעל 100 MB",
+      "two": "%d סרטונים מעל 100 MB",
+      "other": "%d סרטונים מעל 100 MB"
+    }
+  },
+  "storage_win_saved_from_apps": {
+    "quantity": true,
+    "en": {
+      "one": "%d saved from apps",
+      "other": "%d saved from apps"
+    },
+    "hi": {
+      "one": "ऐप्स से सहेजा गया %d",
+      "other": "ऐप्स से सहेजा गया %d"
+    },
+    "bn": {
+      "one": "অ্যাপ থেকে সেভ করা %d",
+      "other": "অ্যাপ থেকে সেভ করা %d"
+    },
+    "ta": {
+      "one": "ஆப்களிலிருந்து சேமித்தது %d",
+      "other": "ஆப்களிலிருந்து சேமித்தது %d"
+    },
+    "te": {
+      "one": "యాప్‌ల నుండి సేవ్ చేసినవి %d",
+      "other": "యాప్‌ల నుండి సేవ్ చేసినవి %d"
+    },
+    "mr": {
+      "one": "ऐप्समधून सेव्ह केलेले %d",
+      "other": "ऐप्समधून सेव्ह केलेले %d"
+    },
+    "gu": {
+      "one": "ઍપ્સમાંથી સાચવેલ %d",
+      "other": "ઍપ્સમાંથી સાચવેલ %d"
+    },
+    "kn": {
+      "one": "ಆ್ಯಪ್‌ಗಳಿಂದ ಉಳಿಸಲಾದ %d",
+      "other": "ಆ್ಯಪ್‌ಗಳಿಂದ ಉಳಿಸಲಾದ %d"
+    },
+    "ml": {
+      "one": "ആപ്പുകളിൽ നിന്ന് സേവ് ചെയ്തത് %d",
+      "other": "ആപ്പുകളിൽ നിന്ന് സേവ് ചെയ്തത് %d"
+    },
+    "pa": {
+      "one": "ਐਪਾਂ ਤੋਂ ਸੇਵ ਕੀਤੇ %d",
+      "other": "ਐਪਾਂ ਤੋਂ ਸੇਵ ਕੀਤੇ %d"
+    },
+    "es": {
+      "one": "%d guardado desde apps",
+      "many": "%d guardados desde apps",
+      "other": "%d guardados desde apps"
+    },
+    "fr": {
+      "one": "%d enregistré depuis des applis",
+      "many": "%d enregistrés depuis des applis",
+      "other": "%d enregistrés depuis des applis"
+    },
+    "de": {
+      "one": "%d aus Apps gesichert",
+      "other": "%d aus Apps gesichert"
+    },
+    "pt-BR": {
+      "one": "%d salvo de apps",
+      "many": "%d salvos de apps",
+      "other": "%d salvos de apps"
+    },
+    "it": {
+      "one": "%d salvato da app",
+      "many": "%d salvati da app",
+      "other": "%d salvati da app"
+    },
+    "ja": {
+      "other": "アプリから保存 %d 件"
+    },
+    "ko": {
+      "other": "앱에서 저장한 %d개"
+    },
+    "zh-Hans": {
+      "other": "从应用保存的 %d 个"
+    },
+    "ru": {
+      "one": "%d сохранённое из приложений",
+      "few": "%d сохранённых из приложений",
+      "many": "%d сохранённых из приложений",
+      "other": "%d сохранённых из приложений"
+    },
+    "ar": {
+      "zero": "%d محفوظة من التطبيقات",
+      "one": "%d محفوظة من التطبيقات",
+      "two": "%d محفوظة من التطبيقات",
+      "few": "%d محفوظة من التطبيقات",
+      "many": "%d محفوظة من التطبيقات",
+      "other": "%d محفوظة من التطبيقات"
+    },
+    "he": {
+      "one": "%d נשמר מאפליקציות",
+      "two": "%d נשמרו מאפליקציות",
+      "other": "%d נשמרו מאפליקציות"
+    }
+  },
+  "storage_win_large_files": {
+    "quantity": true,
+    "en": {
+      "one": "%d large file",
+      "other": "%d large files"
+    },
+    "hi": {
+      "one": "%d बड़ी फ़ाइल",
+      "other": "%d बड़ी फ़ाइलें"
+    },
+    "bn": {
+      "one": "%d টি বড় ফাইল",
+      "other": "%d টি বড় ফাইল"
+    },
+    "ta": {
+      "one": "%d பெரிய கோப்பு",
+      "other": "%d பெரிய கோப்புகள்"
+    },
+    "te": {
+      "one": "%d పెద్ద ఫైల్",
+      "other": "%d పెద్ద ఫైళ్లు"
+    },
+    "mr": {
+      "one": "%d मोठी फाइल",
+      "other": "%d मोठ्या फाइल्स"
+    },
+    "gu": {
+      "one": "%d મોટી ફાઇલ",
+      "other": "%d મોટી ફાઇલો"
+    },
+    "kn": {
+      "one": "%d ದೊಡ್ಡ ಫೈಲ್",
+      "other": "%d ದೊಡ್ಡ ಫೈಲ್‌ಗಳು"
+    },
+    "ml": {
+      "one": "%d വലിയ ഫയൽ",
+      "other": "%d വലിയ ഫയലുകൾ"
+    },
+    "pa": {
+      "one": "%d ਵੱਡੀ ਫ਼ਾਈਲ",
+      "other": "%d ਵੱਡੀਆਂ ਫ਼ਾਈਲਾਂ"
+    },
+    "es": {
+      "one": "%d archivo grande",
+      "many": "%d archivos grandes",
+      "other": "%d archivos grandes"
+    },
+    "fr": {
+      "one": "%d gros fichier",
+      "many": "%d gros fichiers",
+      "other": "%d gros fichiers"
+    },
+    "de": {
+      "one": "%d große Datei",
+      "other": "%d große Dateien"
+    },
+    "pt-BR": {
+      "one": "%d arquivo grande",
+      "many": "%d arquivos grandes",
+      "other": "%d arquivos grandes"
+    },
+    "it": {
+      "one": "%d file grande",
+      "many": "%d file grandi",
+      "other": "%d file grandi"
+    },
+    "ja": {
+      "other": "%d 件の大きなファイル"
+    },
+    "ko": {
+      "other": "큰 파일 %d개"
+    },
+    "zh-Hans": {
+      "other": "%d 个大文件"
+    },
+    "ru": {
+      "one": "%d большой файл",
+      "few": "%d больших файла",
+      "many": "%d больших файлов",
+      "other": "%d больших файла"
+    },
+    "ar": {
+      "zero": "%d ملف كبير",
+      "one": "%d ملف كبير",
+      "two": "%d ملف كبير",
+      "few": "%d ملفات كبيرة",
+      "many": "%d ملفًا كبيرًا",
+      "other": "%d ملف كبير"
+    },
+    "he": {
+      "one": "%d קובץ גדול",
+      "two": "%d קבצים גדולים",
+      "other": "%d קבצים גדולים"
+    }
+  },
+  "storage_win_free_up": {
+    "en": "Free up %1$s",
+    "hi": "%1$s खाली करें",
+    "bn": "%1$s খালি করুন",
+    "ta": "%1$s விடுவிக்கவும்",
+    "te": "%1$s ఖాళీ చేయండి",
+    "mr": "%1$s मोकळे करा",
+    "gu": "%1$s ખાલી કરો",
+    "kn": "%1$s ಖಾಲಿ ಮಾಡಿ",
+    "ml": "%1$s ഒഴിവാക്കുക",
+    "pa": "%1$s ਖਾਲੀ ਕਰੋ",
+    "es": "Liberar %1$s",
+    "fr": "Libérer %1$s",
+    "de": "%1$s freigeben",
+    "pt-BR": "Liberar %1$s",
+    "it": "Libera %1$s",
+    "ja": "%1$s を空ける",
+    "ko": "%1$s 확보",
+    "zh-Hans": "释放 %1$s",
+    "ru": "Освободить %1$s",
+    "ar": "تحرير %1$s",
+    "he": "פינוי %1$s"
+  },
+  "storage_win_compress": {
+    "en": "Compress to save about %1$s",
+    "hi": "लगभग %1$s बचाने के लिए कंप्रेस करें",
+    "bn": "প্রায় %1$s বাঁচাতে কমপ্রেস করুন",
+    "ta": "சுமார் %1$s சேமிக்க சுருக்கு",
+    "te": "సుమారు %1$s ఆదా చేయడానికి కుదించండి",
+    "mr": "सुमारे %1$s वाचवण्यासाठी कंप्रेस करा",
+    "gu": "લગભગ %1$s બચાવવા કોમ્પ્રેસ કરો",
+    "kn": "ಸುಮಾರು %1$s ಉಳಿಸಲು ಸಂಕುಚಿಸಿ",
+    "ml": "ഏകദേശം %1$s ലാഭിക്കാൻ കംപ്രസ് ചെയ്യുക",
+    "pa": "ਲਗਭਗ %1$s ਬਚਾਉਣ ਲਈ ਕੰਪ੍ਰੈਸ ਕਰੋ",
+    "es": "Comprimir para ahorrar unos %1$s",
+    "fr": "Compresser pour économiser environ %1$s",
+    "de": "Komprimieren, um etwa %1$s zu sparen",
+    "pt-BR": "Comprimir para economizar cerca de %1$s",
+    "it": "Comprimi per risparmiare circa %1$s",
+    "ja": "圧縮して約 %1$s を節約",
+    "ko": "압축하여 약 %1$s 절약",
+    "zh-Hans": "压缩可节省约 %1$s",
+    "ru": "Сжать, чтобы освободить около %1$s",
+    "ar": "ضغط لتوفير حوالي %1$s",
+    "he": "כיווץ לחיסכון של כ־%1$s"
+  },
+  "storage_win_total": {
+    "en": "%1$s total",
+    "hi": "कुल %1$s",
+    "bn": "মোট %1$s",
+    "ta": "மொத்தம் %1$s",
+    "te": "మొత్తం %1$s",
+    "mr": "एकूण %1$s",
+    "gu": "કુલ %1$s",
+    "kn": "ಒಟ್ಟು %1$s",
+    "ml": "ആകെ %1$s",
+    "pa": "ਕੁੱਲ %1$s",
+    "es": "%1$s en total",
+    "fr": "%1$s au total",
+    "de": "%1$s gesamt",
+    "pt-BR": "%1$s no total",
+    "it": "%1$s in totale",
+    "ja": "合計 %1$s",
+    "ko": "총 %1$s",
+    "zh-Hans": "共 %1$s",
+    "ru": "Всего: %1$s",
+    "ar": "إجمالي %1$s",
+    "he": "סה״כ %1$s"
+  },
+  "storage_your_savings": {
+    "en": "Your savings",
+    "hi": "आपकी बचत",
+    "bn": "আপনার সঞ্চয়",
+    "ta": "உங்கள் சேமிப்பு",
+    "te": "మీ పొదుపు",
+    "mr": "तुमची बचत",
+    "gu": "તમારી બચત",
+    "kn": "ನಿಮ್ಮ ಉಳಿತಾಯ",
+    "ml": "നിങ്ങളുടെ ലാഭം",
+    "pa": "ਤੁਹਾਡੀ ਬਚਤ",
+    "es": "Tus ahorros",
+    "fr": "Vos économies",
+    "de": "Deine Einsparungen",
+    "pt-BR": "Sua economia",
+    "it": "I tuoi risparmi",
+    "ja": "節約量",
+    "ko": "내 절약",
+    "zh-Hans": "你的节省",
+    "ru": "Ваша экономия",
+    "ar": "توفيرك",
+    "he": "החיסכון שלך"
+  },
+  "storage_savings_detail": {
+    "quantity": true,
+    "en": {
+      "one": "%1$s freed, %2$d item cleaned",
+      "other": "%1$s freed, %2$d items cleaned"
+    },
+    "hi": {
+      "one": "%1$s खाली हुए, %2$d आइटम साफ़ हुआ",
+      "other": "%1$s खाली हुए, %2$d आइटम साफ़ हुए"
+    },
+    "bn": {
+      "one": "%1$s খালি হয়েছে, %2$d টি আইটেম পরিষ্কার হয়েছে",
+      "other": "%1$s খালি হয়েছে, %2$d টি আইটেম পরিষ্কার হয়েছে"
+    },
+    "ta": {
+      "one": "%1$s விடுவிக்கப்பட்டது, %2$d உருப்படி சுத்தம் செய்யப்பட்டது",
+      "other": "%1$s விடுவிக்கப்பட்டது, %2$d உருப்படிகள் சுத்தம் செய்யப்பட்டன"
+    },
+    "te": {
+      "one": "%1$s ఖాళీ అయింది, %2$d అంశం శుభ్రం చేయబడింది",
+      "other": "%1$s ఖాళీ అయింది, %2$d అంశాలు శుభ్రం చేయబడ్డాయి"
+    },
+    "mr": {
+      "one": "%1$s मोकळे झाले, %2$d आयटम साफ केला",
+      "other": "%1$s मोकळे झाले, %2$d आयटम साफ केले"
+    },
+    "gu": {
+      "one": "%1$s ખાલી થયું, %2$d આઇટમ સાફ થઈ",
+      "other": "%1$s ખાલી થયું, %2$d આઇટમ સાફ થઈ"
+    },
+    "kn": {
+      "one": "%1$s ಖಾಲಿಯಾಗಿದೆ, %2$d ಐಟಂ ಸ್ವಚ್ಛಗೊಳಿಸಲಾಗಿದೆ",
+      "other": "%1$s ಖಾಲಿಯಾಗಿದೆ, %2$d ಐಟಂಗಳು ಸ್ವಚ್ಛಗೊಳಿಸಲಾಗಿದೆ"
+    },
+    "ml": {
+      "one": "%1$s ഒഴിവായി, %2$d ഇനം വൃത്തിയാക്കി",
+      "other": "%1$s ഒഴിവായി, %2$d ഇനങ്ങൾ വൃത്തിയാക്കി"
+    },
+    "pa": {
+      "one": "%1$s ਖਾਲੀ ਹੋਇਆ, %2$d ਆਈਟਮ ਸਾਫ਼ ਕੀਤੀ",
+      "other": "%1$s ਖਾਲੀ ਹੋਇਆ, %2$d ਆਈਟਮਾਂ ਸਾਫ਼ ਕੀਤੀਆਂ"
+    },
+    "es": {
+      "one": "%1$s liberados, %2$d elemento limpiado",
+      "many": "%1$s liberados, %2$d elementos limpiados",
+      "other": "%1$s liberados, %2$d elementos limpiados"
+    },
+    "fr": {
+      "one": "%1$s libérés, %2$d élément nettoyé",
+      "many": "%1$s libérés, %2$d éléments nettoyés",
+      "other": "%1$s libérés, %2$d éléments nettoyés"
+    },
+    "de": {
+      "one": "%1$s freigegeben, %2$d Objekt bereinigt",
+      "other": "%1$s freigegeben, %2$d Objekte bereinigt"
+    },
+    "pt-BR": {
+      "one": "%1$s liberados, %2$d item limpo",
+      "many": "%1$s liberados, %2$d itens limpos",
+      "other": "%1$s liberados, %2$d itens limpos"
+    },
+    "it": {
+      "one": "%1$s liberati, %2$d elemento pulito",
+      "many": "%1$s liberati, %2$d elementi puliti",
+      "other": "%1$s liberati, %2$d elementi puliti"
+    },
+    "ja": {
+      "other": "%1$s を解放、%2$d 件を整理"
+    },
+    "ko": {
+      "other": "%1$s 확보, 항목 %2$d개 정리"
+    },
+    "zh-Hans": {
+      "other": "已释放 %1$s，已清理 %2$d 个项目"
+    },
+    "ru": {
+      "one": "Освобождено %1$s, очищен %2$d объект",
+      "few": "Освобождено %1$s, очищено %2$d объекта",
+      "many": "Освобождено %1$s, очищено %2$d объектов",
+      "other": "Освобождено %1$s, очищено %2$d объекта"
+    },
+    "ar": {
+      "zero": "تم تحرير %1$s، وتنظيف %2$d عنصر",
+      "one": "تم تحرير %1$s، وتنظيف %2$d عنصر",
+      "two": "تم تحرير %1$s، وتنظيف %2$d عنصر",
+      "few": "تم تحرير %1$s، وتنظيف %2$d عناصر",
+      "many": "تم تحرير %1$s، وتنظيف %2$d عنصرًا",
+      "other": "تم تحرير %1$s، وتنظيف %2$d عنصر"
+    },
+    "he": {
+      "one": "%1$s שוחררו, %2$d פריט נוקה",
+      "two": "%1$s שוחררו, %2$d פריטים נוקו",
+      "other": "%1$s שוחררו, %2$d פריטים נוקו"
+    }
+  },
+  "storage_trash_detail": {
+    "quantity": true,
+    "en": {
+      "one": "%1$d item, %2$s",
+      "other": "%1$d items, %2$s"
+    },
+    "hi": {
+      "one": "%1$d आइटम, %2$s",
+      "other": "%1$d आइटम, %2$s"
+    },
+    "bn": {
+      "one": "%1$d টি আইটেম, %2$s",
+      "other": "%1$d টি আইটেম, %2$s"
+    },
+    "ta": {
+      "one": "%1$d உருப்படி, %2$s",
+      "other": "%1$d உருப்படிகள், %2$s"
+    },
+    "te": {
+      "one": "%1$d అంశం, %2$s",
+      "other": "%1$d అంశాలు, %2$s"
+    },
+    "mr": {
+      "one": "%1$d आयटम, %2$s",
+      "other": "%1$d आयटम, %2$s"
+    },
+    "gu": {
+      "one": "%1$d આઇટમ, %2$s",
+      "other": "%1$d આઇટમ, %2$s"
+    },
+    "kn": {
+      "one": "%1$d ಐಟಂ, %2$s",
+      "other": "%1$d ಐಟಂಗಳು, %2$s"
+    },
+    "ml": {
+      "one": "%1$d ഇനം, %2$s",
+      "other": "%1$d ഇനങ്ങൾ, %2$s"
+    },
+    "pa": {
+      "one": "%1$d ਆਈਟਮ, %2$s",
+      "other": "%1$d ਆਈਟਮਾਂ, %2$s"
+    },
+    "es": {
+      "one": "%1$d elemento, %2$s",
+      "many": "%1$d elementos, %2$s",
+      "other": "%1$d elementos, %2$s"
+    },
+    "fr": {
+      "one": "%1$d élément, %2$s",
+      "many": "%1$d éléments, %2$s",
+      "other": "%1$d éléments, %2$s"
+    },
+    "de": {
+      "one": "%1$d Objekt, %2$s",
+      "other": "%1$d Objekte, %2$s"
+    },
+    "pt-BR": {
+      "one": "%1$d item, %2$s",
+      "many": "%1$d itens, %2$s",
+      "other": "%1$d itens, %2$s"
+    },
+    "it": {
+      "one": "%1$d elemento, %2$s",
+      "many": "%1$d elementi, %2$s",
+      "other": "%1$d elementi, %2$s"
+    },
+    "ja": {
+      "other": "%1$d 件、%2$s"
+    },
+    "ko": {
+      "other": "항목 %1$d개, %2$s"
+    },
+    "zh-Hans": {
+      "other": "%1$d 个项目，%2$s"
+    },
+    "ru": {
+      "one": "%1$d элемент, %2$s",
+      "few": "%1$d элемента, %2$s",
+      "many": "%1$d элементов, %2$s",
+      "other": "%1$d элемента, %2$s"
+    },
+    "ar": {
+      "zero": "%1$d عنصر، %2$s",
+      "one": "%1$d عنصر، %2$s",
+      "two": "%1$d عنصر، %2$s",
+      "few": "%1$d عناصر، %2$s",
+      "many": "%1$d عنصرًا، %2$s",
+      "other": "%1$d عنصر، %2$s"
+    },
+    "he": {
+      "one": "%1$d פריט, %2$s",
+      "two": "%1$d פריטים, %2$s",
+      "other": "%1$d פריטים, %2$s"
+    }
+  },
+  "storage_where_goes": {
+    "en": "Where your storage goes",
+    "hi": "आपकी स्टोरेज कहाँ जाती है",
+    "bn": "আপনার স্টোরেজ কোথায় যায়",
+    "ta": "உங்கள் சேமிப்பகம் எங்கே செல்கிறது",
+    "te": "మీ నిల్వ ఎక్కడికి వెళ్తుంది",
+    "mr": "तुमचे स्टोरेज कुठे जाते",
+    "gu": "તમારું સ્ટોરેજ ક્યાં જાય છે",
+    "kn": "ನಿಮ್ಮ ಸಂಗ್ರಹಣೆ ಎಲ್ಲಿಗೆ ಹೋಗುತ್ತದೆ",
+    "ml": "നിങ്ങളുടെ സ്റ്റോറേജ് എവിടെ പോകുന്നു",
+    "pa": "ਤੁਹਾਡੀ ਸਟੋਰੇਜ ਕਿੱਥੇ ਜਾਂਦੀ ਹੈ",
+    "es": "En qué se va tu almacenamiento",
+    "fr": "Où va votre stockage",
+    "de": "Wohin dein Speicher geht",
+    "pt-BR": "Para onde vai seu armazenamento",
+    "it": "Dove va il tuo spazio",
+    "ja": "ストレージの使われ方",
+    "ko": "저장 공간 사용 내역",
+    "zh-Hans": "存储空间去向",
+    "ru": "Куда уходит место",
+    "ar": "أين تذهب مساحتك",
+    "he": "לאן הולך האחסון שלך"
+  },
+  "storage_by_year": {
+    "en": "By year",
+    "hi": "वर्ष के अनुसार",
+    "bn": "বছর অনুযায়ী",
+    "ta": "ஆண்டு வாரியாக",
+    "te": "సంవత్సరం ప్రకారం",
+    "mr": "वर्षानुसार",
+    "gu": "વર્ષ પ્રમાણે",
+    "kn": "ವರ್ಷದ ಪ್ರಕಾರ",
+    "ml": "വർഷം അനുസരിച്ച്",
+    "pa": "ਸਾਲ ਅਨੁਸਾਰ",
+    "es": "Por año",
+    "fr": "Par année",
+    "de": "Nach Jahr",
+    "pt-BR": "Por ano",
+    "it": "Per anno",
+    "ja": "年別",
+    "ko": "연도별",
+    "zh-Hans": "按年份",
+    "ru": "По годам",
+    "ar": "حسب السنة",
+    "he": "לפי שנה"
+  },
+  "storage_by_source": {
+    "en": "By source",
+    "hi": "स्रोत के अनुसार",
+    "bn": "উৎস অনুযায়ী",
+    "ta": "மூலம் வாரியாக",
+    "te": "మూలం ప్రకారం",
+    "mr": "स्रोतानुसार",
+    "gu": "સ્રોત પ્રમાણે",
+    "kn": "ಮೂಲದ ಪ್ರಕಾರ",
+    "ml": "ഉറവിടം അനുസരിച്ച്",
+    "pa": "ਸਰੋਤ ਅਨੁਸਾਰ",
+    "es": "Por origen",
+    "fr": "Par source",
+    "de": "Nach Quelle",
+    "pt-BR": "Por origem",
+    "it": "Per origine",
+    "ja": "取得元別",
+    "ko": "출처별",
+    "zh-Hans": "按来源",
+    "ru": "По источникам",
+    "ar": "حسب المصدر",
+    "he": "לפי מקור"
+  },
+  "storage_source_camera": {
+    "en": "Camera",
+    "hi": "कैमरा",
+    "bn": "ক্যামেরা",
+    "ta": "கேமரா",
+    "te": "కెమెరా",
+    "mr": "कॅमेरा",
+    "gu": "કૅમેરા",
+    "kn": "ಕ್ಯಾಮೆರಾ",
+    "ml": "ക്യാമറ",
+    "pa": "ਕੈਮਰਾ",
+    "es": "Cámara",
+    "fr": "Appareil photo",
+    "de": "Kamera",
+    "pt-BR": "Câmera",
+    "it": "Fotocamera",
+    "ja": "カメラ",
+    "ko": "카메라",
+    "zh-Hans": "相机",
+    "ru": "Камера",
+    "ar": "الكاميرا",
+    "he": "מצלמה"
+  },
+  "storage_source_saved_from_apps": {
+    "en": "Saved from apps",
+    "hi": "ऐप्स से सहेजी गई",
+    "bn": "অ্যাপ থেকে সেভ করা",
+    "ta": "ஆப்களிலிருந்து",
+    "te": "యాప్ల నుండి సేవ్ చేసినవి",
+    "mr": "अ‍ॅप्समधून सेव्ह केलेले",
+    "gu": "એપ્સમાંથી સાચવેલા",
+    "kn": "ಆ್ಯಪ್ಗಳಿಂದ ಉಳಿಸಲಾಗಿದೆ",
+    "ml": "ആപ്പുകളിൽ നിന്ന്",
+    "pa": "ਐਪਾਂ ਤੋਂ ਸੇਵ ਕੀਤੀਆਂ",
+    "es": "Guardadas desde apps",
+    "fr": "Enregistrées depuis des apps",
+    "de": "Aus Apps gesichert",
+    "pt-BR": "Salvas de apps",
+    "it": "Salvate da app",
+    "ja": "アプリから保存",
+    "ko": "앱에서 저장함",
+    "zh-Hans": "从应用保存的",
+    "ru": "Из приложений",
+    "ar": "محفوظة من التطبيقات",
+    "he": "נשמרו מאפליקציות"
+  },
+  "storage_unknown": {
+    "en": "Unknown",
+    "hi": "अज्ञात",
+    "bn": "অজানা",
+    "ta": "தெரியாதது",
+    "te": "తెలియదు",
+    "mr": "अज्ञात",
+    "gu": "અજાણ્યું",
+    "kn": "ಅಜ್ಞಾತ",
+    "ml": "അജ്ഞാതം",
+    "pa": "ਅਣਜਾਣ",
+    "es": "Desconocido",
+    "fr": "Inconnu",
+    "de": "Unbekannt",
+    "pt-BR": "Desconhecido",
+    "it": "Sconosciuto",
+    "ja": "不明",
+    "ko": "알 수 없음",
+    "zh-Hans": "未知",
+    "ru": "Неизвестно",
+    "ar": "غير معروف",
+    "he": "לא ידוע"
+  },
+  "storage_trend": {
+    "en": "Library size, last 30 days",
+    "hi": "लाइब्रेरी का आकार, पिछले 30 दिन",
+    "bn": "লাইব্রেরির আকার, গত ৩০ দিন",
+    "ta": "நூலகத்தின் அளவு, கடந்த 30 நாட்கள்",
+    "te": "లైబ్రరీ పరిమాణం, గత 30 రోజులు",
+    "mr": "लायब्ररीचा आकार, गेले 30 दिवस",
+    "gu": "લાઇબ્રેરીનું કદ, છેલ્લા 30 દિવસ",
+    "kn": "ಲೈಬ್ರರಿಯ ಗಾತ್ರ, ಕಳೆದ 30 ದಿನಗಳು",
+    "ml": "ലൈബ്രറിയുടെ വലിപ്പം, കഴിഞ്ഞ 30 ദിവസം",
+    "pa": "ਲਾਇਬ੍ਰੇਰੀ ਦਾ ਆਕਾਰ, ਪਿਛਲੇ 30 ਦਿਨ",
+    "es": "Tamaño de la biblioteca, últimos 30 días",
+    "fr": "Taille de la bibliothèque, 30 derniers jours",
+    "de": "Größe der Mediathek, letzte 30 Tage",
+    "pt-BR": "Tamanho da biblioteca, últimos 30 dias",
+    "it": "Dimensione della libreria, ultimi 30 giorni",
+    "ja": "ライブラリのサイズ、過去30日間",
+    "ko": "라이브러리 크기, 최근 30일",
+    "zh-Hans": "图库大小，最近 30 天",
+    "ru": "Размер медиатеки за 30 дней",
+    "ar": "حجم المكتبة، آخر 30 يومًا",
+    "he": "גודל הספרייה, 30 הימים האחרונים"
+  },
+  "storage_trend_empty": {
+    "en": "Not enough data yet. TidyByte records the size once a day when you open the app.",
+    "hi": "अभी पर्याप्त डेटा नहीं है. ऐप खोलने पर TidyByte दिन में एक बार आकार रिकॉर्ड करता है.",
+    "bn": "এখনও যথেষ্ট ডেটা নেই. অ্যাপ খুললে TidyByte দিনে একবার আকার রেকর্ড করে.",
+    "ta": "இன்னும் போதுமான தரவு இல்லை. ஆப்பைத் திறக்கும்போது TidyByte நாளுக்கு ஒருமுறை அளவைப் பதிவு செய்யும்.",
+    "te": "ఇంకా సరిపడా డేటా లేదు. యాప్ తెరిచినప్పుడు TidyByte రోజుకు ఒకసారి పరిమాణాన్ని నమోదు చేస్తుంది.",
+    "mr": "अजून पुरेसा डेटा नाही. तुम्ही अ‍ॅप उघडल्यावर TidyByte दिवसातून एकदा आकार नोंदवतो.",
+    "gu": "હજી પૂરતો ડેટા નથી. તમે એપ ખોલો ત્યારે TidyByte દિવસમાં એક વાર સાઇઝ નોંધે છે.",
+    "kn": "ಇನ್ನೂ ಸಾಕಷ್ಟು ಡೇಟಾ ಇಲ್ಲ. ನೀವು ಆ್ಯಪ್ ತೆರೆದಾಗ TidyByte ದಿನಕ್ಕೊಮ್ಮೆ ಗಾತ್ರವನ್ನು ದಾಖಲಿಸುತ್ತದೆ.",
+    "ml": "ഇതുവരെ മതിയായ ഡാറ്റയില്ല. നിങ്ങൾ ആപ്പ് തുറക്കുമ്പോൾ TidyByte ദിവസത്തിൽ ഒരിക്കൽ വലിപ്പം രേഖപ്പെടുത്തുന്നു.",
+    "pa": "ਹਾਲੇ ਲੋੜੀਂਦਾ ਡਾਟਾ ਨਹੀਂ ਹੈ. ਜਦੋਂ ਤੁਸੀਂ ਐਪ ਖੋਲ੍ਹਦੇ ਹੋ ਤਾਂ TidyByte ਦਿਨ ਵਿੱਚ ਇੱਕ ਵਾਰ ਆਕਾਰ ਦਰਜ ਕਰਦਾ ਹੈ.",
+    "es": "Aún no hay suficientes datos. TidyByte registra el tamaño una vez al día cuando abres la app.",
+    "fr": "Pas encore assez de données. TidyByte enregistre la taille une fois par jour lorsque vous ouvrez l'app.",
+    "de": "Noch nicht genug Daten. TidyByte erfasst die Größe einmal täglich, wenn du die App öffnest.",
+    "pt-BR": "Ainda não há dados suficientes. O TidyByte registra o tamanho uma vez por dia quando você abre o app.",
+    "it": "Dati ancora insufficienti. TidyByte registra la dimensione una volta al giorno quando apri l'app.",
+    "ja": "データがまだ足りません。TidyByteはアプリを開いたときに1日1回サイズを記録します。",
+    "ko": "데이터가 아직 부족합니다. TidyByte는 앱을 열 때 하루 한 번 크기를 기록합니다.",
+    "zh-Hans": "数据还不够。你每次打开应用时，TidyByte 会每天记录一次大小。",
+    "ru": "Пока недостаточно данных. TidyByte записывает размер раз в день при открытии приложения.",
+    "ar": "لا توجد بيانات كافية بعد. يسجّل TidyByte الحجم مرة يوميًا عند فتح التطبيق.",
+    "he": "אין עדיין מספיק נתונים. TidyByte רושם את הגודל פעם ביום כשאתה פותח את האפליקציה."
+  },
+  "storage_trend_today": {
+    "en": "Today",
+    "hi": "आज",
+    "bn": "আজ",
+    "ta": "இன்று",
+    "te": "ఈరోజు",
+    "mr": "आज",
+    "gu": "આજે",
+    "kn": "ಇಂದು",
+    "ml": "ഇന്ന്",
+    "pa": "ਅੱਜ",
+    "es": "Hoy",
+    "fr": "Aujourd'hui",
+    "de": "Heute",
+    "pt-BR": "Hoje",
+    "it": "Oggi",
+    "ja": "今日",
+    "ko": "오늘",
+    "zh-Hans": "今天",
+    "ru": "Сегодня",
+    "ar": "اليوم",
+    "he": "היום"
+  },
+  "storage_trend_start": {
+    "en": "30 days ago",
+    "hi": "30 दिन पहले",
+    "bn": "৩০ দিন আগে",
+    "ta": "30 நாட்களுக்கு முன்",
+    "te": "30 రోజుల క్రితం",
+    "mr": "30 दिवसांपूर्वी",
+    "gu": "30 દિવસ પહેલાં",
+    "kn": "30 ದಿನಗಳ ಹಿಂದೆ",
+    "ml": "30 ദിവസം മുമ്പ്",
+    "pa": "30 ਦਿਨ ਪਹਿਲਾਂ",
+    "es": "Hace 30 días",
+    "fr": "Il y a 30 jours",
+    "de": "Vor 30 Tagen",
+    "pt-BR": "Há 30 dias",
+    "it": "30 giorni fa",
+    "ja": "30日前",
+    "ko": "30일 전",
+    "zh-Hans": "30 天前",
+    "ru": "30 дней назад",
+    "ar": "قبل 30 يومًا",
+    "he": "לפני 30 ימים"
+  },
+  "storage_recently_deleted_note": {
+    "en": "Items stay in the trash for up to 30 days. Then Android deletes them for good.",
+    "hi": "आइटम ट्रैश में अधिकतम 30 दिन तक रहते हैं। उसके बाद Android उन्हें हमेशा के लिए हटा देता है।",
+    "bn": "আইটেম সর্বোচ্চ ৩০ দিন ট্র্যাশে থাকে। তারপর Android সেগুলো স্থায়ীভাবে মুছে দেয়।",
+    "ta": "உருப்படிகள் அதிகபட்சம் 30 நாட்கள் குப்பையில் இருக்கும். பின்னர் Android அவற்றை நிரந்தரமாக நீக்கும்.",
+    "te": "అంశాలు గరిష్ఠంగా 30 రోజుల పాటు ట్రాష్‌లో ఉంటాయి. ఆ తర్వాత Android వాటిని శాశ్వతంగా తొలగిస్తుంది.",
+    "mr": "आयटम जास्तीत जास्त 30 दिवस ट्रॅशमध्ये राहतात. त्यानंतर Android त्या कायमच्या हटवते.",
+    "gu": "આઇટમ વધુમાં વધુ 30 દિવસ સુધી ટ્રૅશમાં રહે છે. પછી Android તેમને કાયમ માટે કાઢી નાખે છે.",
+    "kn": "ಐಟಂಗಳು ಗರಿಷ್ಠ 30 ದಿನಗಳವರೆಗೆ ಟ್ರ್ಯಾಶ್‌ನಲ್ಲಿ ಇರುತ್ತವೆ. ನಂತರ Android ಅವುಗಳನ್ನು ಶಾಶ್ವತವಾಗಿ ಅಳಿಸುತ್ತದೆ.",
+    "ml": "ഇനങ്ങൾ ട്രാഷിൽ പരമാവധി 30 ദിവസം വരെ നിലനിൽക്കും. അതിനു ശേഷം Android അവ എന്നേക്കുമായി ഇല്ലാതാക്കും.",
+    "pa": "ਆਈਟਮਾਂ ਵੱਧ ਤੋਂ ਵੱਧ 30 ਦਿਨਾਂ ਤੱਕ ਟ੍ਰੈਸ਼ ਵਿੱਚ ਰਹਿੰਦੀਆਂ ਹਨ। ਫਿਰ Android ਉਹਨਾਂ ਨੂੰ ਪੱਕੇ ਤੌਰ 'ਤੇ ਮਿਟਾ ਦਿੰਦਾ ਹੈ।",
+    "es": "Los elementos permanecen en la papelera hasta 30 días. Después, Android los elimina definitivamente.",
+    "fr": "Les éléments restent dans la corbeille jusqu'à 30 jours. Ensuite, Android les supprime définitivement.",
+    "de": "Elemente bleiben bis zu 30 Tage im Papierkorb. Danach löscht Android sie endgültig.",
+    "pt-BR": "Os itens ficam na lixeira por até 30 dias. Depois, o Android os exclui definitivamente.",
+    "it": "Gli elementi restano nel cestino fino a 30 giorni. Poi Android li elimina definitivamente.",
+    "ja": "項目はゴミ箱に最大30日間保管されます。その後、Android によって完全に削除されます。",
+    "ko": "항목은 휴지통에 최대 30일 동안 보관됩니다. 그 후 Android가 영구적으로 삭제합니다.",
+    "zh-Hans": "项目会在回收站中保留最多 30 天，之后 Android 会将其永久删除。",
+    "ru": "Элементы хранятся в корзине до 30 дней. Затем Android удаляет их окончательно.",
+    "ar": "تبقى العناصر في سلة المهملات لمدة تصل إلى 30 يومًا. بعد ذلك يحذفها Android نهائيًا.",
+    "he": "פריטים נשארים בפח האשפה עד 30 ימים. לאחר מכן Android מוחק אותם לצמיתות."
+  },
+  "storage_savings_empty": {
+    "en": "Nothing cleaned up yet.",
+    "hi": "अभी तक कुछ साफ़ नहीं हुआ है।",
+    "bn": "এখনও কিছু পরিষ্কার করা হয়নি।",
+    "ta": "இன்னும் எதுவும் சுத்தம் செய்யப்படவில்லை.",
+    "te": "ఇంకా ఏదీ శుభ్రం చేయలేదు.",
+    "mr": "अजून काहीही साफ केलेले नाही.",
+    "gu": "હજી સુધી કંઈ સાફ કર્યું નથી.",
+    "kn": "ಇನ್ನೂ ಏನನ್ನೂ ಸ್ವಚ್ಛಗೊಳಿಸಿಲ್ಲ.",
+    "ml": "ഇതുവരെ ഒന്നും വൃത്തിയാക്കിയിട്ടില്ല.",
+    "pa": "ਹਾਲੇ ਕੁਝ ਵੀ ਸਾਫ਼ ਨਹੀਂ ਕੀਤਾ ਗਿਆ।",
+    "es": "Todavía no se ha limpiado nada.",
+    "fr": "Rien n'a encore été nettoyé.",
+    "de": "Noch nichts bereinigt.",
+    "pt-BR": "Nada foi limpo ainda.",
+    "it": "Non è ancora stato pulito nulla.",
+    "ja": "まだクリーンアップしたものはありません。",
+    "ko": "아직 정리한 항목이 없습니다.",
+    "zh-Hans": "尚未清理任何内容。",
+    "ru": "Пока ничего не очищено.",
+    "ar": "لم يتم تنظيف أي شيء بعد.",
+    "he": "עדיין לא נוקה דבר."
+  },
+  "storage_trash_empty": {
+    "en": "Nothing in the trash.",
+    "hi": "ट्रैश में कुछ नहीं है।",
+    "bn": "ট্র্যাশে কিছু নেই।",
+    "ta": "குப்பையில் எதுவும் இல்லை.",
+    "te": "ట్రాష్‌లో ఏమీ లేదు.",
+    "mr": "ट्रॅशमध्ये काहीही नाही.",
+    "gu": "ટ્રૅશમાં કંઈ નથી.",
+    "kn": "ಟ್ರ್ಯಾಶ್‌ನಲ್ಲಿ ಏನೂ ಇಲ್ಲ.",
+    "ml": "ട്രാഷിൽ ഒന്നുമില്ല.",
+    "pa": "ਟ੍ਰੈਸ਼ ਵਿੱਚ ਕੁਝ ਨਹੀਂ ਹੈ।",
+    "es": "La papelera está vacía.",
+    "fr": "La corbeille est vide.",
+    "de": "Der Papierkorb ist leer.",
+    "pt-BR": "A lixeira está vazia.",
+    "it": "Il cestino è vuoto.",
+    "ja": "ゴミ箱は空です。",
+    "ko": "휴지통이 비어 있습니다.",
+    "zh-Hans": "回收站为空。",
+    "ru": "Корзина пуста.",
+    "ar": "سلة المهملات فارغة.",
+    "he": "פח האשפה ריק."
+  },
+  "storage_legend_photos_and_videos": {
+    "en": "Photos and videos",
+    "hi": "फ़ोटो और वीडियो",
+    "bn": "ফটো ও ভিডিও",
+    "ta": "புகைப்படங்களும் வீடியோக்களும்",
+    "te": "ఫోటోలు, వీడియోలు",
+    "mr": "फोटो आणि व्हिडिओ",
+    "gu": "ફોટા અને વિડિયો",
+    "kn": "ಫೋಟೋ ಮತ್ತು ವೀಡಿಯೊಗಳು",
+    "ml": "ഫോട്ടോകളും വീഡിയോകളും",
+    "pa": "ਫ਼ੋਟੋਆਂ ਅਤੇ ਵੀਡੀਓ",
+    "es": "Fotos y vídeos",
+    "fr": "Photos et vidéos",
+    "de": "Fotos und Videos",
+    "pt-BR": "Fotos e vídeos",
+    "it": "Foto e video",
+    "ja": "写真とビデオ",
+    "ko": "사진 및 동영상",
+    "zh-Hans": "照片和视频",
+    "ru": "Фото и видео",
+    "ar": "الصور والفيديوهات",
+    "he": "תמונות וסרטונים"
+  },
+  "storage_trash_select_all": {
+    "en": "Select all",
+    "hi": "सभी चुनें",
+    "bn": "সব নির্বাচন করুন",
+    "ta": "அனைத்தையும் தேர்ந்தெடு",
+    "te": "అన్నీ ఎంచుకోండి",
+    "mr": "सर्व निवडा",
+    "gu": "બધું પસંદ કરો",
+    "kn": "ಎಲ್ಲವನ್ನೂ ಆಯ್ಕೆಮಾಡಿ",
+    "ml": "എല്ലാം തിരഞ്ഞെടുക്കുക",
+    "pa": "ਸਭ ਚੁਣੋ",
+    "es": "Seleccionar todo",
+    "fr": "Tout sélectionner",
+    "de": "Alle auswählen",
+    "pt-BR": "Selecionar tudo",
+    "it": "Seleziona tutto",
+    "ja": "すべて選択",
+    "ko": "전체 선택",
+    "zh-Hans": "全选",
+    "ru": "Выбрать все",
+    "ar": "تحديد الكل",
+    "he": "בחר הכול"
+  },
+  "storage_trash_expires_today": {
+    "en": "Deletes today",
+    "hi": "आज हट जाएगा",
+    "bn": "আজ মুছে যাবে",
+    "ta": "இன்று நீக்கப்படும்",
+    "te": "ఈరోజు తొలగించబడుతుంది",
+    "mr": "आज हटवला जाईल",
+    "gu": "આજે કાઢી નાખવામાં આવશે",
+    "kn": "ಇಂದು ಅಳಿಸಲಾಗುವುದು",
+    "ml": "ഇന്ന് ഇല്ലാതാകും",
+    "pa": "ਅੱਜ ਮਿਟ ਜਾਵੇਗਾ",
+    "es": "Se elimina hoy",
+    "fr": "Supprimé aujourd'hui",
+    "de": "Wird heute gelöscht",
+    "pt-BR": "Será excluído hoje",
+    "it": "Eliminato oggi",
+    "ja": "今日削除",
+    "ko": "오늘 삭제됨",
+    "zh-Hans": "今天删除",
+    "ru": "Удаляется сегодня",
+    "ar": "يُحذف اليوم",
+    "he": "יימחק היום"
+  },
+  "storage_trash_expiry_unknown": {
+    "en": "Expiry unknown",
+    "hi": "समाप्ति की तारीख अज्ञात",
+    "bn": "মেয়াদ অজানা",
+    "ta": "காலாவதி தெரியவில்லை",
+    "te": "గడువు తెలియదు",
+    "mr": "मुदत माहीत नाही",
+    "gu": "સમયમર્યાદા અજાણી",
+    "kn": "ಅವಧಿ ತಿಳಿದಿಲ್ಲ",
+    "ml": "കാലാവധി അറിയില്ല",
+    "pa": "ਮਿਆਦ ਅਣਜਾਣ",
+    "es": "Caducidad desconocida",
+    "fr": "Date d'expiration inconnue",
+    "de": "Ablaufdatum unbekannt",
+    "pt-BR": "Validade desconhecida",
+    "it": "Scadenza sconosciuta",
+    "ja": "期限不明",
+    "ko": "만료일 알 수 없음",
+    "zh-Hans": "删除时间未知",
+    "ru": "Срок неизвестен",
+    "ar": "موعد الحذف غير معروف",
+    "he": "מועד המחיקה לא ידוע"
+  },
+  "storage_trash_expires_in": {
+    "quantity": true,
+    "en": {
+      "one": "Deletes in %d day",
+      "other": "Deletes in %d days"
+    },
+    "hi": {
+      "one": "%d दिन में हट जाएगा",
+      "other": "%d दिन में हट जाएगा"
+    },
+    "bn": {
+      "one": "%d দিনের মধ্যে মুছে যাবে",
+      "other": "%d দিনের মধ্যে মুছে যাবে"
+    },
+    "ta": {
+      "one": "%d நாளில் நீக்கப்படும்",
+      "other": "%d நாட்களில் நீக்கப்படும்"
+    },
+    "te": {
+      "one": "%d రోజులో తొలగిస్తారు",
+      "other": "%d రోజుల్లో తొలగిస్తారు"
+    },
+    "mr": {
+      "one": "%d दिवसात हटवला जाईल",
+      "other": "%d दिवसांत हटवला जाईल"
+    },
+    "gu": {
+      "one": "%d દિવસમાં કાઢી નાખવામાં આવશે",
+      "other": "%d દિવસમાં કાઢી નાખવામાં આવશે"
+    },
+    "kn": {
+      "one": "%d ದಿನದಲ್ಲಿ ಅಳಿಸಲಾಗುವುದು",
+      "other": "%d ದಿನಗಳಲ್ಲಿ ಅಳಿಸಲಾಗುವುದು"
+    },
+    "ml": {
+      "one": "%d ദിവസത്തിൽ ഇല്ലാതാകും",
+      "other": "%d ദിവസത്തിൽ ഇല്ലാതാകും"
+    },
+    "pa": {
+      "one": "%d ਦਿਨ ਵਿੱਚ ਮਿਟ ਜਾਵੇਗਾ",
+      "other": "%d ਦਿਨਾਂ ਵਿੱਚ ਮਿਟ ਜਾਵੇਗਾ"
+    },
+    "es": {
+      "one": "Se elimina en %d día",
+      "many": "Se elimina en %d días",
+      "other": "Se elimina en %d días"
+    },
+    "fr": {
+      "one": "Supprimé dans %d jour",
+      "many": "Supprimé dans %d jours",
+      "other": "Supprimé dans %d jours"
+    },
+    "de": {
+      "one": "Wird in %d Tag gelöscht",
+      "other": "Wird in %d Tagen gelöscht"
+    },
+    "pt-BR": {
+      "one": "Será excluído em %d dia",
+      "many": "Será excluído em %d dias",
+      "other": "Será excluído em %d dias"
+    },
+    "it": {
+      "one": "Eliminato tra %d giorno",
+      "many": "Eliminato tra %d giorni",
+      "other": "Eliminato tra %d giorni"
+    },
+    "ja": {
+      "other": "%d 日後に削除"
+    },
+    "ko": {
+      "other": "%d일 후 삭제"
+    },
+    "zh-Hans": {
+      "other": "%d 天后删除"
+    },
+    "ru": {
+      "one": "Удалится через %d день",
+      "few": "Удалится через %d дня",
+      "many": "Удалится через %d дней",
+      "other": "Удалится через %d дня"
+    },
+    "ar": {
+      "zero": "يُحذف خلال %d يوم",
+      "one": "يُحذف خلال %d يوم",
+      "two": "يُحذف خلال %d يوم",
+      "few": "يُحذف خلال %d أيام",
+      "many": "يُحذف خلال %d يومًا",
+      "other": "يُحذف خلال %d يوم"
+    },
+    "he": {
+      "one": "יימחק בעוד %d יום",
+      "two": "יימחק בעוד %d ימים",
+      "other": "יימחק בעוד %d ימים"
+    }
+  },
+  "storage_trash_selected": {
+    "quantity": true,
+    "en": {
+      "one": "%d selected",
+      "other": "%d selected"
+    },
+    "hi": {
+      "one": "%d चुने गए",
+      "other": "%d चुने गए"
+    },
+    "bn": {
+      "one": "%d টি নির্বাচিত",
+      "other": "%d টি নির্বাচিত"
+    },
+    "ta": {
+      "one": "%d தேர்ந்தெடுக்கப்பட்டது",
+      "other": "%d தேர்ந்தெடுக்கப்பட்டது"
+    },
+    "te": {
+      "one": "%d ఎంచుకున్నారు",
+      "other": "%d ఎంచుకున్నారు"
+    },
+    "mr": {
+      "one": "%d निवडले",
+      "other": "%d निवडले"
+    },
+    "gu": {
+      "one": "%d પસંદ કરેલ",
+      "other": "%d પસંદ કરેલ"
+    },
+    "kn": {
+      "one": "%d ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ",
+      "other": "%d ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ"
+    },
+    "ml": {
+      "one": "%d തിരഞ്ഞെടുത്തു",
+      "other": "%d തിരഞ്ഞെടുത്തു"
+    },
+    "pa": {
+      "one": "%d ਚੁਣੇ ਗਏ",
+      "other": "%d ਚੁਣੇ ਗਏ"
+    },
+    "es": {
+      "one": "%d seleccionado",
+      "many": "%d seleccionados",
+      "other": "%d seleccionados"
+    },
+    "fr": {
+      "one": "%d sélectionné",
+      "many": "%d sélectionnés",
+      "other": "%d sélectionnés"
+    },
+    "de": {
+      "one": "%d ausgewählt",
+      "other": "%d ausgewählt"
+    },
+    "pt-BR": {
+      "one": "%d selecionado",
+      "many": "%d selecionados",
+      "other": "%d selecionados"
+    },
+    "it": {
+      "one": "%d selezionato",
+      "many": "%d selezionati",
+      "other": "%d selezionati"
+    },
+    "ja": {
+      "other": "%d 件選択中"
+    },
+    "ko": {
+      "other": "%d개 선택됨"
+    },
+    "zh-Hans": {
+      "other": "已选择 %d 项"
+    },
+    "ru": {
+      "one": "Выбрано: %d",
+      "few": "Выбрано: %d",
+      "many": "Выбрано: %d",
+      "other": "Выбрано: %d"
+    },
+    "ar": {
+      "zero": "%d محدد",
+      "one": "%d محدد",
+      "two": "%d محدد",
+      "few": "%d محدد",
+      "many": "%d محدد",
+      "other": "%d محدد"
+    },
+    "he": {
+      "one": "%d נבחר",
+      "two": "%d נבחרו",
+      "other": "%d נבחרו"
+    }
+  },
+  "storage_trash_restored": {
+    "quantity": true,
+    "en": {
+      "one": "Restored %d item",
+      "other": "Restored %d items"
+    },
+    "hi": {
+      "one": "%d आइटम बहाल किया गया",
+      "other": "%d आइटम बहाल किए गए"
+    },
+    "bn": {
+      "one": "%d টি আইটেম ফিরিয়ে আনা হয়েছে",
+      "other": "%d টি আইটেম ফিরিয়ে আনা হয়েছে"
+    },
+    "ta": {
+      "one": "%d உருப்படி மீட்டமைக்கப்பட்டது",
+      "other": "%d உருப்படிகள் மீட்டமைக்கப்பட்டன"
+    },
+    "te": {
+      "one": "%d అంశం పునరుద్ధరించబడింది",
+      "other": "%d అంశాలు పునరుద్ధరించబడ్డాయి"
+    },
+    "mr": {
+      "one": "%d आयटम पुनर्संचयित केला",
+      "other": "%d आयटम पुनर्संचयित केले"
+    },
+    "gu": {
+      "one": "%d આઇટમ પુનઃસ્થાપિત કરી",
+      "other": "%d આઇટમ પુનઃસ્થાપિત કરી"
+    },
+    "kn": {
+      "one": "%d ಐಟಂ ಮರುಸ್ಥಾಪಿಸಲಾಗಿದೆ",
+      "other": "%d ಐಟಂಗಳನ್ನು ಮರುಸ್ಥಾಪಿಸಲಾಗಿದೆ"
+    },
+    "ml": {
+      "one": "%d ഇനം പുനഃസ്ഥാപിച്ചു",
+      "other": "%d ഇനങ്ങൾ പുനഃസ്ഥാപിച്ചു"
+    },
+    "pa": {
+      "one": "%d ਆਈਟਮ ਬਹਾਲ ਕੀਤੀ",
+      "other": "%d ਆਈਟਮਾਂ ਬਹਾਲ ਕੀਤੀਆਂ"
+    },
+    "es": {
+      "one": "Se restauró %d elemento",
+      "many": "Se restauraron %d elementos",
+      "other": "Se restauraron %d elementos"
+    },
+    "fr": {
+      "one": "%d élément restauré",
+      "many": "%d éléments restaurés",
+      "other": "%d éléments restaurés"
+    },
+    "de": {
+      "one": "%d Objekt wiederhergestellt",
+      "other": "%d Objekte wiederhergestellt"
+    },
+    "pt-BR": {
+      "one": "%d item restaurado",
+      "many": "%d itens restaurados",
+      "other": "%d itens restaurados"
+    },
+    "it": {
+      "one": "%d elemento ripristinato",
+      "many": "%d elementi ripristinati",
+      "other": "%d elementi ripristinati"
+    },
+    "ja": {
+      "other": "%d 件を復元しました"
+    },
+    "ko": {
+      "other": "항목 %d개를 복원함"
+    },
+    "zh-Hans": {
+      "other": "已恢复 %d 个项目"
+    },
+    "ru": {
+      "one": "Восстановлен %d элемент",
+      "few": "Восстановлено %d элемента",
+      "many": "Восстановлено %d элементов",
+      "other": "Восстановлено %d элемента"
+    },
+    "ar": {
+      "zero": "تمت استعادة %d عنصر",
+      "one": "تمت استعادة %d عنصر",
+      "two": "تمت استعادة %d عنصر",
+      "few": "تمت استعادة %d عناصر",
+      "many": "تمت استعادة %d عنصرًا",
+      "other": "تمت استعادة %d عنصر"
+    },
+    "he": {
+      "one": "שוחזר %d פריט",
+      "two": "שוחזרו %d פריטים",
+      "other": "שוחזרו %d פריטים"
+    }
+  }
+}

@@ -1,0 +1,220 @@
+name: Android app
+
+# The Android app lives in android/ and builds only when its files change. It is
+# not a required check, so skipping it never blocks an iOS or website pull
+# request. The strings pipeline builds the iOS catalog from tracked inputs under
+# ios/scripts/localization, so those changes run it too. It never signs or uses secrets.
+on:
+  push:
+    branches: [main]
+    paths:
+      - android/**
+      - ios/scripts/localization/**
+      - .github/workflows/android.yml
+  pull_request:
+    paths:
+      - android/**
+      - ios/scripts/localization/**
+      - .github/workflows/android.yml
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  qa:
+    name: Gate, release build, no INTERNET
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        # Explicit bash runs with -eo pipefail, so `scripts/gate.sh | tee` fails the job when the gate fails.
+        shell: bash
+        working-directory: android
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # The same Node major as local development: the plural rules come from
+      # Node's ICU/CLDR data, so another major can change the generated plurals.
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
+      # The runner image sets ANDROID_HOME. compileSdk 37.1 is newer than the
+      # platforms on the image, so install it. AGP installs build-tools itself.
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools platforms;android-37.1
+
+      # basic: the MIT-licensed cache provider (the default provider is a
+      # commercial library).
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+
+      - name: Gate
+        run: scripts/gate.sh 2>&1 | tee gate.log
+
+      # There is no keystore.properties in CI, so the release APK is unsigned.
+      - name: Release build (unsigned)
+        run: ./gradlew assembleStandardRelease
+
+      - name: No INTERNET in the release APK (SAFE-12)
+        run: |
+          shopt -s nullglob
+          apks=(app/build/outputs/apk/standard/release/*.apk)
+          if [ "${#apks[@]}" -ne 1 ]; then
+            echo "Expected one standard release APK, found ${#apks[@]}: ${apks[*]}"
+            exit 1
+          fi
+          scripts/check-boundary.sh --apk "${apks[0]}"
+
+      - name: R8 keep rules match the release build (SP7b)
+        run: scripts/check-r8-rules.sh
+
+      - name: Runtime classpath for the billing check
+        run: ./gradlew :app:dependencies --configuration standardReleaseRuntimeClasspath > release-deps.txt
+
+      - name: Release manifest audit (SAFE-12)
+        run: |
+          shopt -s nullglob
+          apks=(app/build/outputs/apk/standard/release/*.apk)
+          scripts/check-manifest.sh --apk "${apks[0]}" --deps release-deps.txt
+
+      - name: Upload gate log and reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-reports
+          # upload-artifact resolves paths from the workspace root, not the
+          # working directory.
+          path: |
+            android/gate.log
+            android/app/build/reports/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  motion-device:
+    name: Motion Photos and widget on an Android emulator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+        working-directory: android
+    env:
+      ANDROID_SERIAL: emulator-5554
+      SYSTEM_IMAGE: system-images;android-35;google_apis;x86_64
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK and emulator
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools platforms;android-37.1 emulator system-images;android-35;google_apis;x86_64
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+
+      - name: Install emulator runtime and synthetic fixture tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libpulse0 ffmpeg python3-pil
+
+      - name: Boot a clean emulator
+        run: |
+          test -c /dev/kvm
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666"' | sudo tee /etc/udev/rules.d/99-android-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          echo no | avdmanager create avd --force --name tidybyte-ci --package "$SYSTEM_IMAGE"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd tidybyte-ci -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader > emulator.log 2>&1 &
+          timeout 300 adb wait-for-device
+          timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = "1" ]; do sleep 2; done'
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+
+      - name: Seed one synthetic Motion Photo
+        run: |
+          # Boot completion can precede the emulated external storage accepting writes.
+          # Retry only seeding; a missing fixture still fails this job.
+          for attempt in 1 2 3 4; do
+            if adb shell 'mkdir -p /sdcard/DCIM/TBSeed/MotionPhotos && test -w /sdcard/DCIM/TBSeed/MotionPhotos' &&
+              /usr/bin/python3 scripts/fixtures/seed.py --sets motion; then
+              exit 0
+            fi
+            if [[ "$attempt" != 4 ]]; then sleep 5; fi
+          done
+          echo "::error::Could not seed the emulator's Motion Photo"
+          exit 1
+
+      - name: Run Motion Photos device tests
+        run: |
+          ./gradlew :app:connectedStandardDebugAndroidTest -PTIDY_EMULATOR_X86_64=true \
+            -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true \
+            -Pandroid.testInstrumentationRunnerArguments.class=com.sakshammittal.tidybyte.feature.swipe.motion.MotionReviewDeviceTest,com.sakshammittal.tidybyte.feature.cleanup.motionphotos.MotionPhotoConvertDeviceTest,com.sakshammittal.tidybyte.widget.StorageWidgetRemoteViewsTest
+
+      - name: Collect screenshots and emulator diagnostics
+        if: always()
+        run: |
+          mkdir -p screenshots
+          # Gradle and adb can lose the transport as instrumentation finishes.
+          # Reconnect before pulling; the next step still requires real PNGs.
+          if timeout 30 adb wait-for-device; then
+            for attempt in 1 2 3; do
+              if timeout 20 adb pull /sdcard/Android/data/com.sakshammittal.tidybyte/files/spike/. screenshots/; then
+                break
+              fi
+              if [ "$attempt" -lt 3 ]; then sleep 2; fi
+            done
+          fi
+          adb devices -l || true
+          timeout 15 adb logcat -d > emulator-logcat.txt || true
+
+      - name: Require the three in-app screenshots
+        run: |
+          for screenshot in motion-01-review-deck motion-02-confirm-still motion-03-after-conversion; do
+            signature=$(od -An -tx1 -N8 "screenshots/${screenshot}.png" | tr -d ' \n')
+            test "$signature" = 89504e470d0a1a0a
+          done
+
+      - name: Upload Motion Photos screenshots and test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-motion-photos-e2e
+          path: |
+            android/screenshots/
+            android/emulator.log
+            android/emulator-logcat.txt
+            android/app/build/reports/androidTests/
+            android/app/build/outputs/androidTest-results/
+          if-no-files-found: ignore
+          retention-days: 14

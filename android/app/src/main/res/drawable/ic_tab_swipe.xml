@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Swipe tab: one photo card tilted 15 degrees as it is flung, with two motion lines behind it. Drawn by
+     hand on the 24 dp grid with the 2 dp round-cap stroke of Material Symbols Rounded (weight 400). It is
+     not two stacked cards, which read as content_copy (Duplicates). The lines end 1.5 dp clear of the
+     card. Drawn bounds 2.33..21.65 x 3.5..20.5, centered on 12,12. Mirrored in RTL, where the forward
+     swipe goes left. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:autoMirrored="true">
+    <path
+        android:pathData="M4.44,8.5 H7.44 M3.33,14.5 H5.83"
+        android:strokeWidth="2"
+        android:strokeColor="@android:color/white"
+        android:strokeLineCap="round" />
+    <group
+        android:pivotX="14.57"
+        android:pivotY="12"
+        android:rotation="15">
+        <path
+            android:pathData="M12.07,5 H17.07 A2.5,2.5 0 0 1 19.57,7.5 V16.5 A2.5,2.5 0 0 1 17.07,19 H12.07 A2.5,2.5 0 0 1 9.57,16.5 V7.5 A2.5,2.5 0 0 1 12.07,5 Z"
+            android:strokeWidth="2"
+            android:strokeColor="@android:color/white"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

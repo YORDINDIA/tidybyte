@@ -1,0 +1,3 @@
+-assumenosideeffects class com.google.android.gms.internal.mlkit_vision_text_common.zzue { void zzc(int, int, long, long); }
+-assumenosideeffects class com.google.android.gms.common.internal.TelemetryLogging { public static *** getClient(...); }
+-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }

@@ -1,0 +1,468 @@
+{
+  "widget_storage_label": {
+    "en": "Storage and cleanup",
+    "hi": "स्टोरेज और क्लीनअप",
+    "bn": "স্টোরেজ ও পরিষ্কার",
+    "ta": "சேமிப்பகம் மற்றும் சுத்தம்",
+    "te": "నిల్వ మరియు క్లీనప్",
+    "mr": "स्टोरेज आणि क्लीनअप",
+    "gu": "સ્ટોરેજ અને ક્લીનઅપ",
+    "kn": "ಸಂಗ್ರಹಣೆ ಮತ್ತು ಕ್ಲೀನ್‌ಅಪ್",
+    "ml": "സ്റ്റോറേജും ക്ലീനപ്പും",
+    "pa": "ਸਟੋਰੇਜ ਅਤੇ ਸਫ਼ਾਈ",
+    "es": "Almacenamiento y limpieza",
+    "fr": "Stockage et nettoyage",
+    "de": "Speicher und Bereinigung",
+    "pt-BR": "Armazenamento e limpeza",
+    "it": "Spazio di archiviazione e pulizia",
+    "ja": "ストレージとクリーンアップ",
+    "ko": "저장 공간 및 정리",
+    "zh-Hans": "存储与清理",
+    "ru": "Хранилище и очистка",
+    "ar": "التخزين والتنظيف",
+    "he": "אחסון וניקוי"
+  },
+  "widget_storage_description": {
+    "en": "See storage used and how much you can clean up.",
+    "hi": "देखें कितनी स्टोरेज इस्तेमाल हुई है और कितना साफ़ कर सकते हैं।",
+    "bn": "কত স্টোরেজ ব্যবহৃত হয়েছে এবং কত পরিষ্কার করা যায় দেখুন।",
+    "ta": "எவ்வளவு சேமிப்பகம் பயன்படுத்தப்பட்டுள்ளது, எவ்வளவு சுத்தம் செய்யலாம் என்பதைப் பாருங்கள்.",
+    "te": "ఎంత నిల్వ వాడబడిందో, ఎంత శుభ్రం చేయగలరో చూడండి.",
+    "mr": "वापरलेले स्टोरेज आणि तुम्ही किती स्वच्छ करू शकता ते पहा.",
+    "gu": "વપરાયેલું સ્ટોરેજ અને તમે કેટલું સાફ કરી શકો તે જુઓ.",
+    "kn": "ಬಳಸಿದ ಸಂಗ್ರಹಣೆ ಮತ್ತು ಎಷ್ಟು ಸ್ವಚ್ಛಗೊಳಿಸಬಹುದು ಎಂದು ನೋಡಿ.",
+    "ml": "ഉപയോഗിച്ച സ്റ്റോറേജും എത്ര ക്ലീൻ ചെയ്യാനാകും എന്നതും കാണുക.",
+    "pa": "ਵਰਤੀ ਗਈ ਸਟੋਰੇਜ ਅਤੇ ਕਿੰਨੀ ਸਫ਼ਾਈ ਕਰ ਸਕਦੇ ਹੋ, ਵੇਖੋ।",
+    "es": "Consulta el almacenamiento usado y cuánto puedes limpiar.",
+    "fr": "Consultez le stockage utilisé et ce que vous pouvez nettoyer.",
+    "de": "Sieh den belegten Speicher und wie viel du bereinigen kannst.",
+    "pt-BR": "Veja o armazenamento usado e quanto você pode limpar.",
+    "it": "Vedi lo spazio usato e quanto puoi pulire.",
+    "ja": "使用中のストレージと削減できる容量を確認できます。",
+    "ko": "사용 중인 저장 공간과 정리할 수 있는 공간을 확인하세요.",
+    "zh-Hans": "查看已用的存储空间以及可以清理多少。",
+    "ru": "Посмотрите, сколько места занято и сколько можно освободить.",
+    "ar": "اطّلع على المساحة المستخدمة وكم يمكنك تنظيفه.",
+    "he": "ראה כמה אחסון בשימוש וכמה ניתן לנקות."
+  },
+  "widget_headline_free": {
+    "en": "Up to %1$s to free on this device",
+    "hi": "इस डिवाइस पर %1$s तक खाली किया जा सकता है",
+    "bn": "এই ডিভাইসে %1$s পর্যন্ত খালি করা যাবে",
+    "ta": "இந்தச் சாதனத்தில் %1$s வரை விடுவிக்கலாம்",
+    "te": "ఈ పరికరంలో %1$s వరకు ఖాళీ చేయవచ్చు",
+    "mr": "या डिव्हाइसवर %1$s पर्यंत मोकळे करता येईल",
+    "gu": "આ ડિવાઇસ પર %1$s સુધી ખાલી કરી શકાય",
+    "kn": "ಈ ಸಾಧನದಲ್ಲಿ %1$s ವರೆಗೆ ಬಿಡುಗಡೆ ಮಾಡಬಹುದು",
+    "ml": "ഈ ഉപകരണത്തിൽ %1$s വരെ ഒഴിവാക്കാം",
+    "pa": "ਇਸ ਡਿਵਾਈਸ 'ਤੇ %1$s ਤੱਕ ਖਾਲੀ ਕੀਤਾ ਜਾ ਸਕਦਾ ਹੈ",
+    "es": "Hasta %1$s para liberar en este dispositivo",
+    "fr": "Jusqu'à %1$s à libérer sur cet appareil",
+    "de": "Bis zu %1$s auf diesem Gerät freigeben",
+    "pt-BR": "Até %1$s para liberar neste dispositivo",
+    "it": "Fino a %1$s da liberare su questo dispositivo",
+    "ja": "この端末で最大 %1$s を解放できます",
+    "ko": "이 기기에서 최대 %1$s 확보 가능",
+    "zh-Hans": "此设备最多可释放 %1$s",
+    "ru": "На этом устройстве можно освободить до %1$s",
+    "ar": "حتى %1$s يمكن تحريرها على هذا الجهاز",
+    "he": "עד %1$s לשחרור במכשיר הזה"
+  },
+  "widget_headline_none": {
+    "en": "Nothing to free on this device",
+    "hi": "इस डिवाइस पर खाली करने के लिए कुछ नहीं है",
+    "bn": "এই ডিভাইসে খালি করার কিছু নেই",
+    "ta": "இந்தச் சாதனத்தில் விடுவிக்க எதுவும் இல்லை",
+    "te": "ఈ పరికరంలో ఖాళీ చేయడానికి ఏమీ లేదు",
+    "mr": "या डिव्हाइसवर मोकळे करण्यासारखे काही नाही",
+    "gu": "આ ડિવાઇસ પર ખાલી કરવા માટે કંઈ નથી",
+    "kn": "ಈ ಸಾಧನದಲ್ಲಿ ಬಿಡುಗಡೆ ಮಾಡಲು ಏನೂ ಇಲ್ಲ",
+    "ml": "ഈ ഉപകരണത്തിൽ ഒഴിവാക്കാൻ ഒന്നുമില്ല",
+    "pa": "ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਖਾਲੀ ਕਰਨ ਲਈ ਕੁਝ ਨਹੀਂ ਹੈ",
+    "es": "Nada que liberar en este dispositivo",
+    "fr": "Rien à libérer sur cet appareil",
+    "de": "Auf diesem Gerät gibt es nichts freizugeben",
+    "pt-BR": "Nada para liberar neste dispositivo",
+    "it": "Niente da liberare su questo dispositivo",
+    "ja": "この端末で解放できる容量はありません",
+    "ko": "이 기기에서 확보할 수 있는 공간이 없음",
+    "zh-Hans": "此设备上没有可释放的空间",
+    "ru": "На этом устройстве нечего освобождать",
+    "ar": "لا توجد مساحة يمكن تحريرها على هذا الجهاز",
+    "he": "אין מה לשחרר במכשיר הזה"
+  },
+  "widget_used_percent": {
+    "en": "%1$s used",
+    "hi": "%1$s उपयोग हुआ",
+    "bn": "%1$s ব্যবহৃত",
+    "ta": "%1$s பயன்படுத்தப்பட்டது",
+    "te": "%1$s వాడబడింది",
+    "mr": "%1$s वापरले",
+    "gu": "%1$s વપરાયું",
+    "kn": "%1$s ಬಳಸಲಾಗಿದೆ",
+    "ml": "%1$s ഉപയോഗിച്ചു",
+    "pa": "%1$s ਵਰਤਿਆ",
+    "es": "%1$s en uso",
+    "fr": "%1$s utilisés",
+    "de": "%1$s belegt",
+    "pt-BR": "%1$s usados",
+    "it": "%1$s utilizzati",
+    "ja": "%1$s 使用中",
+    "ko": "%1$s 사용됨",
+    "zh-Hans": "已用 %1$s",
+    "ru": "Занято %1$s",
+    "ar": "%1$s مستخدم",
+    "he": "%1$s בשימוש"
+  },
+  "widget_updated": {
+    "en": "Updated %1$s",
+    "hi": "अपडेट: %1$s",
+    "bn": "আপডেট: %1$s",
+    "ta": "புதுப்பிக்கப்பட்டது: %1$s",
+    "te": "నవీకరించబడింది: %1$s",
+    "mr": "अपडेट केले: %1$s",
+    "gu": "અપડેટ: %1$s",
+    "kn": "ನವೀಕರಿಸಲಾಗಿದೆ: %1$s",
+    "ml": "അപ്ഡേറ്റ് ചെയ്തത്: %1$s",
+    "pa": "ਅੱਪਡੇਟ ਕੀਤਾ: %1$s",
+    "es": "Actualizado: %1$s",
+    "fr": "Mis à jour : %1$s",
+    "de": "Aktualisiert: %1$s",
+    "pt-BR": "Atualizado: %1$s",
+    "it": "Aggiornato: %1$s",
+    "ja": "更新: %1$s",
+    "ko": "업데이트: %1$s",
+    "zh-Hans": "更新于：%1$s",
+    "ru": "Обновлено: %1$s",
+    "ar": "تم التحديث: %1$s",
+    "he": "עודכן: %1$s"
+  },
+  "widget_open_to_refresh": {
+    "en": "Open TidyByte to refresh",
+    "hi": "रीफ़्रेश करने के लिए TidyByte खोलें",
+    "bn": "রিফ্রেশ করতে TidyByte খুলুন",
+    "ta": "புதுப்பிக்க TidyByte-ஐத் திறக்கவும்",
+    "te": "రిఫ్రెష్ చేయడానికి TidyByteను తెరవండి",
+    "mr": "रिफ्रेश करण्यासाठी TidyByte उघडा",
+    "gu": "રિફ્રેશ કરવા TidyByte ખોલો",
+    "kn": "ರಿಫ್ರೆಶ್ ಮಾಡಲು TidyByte ತೆರೆಯಿರಿ",
+    "ml": "പുതുക്കാൻ TidyByte തുറക്കുക",
+    "pa": "ਰਿਫ਼ਰੈਸ਼ ਕਰਨ ਲਈ TidyByte ਖੋਲ੍ਹੋ",
+    "es": "Abre TidyByte para actualizar",
+    "fr": "Ouvrez TidyByte pour actualiser",
+    "de": "TidyByte öffnen zum Aktualisieren",
+    "pt-BR": "Abra o TidyByte para atualizar",
+    "it": "Apri TidyByte per aggiornare",
+    "ja": "TidyByteを開いて更新",
+    "ko": "TidyByte를 열어 새로 고침",
+    "zh-Hans": "打开 TidyByte 以刷新",
+    "ru": "Откройте TidyByte, чтобы обновить",
+    "ar": "افتح TidyByte للتحديث",
+    "he": "פתח את TidyByte כדי לרענן"
+  },
+  "widget_empty": {
+    "en": "Open TidyByte to see your storage",
+    "hi": "अपना स्टोरेज देखने के लिए TidyByte खोलें",
+    "bn": "আপনার স্টোরেজ দেখতে TidyByte খুলুন",
+    "ta": "உங்கள் சேமிப்பகத்தைப் பார்க்க TidyByte-ஐத் திறக்கவும்",
+    "te": "మీ నిల్వను చూడటానికి TidyByteను తెరవండి",
+    "mr": "तुमचे स्टोरेज पाहण्यासाठी TidyByte उघडा",
+    "gu": "તમારું સ્ટોરેજ જોવા TidyByte ખોલો",
+    "kn": "ನಿಮ್ಮ ಸಂಗ್ರಹಣೆಯನ್ನು ನೋಡಲು TidyByte ತೆರೆಯಿರಿ",
+    "ml": "നിങ്ങളുടെ സ്റ്റോറേജ് കാണാൻ TidyByte തുറക്കുക",
+    "pa": "ਆਪਣੀ ਸਟੋਰੇਜ ਵੇਖਣ ਲਈ TidyByte ਖੋਲ੍ਹੋ",
+    "es": "Abre TidyByte para ver tu almacenamiento",
+    "fr": "Ouvrez TidyByte pour voir votre stockage",
+    "de": "Öffne TidyByte, um deinen Speicher zu sehen",
+    "pt-BR": "Abra o TidyByte para ver seu armazenamento",
+    "it": "Apri TidyByte per vedere lo spazio",
+    "ja": "TidyByteを開くとストレージを確認できます",
+    "ko": "TidyByte를 열어 저장 공간을 확인하세요",
+    "zh-Hans": "打开 TidyByte 以查看存储情况",
+    "ru": "Откройте TidyByte, чтобы увидеть хранилище",
+    "ar": "افتح TidyByte لعرض التخزين",
+    "he": "פתח את TidyByte כדי לראות את האחסון שלך"
+  },
+  "widget_screenshot_count": {
+    "quantity": true,
+    "en": {
+      "one": "%d screenshot",
+      "other": "%d screenshots"
+    },
+    "hi": {
+      "one": "%d स्क्रीनशॉट",
+      "other": "%d स्क्रीनशॉट"
+    },
+    "bn": {
+      "one": "%d টি স্ক্রিনশট",
+      "other": "%d টি স্ক্রিনশট"
+    },
+    "ta": {
+      "one": "%d ஸ்கிரீன்ஷாட்",
+      "other": "%d ஸ்கிரீன்ஷாட்கள்"
+    },
+    "te": {
+      "one": "%d స్క్రీన్షాట్",
+      "other": "%d స్క్రీన్షాట్లు"
+    },
+    "mr": {
+      "one": "%d स्क्रीनशॉट",
+      "other": "%d स्क्रीनशॉट"
+    },
+    "gu": {
+      "one": "%d સ્ક્રીનશોટ",
+      "other": "%d સ્ક્રીનશોટ"
+    },
+    "kn": {
+      "one": "%d ಸ್ಕ್ರೀನ್ಶಾಟ್",
+      "other": "%d ಸ್ಕ್ರೀನ್ಶಾಟ್ಗಳು"
+    },
+    "ml": {
+      "one": "%d സ്ക്രീൻഷോട്ട്",
+      "other": "%d സ്ക്രീൻഷോട്ടുകൾ"
+    },
+    "pa": {
+      "one": "%d ਸਕਰੀਨਸ਼ਾਟ",
+      "other": "%d ਸਕਰੀਨਸ਼ਾਟ"
+    },
+    "es": {
+      "one": "%d captura de pantalla",
+      "many": "%d de capturas de pantalla",
+      "other": "%d capturas de pantalla"
+    },
+    "fr": {
+      "one": "%d capture d'écran",
+      "many": "%d de captures d'écran",
+      "other": "%d captures d'écran"
+    },
+    "de": {
+      "one": "%d Screenshot",
+      "other": "%d Screenshots"
+    },
+    "pt-BR": {
+      "one": "%d captura de tela",
+      "many": "%d de capturas de tela",
+      "other": "%d capturas de tela"
+    },
+    "it": {
+      "one": "%d schermata",
+      "many": "%d di schermate",
+      "other": "%d schermate"
+    },
+    "ja": {
+      "other": "%d 件のスクリーンショット"
+    },
+    "ko": {
+      "other": "스크린샷 %d개"
+    },
+    "zh-Hans": {
+      "other": "%d 张截屏"
+    },
+    "ru": {
+      "one": "%d скриншот",
+      "few": "%d скриншота",
+      "many": "%d скриншотов",
+      "other": "%d скриншота"
+    },
+    "ar": {
+      "zero": "%d لقطات شاشة",
+      "one": "%d لقطة شاشة",
+      "two": "%d لقطتا شاشة",
+      "few": "%d لقطات شاشة",
+      "many": "%d لقطة شاشة",
+      "other": "%d لقطة شاشة"
+    },
+    "he": {
+      "one": "%d צילום מסך",
+      "two": "%d צילומי מסך",
+      "other": "%d צילומי מסך"
+    }
+  },
+  "widget_large_file_count": {
+    "quantity": true,
+    "en": {
+      "one": "%d large file",
+      "other": "%d large files"
+    },
+    "hi": {
+      "one": "%d बड़ी फ़ाइल",
+      "other": "%d बड़ी फ़ाइलें"
+    },
+    "bn": {
+      "one": "%d টি বড় ফাইল",
+      "other": "%d টি বড় ফাইল"
+    },
+    "ta": {
+      "one": "%d பெரிய கோப்பு",
+      "other": "%d பெரிய கோப்புகள்"
+    },
+    "te": {
+      "one": "%d పెద్ద ఫైల్",
+      "other": "%d పెద్ద ఫైళ్లు"
+    },
+    "mr": {
+      "one": "%d मोठी फाइल",
+      "other": "%d मोठ्या फाइल्स"
+    },
+    "gu": {
+      "one": "%d મોટી ફાઇલ",
+      "other": "%d મોટી ફાઇલો"
+    },
+    "kn": {
+      "one": "%d ದೊಡ್ಡ ಫೈಲ್",
+      "other": "%d ದೊಡ್ಡ ಫೈಲ್ಗಳು"
+    },
+    "ml": {
+      "one": "%d വലിയ ഫയൽ",
+      "other": "%d വലിയ ഫയലുകൾ"
+    },
+    "pa": {
+      "one": "%d ਵੱਡੀ ਫ਼ਾਈਲ",
+      "other": "%d ਵੱਡੀਆਂ ਫ਼ਾਈਲਾਂ"
+    },
+    "es": {
+      "one": "%d archivo grande",
+      "many": "%d de archivos grandes",
+      "other": "%d archivos grandes"
+    },
+    "fr": {
+      "one": "%d fichier volumineux",
+      "many": "%d de fichiers volumineux",
+      "other": "%d fichiers volumineux"
+    },
+    "de": {
+      "one": "%d große Datei",
+      "other": "%d große Dateien"
+    },
+    "pt-BR": {
+      "one": "%d arquivo grande",
+      "many": "%d de arquivos grandes",
+      "other": "%d arquivos grandes"
+    },
+    "it": {
+      "one": "%d file di grandi dimensioni",
+      "many": "%d di file di grandi dimensioni",
+      "other": "%d file di grandi dimensioni"
+    },
+    "ja": {
+      "other": "%d 件の大容量ファイル"
+    },
+    "ko": {
+      "other": "대용량 파일 %d개"
+    },
+    "zh-Hans": {
+      "other": "%d 个大文件"
+    },
+    "ru": {
+      "one": "%d большой файл",
+      "few": "%d больших файла",
+      "many": "%d больших файлов",
+      "other": "%d большого файла"
+    },
+    "ar": {
+      "zero": "%d ملفات كبيرة",
+      "one": "%d ملف كبير",
+      "two": "%d ملفان كبيران",
+      "few": "%d ملفات كبيرة",
+      "many": "%d ملفًا كبيرًا",
+      "other": "%d ملف كبير"
+    },
+    "he": {
+      "one": "%d קובץ גדול",
+      "two": "%d קבצים גדולים",
+      "other": "%d קבצים גדולים"
+    }
+  },
+  "widget_row_detail": {
+    "en": "%1$s, %2$s",
+    "hi": "%1$s, %2$s",
+    "bn": "%1$s, %2$s",
+    "ta": "%1$s, %2$s",
+    "te": "%1$s, %2$s",
+    "mr": "%1$s, %2$s",
+    "gu": "%1$s, %2$s",
+    "kn": "%1$s, %2$s",
+    "ml": "%1$s, %2$s",
+    "pa": "%1$s, %2$s",
+    "es": "%1$s, %2$s",
+    "fr": "%1$s, %2$s",
+    "de": "%1$s, %2$s",
+    "pt-BR": "%1$s, %2$s",
+    "it": "%1$s, %2$s",
+    "ja": "%1$s、%2$s",
+    "ko": "%1$s, %2$s",
+    "zh-Hans": "%1$s，%2$s",
+    "ru": "%1$s, %2$s",
+    "ar": "%1$s، %2$s",
+    "he": "%1$s, %2$s"
+  },
+  "widget_freed": {
+    "en": "Cleaned up %1$s so far",
+    "hi": "अब तक %1$s साफ़ किया गया",
+    "bn": "এখন পর্যন্ত %1$s পরিষ্কার করা হয়েছে",
+    "ta": "இதுவரை %1$s சுத்தம் செய்யப்பட்டது",
+    "te": "ఇప్పటివరకు %1$s శుభ్రం చేయబడింది",
+    "mr": "आतापर्यंत %1$s स्वच्छ केले",
+    "gu": "અત્યાર સુધી %1$s સાફ કર્યું",
+    "kn": "ಇಲ್ಲಿಯವರೆಗೆ %1$s ಸ್ವಚ್ಛಗೊಳಿಸಲಾಗಿದೆ",
+    "ml": "ഇതുവരെ %1$s ക്ലീൻ ചെയ്തു",
+    "pa": "ਹੁਣ ਤੱਕ %1$s ਸਾਫ਼ ਕੀਤਾ",
+    "es": "%1$s liberados hasta ahora",
+    "fr": "%1$s libérés jusqu'à présent",
+    "de": "Bisher %1$s bereinigt",
+    "pt-BR": "%1$s liberados até agora",
+    "it": "Finora liberati %1$s",
+    "ja": "これまでに%1$sをクリーンアップしました",
+    "ko": "지금까지 %1$s 정리함",
+    "zh-Hans": "目前已清理 %1$s",
+    "ru": "Очищено %1$s на данный момент",
+    "ar": "تم تنظيف %1$s حتى الآن",
+    "he": "נוקו %1$s עד כה"
+  },
+  "widget_shortcut_activity": {
+    "en": "Activity",
+    "hi": "गतिविधि",
+    "bn": "কার্যকলাপ",
+    "ta": "செயல்பாடு",
+    "te": "యాక్టివిటీ",
+    "mr": "क्रिया",
+    "gu": "પ્રવૃત્તિ",
+    "kn": "ಚಟುವಟಿಕೆ",
+    "ml": "പ്രവർത്തനം",
+    "pa": "ਗਤੀਵਿਧੀ",
+    "es": "Actividad",
+    "fr": "Activité",
+    "de": "Aktivität",
+    "pt-BR": "Atividade",
+    "it": "Attività",
+    "ja": "アクティビティ",
+    "ko": "활동",
+    "zh-Hans": "活动",
+    "ru": "Активность",
+    "ar": "النشاط",
+    "he": "פעילות"
+  },
+  "widget_shortcut_swipe": {
+    "en": "Swipe",
+    "hi": "स्वाइप",
+    "bn": "সোয়াইপ",
+    "ta": "ஸ்வைப்",
+    "te": "స్వైప్",
+    "mr": "स्वाइप",
+    "gu": "સ્વાઇપ",
+    "kn": "ಸ್ವೈಪ್",
+    "ml": "സ്വൈപ്പ്",
+    "pa": "ਸਵਾਈਪ",
+    "es": "Deslizar",
+    "fr": "Balayer",
+    "de": "Wischen",
+    "pt-BR": "Deslizar",
+    "it": "Scorri",
+    "ja": "スワイプ",
+    "ko": "스와이프",
+    "zh-Hans": "滑动",
+    "ru": "Свайп",
+    "ar": "سحب",
+    "he": "החלקה"
+  }
+}
