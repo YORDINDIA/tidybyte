@@ -1,10 +1,6 @@
 package com.sakshammittal.tidybyte.app.navigation
 
 import java.lang.ref.WeakReference
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.getAndUpdate
 
 /** A swipe session that can hold deletions the user has not confirmed. */
 interface GatedSession {
@@ -21,7 +17,6 @@ interface GatedSession {
  */
 class SessionGate {
     private var session: WeakReference<GatedSession>? = null
-    private val parkedLink = MutableStateFlow<DeepLink?>(null)
 
     var active: GatedSession?
         get() = session?.get()
@@ -29,22 +24,23 @@ class SessionGate {
             session = value?.let(::WeakReference)
         }
 
-    val parked: StateFlow<DeepLink?> = parkedLink.asStateFlow()
+    var parked: DeepLink? = null
+        private set
 
     /** True when [link] was parked: do not navigate. The session then shows its exit dialog. */
     fun parkIfNeeded(link: DeepLink): Boolean {
         val current = active?.takeIf { it.needsDeletionDecision } ?: return false
-        parkedLink.value = link
+        parked = link
         current.requestDeletionReview()
         return true
     }
 
     /** The parked link once no session holds unconfirmed marks, and clears it; else null. */
     fun takeParked(): DeepLink? =
-        if (active?.needsDeletionDecision == true) null else parkedLink.getAndUpdate { null }
+        if (active?.needsDeletionDecision == true) null else parked.also { parked = null }
 
     /** A tab tap is an explicit destination: a parked link must not replay over it. */
     fun clearParked() {
-        parkedLink.value = null
+        parked = null
     }
 }
