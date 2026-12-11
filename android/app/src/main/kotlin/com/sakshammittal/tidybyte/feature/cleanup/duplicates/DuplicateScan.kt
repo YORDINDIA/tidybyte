@@ -34,7 +34,7 @@ enum class DuplicateScanType(@param:StringRes val label: Int, @param:StringRes v
     All(R.string.all, R.string.runs_both_exact_and_visual_matching),
 }
 
-/** A finished duplicate scan. [skipped]: items that could not be read or decoded. */
+/** A finished duplicate scan. [skipped]: items that could not be read, decoded or (for Visual) embedded. */
 @Serializable
 data class DuplicateResult(
     val type: DuplicateScanType,
@@ -59,9 +59,18 @@ data class DuplicateCheckpoint(
 @Serializable
 data class ExactProgress(val next: Int, val hashes: Map<String, List<String>>, val skipped: List<String>)
 
-/** [hashed] photos have an aHash (a failed decode has none); anchors before [anchor] are done; [groups] holds keys. */
+/**
+ * [hashed] photos have an aHash (a failed decode has none); anchors before [anchor] are done; [groups] holds keys.
+ * [unembedded] photos needed an embedding and got none (no embedder, or a failed run): they count as skipped.
+ */
 @Serializable
-data class VisualProgress(val hashed: Int, val hashes: Map<String, Long>, val anchor: Int, val groups: List<List<String>>)
+data class VisualProgress(
+    val hashed: Int,
+    val hashes: Map<String, Long>,
+    val anchor: Int,
+    val groups: List<List<String>>,
+    val unembedded: List<String> = emptyList(),
+)
 
 /** aHash prefilter bound (iOS `DuplicateDetectionService.swift:83`). */
 internal const val AHASH_MAX_DISTANCE = 12
@@ -120,7 +129,7 @@ class DuplicateScanner(
             val photos = items.filter { !it.isVideo }.sortedBy { it.key }
             val progress = visual(run, photos, resume?.visual, start, scale) { DuplicateCheckpoint(type, library, done, it) }
             visual = progress.groups.mapNotNull { keys -> group("visual:${keys.first()}", keys.mapNotNull(byKey::get)) }
-            failed = photos.filter { it.key !in progress.hashes }.map { it.key }
+            failed = photos.filter { it.key !in progress.hashes }.map { it.key } + progress.unembedded
             // DUP-07: exact groups win; a visual group keeps only the photos no exact group claimed.
             visual = visual.live(emptySet(), exact.flatMapTo(HashSet()) { it.keys })
         }
@@ -184,11 +193,16 @@ class DuplicateScanner(
         val byKey = photos.associateBy { it.key }
         val groups = resume?.groups.orEmpty().toMutableList()
         val visited = groups.flatten().toHashSet()
+        // Photos with a candidate but no embedding: no visual group can include them, so the result says so.
+        val unembedded = LinkedHashSet(resume?.unembedded.orEmpty())
         val cache = object : LinkedHashMap<String, FloatArray?>(EMBEDDING_CACHE, 0.75f, true) {
             override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, FloatArray?>) = size > EMBEDDING_CACHE
         }
         suspend fun vector(key: String): FloatArray? =
-            if (cache.containsKey(key)) cache[key] else embedding(byKey.getValue(key)).also { cache[key] = it }
+            if (cache.containsKey(key)) cache[key] else embedding(byKey.getValue(key)).also {
+                cache[key] = it
+                if (it == null) unembedded += key else unembedded -= key
+            }
         for (a in (resume?.anchor ?: 0) until anchors.size) {
             context.ensureActive()
             val anchor = anchors[a]
@@ -210,9 +224,11 @@ class DuplicateScanner(
                 }
             }
             run.progress(start + scale * (0.9f + 0.1f * (a + 1) / anchors.size))
-            if ((a + 1) % every == 0) run.checkpoint(checkpoint(VisualProgress(photos.size, HashMap(hashes), a + 1, groups.toList())))
+            if ((a + 1) % every == 0) {
+                run.checkpoint(checkpoint(VisualProgress(photos.size, HashMap(hashes), a + 1, groups.toList(), unembedded.toList())))
+            }
         }
-        return VisualProgress(photos.size, hashes, anchors.size, groups)
+        return VisualProgress(photos.size, hashes, anchors.size, groups, unembedded.toList())
     }
 
     private fun group(id: String, items: List<MediaItem>): MediaGroup? =
