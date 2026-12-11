@@ -4,8 +4,8 @@
   "purpose": "The central store for screenshots and Creative Assets. Creative Assets (product page header, search results, in-app events) live here and can be submitted on their own, without a new app version.",
   "generatedFrom": {
     "art": [
-      "docs/growth/art/cleanup.png",
-      "docs/growth/art/search.png"
+      "docs/growth/art/header.jpg",
+      "docs/growth/art/search.jpg"
     ],
     "copy": "Tidybyte/Resources/Localizable.xcstrings + docs/appstore/listings.json"
   },

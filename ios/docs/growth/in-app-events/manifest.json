@@ -4,9 +4,9 @@
   "purpose": "Timed events shown on the product page, in search, and in the Today-style event feed. Each event needs a card image and a details image, and both must be localized. Apple allows 10 live events at a time.",
   "generatedFrom": {
     "art": [
-      "docs/growth/art/duplicates.png",
-      "docs/growth/art/screenshots.png",
-      "docs/growth/art/cleanup.png"
+      "docs/growth/art/duplicates.jpg",
+      "docs/growth/art/screenshots.jpg",
+      "docs/growth/art/search.jpg"
     ],
     "copy": "Tidybyte/Resources/Localizable.xcstrings + docs/appstore/listings.json"
   },
