@@ -129,9 +129,8 @@ internal fun OnboardingContent(
     onAllow: () -> Unit,
     gesturePreview: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    initialPage: Int = 0,
 ) {
-    val pager = rememberPagerState(initialPage) { PAGES }
+    val pager = rememberPagerState { PAGES }
     val scope = rememberCoroutineScope()
     val last = pager.currentPage == PAGES - 1
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
