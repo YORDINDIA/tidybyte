@@ -1,11 +1,11 @@
 package com.sakshammittal.tidybyte.core.analysis
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.sakshammittal.tidybyte.core.analysis.embed.DHASH_MAX_DISTANCE
 import com.sakshammittal.tidybyte.core.analysis.embed.LiteRtEmbedder
 import com.sakshammittal.tidybyte.core.analysis.embed.NEAR_DUPLICATE_COSINE
 import com.sakshammittal.tidybyte.core.analysis.embed.SIMILAR_COSINE
 import com.sakshammittal.tidybyte.core.analysis.image.ANALYSIS_EDGE
+import com.sakshammittal.tidybyte.core.analysis.image.DHASH_MAX_DISTANCE
 import com.sakshammittal.tidybyte.core.analysis.image.cosineSimilarity
 import com.sakshammittal.tidybyte.core.analysis.image.differenceHash
 import com.sakshammittal.tidybyte.core.analysis.image.hammingDistance

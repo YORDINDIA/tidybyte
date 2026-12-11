@@ -9,7 +9,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class QualityScoreTest {
-    private fun luma(value: Float) = Exposure(value, 0f, 0f)
+    private fun luma(value: Float) = Exposure(value)
 
     private val noText = TextAmount(characterCount = 0, lineCount = 0, coverage = 0f)
 
@@ -50,13 +50,12 @@ class QualityScoreTest {
     }
 
     @Test
-    fun worstIsBelowThresholdAndNotUtility() {
-        assertTrue(isWorst(0.349f, emptyList(), noText))
-        assertFalse(isWorst(LOW_QUALITY_SCORE, emptyList(), noText))
-        assertFalse(isWorst(0.1f, listOf("Receipt"), noText))
-        assertFalse(isWorst(0.1f, emptyList(), TextAmount(characterCount = 80, lineCount = 1, coverage = 0.3f)))
+    fun utilityIsDocumentsLabelOrTextHeavy() {
+        assertFalse(isUtility(emptyList(), noText))
+        assertTrue(isUtility(listOf("Receipt"), noText))
+        assertTrue(isUtility(emptyList(), TextAmount(characterCount = 80, lineCount = 1, coverage = 0.3f)))
         // A failed recognition is not text-heavy, so it does not make a utility photo.
-        assertTrue(isWorst(0.1f, listOf("Dog"), TextAmount(characterCount = 200, lineCount = 9, coverage = 0.5f, succeeded = false)))
+        assertFalse(isUtility(listOf("Dog"), TextAmount(characterCount = 200, lineCount = 9, coverage = 0.5f, succeeded = false)))
     }
 
     @Test

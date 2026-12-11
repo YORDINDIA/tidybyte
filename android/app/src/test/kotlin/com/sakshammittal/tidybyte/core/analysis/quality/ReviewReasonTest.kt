@@ -36,7 +36,7 @@ class ReviewReasonTest {
     private val recording = mediaItem(4, displayName = "screen-20240101.mp4", relativePath = "Movies/Screen recordings/", mimeType = "video/mp4", sizeBytes = 20_000_000)
     private val bigVideo = mediaItem(5, displayName = "VID_1.mp4", mimeType = "video/mp4", sizeBytes = 20_000_000)
 
-    private fun quality(variance: Float, luma: Float) = ImageQuality(variance, Exposure(luma, 0f, 0f), BlurSensitivity.Medium)
+    private fun quality(variance: Float, luma: Float) = ImageQuality(variance, Exposure(luma), BlurSensitivity.Medium)
 
     private val good = quality(300f, 0.5f)
 
@@ -105,15 +105,27 @@ class ReviewReasonTest {
     }
 
     @Test
-    fun analyzerAsksForFacesOnASharpPhoto() = runTest {
+    fun eyesAreSkippedWhenQCannotBeLow() {
+        var faceRuns = 0
+        // Q with closed eyes is 0.5 + 0.3 + 0 = 0.8, so F cannot change the result.
+        assertNull(imageReason(good) { faceRuns++; 0f })
+        assertEquals(0, faceRuns)
+        // Q with closed eyes is 0.215, so F decides: eyes closed is low quality, eyes open is not.
+        assertEquals(ReviewReason.LowQuality, imageReason(quality(75f, 0.15f)) { faceRuns++; 0f })
+        assertNull(imageReason(quality(75f, 0.15f)) { faceRuns++; 1f })
+        assertEquals(2, faceRuns)
+    }
+
+    @Test
+    fun analyzerSkipsFacesWhenQCannotBeLow() = runTest {
         val checks = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)
         for (y in 0 until 64) for (x in 0 until 64) checks.setPixel(x, y, if ((x + y) % 2 == 0) Color.BLACK else Color.WHITE)
         var faceRuns = 0
         val engine = FakeAnalysisEngine().apply { faceSummary = { faceRuns++; FaceSummary(1, 0.2f, 0f) } }
         val analyzer = ReviewReasonAnalyzer(FakeThumbnailLoader(analysisBitmap = { checks }), engine, flowOf(AppSettings()))
-        // Sharp, mid-grey, eyes closed: Q = 0.5 + 0.3 + 0 = 0.8, so no image reason; the size rule follows.
+        // Sharp and mid-grey: Q = 0.5 + 0.3 + 0 = 0.8 even with closed eyes, so no image reason and no face run.
         assertEquals(ReviewReason.Large, analyzer.reason(bigPhoto))
-        assertEquals(1, faceRuns)
+        assertEquals(0, faceRuns)
     }
 
     @Test

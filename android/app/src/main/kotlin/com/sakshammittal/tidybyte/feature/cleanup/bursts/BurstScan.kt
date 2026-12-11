@@ -1,6 +1,6 @@
 package com.sakshammittal.tidybyte.feature.cleanup.bursts
 
-import com.sakshammittal.tidybyte.core.analysis.embed.DHASH_MAX_DISTANCE
+import com.sakshammittal.tidybyte.core.analysis.image.DHASH_MAX_DISTANCE
 import com.sakshammittal.tidybyte.core.analysis.image.differenceHash
 import com.sakshammittal.tidybyte.core.analysis.image.hammingDistance
 import com.sakshammittal.tidybyte.core.analysis.image.luminanceGrid

@@ -18,8 +18,9 @@ import com.sakshammittal.tidybyte.feature.cleanup.common.ItemSort
 import com.sakshammittal.tidybyte.feature.cleanup.common.KeepReason
 import com.sakshammittal.tidybyte.feature.cleanup.common.ItemToolViewModel
 import java.io.File
-import java.io.IOException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -116,13 +117,21 @@ class MotionPhotoViewModel(
 
     fun stop() = session.stop()
 
-    /** Extracts the video of [item] and opens the player. A failed write sets [playError]. */
+    private var playJob: Job? = null
+
+    /**
+     * Extracts the video of [item] and opens the player. A failed write sets [playError]. A tap while a preview is being
+     * written or shown does nothing: every play writes the same cache file.
+     */
     fun play(item: MediaItem) {
         val info = confirmed.value[item.key] ?: return
-        viewModelScope.launch {
+        if (playJob?.isActive == true || playing.value != null) return
+        playJob = viewModelScope.launch {
             try {
                 playing.value = preview(item, info)
-            } catch (_: IOException) {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
                 playFailed.value = true
             }
         }

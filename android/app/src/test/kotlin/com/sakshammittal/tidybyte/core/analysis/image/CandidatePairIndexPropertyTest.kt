@@ -8,7 +8,7 @@ import org.junit.Test
 class CandidatePairIndexPropertyTest {
     @Test
     fun laterEqualsBruteForceForAnyHashesDistanceAndExclusion() = forAll(cases = 300) { random, _ ->
-        // Few distinct bit patterns, so near hashes and the 0 sentinel are common.
+        // Few distinct bit patterns, so near hashes and 0 are common.
         val base = List(4) { random.nextLong() }
         val hashes = (0 until random.nextInt(0, 60)).associate { i ->
             val hash = when (random.nextInt(6)) {
@@ -24,8 +24,7 @@ class CandidatePairIndexPropertyTest {
         val keys = hashes.keys.sorted()
         keys.indices.forEach { i ->
             val expected = (i + 1 until keys.size).map { keys[it] }.filter { other ->
-                other !in excludedKeys && (hashes.getValue(keys[i]) == 0L || hashes.getValue(other) == 0L ||
-                    hammingDistance(hashes.getValue(keys[i]), hashes.getValue(other)) <= maxDistance)
+                other !in excludedKeys && hammingDistance(hashes.getValue(keys[i]), hashes.getValue(other)) <= maxDistance
             }
             assertEquals("anchor ${keys[i]} at distance $maxDistance", expected, index.later(i, excluded = { it in excludedKeys }))
         }

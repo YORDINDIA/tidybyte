@@ -76,10 +76,13 @@ class MotionPhotoConvertTest {
         runner: CompressionRunner,
         media: MediaRepository = f.repo,
         optIn: Boolean = true,
+        preview: suspend (MediaItem, MotionPhotoInfo) -> File = { item, info ->
+            File(tmp.root, "preview.mp4").apply { writeBytes(ByteArray(info.videoLength.toInt()) { item.id.toByte() }) }
+        },
         removeConvertedMarks: suspend (Set<String>) -> Unit = {},
     ) = MotionPhotoViewModel(
         SavedStateHandle(), media, CleanupDeleteFlow(f.repo, f.access, f.mutations, FakeCleanupLedger()), appScope, runner, encoder, analysis,
-        { item, info -> File(tmp.root, "preview.mp4").apply { writeBytes(ByteArray(info.videoLength.toInt()) { item.id.toByte() }) } },
+        preview,
         removeConvertedMarks,
     ).also { if (optIn) it.setDeleteOriginals(true) }
 
@@ -264,5 +267,47 @@ class MotionPhotoConvertTest {
         runBlocking { f.settle(runner) }
         until { vm.rows.value[confirmed.key] == CompressionRow.Completed }
         until { vm.visible.value?.map { it.key } == listOf(confirmed.key) }
+    }
+
+    /** A revoked grant throws SecurityException from the file open. The play fails with a message instead of a crash. */
+    @Test
+    fun aPreviewThatThrowsAnyExceptionShowsThePlayError() {
+        val (confirmed) = runBlocking { f.seed(motion(1, "PXL_1.MP.jpg")) }
+        analysis.motionPhotos[confirmed.key] = info(3_200_000)
+        val vm = model(f.runner(), preview = { _, _ -> throw SecurityException("grant revoked") })
+        until { vm.infos.value.containsKey(confirmed.key) }
+        vm.play(confirmed)
+        until { vm.playError.value }
+        assertEquals(null, vm.playingFile.value)
+    }
+
+    /** Every play writes the same cache file, so a second tap must not start a write while one runs or the player is open. */
+    @Test
+    fun aSecondPlayWaitsForTheFirstAndForThePlayerToClose() {
+        val (first, second) = runBlocking { f.seed(motion(1, "PXL_1.MP.jpg"), motion(2, "PXL_2.MP.jpg")) }
+        analysis.motionPhotos[first.key] = info(3_200_000)
+        analysis.motionPhotos[second.key] = info(3_200_000)
+        val hold = CompletableDeferred<Unit>()
+        val calls = mutableListOf<String>()
+        val vm = model(f.runner(), preview = { item, _ ->
+            calls += item.key
+            hold.await()
+            File(tmp.root, "preview.mp4").apply { writeBytes(byteArrayOf(item.id.toByte())) }
+        })
+        until { vm.infos.value.keys.containsAll(listOf(first.key, second.key)) }
+        vm.play(first)
+        until { calls.size == 1 }
+        vm.play(second)
+        idleMain()
+        assertEquals(listOf(first.key), calls)
+        hold.complete(Unit)
+        until { vm.playingFile.value != null }
+        vm.play(second)
+        idleMain()
+        assertEquals(listOf(first.key), calls)
+        vm.closePlayer()
+        vm.play(second)
+        until { calls.size == 2 }
+        assertEquals(listOf(first.key, second.key), calls)
     }
 }

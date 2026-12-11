@@ -1,10 +1,8 @@
 package com.sakshammittal.tidybyte.core.analysis.motion
 
-import androidx.exifinterface.media.ExifInterface
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.core.analysis.api.MotionPhotoInfo
 import com.sakshammittal.tidybyte.core.analysis.motion.MotionPhotoFixtures.ArraySource
-import com.sakshammittal.tidybyte.core.analysis.motion.MotionPhotoFixtures.MAKE
 import com.sakshammittal.tidybyte.core.analysis.motion.MotionPhotoFixtures.directory
 import com.sakshammittal.tidybyte.core.analysis.motion.MotionPhotoFixtures.exifPayload
 import com.sakshammittal.tidybyte.core.analysis.motion.MotionPhotoFixtures.item
@@ -15,22 +13,19 @@ import com.sakshammittal.tidybyte.core.analysis.motion.MotionPhotoFixtures.seedX
 import com.sakshammittal.tidybyte.core.analysis.motion.MotionPhotoFixtures.video
 import com.sakshammittal.tidybyte.core.analysis.motion.MotionPhotoFixtures.xmp
 import java.io.ByteArrayOutputStream
-import java.io.File
+import java.io.IOException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
-import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 
-/** Robolectric, because the ExifInterface variant needs the Android class. Every other test is plain byte work. */
+/** Plain byte work. */
 @RunWith(AndroidJUnit4::class)
 class MotionPhotoStripTest {
-    @get:Rule val tmp = TemporaryFolder()
-
     /** SAFE-10: the still is the original minus the video, byte for byte; its length is smaller by the video length. */
     @Test
     fun pixelStripRemovesExactlyTheVideo() {
@@ -105,15 +100,22 @@ class MotionPhotoStripTest {
         assertEquals(video.toList(), out.toByteArray().toList())
     }
 
+    /** The tool keeps an earlier parse. A file rewritten in place since then must fail with IOException, not crash. */
     @Test
-    fun exifInterfaceVariantRemovesTheVideoAndKeepsMake() {
-        val video = video(40)
-        val file = pixelFile(video)
-        val target = File(tmp.newFolder(), "stripped.jpg")
-        MotionPhotoStrip.writeWithExifInterface(ArraySource(file), parse(file)!!, target)
-        val bytes = target.readBytes()
-        assertNull(parse(bytes))
-        assertEquals(MAKE, ExifInterface(target).getAttribute(ExifInterface.TAG_MAKE))
+    fun writeVideoRejectsAnInfoFromAnEarlierVersionOfTheFile() {
+        val original = pixelFile(video(400))
+        val info = parse(original)!!
+        val shrunk = pixelFile(video(40))
+        for (changed in listOf(shrunk, jpeg(null, exif = true))) {
+            assertThrows(IOException::class.java) { MotionPhotoStrip.writeVideo(ArraySource(changed), info, ByteArrayOutputStream()) }
+        }
+    }
+
+    @Test
+    fun writeRejectsAVideoStartOutsideTheFile() {
+        val file = pixelFile(video(40))
+        val stale = MotionPhotoInfo(videoOffsetFromEnd = file.size + 10L, videoLength = 40, presentationTimestampUs = null)
+        assertThrows(IOException::class.java) { MotionPhotoStrip.write(ArraySource(file), stale, ByteArrayOutputStream()) }
     }
 
     private fun strip(file: ByteArray, info: MotionPhotoInfo): ByteArray {

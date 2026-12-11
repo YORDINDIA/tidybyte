@@ -15,7 +15,7 @@ class ReviewReasonPropertyTest {
     fun exposureWinsOverBlurWhateverTheVariance() = forAll { random, _ ->
         val quality = ImageQuality(
             random.nextFloat() * 400,
-            Exposure(random.nextFloat(), random.nextFloat(), random.nextFloat()),
+            Exposure(random.nextFloat()),
             BlurSensitivity.entries.random(random),
         )
         val reason = imageReason(quality) { random.nextFloat() }

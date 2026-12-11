@@ -12,6 +12,7 @@ import java.io.File
 import java.io.RandomAccessFile
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -159,6 +160,25 @@ class MotionPhotoParseTest {
     fun exifSegmentBeforeXmpIsSkipped() {
         val info = parse(jpeg(xmp(attrs = """GCamera:MicroVideo="1" GCamera:MicroVideoOffset="40"""", ), exif = true) + video(40))!!
         assertEquals(40L, info.videoLength)
+    }
+
+    /** The EXIF APP1 often holds a thumbnail of tens of KB. Only its first bytes are read to see that it is not XMP. */
+    @Test
+    fun aLargeExifSegmentIsNotReadInFull() {
+        val payload = MotionPhotoFixtures.exifPayload() + ByteArray(30_000)
+        val size = payload.size + 2
+        val exif = byteArrayOf(0xFF.toByte(), 0xE1.toByte(), (size shr 8).toByte(), size.toByte()) + payload
+        val withXmp = jpeg(xmp(attrs = """GCamera:MicroVideo="1" GCamera:MicroVideoOffset="40""""))
+        val file = withXmp.copyOfRange(0, 2) + exif + withXmp.copyOfRange(2, withXmp.size) + video(40)
+        val reads = mutableListOf<Int>()
+        val source = object : ByteSource by MotionPhotoFixtures.ArraySource(file) {
+            override fun read(offset: Long, count: Int): ByteArray {
+                reads += count
+                return MotionPhotoFixtures.ArraySource(file).read(offset, count)
+            }
+        }
+        assertEquals(40L, MotionPhotoParser.parse(source)!!.videoLength)
+        assertTrue(reads.toString(), reads.all { it < payload.size })
     }
 
     @Test

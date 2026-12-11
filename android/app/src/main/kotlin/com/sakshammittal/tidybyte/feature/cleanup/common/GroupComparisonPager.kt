@@ -253,7 +253,7 @@ private fun GroupComparisonPagerPreview() = TidyTheme {
             onSelectionChange = {},
             onSetKeeper = {},
             thumbnails = PreviewThumbnails,
-            quality = { ImageQuality(210f, Exposure(0.46f, 0f, 0f), BlurSensitivity.Medium) },
+            quality = { ImageQuality(210f, Exposure(0.46f), BlurSensitivity.Medium) },
         )
     }
 }

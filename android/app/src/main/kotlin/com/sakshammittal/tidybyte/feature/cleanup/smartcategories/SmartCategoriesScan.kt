@@ -133,11 +133,14 @@ class SmartCategoriesScanner(private val analyze: suspend (MediaItem, CategorySe
         fun of(engine: AnalysisEngine, thumbnails: ThumbnailLoader) = SmartCategoriesScanner { item, sensitivity ->
             traceSmart("TidyByte.Smart.decode") { thumbnails.decodeForAnalysis(item, ANALYSIS_EDGE) }?.let { bitmap ->
                 try {
-                    ContentSignals(
-                        traceSmart("TidyByte.Smart.labels") { engine.labels(bitmap, sensitivity.confidenceFloor) },
-                        traceSmart("TidyByte.Smart.text") { engine.text(bitmap).coverage },
-                        traceSmart("TidyByte.Smart.faces") { engine.faces(bitmap).largestFaceFraction },
-                    )
+                    val labels = traceSmart("TidyByte.Smart.labels") { engine.labels(bitmap, sensitivity.confidenceFloor) }
+                    val text = traceSmart("TidyByte.Smart.text") { engine.text(bitmap) }
+                    // A failed recognition is not "no text": the photo is unreadable, as iOS (`wasAnalyzed = result.succeeded`).
+                    if (!text.succeeded) {
+                        null
+                    } else {
+                        ContentSignals(labels, text.coverage, traceSmart("TidyByte.Smart.faces") { engine.faces(bitmap).largestFaceFraction })
+                    }
                 } finally {
                     bitmap.recycle()
                 }

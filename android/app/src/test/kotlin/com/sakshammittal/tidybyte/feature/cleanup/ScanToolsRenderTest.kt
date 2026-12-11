@@ -253,7 +253,7 @@ class ScanToolsRenderTest {
         media.library = blurryItems
         val scanner = BlurryScanner { item, sensitivity ->
             step()
-            measures[item.id]?.let { (variance, luma) -> ImageQuality(variance, Exposure(luma, 0f, 0f), sensitivity) }
+            measures[item.id]?.let { (variance, luma) -> ImageQuality(variance, Exposure(luma), sensitivity) }
         }
         val vm = BlurryViewModel(SavedStateHandle(), scans, media, access, flow, scope, preferences, scanner)
         var partial by mutableStateOf(false)
@@ -324,7 +324,7 @@ class ScanToolsRenderTest {
     fun blurryDeleteBarCountsTheOpenTabOnly() {
         media.library = blurryItems
         val scanner = BlurryScanner { item, sensitivity ->
-            measures[item.id]?.let { (variance, luma) -> ImageQuality(variance, Exposure(luma, 0f, 0f), sensitivity) }
+            measures[item.id]?.let { (variance, luma) -> ImageQuality(variance, Exposure(luma), sensitivity) }
         }
         val vm = BlurryViewModel(SavedStateHandle(), scans, media, access, flow, scope, preferences, scanner)
         composeRule.setContent { TidyTheme(Appearance.Light) { BlurryScreen(vm, scans, thumbnails, onBack = {}, onReviewInSwipe = {}) } }
@@ -348,7 +348,7 @@ class ScanToolsRenderTest {
     fun blurryScoreBarsReadTheirLabel() {
         media.library = blurryItems
         val scanner = BlurryScanner { item, sensitivity ->
-            measures[item.id]?.let { (variance, luma) -> ImageQuality(variance, Exposure(luma, 0f, 0f), sensitivity) }
+            measures[item.id]?.let { (variance, luma) -> ImageQuality(variance, Exposure(luma), sensitivity) }
         }
         val vm = BlurryViewModel(SavedStateHandle(), scans, media, access, flow, scope, preferences, scanner)
         composeRule.setContent { TidyTheme(Appearance.Light) { BlurryScreen(vm, scans, thumbnails, onBack = {}, onReviewInSwipe = {}) } }

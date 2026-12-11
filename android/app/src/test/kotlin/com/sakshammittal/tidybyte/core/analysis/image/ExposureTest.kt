@@ -35,24 +35,15 @@ class ExposureTest {
     }
 
     @Test
-    fun meanDecidesNotClipping() {
-        // Half black, half white: both ends clip, but the mean is mid-grey, so iOS flags neither.
+    fun halfBlackHalfWhiteIsNotFlagged() {
+        // Both ends clip, but the mean is mid-grey, so iOS flags neither.
         val split = exposure(IntArray(100) { if (it < 50) 0 else 255 })
         assertEquals(0.5f, split.meanLuminance, 1e-6f)
-        assertEquals(0.5f, split.shadowClipFraction, 0f)
-        assertEquals(0.5f, split.highlightClipFraction, 0f)
         assertFalse(split.isTooDark || split.isOverexposed)
     }
 
     @Test
-    fun clipThresholdsAreInclusive() {
-        val edges = exposure(intArrayOf(SHADOW_CLIP_LUMA, SHADOW_CLIP_LUMA + 1, HIGHLIGHT_CLIP_LUMA - 1, HIGHLIGHT_CLIP_LUMA))
-        assertEquals(0.25f, edges.shadowClipFraction, 0f)
-        assertEquals(0.25f, edges.highlightClipFraction, 0f)
-    }
-
-    @Test
     fun emptyReadsAsMidGrey() {
-        assertEquals(Exposure(0.5f, 0f, 0f), exposure(IntArray(0)))
+        assertEquals(Exposure(0.5f), exposure(IntArray(0)))
     }
 }

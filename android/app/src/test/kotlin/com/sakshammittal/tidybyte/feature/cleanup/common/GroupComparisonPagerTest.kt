@@ -54,7 +54,7 @@ class GroupComparisonPagerTest {
                     onSetKeeper = { group = group.copy(keeperKey = it.key) },
                     thumbnails = FakeThumbnailLoader(),
                     quality = {
-                        if (withQuality) ImageQuality(REFERENCE_SHARP_VARIANCE, Exposure(0.5f, 0f, 0f), BlurSensitivity.entries.first()) else null
+                        if (withQuality) ImageQuality(REFERENCE_SHARP_VARIANCE, Exposure(0.5f), BlurSensitivity.entries.first()) else null
                     },
                 )
             }
