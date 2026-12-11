@@ -79,7 +79,7 @@ Play asks for a declaration for `READ_MEDIA_IMAGES` and `READ_MEDIA_VIDEO`. Use 
 4. Open the Cleanup tab, then Duplicates. Select a group, then tap DELETE and confirm.
 5. For partial access, reinstall the app. On the Android prompt, choose the option to select photos. The system wording varies by Android version. Then open the Swipe tab. A banner offers Add More Photos.
 
-**MANAGE_MEDIA (optional).** Without this permission, each trash or move batch shows a system confirmation. The app explains the permission and offers to grant it. The app works without it. Demo: the card titled "Delete without the extra dialog?" has the button "Allow in Settings". Its location in the app is not yet confirmed on a device.
+**MANAGE_MEDIA (optional).** Without this permission, each trash or move batch shows a system confirmation. The app explains the permission and offers to grant it. The app works without it. Demo: Settings, then the "Media management" row (API 31+). Its text explains the permission, and a tap opens the system page that grants it.
 
 **ACCESS_MEDIA_LOCATION.** The app reads the original file so that a compressed copy keeps the location data. The location is not shown or sent anywhere.
 

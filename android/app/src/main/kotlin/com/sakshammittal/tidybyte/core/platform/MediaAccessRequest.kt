@@ -3,7 +3,6 @@ package com.sakshammittal.tidybyte.core.platform
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -43,8 +42,8 @@ enum class PermissionAsk {
 }
 
 /**
- * The media permission flows (PRD §1.4): the system dialog, the app's Settings page and, on API 31+, the "Media
- * management" page. Each result refreshes [AccessRepository]. Make one with [rememberMediaAccessRequest].
+ * The media permission flows (PRD §1.4): the system dialog and the app's Settings page. Each result refreshes
+ * [AccessRepository]. Make one with [rememberMediaAccessRequest].
  */
 @Stable
 class MediaAccessRequest internal constructor() {
@@ -57,7 +56,6 @@ class MediaAccessRequest internal constructor() {
 
     internal var launchPermissions: () -> Unit = {}
     internal var launchSettings: () -> Unit = {}
-    internal var launchManageMedia: (() -> Unit)? = null
     internal var askNow: suspend () -> PermissionAsk = { ask }
 
     /** Shows the system dialog. Under partial access (API 34+) it lets the user select more photos. */
@@ -68,13 +66,6 @@ class MediaAccessRequest internal constructor() {
     }
 
     fun openSettings() = launchSettings()
-
-    /** False below API 31, where "Media management" does not exist. */
-    val canRequestManageMedia: Boolean get() = launchManageMedia != null
-
-    fun requestManageMedia() {
-        launchManageMedia?.invoke()
-    }
 
     /** Reads [ask] again, for example on resume after the user came back from Settings. */
     suspend fun refreshAsk() {
@@ -122,11 +113,6 @@ fun rememberMediaAccessRequest(access: AccessRepository, preferences: Preference
         permissions.launch(access.mediaPermissions.toTypedArray())
     }
     request.launchSettings = { settings.launch(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri)) }
-    request.launchManageMedia = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        { settings.launch(Intent(Settings.ACTION_REQUEST_MANAGE_MEDIA, packageUri)) }
-    } else {
-        null
-    }
     LaunchedEffect(request) { request.refreshAsk() }
     return request
 }
