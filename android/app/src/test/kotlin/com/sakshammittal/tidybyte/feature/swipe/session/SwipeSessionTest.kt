@@ -429,6 +429,26 @@ class SwipeSessionTest {
     }
 
     @Test
+    fun keepAllAfterAnErrorClearsTheDeletionError() = runTest {
+        harness().started().swipe(DeckAction.Delete)
+        val failing = object : MediaMutations by h.mutations {
+            override suspend fun trash(items: Collection<MediaItem>) =
+                MutationResult(items.map { it.key }.toSet(), emptySet(), declined = false, error = IllegalStateException("Disk full"))
+        }
+        val vm = SwipeSessionViewModel(
+            SavedStateHandle(), SwipeFilter.AllMedia, "allMedia", h.media, h.deck, h.moves, failing,
+            CleanupDeleteFlow(h.media, h.access, failing, h.ledger), h.access, h.preferences, backgroundScope,
+        )
+        vm.idle()
+        vm.commit()!!.join()
+        assertEquals("Disk full", vm.deletionError)
+        vm.discardMarks()
+        assertTrue(vm.pending.isEmpty())
+        assertNull(vm.deletionError)
+        assertFalse(vm.deletionLookupUnavailable)
+    }
+
+    @Test
     fun safe13_aNewViewModelOnTheSameStateHasTheSameMarksUndoAndPosition() = runTest {
         val handle = SavedStateHandle()
         val first = harness().started(handle = handle)
@@ -495,6 +515,19 @@ class SwipeSessionTest {
         assertEquals(ExitTarget.Home, vm.exitTo)
         assertTrue(h.deck.markedKeys("allMedia").isEmpty())
         assertTrue(h.mutations.calls.none { it is Call.Trash })
+    }
+
+    @Test
+    fun aCommitThatLeavesAppliesTheMovesOnce() = runTest {
+        val vm = harness().started()
+        vm.swipe(DeckAction.Delete)
+        vm.file("Pictures/Trips/")
+        vm.finish(ExitTarget.Cleanup)
+        assertEquals(ExitReason.Cleanup, vm.exitDialog)
+        vm.commit()!!.join()
+        vm.idle()
+        assertEquals(ExitTarget.Cleanup, vm.exitTo)
+        assertEquals(listOf(Call.Trash(setOf(keys[0])), Call.ApplyMoves(vm.sessionId)), h.mutations.calls)
     }
 
     @Test

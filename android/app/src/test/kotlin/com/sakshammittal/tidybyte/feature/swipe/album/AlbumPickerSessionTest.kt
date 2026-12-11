@@ -3,6 +3,7 @@ package com.sakshammittal.tidybyte.feature.swipe.album
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.core.data.db.MoveState
 import com.sakshammittal.tidybyte.core.media.api.DeckDecision
+import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.api.SwipeDecision
 import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
 import com.sakshammittal.tidybyte.core.media.api.deckKey
@@ -92,6 +93,31 @@ class AlbumPickerSessionTest {
         testScheduler.advanceUntilIdle()
         assertEquals(1, h.mutations.calls.filterIsInstance<Call.ApplyMoves>().size)
         assertTrue(h.mutations.calls.none { it is Call.Trash })
+    }
+
+    @Test
+    fun theFolderListIsReadOncePerLibraryEpoch() = runTest {
+        var reads = 0
+        val harness = session()
+        val counting = object : MediaRepository by harness.media {
+            override suspend fun albums() = harness.media.albums().also { reads++ }
+        }
+        val vm = harness.session(media = counting).also { it.idle() }
+        assertNull(vm.albumFolders)
+        vm.decide(vm.top, DeckAction.Album)
+        testScheduler.advanceUntilIdle()
+        assertEquals(emptyList<String>(), vm.albumFolders)
+        vm.pickAlbum("Pictures/Trips/")!!.join()
+        assertEquals(listOf("Pictures/Trips/"), vm.albumFolders)
+        vm.decide(vm.top, DeckAction.Album)
+        testScheduler.advanceUntilIdle()
+        assertEquals(1, reads)
+        vm.dismissAlbum()
+        harness.media.emitChange()
+        vm.decide(vm.top, DeckAction.Album)
+        testScheduler.advanceUntilIdle()
+        assertEquals(2, reads)
+        assertEquals(listOf("Pictures/Trips/"), vm.albumFolders)
     }
 
     @Test

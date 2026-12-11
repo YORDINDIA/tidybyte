@@ -65,6 +65,31 @@ class SavedSessionTest {
     }
 
     @Test
+    fun manyRestoredMarksStayOutOfSavedStateAndComeBackFirstAfterProcessDeath() = runTest {
+        val old = (100L..5_100L).map { mediaItem(it, dateTakenMs = 1) }
+        harness(library + old)
+        old.forEachIndexed { i, item -> h.deck.record("allMedia", AssetFingerprint.of(item), DeckDecision.Marked, null, item.relativePath, "old", i.toLong()) }
+        val handle = SavedStateHandle()
+        val second = h.started(handle = handle)
+        assertEquals(old.map { it.key }, second.pending)
+        h.now = 1_000_000
+        second.swipe(DeckAction.Delete)
+        assertEquals(listOf(keys[0]), handle.get<ArrayList<String>>("marks"))
+        val third = h.started(handle = handle.restored())
+        assertEquals(old.map { it.key } + keys[0], third.pending)
+        assertEquals(keys.drop(1), third.cardKeys)
+        assertEquals(second.history, third.history)
+    }
+
+    @Test
+    fun aFewRestoredMarksStayInSavedState() = runTest {
+        harness().started().swipe(DeckAction.Delete)
+        val handle = SavedStateHandle()
+        h.started(handle = handle).swipe(DeckAction.Delete)
+        assertEquals(keys.take(2), handle.get<ArrayList<String>>("marks"))
+    }
+
+    @Test
     fun restoredMarksDropMissingFilesUnderFullAccess() = runTest {
         harness().deck.record("allMedia", AssetFingerprint("external_primary:99", 1, null, "IMG_99.jpg", "image/jpeg"), DeckDecision.Marked, null, "DCIM/Camera/", "old", 1)
         val vm = h.started()
@@ -150,6 +175,35 @@ class SavedSessionTest {
         assertTrue(largest.upcoming!!.isEmpty())
         assertFalse(largest.canStartOver)
         assertEquals(SessionEnd.Empty, largest.end)
+    }
+
+    @Test
+    fun notSwipedYetUndoAfterProcessDeathBringsTheKeptCardBack() = runTest {
+        val handle = SavedStateHandle()
+        harness().started(SwipeFilter.NotSwipedYet, handle = handle).swipe(DeckAction.Keep)
+        val second = h.started(SwipeFilter.NotSwipedYet, handle = handle.restored())
+        assertEquals(keys.drop(1), second.cardKeys)
+        second.undo()!!.join()
+        second.idle()
+        assertEquals(keys, second.cardKeys)
+        assertEquals(0, second.passed)
+        assertNull(h.record(keys[0]))
+    }
+
+    @Test
+    fun largestFirstUndoOfAnAlbumAfterProcessDeathBringsTheCardBack() = runTest {
+        val handle = SavedStateHandle()
+        val first = harness().started(SwipeFilter.LargestFirst, handle = handle)
+        val filed = first.top.key
+        first.decide(first.top, DeckAction.Album)
+        first.pickAlbum("Pictures/Trips/")!!.join()
+        val second = h.started(SwipeFilter.LargestFirst, handle = handle.restored())
+        assertFalse(filed in second.cardKeys)
+        second.undo()!!.join()
+        second.idle()
+        assertEquals(filed, second.top.key)
+        assertEquals(0, second.passed)
+        assertNull(h.moves.get(filed))
     }
 
     @Test

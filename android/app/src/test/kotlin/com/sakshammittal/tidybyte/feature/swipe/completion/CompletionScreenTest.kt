@@ -289,6 +289,19 @@ class CompletionScreenTest {
     }
 
     @Test
+    fun marksReadTheirFilesOnlyOnceTheGridOpens() {
+        val vm = open()
+        h!!.media.itemReads.clear()
+        vm.act { decide(top, DeckAction.Delete) }
+        vm.act { decide(top, DeckAction.Delete) }
+        composeRule.waitForIdle()
+        assertTrue(h!!.media.itemReads.isEmpty())
+        composeRule.onNodeWithContentDescription(text(R.string.review_marked_items), substring = true).performClick()
+        composeRule.awaitMain { composeRule.onAllNodesWithContentDescription(text(R.string.photo)).fetchSemanticsNodes().size == 2 }
+        assertEquals(listOf(library.take(2).map { it.key }.toSet()), h!!.media.itemReads)
+    }
+
+    @Test
     fun aFinishedSessionRecordsOneSuccessfulAction() {
         val vm = open(items = library.take(1))
         vm.act { decide(top, DeckAction.Keep) }
@@ -333,5 +346,22 @@ class CompletionScreenTest {
         assertEquals(listOf(Call.Trash(setOf(library[0].key))), h!!.mutations.calls.filterIsInstance<Call.Trash>())
         shown(text(R.string.session_complete))
         shown(text(R.string.share_tidybyte))
+    }
+
+    @Test
+    fun keepAllAfterAnErrorHidesTheErrorBanner() {
+        val vm = open(items = library.take(1), mutations = { harness ->
+            object : MediaMutations by harness.mutations {
+                override suspend fun trash(items: Collection<MediaItem>) =
+                    MutationResult(items.map { it.key }.toSet(), emptySet(), declined = false, error = IllegalStateException("Disk full"))
+            }
+        })
+        vm.act { decide(top, DeckAction.Delete) }
+        composeRule.onNodeWithText(plural(R.plurals.delete_n_item, 1)).performScrollTo().performClick()
+        composeRule.awaitMain { vm.deletionError != null && !vm.committing }
+        composeRule.onNodeWithText(text(R.string.deletion_error)).assertIsDisplayed()
+        composeRule.onNodeWithText(text(R.string.keep_all_items)).performScrollTo().performClick()
+        composeRule.awaitMain { vm.pending.isEmpty() }
+        absent(text(R.string.deletion_error))
     }
 }

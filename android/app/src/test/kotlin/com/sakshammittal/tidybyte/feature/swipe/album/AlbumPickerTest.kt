@@ -62,7 +62,7 @@ class AlbumPickerTest {
             Album("Pictures/", "Pictures", 1, "k5"),
             Album("Pictures/New/", "New", 0, null, pendingOnly = true),
         )
-        assertEquals(listOf("Pictures/family/", "Pictures/New/", "Pictures/Trips/"), picturesFolders(albums))
+        assertEquals(listOf("Pictures/family/", "Pictures/New/", "Pictures/Trips/"), picturesFolders(albums.map { it.relativePath }))
     }
 
     @Test
@@ -160,6 +160,12 @@ class AlbumPickerTest {
         assertEquals(0, count(text(R.string.recent)))
         composeRule.onNode(hasSetTextAction() and hasText("rec")).performTextReplacement("zzz")
         composeRule.onNodeWithText(text(R.string.try_a_different_search_term)).assertIsDisplayed()
+    }
+
+    @Test
+    fun loadingFoldersSaysLoadingAlbumsLikeTheHomeSheet() {
+        show(list = null)
+        composeRule.onNodeWithText(text(R.string.loading_albums_2)).assertIsDisplayed()
     }
 
     @Test

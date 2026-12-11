@@ -171,7 +171,10 @@ internal fun SwipeSession(
     val cards = vm.upcoming
     val completion = vm.showCompletion
     // The marked files, for the thumbnails, the sizes and the grid. Gone files drop out here; the commit handles them.
-    val marked by produceState(emptyList(), vm.pending) {
+    // Read only while the completion screen or the grid shows: a swipe never waits on it.
+    val showMarked = completion || reviewOpen
+    val marked by produceState(emptyList(), vm.pending, showMarked) {
+        if (!showMarked) return@produceState
         val found = media.items(vm.pending)
         value = vm.pending.mapNotNull(found::get)
     }
@@ -202,7 +205,8 @@ internal fun SwipeSession(
         marked = vm.pending.size,
         onReview = { reviewOpen = true }.takeIf { !completion },
         onExit = vm::requestExit.takeIf { !completion },
-        error = if (vm.deletionLookupUnavailable) stringResource(R.string.something_went_wrong) else vm.deletionError,
+        // With no mark left, Try Again has nothing to send.
+        error = (if (vm.deletionLookupUnavailable) stringResource(R.string.something_went_wrong) else vm.deletionError).takeIf { vm.pending.isNotEmpty() },
         onRetry = { vm.commit() },
         onDismissError = vm::dismissError,
         snackbar = snackbar,
@@ -234,12 +238,10 @@ internal fun SwipeSession(
             )
             cards.isEmpty() -> SessionEndPanel(
                 end = vm.end,
-                canUndo = vm.canUndo,
                 startOverBlocked = startOverBlocked,
                 onStartOver = { confirmStartOver = true },
                 onTryAgain = { vm.load() },
                 onLeave = vm::requestExit,
-                onUndo = { vm.undo() },
             )
             else -> SwipeCardDeck(
                 cards = cards.take(3),
@@ -306,7 +308,7 @@ internal fun SwipeSession(
     vm.albumFor?.let { item ->
         SessionAlbumPicker(
             item = item,
-            media = media,
+            folders = vm.albumFolders,
             recents = settings?.recentAlbumIds.orEmpty(),
             chatFolders = settings?.chatAlbumIDs,
             partialAccess = vm.partialAccess,
@@ -400,16 +402,11 @@ private fun DeletionErrorBanner(count: Int, reason: String, onRetry: () -> Unit,
 @Composable
 internal fun SessionEndPanel(
     end: SessionEnd,
-    canUndo: Boolean,
     startOverBlocked: Boolean,
     onStartOver: () -> Unit,
     onTryAgain: () -> Unit,
     onLeave: () -> Unit,
-    onUndo: () -> Unit,
 ) {
-    val undo: @Composable ColumnScope.() -> Unit = {
-        if (canUndo) TextButton(onClick = onUndo) { Text(stringResource(R.string.undo)) }
-    }
     when (end) {
         // The Custom list lived only in memory: after a process death nothing can rebuild it.
         SessionEnd.Lost -> EndPanel(
@@ -425,7 +422,6 @@ internal fun SessionEndPanel(
             stringResource(R.string.you_ve_already_swiped_through_all_your_photos_try_all_media),
         ) {
             Button(onClick = onLeave) { Text(stringResource(R.string.try_another_filter)) }
-            undo()
         }
         SessionEnd.CaughtUp -> EndPanel(
             R.drawable.ic_check_circle,
@@ -441,7 +437,6 @@ internal fun SessionEndPanel(
                     textAlign = TextAlign.Center,
                 )
             }
-            undo()
         }
         SessionEnd.Empty -> EndPanel(
             R.drawable.ic_check_circle,
@@ -449,7 +444,6 @@ internal fun SessionEndPanel(
             stringResource(R.string.no_more_photos_to_review_with_this_filter),
         ) {
             Button(onClick = onTryAgain) { Text(stringResource(R.string.try_again)) }
-            undo()
         }
     }
 }

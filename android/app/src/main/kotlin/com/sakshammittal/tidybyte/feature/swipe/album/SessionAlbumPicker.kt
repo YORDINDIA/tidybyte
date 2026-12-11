@@ -30,7 +30,6 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -46,16 +45,14 @@ import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.designsystem.component.EmptyState
 import com.sakshammittal.tidybyte.core.designsystem.theme.LocalTidyColors
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
-import com.sakshammittal.tidybyte.core.media.api.Album
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaQueries
-import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 
 private const val PICTURES = "Pictures/"
 
-/** The `Pictures/<name>/` folders, by name. Queued-move targets count: a New Album from earlier in the session shows. */
-internal fun picturesFolders(albums: List<Album>): List<String> =
-    albums.map { it.relativePath }
+/** The `Pictures/<name>/` folders of [paths], by name. Queued-move targets count: a New Album from earlier in the session shows. */
+internal fun picturesFolders(paths: List<String>): List<String> =
+    paths
         .filter { path -> path.startsWith(PICTURES, ignoreCase = true) && path.length > PICTURES.length && path.dropLast(1).indexOf('/', PICTURES.length) < 0 }
         .distinctBy { it.lowercase() }
         .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER, ::folderName))
@@ -98,13 +95,14 @@ internal fun chatApp(item: MediaItem, chatFolders: Set<String>?): String? {
 /**
  * The swipe album picker (PRD §2.6, `AlbumPickerSheet.swift`): recent folders first, then the folders under `Pictures`,
  * search and New Album. A pick only queues a move; nothing is written before the session ends (SAFE-14). [recents] are
- * `RELATIVE_PATH`s, newest first. Dismiss puts the card back on top; "Keep Without Album" keeps it.
+ * `RELATIVE_PATH`s, newest first; [folders] is null while the session loads them. Dismiss puts the card back on top;
+ * "Keep Without Album" keeps it.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SessionAlbumPicker(
     item: MediaItem,
-    media: MediaRepository,
+    folders: List<String>?,
     recents: List<String>,
     chatFolders: Set<String>?,
     partialAccess: Boolean,
@@ -112,7 +110,6 @@ fun SessionAlbumPicker(
     onKeepWithoutAlbum: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val folders by produceState<List<String>?>(null, media) { value = picturesFolders(media.albums()) }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         AlbumPickerContent(item, folders, recents, chatFolders, partialAccess, onPick, onKeepWithoutAlbum)
     }
@@ -172,7 +169,7 @@ internal fun AlbumPickerContent(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 CircularProgressIndicator(Modifier.size(24.dp))
-                Text(stringResource(R.string.loading_albums), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.loading_albums_2), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             else -> FolderList(folders, recents, query, onPick, Modifier.weight(1f, fill = false))
         }

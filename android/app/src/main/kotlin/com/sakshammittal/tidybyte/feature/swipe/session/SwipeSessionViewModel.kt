@@ -34,6 +34,7 @@ import com.sakshammittal.tidybyte.core.media.burst.Burst
 import com.sakshammittal.tidybyte.core.media.burst.BurstGrouping
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
 import com.sakshammittal.tidybyte.core.media.delete.DeleteOutcome
+import com.sakshammittal.tidybyte.feature.swipe.album.picturesFolders
 import com.sakshammittal.tidybyte.feature.swipe.deck.DeckAction
 import com.sakshammittal.tidybyte.feature.swipe.deck.DeckCard
 import com.sakshammittal.tidybyte.feature.swipe.decks.WorstShotsInvalidated
@@ -150,6 +151,10 @@ class SwipeSessionViewModel(
     var albumFor by mutableStateOf<MediaItem?>(null)
         private set
 
+    /** The album picker's `Pictures` folders: one library read per epoch, null until the first Album decision loads them. */
+    var albumFolders by mutableStateOf<List<String>?>(null)
+        private set
+
     var committing by mutableStateOf(false)
         private set
 
@@ -236,9 +241,17 @@ class SwipeSessionViewModel(
     private var worstCards: List<DeckCard>? = null
     private var worstLoad: Job? = null
     private var marksRestored = false
+
+    /** A saved deck's marks from earlier sessions: Room holds them, so a long list leaves them out of saved state. */
+    private val restoredMarks = HashSet<String>()
     private var undoHints: Int? = null
     private var reasonKey: String? = null
     private var reasonJob: Job? = null
+    private var foldersEpoch: Int? = null
+    private var foldersJob: Job? = null
+
+    /** Folders picked this session: a New Album shows in the next picker before its move applies. */
+    private val pickedFolders = mutableListOf<String>()
 
     /** Builds the deck again: the first load, Try Again. */
     fun load(): Job {
@@ -272,7 +285,10 @@ class SwipeSessionViewModel(
 
     fun decide(item: MediaItem, action: DeckAction): Job? = when (action) {
         // The deck parks the card; the picker decides (PRD §2.6).
-        DeckAction.Album -> null.also { albumFor = item }
+        DeckAction.Album -> null.also {
+            albumFor = item
+            loadAlbumFolders()
+        }
         DeckAction.Delete -> mark(item)
         DeckAction.Keep -> settle(item, DeckDecision.Keep, SwipeDecision.Kept, null)
         DeckAction.Skip -> settle(item, DeckDecision.Skip, SwipeDecision.Skipped, null)
@@ -284,6 +300,8 @@ class SwipeSessionViewModel(
         albumFor = null
         val recents = (listOf(relativePath) + settings.value?.recentAlbumIds.orEmpty()).distinctBy { it.lowercase() }.take(MAX_RECENTS)
         appScope.launch { preferences.set(PrefKeys.recentAlbumIds, recents.joinToString("\n")) }
+        pickedFolders += relativePath
+        albumFolders = albumFolders?.let { picturesFolders(it + relativePath) }
         return settle(item, DeckDecision.Album, SwipeDecision.AddedToAlbum, relativePath)
     }
 
@@ -362,8 +380,8 @@ class SwipeSessionViewModel(
             } finally {
                 committing = false
             }
-            // iOS leaves only once nothing is pending: a declined or failed batch keeps the user here.
-            if (reason?.leavesAfterDelete == true && pending.isEmpty()) leave(reason.target)
+            // iOS leaves only once nothing is pending: a declined or failed batch keeps the user here. commitNow applied the moves.
+            if (reason?.leavesAfterDelete == true && pending.isEmpty()) leave(reason.target, applyMoves = false)
         }
     }
 
@@ -438,6 +456,8 @@ class SwipeSessionViewModel(
         val gone = keys.toSet() intersect pending.toSet()
         if (gone.isEmpty()) return
         savePending(pending.filterNot { it in gone })
+        // Nothing left to retry: the "Deletion Error" banner goes with the last mark.
+        if (pending.isEmpty()) dismissError()
         history = saveHistory(history.filterNot { it.kind == DeckDecision.Marked && it.key in gone })
         serial(appScope) { deckKey?.let { deck.remove(gone, it) } }
     }
@@ -474,10 +494,11 @@ class SwipeSessionViewModel(
     }
 
     private suspend fun loadNow(isCurrent: () -> Boolean = { true }) {
-        val cards = cards()
+        val (all, cards) = cards()
         val decided = deckKey?.let { deck.decisions(it) }.orEmpty()
         if (!isCurrent()) throw WorstShotsInvalidated()
-        base = cards.associateBy { it.item.key }
+        // Swiped cards stay in [base]: an undo restored after a process death brings them back.
+        base = all.associateBy { it.item.key }
         baseCount = cards.size
         if (deckKey != null && !marksRestored) {
             val marked = decided.filter { it.decision == DeckDecision.Marked }.map { it.assetKey }
@@ -490,6 +511,15 @@ class SwipeSessionViewModel(
         if (!isCurrent()) throw WorstShotsInvalidated()
         val hidden = decided.mapTo(HashSet()) { it.assetKey } + pending
         show(cards.filterNot { it.item.key in hidden })
+    }
+
+    /** A full library read, so it runs again only after the library changes. */
+    private fun loadAlbumFolders() {
+        val epoch = media.epoch.value
+        if (epoch == foldersEpoch) return
+        foldersEpoch = epoch
+        foldersJob?.cancel()
+        foldersJob = viewModelScope.launch { albumFolders = picturesFolders(media.albums().map { it.relativePath } + pickedFolders) }
     }
 
     private fun clearWorstDeck() {
@@ -530,8 +560,9 @@ class SwipeSessionViewModel(
         }
     }
 
-    private suspend fun cards(): List<DeckCard> {
-        if (filter == SwipeFilter.WorstShots) return worstCards.orEmpty()
+    /** Every card the filter yields, then the ones Not Swiped Yet and Largest First still show. */
+    private suspend fun cards(): Pair<List<DeckCard>, List<DeckCard>> {
+        if (filter == SwipeFilter.WorstShots) return worstCards.orEmpty().let { it to it }
         val items = when (filter) {
             is SwipeFilter.Custom -> {
                 // The handoff gives its list once; Try Again and Start Over reuse it. Null: it died with the process.
@@ -543,7 +574,7 @@ class SwipeSessionViewModel(
         }
         val unswiped = filter == SwipeFilter.NotSwipedYet || filter == SwipeFilter.LargestFirst
         val swiped = if (unswiped) deck.swipedKeys().toHashSet() else emptySet()
-        return withContext(Dispatchers.Default) { deckCards(items, swiped) }
+        return withContext(Dispatchers.Default) { allAndUnswipedCards(items, swiped) }
     }
 
     /** A saved deck's marks come back once per session (`SwipeSessionViewModel.swift:380-404`). */
@@ -554,7 +585,10 @@ class SwipeSessionViewModel(
         // Partial access hides files that still exist: only full access proves a file is gone (SAFE-17).
         if (access.state.value.media == MediaAccess.Full) deck.removeEverywhere(marked.filterNot { it in found })
         if (!isCurrent()) throw WorstShotsInvalidated()
-        savePending(pending + marked.filter { it in found && it !in pending })
+        // Older than this session's marks, which saved state kept through a process death.
+        val back = marked.filter { it in found && it !in pending }
+        restoredMarks += back
+        savePending(back + pending)
         return true
     }
 
@@ -563,6 +597,7 @@ class SwipeSessionViewModel(
         // A new mark needs a decision again (`SwipeSessionViewModel.swift:570`).
         savedForLater = false
         handle[LATER] = false
+        restoredMarks -= item.key
         savePending(pending - item.key + item.key)
         val hints = undoHints ?: settings.value?.swipeUndoHintCount ?: 0
         undoHints = hints + 1
@@ -649,10 +684,10 @@ class SwipeSessionViewModel(
         }
     }
 
-    private fun leave(target: ExitTarget) {
+    private fun leave(target: ExitTarget, applyMoves: Boolean = true) {
         exitDialog = null
         // Any exit applies this session's moves (PRD §2.6).
-        serial(appScope) { mutations.applyPendingMoves(sessionId) }
+        if (applyMoves) serial(appScope) { mutations.applyPendingMoves(sessionId) }
         exitTo = target
     }
 
@@ -695,7 +730,9 @@ class SwipeSessionViewModel(
 
     private fun savePending(keys: List<String>) {
         pending = keys
-        handle[MARKS] = ArrayList(keys)
+        // Past MAX_SAVED_MARKS (Binder limit) the restored marks stay out: restoreSavedMarks reads them from Room again.
+        // shortcut: an unsaved deck keeps every mark in saved state; only one session's swipes fill it, pack the keys into LongArrays if a session nears 10k marks.
+        handle[MARKS] = ArrayList(if (keys.size <= MAX_SAVED_MARKS) keys else keys.filterNot { it in restoredMarks })
     }
 
     private fun savePassed(count: Int) {
@@ -768,6 +805,7 @@ class SwipeSessionViewModel(
         const val RECORDED = "recordedSuccess"
         const val MAX_RECENTS = 5
         const val MAX_HISTORY = 300
+        const val MAX_SAVED_MARKS = 5_000
         const val LONG_HINTS = 3
         const val REASON_DELAY_MS = 300L
     }
@@ -777,15 +815,23 @@ class SwipeSessionViewModel(
  * One card per burst (PRD §2.8), in the order of [items]: the keeper stands for its frames. [swiped] leaves out
  * swiped keys and every burst with a swiped frame (`SwipeSessionViewModel.swift:520-526`).
  */
-internal fun deckCards(items: List<MediaItem>, swiped: Set<String>): List<DeckCard> {
+internal fun deckCards(items: List<MediaItem>, swiped: Set<String>): List<DeckCard> = allAndUnswipedCards(items, swiped).second
+
+/** [deckCards] without and with [swiped], from one burst grouping. */
+internal fun allAndUnswipedCards(items: List<MediaItem>, swiped: Set<String>): Pair<List<DeckCard>, List<DeckCard>> {
     // shortcut: OEM name groups only, the dHash time-run check (PRD §1.3 rule 3) is too slow at deck start; add it when a scan caches burst runs.
     val bursts = BurstGrouping.groups(items) { false }
     val burstOf = HashMap<String, Burst>()
     bursts.forEach { burst -> burst.frames.forEach { burstOf[it.key] = burst } }
     val swipedBursts = bursts.filter { burst -> burst.frames.any { it.key in swiped } }.mapTo(HashSet()) { it.id }
-    return items.mapNotNull { item ->
+    val all = ArrayList<DeckCard>()
+    val unswiped = ArrayList<DeckCard>()
+    items.forEach { item ->
         val burst = burstOf[item.key]
-        val hidden = item.key in swiped || burst != null && (burst.keeper.key != item.key || burst.id in swipedBursts)
-        if (hidden) null else DeckCard(item, isBurst = burst != null, isMotionPhoto = MediaQueries.isMotionPhoto(item))
+        if (burst != null && burst.keeper.key != item.key) return@forEach
+        val card = DeckCard(item, isBurst = burst != null, isMotionPhoto = MediaQueries.isMotionPhoto(item))
+        all += card
+        if (item.key !in swiped && (burst == null || burst.id !in swipedBursts)) unswiped += card
     }
+    return all to unswiped
 }

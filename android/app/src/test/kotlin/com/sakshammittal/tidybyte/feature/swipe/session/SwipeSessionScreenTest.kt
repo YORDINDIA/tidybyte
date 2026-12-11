@@ -157,7 +157,7 @@ class SwipeSessionScreenTest {
                         )
                         state == 6 -> Box(Modifier)
                         state == 7 -> ExitDialog(3, saved = true, onDelete = {}, onKeepForLater = {}, onKeepAll = {}, onCancel = {})
-                        end != null -> SessionEndPanel(end, canUndo = true, startOverBlocked = end == SessionEnd.CaughtUp, {}, {}, {}, {})
+                        end != null -> SessionEndPanel(end, startOverBlocked = end == SessionEnd.CaughtUp, {}, {}, {})
                         else -> Box(Modifier)
                     }
                 }

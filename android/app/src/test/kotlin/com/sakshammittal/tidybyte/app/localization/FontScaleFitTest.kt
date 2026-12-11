@@ -477,19 +477,17 @@ class FontScaleFitTest {
     /** The end-of-session panel: the lost session, and the caught-up session with and without a blocked restart. */
     private fun sessionEndClips() {
         val states = listOf(
-            Triple(SessionEnd.Lost, false, false),
-            Triple(SessionEnd.CaughtUp, false, false),
-            Triple(SessionEnd.CaughtUp, false, true),
+            SessionEnd.Lost to false,
+            SessionEnd.CaughtUp to false,
+            SessionEnd.CaughtUp to true,
         )
-        val scan = scanStates(states) { (end, canUndo, blocked) ->
+        val scan = scanStates(states) { (end, blocked) ->
             SessionEndPanel(
                 end = end,
-                canUndo = canUndo,
                 startOverBlocked = blocked,
                 onStartOver = {},
                 onTryAgain = {},
                 onLeave = {},
-                onUndo = {},
             )
         }
         scan.assertFits(
