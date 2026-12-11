@@ -56,6 +56,7 @@ import com.sakshammittal.tidybyte.feature.cleanup.motionphotos.MotionPhotoScreen
 import com.sakshammittal.tidybyte.feature.cleanup.motionphotos.MotionPhotoViewModel
 import com.sakshammittal.tidybyte.feature.cleanup.photocompression.PhotoCompressionScreen
 import com.sakshammittal.tidybyte.feature.cleanup.photocompression.PhotoPreset
+import com.sakshammittal.tidybyte.feature.cleanup.photocompression.labelRes
 import com.sakshammittal.tidybyte.feature.cleanup.screenrecordings.ScreenRecordingsScreen
 import com.sakshammittal.tidybyte.feature.cleanup.screenshots.ScreenshotsScreen
 import com.sakshammittal.tidybyte.feature.cleanup.similar.SimilarScreen
@@ -247,7 +248,8 @@ private fun Destination(route: Route, navigator: Navigator, access: AccessGateSt
                 onOpenGooglePhotos = { navigator.push(Route.GooglePhotos) }.takeIf { c.googlePhotos != null },
                 onOpenLicenses = { navigator.push(Route.Licenses) },
                 videoPresets = VideoPreset.entries.map { PresetChoice(it.id, it.label) },
-                photoPresetIds = PhotoPreset.qualities.map { it.id },
+                photoPresets = PhotoPreset.qualities.map { PresetChoice(it.id, it.labelRes()!!) },
+                movesQueued = c.moves.queuedCount,
             )
         }
         Route.Onboarding -> {

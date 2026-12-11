@@ -25,7 +25,9 @@ import com.sakshammittal.tidybyte.core.work.snapshot.ReclaimBucket
 import com.sakshammittal.tidybyte.core.work.snapshot.ReclaimKind
 import com.sakshammittal.tidybyte.fakes.mediaItem
 import java.time.LocalDate
+import com.sakshammittal.tidybyte.core.platform.Formatters
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -45,7 +47,6 @@ class StorageDashboardRenderTest {
         stats = LibraryStats.build(storageLibrary, 10_000_000, storageDevice),
         byYear = StorageBucketer.byYear(storageLibrary),
         bySource = StorageBucketer.bySource(storageLibrary),
-        sizeUnknown = false,
     )
     private val loaded = StorageDashboardState(
         figures = figures,
@@ -188,6 +189,40 @@ class StorageDashboardRenderTest {
         scrollToItem(5)
         composeRule.onNodeWithText(text(R.string.storage_by_year)).performClick()
         assertEquals(listOf(BreakdownMode.Year), modes)
+    }
+
+    /** SAFE-19: each total with an item of unknown size says so, not only the donut. */
+    @Test
+    fun everyTotalWithAnUnknownSizeSaysSizeUnknownSAFE19() {
+        val library = storageLibrary + mediaItem(9, "Screenshot_9.png", "Pictures/Screenshots/", "image/png", 0)
+        val unknown = LibraryFigures.build(library, 10_000_000, storageDevice)
+        val trashed = listOf(TrashedItem(mediaItem(7, "IMG_7.jpg", sizeBytes = 0), 1_900_000_000L))
+        show(state = loaded.copy(figures = unknown, trashed = trashed))
+        val label = text(R.string.storage_size_unknown)
+        // The donut and the Screenshots legend row, at least.
+        scrollToItem(1)
+        assertTrue(composeRule.onAllNodesWithText(label).fetchSemanticsNodes().size >= 2)
+        scrollToItem(2)
+        composeRule.onNodeWithText(context.getString(R.string.storage_win_free_up, label)).assertIsDisplayed()
+        scrollToItem(4)
+        composeRule.onNodeWithText(context.resources.getQuantityString(R.plurals.storage_trash_detail, 1, 1, label)).assertIsDisplayed()
+    }
+
+    /** Partial access: the library holds only the selected items, so the bar shows used and free only. */
+    @Test
+    fun partialAccessHidesTheMediaSplit() {
+        show(state = loaded.copy(partial = true))
+        assertTrue(composeRule.onAllNodesWithText(text(R.string.storage_apps_and_other)).fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test
+    fun theMediaSplitCountsOnlyThePrimaryVolume() {
+        val sd = mediaItem(8, "IMG_8.jpg", sizeBytes = 900_000_000, volume = "1234-abcd")
+        val split = LibraryFigures.build(storageLibrary + sd, 10_000_000, storageDevice)
+        show(state = loaded.copy(figures = split))
+        val primary = storageLibrary.sumOf { it.sizeBytes }
+        composeRule.onNodeWithText(Formatters.fileSize(context, primary)).assertIsDisplayed()
+        composeRule.onNodeWithText(Formatters.fileSize(context, storageDevice.usedBytes - primary)).assertIsDisplayed()
     }
 
     @Test

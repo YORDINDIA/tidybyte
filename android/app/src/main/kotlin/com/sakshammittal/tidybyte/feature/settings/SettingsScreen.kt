@@ -16,12 +16,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.selection.toggleable
 import androidx.annotation.StringRes
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
@@ -45,6 +48,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
@@ -67,11 +71,12 @@ import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
 import com.sakshammittal.tidybyte.core.media.api.deckKey
 import com.sakshammittal.tidybyte.feature.settings.review.Feedback
-import com.sakshammittal.tidybyte.feature.settings.review.ReviewMilestoneOnResume
 import com.sakshammittal.tidybyte.feature.settings.review.StoreLinks
 import com.sakshammittal.tidybyte.feature.settings.review.feedbackMail
 import com.sakshammittal.tidybyte.feature.settings.review.shareMessage
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
@@ -99,11 +104,13 @@ fun SettingsScreen(
     onOpenGooglePhotos: (() -> Unit)?,
     onOpenLicenses: () -> Unit,
     videoPresets: List<PresetChoice>,
-    photoPresetIds: List<String>,
+    photoPresets: List<PresetChoice>,
+    movesQueued: Flow<Int> = flowOf(0),
 ) {
     val vm = viewModel {
-        SettingsViewModel(preferences, access, resetSwipeHistory, removeSavedScans, writeSnapshot, applyReminders, appScope)
+        SettingsViewModel(preferences, access, resetSwipeHistory, removeSavedScans, writeSnapshot, applyReminders, appScope, movesQueued)
     }
+    val queuedMoves by movesQueued.collectAsStateWithLifecycle(0)
     val settings by vm.settings.collectAsStateWithLifecycle()
     val permissions by vm.permissions.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
@@ -125,7 +132,8 @@ fun SettingsScreen(
         access = permissions,
         language = language,
         videoPresets = videoPresets,
-        photoPresetIds = photoPresetIds,
+        photoPresets = photoPresets,
+        queuedMoves = queuedMoves,
         notificationsBlocked = notificationsBlocked,
         rateAvailable = rateAvailable,
         feedbackAvailable = feedbackAvailable,
@@ -192,7 +200,7 @@ fun SettingsContent(
     onOpenRecentlyDeleted: () -> Unit,
     onOpenGooglePhotos: (() -> Unit)?,
     videoPresets: List<PresetChoice>,
-    photoPresetIds: List<String>,
+    photoPresets: List<PresetChoice>,
     notificationsBlocked: Boolean,
     rateAvailable: Boolean,
     feedbackAvailable: Boolean,
@@ -205,6 +213,7 @@ fun SettingsContent(
     onSupport: () -> Unit,
     modifier: Modifier = Modifier,
     googleFlavor: Boolean = BuildConfig.FLAVOR == "google",
+    queuedMoves: Int = 0,
 ) {
     var dialog by rememberSaveable { mutableStateOf<SettingDialog?>(null) }
     Scaffold(
@@ -337,7 +346,7 @@ fun SettingsContent(
             item {
                 SettingRow(
                     title = stringResource(R.string.default_preset),
-                    value = stringResource(photoPresetLabel(settings.defaultPhotoCompressionPreset)),
+                    value = stringResource(photoPresets.current(settings.defaultPhotoCompressionPreset).label),
                     onClick = { dialog = SettingDialog.PhotoPreset },
                 )
             }
@@ -385,10 +394,13 @@ fun SettingsContent(
 
             item { Header(R.string.settings_section_data) }
             item {
+                // A reset would bring an item with a queued move back into Not Swiped Yet (PRD §2.8, §6.1).
                 SettingRow(
                     title = stringResource(R.string.reset_swipe_sessions),
                     value = null,
                     onClick = { dialog = SettingDialog.ResetSwipe },
+                    supporting = if (queuedMoves > 0) pluralStringResource(R.plurals.access_n_moves_waiting, queuedMoves, queuedMoves) else null,
+                    enabled = queuedMoves == 0,
                 )
             }
             item {
@@ -437,7 +449,7 @@ fun SettingsContent(
         SettingDialog.Language -> ChoiceDialog(
             title = stringResource(R.string.language),
             options = listOf("" to stringResource(R.string.automatic)) + LANGUAGE_TAGS.map { it to nativeName(it) },
-            selected = language,
+            selected = languageOption(language),
             onSelect = onLanguage,
             onDismiss = { dialog = null },
         )
@@ -479,8 +491,8 @@ fun SettingsContent(
         )
         SettingDialog.PhotoPreset -> ChoiceDialog(
             title = stringResource(R.string.photo_compression),
-            options = photoPresetIds.map { it to stringResource(photoPresetLabel(it)) },
-            selected = settings.defaultPhotoCompressionPreset,
+            options = photoPresets.map { it.id to stringResource(it.label) },
+            selected = photoPresets.current(settings.defaultPhotoCompressionPreset).id,
             onSelect = { actions.write(PrefKeys.defaultPhotoCompressionPreset, it) },
             onDismiss = { dialog = null },
         )
@@ -540,14 +552,24 @@ private fun LinkRow(icon: Int, title: Int, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SettingRow(title: String, value: String?, onClick: (() -> Unit)?, supporting: String? = null) {
+private fun SettingRow(title: String, value: String?, onClick: (() -> Unit)?, supporting: String? = null, enabled: Boolean = true) {
     val text = listOfNotNull(value, supporting).joinToString("\n")
+    val colors = if (enabled) {
+        ListItemDefaults.colors()
+    } else {
+        val disabled = MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_ALPHA)
+        ListItemDefaults.colors(headlineColor = disabled, supportingColor = disabled)
+    }
     ListItem(
         headlineContent = { Text(title) },
         supportingContent = if (text.isNotEmpty()) ({ Text(text) }) else null,
-        modifier = if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier,
+        colors = colors,
+        modifier = if (onClick != null) Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick) else Modifier,
     )
 }
+
+/** Material's disabled content alpha. */
+private const val DISABLED_ALPHA = 0.38f
 
 @Composable
 private fun ToggleRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit, supporting: String? = null) {
@@ -597,7 +619,8 @@ private fun ChoiceDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column {
+            // The language list is taller than a phone dialog.
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 options.forEach { (value, label) ->
                     ListItem(
                         headlineContent = { Text(label) },
@@ -666,16 +689,18 @@ data class PresetChoice(val id: String, @param:StringRes val label: Int)
 /** The preset a stored id names. An unknown id falls back to the first preset, as `VideoPreset.of` does. */
 private fun List<PresetChoice>.current(id: String?): PresetChoice = firstOrNull { it.id == id } ?: first()
 
-private fun photoPresetLabel(id: String): Int = when (id) {
-    "balanced" -> R.string.balanced
-    "space" -> R.string.space_saver
-    else -> R.string.high_quality
-}
-
 /** The language's own name, as the language picker shows it, for example "Deutsch". */
 private fun nativeName(tag: String): String = Locale.forLanguageTag(tag).let { it.getDisplayName(it) }
 
-private fun languageLabel(tag: String): String = if (tag.isEmpty()) "" else nativeName(tag)
+@Composable
+private fun languageLabel(tag: String): String = if (tag.isEmpty()) stringResource(R.string.automatic) else nativeName(tag)
+
+/**
+ * The [LANGUAGE_TAGS] entry for the stored [tag], or [tag] itself. The platform reads Hebrew back as "he", but the
+ * resources and the list use "iw".
+ */
+internal fun languageOption(tag: String): String =
+    LANGUAGE_TAGS.firstOrNull { Locale.forLanguageTag(it).toLanguageTag() == Locale.forLanguageTag(tag).toLanguageTag() } ?: tag
 
 private fun dayLabel(isoDay: Int): String = DayOfWeek.of(isoDay).getDisplayName(TextStyle.FULL, Locale.getDefault())
 
@@ -701,7 +726,11 @@ private fun SettingsPreview() {
                 PresetChoice("720p", R.string.cleanup_preset_720p),
                 PresetChoice("480p", R.string.cleanup_preset_480p),
             ),
-            photoPresetIds = listOf("high", "balanced", "space"),
+            photoPresets = listOf(
+                PresetChoice("high", R.string.high_quality),
+                PresetChoice("balanced", R.string.balanced),
+                PresetChoice("space", R.string.space_saver),
+            ),
             notificationsBlocked = false,
             rateAvailable = true,
             feedbackAvailable = true,

@@ -69,6 +69,7 @@ import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.platform.Formatters
 import com.sakshammittal.tidybyte.core.work.snapshot.DeviceStorage
 import com.sakshammittal.tidybyte.core.work.snapshot.DeviceStorageSource
+import com.sakshammittal.tidybyte.core.work.snapshot.LibraryKind
 import com.sakshammittal.tidybyte.core.work.snapshot.LibraryStats
 import com.sakshammittal.tidybyte.core.work.snapshot.ReclaimBucket
 import com.sakshammittal.tidybyte.core.work.snapshot.ReclaimKind
@@ -146,7 +147,7 @@ fun StorageDashboardContent(
             item { DeviceSection(state, onOpenStorageSettings) }
             state.figures?.let { figures ->
                 item { LibrarySection(figures, onOpenTool) }
-                item { WinsSection(figures.stats.buckets, onOpenTool, onOpenSwipe) }
+                item { WinsSection(figures.stats.buckets, figures.unknownWins, onOpenTool, onOpenSwipe) }
             }
             item { SavingsRow(state, onOpenActivity) }
             item { TrashRow(state, onOpenRecentlyDeleted) }
@@ -169,7 +170,10 @@ fun StorageDashboardContent(
 @Composable
 private fun DeviceSection(state: StorageDashboardState, onOpenStorageSettings: () -> Unit) {
     val device = state.device ?: return
-    val media = state.figures?.stats?.mediaBytes ?: 0L
+    // The device figures cover the primary volume only. Under partial access the library is only the selected items,
+    // so "Apps and other" would take in the rest: show used and free only.
+    val split = state.figures?.takeIf { !state.partial }
+    val media = split?.primaryMediaBytes ?: 0L
     val other = (device.usedBytes - media).coerceAtLeast(0L)
     Column(Modifier.padding(horizontal = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         Text(stringResource(R.string.storage_used, Formatters.fileSize(LocalContext.current, device.usedBytes)), style = MaterialTheme.typography.titleLarge)
@@ -189,11 +193,19 @@ private fun DeviceSection(state: StorageDashboardState, onOpenStorageSettings: (
         val otherColor = MaterialTheme.colorScheme.tertiary
         val trackColor = MaterialTheme.colorScheme.surfaceVariant
         StorageBar(
-            segments = listOf(media to mediaColor, other to otherColor, device.freeBytes to trackColor),
+            segments = if (split != null) {
+                listOf(media to mediaColor, other to otherColor, device.freeBytes to trackColor)
+            } else {
+                listOf(device.usedBytes to mediaColor, device.freeBytes to trackColor)
+            },
             modifier = Modifier.fillMaxWidth().height(12.dp),
         )
-        LegendLine(stringResource(R.string.storage_legend_photos_and_videos), Formatters.fileSize(LocalContext.current, media), mediaColor)
-        LegendLine(stringResource(R.string.storage_apps_and_other), Formatters.fileSize(LocalContext.current, other), otherColor)
+        if (split != null) {
+            // "Apps and other" is used minus media, so an unknown media size makes it unknown too (SAFE-19).
+            val unknown = split.primaryMediaUnknown
+            LegendLine(stringResource(R.string.storage_legend_photos_and_videos), sizeText(media, unknown), mediaColor)
+            LegendLine(stringResource(R.string.storage_apps_and_other), sizeText(other, unknown), otherColor)
+        }
         TextButton(onClick = onOpenStorageSettings) { Text(stringResource(R.string.storage_what_else)) }
     }
 }
@@ -230,12 +242,13 @@ private fun LegendLine(label: String, value: String, color: Color) {
 private fun LibrarySection(figures: LibraryFigures, onOpenTool: (CleanupTool) -> Unit) {
     val stats = figures.stats
     val scheme = MaterialTheme.colorScheme
+    val unknown = figures.unknownKinds
     val parts = listOf(
-        LibraryPart(R.string.storage_legend_photos, stats.photoBytes, scheme.primary, CleanupTool.PhotoCompression),
-        LibraryPart(R.string.storage_legend_videos, stats.videoBytes, scheme.tertiary, CleanupTool.VideoCompression),
-        LibraryPart(R.string.storage_legend_screenshots, stats.screenshotBytes, scheme.secondary, CleanupTool.Screenshots),
-        LibraryPart(R.string.storage_legend_motion, stats.motionPhotoBytes, scheme.primaryContainer, CleanupTool.MotionPhotos),
-        LibraryPart(R.string.storage_legend_other, stats.otherBytes, scheme.outline, null),
+        LibraryPart(R.string.storage_legend_photos, stats.photoBytes, LibraryKind.Photo in unknown, scheme.primary, CleanupTool.PhotoCompression),
+        LibraryPart(R.string.storage_legend_videos, stats.videoBytes, LibraryKind.Video in unknown, scheme.tertiary, CleanupTool.VideoCompression),
+        LibraryPart(R.string.storage_legend_screenshots, stats.screenshotBytes, LibraryKind.Screenshot in unknown, scheme.secondary, CleanupTool.Screenshots),
+        LibraryPart(R.string.storage_legend_motion, stats.motionPhotoBytes, LibraryKind.MotionPhoto in unknown, scheme.primaryContainer, CleanupTool.MotionPhotos),
+        LibraryPart(R.string.storage_legend_other, stats.otherBytes, LibraryKind.Other in unknown, scheme.outline, null),
     )
     Column(Modifier.padding(horizontal = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
         Text(stringResource(R.string.storage_library_breakdown), style = MaterialTheme.typography.titleMedium)
@@ -245,7 +258,7 @@ private fun LibrarySection(figures: LibraryFigures, onOpenTool: (CleanupTool) ->
                 modifier = Modifier.size(144.dp),
             ) {
                 Text(
-                    if (figures.sizeUnknown) stringResource(R.string.storage_size_unknown) else Formatters.fileSize(LocalContext.current, stats.mediaBytes),
+                    sizeText(stats.mediaBytes, figures.sizeUnknown),
                     style = MaterialTheme.typography.titleSmall,
                     textAlign = TextAlign.Center,
                     maxLines = 2,
@@ -260,7 +273,7 @@ private fun LibrarySection(figures: LibraryFigures, onOpenTool: (CleanupTool) ->
     }
 }
 
-private class LibraryPart(val label: Int, val bytes: Long, val color: Color, val tool: CleanupTool?)
+private class LibraryPart(val label: Int, val bytes: Long, val sizeUnknown: Boolean, val color: Color, val tool: CleanupTool?)
 
 @Composable
 private fun LibraryLegendRow(part: LibraryPart, onOpenTool: (CleanupTool) -> Unit) {
@@ -273,7 +286,7 @@ private fun LibraryLegendRow(part: LibraryPart, onOpenTool: (CleanupTool) -> Uni
         Box(Modifier.size(10.dp).clip(RoundedCornerShape(2.dp)).background(part.color))
         Spacer(Modifier.width(Spacing.sm))
         Text(stringResource(part.label), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        Text(Formatters.fileSize(LocalContext.current, part.bytes), style = MaterialTheme.typography.bodyMedium)
+        Text(sizeText(part.bytes, part.sizeUnknown), style = MaterialTheme.typography.bodyMedium)
         if (tool != null) {
             Spacer(Modifier.width(Spacing.xs))
             Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null)
@@ -286,16 +299,25 @@ private fun LibraryLegendRow(part: LibraryPart, onOpenTool: (CleanupTool) -> Uni
  * wins open their tool.
  */
 @Composable
-private fun WinsSection(buckets: List<ReclaimBucket>, onOpenTool: (CleanupTool) -> Unit, onOpenSwipe: (List<String>) -> Unit) {
+private fun WinsSection(
+    buckets: List<ReclaimBucket>,
+    unknownWins: Set<ReclaimKind>,
+    onOpenTool: (CleanupTool) -> Unit,
+    onOpenSwipe: (List<String>) -> Unit,
+) {
     if (buckets.isEmpty()) return
     Column(Modifier.padding(horizontal = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         Text(stringResource(R.string.storage_you_could_free), style = MaterialTheme.typography.titleMedium)
         Text(
-            stringResource(R.string.storage_up_to, Formatters.fileSize(LocalContext.current, buckets.sumOf { it.bytes })),
+            if (buckets.any { it.kind in unknownWins }) {
+                stringResource(R.string.storage_size_unknown)
+            } else {
+                stringResource(R.string.storage_up_to, Formatters.fileSize(LocalContext.current, buckets.sumOf { it.bytes }))
+            },
             style = MaterialTheme.typography.headlineSmall,
         )
         buckets.sortedByDescending { it.bytes }.forEach { bucket ->
-            val win = winCopy(bucket)
+            val win = winCopy(bucket, bucket.kind in unknownWins)
             ListItem(
                 headlineContent = { Text(win.title) },
                 supportingContent = { Text(win.detail) },
@@ -316,9 +338,9 @@ private fun WinsSection(buckets: List<ReclaimBucket>, onOpenTool: (CleanupTool) 
 private class WinCopy(val title: String, val detail: String, val tool: CleanupTool?)
 
 @Composable
-private fun winCopy(bucket: ReclaimBucket): WinCopy {
+private fun winCopy(bucket: ReclaimBucket, sizeUnknown: Boolean): WinCopy {
     val count = bucket.count
-    val size = Formatters.fileSize(LocalContext.current, bucket.bytes)
+    val size = sizeText(bucket.bytes, sizeUnknown)
     return when (bucket.kind) {
         ReclaimKind.Screenshots -> WinCopy(
             pluralStringResource(R.plurals.storage_win_screenshots, count, count),
@@ -354,7 +376,8 @@ private fun SavingsRow(state: StorageDashboardState, onOpenActivity: () -> Unit)
         pluralStringResource(
             R.plurals.storage_savings_detail,
             state.lifetimeItemCount,
-            Formatters.fileSize(LocalContext.current, state.lifetimeFreedBytes),
+            // A restore of trash the app never credited can debit the ledger below zero.
+            Formatters.fileSize(LocalContext.current, state.lifetimeFreedBytes.coerceAtLeast(0)),
             state.lifetimeItemCount,
         )
     } else {
@@ -372,7 +395,7 @@ private fun SavingsRow(state: StorageDashboardState, onOpenActivity: () -> Unit)
 private fun TrashRow(state: StorageDashboardState, onOpenRecentlyDeleted: () -> Unit) {
     val count = state.trashed.size
     val supporting = if (count > 0) {
-        pluralStringResource(R.plurals.storage_trash_detail, count, count, Formatters.fileSize(LocalContext.current, state.trashed.sumOf { it.item.sizeBytes }))
+        pluralStringResource(R.plurals.storage_trash_detail, count, count, totalText(knownTotal(state.trashed.map { it.item })))
     } else {
         stringResource(R.string.storage_trash_empty)
     }
@@ -419,7 +442,7 @@ private fun WhereSection(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.width(Spacing.md))
-                Text(Formatters.fileSize(LocalContext.current, group.bytes), style = MaterialTheme.typography.bodyMedium)
+                Text(sizeText(group.bytes, group.sizeUnknown), style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
@@ -467,6 +490,15 @@ private fun TrendSection(history: List<StorageSnapshot>) {
     }
 }
 
+/** [bytes] as a file size, or "Size unknown" when a size in the total is unknown (SAFE-19). */
+@Composable
+private fun sizeText(bytes: Long, sizeUnknown: Boolean): String =
+    if (sizeUnknown) stringResource(R.string.storage_size_unknown) else Formatters.fileSize(LocalContext.current, bytes)
+
+/** A [knownTotal] as text: null is "Size unknown" (SAFE-19). */
+@Composable
+internal fun totalText(bytes: Long?): String = sizeText(bytes ?: 0L, bytes == null)
+
 private fun openStorageSettings(context: android.content.Context) {
     try {
         context.startActivity(Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS))
@@ -488,7 +520,7 @@ private fun StorageDashboardPreview() {
     val stats = LibraryStats.build(emptyList(), 100_000_000, device)
     StorageDashboardContent(
         state = StorageDashboardState(
-            figures = LibraryFigures(stats, emptyList(), emptyList(), sizeUnknown = false),
+            figures = LibraryFigures(stats, emptyList(), emptyList()),
             device = device,
         ),
         onRefresh = {},

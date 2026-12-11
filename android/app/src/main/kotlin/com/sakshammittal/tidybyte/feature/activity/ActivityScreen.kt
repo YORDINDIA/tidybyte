@@ -98,7 +98,9 @@ private fun Body(summary: LedgerSummary, stale: Boolean) {
 
 @Composable
 private fun Hero(summary: LedgerSummary) {
-    val size = Formatters.fileSize(LocalContext.current, summary.lifetimeFreedBytes)
+    // shortcut: a restore of trash the app never credited debits the ledger below zero, so the figures clamp at
+    // zero; debit only credited keys once the ledger can tell them apart (CR on core.data.api)
+    val size = Formatters.fileSize(LocalContext.current, summary.lifetimeFreedBytes.coerceAtLeast(0))
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         Text(stringResource(R.string.activity_hero_freed, size), style = MaterialTheme.typography.displaySmall)
         Text(
@@ -106,6 +108,14 @@ private fun Hero(summary: LedgerSummary) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        // PRD §5, iOS ActivityView: trashed items keep their space until the trash empties.
+        if (summary.lifetimeFreedBytes > 0) {
+            Text(
+                stringResource(R.string.platform_space_comes_back_after_photos_empties_recently_deleted_up_to),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         Spacer(Modifier.height(Spacing.sm))
         Text(
             pluralStringResource(R.plurals.activity_items_all_time, summary.lifetimeItemCount, summary.lifetimeItemCount),
@@ -117,7 +127,7 @@ private fun Hero(summary: LedgerSummary) {
             style = MaterialTheme.typography.bodyLarge,
         )
         Text(
-            stringResource(R.string.activity_this_month, Formatters.fileSize(LocalContext.current, summary.monthFreedBytes)),
+            stringResource(R.string.activity_this_month, Formatters.fileSize(LocalContext.current, summary.monthFreedBytes.coerceAtLeast(0))),
             style = MaterialTheme.typography.bodyLarge,
         )
     }
@@ -191,7 +201,7 @@ private fun RecentList(events: List<LedgerEvent>) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         Text(stringResource(R.string.activity_recent), style = MaterialTheme.typography.titleMedium)
         events.forEach { event ->
-            Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(kindLabel(event.kind), style = MaterialTheme.typography.bodyMedium)
                     Text(

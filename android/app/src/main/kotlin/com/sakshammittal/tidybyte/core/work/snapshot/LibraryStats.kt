@@ -26,6 +26,9 @@ class StatsManagerStorage(private val context: Context) : DeviceStorageSource {
     }
 }
 
+/** The five non-overlapping byte categories of [LibraryStats]. */
+enum class LibraryKind { Photo, Video, Screenshot, MotionPhoto, Other }
+
 /**
  * One roll-up of the library for the daily snapshot, the widget and the Storage dashboard (iOS
  * `MediaLibraryStats`), so the three never disagree. The five byte categories do not overlap and sum to
@@ -51,6 +54,15 @@ data class LibraryStats(
     val reclaimableBytes: Long get() = buckets.sumOf { it.bytes }
 
     companion object {
+        /** The category [build] counts [item] in. */
+        fun kindOf(item: MediaItem): LibraryKind = when {
+            item.isVideo -> LibraryKind.Video
+            MediaQueries.isScreenshot(item) -> LibraryKind.Screenshot
+            MediaQueries.isMotionPhoto(item) -> LibraryKind.MotionPhoto
+            item.mimeType.startsWith("image/") -> LibraryKind.Photo
+            else -> LibraryKind.Other
+        }
+
         fun build(items: List<MediaItem>, largeFileThresholdBytes: Long, device: DeviceStorage): LibraryStats {
             var photo = 0L
             var video = 0L
@@ -64,15 +76,15 @@ data class LibraryStats(
             for (item in items) {
                 val size = item.sizeBytes
                 val isScreenshot = MediaQueries.isScreenshot(item)
-                when {
-                    item.isVideo -> video += size
-                    isScreenshot -> {
+                when (kindOf(item)) {
+                    LibraryKind.Video -> video += size
+                    LibraryKind.Screenshot -> {
                         screenshot += size
                         screenshotCount++
                     }
-                    MediaQueries.isMotionPhoto(item) -> motion += size
-                    item.mimeType.startsWith("image/") -> photo += size
-                    else -> other += size
+                    LibraryKind.MotionPhoto -> motion += size
+                    LibraryKind.Photo -> photo += size
+                    LibraryKind.Other -> other += size
                 }
                 if (size >= largeFileThresholdBytes && !isScreenshot) {
                     largeCount++

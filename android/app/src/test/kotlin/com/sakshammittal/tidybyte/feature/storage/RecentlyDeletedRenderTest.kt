@@ -134,6 +134,16 @@ class RecentlyDeletedRenderTest {
         assertEquals(1, restores)
     }
 
+    /** SAFE-19: an unknown size says so in the header and under its cell. */
+    @Test
+    fun anUnknownSizeSaysSizeUnknownSAFE19() {
+        val unknown = mediaItem(3, "IMG_3.jpg", sizeBytes = 0)
+        show(state = loaded.copy(rows = loaded.rows + TrashRow(unknown, null, null)))
+        val label = context.getString(R.string.storage_size_unknown)
+        composeRule.onNodeWithText(context.resources.getQuantityString(R.plurals.storage_trash_detail, 3, 3, label)).assertIsDisplayed()
+        composeRule.onNodeWithText(label).assertExists()
+    }
+
     @Test
     fun emptyTrashSaysSo() {
         show(state = RecentlyDeletedState(loaded = true))

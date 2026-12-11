@@ -5,7 +5,6 @@
     <string name="storage_almost_full">כמעט מלא</string>
     <string name="storage_apps_and_other">אפליקציות ואחר</string>
     <string name="storage_what_else">מה עוד משתמש באחסון</string>
-    <string name="storage_open_settings">פתח את ההגדרות</string>
     <string name="storage_library_breakdown">פירוט הספרייה</string>
     <string name="storage_library_note">זהו גודל הספרייה, לא שטח האחסון הפנוי במכשיר.</string>
     <string name="storage_size_unknown">גודל לא ידוע</string>

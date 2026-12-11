@@ -5,7 +5,6 @@ import android.graphics.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -37,7 +36,6 @@ import com.sakshammittal.tidybyte.app.navigation.rememberNavigator
 import com.sakshammittal.tidybyte.core.designsystem.component.DeleteActionBar
 import com.sakshammittal.tidybyte.core.designsystem.component.DestructiveConfirmDialog
 import com.sakshammittal.tidybyte.core.designsystem.component.MediaGrid
-import com.sakshammittal.tidybyte.core.designsystem.component.ScanProgressCard
 import com.sakshammittal.tidybyte.core.designsystem.component.ToolScaffold
 import com.sakshammittal.tidybyte.core.designsystem.component.ToolState
 import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
@@ -157,10 +155,7 @@ class ScreenshotTest {
                     onBack = {},
                     bottomBar = { DeleteActionBar(count = 3, bytes = 14_800_000, onDelete = { dialog = true }) },
                     results = {
-                        Column(Modifier.fillMaxSize()) {
-                            ScanProgressCard(done = 412, total = 1_280, onCancel = {}, modifier = Modifier.padding(16.dp))
-                            MediaGrid(items, loader, selectedKeys = items.take(3).map { it.key }.toSet(), onToggle = {})
-                        }
+                        MediaGrid(items, loader, selectedKeys = items.take(3).map { it.key }.toSet(), onToggle = {})
                     },
                 )
                 if (dialog) DestructiveConfirmDialog(3, onConfirm = {}, onDismiss = {})

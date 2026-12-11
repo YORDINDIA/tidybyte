@@ -5,7 +5,6 @@
     <string name="storage_almost_full">लगभग भरा हुआ</string>
     <string name="storage_apps_and_other">ऐप्स और अन्य</string>
     <string name="storage_what_else">और क्या स्टोरेज इस्तेमाल करता है</string>
-    <string name="storage_open_settings">सेटिंग्स खोलें</string>
     <string name="storage_library_breakdown">लाइब्रेरी विवरण</string>
     <string name="storage_library_note">यह लाइब्रेरी का आकार है, डिवाइस पर खाली जगह नहीं।</string>
     <string name="storage_size_unknown">आकार अज्ञात</string>

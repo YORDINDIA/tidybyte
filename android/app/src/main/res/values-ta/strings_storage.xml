@@ -5,7 +5,6 @@
     <string name="storage_almost_full">கிட்டத்தட்ட நிரம்பியது</string>
     <string name="storage_apps_and_other">ஆப்கள் மற்றும் பிற</string>
     <string name="storage_what_else">வேறு எது சேமிப்பகத்தைப் பயன்படுத்துகிறது</string>
-    <string name="storage_open_settings">அமைப்புகளைத் திற</string>
     <string name="storage_library_breakdown">நூலக விவரம்</string>
     <string name="storage_library_note">இது நூலகத்தின் அளவு, சாதனத்தின் காலி இடம் அல்ல.</string>
     <string name="storage_size_unknown">அளவு தெரியவில்லை</string>

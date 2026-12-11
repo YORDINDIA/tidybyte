@@ -17,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -51,8 +52,8 @@ class RecentlyDeletedTest {
     private fun viewModel(
         handle: SavedStateHandle = SavedStateHandle(),
         trash: List<TrashedItem> = trashed,
+        media: FakeMediaRepository = FakeMediaRepository(trash.map { it.item }).apply { trashed = trash },
     ): RecentlyDeletedViewModel {
-        val media = FakeMediaRepository(trash.map { it.item }).apply { trashed = trash }
         val flow = CleanupDeleteFlow(media, FakeAccessRepository(), mutations, ledger)
         val vm = RecentlyDeletedViewModel(
             handle = handle,
@@ -82,6 +83,24 @@ class RecentlyDeletedTest {
         assertEquals(listOf(1L, 2L, 3L), state.rows.map { it.item.id })
         assertEquals(listOf(3, 1, null), state.rows.map { it.daysLeft })
         assertEquals(4_000_000L + 6_000_000L + 80_000_000L, state.totalBytes)
+    }
+
+    /** SAFE-19: a row with no size makes the total unknown, not a smaller number. */
+    @Test
+    fun aRowWithNoSizeMakesTheTotalUnknownSAFE19() {
+        val state = viewModel(trash = trashed + TrashedItem(mediaItem(4, "IMG_4.jpg", sizeBytes = 0), null)).await { it.loaded }
+        assertEquals(null, state.totalBytes)
+    }
+
+    /** The entry stays alive behind another tab: a trash elsewhere shows when the library changes. */
+    @Test
+    fun aLibraryChangeReadsTheTrashAgain() {
+        val media = FakeMediaRepository(trashed.map { it.item }).apply { trashed = this@RecentlyDeletedTest.trashed.take(1) }
+        val vm = viewModel(media = media)
+        vm.await { it.loaded && it.rows.size == 1 }
+        media.trashed = trashed
+        runBlocking { media.emitChange() }
+        assertEquals(3, vm.await { it.rows.size == 3 }.rows.size)
     }
 
     @Test

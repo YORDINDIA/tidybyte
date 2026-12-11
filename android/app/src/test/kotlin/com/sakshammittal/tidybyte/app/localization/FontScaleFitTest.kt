@@ -161,7 +161,11 @@ class FontScaleFitTest {
                         onOpenRecentlyDeleted = {},
                         onOpenGooglePhotos = null,
                         videoPresets = listOf(PresetChoice("1080p", R.string.cleanup_preset_1080p)),
-                        photoPresetIds = listOf("high", "balanced", "space"),
+                        photoPresets = listOf(
+                            PresetChoice("high", R.string.high_quality),
+                            PresetChoice("balanced", R.string.balanced),
+                            PresetChoice("space", R.string.space_saver),
+                        ),
                         notificationsBlocked = false,
                         rateAvailable = true,
                         feedbackAvailable = true,
@@ -248,7 +252,6 @@ class FontScaleFitTest {
             stats = LibraryStats.build(library, 10_000_000, storageDevice).copy(buckets = wins),
             byYear = StorageBucketer.byYear(library),
             bySource = StorageBucketer.bySource(library),
-            sizeUnknown = false,
         )
         val today = LocalDate.now().toEpochDay()
         val state = StorageDashboardState(

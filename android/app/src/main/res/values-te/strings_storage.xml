@@ -5,7 +5,6 @@
     <string name="storage_almost_full">దాదాపు నిండింది</string>
     <string name="storage_apps_and_other">యాప్‌లు, ఇతరాలు</string>
     <string name="storage_what_else">ఇంకా ఏమి నిల్వను వాడుతుంది</string>
-    <string name="storage_open_settings">సెట్టింగ్‌లను తెరవండి</string>
     <string name="storage_library_breakdown">లైబ్రరీ విభజన</string>
     <string name="storage_library_note">ఇది లైబ్రరీ పరిమాణం, పరికరంలో ఖాళీ స్థలం కాదు.</string>
     <string name="storage_size_unknown">పరిమాణం తెలియదు</string>

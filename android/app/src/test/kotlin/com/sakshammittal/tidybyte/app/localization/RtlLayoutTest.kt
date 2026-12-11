@@ -105,7 +105,11 @@ class RtlLayoutTest {
                         onOpenRecentlyDeleted = {},
                         onOpenGooglePhotos = null,
                         videoPresets = listOf(PresetChoice("1080p", R.string.cleanup_preset_1080p)),
-                        photoPresetIds = listOf("high", "balanced", "space"),
+                        photoPresets = listOf(
+                            PresetChoice("high", R.string.high_quality),
+                            PresetChoice("balanced", R.string.balanced),
+                            PresetChoice("space", R.string.space_saver),
+                        ),
                         notificationsBlocked = false,
                         rateAvailable = true,
                         feedbackAvailable = true,

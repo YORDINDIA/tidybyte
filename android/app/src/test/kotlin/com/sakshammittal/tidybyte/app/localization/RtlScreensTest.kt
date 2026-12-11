@@ -210,7 +210,6 @@ class RtlScreensTest {
         stats = LibraryStats.build(storageLibrary, 10_000_000, storageDevice),
         byYear = StorageBucketer.byYear(storageLibrary),
         bySource = StorageBucketer.bySource(storageLibrary),
-        sizeUnknown = false,
     )
 
     /**

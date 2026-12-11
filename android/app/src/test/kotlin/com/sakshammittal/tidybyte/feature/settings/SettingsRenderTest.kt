@@ -6,6 +6,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasText
@@ -14,6 +15,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -32,6 +34,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import java.util.Locale
 
 /**
  * AND-40 renders: the Settings list in light, dark, RTL and font scale 2, the links, and the controls' targets. The
@@ -47,6 +50,7 @@ class SettingsRenderTest {
     private val toggled = mutableListOf<Boolean>()
     private val opened = mutableListOf<String>()
     private var dismissed = 0
+    private val languages = mutableListOf<String>()
 
     private fun show(
         settings: AppSettings = AppSettings(),
@@ -58,6 +62,8 @@ class SettingsRenderTest {
         notificationsBlocked: Boolean = false,
         rateAvailable: Boolean = true,
         feedbackAvailable: Boolean = true,
+        language: String = "",
+        queuedMoves: Int = 0,
     ) {
         composeRule.setContent {
             val density = LocalDensity.current
@@ -70,9 +76,9 @@ class SettingsRenderTest {
                         actions = actions,
                         settings = settings,
                         access = AccessState(MediaAccess.Partial, canManageMedia = false, canNotify = canNotify),
-                        language = "",
+                        language = language,
                         snackbar = remember { SnackbarHostState() },
-                        onLanguage = {},
+                        onLanguage = { languages += it },
                         onManagePermissions = {},
                         onManageMedia = {},
                         onReminderToggle = { toggled += it },
@@ -80,7 +86,11 @@ class SettingsRenderTest {
                         onOpenRecentlyDeleted = { opened += "trash" },
                         onOpenGooglePhotos = if (googlePhotos) ({ opened += "google" }) else null,
                         videoPresets = listOf(PresetChoice("1080p", R.string.cleanup_preset_1080p), PresetChoice("720p", R.string.cleanup_preset_720p)),
-                        photoPresetIds = listOf("high", "balanced", "space"),
+                        photoPresets = listOf(
+                            PresetChoice("high", R.string.high_quality),
+                            PresetChoice("balanced", R.string.balanced),
+                            PresetChoice("space", R.string.space_saver),
+                        ),
                         notificationsBlocked = notificationsBlocked,
                         rateAvailable = rateAvailable,
                         feedbackAvailable = feedbackAvailable,
@@ -92,6 +102,7 @@ class SettingsRenderTest {
                         onFeedback = { opened += "feedback" },
                         onSupport = { opened += "support" },
                         googleFlavor = false,
+                        queuedMoves = queuedMoves,
                     )
                 }
             }
@@ -202,6 +213,33 @@ class SettingsRenderTest {
         assertEquals(0, actions.resets)
         composeRule.onNodeWithText(context.getString(R.string.reset)).performClick()
         assertEquals(1, actions.resets)
+    }
+
+    /** PRD §2.8, §6.1: a reset would bring an item with a queued move back into Not Swiped Yet. */
+    @Test
+    fun resetSwipeSessionsIsDisabledWhileMovesAreQueued() {
+        show(queuedMoves = 2)
+        assertRowShows(R.string.reset_swipe_sessions)
+        composeRule.onNodeWithText(context.getString(R.string.reset_swipe_sessions), substring = true).assertIsNotEnabled().performClick()
+        assertTrue(composeRule.onAllNodesWithText(context.getString(R.string.settings_reset_swipe_text)).fetchSemanticsNodes().isEmpty())
+        composeRule.onNodeWithText(context.resources.getQuantityString(R.plurals.access_n_moves_waiting, 2, 2)).assertIsDisplayed()
+    }
+
+    @Test
+    fun theLanguageRowSaysAutomaticWhenNoLanguageIsSet() {
+        show(language = "")
+        assertRowShows(R.string.automatic)
+    }
+
+    /** The language list is taller than a phone dialog: the last language must scroll into reach. */
+    @Test
+    fun theLanguageDialogScrollsToTheLastLanguage() {
+        show()
+        assertRowShows(R.string.language)
+        composeRule.onNodeWithText(context.getString(R.string.language)).performClick()
+        val last = Locale.forLanguageTag("zh-Hans").let { it.getDisplayName(it) }
+        composeRule.onNodeWithText(last).performScrollTo().assertIsDisplayed().performClick()
+        assertEquals(listOf("zh-Hans"), languages)
     }
 
     @Test

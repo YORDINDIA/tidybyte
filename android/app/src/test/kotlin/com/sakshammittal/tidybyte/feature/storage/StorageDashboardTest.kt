@@ -1,15 +1,21 @@
 package com.sakshammittal.tidybyte.feature.storage
 
+import android.database.sqlite.SQLiteException
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.core.data.api.CleanupKind
+import com.sakshammittal.tidybyte.core.data.db.StorageDao
+import com.sakshammittal.tidybyte.core.data.db.StorageSnapshot
 import com.sakshammittal.tidybyte.core.data.prefs.AppSettings
+import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
 import com.sakshammittal.tidybyte.core.media.api.AccessState
 import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.TrashedItem
 import com.sakshammittal.tidybyte.core.work.snapshot.DeviceStorageSource
+import com.sakshammittal.tidybyte.core.work.snapshot.LibraryKind
 import com.sakshammittal.tidybyte.core.work.snapshot.LibraryStats
+import com.sakshammittal.tidybyte.core.work.snapshot.ReclaimKind
 import com.sakshammittal.tidybyte.fakes.FakeAccessRepository
 import com.sakshammittal.tidybyte.fakes.FakeCleanupLedger
 import com.sakshammittal.tidybyte.fakes.FakeMediaRepository
@@ -17,10 +23,14 @@ import com.sakshammittal.tidybyte.fakes.FakeStorageDao
 import com.sakshammittal.tidybyte.fakes.mediaItem
 import com.sakshammittal.tidybyte.fakes.testPreferences
 import java.time.LocalDate
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -47,6 +57,7 @@ class StorageDashboardTest {
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val ledger = FakeCleanupLedger()
+    private val preferences by lazy { testPreferences(tmp.root, appScope) }
     private var trashedRows: List<TrashedItem> = emptyList()
     private var snapshotWrites = 0
 
@@ -56,22 +67,34 @@ class StorageDashboardTest {
     private fun viewModel(
         items: List<MediaItem> = storageLibrary,
         access: AccessState = AccessState(MediaAccess.Full, canManageMedia = false, canNotify = false),
-        storage: FakeStorageDao = FakeStorageDao(),
+        storage: StorageDao = FakeStorageDao(),
         handle: SavedStateHandle = SavedStateHandle(),
+        media: FakeMediaRepository = FakeMediaRepository(items),
+        today: () -> Long = { LocalDate.now().toEpochDay() },
+        subscribe: Boolean = true,
     ): StorageDashboardViewModel {
         val vm = StorageDashboardViewModel(
             handle = handle,
-            media = FakeMediaRepository(items).apply { trashed = trashedRows },
+            media = media.apply { trashed = trashedRows },
             access = FakeAccessRepository(access),
-            preferences = testPreferences(tmp.root, appScope),
+            preferences = preferences,
             storage = storage,
             device = DeviceStorageSource { storageDevice },
             ledger = ledger,
             writeSnapshot = { snapshotWrites++ },
             appScope = appScope,
+            today = today,
         )
-        appScope.launch { vm.state.collect {} }
+        if (subscribe) appScope.launch { vm.state.collect {} }
         return vm
+    }
+
+    /** Runs the main looper for [seconds] of its clock, so a WhileSubscribed timeout can pass. */
+    private fun idleFor(seconds: Long) {
+        repeat(5) {
+            Thread.sleep(20)
+            ShadowLooper.idleMainLooper(seconds, TimeUnit.SECONDS)
+        }
     }
 
     /** The VM collects on the main looper: drain it while the DataStore and the IO reads finish. */
@@ -101,6 +124,78 @@ class StorageDashboardTest {
         val withUnknown = storageLibrary + mediaItem(6, "IMG_6.jpg", sizeBytes = 0)
         val state = viewModel(items = withUnknown).await { it.figures != null }
         assertTrue(state.figures!!.sizeUnknown)
+    }
+
+    /** SAFE-19: the flags follow the kind, the win and the group of the item with no size. */
+    @Test
+    fun anItemWithNoSizeFlagsItsKindWinAndGroupsSAFE19() {
+        val screenshot = mediaItem(9, "Screenshot_9.png", "Pictures/Screenshots/", "image/png", 0, dateTakenMs = null)
+        val figures = viewModel(items = storageLibrary + screenshot).await { it.figures != null }.figures!!
+        assertEquals(setOf(LibraryKind.Screenshot), figures.unknownKinds)
+        assertEquals(setOf(ReclaimKind.Screenshots), figures.unknownWins)
+        assertTrue(figures.primaryMediaUnknown)
+        assertEquals(listOf(StorageBucketer.SCREENSHOTS), figures.bySource.filter { it.sizeUnknown }.map { it.key })
+        assertEquals(listOf(StorageBucketer.UNKNOWN), figures.byYear.filter { it.sizeUnknown }.map { it.key })
+    }
+
+    /** The device figures cover the primary volume only, so an SD card item stays out of the media split. */
+    @Test
+    fun theMediaSplitCountsOnlyThePrimaryVolume() {
+        val sd = mediaItem(8, "IMG_8.jpg", sizeBytes = 50_000_000, volume = "1234-abcd")
+        val figures = viewModel(items = storageLibrary + sd).await { it.figures != null }.figures!!
+        assertEquals(storageLibrary.sumOf { it.sizeBytes }, figures.primaryMediaBytes)
+        assertEquals(storageLibrary.sumOf { it.sizeBytes } + 50_000_000, figures.stats.mediaBytes)
+    }
+
+    /** A threshold change in Settings reaches the Large files win without a library change. */
+    @Test
+    fun aThresholdChangeReadsTheFiguresAgain() {
+        val vm = viewModel()
+        // The default 10 MB takes the 12 MB photo and the 300 MB video; 100 MB takes the video only.
+        assertEquals(2, vm.await { it.figures != null }.figures!!.stats.largeFileCount)
+        runBlocking { preferences.set(PrefKeys.largeFileThresholdMB, 100.0) }
+        assertEquals(1, vm.await { it.figures?.stats?.largeFileCount == 1 }.figures!!.stats.largeFileCount)
+    }
+
+    /** A hidden tab keeps its ViewModel: it reads the library only while the screen is shown. */
+    @Test
+    fun aHiddenDashboardDoesNotReadTheLibrary() {
+        val media = FakeMediaRepository(storageLibrary)
+        val vm = viewModel(media = media, subscribe = false)
+        val shown = appScope.launch { vm.state.collect {} }
+        vm.await { it.figures != null }
+        val reads = media.queryCalls
+        runBlocking { shown.cancelAndJoin() }
+        idleFor(6)
+        runBlocking { media.emitChange() }
+        idleFor(1)
+        assertEquals(reads, media.queryCalls)
+        // Shown again: one read.
+        appScope.launch { vm.state.collect {} }
+        vm.await { media.queryCalls == reads + 1 }
+    }
+
+    /** A failed history read keeps the dashboard up, with no trend. */
+    @Test
+    fun aHistoryReadErrorKeepsTheDashboard() {
+        val broken = object : StorageDao by FakeStorageDao() {
+            override fun since(fromDay: Long): Flow<List<StorageSnapshot>> = flow { throw SQLiteException("disk I/O error") }
+        }
+        val state = viewModel(storage = broken).await { it.figures != null }
+        assertEquals(emptyList<StorageSnapshot>(), state.history)
+    }
+
+    /** The tab root outlives a day: the window moves with today, not with the day the ViewModel was made. */
+    @Test
+    fun theHistoryWindowFollowsToday() {
+        val start = LocalDate.now().toEpochDay()
+        var today = start
+        val storage = FakeStorageDao(listOf(snapshot(start - 25, 1), snapshot(start, 2)))
+        val vm = viewModel(storage = storage, today = { today })
+        vm.await { it.history.size == 2 }
+        today = start + 10
+        runBlocking { storage.upsert(snapshot(start + 10, 3)) }
+        assertEquals(listOf(start, start + 10), vm.await { it.history.lastOrNull()?.day == start + 10 }.history.map { it.day })
     }
 
     @Test
