@@ -43,9 +43,9 @@ import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
 
-/** Folders that hold photos now, matched on name or path; a folder only queued moves target is left out. */
+/** Folders that hold photos now, matched on name or path; a folder only queued moves target has count 0 and is left out. */
 internal fun List<Album>.matching(query: String): List<Album> =
-    filter { !it.pendingOnly && it.count > 0 }
+    filter { it.count > 0 }
         .filter { query.isBlank() || it.name.contains(query.trim(), ignoreCase = true) || it.relativePath.contains(query.trim(), ignoreCase = true) }
 
 /** The searchable folder list for "Specific Album" (iOS `SwipeAlbumPickerSheet.swift`). [onPick] gets a `RELATIVE_PATH`. */
