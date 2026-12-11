@@ -81,6 +81,15 @@ class SwipeMotionSpecTest {
     }
 
     @Test
+    fun reducedMotionKeepsTheStackStill() {
+        // PRD §2.3: "No tilt, no stack scale or offset." The card behind sits level with the top one.
+        assertEquals(20f, stackOffset(2f, stepPx = 10f, reduced = false))
+        assertEquals(0f, stackOffset(2f, stepPx = 10f, reduced = true))
+        assertEquals(1f - 2 * SwipeMotion.STACK_SCALE_STEP, stackScale(2f, reduced = false), 1e-6f)
+        assertEquals(1f, stackScale(2f, reduced = true))
+    }
+
+    @Test
     fun reduceSwipeMotionFollowsTheAnimatorScaleWhenUnset() {
         val resolver = context.contentResolver
         Settings.Global.putFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)

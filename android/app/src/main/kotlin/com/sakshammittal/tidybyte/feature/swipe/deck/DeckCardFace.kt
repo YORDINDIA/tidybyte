@@ -96,7 +96,7 @@ internal fun DeckCardFace(
     onRetry: () -> Unit,
     drag: () -> Offset,
     drawn: () -> Offset,
-    zoom: ZoomState,
+    zoom: () -> ZoomState,
     player: Player?,
     onPlay: () -> Unit,
     onPlayMotion: (() -> Unit)?,
@@ -146,10 +146,11 @@ internal fun DeckCardFace(
                     .fillMaxSize()
                     .background(scrim)
                     .graphicsLayer {
-                        scaleX = zoom.scale
-                        scaleY = zoom.scale
-                        translationX = zoom.offset.x
-                        translationY = zoom.offset.y
+                        val z = zoom()
+                        scaleX = z.scale
+                        scaleY = z.scale
+                        translationX = z.offset.x
+                        translationY = z.offset.y
                     },
             )
         } else if (isFailed) {
