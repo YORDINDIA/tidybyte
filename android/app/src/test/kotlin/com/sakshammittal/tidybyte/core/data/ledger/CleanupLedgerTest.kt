@@ -1,5 +1,7 @@
 package com.sakshammittal.tidybyte.core.data.ledger
 
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -15,6 +17,7 @@ import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
 import com.sakshammittal.tidybyte.core.data.prefs.Preferences
 import com.sakshammittal.tidybyte.fakes.mediaItem
 import com.sakshammittal.tidybyte.fakes.testPreferences
+import java.io.IOException
 import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlinx.coroutines.CoroutineScope
@@ -22,6 +25,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -33,6 +37,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import androidx.datastore.preferences.core.Preferences as StorePreferences
 
 @RunWith(AndroidJUnit4::class)
 class CleanupLedgerTest {
@@ -169,5 +174,21 @@ class CleanupLedgerTest {
         ledger.recordDeletion(CleanupKind.Screenshots, listOf(mediaItem(2)), atMs = nowMs)
         ledger.dismissDeletion()
         assertNull(ledger.lastDeletion.value)
+    }
+
+    /** A full disk fails the DataStore write after the row is in: the delete that called record must not crash. */
+    @Test
+    fun aFailedCacheWriteKeepsTheRowAndDoesNotThrow() = runTest {
+        val readOnly = Preferences(
+            object : DataStore<StorePreferences> {
+                override val data = flowOf(emptyPreferences())
+                override suspend fun updateData(transform: suspend (t: StorePreferences) -> StorePreferences) =
+                    throw IOException("disk full")
+            },
+        )
+        val ledger = RoomCleanupLedger(db.ledger(), db.compression(), readOnly, { nowMs }, { ZoneOffset.UTC })
+        ledger.recordDeletion(CleanupKind.Screenshots, listOf(mediaItem(1, sizeBytes = 400)), atMs = nowMs)
+        ledger.record(CleanupKind.Restored, itemCount = 1, freedBytes = 400, atMs = nowMs)
+        assertEquals(listOf(1, -1), ledger.summary.first().recent.map { it.itemCount }.sorted().reversed())
     }
 }

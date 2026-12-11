@@ -11,6 +11,7 @@ import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaMutations
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.api.MutationResult
+import kotlinx.coroutines.CancellationException
 
 /** The ledger kind of a tool's deletes: the kinds carry the tool names. */
 val CleanupTool.kind: CleanupKind get() = CleanupKind.valueOf(name)
@@ -72,7 +73,8 @@ class CleanupDeleteFlow(
         }
         // Sizes come from the snapshot taken before the request; unknown sizes count as items with no bytes (SAFE-19).
         val credited = same.filter { it.key in result.affected }
-        ledger.recordDeletion(kind, credited, restoreItems = result.restoreItems)
+        // The items are in the trash now: a ledger failure must not hide that, or the Restore of this batch.
+        recordSafely { ledger.recordDeletion(kind, credited, restoreItems = result.restoreItems) }
         val notice = ledger.lastDeletion.value?.takeIf {
             credited.isNotEmpty() && it.kind == kind && it.items == credited && it.restoreItems == result.restoreItems
         }
@@ -91,8 +93,18 @@ class CleanupDeleteFlow(
         val result = mutations.restore(notice.restoreItems)
         val restored = notice.items.filter { it.key in result.affected }
         if (restored.isNotEmpty()) {
-            ledger.record(CleanupKind.Restored, restored.size, restored.sumOf { maxOf(0L, it.sizeBytes) })
+            recordSafely { ledger.record(CleanupKind.Restored, restored.size, restored.sumOf { maxOf(0L, it.sizeBytes) }) }
         }
         return result
+    }
+
+    /** A ledger write that fails only under-reports the totals, as a lost row does in the ledger itself. */
+    private suspend fun recordSafely(write: suspend () -> Unit) {
+        try {
+            write()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+        }
     }
 }

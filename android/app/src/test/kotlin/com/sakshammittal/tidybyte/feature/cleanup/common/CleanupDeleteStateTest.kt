@@ -24,7 +24,9 @@ import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaMutations
+import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
+import com.sakshammittal.tidybyte.core.media.delete.DeleteOutcome
 import com.sakshammittal.tidybyte.fakes.FakeAccessRepository
 import com.sakshammittal.tidybyte.fakes.FakeCleanupLedger
 import com.sakshammittal.tidybyte.fakes.FakeMediaMutations
@@ -38,6 +40,7 @@ import kotlinx.coroutines.cancel
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -114,5 +117,22 @@ class CleanupDeleteStateTest {
         composeRule.runOnIdle { shown = false }
         composeRule.runOnIdle { shown = true }
         composeRule.onNodeWithText(moved).assertDoesNotExist()
+    }
+
+    /** A failure before the trash request (a MediaStore read) sent nothing: every item stays marked, and the app lives on. */
+    @Test
+    fun aFailureBeforeTheTrashKeepsEveryItemMarked() {
+        val broken = object : MediaRepository by FakeMediaRepository(items) {
+            override suspend fun items(keys: Collection<String>): Map<String, MediaItem> = throw IllegalStateException("cursor")
+        }
+        val state = CleanupDeleteState(CleanupDeleteFlow(broken, FakeAccessRepository(), fake, ledger), CleanupTool.Duplicates, appScope)
+        state.request(items)
+        state.confirm()
+        composeRule.waitUntil(5_000) { state.outcome != null && !state.deleting }
+        val outcome = checkNotNull(state.outcome)
+        assertEquals(items.map { it.key }.toSet(), outcome.failed)
+        assertTrue(outcome.credited.isEmpty())
+        assertEquals(DeleteOutcome.Message.SomeFailed, outcome.message)
+        assertTrue(fake.calls.isEmpty())
     }
 }
