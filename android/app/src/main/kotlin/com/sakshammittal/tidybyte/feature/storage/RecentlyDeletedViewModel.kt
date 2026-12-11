@@ -89,7 +89,7 @@ class RecentlyDeletedViewModel(
         saveSelection(emptySet())
     }
 
-    /** Un-trashes exactly the selected rows. A cancelled dialog restores nothing and keeps the selection. */
+    /** Un-trashes exactly the selected rows. A cancelled dialog restores nothing and keeps the selection; so does a failed chunk. */
     fun restoreSelected() {
         val chosen = items.value.map { it.item }.filter { it.key in selected.value }
         if (chosen.isEmpty() || restoring.value) return
@@ -99,7 +99,8 @@ class RecentlyDeletedViewModel(
                 // The kind is not stored: a restore writes its own Restored row (CleanupDeleteFlow.restore).
                 val result = flow.restore(DeletionNotice(CleanupKind.Restored, chosen, restoreItems = chosen))
                 restored.value = result.affected.size
-                if (restored.value > 0) saveSelection(emptySet())
+                // Only the confirmed part leaves the selection: a cancelled or failed later chunk stays marked (SAFE-08).
+                if (result.affected.isNotEmpty()) saveSelection(selected.value - result.affected)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
