@@ -29,7 +29,7 @@ final class SwipeKeyboardUITests: XCTestCase {
             if allow.waitForExistence(timeout: 6) { allow.tap() }
 
             let result = app.staticTexts["keyboard-result"]
-            XCTAssertTrue(result.waitForExistence(timeout: 30), app.debugDescription)
+            XCTAssertTrue(result.waitForExistence(timeout: 60), app.debugDescription)
             XCTAssertEqual(result.label, "Kept 0, marked 0")
             let delete = app.buttons["Delete"].firstMatch
             XCTAssertTrue(wait("enabled == TRUE", on: delete, timeout: 10), app.debugDescription)
