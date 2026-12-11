@@ -1,5 +1,7 @@
 package com.sakshammittal.tidybyte.core.analysis.embed
 
+import com.sakshammittal.tidybyte.core.analysis.image.areaResize
+import kotlin.random.Random
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -22,6 +24,20 @@ class EmbedderPreprocessTest {
         val frame = IntArray(8) { if (it % 4 < 2) 0xFF000000.toInt() else -1 }
         val expected = floatArrayOf(0f, 0f, 0f, 1f, 1f, 1f, 0f, 0f, 0f, 1f, 1f, 1f)
         assertArrayEquals(expected, modelInput(frame, 4, 2, 2), 1e-6f)
+    }
+
+    /** The input must stay the per-channel [areaResize] that `EmbedderCalibrationTest` measured, rounding included. */
+    @Test
+    fun inputEqualsThePerChannelAreaResize() {
+        val random = Random(11)
+        for ((width, height, side) in listOf(Triple(512, 384, 224), Triple(97, 131, 224), Triple(300, 200, 7))) {
+            val argb = IntArray(width * height) { random.nextInt() }
+            val channels = intArrayOf(16, 8, 0).map { shift ->
+                areaResize(IntArray(argb.size) { (argb[it] shr shift) and 0xFF }, width, height, side, side)
+            }
+            val expected = FloatArray(side * side * 3) { channels[it % 3][it / 3] / 255f }
+            assertArrayEquals("$width x $height to $side", expected, modelInput(argb, width, height, side), 0f)
+        }
     }
 
     @Test

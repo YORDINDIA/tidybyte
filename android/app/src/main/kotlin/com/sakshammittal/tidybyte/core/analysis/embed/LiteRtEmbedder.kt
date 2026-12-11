@@ -3,7 +3,6 @@ package com.sakshammittal.tidybyte.core.analysis.embed
 import android.content.Context
 import android.graphics.Bitmap
 import com.sakshammittal.tidybyte.core.analysis.image.ANALYSIS_EDGE
-import com.sakshammittal.tidybyte.core.analysis.image.areaResize
 import com.sakshammittal.tidybyte.core.analysis.image.argbPixels
 import java.io.Closeable
 import java.io.FileInputStream
@@ -75,12 +74,39 @@ class LiteRtEmbedder internal constructor(private val interpreter: Interpreter) 
  * The model input for one image (SP8 preprocessing): the whole frame, no crop, resized to [side] x [side], RGB
  * interleaved, each value `pixel / 255` (model metadata: mean 0, std 255). SP8 halved with bilinear filtering; the
  * area average here is the same low-pass, and `EmbedderCalibrationTest` measures the thresholds through it.
+ *
+ * Each channel is the `areaResize` of that channel (same cells, each rounded on its own), read straight from the packed
+ * pixels, so no full-size channel copies are made.
  */
 fun modelInput(argb: IntArray, width: Int, height: Int, side: Int): FloatArray {
-    val channels = intArrayOf(16, 8, 0).map { shift ->
-        areaResize(IntArray(argb.size) { (argb[it] shr shift) and 0xFF }, width, height, side, side)
+    require(width > 0 && height > 0 && side > 0 && argb.size == width * height)
+    val out = FloatArray(side * side * 3)
+    for (oy in 0 until side) {
+        val y0 = oy * height / side
+        val y1 = maxOf(y0 + 1, (oy + 1) * height / side)
+        for (ox in 0 until side) {
+            val x0 = ox * width / side
+            val x1 = maxOf(x0 + 1, (ox + 1) * width / side)
+            var r = 0L
+            var g = 0L
+            var b = 0L
+            for (y in y0 until y1) {
+                val row = y * width
+                for (x in x0 until x1) {
+                    val pixel = argb[row + x]
+                    r += (pixel shr 16) and 0xFF
+                    g += (pixel shr 8) and 0xFF
+                    b += pixel and 0xFF
+                }
+            }
+            val count = (y1 - y0) * (x1 - x0)
+            val at = 3 * (oy * side + ox)
+            out[at] = ((r + count / 2) / count) / 255f
+            out[at + 1] = ((g + count / 2) / count) / 255f
+            out[at + 2] = ((b + count / 2) / count) / 255f
+        }
     }
-    return FloatArray(side * side * 3) { channels[it % 3][it / 3] / 255f }
+    return out
 }
 
 /** [vector] scaled to length 1. Null for a zero or non-finite vector, which only a failed run gives. */
