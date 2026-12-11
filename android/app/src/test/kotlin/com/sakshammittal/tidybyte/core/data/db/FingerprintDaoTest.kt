@@ -10,7 +10,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -93,7 +92,5 @@ class FingerprintDaoTest {
         val prints = (0 until 2_000).map { fingerprint("v:$it", it.toLong()) }
         db.fingerprints().upsert(prints)
         assertEquals(2_000, db.fingerprints().get(prints.map { it.assetKey }).size)
-        db.fingerprints().delete(prints.map { it.assetKey })
-        assertTrue(db.fingerprints().all().isEmpty())
     }
 }

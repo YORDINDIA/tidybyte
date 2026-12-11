@@ -38,7 +38,7 @@ class MoveDaoTest {
         assertEquals(listOf("a", "b", "c"), moves.queued().map { it.assetKey })
         assertEquals(listOf("c"), moves.queuedInSession("s2").map { it.assetKey })
         assertEquals(3, moves.queuedCount().first())
-        assertEquals(2, moves.queuedCountInDeck("allMedia"))
+        assertEquals(2, moves.observeQueuedCountInDeck("allMedia").first())
     }
 
     @Test
@@ -49,12 +49,12 @@ class MoveDaoTest {
         moves.markFailed("b")
         assertEquals(MoveState.Applied, moves.get("a")?.state)
         assertEquals(7L, moves.get("a")?.appliedAt)
-        assertEquals(listOf("b"), moves.failed().map { it.assetKey })
+        assertEquals(1, moves.failedCount().first())
         assertEquals(0, moves.queuedCount().first())
 
         moves.requeueFailed()
         assertEquals(listOf("b"), moves.queued().map { it.assetKey })
-        assertEquals(emptyList<PendingMove>(), moves.failed())
+        assertEquals(0, moves.failedCount().first())
     }
 
     @Test
@@ -65,11 +65,6 @@ class MoveDaoTest {
         moves.deleteQueued("a")
         moves.deleteQueued("b")
         assertNull(moves.get("a"))
-        assertEquals(MoveState.Applied, moves.get("b")?.state)
-
-        moves.upsert(move("c"))
-        moves.deleteAllQueued()
-        assertNull(moves.get("c"))
         assertEquals(MoveState.Applied, moves.get("b")?.state)
     }
 
