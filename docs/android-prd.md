@@ -416,9 +416,9 @@ Line references in this section are to `Features/Swipe/SwipeSessionViewModel.swi
 
 - **When.** After the top card shows, wait 300 ms, then analyze a 512 px image (`Features/Swipe/SwipeSessionViewModel.swift:38-53`). Never show a reason for a favorite.
 - **Rule.** iOS collects facts and an on-device language model picks one (`Services/LocalPhotoIntelligence.swift:114-131`). Its fallback is `reasons.first` (:144). Android always uses the first match:
-  1. Blurry: Laplacian variance below the blur sensitivity threshold.
-  2. Dark: luma below 0.12.
-  3. Bright: luma above 0.88.
+  1. Dark: luma below 0.12.
+  2. Bright: luma above 0.88.
+  3. Blurry: Laplacian variance below the blur sensitivity threshold. Exposure comes first because a dark or bright photo also has a low Laplacian variance (QA Wave 2 item 7).
   4. Low quality: Q below 0.35 (§2.11).
   5. Screenshot.
   6. Screen recording.

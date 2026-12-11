@@ -18,11 +18,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
-/** Why a swipe card is worth a look, in PRD §2.10 rule order. Copy from `LocalPhotoIntelligence.swift:59-70`. */
+/** Why a swipe card is worth a look, in rule order (exposure before blur, QA Wave 2 item 7). Copy from `LocalPhotoIntelligence.swift:59-70`. */
 enum class ReviewReason(@StringRes val text: Int) {
-    Blurry(R.string.this_photo_may_be_out_of_focus),
     Dark(R.string.this_photo_has_very_low_brightness),
     Bright(R.string.this_photo_has_very_high_brightness),
+    Blurry(R.string.this_photo_may_be_out_of_focus),
 
     LowQuality(R.string.this_photo_received_a_low_visual_quality_score),
     Screenshot(R.string.review_whether_you_still_need_this_screenshot),
@@ -38,12 +38,13 @@ enum class ReviewReason(@StringRes val text: Int) {
 /**
  * Checks 1 to 4 of PRD §2.10, with exposure before blur: a very dark or bright photo has a low Laplacian variance
  * too, and "low brightness" is the true reason (QA Wave 2 item 7). [minEyeOpenProbability] runs only when checks
- * 1 to 3 do not match.
+ * 1 to 3 do not match and Q with closed eyes (F = 0, its lower bound) is below [LOW_QUALITY_SCORE].
  */
 inline fun imageReason(quality: ImageQuality, minEyeOpenProbability: () -> Float?): ReviewReason? = when {
     quality.isTooDark -> ReviewReason.Dark
     quality.isOverexposed -> ReviewReason.Bright
     quality.isBlurry -> ReviewReason.Blurry
+    qualityScore(quality.laplacianVariance, quality.exposure, 0f) >= LOW_QUALITY_SCORE -> null
     qualityScore(quality.laplacianVariance, quality.exposure, minEyeOpenProbability()) < LOW_QUALITY_SCORE -> ReviewReason.LowQuality
     else -> null
 }
