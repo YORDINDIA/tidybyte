@@ -11,6 +11,8 @@ import com.sakshammittal.tidybyte.feature.googlephotos.api.GooglePhotosError
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.coroutines.CoroutineContext
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -204,6 +206,73 @@ class GooglePhotosScanTest {
         val result = runBlocking { scanner.scan(listOf(a, b), BlurSensitivity.Medium, 10_000_000L) { } }
         assertEquals(1, result.duplicateGroups.size)
         assertEquals(2, downloads.get())
+    }
+
+    /**
+     * Many uniform photos share one aHash, so every pair is an aHash candidate. 3,000 of them make 4,498,500 pairs: the
+     * scan must group them without keeping every pair (or an edge per pair) in memory at once.
+     */
+    @Test
+    fun manyMatchingHashesGroupWithoutRetainingEveryPair() {
+        val items = (0 until 3_000).map { photo("p%04d".format(it)) }
+        val preview = previewOf(items.first())
+        setUp(items)
+        backend.preview = { preview }
+        analysis.embeddingOf = { floatArrayOf(1f, 0f) }
+        val result = runBlocking { scanner.scan(items, BlurSensitivity.Medium, 10_000_000L) { } }
+        assertEquals(items.map { it.id }.toSet(), result.duplicateGroups.single().itemIds.toSet())
+        assertTrue(result.similarGroups.isEmpty())
+    }
+
+    /** The duplicate test still needs every pair inside the aHash bound, not only a chain of near pairs. */
+    @Test
+    fun aGroupWithAPairOutsideTheAHashBoundIsSimilarNotDuplicate() {
+        val items = listOf(photo("a"), photo("b"), photo("c"))
+        // a and c differ in 16 aHash bits; b sits 8 bits from each, so only a-b and b-c are candidates.
+        val grids = mapOf(
+            "a" to Long.MIN_VALUE,
+            "b" to (Long.MIN_VALUE or 0xFFL),
+            "c" to (Long.MIN_VALUE or 0xFFFFL),
+        )
+        setUp(items)
+        backend.preview = { item -> hashPreview(grids.getValue(item.id)) }
+        analysis.embeddingOf = { floatArrayOf(1f, 0f) }
+        val result = runBlocking { scanner.scan(items, BlurSensitivity.Medium, 10_000_000L) { } }
+        assertTrue(result.duplicateGroups.isEmpty())
+        assertEquals(setOf("a", "b", "c"), result.similarGroups.single().itemIds.toSet())
+    }
+
+    /** An 8 x 8 PNG whose aHash is [bits] (at least one bit set): set bits are white, clear bits black. */
+    private fun hashPreview(bits: Long): ByteArray {
+        val bitmap = Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888)
+        for (i in 0 until 64) bitmap.setPixel(i % 8, i / 8, if ((bits ushr i) and 1L == 1L) Color.WHITE else Color.BLACK)
+        return ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+    }
+
+    /**
+     * The grouping (up to one cosine per candidate pair) also runs on the cpu dispatcher. Every download fails here, so
+     * no decode dispatches: the one dispatch left is the grouping's.
+     */
+    @Test
+    fun theGroupingRunsOnTheCpuDispatcher() {
+        val executor = Executors.newSingleThreadExecutor { Thread(it, "scan-cpu") }
+        try {
+            val dispatches = AtomicInteger(0)
+            val cpu = object : CoroutineDispatcher() {
+                override fun dispatch(context: CoroutineContext, block: Runnable) {
+                    dispatches.incrementAndGet()
+                    executor.execute(block)
+                }
+            }
+            val items = listOf(photo("a"), photo("b"))
+            setUp(items)
+            backend.preview = { throw GooglePhotosError.Http(500) }
+            val result = runBlocking { GooglePhotosScanner(backend, analysis, cpu).scan(items, BlurSensitivity.Medium, 10_000_000L) { } }
+            assertTrue(result.duplicateGroups.isEmpty() && result.similarGroups.isEmpty())
+            assertTrue("dispatches: ${dispatches.get()}", dispatches.get() >= 1)
+        } finally {
+            executor.shutdown()
+        }
     }
 
     /** The decode and the image math leave the caller's thread (the main thread in the app). */

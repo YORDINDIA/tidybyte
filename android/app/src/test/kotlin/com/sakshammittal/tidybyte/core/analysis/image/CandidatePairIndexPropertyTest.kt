@@ -28,9 +28,6 @@ class CandidatePairIndexPropertyTest {
             }
             assertEquals("anchor ${keys[i]} at distance $maxDistance", expected, index.later(i, excluded = { it in excludedKeys }))
         }
-        // The full pair set agrees with the per-anchor lookups (no exclusion).
-        val pairs = keys.indices.flatMap { i -> index.later(i).map { keys[i] to it } }.toSet()
-        assertEquals(candidatePairs(hashes, maxDistance), pairs)
     }
 
     /**

@@ -168,10 +168,29 @@ class DuplicateScanTest {
         aHashes.remove(items[4].key)
         vectors += mapOf(items[0].key to base, items[1].key to vector(0.95f), items[2].key to vector(0.93f))
         val result = scan(DuplicateScanType.Visual, items)
-        // 0.95 joins, 0.93 does not, no embedding (4) is no match, and no aHash (5) is skipped, never a pair with everything.
+        // 0.95 joins, 0.93 does not, no embedding (4) is no match and is skipped, and no aHash (5) is skipped, never a pair
+        // with everything.
         assertEquals(setOf(keys(1, 2).toSet()), result.visual.keySets())
-        assertEquals(1, result.skipped)
+        assertEquals(2, result.skipped)
         assertFalse(items[4].key in embedded)
+    }
+
+    /** No embedder (LiteRT failed to load): no visual group, and the photos it could not check count as skipped. */
+    @Test
+    fun noEmbedderFindsNoVisualGroupsAndCountsThePhotosAsSkipped() {
+        val items = (1L..250).map { mediaItem(it) }
+        items.forEach { aHashes[it.key] = -1L }
+        val result = scan(DuplicateScanType.Visual, items)
+        assertTrue(result.visual.isEmpty())
+        // Every photo but the last was asked for an embedding; the last has no later neighbour to anchor.
+        assertEquals(items.size - 1, result.skipped)
+
+        // A resume from a checkpoint inside the anchor loop reports the same count.
+        val stopped = FakeScanRun<DuplicateCheckpoint>(stopAfter = 4)
+        runCatching { scan(DuplicateScanType.Visual, items, stopped) }
+        val last = stopped.checkpoints.last().visual!!
+        assertEquals(200, last.anchor)
+        assertEquals(result, scan(DuplicateScanType.Visual, items, FakeScanRun(resumeFrom = stopped.checkpoints.last())))
     }
 
     /** DUP-07: "All" keeps exact groups whole and drops what they claim from visual groups. */

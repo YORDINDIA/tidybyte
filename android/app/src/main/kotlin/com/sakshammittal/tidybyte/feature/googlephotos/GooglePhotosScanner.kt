@@ -7,9 +7,10 @@ import com.sakshammittal.tidybyte.core.analysis.embed.NEAR_DUPLICATE_COSINE
 import com.sakshammittal.tidybyte.core.analysis.embed.SIMILAR_COSINE
 import com.sakshammittal.tidybyte.core.analysis.image.areaResize
 import com.sakshammittal.tidybyte.core.analysis.image.averageHash
-import com.sakshammittal.tidybyte.core.analysis.image.candidatePairs
+import com.sakshammittal.tidybyte.core.analysis.image.CandidatePairIndex
 import com.sakshammittal.tidybyte.core.analysis.image.cosineSimilarity
 import com.sakshammittal.tidybyte.core.analysis.image.grayBuffer
+import com.sakshammittal.tidybyte.core.analysis.image.hammingDistance
 import com.sakshammittal.tidybyte.core.analysis.image.quality
 import com.sakshammittal.tidybyte.core.media.api.BlurSensitivity
 import com.sakshammittal.tidybyte.feature.googlephotos.api.CloudItem
@@ -21,6 +22,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
@@ -57,7 +60,7 @@ fun extraIds(groups: List<CloudGroup>, hidden: Set<String>): List<String> =
 
 /**
  * The scan of PRD §8 step 7. Each photo's preview is downloaded once and gives its aHash, blur score and embedding, as
- * on iOS. The aHash prefilter (core `candidatePairs`) picks the pairs, and the SP8 cosines group them. Blurry uses the
+ * on iOS. The aHash prefilter (core `CandidatePairIndex`) picks the pairs, and the SP8 cosines group them. Blurry uses the
  * user's sensitivity. A download that fails is skipped, as on iOS. An auth or network error stops the scan, so the
  * screen can show it and offer a retry. The decode and the image math run on [cpu], not on the caller's thread.
  */
@@ -108,30 +111,9 @@ class GooglePhotosScanner(
             }
         }.awaitAll().filterNotNull()
 
-        val pairs = candidatePairs(analyzed.associate { it.id to it.hash })
-        val vectors = analyzed.mapNotNull { a -> a.vector?.let { a.id to it } }.toMap()
-
-        val edges = pairs.mapNotNull { (a, b) ->
-            val va = vectors[a] ?: return@mapNotNull null
-            val vb = vectors[b] ?: return@mapNotNull null
-            val cos = cosineSimilarity(va, vb)
-            if (cos >= SIMILAR_COSINE) pairKey(a, b) to cos else null
-        }.toMap()
-
         val byId = items.associateBy { it.id }
-        val duplicates = mutableListOf<CloudGroup>()
-        val similar = mutableListOf<CloudGroup>()
-        for (members in components(edges)) {
-            val group = members.sortedWith(
-                compareByDescending<String> { sizeById[it] ?: 0L }.thenByDescending { byId.getValue(it).createTimeMs ?: 0L },
-            )
-            val first = byId.getValue(group.first())
-            val sameSize = group.all { byId.getValue(it).width == first.width && byId.getValue(it).height == first.height }
-            val exact = sameSize && group.indices.all { i ->
-                (i + 1 until group.size).all { j -> (edges[pairKey(group[i], group[j])] ?: 0f) >= NEAR_DUPLICATE_COSINE }
-            }
-            (if (exact) duplicates else similar) += CloudGroup(group)
-        }
+        // Up to one cosine per candidate pair: the grouping runs on [cpu] too, not on the caller's (main) thread.
+        val (duplicates, similar) = withContext(cpu) { group(analyzed, byId, sizeById) }
 
         CloudScanResult(
             items = byId,
@@ -146,21 +128,57 @@ class GooglePhotosScanner(
 
     private class Analyzed(val id: String, val hash: Long, val blurry: Boolean, val vector: FloatArray?)
 
-    /** Connected components of the edges. Every node is in an edge, so every component has two or more members. */
-    private fun components(edges: Map<String, Float>): List<List<String>> {
-        val parent = HashMap<String, String>()
+    /** Duplicate and similar groups of the analyzed photos, best first in each group. */
+    private suspend fun group(
+        analyzed: List<Analyzed>,
+        byId: Map<String, CloudItem>,
+        sizeById: Map<String, Long?>,
+    ): Pair<List<CloudGroup>, List<CloudGroup>> {
+        // Anchor by anchor through the aHash index, so only one anchor's neighbours are held at a time, never every pair.
+        val hashes = analyzed.associate { it.id to it.hash }
+        val vectors = analyzed.mapNotNull { a -> a.vector?.let { a.id to it } }.toMap()
+        val candidates = CandidatePairIndex(hashes, AHASH_MAX_DISTANCE)
+        val parent = LinkedHashMap<String, String>()
         fun find(x: String): String {
             var root = x
             while (parent.getOrDefault(root, root) != root) root = parent.getValue(root)
+            var node = x
+            while (node != root) node = parent.put(node, root)!!
             return root
         }
-        for (key in edges.keys) {
-            val (a, b) = key.split(SEP)
-            val ra = find(a)
-            val rb = find(b)
-            if (ra != rb) parent[ra] = rb
+        val context = currentCoroutineContext()
+        for ((i, a) in candidates.keys.withIndex()) {
+            context.ensureActive()
+            val va = vectors[a] ?: continue
+            for (b in candidates.later(i, context::ensureActive) { it !in vectors }) {
+                if (cosineSimilarity(va, vectors.getValue(b)) >= SIMILAR_COSINE) {
+                    parent.putIfAbsent(a, a)
+                    parent.putIfAbsent(b, b)
+                    val ra = find(a)
+                    val rb = find(b)
+                    if (ra != rb) parent[ra] = rb
+                }
+            }
         }
-        return edges.keys.flatMap { it.split(SEP) }.toSet().groupBy { find(it) }.values.toList()
+        // Only keys in an edge have an entry, so every component has two or more members.
+        val components = parent.keys.toList().groupBy { find(it) }.values
+
+        val duplicates = mutableListOf<CloudGroup>()
+        val similar = mutableListOf<CloudGroup>()
+        for (members in components) {
+            context.ensureActive()
+            val group = members.sortedWith(
+                compareByDescending<String> { sizeById[it] ?: 0L }.thenByDescending { byId.getValue(it).createTimeMs ?: 0L },
+            )
+            val first = byId.getValue(group.first())
+            val sameSize = group.all { byId.getValue(it).width == first.width && byId.getValue(it).height == first.height }
+            // Every pair must be an aHash candidate and a near duplicate, as when each pair was kept as an edge.
+            fun near(a: String, b: String) = hammingDistance(hashes.getValue(a), hashes.getValue(b)) <= AHASH_MAX_DISTANCE &&
+                cosineSimilarity(vectors.getValue(a), vectors.getValue(b)) >= NEAR_DUPLICATE_COSINE
+            val exact = sameSize && group.indices.all { i -> (i + 1 until group.size).all { j -> near(group[i], group[j]) } }
+            (if (exact) duplicates else similar) += CloudGroup(group)
+        }
+        return duplicates to similar
     }
 
     /** Returns null on any error except an auth or network error, which stops the scan. */
@@ -181,10 +199,9 @@ class GooglePhotosScanner(
     companion object {
         private const val SIZE_REQUESTS = 6
         private const val PREVIEW_REQUESTS = 4
-        private const val SEP = "\u0000"
+        /** The aHash prefilter bound, as for local duplicates (iOS `DuplicateDetectionService.swift:83`). */
+        private const val AHASH_MAX_DISTANCE = 12
         private val SCREEN_NAMES = listOf("screenshot", "screen shot", "screen_recording", "screenrecord", "screen recording")
-
-        private fun pairKey(a: String, b: String): String = if (a < b) "$a$SEP$b" else "$b$SEP$a"
 
         /** Screenshots and screen recordings: a name rule, or a PNG with an aspect ratio of 1.7 to 2.4 (iOS rule). */
         fun isScreenshot(item: CloudItem): Boolean {

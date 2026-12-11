@@ -101,15 +101,6 @@ internal class CandidatePairIndex(hashes: Map<String, Long>, private val maxDist
     }
 }
 
-/**
- * Every pair of keys whose aHashes are within [maxDistance] bits, each pair ordered (smaller key first).
- * Materializes the full set for the cloud scanner; use [CandidatePairIndex] for anchor-by-anchor matching.
- */
-fun candidatePairs(hashes: Map<String, Long>, maxDistance: Int = 12): Set<Pair<String, String>> {
-    val index = CandidatePairIndex(hashes, maxDistance)
-    return index.keys.indices.flatMapTo(HashSet()) { i -> index.later(i).map { index.keys[i] to it } }
-}
-
 /** Cosine similarity in [-1, 1]. For L2-normalised embeddings this is the dot product. A zero vector gives 0. */
 fun cosineSimilarity(a: FloatArray, b: FloatArray): Float {
     require(a.size == b.size) { "Vector sizes differ: ${a.size} and ${b.size}" }

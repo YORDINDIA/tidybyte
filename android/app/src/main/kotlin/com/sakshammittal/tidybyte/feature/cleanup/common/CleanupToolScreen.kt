@@ -53,8 +53,8 @@ import java.text.NumberFormat
  *
  * [selected] is what the delete bar counts; [onDelete] is `delete.request(selected)` on the tool's
  * [CleanupDeleteState], and the tool runs [CleanupDeleteEffects] with the same [snackbar]. Under [partialAccess] the
- * banner shows and [skipped] says how many items the results do not cover. [onReviewInSwipe] null hides Review with Swipe: each tool builds its
- * own deck key (PRD §2.1), and some have none. [idleOptions] (for example a scan type) shows above Start Scan.
+ * banner shows. [skipped] says how many items the results do not cover, on the results and on Nothing found.
+ * [onReviewInSwipe] null hides Review with Swipe: each tool builds its own deck key (PRD §2.1), and some have none. [idleOptions] (for example a scan type) shows above Start Scan.
  * [bottomBar] replaces the delete bar of the results (the compression tools).
  */
 @Composable
@@ -128,8 +128,19 @@ fun CleanupToolScreen(
             WithBanner(partialAccess, onSelectMore) {
                 Centered(Modifier.weight(1f)) {
                     EmptyState(R.drawable.ic_check_circle, stringResource(R.string.cleanup_nothing_found), emptyBody) {
-                        FilledTonalButton(onClick = onScan, modifier = Modifier.heightIn(min = 48.dp)) {
-                            Text(stringResource(R.string.scan_again))
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
+                            // "Nothing found" alone would hide items the scan could not check (no embedder, failed reads).
+                            if (skipped > 0) {
+                                Text(
+                                    pluralStringResource(R.plurals.cleanup_n_skipped, skipped, skipped),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
+                            FilledTonalButton(onClick = onScan, modifier = Modifier.heightIn(min = 48.dp)) {
+                                Text(stringResource(R.string.scan_again))
+                            }
                         }
                     }
                 }
