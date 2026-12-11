@@ -289,6 +289,19 @@ class CompletionScreenTest {
     }
 
     @Test
+    fun marksReadTheirFilesOnlyOnceTheGridOpens() {
+        val vm = open()
+        h!!.media.itemReads.clear()
+        vm.act { decide(top, DeckAction.Delete) }
+        vm.act { decide(top, DeckAction.Delete) }
+        composeRule.waitForIdle()
+        assertTrue(h!!.media.itemReads.isEmpty())
+        composeRule.onNodeWithContentDescription(text(R.string.review_marked_items), substring = true).performClick()
+        composeRule.awaitMain { composeRule.onAllNodesWithContentDescription(text(R.string.photo)).fetchSemanticsNodes().size == 2 }
+        assertEquals(listOf(library.take(2).map { it.key }.toSet()), h!!.media.itemReads)
+    }
+
+    @Test
     fun aFinishedSessionRecordsOneSuccessfulAction() {
         val vm = open(items = library.take(1))
         vm.act { decide(top, DeckAction.Keep) }

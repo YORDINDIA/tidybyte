@@ -171,7 +171,10 @@ internal fun SwipeSession(
     val cards = vm.upcoming
     val completion = vm.showCompletion
     // The marked files, for the thumbnails, the sizes and the grid. Gone files drop out here; the commit handles them.
-    val marked by produceState(emptyList(), vm.pending) {
+    // Read only while the completion screen or the grid shows: a swipe never waits on it.
+    val showMarked = completion || reviewOpen
+    val marked by produceState(emptyList(), vm.pending, showMarked) {
+        if (!showMarked) return@produceState
         val found = media.items(vm.pending)
         value = vm.pending.mapNotNull(found::get)
     }
