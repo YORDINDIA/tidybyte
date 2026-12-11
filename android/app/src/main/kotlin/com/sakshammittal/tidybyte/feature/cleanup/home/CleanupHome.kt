@@ -63,6 +63,7 @@ import com.sakshammittal.tidybyte.core.media.api.ToolCategory
 import com.sakshammittal.tidybyte.core.platform.Formatters
 import com.sakshammittal.tidybyte.core.work.snapshot.ReclaimBucketer
 import com.sakshammittal.tidybyte.feature.cleanup.common.ThemePreviews
+import com.sakshammittal.tidybyte.feature.cleanup.photocompression.PhotoCompressionPolicy
 import java.text.NumberFormat
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -116,10 +117,15 @@ data class CleanupHome(val counts: Map<CleanupTool, Int>, val reclaimBytes: Long
                 CleanupTool.Screenshots to items.count(MediaQueries.screenshots::matches),
                 CleanupTool.ScreenRecordings to items.count(MediaQueries.screenRecordings::matches),
                 CleanupTool.LargeFiles to items.count(large::matches),
-                // shortcut: the ReclaimBucketer rules, not each tool's list, until AND-34 and AND-35 build those
-                // tools; then count with their rule or let them record the count.
+                // The name rule, as iOS `rollup.livePhotos`: it also counts originals that already have a live copy and
+                // files that the tool's parser rejects later.
                 CleanupTool.MotionPhotos to items.count(MediaQueries::isMotionPhoto),
+                // iOS `largeVideos`: the tool lists every video, but only the big ones count here.
                 CleanupTool.VideoCompression to items.count { it.isVideo && it.sizeBytes > ReclaimBucketer.LARGE_VIDEO_BYTES },
+                // The tool's default list (Show All off), as iOS `photoCompressionCandidates`.
+                // shortcut: still counts the app's own copies and compressed originals that the tool hides, add the
+                // CompressionRunner's keys if users see the badge run higher than the list.
+                CleanupTool.PhotoCompression to PhotoCompressionPolicy.listed(items, emptySet()).count(PhotoCompressionPolicy::shrinks),
                 CleanupTool.ChatMedia to items.count { MediaQueries.chatBucket(it, chatEntries) != null },
             )
             val buckets = ReclaimBucketer.buckets(items, largeFileBytes)
@@ -136,10 +142,18 @@ data class CleanupHome(val counts: Map<CleanupTool, Int>, val reclaimBytes: Long
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class CleanupHomeViewModel(media: MediaRepository, scans: ScanRepository, settings: Flow<AppSettings>) : ViewModel() {
-    private val library = combine(media.epoch, settings.map { it.largeFileThresholdBytes to it.chatAlbumIDs }.distinctUntilChanged()) { _, setting -> setting }
-        .mapLatest { (bytes, chat) ->
+    /**
+     * The last library query and its epoch and settings. A return to the screen restarts the flow below (after
+     * [SharingStarted.WhileSubscribed]'s 5 s), and with nothing changed it reuses these items instead of a new query.
+     */
+    private var last: Pair<Pair<Int, Pair<Long, Set<String>?>>, List<MediaItem>>? = null
+
+    private val library = combine(media.epoch, settings.map { it.largeFileThresholdBytes to it.chatAlbumIDs }.distinctUntilChanged(), ::Pair)
+        .mapLatest { key ->
+            val (bytes, chat) = key.second
             try {
-                Triple(media.query(MediaQueries.all), bytes, chat)
+                val items = last?.takeIf { it.first == key }?.second ?: media.query(MediaQueries.all).also { last = key to it }
+                Triple(items, bytes, chat)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
