@@ -1,5 +1,6 @@
 package com.sakshammittal.tidybyte.feature.cleanup.common
 
+import android.os.Parcel
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.core.media.api.AccessState
@@ -129,5 +130,41 @@ class GroupToolStateTest {
         assertFalse(ladderKeeper in state.selection)
         assertFalse(other.key in state.selection)
         assertEquals(1, state.selection.deletable(listOf(live())).size)
+    }
+
+    /**
+     * Binder limit: adopting a large duplicate result auto-selects 25,000 extras. The marks and picks go into saved state
+     * packed, well under the transaction budget, and come back whole in a recreated state.
+     */
+    @Test
+    fun aLargeAutoSelectionSavesCompactlyAndSurvivesRecreation() = runBlocking {
+        val many = (1L..25_000L).map { n -> MediaGroup("g$n", listOf(mediaItem(100_000 + 2 * n), mediaItem(100_001 + 2 * n)), mediaItem(100_000 + 2 * n).key) }
+        val savedMany = many.map(SavedGroup::of)
+        val handle = SavedStateHandle()
+        val big = GroupToolState(handle)
+        val bigMedia = FakeMediaRepository(many.flatMap { it.items })
+        big.adopt(1, savedMany.flatMap { it.items }, bigMedia, access) { Selection.suggested(big.live(savedMany.map { it.group() })) }
+        assertEquals(25_000, big.selection.keys.size)
+        big.pick(many[0], many[0].items[1])
+        val parcel = Parcel.obtain()
+        try {
+            parcel.writeValue(handle.get<Any>("group.selection"))
+            parcel.writeValue(handle.get<Any>("group.picks"))
+            assertTrue("saved ${parcel.dataSize()} bytes", parcel.dataSize() < 256 * 1024)
+        } finally {
+            parcel.recycle()
+        }
+        val recreated = GroupToolState(handle)
+        assertEquals(big.selection.keys, recreated.selection.keys)
+        assertEquals(setOf(many[0].items[1].key), recreated.picks)
+    }
+
+    /** Marks saved as a plain string list (an earlier build) still come back. */
+    @Test
+    fun aStringListSelectionStillComesBack() {
+        val handle = SavedStateHandle(mapOf("group.selection" to arrayListOf(items[1].key), "group.picks" to arrayListOf(items[2].key)))
+        val restored = GroupToolState(handle)
+        assertEquals(setOf(items[1].key), restored.selection.keys)
+        assertEquals(setOf(items[2].key), restored.picks)
     }
 }

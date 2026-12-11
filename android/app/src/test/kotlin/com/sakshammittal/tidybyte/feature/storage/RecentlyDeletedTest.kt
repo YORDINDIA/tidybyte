@@ -128,6 +128,21 @@ class RecentlyDeletedTest {
         assertTrue(ledger.events.value.none { it.kind == CleanupKind.Restored })
     }
 
+    /** SAFE-08: a later chunk cancelled or failed leaves the unrestored rows selected for a retry. */
+    @Test
+    fun aPartialRestoreKeepsTheUnrestoredRowsSelected() {
+        mutations.affected = { it - three.key }
+        val handle = SavedStateHandle()
+        val vm = viewModel(handle)
+        vm.await { it.loaded }
+        vm.selectAll()
+        vm.await { it.selected.size == 3 }
+        vm.restoreSelected()
+        val state = vm.await { it.restored == 2 && !it.restoring }
+        assertEquals(setOf(three.key), state.selected)
+        assertEquals(setOf(three.key), viewModel(handle).await { it.loaded }.selected)
+    }
+
     /** SAFE-04: the ViewModel has no permanent delete, and the list is never sent to a delete path. */
     @Test
     fun noPermanentDeleteSAFE04() {

@@ -34,6 +34,7 @@ import com.sakshammittal.tidybyte.core.media.burst.Burst
 import com.sakshammittal.tidybyte.core.media.burst.BurstGrouping
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
 import com.sakshammittal.tidybyte.core.media.delete.DeleteOutcome
+import com.sakshammittal.tidybyte.core.platform.SavedKeys
 import com.sakshammittal.tidybyte.feature.swipe.album.picturesFolders
 import com.sakshammittal.tidybyte.feature.swipe.deck.DeckAction
 import com.sakshammittal.tidybyte.feature.swipe.deck.DeckCard
@@ -137,7 +138,7 @@ class SwipeSessionViewModel(
         private set
 
     /** Marked keys, oldest first. */
-    var pending by mutableStateOf<List<String>>(handle.get<ArrayList<String>>(MARKS).orEmpty())
+    var pending by mutableStateOf(SavedKeys.unpack(handle.get<Any>(MARKS)))
         private set
 
     var history by mutableStateOf(savedHistory())
@@ -730,9 +731,9 @@ class SwipeSessionViewModel(
 
     private fun savePending(keys: List<String>) {
         pending = keys
-        // Past MAX_SAVED_MARKS (Binder limit) the restored marks stay out: restoreSavedMarks reads them from Room again.
-        // shortcut: an unsaved deck keeps every mark in saved state; only one session's swipes fill it, pack the keys into LongArrays if a session nears 10k marks.
-        handle[MARKS] = ArrayList(if (keys.size <= MAX_SAVED_MARKS) keys else keys.filterNot { it in restoredMarks })
+        // Packed at 9 bytes a mark (Binder limit), so a session's own marks fit even at 25,000. Past MAX_SAVED_MARKS the
+        // restored marks stay out as well: restoreSavedMarks reads them from Room again.
+        handle[MARKS] = SavedKeys.pack(if (keys.size <= MAX_SAVED_MARKS) keys else keys.filterNot { it in restoredMarks })
     }
 
     private fun savePassed(count: Int) {
