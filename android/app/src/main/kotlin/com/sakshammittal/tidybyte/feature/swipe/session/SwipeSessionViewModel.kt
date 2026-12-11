@@ -241,6 +241,9 @@ class SwipeSessionViewModel(
     private var worstCards: List<DeckCard>? = null
     private var worstLoad: Job? = null
     private var marksRestored = false
+
+    /** A saved deck's marks from earlier sessions: Room holds them, so a long list leaves them out of saved state. */
+    private val restoredMarks = HashSet<String>()
     private var undoHints: Int? = null
     private var reasonKey: String? = null
     private var reasonJob: Job? = null
@@ -582,7 +585,10 @@ class SwipeSessionViewModel(
         // Partial access hides files that still exist: only full access proves a file is gone (SAFE-17).
         if (access.state.value.media == MediaAccess.Full) deck.removeEverywhere(marked.filterNot { it in found })
         if (!isCurrent()) throw WorstShotsInvalidated()
-        savePending(pending + marked.filter { it in found && it !in pending })
+        // Older than this session's marks, which saved state kept through a process death.
+        val back = marked.filter { it in found && it !in pending }
+        restoredMarks += back
+        savePending(back + pending)
         return true
     }
 
@@ -591,6 +597,7 @@ class SwipeSessionViewModel(
         // A new mark needs a decision again (`SwipeSessionViewModel.swift:570`).
         savedForLater = false
         handle[LATER] = false
+        restoredMarks -= item.key
         savePending(pending - item.key + item.key)
         val hints = undoHints ?: settings.value?.swipeUndoHintCount ?: 0
         undoHints = hints + 1
@@ -723,7 +730,9 @@ class SwipeSessionViewModel(
 
     private fun savePending(keys: List<String>) {
         pending = keys
-        handle[MARKS] = ArrayList(keys)
+        // Past MAX_SAVED_MARKS (Binder limit) the restored marks stay out: restoreSavedMarks reads them from Room again.
+        // shortcut: an unsaved deck keeps every mark in saved state; only one session's swipes fill it, pack the keys into LongArrays if a session nears 10k marks.
+        handle[MARKS] = ArrayList(if (keys.size <= MAX_SAVED_MARKS) keys else keys.filterNot { it in restoredMarks })
     }
 
     private fun savePassed(count: Int) {
@@ -796,6 +805,7 @@ class SwipeSessionViewModel(
         const val RECORDED = "recordedSuccess"
         const val MAX_RECENTS = 5
         const val MAX_HISTORY = 300
+        const val MAX_SAVED_MARKS = 5_000
         const val LONG_HINTS = 3
         const val REASON_DELAY_MS = 300L
     }
