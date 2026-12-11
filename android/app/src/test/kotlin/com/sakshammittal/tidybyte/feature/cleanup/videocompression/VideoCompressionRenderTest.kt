@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.data.db.CompressionMediaType
@@ -32,12 +33,14 @@ import com.sakshammittal.tidybyte.fakes.FakeCleanupLedger
 import com.sakshammittal.tidybyte.fakes.FakeThumbnailLoader
 import com.sakshammittal.tidybyte.fakes.mediaItem
 import com.sakshammittal.tidybyte.fakes.testPreferences
+import com.sakshammittal.tidybyte.feature.cleanup.common.idleMain
 import java.io.File
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -86,7 +89,14 @@ class VideoCompressionRenderTest {
 
     @After
     fun tearDown() {
-        // The scopes stop first: a batch that is still committing must not meet a closed database.
+        // The scopes stop first: a batch that is still committing, or a session still reading the kept originals
+        // after it, must not meet a closed database.
+        models.forEach { it.viewModelScope.cancel() }
+        val end = System.currentTimeMillis() + 5_000
+        while (models.any { !it.viewModelScope.coroutineContext.job.isCompleted } && System.currentTimeMillis() < end) {
+            idleMain()
+            Thread.sleep(5)
+        }
         appScope.cancel()
         prefsScope.cancel()
         f.close()
@@ -96,12 +106,14 @@ class VideoCompressionRenderTest {
         mediaItem(id, "VID_$id.mp4", mimeType = "video/mp4", sizeBytes = bytes, dateTakenMs = 1_700_000_000_000 + id * 86_400_000)
             .copy(width = width, height = height, durationMs = 95_000)
 
+    private val models = mutableListOf<VideoCompressionViewModel>()
+
     private fun show(): VideoCompressionViewModel {
         runBlocking { f.seed(video(1, 412_000_000, 3840, 2160), video(2, 96_500_000, 1920, 1080), video(3, 24_800_000, 1280, 720)) }
         return VideoCompressionViewModel(
             SavedStateHandle(), f.repo, CleanupDeleteFlow(f.repo, f.access, f.mutations, FakeCleanupLedger()), appScope, f.runner(),
             testPreferences(tmp.root, prefsScope), transcoder, MutableStateFlow(null),
-        )
+        ).also(models::add)
     }
 
     private fun string(id: Int, vararg args: Any) = context.getString(id, *args)

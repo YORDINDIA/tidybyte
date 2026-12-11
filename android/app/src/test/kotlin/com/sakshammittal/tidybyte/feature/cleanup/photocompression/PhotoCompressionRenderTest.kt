@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
@@ -28,12 +29,14 @@ import com.sakshammittal.tidybyte.fakes.FakeCleanupLedger
 import com.sakshammittal.tidybyte.fakes.FakeThumbnailLoader
 import com.sakshammittal.tidybyte.fakes.mediaItem
 import com.sakshammittal.tidybyte.fakes.testPreferences
+import com.sakshammittal.tidybyte.feature.cleanup.common.idleMain
 import java.io.File
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -78,12 +81,21 @@ class PhotoCompressionRenderTest {
 
     @After
     fun tearDown() {
-        f.close()
-        prefsScope.cancel()
+        // The scopes stop first: a session still reading the kept originals after a batch must not meet a closed database.
+        models.forEach { it.viewModelScope.cancel() }
+        val end = System.currentTimeMillis() + 5_000
+        while (models.any { !it.viewModelScope.coroutineContext.job.isCompleted } && System.currentTimeMillis() < end) {
+            idleMain()
+            Thread.sleep(5)
+        }
         appScope.cancel()
+        prefsScope.cancel()
+        f.close()
     }
 
     private fun photo(id: Long, bytes: Long) = mediaItem(id, sizeBytes = bytes, dateTakenMs = 1_700_000_000_000 + id * 86_400_000)
+
+    private val models = mutableListOf<PhotoCompressionViewModel>()
 
     private fun show(vararg photos: Long): PhotoCompressionViewModel {
         runBlocking { f.seed(*photos.mapIndexed { i, bytes -> photo(i + 1L, bytes) }.toTypedArray()) }
@@ -91,6 +103,7 @@ class PhotoCompressionRenderTest {
             SavedStateHandle(), f.repo, CleanupDeleteFlow(f.repo, f.access, f.mutations, FakeCleanupLedger()), appScope, f.runner(),
             testPreferences(tmp.root, prefsScope), compressor, tmp.newFolder(),
         )
+        models += vm
         return vm
     }
 
