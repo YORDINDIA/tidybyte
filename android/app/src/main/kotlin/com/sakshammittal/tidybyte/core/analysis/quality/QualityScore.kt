@@ -29,9 +29,6 @@ fun qualityScore(laplacianVariance: Float, exposure: Exposure, minEyeOpenProbabi
 fun isUtility(labels: Collection<String>, text: TextAmount): Boolean =
     text.isTextHeavy || labels.any { LabelTaxonomy.category(it) == PhotoCategory.Documents }
 
-fun isWorst(score: Float, labels: Collection<String>, text: TextAmount): Boolean =
-    score < LOW_QUALITY_SCORE && !isUtility(labels, text)
-
 /** A scored Worst Shots photo. */
 data class WorstShot(val item: MediaItem, val score: Float) {
     companion object {
