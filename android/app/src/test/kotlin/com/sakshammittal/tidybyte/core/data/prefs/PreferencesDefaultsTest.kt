@@ -102,8 +102,8 @@ class PreferencesDefaultsTest {
     @Test
     fun settingNullRemovesTheKey() = runTest {
         val prefs = testPreferences(tmp.root, scope)
-        prefs.set(PrefKeys.mediaSource, "googlePhotos")
-        assertEquals("googlePhotos", prefs.get(PrefKeys.mediaSource))
+        prefs.set(PrefKeys.mediaSource, "GooglePhotos")
+        assertEquals("GooglePhotos", prefs.get(PrefKeys.mediaSource))
         prefs.set(PrefKeys.mediaSource, null)
         assertNull(prefs.get(PrefKeys.mediaSource))
         assertEquals("mediaGeneration.external_primary", PrefKeys.mediaGeneration("external_primary").name)
