@@ -192,7 +192,6 @@ class GroupToolsRenderTest {
             "duplicates_$name",
             found = {
                 shas = mapOf(dupItems[0].key to "a", dupItems[1].key to "a", dupItems[2].key to "b", dupItems[3].key to "c", dupItems[4].key to "d")
-                // aHash 0 is the flat-image sentinel that pairs with every photo: keep it out.
                 val near = 0x00FF_00FFL
                 aHashes = mapOf(
                     dupItems[0].key to near,

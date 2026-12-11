@@ -11,9 +11,10 @@ class ImageMathTest {
     fun averageHashKnownVectors() {
         // Mean of 0..63 is 31 (integer division); cells 31..63 are at or above it.
         assertEquals(-1L shl 31, averageHash(IntArray(64) { it }))
-        // A uniform grid is all ones, so 0 stays free as the sentinel (iOS hash64).
+        // A uniform grid is all ones (iOS hash64).
         assertEquals(-1L, averageHash(IntArray(64) { 128 }))
-        assertEquals(0L, averageHash(IntArray(0)))
+        assertThrows(IllegalArgumentException::class.java) { averageHash(IntArray(0)) }
+        assertThrows(IllegalArgumentException::class.java) { averageHash(IntArray(65)) }
         // One bright cell: only bit 5 is at or above the mean.
         assertEquals(1L shl 5, averageHash(IntArray(64) { if (it == 5) 255 else 0 }))
     }
@@ -66,10 +67,22 @@ class ImageMathTest {
         assertEquals(expected, candidatePairs(hashes))
     }
 
+    /** The brightest of 64 cells is always at or above the integer mean, so no grid hashes to 0. */
     @Test
-    fun zeroHashPairsWithEveryKey() {
-        val hashes = mapOf("b" to 0L, "a" to -1L, "c" to 0x0F0F_0F0FL)
-        assertEquals(setOf("a" to "b", "b" to "c"), candidatePairs(hashes))
+    fun averageHashIsNeverZero() {
+        val random = Random(3)
+        repeat(2_000) {
+            val grid = IntArray(64) { random.nextInt(0, 256) }
+            if (random.nextBoolean()) grid.fill(random.nextInt(0, 256), 0, random.nextInt(0, 64))
+            assertTrue(averageHash(grid) != 0L)
+        }
+        assertTrue(averageHash(IntArray(64)) != 0L)
+    }
+
+    @Test
+    fun aZeroHashIsAnOrdinaryHash() {
+        val hashes = mapOf("b" to 0L, "a" to -1L, "c" to 0x0F0FL)
+        assertEquals(setOf("b" to "c"), candidatePairs(hashes))
         assertEquals(emptySet<Pair<String, String>>(), candidatePairs(mapOf("a" to 0L)))
     }
 
@@ -89,7 +102,7 @@ class ImageMathTest {
             val hash = hashes.getValue(key)
             val expected = index.keys.drop(i + 1).filter { other ->
                 val otherHash = hashes.getValue(other)
-                !excluded(other) && (hash == 0L || otherHash == 0L || hammingDistance(hash, otherHash) <= 12)
+                !excluded(other) && hammingDistance(hash, otherHash) <= 12
             }
             assertEquals(expected, index.later(i, excluded = excluded))
         }
