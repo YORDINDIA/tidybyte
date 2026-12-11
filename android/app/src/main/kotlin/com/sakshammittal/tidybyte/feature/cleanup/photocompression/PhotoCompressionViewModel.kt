@@ -129,7 +129,7 @@ class PhotoCompressionViewModel(
                     } catch (e: Exception) {
                         // A failed load is not "can't fit": say what failed and go on (iOS `measureFailure`).
                         Log.e(TAG, "Size check of ${item.key} failed", e)
-                        session.show(CompressionMessage.Error(e.localizedMessage ?: e.toString()))
+                        session.show(CompressionMessage.MeasureFailed)
                     } finally {
                         out.delete() // In cacheDir: the check's own temp file.
                     }

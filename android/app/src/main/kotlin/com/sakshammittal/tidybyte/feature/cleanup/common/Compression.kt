@@ -145,7 +145,8 @@ sealed interface CompressionMessage {
     /** COMP-11: one summary after a batch with failures. */
     data class Summary(val done: Int, val failed: Int) : CompressionMessage
 
-    data class Error(val text: String) : CompressionMessage
+    /** A photo's size check failed. The log has the cause; the dialog has a fixed, translated text. */
+    data object MeasureFailed : CompressionMessage
 
     companion object {
         fun of(start: CompressionRunner.Start): CompressionMessage? = when (start) {
@@ -456,7 +457,7 @@ fun CompressionMessageDialog(message: CompressionMessage, @StringRes notEnoughSp
         CompressionMessage.NotVisible -> null to stringResource(R.string.cleanup_compression_not_visible)
         is CompressionMessage.Summary ->
             null to stringResource(R.string.compressed_n_of_n_n_failed, message.done, message.done + message.failed, message.failed)
-        is CompressionMessage.Error -> stringResource(R.string.something_went_wrong) to message.text
+        CompressionMessage.MeasureFailed -> stringResource(R.string.something_went_wrong) to stringResource(R.string.failed_to_re_encode_the_photo)
     }
     AlertDialog(
         onDismissRequest = onDismiss,

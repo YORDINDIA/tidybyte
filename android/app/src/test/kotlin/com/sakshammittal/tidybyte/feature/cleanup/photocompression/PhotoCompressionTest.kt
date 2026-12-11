@@ -17,6 +17,7 @@ import com.sakshammittal.tidybyte.core.work.compression.jpegBytes
 import com.sakshammittal.tidybyte.fakes.FakeCleanupLedger
 import com.sakshammittal.tidybyte.fakes.mediaItem
 import com.sakshammittal.tidybyte.fakes.testPreferences
+import com.sakshammittal.tidybyte.feature.cleanup.common.CompressionMessage
 import com.sakshammittal.tidybyte.feature.cleanup.common.CompressionRow
 import com.sakshammittal.tidybyte.feature.cleanup.common.KeepReason
 import com.sakshammittal.tidybyte.feature.cleanup.common.afterProcessDeath
@@ -270,6 +271,17 @@ class PhotoCompressionTest {
         vm.measure(items)
         idleMain()
         assertEquals(2, compressor.calls.size)
+    }
+
+    /** A failed size check shows a fixed, translated message: never the exception's text with an internal key. */
+    @Test
+    fun aFailedSizeCheckShowsAFixedMessage() {
+        val items = runBlocking { f.seed(photo(1, 3.0)) }
+        val vm = model(f.runner())
+        compressor.onCompress = { throw java.io.IOException("Not enough memory to compress ${it.key}") }
+        vm.measure(items)
+        until { !vm.measuring.value && vm.session.message.value != null }
+        assertEquals(CompressionMessage.MeasureFailed, vm.session.message.value)
     }
 
     /**
