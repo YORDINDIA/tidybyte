@@ -27,6 +27,9 @@ fun differenceHash(grid9x8: IntArray): Long {
     return hash
 }
 
+/** SP8: two dHashes match when their Hamming distance is at or below this (burst rule 3, PRD §1.3). */
+const val DHASH_MAX_DISTANCE = 10
+
 fun hammingDistance(a: Long, b: Long): Int = java.lang.Long.bitCount(a xor b)
 
 /**

@@ -19,9 +19,6 @@ const val NEAR_DUPLICATE_COSINE = 0.94f
 /** SP8: cosine at or above this = similar (burst frames). */
 const val SIMILAR_COSINE = 0.90f
 
-/** SP8: the dHash fallback when the embedder is unavailable. Hamming distance at or below this = a match. */
-const val DHASH_MAX_DISTANCE = 10
-
 /**
  * The MobileNet-V3-small image embedder on LiteRT 1.4.2 (SP8). One interpreter; runs take turns on its lock, and
  * preprocessing runs outside it. Each run is about 1.5 ms, so a pool is not worth its memory.

@@ -1,6 +1,5 @@
 package com.sakshammittal.tidybyte.core.analysis.image
 
-import com.sakshammittal.tidybyte.core.analysis.embed.DHASH_MAX_DISTANCE
 import kotlin.math.cos
 import kotlin.math.sin
 import org.junit.Assert.assertArrayEquals

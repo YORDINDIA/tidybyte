@@ -20,7 +20,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * The app's [AnalysisEngine]. The embedder and the ML Kit clients load on first use. When the embedder cannot load,
- * [embedding] is null and callers use dHash.
+ * [embedding] is null, and visual Duplicates and Similar find no groups (exact SHA-256 duplicates are still found).
  */
 class DefaultAnalysisEngine(
     private val context: Context,
@@ -33,7 +33,7 @@ class DefaultAnalysisEngine(
         try {
             openEmbedder()
         } catch (e: Throwable) { // A missing native library is a LinkageError, not an Exception.
-            Log.w(TAG, "Embedder unavailable, callers fall back to dHash", e)
+            Log.w(TAG, "Embedder unavailable, visual duplicate and similar groups are not found", e)
             null
         }
     }
