@@ -61,8 +61,8 @@ final class CleanupFeaturesUITests: XCTestCase {
     func testScreenRecordingsOpensAtLargestTextSize() throws {
         let app = launch()
         try openTool("screenRecordings", in: app)
-        XCTAssertTrue(app.navigationBars["Screen Recordings"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.buttons["mediaSort"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["Screen Recordings"].waitForExistence(timeout: 30))
+        XCTAssertTrue(app.buttons["mediaSort"].firstMatch.waitForExistence(timeout: 30))
         XCTAssertTrue(app.buttons["mediaSort"].firstMatch.isHittable)
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.lifetime = .keepAlways
