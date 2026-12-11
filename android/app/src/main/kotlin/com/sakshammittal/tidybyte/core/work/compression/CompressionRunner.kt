@@ -254,7 +254,13 @@ class CompressionRunner(
         }
         try {
             val result = try {
-                coroutineScope { async { encoder.encode(item, output) }.also { encoding = it }.await() }
+                coroutineScope {
+                    async { encoder.encode(item, output) }.also {
+                        encoding = it
+                        // A stop that came before [encoding] was set found nothing to cancel.
+                        if (stopping) it.cancel()
+                    }.await()
+                }
             } catch (e: CancellationException) {
                 if (!stopping) throw e
                 null

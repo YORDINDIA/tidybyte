@@ -424,6 +424,17 @@ class CompressionRunnerTest {
         assertEquals(null, second.progress.value.current)
     }
 
+    /** A stop as an encode starts, before the runner holds that encode, still cancels it: the batch ends. */
+    @Test
+    fun aStopAsTheEncodeStartsStillCancelsIt() = runBlocking {
+        val items = f.seed(f.photo(1))
+        val runner = f.runner()
+        runner.start(items, FakeEncoder(onEncode = { runner.stop(); kotlinx.coroutines.awaitCancellation() }), replaceOriginals = true)
+        f.settle(runner)
+        assertEquals(listOf(Skipped), f.rows().map { it.outcome })
+        assertEquals(emptyList<Call>(), f.mutations.calls)
+    }
+
     /** COMP-16: an original with a Completed or Kept row is done while its copy is in the library. */
     @Test
     fun alreadyCompressedNeedsALiveCopy() = runBlocking {
