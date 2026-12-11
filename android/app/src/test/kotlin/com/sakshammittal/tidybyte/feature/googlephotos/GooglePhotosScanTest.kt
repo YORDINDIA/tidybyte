@@ -11,6 +11,8 @@ import com.sakshammittal.tidybyte.feature.googlephotos.api.GooglePhotosError
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.coroutines.CoroutineContext
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -245,6 +247,32 @@ class GooglePhotosScanTest {
         val bitmap = Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888)
         for (i in 0 until 64) bitmap.setPixel(i % 8, i / 8, if ((bits ushr i) and 1L == 1L) Color.WHITE else Color.BLACK)
         return ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+    }
+
+    /**
+     * The grouping (up to one cosine per candidate pair) also runs on the cpu dispatcher. Every download fails here, so
+     * no decode dispatches: the one dispatch left is the grouping's.
+     */
+    @Test
+    fun theGroupingRunsOnTheCpuDispatcher() {
+        val executor = Executors.newSingleThreadExecutor { Thread(it, "scan-cpu") }
+        try {
+            val dispatches = AtomicInteger(0)
+            val cpu = object : CoroutineDispatcher() {
+                override fun dispatch(context: CoroutineContext, block: Runnable) {
+                    dispatches.incrementAndGet()
+                    executor.execute(block)
+                }
+            }
+            val items = listOf(photo("a"), photo("b"))
+            setUp(items)
+            backend.preview = { throw GooglePhotosError.Http(500) }
+            val result = runBlocking { GooglePhotosScanner(backend, analysis, cpu).scan(items, BlurSensitivity.Medium, 10_000_000L) { } }
+            assertTrue(result.duplicateGroups.isEmpty() && result.similarGroups.isEmpty())
+            assertTrue("dispatches: ${dispatches.get()}", dispatches.get() >= 1)
+        } finally {
+            executor.shutdown()
+        }
     }
 
     /** The decode and the image math leave the caller's thread (the main thread in the app). */

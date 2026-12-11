@@ -111,6 +111,29 @@ class GooglePhotosScanner(
             }
         }.awaitAll().filterNotNull()
 
+        val byId = items.associateBy { it.id }
+        // Up to one cosine per candidate pair: the grouping runs on [cpu] too, not on the caller's (main) thread.
+        val (duplicates, similar) = withContext(cpu) { group(analyzed, byId, sizeById) }
+
+        CloudScanResult(
+            items = byId,
+            sizes = sizeById,
+            duplicateGroups = duplicates,
+            similarGroups = similar,
+            blurry = analyzed.filter { it.blurry }.map { it.id },
+            screenshots = items.filter { isScreenshot(it) }.map { it.id },
+            largeVideos = items.filter { it.isVideo && (sizeById[it.id] ?: 0L) >= largeFileBytes }.map { it.id },
+        )
+    }
+
+    private class Analyzed(val id: String, val hash: Long, val blurry: Boolean, val vector: FloatArray?)
+
+    /** Duplicate and similar groups of the analyzed photos, best first in each group. */
+    private suspend fun group(
+        analyzed: List<Analyzed>,
+        byId: Map<String, CloudItem>,
+        sizeById: Map<String, Long?>,
+    ): Pair<List<CloudGroup>, List<CloudGroup>> {
         // Anchor by anchor through the aHash index, so only one anchor's neighbours are held at a time, never every pair.
         val hashes = analyzed.associate { it.id to it.hash }
         val vectors = analyzed.mapNotNull { a -> a.vector?.let { a.id to it } }.toMap()
@@ -140,7 +163,6 @@ class GooglePhotosScanner(
         // Only keys in an edge have an entry, so every component has two or more members.
         val components = parent.keys.toList().groupBy { find(it) }.values
 
-        val byId = items.associateBy { it.id }
         val duplicates = mutableListOf<CloudGroup>()
         val similar = mutableListOf<CloudGroup>()
         for (members in components) {
@@ -156,19 +178,8 @@ class GooglePhotosScanner(
             val exact = sameSize && group.indices.all { i -> (i + 1 until group.size).all { j -> near(group[i], group[j]) } }
             (if (exact) duplicates else similar) += CloudGroup(group)
         }
-
-        CloudScanResult(
-            items = byId,
-            sizes = sizeById,
-            duplicateGroups = duplicates,
-            similarGroups = similar,
-            blurry = analyzed.filter { it.blurry }.map { it.id },
-            screenshots = items.filter { isScreenshot(it) }.map { it.id },
-            largeVideos = items.filter { it.isVideo && (sizeById[it.id] ?: 0L) >= largeFileBytes }.map { it.id },
-        )
+        return duplicates to similar
     }
-
-    private class Analyzed(val id: String, val hash: Long, val blurry: Boolean, val vector: FloatArray?)
 
     /** Returns null on any error except an auth or network error, which stops the scan. */
     private suspend fun <T> tolerant(block: suspend () -> T?): T? = try {
