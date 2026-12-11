@@ -59,7 +59,7 @@ fun ActivityContent(state: ActivityState, onBack: () -> Unit) {
     val summary = state.summary
     val toolState = when {
         summary == null -> ToolState.Scanning
-        summary.lifetimeItemCount == 0 -> ToolState.Empty
+        summary.lifetimeItemCount <= 0 -> ToolState.Empty
         else -> ToolState.Idle
     }
     ToolScaffold(

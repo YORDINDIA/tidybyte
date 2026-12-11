@@ -88,7 +88,7 @@ class RoomCleanupLedger(
         combine(ledgerDao.all(), compressionDao.completed()) { rows, compressions ->
             val events = rows.map { LedgerEvent(it.kind, it.itemCount, it.freedBytes, it.recordedAt) } +
                 compressions.map { LedgerEvent(kindOf(it.mediaType), 1, it.savedBytes, it.compressedAt) }
-            LedgerSummary.build(events, nowMs(), zone())
+            LedgerSummary.build(events, nowMs(), zone()).floored()
         }
             .onEach { saveTotals(it) }
             .catch { error ->
@@ -97,7 +97,7 @@ class RoomCleanupLedger(
                     LedgerSummary(
                         lifetimeFreedBytes = prefs.get(PrefKeys.lifetimeFreedBytes) ?: 0L,
                         lifetimeItemCount = prefs.get(PrefKeys.lifetimeItemCount) ?: 0,
-                    ),
+                    ).floored(),
                 )
             }
 
@@ -119,6 +119,19 @@ class RoomCleanupLedger(
     }
 
     private companion object {
+        /**
+         * Recently Deleted lists every trashed item, other apps' included, and each restore there writes a
+         * `Restored` row (PRD §4.2), so restoring bytes this app never credited would drive the totals below zero.
+         * The rows stay as they are; the totals shown stop at zero.
+         */
+        // shortcut: floors the totals instead of debiting only credited keys, which needs a per-key credit table;
+        // revisit when PRD §4.2 gets a product decision.
+        fun LedgerSummary.floored() = copy(
+            lifetimeFreedBytes = maxOf(0L, lifetimeFreedBytes),
+            lifetimeItemCount = maxOf(0, lifetimeItemCount),
+            monthFreedBytes = maxOf(0L, monthFreedBytes),
+        )
+
         /** iOS `CleanupActivityKind.from(compressionMediaType:)` (`Models/CleanupActivityRecord.swift:70-76`). */
         fun kindOf(type: CompressionMediaType) = when (type) {
             CompressionMediaType.Video -> CleanupKind.VideoCompression
