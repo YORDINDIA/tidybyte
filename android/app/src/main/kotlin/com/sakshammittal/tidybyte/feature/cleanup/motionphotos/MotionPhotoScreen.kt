@@ -245,7 +245,10 @@ private fun MotionRow(
                 if (item.width > 0 && item.height > 0) {
                     Text(stringResource(R.string.cleanup_dimensions, item.width, item.height), style = MaterialTheme.typography.bodySmall, color = muted)
                 }
-                Text(Formatters.fileSize(context, item.sizeBytes), style = MaterialTheme.typography.titleSmall)
+                Text(
+                    if (item.sizeBytes > 0) Formatters.fileSize(context, item.sizeBytes) else stringResource(R.string.size_unknown),
+                    style = MaterialTheme.typography.titleSmall,
+                )
             }
             // The estimate is the exact video length from the metadata, not a guess.
             if (info != null) {

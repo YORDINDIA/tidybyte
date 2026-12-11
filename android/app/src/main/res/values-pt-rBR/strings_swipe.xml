@@ -36,4 +36,5 @@
     <string name="swipe_album_partial">O TidyByte vê apenas as fotos que você selecionou, então algumas pastas podem estar faltando aqui.</string>
     <string name="swipe_album_name_rule">Use um nome sem “/” e que não comece com ponto.</string>
     <string name="swipe_album_chat_warning">Este arquivo pertence a %s. Depois de movê-lo, o chat pode mostrá-lo como ausente.</string>
+    <string name="swipe_motion_keep_it_convert_off">Você pode mantê-la. Converter fica desativado até ela aparecer.</string>
 </resources>

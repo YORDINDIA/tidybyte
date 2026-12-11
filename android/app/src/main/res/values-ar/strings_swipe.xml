@@ -48,4 +48,5 @@
     <string name="swipe_album_partial">يرى TidyByte الصور التي حددتها فقط، لذلك قد تغيب بعض المجلدات هنا.</string>
     <string name="swipe_album_name_rule">استخدم اسمًا لا يحتوي على «/» ولا يبدأ بنقطة.</string>
     <string name="swipe_album_chat_warning">هذا الملف يتبع %s. بعد النقل، قد يعرضه التطبيق على أنه مفقود.</string>
+    <string name="swipe_motion_keep_it_convert_off">يمكنك الاحتفاظ بها. التحويل معطّل حتى تظهر.</string>
 </resources>

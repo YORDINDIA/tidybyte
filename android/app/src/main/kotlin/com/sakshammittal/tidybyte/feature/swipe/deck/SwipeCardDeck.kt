@@ -36,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -99,14 +100,15 @@ import androidx.media3.common.MediaItem as PlayerItem
 /** A card that left the deck and is still animating out. A class, not data, so two flights of one card stay apart. */
 private class Flight(val card: DeckCard)
 
-private class Slot(val card: DeckCard, val depth: Int?)
+/** Data, so a slot that did not change lets its card skip when the deck recomposes. */
+private data class Slot(val card: DeckCard, val depth: Int?)
 
 /**
  * The swipe card deck (AND-15, iOS `SwipeCardDeck.swift`). [cards] is the visible stack, top first; the deck
  * draws at most three. Every decision leaves through [onDecide] or [onUndo]; the caller then advances [cards].
  * An album decision parks the card on top until the caller drops it from [cards], then it flies up.
  *
- * Delete is refused until the top card's bitmap reached composition (SAFE-02): [shown] holds those keys.
+ * Delete is refused until the top card's bitmap reached composition (SAFE-02): the deck tracks those keys itself.
  * [prefetch] is the next items, loaded at card size so the stack fills without a wait.
  */
 @Composable
@@ -122,7 +124,6 @@ fun SwipeCardDeck(
     showZoomHint: Boolean,
     onZoomHintShown: () -> Unit,
     modifier: Modifier = Modifier,
-    shown: MutableSet<String> = remember { mutableStateSetOf() },
     reviewReason: String? = null,
     prefetch: List<MediaItem> = emptyList(),
     onPlayMotion: ((MediaItem) -> Unit)? = null,
@@ -152,11 +153,14 @@ fun SwipeCardDeck(
     fun alphaOf(key: String) = alphas.getOrPut(key) { Animatable(1f) }
 
     val flights = remember { mutableStateListOf<Flight>() }
+    val shown = remember { mutableStateSetOf<String>() }
     var parked by remember { mutableStateOf<DeckCard?>(null) }
     val failed = remember { mutableStateSetOf<String>() }
     var deckSize by remember { mutableStateOf(Size.Zero) }
     var cardSize by remember { mutableStateOf(Size.Zero) }
     var zoom by remember(topKey) { mutableStateOf(ZoomState()) }
+    // Composition reads only this; the pinch writes zoom on every event, and the card reads it in its draw layer.
+    val isZoomed by remember(topKey) { derivedStateOf { zoom.isZoomed } }
     var retry by remember(topKey) { mutableIntStateOf(0) }
     var player by remember { mutableStateOf<Player?>(null) }
 
@@ -414,7 +418,8 @@ fun SwipeCardDeck(
                             failed = failed,
                             retry = if (slot.depth == 0) retry else 0,
                             onRetry = { retry++ },
-                            zoom = if (slot.depth == 0) zoom else ZoomState(),
+                            zoom = if (slot.depth == 0) ({ zoom }) else ({ NO_ZOOM }),
+                            isZoomed = slot.depth == 0 && isZoomed,
                             player = if (slot.depth == 0) player else null,
                             onPlay = { startPlayback(slot.card.item) },
                             onPlayMotion = onPlayMotion?.let { play -> { play(slot.card.item) } },
@@ -439,6 +444,9 @@ fun SwipeCardDeck(
     }
 }
 
+/** The cards under the top one are never zoomed. */
+private val NO_ZOOM = ZoomState()
+
 /** The aspect-fit photo size in [frame], with the EXIF rotation applied. */
 private fun contentSize(item: MediaItem, frame: Size): Size {
     val turned = item.orientation % 180 != 0
@@ -459,7 +467,8 @@ private fun CardSlot(
     failed: MutableSet<String>,
     retry: Int,
     onRetry: () -> Unit,
-    zoom: ZoomState,
+    zoom: () -> ZoomState,
+    isZoomed: Boolean,
     player: Player?,
     onPlay: () -> Unit,
     onPlayMotion: (() -> Unit)?,
@@ -479,36 +488,38 @@ private fun CardSlot(
     val shape = MaterialTheme.shapes.large
     val isShown = item.key in shown
     val isFailed = item.key in failed
-    val context = LocalContext.current
-    val locale = LocalConfiguration.current.locales[0]
-    val kind = stringResource(if (item.isVideo) R.string.video else R.string.photo)
-    val size = if (item.sizeBytes > 0) Formatters.fileSize(context, item.sizeBytes) else stringResource(R.string.size_unknown)
-    val pending = stringResource(R.string.not_loaded_yet_delete_is_off_until_it_shows)
-    val label = listOfNotNull(reviewReason, kind, Formatters.mediumDate(item.dateMs, locale), size, pending.takeUnless { isShown }).joinToString(", ")
-    val keep = stringResource(R.string.keep_2)
-    val delete = stringResource(R.string.delete_2)
-    val skip = stringResource(R.string.skip)
-    val album = stringResource(R.string.add_to_album)
-    val undo = stringResource(R.string.undo)
-    val retryLabel = stringResource(R.string.try_loading_again)
-    val playVideo = stringResource(R.string.play_video)
-    val playMotion = stringResource(R.string.swipe_play_motion)
-    val zoomIn = stringResource(R.string.zoom_in)
-    val zoomOut = stringResource(R.string.zoom_out)
-    // Only the top card speaks; TalkBack users decide through these actions.
-    val semantics = if (!isTop) Modifier.clearAndSetSemantics { } else Modifier.clearAndSetSemantics {
-        contentDescription = label
-        customActions = buildList {
-            add(CustomAccessibilityAction(keep) { onAction(DeckAction.Keep); true })
-            add(CustomAccessibilityAction(delete) { onAction(DeckAction.Delete); true })
-            add(CustomAccessibilityAction(skip) { onAction(DeckAction.Skip); true })
-            add(CustomAccessibilityAction(album) { onAction(DeckAction.Album); true })
-            if (canUndo) add(CustomAccessibilityAction(undo) { onUndo(); true })
-            if (isFailed) add(CustomAccessibilityAction(retryLabel) { onRetry(); true })
-            if (item.isVideo && !isFailed) add(CustomAccessibilityAction(playVideo) { onPlay(); true })
-            if (slot.card.isMotionPhoto && onPlayMotion != null) add(CustomAccessibilityAction(playMotion) { onPlayMotion(); true })
-            if (!item.isVideo && isShown) {
-                add(CustomAccessibilityAction(if (zoom.isZoomed) zoomOut else zoomIn) { onToggleZoom(); true })
+    // Only the top card speaks; TalkBack users decide through these actions. The cards below build no label.
+    val semantics = if (!isTop) Modifier.clearAndSetSemantics { } else {
+        val context = LocalContext.current
+        val locale = LocalConfiguration.current.locales[0]
+        val kind = stringResource(if (item.isVideo) R.string.video else R.string.photo)
+        val size = if (item.sizeBytes > 0) Formatters.fileSize(context, item.sizeBytes) else stringResource(R.string.size_unknown)
+        val pending = stringResource(R.string.not_loaded_yet_delete_is_off_until_it_shows)
+        val label = listOfNotNull(reviewReason, kind, Formatters.mediumDate(item.dateMs, locale), size, pending.takeUnless { isShown }).joinToString(", ")
+        val keep = stringResource(R.string.keep_2)
+        val delete = stringResource(R.string.delete_2)
+        val skip = stringResource(R.string.skip)
+        val album = stringResource(R.string.add_to_album)
+        val undo = stringResource(R.string.undo)
+        val retryLabel = stringResource(R.string.try_loading_again)
+        val playVideo = stringResource(R.string.play_video)
+        val playMotion = stringResource(R.string.swipe_play_motion)
+        val zoomIn = stringResource(R.string.zoom_in)
+        val zoomOut = stringResource(R.string.zoom_out)
+        Modifier.clearAndSetSemantics {
+            contentDescription = label
+            customActions = buildList {
+                add(CustomAccessibilityAction(keep) { onAction(DeckAction.Keep); true })
+                add(CustomAccessibilityAction(delete) { onAction(DeckAction.Delete); true })
+                add(CustomAccessibilityAction(skip) { onAction(DeckAction.Skip); true })
+                add(CustomAccessibilityAction(album) { onAction(DeckAction.Album); true })
+                if (canUndo) add(CustomAccessibilityAction(undo) { onUndo(); true })
+                if (isFailed) add(CustomAccessibilityAction(retryLabel) { onRetry(); true })
+                if (item.isVideo && !isFailed) add(CustomAccessibilityAction(playVideo) { onPlay(); true })
+                if (slot.card.isMotionPhoto && onPlayMotion != null) add(CustomAccessibilityAction(playMotion) { onPlayMotion(); true })
+                if (!item.isVideo && isShown) {
+                    add(CustomAccessibilityAction(if (isZoomed) zoomOut else zoomIn) { onToggleZoom(); true })
+                }
             }
         }
     }
@@ -533,8 +544,8 @@ private fun CardSlot(
             .graphicsLayer {
                 val drawn = drawnOffset(offset.value, reduceMotion)
                 translationX = drawn.x
-                translationY = drawn.y + depth * stackOffsetPx
-                val scale = if (reduceMotion) 1f else 1f - depth * SwipeMotion.STACK_SCALE_STEP
+                translationY = drawn.y + stackOffset(depth, stackOffsetPx, reduceMotion)
+                val scale = stackScale(depth, reduceMotion)
                 scaleX = scale
                 scaleY = scale
                 rotationZ = tiltDegrees(offset.value.x / density, reduceMotion)

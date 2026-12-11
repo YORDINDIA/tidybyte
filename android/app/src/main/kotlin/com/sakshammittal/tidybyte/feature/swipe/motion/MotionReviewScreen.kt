@@ -1,11 +1,11 @@
 package com.sakshammittal.tidybyte.feature.swipe.motion
 
-import android.content.res.Configuration
 import android.net.Uri
-import android.view.TextureView
 import androidx.activity.compose.BackHandler
+import androidx.annotation.OptIn
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.AnimationVector2D
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.VectorConverter
@@ -17,6 +17,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -33,6 +34,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -92,30 +94,39 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.media3.common.MediaItem as Media3MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.compose.ContentFrame
+import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
 import com.sakshammittal.tidybyte.app.navigation.SessionGate
 import java.io.File
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.designsystem.component.MediaThumbnail
-import com.sakshammittal.tidybyte.core.designsystem.motion.SwipeDirection
 import com.sakshammittal.tidybyte.core.designsystem.motion.SwipeMotion
 import com.sakshammittal.tidybyte.core.designsystem.theme.LocalTidyColors
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
-import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
 import com.sakshammittal.tidybyte.core.platform.Formatters
 import com.sakshammittal.tidybyte.core.platform.rememberHaptics
 import com.sakshammittal.tidybyte.core.work.compression.CompressionRunner
+import com.sakshammittal.tidybyte.feature.swipe.deck.DeckAction
+import com.sakshammittal.tidybyte.feature.swipe.deck.drawnOffset
+import com.sakshammittal.tidybyte.feature.swipe.deck.flingTarget
+import com.sakshammittal.tidybyte.feature.swipe.deck.flingVelocity
+import com.sakshammittal.tidybyte.feature.swipe.deck.resolveRelease
+import com.sakshammittal.tidybyte.feature.swipe.deck.stackOffset
+import com.sakshammittal.tidybyte.feature.swipe.deck.stackScale
+import com.sakshammittal.tidybyte.feature.swipe.deck.stampOpacities
+import com.sakshammittal.tidybyte.feature.swipe.deck.tiltDegrees
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -165,6 +176,11 @@ fun MotionReviewScreen(
         vm.closePlayback()
         onExit()
     }
+    // Cancel is a choice to stay: a parked link must not replay over it later.
+    fun cancelExit() {
+        vm.cancelExit()
+        gate?.clearParked()
+    }
     fun requestExit() {
         if (startingConversion) return
         if (vm.needsDeletionDecision) vm.requestDeletionReview() else leave()
@@ -174,8 +190,10 @@ fun MotionReviewScreen(
     val noticeText = notice?.let { stringResource(it.textRes()) }
     LaunchedEffect(notice) {
         val text = noticeText ?: return@LaunchedEffect
-        vm.dismissNotice()
+        // Show first, then clear: clearing first recomposes with no notice, which cancels this effect and the snackbar.
+        snackbar.currentSnackbarData?.dismiss()
         snackbar.showSnackbar(text)
+        vm.dismissNotice()
     }
     val haptics = rememberHaptics(hapticsEnabled)
     MotionReviewContent(
@@ -213,14 +231,14 @@ fun MotionReviewScreen(
     if (confirmExit) {
         val count = deck?.markedIds?.size ?: 0
         AlertDialog(
-            onDismissRequest = vm::cancelExit,
+            onDismissRequest = ::cancelExit,
             title = { Text(pluralStringResource(R.plurals.platform_n_live_photo_to_convert, count, count)) },
             confirmButton = {
                 TextButton(onClick = { vm.cancelExit(); leave() }) { Text(stringResource(R.string.keep_for_later)) }
             },
             dismissButton = {
                 FlowRow {
-                    TextButton(onClick = vm::cancelExit) { Text(stringResource(R.string.cancel)) }
+                    TextButton(onClick = ::cancelExit) { Text(stringResource(R.string.cancel)) }
                     TextButton(onClick = {
                         scope.launch { if (vm.discardAndConfirm()) leave() }
                     }) { Text(stringResource(R.string.discard)) }
@@ -285,7 +303,8 @@ internal fun MotionReviewContent(
                     IconButton(onClick = onExit) { Icon(painterResource(R.drawable.ic_close), stringResource(R.string.close)) }
                 },
                 actions = {
-                    if (deck != null) {
+                    // Undo and Resume would change the marks that Convert Now is checking.
+                    if (deck != null && !startingConversion) {
                         when {
                             !review -> TextButton(onClick = onOpenReview) { Text(stringResource(R.string.done)) }
                             deck.isFinished.not() -> TextButton(onClick = onResume) { Text(stringResource(R.string.resume_session)) }
@@ -351,7 +370,7 @@ internal fun MotionReviewContent(
 private fun MotionNotice.textRes(): Int = when (this) {
     MotionNotice.PreflightFailed -> R.string.something_went_wrong
     MotionNotice.LibraryChanged -> R.string.removed_changed_or_unavailable_photos_scan_again_to_include
-    MotionNotice.ConvertOff -> R.string.you_can_skip_it_convert_is_off_until_it_shows
+    MotionNotice.ConvertOff -> R.string.swipe_motion_keep_it_convert_off
     is MotionNotice.NotStarted -> when (result) {
         CompressionRunner.Start.NotEnoughSpace -> R.string.there_isn_t_enough_free_space_to_compress_the_selected_photo
         CompressionRunner.Start.NotVisible -> R.string.cleanup_compression_not_visible
@@ -366,8 +385,18 @@ private fun EmptyNotice(text: String) {
     }
 }
 
-/** A card that left the deck and is still flying out. A class, not data, so two flights of one photo stay apart. */
-private class Flight(val item: MediaItem, val offset: Animatable<Offset, AnimationVector2D>)
+/**
+ * A card that left the deck and is still flying out, or fading where it is under Reduce Swipe Motion. [offset] is the
+ * drag offset, drawn like the top card's. A class, not data, so two flights of one photo stay apart.
+ */
+private class Flight(
+    val item: MediaItem,
+    val offset: Animatable<Offset, AnimationVector2D>,
+    val alpha: Animatable<Float, AnimationVector1D> = Animatable(1f),
+)
+
+/** One card on screen: the top card (depth 0), the card under it (depth 1), or a [flight] (depth null). */
+private class MotionSlot(val item: MediaItem, val depth: Int?, val flight: Flight? = null)
 
 @Composable
 private fun DeckPanel(
@@ -392,7 +421,7 @@ private fun DeckPanel(
     val drag = remember(topKey) { Animatable(Offset.Zero, Offset.VectorConverter) }
     val flights = remember { mutableStateListOf<Flight>() }
     var cardSize by remember { mutableStateOf(Size.Zero) }
-    val stackOffset = with(density) { SwipeMotion.STACK_OFFSET.toPx() }
+    val stackOffsetPx = with(density) { SwipeMotion.STACK_OFFSET.toPx() }
     val canConvert = top != null && top.key in shown
 
     fun snapBack() {
@@ -406,13 +435,17 @@ private fun DeckPanel(
             snapBack()
             return
         }
-        if (reduceMotion) return
         val flight = Flight(item, Animatable(start, Offset.VectorConverter))
         flights += flight
-        val distance = cardSize.width + cardSize.height
-        val target = flightTarget(convert, start, distance, isRtl)
         scope.launch {
-            flight.offset.animateTo(target, SwipeMotion.fling(), velocity)
+            if (reduceMotion) {
+                // Reduce Swipe Motion: the card fades out where it is, as in the swipe deck.
+                flight.alpha.animateTo(0f, SwipeMotion.reducedFade())
+            } else {
+                val action = if (convert) DeckAction.Keep else DeckAction.Delete
+                val target = flingTarget(action, start, cardSize.width + cardSize.height, isRtl)
+                flight.offset.animateTo(target, SwipeMotion.fling(), flingVelocity(velocity, start, target))
+            }
             flights.remove(flight)
         }
     }
@@ -421,7 +454,7 @@ private fun DeckPanel(
         listOf(
             stringResource(R.string.platform_live_photo),
             Formatters.mediumDate(it.dateMs, LocalConfiguration.current.locales[0]),
-            Formatters.fileSize(context, it.sizeBytes),
+            if (it.sizeBytes > 0) Formatters.fileSize(context, it.sizeBytes) else stringResource(R.string.size_unknown),
         ).joinToString(", ")
     }
     val convertAction = stringResource(R.string.convert)
@@ -431,6 +464,17 @@ private fun DeckPanel(
     val retryAction = stringResource(R.string.try_loading_again)
     var photoRetry by remember(topKey) { mutableStateOf<(() -> Unit)?>(null) }
 
+    // One keyed loop, as in the swipe deck: the card under the top one stays the same card when it comes up, so its
+    // image and its shown state (SAFE-02) carry over, and the decided card flies out with its image.
+    val slots = buildList {
+        next?.let { add(MotionSlot(it, 1)) }
+        top?.let { add(MotionSlot(it, 0)) }
+        val onDeck = setOfNotNull(topKey, next?.key)
+        flights.toList().asReversed().distinctBy { it.item.key }.asReversed()
+            .filter { it.item.key !in onDeck }
+            .forEach { add(MotionSlot(it.item, null, it)) }
+    }
+
     Column(Modifier.fillMaxSize().padding(horizontal = Spacing.lg), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             Modifier
@@ -438,108 +482,85 @@ private fun DeckPanel(
                 .fillMaxWidth()
                 .widthIn(max = 560.dp),
         ) {
-            next?.let { card ->
-                key(card.key) {
+            for (slot in slots) {
+                key(slot.item.key) {
+                    val flight = slot.flight
+                    val offset: () -> Offset = when {
+                        flight != null -> ({ flight.offset.value })
+                        slot.depth == 0 -> ({ drag.value })
+                        else -> ({ Offset.Zero })
+                    }
+                    val isTop = slot.depth == 0
+                    val stackDepth = (slot.depth ?: 0).toFloat()
                     MotionCard(
-                        item = card,
-                        drag = { Offset.Zero },
+                        item = slot.item,
+                        drag = offset,
                         isRtl = isRtl,
-                        thumbnails = thumbnails,
-                        onShown = onShown,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(bottom = SwipeMotion.STACK_OFFSET * 2)
-                            .graphicsLayer {
-                                translationY = stackOffset
-                                scaleX = 1f - SwipeMotion.STACK_SCALE_STEP
-                                scaleY = 1f - SwipeMotion.STACK_SCALE_STEP
-                            },
-                    )
-                }
-            }
-            top?.let { card ->
-                key(card.key) {
-                    MotionCard(
-                        item = card,
-                        drag = { drag.value },
-                        isRtl = isRtl,
+                        isTop = isTop,
                         thumbnails = thumbnails,
                         onShown = onShown,
                         onRetryAvailable = { photoRetry = it },
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(bottom = SwipeMotion.STACK_OFFSET * 2)
-                            .onSizeChanged { cardSize = Size(it.width.toFloat(), it.height.toFloat()) }
+                            .then(if (isTop) Modifier.onSizeChanged { cardSize = Size(it.width.toFloat(), it.height.toFloat()) } else Modifier)
                             .graphicsLayer {
-                                translationX = drag.value.x
-                                translationY = drag.value.y
-                                rotationZ = drag.value.x / density.density / SwipeMotion.ROTATION_DIVISOR_DP
+                                // The thresholds and the stamps read the full drag; the card draws a quarter of it under
+                                // Reduce Swipe Motion, with no tilt and a still stack (PRD §2.3).
+                                val d = offset()
+                                val drawn = drawnOffset(d, reduceMotion)
+                                translationX = drawn.x
+                                translationY = drawn.y + stackOffset(stackDepth, stackOffsetPx, reduceMotion)
+                                val scale = stackScale(stackDepth, reduceMotion)
+                                scaleX = scale
+                                scaleY = scale
+                                rotationZ = tiltDegrees(d.x / density.density, reduceMotion)
+                                alpha = flight?.alpha?.value ?: 1f
                             }
-                            .clearAndSetSemantics {
-                                contentDescription = label.orEmpty()
-                                customActions = listOf(
-                                    CustomAccessibilityAction(convertAction) { commit(true); true },
-                                    CustomAccessibilityAction(keepAction) { commit(false); true },
-                                ) + listOfNotNull(
-                                    if (deck.canUndo) CustomAccessibilityAction(undoAction) { onUndo(); true } else null,
-                                    onPlay?.let { play -> CustomAccessibilityAction(playAction) { play(); true } },
-                                    photoRetry?.let { retry -> CustomAccessibilityAction(retryAction) { retry(); true } },
-                                )
-                            }
-                            .pointerInput(topKey, isRtl, reduceMotion) {
-                                awaitEachGesture {
-                                    val down = awaitFirstDown(requireUnconsumed = false)
-                                    val origin = drag.value
-                                    val tracker = VelocityTracker()
-                                    tracker.addPosition(down.uptimeMillis, down.position)
-                                    var total = Offset.Zero
-                                    var dragging = false
-                                    while (true) {
-                                        val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
-                                        if (!change.pressed) break
-                                        total += change.positionChange()
-                                        tracker.addPosition(change.uptimeMillis, change.position)
-                                        if (!dragging && total.getDistance() > touchSlop) dragging = true
-                                        if (dragging) {
-                                            change.consume()
-                                            scope.launch { drag.snapTo(origin + total) }
+                            .then(if (!isTop) Modifier else Modifier
+                                .clearAndSetSemantics {
+                                    contentDescription = label.orEmpty()
+                                    customActions = listOf(
+                                        CustomAccessibilityAction(convertAction) { commit(true); true },
+                                        CustomAccessibilityAction(keepAction) { commit(false); true },
+                                    ) + listOfNotNull(
+                                        if (deck.canUndo) CustomAccessibilityAction(undoAction) { onUndo(); true } else null,
+                                        onPlay?.let { play -> CustomAccessibilityAction(playAction) { play(); true } },
+                                        photoRetry?.let { retry -> CustomAccessibilityAction(retryAction) { retry(); true } },
+                                    )
+                                }
+                                .pointerInput(topKey, isRtl, reduceMotion) {
+                                    awaitEachGesture {
+                                        val down = awaitFirstDown(requireUnconsumed = false)
+                                        val origin = drag.value
+                                        val tracker = VelocityTracker()
+                                        tracker.addPosition(down.uptimeMillis, down.position)
+                                        var total = Offset.Zero
+                                        var dragging = false
+                                        while (true) {
+                                            val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                                            if (!change.pressed) break
+                                            total += change.positionChange()
+                                            tracker.addPosition(change.uptimeMillis, change.position)
+                                            if (!dragging && total.getDistance() > touchSlop) dragging = true
+                                            if (dragging) {
+                                                change.consume()
+                                                scope.launch { drag.snapTo(origin + total) }
+                                            }
+                                        }
+                                        if (!dragging) return@awaitEachGesture
+                                        val v = tracker.calculateVelocity()
+                                        val velocity = Offset(v.x, v.y)
+                                        val release = resolveRelease(origin + total, velocity, cardSize, density.density, isRtl)
+                                        when (motionDecision(release)) {
+                                            true -> commit(true, velocity)
+                                            false -> commit(false, velocity)
+                                            null -> snapBack()
                                         }
                                     }
-                                    if (!dragging) return@awaitEachGesture
-                                    val v = tracker.calculateVelocity()
-                                    val velocity = Offset(v.x, v.y)
-                                    val offset = origin + total
-                                    val predicted = offset + velocity * SwipeMotion.FLICK_PREDICT_SECONDS
-                                    val direction = SwipeDirection.resolve(
-                                        offset.x, offset.y, cardSize.width, cardSize.height, isRtl,
-                                        predicted.x, predicted.y, SwipeMotion.FLICK_DP * density.density,
-                                    )
-                                    when (motionDecision(direction)) {
-                                        true -> commit(true, velocity)
-                                        false -> commit(false, velocity)
-                                        null -> snapBack()
-                                    }
-                                }
-                            },
+                                }),
                     )
                 }
-            }
-            for (flight in flights.toList()) {
-                if (flight.item.key == topKey) continue
-                MotionCard(
-                    item = flight.item,
-                    drag = { Offset.Zero },
-                    isRtl = isRtl,
-                    thumbnails = thumbnails,
-                    onShown = onShown,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(bottom = SwipeMotion.STACK_OFFSET * 2)
-                        .graphicsLayer {
-                            translationX = flight.offset.value.x
-                            translationY = flight.offset.value.y
-                        },
-                )
             }
             if (top != null && onPlay != null) {
                 Button(onClick = onPlay, modifier = Modifier.align(Alignment.TopEnd).fillMaxWidth(0.49f).padding(Spacing.sm)) {
@@ -562,25 +583,20 @@ private fun DeckPanel(
     }
 }
 
-/** Forward flies right in LTR (left in RTL) for a convert, the other way for a keep. The cross axis stays. */
-private fun flightTarget(convert: Boolean, start: Offset, distance: Float, isRtl: Boolean): Offset {
-    val forward = if (isRtl) -distance else distance
-    return Offset(if (convert) forward else -forward, start.y)
-}
-
 /**
  * One photo: the image, the badge and the caption, and the Convert and Keep stamps. The image shows once it is in
- * composition, and that opens the Convert gate (SAFE-02) through [onShown].
+ * composition, and that opens the Convert gate (SAFE-02) through [onShown]. Only the top card offers its retry.
  */
 @Composable
 private fun MotionCard(
     item: MediaItem,
     drag: () -> Offset,
     isRtl: Boolean,
+    isTop: Boolean,
     thumbnails: ThumbnailLoader,
     onShown: (String, Boolean) -> Unit,
+    onRetryAvailable: ((() -> Unit)?) -> Unit,
     modifier: Modifier,
-    onRetryAvailable: ((() -> Unit)?) -> Unit = {},
 ) {
     val key = item.key
     val colors = LocalTidyColors.current
@@ -604,9 +620,10 @@ private fun MotionCard(
         image = loaded
         failed = loaded == null
     }
-    DisposableEffect(key, item.generationModified, failed) {
-        onRetryAvailable(if (failed) ({ failed = false; attempt++ }) else null)
-        onDispose { onRetryAvailable(null) }
+    // Keyed on isTop too: the card under the top one comes up as the same card, and then offers its retry.
+    DisposableEffect(key, item.generationModified, failed, isTop) {
+        if (isTop) onRetryAvailable(if (failed) ({ failed = false; attempt++ }) else null)
+        onDispose { if (isTop) onRetryAvailable(null) }
     }
     val bitmap = image
     DisposableEffect(key, bitmap != null) {
@@ -660,46 +677,50 @@ private fun MotionCard(
                 color = colors.onFill.copy(alpha = 0.85f),
             )
             Text(
-                Formatters.fileSize(context, item.sizeBytes),
+                if (item.sizeBytes > 0) Formatters.fileSize(context, item.sizeBytes) else stringResource(R.string.size_unknown),
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onFill.copy(alpha = 0.85f),
             )
         }
-        // Forward is the start side in both directions (mirrored with the layout), as in the swipe deck.
-        Stamp(
-            text = stringResource(R.string.convert),
-            color = colors.actionFill,
-            modifier = Modifier.align(Alignment.TopStart).padding(top = SwipeMotion.STAMP_TOP_PADDING, start = Spacing.xxl).graphicsLayer {
-                alpha = stampAlpha(drag().x, isRtl, fullPx).first
-            },
-        )
-        Stamp(
-            text = stringResource(R.string.keep_2),
-            color = colors.keepFill,
-            modifier = Modifier.align(Alignment.TopEnd).padding(top = SwipeMotion.STAMP_TOP_PADDING, end = Spacing.xxl).graphicsLayer {
-                alpha = stampAlpha(drag().x, isRtl, fullPx).second
-            },
-        )
+        // Forward is the start side in both directions (mirrored with the layout), as in the swipe deck. Convert is the
+        // forward, green action and Keep the neutral one (iOS `LivePhotoSwipeReview`).
+        BoxWithConstraints(Modifier.fillMaxSize().padding(top = SwipeMotion.STAMP_TOP_PADDING, start = Spacing.xxl, end = Spacing.xxl)) {
+            // Narrow enough that a long translation shrinks instead of covering the other stamp.
+            val stampMax = maxWidth * 0.6f
+            Stamp(
+                text = stringResource(R.string.convert),
+                color = colors.keepFill,
+                maxWidth = stampMax,
+                modifier = Modifier.align(Alignment.TopStart).graphicsLayer {
+                    alpha = stampOpacities(drag().x, isRtl, fullPx).second
+                },
+            )
+            Stamp(
+                text = stringResource(R.string.keep_2),
+                color = colors.neutralFill,
+                maxWidth = stampMax,
+                modifier = Modifier.align(Alignment.TopEnd).graphicsLayer {
+                    alpha = stampOpacities(drag().x, isRtl, fullPx).first
+                },
+            )
+        }
     }
 }
 
-/** The Convert and Keep stamp opacities for a drag of [dx] px. Convert follows the forward side. */
-private fun stampAlpha(dx: Float, isRtl: Boolean, fullPx: Float): Pair<Float, Float> {
-    val forward = if (isRtl) -dx else dx
-    return (forward / fullPx).coerceIn(0f, 1f) to (-forward / fullPx).coerceIn(0f, 1f)
-}
-
 @Composable
-private fun Stamp(text: String, color: Color, modifier: Modifier) {
+private fun Stamp(text: String, color: Color, maxWidth: Dp, modifier: Modifier) {
+    val style = MaterialTheme.typography.headlineSmall
     Text(
         text,
         modifier = modifier
+            .widthIn(max = maxWidth)
             .border(SwipeMotion.STAMP_STROKE, color, RoundedCornerShape(8.dp))
             .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
         color = color,
-        style = MaterialTheme.typography.headlineSmall,
+        style = style,
         fontWeight = FontWeight.Bold,
         maxLines = 1,
+        autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = style.fontSize),
     )
 }
 
@@ -717,9 +738,10 @@ private fun ReviewButtons(
     val colors = LocalTidyColors.current
     val showLabels = LocalDensity.current.fontScale < 1.5f
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(Spacing.xl), verticalAlignment = Alignment.Top) {
-        ReviewButton(R.drawable.ic_motion_photos_off, stringResource(R.string.keep_2), colors.keepFill, 60.dp, showLabels, hasCard, onKeep)
+        // Keep shows the motion it keeps, Convert the motion it removes; Convert is the green forward action (iOS).
+        ReviewButton(R.drawable.ic_motion_photos_on, stringResource(R.string.keep_2), colors.neutralFill, 60.dp, showLabels, hasCard, onKeep)
         ReviewButton(R.drawable.ic_undo, stringResource(R.string.undo), colors.neutralFill, 48.dp, showLabels, canUndo, onUndo)
-        ReviewButton(R.drawable.ic_motion_photos_on, stringResource(R.string.convert), colors.actionFill, 60.dp, showLabels, canConvert, onConvert)
+        ReviewButton(R.drawable.ic_motion_photos_off, stringResource(R.string.convert), colors.keepFill, 60.dp, showLabels, canConvert, onConvert)
     }
 }
 
@@ -850,13 +872,18 @@ private fun ReviewRow(item: MediaItem, thumbnails: ThumbnailLoader, convert: Boo
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Text(Formatters.fileSize(context, item.sizeBytes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                if (item.sizeBytes > 0) Formatters.fileSize(context, item.sizeBytes) else stringResource(R.string.size_unknown),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         Checkbox(checked = convert, onCheckedChange = null, enabled = enabled)
     }
 }
 
 /** The preview opens only on request, and releases its player when dismissed. */
+@OptIn(UnstableApi::class)
 @Composable
 private fun MotionReviewPlayer(file: File, onClose: () -> Unit) {
     val context = LocalContext.current
@@ -889,11 +916,12 @@ private fun MotionReviewPlayer(file: File, onClose: () -> Unit) {
                 Text(stringResource(R.string.platform_couldn_t_load_the_video_it_may_still_be_in_icloud_please_try))
             } else {
                 Box(Modifier.fillMaxWidth().height(240.dp), contentAlignment = Alignment.Center) {
-                    AndroidView(
-                        factory = { TextureView(it) },
-                        modifier = Modifier.fillMaxSize()
-                            .testTag(if (firstFrame) "motion_review_playing_frame" else "motion_review_preparing"),
-                        update = { player.setVideoTextureView(it) },
+                    // ContentFrame fits the video in the box at its own aspect ratio; a bare TextureView stretches it.
+                    ContentFrame(
+                        player,
+                        Modifier.fillMaxSize().testTag(if (firstFrame) "motion_review_playing_frame" else "motion_review_preparing"),
+                        surfaceType = SURFACE_TYPE_TEXTURE_VIEW,
+                        shutter = {},
                     )
                     if (!firstFrame) CircularProgressIndicator()
                 }
@@ -901,85 +929,4 @@ private fun MotionReviewPlayer(file: File, onClose: () -> Unit) {
         },
         confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.close)) } },
     )
-}
-
-private val previewItems = listOf(
-    previewItem(1, 9_400_000, "PXL_20260102_181502123.MP.jpg"),
-    previewItem(2, 6_100_000, "PXL_20251224_093011456.MP.jpg"),
-    previewItem(3, 7_300_000, "PXL_20251130_120000001.MP.jpg"),
-)
-
-private fun previewItem(id: Long, sizeBytes: Long, name: String) = MediaItem(
-    id = id,
-    volume = "external_primary",
-    displayName = name,
-    relativePath = "DCIM/Camera/",
-    bucketId = 1L,
-    bucketName = "Camera",
-    mimeType = "image/jpeg",
-    sizeBytes = sizeBytes,
-    dateTakenMs = id * 86_400_000L,
-    dateModifiedMs = id * 86_400_000L,
-    width = 4032,
-    height = 3024,
-    orientation = 0,
-    durationMs = 0,
-    isFavorite = false,
-    generationModified = id,
-)
-
-private val previewDeck = MotionReviewDeck(
-    ids = previewItems.map { it.key },
-    index = 0,
-    decisions = emptyMap(),
-)
-
-private val previewGridDeck = previewDeck.copy(index = 3, decisions = mapOf(previewItems[0].key to true, previewItems[1].key to false, previewItems[2].key to true), undoFloor = 3)
-
-@Preview(name = "Deck light")
-@Preview(name = "Deck dark", uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL)
-@Preview(name = "Deck Arabic", locale = "ar")
-@Composable
-private fun MotionDeckPreview() = TidyTheme {
-    MotionReviewContent(
-        deck = previewDeck,
-        review = false,
-        reviewKeys = emptyList(),
-        items = previewItems.associateBy { it.key },
-        shown = setOf(previewItems[0].key),
-        deleteOriginals = true,
-        thumbnails = PreviewThumbnails,
-        reduceMotion = true,
-        snackbar = remember { SnackbarHostState() },
-        onExit = {}, onDecide = { true }, onUndo = {}, onShown = { _, _ -> }, onOpenReview = {}, onResume = {}, onToggle = {},
-        onDeleteOriginals = {}, onConvertNow = {}, onDiscard = {}, onStartOver = {},
-    )
-}
-
-@Preview(name = "Grid light")
-@Preview(name = "Grid dark", uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL)
-@Preview(name = "Grid Arabic", locale = "ar")
-@Composable
-private fun MotionGridPreview() = TidyTheme {
-    MotionReviewContent(
-        deck = previewGridDeck,
-        review = true,
-        reviewKeys = previewItems.map { it.key },
-        items = previewItems.associateBy { it.key },
-        shown = emptySet(),
-        deleteOriginals = true,
-        thumbnails = PreviewThumbnails,
-        reduceMotion = true,
-        snackbar = remember { SnackbarHostState() },
-        onExit = {}, onDecide = { true }, onUndo = {}, onShown = { _, _ -> }, onOpenReview = {}, onResume = {}, onToggle = {},
-        onDeleteOriginals = {}, onConvertNow = {}, onDiscard = {}, onStartOver = {},
-    )
-}
-
-/** Previews draw no photo: the card shows its caption and the stamps. */
-private object PreviewThumbnails : ThumbnailLoader {
-    override suspend fun load(item: MediaItem, sizePx: Int): ImageBitmap? = null
-    override suspend fun decodeForAnalysis(item: MediaItem, maxEdgePx: Int) = null
-    override fun evict(keys: Collection<String>) = Unit
-    override fun clear() = Unit
 }

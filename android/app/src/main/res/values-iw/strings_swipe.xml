@@ -36,4 +36,5 @@
     <string name="swipe_album_partial">TidyByte רואה רק את התמונות שבחרת, לכן ייתכן שחלק מהתיקיות לא יופיעו כאן.</string>
     <string name="swipe_album_name_rule">השתמש בשם שאינו מכיל / ואינו מתחיל בנקודה.</string>
     <string name="swipe_album_chat_warning">הקובץ הזה שייך ל-%s. אחרי ההעברה, הצ\'אט עלול להציג אותו כחסר.</string>
+    <string name="swipe_motion_keep_it_convert_off">אפשר לשמור אותה. ההמרה כבויה עד שהיא תוצג.</string>
 </resources>

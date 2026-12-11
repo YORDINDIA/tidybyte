@@ -32,4 +32,5 @@
     <string name="swipe_album_partial">तुम्ही निवडलेलेच फोटो TidyByte पाहते, त्यामुळे इथे काही फोल्डर दिसणार नाहीत.</string>
     <string name="swipe_album_name_rule">/ नसलेले आणि बिंदूने सुरू न होणारे नाव वापरा.</string>
     <string name="swipe_album_chat_warning">ही फाइल %s ची आहे. हलवल्यानंतर चॅट ती गहाळ दाखवू शकते.</string>
+    <string name="swipe_motion_keep_it_convert_off">तुम्ही हे ठेवू शकता. हे दिसेपर्यंत रूपांतर बंद आहे.</string>
 </resources>

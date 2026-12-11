@@ -203,6 +203,8 @@ class MotionReviewViewModel(
      * (Keep the motion). Null when nothing was decided.
      */
     fun decide(convert: Boolean): Job? {
+        // While Convert Now checks the marks, nothing may change them.
+        if (starting.value) return null
         val current = loaded.value ?: return null
         closePlayback()
         val id = current.current ?: return null
@@ -219,6 +221,7 @@ class MotionReviewViewModel(
 
     /** Takes back the last decision of this visit. Null when none can be undone. */
     fun undo(): Job? {
+        if (starting.value) return null
         val current = loaded.value ?: return null
         if (!current.canUndo) return null
         val id = current.ids[current.index - 1]
@@ -229,6 +232,7 @@ class MotionReviewViewModel(
 
     /** The grid checkbox: flips a decided photo between convert and keep. */
     fun toggle(id: String): Job? {
+        if (starting.value) return null
         val current = loaded.value ?: return null
         val convert = current.decisions[id] ?: return null
         val item = library.value[id] ?: return null
@@ -300,11 +304,9 @@ class MotionReviewViewModel(
     }
 
     fun resume() {
+        if (starting.value) return
         handle[REVIEWING] = false
     }
-
-    /** Discard: the marked photos go back to undecided. */
-    fun discard(): Job = serial { deck.removeKinds(listOf(DeckDecision.Convert), DECK) }
 
     suspend fun discardAndConfirm(): Boolean {
         val marked = loaded.value?.markedIds.orEmpty()
@@ -322,8 +324,9 @@ class MotionReviewViewModel(
         }
     }
 
-    /** Start Over: every photo shows again from the first one. */
-    fun startOver(): Job {
+    /** Start Over: every photo shows again from the first one. Null while Convert Now checks the marks. */
+    fun startOver(): Job? {
+        if (starting.value) return null
         loaded.value = MotionReviewDeck.of(order, emptyMap())
         listed.value = emptyList()
         handle[REVIEWING] = false
@@ -367,6 +370,11 @@ class MotionReviewViewModel(
                     return@launch
                 }
                 if (access?.value?.media != granted || granted == MediaAccess.None) {
+                    notes.value = MotionNotice.PreflightFailed
+                    return@launch
+                }
+                // The marks must still be the ones checked: start nothing that was unmarked meanwhile.
+                if (loaded.value?.markedIds.orEmpty().toSet() != marked.toSet()) {
                     notes.value = MotionNotice.PreflightFailed
                     return@launch
                 }

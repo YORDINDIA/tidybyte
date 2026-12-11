@@ -32,4 +32,5 @@
     <string name="swipe_album_partial">நீங்கள் தேர்ந்தெடுத்த புகைப்படங்களை மட்டுமே TidyByte பார்க்கும், அதனால் இங்கே சில கோப்புறைகள் இல்லாமல் இருக்கலாம்.</string>
     <string name="swipe_album_name_rule">/ இல்லாத, புள்ளியில் தொடங்காத பெயரைப் பயன்படுத்தவும்.</string>
     <string name="swipe_album_chat_warning">இந்தக் கோப்பு %s-க்குச் சொந்தமானது. நகர்த்திய பின் அரட்டை இதை இல்லாததாகக் காட்டலாம்.</string>
+    <string name="swipe_motion_keep_it_convert_off">இதை வைத்திருக்கலாம். இது தெரியும் வரை மாற்றுதல் முடக்கப்பட்டுள்ளது.</string>
 </resources>

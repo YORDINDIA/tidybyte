@@ -71,6 +71,12 @@ fun drawnOffset(drag: Offset, reduced: Boolean) = if (reduced) drag * SwipeMotio
 /** Tilt in degrees for a horizontal drag of [dxDp]; none under Reduce Swipe Motion. */
 fun tiltDegrees(dxDp: Float, reduced: Boolean) = if (reduced) 0f else dxDp / SwipeMotion.ROTATION_DIVISOR_DP
 
+/** How far a card [depth] slots down the stack sits below the top one; none under Reduce Swipe Motion (PRD §2.3). */
+fun stackOffset(depth: Float, stepPx: Float, reduced: Boolean) = if (reduced) 0f else depth * stepPx
+
+/** How much a card [depth] slots down the stack shrinks; none under Reduce Swipe Motion (PRD §2.3). */
+fun stackScale(depth: Float, reduced: Boolean) = if (reduced) 1f else 1f - depth * SwipeMotion.STACK_SCALE_STEP
+
 /** The arrow keys follow the gesture, so they mirror in RTL (PRD §2.4; iOS does not mirror). ↑ is album, ↓ is skip. */
 fun arrowAction(key: Key, isRtl: Boolean): DeckAction? = when (key) {
     Key.DirectionLeft -> if (isRtl) DeckAction.Keep else DeckAction.Delete

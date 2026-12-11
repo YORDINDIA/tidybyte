@@ -28,4 +28,5 @@
     <string name="swipe_album_partial">TidyByte 只能看到你选择的照片，因此此处可能缺少部分文件夹。</string>
     <string name="swipe_album_name_rule">请使用不含“/”且不以句点开头的名称。</string>
     <string name="swipe_album_chat_warning">此文件属于 %s。移动后，聊天中可能会显示为缺失。</string>
+    <string name="swipe_motion_keep_it_convert_off">你可以保留它。显示之前无法转换。</string>
 </resources>

@@ -1,19 +1,24 @@
 package com.sakshammittal.tidybyte.feature.swipe.motion
 
 import android.content.Context
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.sakshammittal.tidybyte.core.analysis.api.AnalysisEngine
 import com.sakshammittal.tidybyte.core.analysis.api.MotionPhotoInfo
 import com.sakshammittal.tidybyte.core.data.db.TidyDatabase
-import com.sakshammittal.tidybyte.core.designsystem.motion.SwipeDirection
 import com.sakshammittal.tidybyte.core.media.api.DeckDecision
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.work.compression.CompressionRunner
 import com.sakshammittal.tidybyte.fakes.FakeAnalysisEngine
 import com.sakshammittal.tidybyte.fakes.FakeMediaRepository
 import com.sakshammittal.tidybyte.fakes.mediaItem
+import com.sakshammittal.tidybyte.feature.swipe.deck.DeckAction
+import com.sakshammittal.tidybyte.feature.swipe.deck.resolveRelease
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -22,6 +27,7 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -76,19 +82,29 @@ class MotionReviewTest {
 
     // Directions (SAFE-01)
 
+    /** The release the screen resolves: a drag of [dx], [dy] px on a 300 x 500 px card, no velocity, 1 px per dp. */
+    private fun release(dx: Float, dy: Float, isRtl: Boolean) =
+        motionDecision(resolveRelease(Offset(dx, dy), Offset.Zero, Size(300f, 500f), density = 1f, isRtl = isRtl))
+
     @Test fun safe01ForwardConvertsAndBackwardKeepsTheMotionInLtr() {
-        assertEquals(true, motionDecision(SwipeDirection.resolve(200f, 0f, 300f, 500f, isRtl = false)))
-        assertEquals(false, motionDecision(SwipeDirection.resolve(-200f, 0f, 300f, 500f, isRtl = false)))
+        assertEquals(true, release(200f, 0f, isRtl = false))
+        assertEquals(false, release(-200f, 0f, isRtl = false))
     }
 
     @Test fun safe01IsMirroredInRtl() {
-        assertEquals(true, motionDecision(SwipeDirection.resolve(-200f, 0f, 300f, 500f, isRtl = true)))
-        assertEquals(false, motionDecision(SwipeDirection.resolve(200f, 0f, 300f, 500f, isRtl = true)))
+        assertEquals(true, release(-200f, 0f, isRtl = true))
+        assertEquals(false, release(200f, 0f, isRtl = true))
     }
 
     @Test fun anUpwardDragSnapsBack() {
-        assertNull(motionDecision(SwipeDirection.resolve(0f, -400f, 300f, 500f, isRtl = false)))
+        assertNull(release(0f, -400f, isRtl = false))
+        assertNull(motionDecision(DeckAction.Skip))
         assertNull(motionDecision(null))
+    }
+
+    @Test fun aFastFlickDecidesLikeTheSwipeDeck() {
+        // A short drag with a fast release commits through the shared flick prediction.
+        assertEquals(true, motionDecision(resolveRelease(Offset(30f, 0f), Offset(2_000f, 0f), Size(300f, 500f), 1f, isRtl = false)))
     }
 
     // Convert Now (SAFE-03) and the Convert gate (SAFE-02)
@@ -157,6 +173,44 @@ class MotionReviewTest {
         vm.convertNow {}
         advanceUntilIdle()
         assertEquals(listOf(keys[0]), starts.single().first.map { it.key })
+    }
+
+    @Test fun theMarksCannotChangeWhileConvertNowChecksThem() = runTest {
+        // Parsing a Motion Photo reads the file; hold it so the preflight is still running.
+        val parsing = CompletableDeferred<Unit>()
+        val slow = object : AnalysisEngine by analysis {
+            override suspend fun motionPhoto(item: MediaItem): MotionPhotoInfo? {
+                parsing.await()
+                return analysis.motionPhoto(item)
+            }
+        }
+        val vm = MotionReviewViewModel(
+            SavedStateHandle(), keys, media, db.deck(), slow, excluded = { emptySet() },
+            start = { items, replace -> starts += items to replace; result },
+            appScope = backgroundScope, clock = { 1_000L },
+        ).ready()
+        keys.forEach { vm.setShown(it, true) }
+        vm.decide(convert = false)?.join()
+        vm.decide(convert = false)?.join()
+        vm.decide(convert = true)?.join()
+        var started = false
+        vm.convertNow { started = true }
+        runCurrent()
+        assertTrue(vm.startingConversion.value)
+
+        // Undo would unmark the last photo after Convert Now had read it; every other change is refused too.
+        assertNull(vm.undo())
+        assertNull(vm.toggle(keys[2]))
+        assertNull(vm.decide(convert = false))
+        assertNull(vm.startOver())
+        vm.resume()
+        assertTrue(vm.review.value)
+
+        parsing.complete(Unit)
+        advanceUntilIdle()
+        assertTrue(started)
+        assertEquals(listOf(keys[2]), starts.single().first.map { it.key })
+        assertEquals(listOf(keys[2]), vm.state.value!!.markedIds)
     }
 
     @Test fun convertNowRefusesAChangedMediaStoreIdentity() = runTest {
@@ -300,7 +354,7 @@ class MotionReviewTest {
         assertEquals(DeckDecision.KeepMotion, decisions()[keys[0]])
         assertEquals(marked, vm.reviewKeys.value)
 
-        vm.discard()?.join()
+        assertTrue(vm.discardAndConfirm())
         vm.idle()
         assertEquals(mapOf(keys[0] to DeckDecision.KeepMotion, keys[1] to DeckDecision.KeepMotion), decisions())
 

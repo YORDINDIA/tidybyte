@@ -1,15 +1,16 @@
 package com.sakshammittal.tidybyte.feature.swipe.motion
 
-import com.sakshammittal.tidybyte.core.designsystem.motion.SwipeDirection
+import com.sakshammittal.tidybyte.feature.swipe.deck.DeckAction
+import com.sakshammittal.tidybyte.feature.swipe.deck.resolveRelease
 
 /**
- * What a released drag decides in the Motion Photo review. Forward (Keep, mirrored in RTL by [SwipeDirection.resolve])
- * converts; backward (Delete) keeps the motion. Album and a null release do nothing (SAFE-01).
+ * What a released drag decides in the Motion Photo review. Forward (Keep, mirrored in RTL by [resolveRelease]) converts;
+ * backward (Delete) keeps the motion. Album, Skip and a null release do nothing (SAFE-01).
  */
-internal fun motionDecision(direction: SwipeDirection?): Boolean? = when (direction) {
-    SwipeDirection.Keep -> true
-    SwipeDirection.Delete -> false
-    SwipeDirection.Album, null -> null
+internal fun motionDecision(release: DeckAction?): Boolean? = when (release) {
+    DeckAction.Keep -> true
+    DeckAction.Delete -> false
+    DeckAction.Album, DeckAction.Skip, null -> null
 }
 
 /**

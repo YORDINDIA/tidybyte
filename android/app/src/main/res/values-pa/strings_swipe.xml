@@ -32,4 +32,5 @@
     <string name="swipe_album_partial">TidyByte ਸਿਰਫ਼ ਉਹ ਫ਼ੋਟੋਆਂ ਦੇਖਦਾ ਹੈ ਜੋ ਤੁਸੀਂ ਚੁਣੀਆਂ ਹਨ, ਇਸ ਲਈ ਇੱਥੇ ਕੁਝ ਫੋਲਡਰ ਗੁੰਮ ਹੋ ਸਕਦੇ ਹਨ।</string>
     <string name="swipe_album_name_rule">/ ਨਾ ਹੋਵੇ ਅਤੇ ਬਿੰਦੀ ਨਾਲ ਸ਼ੁਰੂ ਨਾ ਹੁੰਦਾ ਹੋਵੇ, ਅਜਿਹਾ ਨਾਮ ਵਰਤੋ।</string>
     <string name="swipe_album_chat_warning">ਇਹ ਫ਼ਾਈਲ %s ਦੀ ਹੈ। ਭੇਜਣ ਤੋਂ ਬਾਅਦ ਚੈਟ ਇਸਨੂੰ ਗੁੰਮ ਦਿਖਾ ਸਕਦੀ ਹੈ।</string>
+    <string name="swipe_motion_keep_it_convert_off">ਤੁਸੀਂ ਇਸ ਨੂੰ ਰੱਖ ਸਕਦੇ ਹੋ। ਇਹ ਦਿਸਣ ਤੱਕ ਕਨਵਰਟ ਬੰਦ ਹੈ।</string>
 </resources>
