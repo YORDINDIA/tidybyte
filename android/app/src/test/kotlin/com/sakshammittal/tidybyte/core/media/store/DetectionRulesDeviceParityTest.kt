@@ -75,6 +75,8 @@ class DetectionRulesDeviceParityTest {
         add("50%_off.jpg", "Pictures/50%_off/")
         add("look-alike.jpg", "Pictures/50XYoff/")
         add("café.jpg", "Pictures/Café/")
+        // The predicate's `startsWith("video/")` is case-sensitive, so a photo query keeps this row.
+        add("upper.mp4", "DCIM/", "VIDEO/MP4")
 
         // NULL columns: the SQL pre-filter must not drop what the predicate keeps.
         fun raw(id: Long, mutate: android.content.ContentValues.() -> Unit) {

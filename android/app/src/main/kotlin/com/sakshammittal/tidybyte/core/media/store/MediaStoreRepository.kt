@@ -48,9 +48,7 @@ class MediaStoreRepository(
         }
 
     override suspend fun items(keys: Collection<String>): Map<String, MediaItem> = withContext(Dispatchers.IO) {
-        keyChunks(keys, volumes())
-            .flatMap { (volume, ids) -> read(volume, "$MEDIA_SELECTION AND ${idIn(ids)}", MEDIA_ARGS + ids.map(Long::toString)) }
-            .associateBy { it.key }
+        readKeys(keys).flatMap { it.orEmpty() }.associateBy { it.key }
     }
 
     override suspend fun itemsForReconciliation(keys: Collection<String>): Map<String, MediaItem>? =
@@ -68,6 +66,14 @@ class MediaStoreRepository(
             }
             // The volume may have detached after the initial snapshot.
             result.takeIf { volumes().containsAll(requestedVolumes) }
+        }
+
+    /** One read per volume chunk of [keys]; a null entry is a chunk whose cursor was null. */
+    private fun readKeys(keys: Collection<String>): List<List<MediaItem>?> =
+        keyChunks(keys, volumes()).map { (volume, ids) ->
+            context.contentResolver.queryFiles(
+                volume, ITEM_COLUMNS, "$MEDIA_SELECTION AND ${idIn(ids)}", MEDIA_ARGS + ids.map(Long::toString),
+            )?.use { it.toItems(volume) }
         }
 
     override suspend fun count(): Int = withContext(Dispatchers.IO) {
@@ -158,9 +164,10 @@ class MediaStoreRepository(
         fun albumName(relativePath: String) = relativePath.trimEnd('/').substringAfterLast('/')
 
         /**
-         * A SQL superset of [MediaQuery.matches]: each clause drops only rows the predicate drops too. `exclude`,
-         * `excludeFavorites` and `MediaKind.Image` stay in Kotlin, because their SQL form could drop a row with a
-         * NULL column that the predicate keeps. So does the screen-recording rule: its `uppercase()` can turn one
+         * A SQL superset of [MediaQuery.matches]: each clause drops only rows the predicate drops too. `exclude` and
+         * `excludeFavorites` stay in Kotlin, because their SQL form could drop a row with a NULL column that the
+         * predicate keeps. `MediaKind.Image` goes through a case-sensitive GLOB that keeps a NULL type, like the
+         * predicate's `startsWith`. The screen-recording rule stays in Kotlin: its `uppercase()` can turn one
          * character into two (`ﬁ` into `FI`), which no LIKE pattern follows.
          */
         fun prefilter(q: MediaQuery): Pair<String, List<String>> {
@@ -171,6 +178,10 @@ class MediaStoreRepository(
                 likes.forEach { args += listOf(it.second, ESCAPE) }
             }
             if (q.kind == MediaKind.Video) anyLike(MediaColumns.MIME_TYPE to "video/%")
+            if (q.kind == MediaKind.Image) {
+                where += "(${MediaColumns.MIME_TYPE} IS NULL OR ${MediaColumns.MIME_TYPE} NOT GLOB ?)"
+                args += "video/*"
+            }
             q.takenAtOrBeforeMs?.let {
                 // A NULL DATE_TAKEN falls back to DATE_MODIFIED in the predicate.
                 where += "(${MediaColumns.DATE_TAKEN} IS NULL OR ${MediaColumns.DATE_TAKEN} <= ?)"

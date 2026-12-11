@@ -1,10 +1,12 @@
 package com.sakshammittal.tidybyte.app
 
+import android.content.res.Resources
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
@@ -35,6 +37,7 @@ import com.sakshammittal.tidybyte.core.designsystem.component.MovesWaitingBanner
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
 import com.sakshammittal.tidybyte.core.media.api.MediaAccess
+import com.sakshammittal.tidybyte.core.media.api.MutationResult
 import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
 import com.sakshammittal.tidybyte.core.media.api.deckKey
 import com.sakshammittal.tidybyte.core.work.snapshot.StatsManagerStorage
@@ -78,6 +81,7 @@ import com.sakshammittal.tidybyte.feature.swipe.home.SwipeHomeScreen
 import com.sakshammittal.tidybyte.feature.swipe.motion.MotionReviewScreen
 import com.sakshammittal.tidybyte.feature.swipe.motion.MotionReviewViewModel
 import com.sakshammittal.tidybyte.feature.swipe.session.SwipeSessionScreen
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 
 @get:DrawableRes
@@ -133,13 +137,15 @@ private fun Destination(route: Route, navigator: Navigator, access: AccessGateSt
     when (route) {
         Route.Swipe -> Gated(access, emptyLibraryPages = true) {
             val c = LocalAppContainer.current
+            val snackbar = remember { SnackbarHostState() }
             SwipeHomeScreen(
                 c.media,
                 c.db.deck(),
                 c.preferences.settings,
                 c.thumbnails,
                 onStart = { navigator.push(Route.SwipeSession(it, it.deckKey)) },
-                banners = { SwipeHomeBanners(c, access) },
+                banners = { SwipeHomeBanners(c, access, snackbar) },
+                snackbar = snackbar,
             )
         }
         is Route.SwipeSession -> Gated(access, emptyLibraryPages = true) {
@@ -279,9 +285,12 @@ private fun Gated(access: AccessGateState?, emptyLibraryPages: Boolean = false, 
     if (access == null) content() else AccessGated(access, emptyLibraryPages, content)
 }
 
-/** Swipe home banners: partial access (PRD §1.4), then the waiting album moves (PRD §2.6). Work runs in appScope. */
+/**
+ * Swipe home banners: partial access (PRD §1.4), then the waiting album moves (PRD §2.6). Work runs in appScope; its
+ * notice shows in [snackbar] while the screen is still there.
+ */
 @Composable
-private fun ColumnScope.SwipeHomeBanners(c: AppContainer, access: AccessGateState?) {
+private fun ColumnScope.SwipeHomeBanners(c: AppContainer, access: AccessGateState?, snackbar: SnackbarHostState) {
     val gutter = Modifier.padding(start = Spacing.lg, top = Spacing.sm, end = Spacing.lg)
     if (access != null && access.access.media == MediaAccess.Partial) {
         val seen = c.preferences.settings.collectAsStateWithLifecycle(null).value?.hasSeenLimitedLibraryNotice
@@ -295,14 +304,27 @@ private fun ColumnScope.SwipeHomeBanners(c: AppContainer, access: AccessGateStat
     }
     val queued by c.moves.queuedCount.collectAsStateWithLifecycle(0)
     val failed by c.moves.failedCount.collectAsStateWithLifecycle(0)
+    val res = LocalContext.current.resources
+    val scope = rememberCoroutineScope()
+    val move = { action: suspend () -> MutationResult ->
+        scope.launch { moveNotice(res, c.appScope.async { action() }.await())?.let { snackbar.showSnackbar(it) } }
+        Unit
+    }
     MovesWaitingBanner(
         queued = queued,
         failed = failed,
-        onMoveNow = { c.appScope.launch { c.moves.applyAll() } },
+        onMoveNow = { move(c.moves::applyAll) },
         onDiscard = { c.appScope.launch { c.moves.discardAll() } },
-        onRetry = { c.appScope.launch { c.moves.retryFailed() } },
+        onRetry = { move(c.moves::retryFailed) },
         modifier = gutter,
     )
+}
+
+/** The one notice for a "Move now" or "Retry" batch (PRD §2.6); null = nothing to say. A decline says nothing. */
+internal fun moveNotice(res: Resources, result: MutationResult): String? = when {
+    result.error != null -> res.getString(R.string.couldn_t_modify_the_album_please_try_again)
+    result.dropped.isNotEmpty() -> res.getQuantityString(R.plurals.swipe_n_changed_not_moved, result.dropped.size, result.dropped.size)
+    else -> null
 }
 
 private val AccessGateState?.isPartial: Boolean get() = this?.access?.media == MediaAccess.Partial

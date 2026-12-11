@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.text.format.DateUtils
-import android.text.format.Formatter
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -41,6 +40,7 @@ import androidx.glance.text.TextStyle
 import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.app.MainActivity
 import com.sakshammittal.tidybyte.app.TidyApplication
+import com.sakshammittal.tidybyte.core.platform.Formatters
 import com.sakshammittal.tidybyte.core.work.snapshot.WidgetSnapshot
 import com.sakshammittal.tidybyte.core.work.snapshot.WidgetSnapshotStore
 import java.text.NumberFormat
@@ -113,7 +113,7 @@ private fun StorageContent(context: Context, snapshot: WidgetSnapshot?, now: Lon
     } else {
         0.0
     }
-    val freeSize = snapshot.reclaimableBytes.takeIf { it > 0 }?.let { Formatter.formatShortFileSize(context, it) }
+    val freeSize = snapshot.reclaimableBytes.takeIf { it > 0 }?.let { Formatters.shortFileSize(context, it) }
     val headline = if (freeSize != null) {
         context.getString(R.string.widget_headline_free, freeSize)
     } else {
@@ -159,7 +159,7 @@ private fun StorageContent(context: Context, snapshot: WidgetSnapshot?, now: Lon
             )
             if (snapshot.lifetimeFreedBytes > 0) {
                 WidgetLink(
-                    context.getString(R.string.widget_freed, Formatter.formatShortFileSize(context, snapshot.lifetimeFreedBytes)),
+                    context.getString(R.string.widget_freed, Formatters.shortFileSize(context, snapshot.lifetimeFreedBytes)),
                     openLink(context, "tidybyte://activity"),
                     muted,
                 )
@@ -171,7 +171,7 @@ private fun StorageContent(context: Context, snapshot: WidgetSnapshot?, now: Lon
 private fun widgetRow(context: Context, countResource: Int, count: Int, bytes: Long) = context.getString(
     R.string.widget_row_detail,
     context.resources.getQuantityString(countResource, count, count),
-    Formatter.formatShortFileSize(context, bytes),
+    Formatters.shortFileSize(context, bytes),
 )
 
 @Composable

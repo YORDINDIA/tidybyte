@@ -117,6 +117,8 @@ class MediaStoreRepositoryTest {
         store.add(item)
         store.nullCursor = true
         assertNull(repo.itemsForReconciliation(listOf(item.key)))
+        // items() is the display read: a failed chunk reads as empty, not as an error.
+        assertEquals(emptyMap<String, MediaItem>(), repo.items(listOf(item.key)))
         store.nullCursor = false
         assertEquals(mapOf(item.key to item), repo.itemsForReconciliation(listOf(item.key)))
         assertEquals(emptyMap<String, MediaItem>(), repo.itemsForReconciliation(listOf("external_primary:999")))

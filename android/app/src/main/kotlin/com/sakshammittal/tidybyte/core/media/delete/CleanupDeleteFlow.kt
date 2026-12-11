@@ -60,7 +60,11 @@ class CleanupDeleteFlow(
      * fingerprint rows, so the tool's own snapshot is the reference, not `AssetKeyGuard`.
      */
     suspend fun delete(kind: CleanupKind, items: Collection<MediaItem>): DeleteOutcome {
-        val now = media.items(items.map { it.key })
+        // A failed read must not look like every item is gone: keep them all marked for a retry (SAFE-09).
+        val now = media.itemsForReconciliation(items.map { it.key }) ?: return DeleteOutcome(
+            emptyList(), emptySet(), items.mapTo(HashSet()) { it.key }, declined = false,
+            error = IllegalStateException("MediaStore returned no cursor"), notice = null,
+        )
         val full = access.state.value.media == MediaAccess.Full
         val same = items.filter { now[it.key]?.let(AssetFingerprint::of) == AssetFingerprint.of(it) }
         val unseen = items.filter { it.key !in now && !full }.mapTo(HashSet()) { it.key }

@@ -203,7 +203,8 @@ class MediaStoreMutations internal constructor(
         val affected = mutableSetOf<String>()
         val dropped = mutableSetOf<String>()
         try {
-            val present = q.media.items(byKey.keys)
+            // A failed read must not look like every file is gone, or the drop below empties the queue.
+            val present = q.media.itemsForReconciliation(byKey.keys) ?: error("MediaStore returned no cursor")
             val verified = q.keyGuard.verify(present.values)
             if (drop != null) {
                 val attached = volumes()

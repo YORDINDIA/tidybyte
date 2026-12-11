@@ -24,6 +24,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -96,6 +98,7 @@ fun SwipeHomeScreen(
     modifier: Modifier = Modifier,
     banners: @Composable ColumnScope.() -> Unit = {},
     today: () -> LocalDate = LocalDate::now,
+    snackbar: SnackbarHostState? = null,
 ) {
     val counts by produceState<SwipeHomeCounts?>(null, media, deck) {
         combine(media.epoch, deck.allMarked()) { _, marks -> marks }
@@ -105,7 +108,7 @@ fun SwipeHomeScreen(
     val default = settings.collectAsStateWithLifecycle(null).value?.defaultSwipeFilter ?: SwipeFilter.NotSwipedYet
     var showDates by rememberSaveable { mutableStateOf(false) }
     var showAlbums by rememberSaveable { mutableStateOf(false) }
-    SwipeHomeContent(counts, default, onStart, onPickDate = { showDates = true }, onPickAlbum = { showAlbums = true }, modifier, banners)
+    SwipeHomeContent(counts, default, onStart, onPickDate = { showDates = true }, onPickAlbum = { showAlbums = true }, modifier, banners, snackbar)
     if (showDates) {
         DateCutoffSheet(today(), onDismiss = { showDates = false }, onStart = { day ->
             showDates = false
@@ -131,9 +134,14 @@ internal fun SwipeHomeContent(
     onPickAlbum: () -> Unit,
     modifier: Modifier = Modifier,
     banners: @Composable ColumnScope.() -> Unit = {},
+    snackbar: SnackbarHostState? = null,
 ) {
     val title = stringResource(R.string.swipe)
-    Scaffold(modifier, topBar = { TopAppBar(title = { Text(title) }) }) { padding ->
+    Scaffold(
+        modifier,
+        topBar = { TopAppBar(title = { Text(title) }) },
+        snackbarHost = { snackbar?.let { SnackbarHost(it) } },
+    ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
             Column(
                 Modifier.widthIn(max = 600.dp).fillMaxWidth().padding(bottom = Spacing.xxl),

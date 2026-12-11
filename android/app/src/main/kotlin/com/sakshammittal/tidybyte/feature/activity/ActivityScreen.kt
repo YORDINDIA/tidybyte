@@ -2,7 +2,6 @@ package com.sakshammittal.tidybyte.feature.activity
 
 import android.content.res.Configuration
 import android.text.format.DateUtils
-import android.text.format.Formatter
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -43,6 +42,7 @@ import com.sakshammittal.tidybyte.core.designsystem.component.ToolState
 import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
+import com.sakshammittal.tidybyte.core.platform.Formatters
 
 /** Activity and savings (AND-39). The ViewModel is made here from the ledger the caller passes. */
 @Composable
@@ -98,7 +98,7 @@ private fun Body(summary: LedgerSummary, stale: Boolean) {
 
 @Composable
 private fun Hero(summary: LedgerSummary) {
-    val size = sizeText(summary.lifetimeFreedBytes)
+    val size = Formatters.shortFileSize(LocalContext.current, summary.lifetimeFreedBytes)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         Text(stringResource(R.string.activity_hero_freed, size), style = MaterialTheme.typography.displaySmall)
         Text(
@@ -117,7 +117,7 @@ private fun Hero(summary: LedgerSummary) {
             style = MaterialTheme.typography.bodyLarge,
         )
         Text(
-            stringResource(R.string.activity_this_month, sizeText(summary.monthFreedBytes)),
+            stringResource(R.string.activity_this_month, Formatters.shortFileSize(LocalContext.current, summary.monthFreedBytes)),
             style = MaterialTheme.typography.bodyLarge,
         )
     }
@@ -178,7 +178,7 @@ private fun ByKind(summary: LedgerSummary) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.width(Spacing.md))
-                Text(sizeText(total.bytes), style = MaterialTheme.typography.bodyMedium)
+                Text(Formatters.shortFileSize(LocalContext.current, total.bytes), style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
@@ -200,7 +200,7 @@ private fun RecentList(events: List<LedgerEvent>) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Text(sizeText(event.freedBytes), style = MaterialTheme.typography.bodyMedium)
+                Text(Formatters.shortFileSize(LocalContext.current, event.freedBytes), style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
@@ -212,9 +212,6 @@ private fun kindLabel(kind: CleanupKind): String = when (kind) {
     CleanupKind.Restored -> stringResource(R.string.activity_kind_restored)
     else -> kind.tool?.let { stringResource(it.titleRes) } ?: kind.name
 }
-
-@Composable
-private fun sizeText(bytes: Long): String = Formatter.formatShortFileSize(LocalContext.current, bytes)
 
 /** Light, dark and Arabic (RTL), private to this package. */
 @Preview(name = "Light")

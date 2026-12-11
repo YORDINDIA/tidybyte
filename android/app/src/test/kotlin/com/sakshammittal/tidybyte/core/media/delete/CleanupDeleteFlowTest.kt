@@ -64,6 +64,19 @@ class CleanupDeleteFlowTest {
         assertEquals(DeleteOutcome.Message.Dropped, outcome.message)
     }
 
+    /** SAFE-09: a failed re-read under full access drops nothing and sends nothing; every item stays for a retry. */
+    @Test
+    fun safe09_failedReadKeepsEveryItemMarked() = runTest {
+        media.reconciliationUnavailable = true
+        val outcome = flow.delete(kind, items)
+        assertTrue(mutations.calls.isEmpty())
+        assertTrue(outcome.dropped.isEmpty())
+        assertEquals(keys(items), outcome.failed)
+        assertNotNull(outcome.error)
+        assertEquals(DeleteOutcome.Message.SomeFailed, outcome.message)
+        assertTrue(ledger.events.value.isEmpty())
+    }
+
     /** SAFE-08: a declined dialog credits nothing, keeps the selection and says "Nothing was deleted." */
     @Test
     fun safe08_userDeclineKeepsSelection() = runTest {

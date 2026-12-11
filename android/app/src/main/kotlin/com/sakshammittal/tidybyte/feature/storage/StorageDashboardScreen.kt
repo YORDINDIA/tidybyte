@@ -4,7 +4,6 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.res.Configuration
 import android.provider.Settings
-import android.text.format.Formatter
 import android.util.Log
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -67,6 +66,7 @@ import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.media.api.AccessRepository
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
+import com.sakshammittal.tidybyte.core.platform.Formatters
 import com.sakshammittal.tidybyte.core.work.snapshot.DeviceStorage
 import com.sakshammittal.tidybyte.core.work.snapshot.DeviceStorageSource
 import com.sakshammittal.tidybyte.core.work.snapshot.LibraryStats
@@ -172,9 +172,9 @@ private fun DeviceSection(state: StorageDashboardState, onOpenStorageSettings: (
     val media = state.figures?.stats?.mediaBytes ?: 0L
     val other = (device.usedBytes - media).coerceAtLeast(0L)
     Column(Modifier.padding(horizontal = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        Text(stringResource(R.string.storage_used, sizeText(device.usedBytes)), style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.storage_used, Formatters.shortFileSize(LocalContext.current, device.usedBytes)), style = MaterialTheme.typography.titleLarge)
         Text(
-            stringResource(R.string.storage_available, sizeText(device.freeBytes)),
+            stringResource(R.string.storage_available, Formatters.shortFileSize(LocalContext.current, device.freeBytes)),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -192,8 +192,8 @@ private fun DeviceSection(state: StorageDashboardState, onOpenStorageSettings: (
             segments = listOf(media to mediaColor, other to otherColor, device.freeBytes to trackColor),
             modifier = Modifier.fillMaxWidth().height(12.dp),
         )
-        LegendLine(stringResource(R.string.storage_legend_photos_and_videos), sizeText(media), mediaColor)
-        LegendLine(stringResource(R.string.storage_apps_and_other), sizeText(other), otherColor)
+        LegendLine(stringResource(R.string.storage_legend_photos_and_videos), Formatters.shortFileSize(LocalContext.current, media), mediaColor)
+        LegendLine(stringResource(R.string.storage_apps_and_other), Formatters.shortFileSize(LocalContext.current, other), otherColor)
         TextButton(onClick = onOpenStorageSettings) { Text(stringResource(R.string.storage_what_else)) }
     }
 }
@@ -245,7 +245,7 @@ private fun LibrarySection(figures: LibraryFigures, onOpenTool: (CleanupTool) ->
                 modifier = Modifier.size(144.dp),
             ) {
                 Text(
-                    if (figures.sizeUnknown) stringResource(R.string.storage_size_unknown) else sizeText(stats.mediaBytes),
+                    if (figures.sizeUnknown) stringResource(R.string.storage_size_unknown) else Formatters.shortFileSize(LocalContext.current, stats.mediaBytes),
                     style = MaterialTheme.typography.titleSmall,
                     textAlign = TextAlign.Center,
                     maxLines = 2,
@@ -273,7 +273,7 @@ private fun LibraryLegendRow(part: LibraryPart, onOpenTool: (CleanupTool) -> Uni
         Box(Modifier.size(10.dp).clip(RoundedCornerShape(2.dp)).background(part.color))
         Spacer(Modifier.width(Spacing.sm))
         Text(stringResource(part.label), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        Text(sizeText(part.bytes), style = MaterialTheme.typography.bodyMedium)
+        Text(Formatters.shortFileSize(LocalContext.current, part.bytes), style = MaterialTheme.typography.bodyMedium)
         if (tool != null) {
             Spacer(Modifier.width(Spacing.xs))
             Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null)
@@ -291,7 +291,7 @@ private fun WinsSection(buckets: List<ReclaimBucket>, onOpenTool: (CleanupTool) 
     Column(Modifier.padding(horizontal = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         Text(stringResource(R.string.storage_you_could_free), style = MaterialTheme.typography.titleMedium)
         Text(
-            stringResource(R.string.storage_up_to, sizeText(buckets.sumOf { it.bytes })),
+            stringResource(R.string.storage_up_to, Formatters.shortFileSize(LocalContext.current, buckets.sumOf { it.bytes })),
             style = MaterialTheme.typography.headlineSmall,
         )
         buckets.sortedByDescending { it.bytes }.forEach { bucket ->
@@ -318,7 +318,7 @@ private class WinCopy(val title: String, val detail: String, val tool: CleanupTo
 @Composable
 private fun winCopy(bucket: ReclaimBucket): WinCopy {
     val count = bucket.count
-    val size = sizeText(bucket.bytes)
+    val size = Formatters.shortFileSize(LocalContext.current, bucket.bytes)
     return when (bucket.kind) {
         ReclaimKind.Screenshots -> WinCopy(
             pluralStringResource(R.plurals.storage_win_screenshots, count, count),
@@ -354,7 +354,7 @@ private fun SavingsRow(state: StorageDashboardState, onOpenActivity: () -> Unit)
         pluralStringResource(
             R.plurals.storage_savings_detail,
             state.lifetimeItemCount,
-            sizeText(state.lifetimeFreedBytes),
+            Formatters.shortFileSize(LocalContext.current, state.lifetimeFreedBytes),
             state.lifetimeItemCount,
         )
     } else {
@@ -372,7 +372,7 @@ private fun SavingsRow(state: StorageDashboardState, onOpenActivity: () -> Unit)
 private fun TrashRow(state: StorageDashboardState, onOpenRecentlyDeleted: () -> Unit) {
     val count = state.trashed.size
     val supporting = if (count > 0) {
-        pluralStringResource(R.plurals.storage_trash_detail, count, count, sizeText(state.trashed.sumOf { it.item.sizeBytes }))
+        pluralStringResource(R.plurals.storage_trash_detail, count, count, Formatters.shortFileSize(LocalContext.current, state.trashed.sumOf { it.item.sizeBytes }))
     } else {
         stringResource(R.string.storage_trash_empty)
     }
@@ -419,7 +419,7 @@ private fun WhereSection(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.width(Spacing.md))
-                Text(sizeText(group.bytes), style = MaterialTheme.typography.bodyMedium)
+                Text(Formatters.shortFileSize(LocalContext.current, group.bytes), style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
@@ -466,9 +466,6 @@ private fun TrendSection(history: List<StorageSnapshot>) {
         }
     }
 }
-
-@Composable
-private fun sizeText(bytes: Long): String = Formatter.formatShortFileSize(LocalContext.current, bytes)
 
 private fun openStorageSettings(context: android.content.Context) {
     try {
