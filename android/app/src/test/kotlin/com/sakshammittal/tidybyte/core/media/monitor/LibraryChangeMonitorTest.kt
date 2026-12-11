@@ -211,13 +211,43 @@ class LibraryChangeMonitorTest {
         runCurrent()
         assertEquals(listOf(LibraryChange(1, setOf(K2), emptySet(), versionChanged = false)), seen)
 
-        // Back in with one file deleted elsewhere: only that file is removed, the other comes back unchanged.
+        // Back in with one file deleted elsewhere: only that file is removed. The other comes back as changed, so a
+        // list read while the card was out lists it again.
         index.rows.remove("$SD:5")
         index.detached -= SD
         monitor.sync()
         runCurrent()
-        assertEquals(LibraryChange(2, setOf("$SD:5"), emptySet(), versionChanged = false), seen.last())
+        assertEquals(LibraryChange(2, setOf("$SD:5"), setOf("$SD:4"), versionChanged = false), seen.last())
         assertEquals(2, seen.size)
+
+        // Only the refresh that sees the card come back reports its keys.
+        index.put(K3, generation = 2)
+        monitor.sync()
+        runCurrent()
+        assertEquals(LibraryChange(3, emptySet(), setOf(K3), versionChanged = false), seen.last())
+    }
+
+    @Test
+    fun cardRemountedAfterAVersionChangeComesBackAsChanged() = runTest {
+        listOf(K1, "$SD:4").forEach { index.put(it, generation = 1) }
+        synced(generation = 1)
+        preferences.set(PrefKeys.mediaGeneration(SD), 1L)
+        val monitor = monitor()
+        monitor.sync()
+
+        index.detached += SD
+        index.version = "v2"
+        monitor.sync()
+        index.detached -= SD
+        monitor.sync()
+        runCurrent()
+        assertEquals(
+            listOf(
+                LibraryChange(1, emptySet(), emptySet(), versionChanged = true),
+                LibraryChange(2, emptySet(), setOf("$SD:4"), versionChanged = false),
+            ),
+            seen,
+        )
     }
 
     @Test

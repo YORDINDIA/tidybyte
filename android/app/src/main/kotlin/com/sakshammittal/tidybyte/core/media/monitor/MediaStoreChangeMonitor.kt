@@ -83,6 +83,9 @@ class MediaStoreChangeMonitor internal constructor(
     // still verify keys before use); persist it if SP5 or a consumer needs those removals.
     private var known: Set<String>? = null
 
+    /** The volumes the last refresh read as attached. Null until a refresh compares key sets. */
+    private var attachedVolumes: Set<String>? = null
+
     /** The last version emitted as `versionChanged`, saved or not. */
     private var announcedVersion: String? = null
 
@@ -126,6 +129,8 @@ class MediaStoreChangeMonitor internal constructor(
             // per process; after that, report changes from the generations saved under the new version.
             if (!remap.skipped || version != announcedVersion) {
                 known = index.keys()
+                // Keys on a volume that is detached now are not known, so they come back as changed on remount.
+                attachedVolumes = null
                 announcedVersion = version
                 publish(removed = emptySet(), changed = emptySet(), versionChanged = true)
                 if (!remap.skipped) preferences.set(PrefKeys.mediaStoreVersion, version)
@@ -147,12 +152,19 @@ class MediaStoreChangeMonitor internal constructor(
         // so they count as removed only once the volume is back and they are still missing.
         val unavailable = previous.orEmpty().filterTo(HashSet()) { it.substringBeforeLast(':') !in attached }
         if (previous != null) changed += current - previous
+        // A remounted volume's keys stayed known while it was out. Report them as changed, so a list read while the
+        // volume was out (which lacks them) reads them again.
+        val wasAttached = attachedVolumes
+        if (wasAttached != null && !wasAttached.containsAll(attached)) {
+            current.filterTo(changed) { it.substringBeforeLast(':') !in wasAttached }
+        }
         changed.retainAll(current)
         // SAFE-17: under partial access a missing key is not a removed key (PRD §1.4).
         val fullAccess = access.state.value.media == MediaAccess.Full
         val removed = if (previous != null && fullAccess) previous - current - unavailable else emptySet()
         saveGenerations(generations)
         known = current + unavailable
+        attachedVolumes = attached
         val visibilityChanged = !fullAccess && previous?.any { it !in current && it !in unavailable } == true
         if (removed.isNotEmpty() || changed.isNotEmpty() || visibilityChanged) {
             publish(removed, changed, versionChanged = false, visibilityChanged = visibilityChanged)
