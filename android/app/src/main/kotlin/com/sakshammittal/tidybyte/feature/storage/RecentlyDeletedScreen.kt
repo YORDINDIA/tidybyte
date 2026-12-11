@@ -1,7 +1,6 @@
 package com.sakshammittal.tidybyte.feature.storage
 
 import android.content.res.Configuration
-import android.text.format.Formatter
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,6 +51,7 @@ import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
+import com.sakshammittal.tidybyte.core.platform.Formatters
 import kotlinx.coroutines.CoroutineScope
 
 /**
@@ -135,7 +135,7 @@ private fun Header(state: RecentlyDeletedState) {
     val count = state.rows.size
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         Text(
-            pluralStringResource(R.plurals.storage_trash_detail, count, count, sizeText(state.totalBytes)),
+            pluralStringResource(R.plurals.storage_trash_detail, count, count, Formatters.shortFileSize(LocalContext.current, state.totalBytes)),
             style = MaterialTheme.typography.titleMedium,
         )
         Text(
@@ -171,7 +171,7 @@ private fun TrashCell(row: TrashRow, selected: Boolean, thumbnails: ThumbnailLoa
                 modifier = Modifier.align(Alignment.TopStart).padding(Spacing.xs),
             )
         }
-        Text(sizeText(row.item.sizeBytes), style = MaterialTheme.typography.labelLarge)
+        Text(Formatters.shortFileSize(LocalContext.current, row.item.sizeBytes), style = MaterialTheme.typography.labelLarge)
         Text(
             expiryText(row),
             style = MaterialTheme.typography.labelMedium,
@@ -218,9 +218,6 @@ private fun RestoreBar(
         }
     }
 }
-
-@Composable
-private fun sizeText(bytes: Long): String = Formatter.formatShortFileSize(LocalContext.current, bytes)
 
 /** Light, dark and Arabic (RTL). Private to this package, like the Storage previews. */
 @Preview(name = "Light")
