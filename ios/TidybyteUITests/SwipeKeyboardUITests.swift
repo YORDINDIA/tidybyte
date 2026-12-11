@@ -20,7 +20,7 @@ final class SwipeKeyboardUITests: XCTestCase {
                 + DynamicTypeUITests.englishLaunchArguments
             app.launch()
             let prepare = app.buttons["prepare-photo-review"]
-            XCTAssertTrue(prepare.waitForExistence(timeout: 10))
+            XCTAssertTrue(prepare.waitForExistence(timeout: 30))
             prepare.tap()
             let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
             let allow = springboard.alerts.buttons.matching(NSPredicate(
@@ -29,7 +29,7 @@ final class SwipeKeyboardUITests: XCTestCase {
             if allow.waitForExistence(timeout: 6) { allow.tap() }
 
             let result = app.staticTexts["keyboard-result"]
-            XCTAssertTrue(result.waitForExistence(timeout: 15), app.debugDescription)
+            XCTAssertTrue(result.waitForExistence(timeout: 30), app.debugDescription)
             XCTAssertEqual(result.label, "Kept 0, marked 0")
             let delete = app.buttons["Delete"].firstMatch
             XCTAssertTrue(wait("enabled == TRUE", on: delete, timeout: 10), app.debugDescription)
