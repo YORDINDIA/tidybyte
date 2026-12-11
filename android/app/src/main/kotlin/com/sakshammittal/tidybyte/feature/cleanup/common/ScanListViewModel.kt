@@ -79,12 +79,12 @@ abstract class ScanListViewModel<R : Any>(
         publish(savedState.value?.value?.let(itemsOf)?.filter { it.key !in deleted && it.key !in gone }?.map { it.item() })
     }
 
-    /** Reads the result's keys again under full access; the ones not found left the library. */
+    /** Reads the result's keys again under full access; the ones not found left the library. A read the provider could not answer changes nothing. */
     private suspend fun prune() {
         val result = savedState.value?.value ?: return
         if (access.state.value.media != MediaAccess.Full) return
         val keys = itemsOf(result).map { it.key }
-        val missing = keys.toSet() - media.items(keys).keys
+        val missing = keys.toSet() - (media.itemsForReconciliation(keys) ?: return).keys
         if (missing == gone) return
         gone = missing
         republish()

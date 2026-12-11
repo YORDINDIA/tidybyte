@@ -123,7 +123,7 @@ fun GroupComparisonPager(
                     Button(
                         onClick = {
                             onSetKeeper(current)
-                            onSelectionChange(selection.keeperChanged(current.key))
+                            onSelectionChange(selection.keeperChanged(current.key, group.keeperKey))
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = tidy.keepFill, contentColor = tidy.onFill),
                         modifier = Modifier.heightIn(min = 48.dp),

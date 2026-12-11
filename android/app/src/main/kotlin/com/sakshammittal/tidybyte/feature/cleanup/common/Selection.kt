@@ -27,8 +27,11 @@ data class Selection(val keys: Set<String> = emptySet()) {
     /** A tap on a group member. The keeper cannot be marked (SAFE-06). */
     fun toggle(key: String, group: MediaGroup) = if (key == group.keeperKey) this else toggle(key)
 
-    /** The new keeper leaves the selection. The old keeper stays unmarked, so a group can keep several items. */
-    fun keeperChanged(newKeeper: String) = Selection(keys - newKeeper)
+    /**
+     * The new keeper leaves the selection, and so does the old keeper: it was shown as kept, and a keeper the ladder
+     * picked after a prune can still hold a mark from the suggestion. A group can keep several items.
+     */
+    fun keeperChanged(newKeeper: String, oldKeeper: String) = Selection(keys - newKeeper - oldKeeper)
 
     /** Every member but the keeper is marked. */
     fun isGroupMarked(group: MediaGroup): Boolean {

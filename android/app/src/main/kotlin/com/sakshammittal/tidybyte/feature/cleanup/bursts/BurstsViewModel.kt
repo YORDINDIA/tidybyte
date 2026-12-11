@@ -129,7 +129,7 @@ class BurstsViewModel(
             scans.result(TOOL, STAMP, BurstResult.serializer()).collect { result ->
                 if (result != null) {
                     val ids = result.value.groups.mapTo(HashSet()) { it.id }
-                    groupState.adopt(result.savedAt) { old ->
+                    groupState.adopt(result.savedAt, result.value.items(), media, access) { old ->
                         // Groups the rescan found again keep the user's choices; new groups get the suggestion.
                         markTouched(touched intersect ids)
                         mergedSelection(old, groupState.live(result.value.groups.map { it.group() }, burstPick(result.value.covers.toSet())), touched)
@@ -137,7 +137,6 @@ class BurstsViewModel(
                 }
                 saved = result
                 loaded = true
-                prune()
             }
         }
         viewModelScope.launch { media.changes.collect { prune() } }
@@ -146,8 +145,10 @@ class BurstsViewModel(
 
     private suspend fun prune() {
         val result = saved?.value ?: return
-        groupState.prune(result.groups.flatMap { group -> group.items.map { it.key } }, media, access)
+        groupState.prune(result.items(), media, access)
     }
+
+    private fun BurstResult.items() = groups.flatMap { it.items }
 
     private fun applyDeleted(outcome: DeleteOutcome) {
         val removed = outcome.credited.map { it.key }.toSet() + outcome.dropped

@@ -32,38 +32,65 @@ class GroupToolState(private val handle: SavedStateHandle) {
     /** Trashed or dropped by this tool's delete, until a Restore. */
     private var deleted by mutableStateOf(emptySet<String>())
 
-    /** [groups] with the user's keepers and without the removed keys. */
-    fun live(groups: List<MediaGroup>, burstPick: (MediaItem) -> Int = { 0 }) = groups.live(picks, gone + deleted, burstPick)
+    /** The favorite flag of each key the last check found. A saved result holds the scan's flag, which can be stale (SAFE-05). */
+    private var favorites by mutableStateOf(emptyMap<String, Boolean>())
+
+    /** [groups] with today's favorite flags, the user's keepers and without the removed keys. */
+    fun live(groups: List<MediaGroup>, burstPick: (MediaItem) -> Int = { 0 }) =
+        groups.withFavorites(favorites).live(picks, gone + deleted, burstPick)
 
     fun select(value: Selection) {
         selection = value
         handle[SELECTION] = ArrayList(value.keys)
     }
 
-    /** "Keep as Best": [item] keeps [group] and leaves the selection (SAFE-06). */
+    /** "Keep as Best": [item] keeps [group]; it and the old keeper leave the selection (SAFE-06). */
     fun pick(group: MediaGroup, item: MediaItem) {
         picks = picks.withKeeper(group, item)
         handle[PICKS] = ArrayList(picks)
-        select(selection.keeperChanged(item.key))
+        select(selection.keeperChanged(item.key, group.keeperKey))
     }
 
     /**
-     * Takes the result saved at [savedAt]. A new result clears the removed keys and marks [initial] of the old marks; the
-     * result the marks belong to (after a process death) keeps them. True for a new result.
+     * Takes the result saved at [savedAt], whose items are [items]. A new result clears the removed keys and marks
+     * [initial] of the old marks; the result the marks belong to (after a process death) keeps them. The library is read
+     * first, so the suggestion sees today's favorites (SAFE-05). True for a new result.
      */
-    fun adopt(savedAt: Long, initial: (old: Selection) -> Selection): Boolean {
-        if (handle.get<Long>(RESULT_AT) == savedAt) return false
+    suspend fun adopt(
+        savedAt: Long,
+        items: Collection<SavedItem>,
+        media: MediaRepository,
+        access: AccessRepository,
+        initial: (old: Selection) -> Selection,
+    ): Boolean {
+        val fresh = handle.get<Long>(RESULT_AT) != savedAt
+        if (fresh) {
+            gone = emptySet()
+            deleted = emptySet()
+            favorites = emptyMap()
+        }
+        prune(items, media, access)
+        if (!fresh) return false
         handle[RESULT_AT] = savedAt
-        gone = emptySet()
-        deleted = emptySet()
         select(initial(selection))
         return true
     }
 
-    /** Reads [keys] again under full access; the ones not found left the library. Under partial access a missing key is not gone. */
-    suspend fun prune(keys: Collection<String>, media: MediaRepository, access: AccessRepository) {
+    /**
+     * Reads [items] again. Under full access the ones not found left the library; under partial access a missing key is
+     * not gone (SAFE-17). An item that became a favorite since the last check leaves the marks (SAFE-05). A read the
+     * provider could not answer changes nothing.
+     */
+    suspend fun prune(items: Collection<SavedItem>, media: MediaRepository, access: AccessRepository) {
+        val found = media.itemsForReconciliation(items.map { it.key }) ?: return
+        val known = favorites
+        val newFavorites = items.filter { item ->
+            found[item.key]?.isFavorite == true && !(known[item.key] ?: item.isFavorite)
+        }.map { it.key }
+        favorites = found.mapValues { it.value.isFavorite }
+        if (newFavorites.isNotEmpty()) select(selection.without(newFavorites))
         if (access.state.value.media != MediaAccess.Full) return
-        gone = keys.toSet() - media.items(keys).keys
+        gone = items.mapTo(HashSet()) { it.key } - found.keys
     }
 
     /** A delete's outcome: credited and dropped keys leave the groups and the marks; failed ones stay marked (SAFE-09). */
@@ -84,5 +111,19 @@ class GroupToolState(private val handle: SavedStateHandle) {
         const val RESULT_AT = "group.resultAt"
 
         fun SavedStateHandle.strings(key: String): Set<String> = get<ArrayList<String>>(key).orEmpty().toSet()
+
+        /** [MediaGroup]s whose items carry the flag in [favorites] where it has one; the scan's flag otherwise. */
+        fun List<MediaGroup>.withFavorites(favorites: Map<String, Boolean>): List<MediaGroup> =
+            if (favorites.isEmpty()) {
+                this
+            } else {
+                map { group ->
+                    if (group.items.none { item -> favorites[item.key]?.let { it != item.isFavorite } == true }) {
+                        group
+                    } else {
+                        group.copy(items = group.items.map { item -> favorites[item.key]?.let { item.copy(isFavorite = it) } ?: item })
+                    }
+                }
+            }
     }
 }

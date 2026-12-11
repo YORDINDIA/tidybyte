@@ -132,10 +132,9 @@ class SimilarViewModel(
         viewModelScope.launch {
             scans.result(TOOL, STAMP, SimilarResult.serializer()).collect { result ->
                 // A fresh scan starts with no marks (iOS `selectionAfterScan`).
-                if (result != null) groupState.adopt(result.savedAt) { Selection() }
+                if (result != null) groupState.adopt(result.savedAt, result.value.items(), media, access) { Selection() }
                 saved = result
                 loaded = true
-                prune()
             }
         }
         viewModelScope.launch { media.changes.collect { prune() } }
@@ -152,8 +151,10 @@ class SimilarViewModel(
 
     private suspend fun prune() {
         val result = saved?.value ?: return
-        groupState.prune(result.groups.flatMap { group -> group.group.items.map { it.key } }, media, access)
+        groupState.prune(result.items(), media, access)
     }
+
+    private fun SimilarResult.items() = groups.flatMap { it.group.items }
 
     /** Why [group]'s keeper won. */
     fun reason(group: MediaGroup): BestReason = reasons[group.id] ?: BestReason.BestOverall

@@ -309,6 +309,16 @@ class BlurryScanTest {
         assertEquals(listOf(4L), vm.shown())
     }
 
+    /** A read the provider could not answer (a null cursor) does not empty the list or the count. */
+    @Test
+    fun anUnansweredReadKeepsTheList() = runBlocking {
+        val vm = scanned()
+        media.reconciliationUnavailable = true
+        media.emitChange(removedKeys = library.map { it.key }.toSet())
+        assertEquals(listOf(4L, 1L), vm.shown())
+        assertEquals(4, scans.counts.value[CleanupTool.Blurry])
+    }
+
     /** SAFE-13: a ViewModel rebuilt from the same SavedStateHandle (process death) keeps the marks, tab and sort. */
     @Test
     fun safe13_marksTabAndSortSurviveRecreation() {

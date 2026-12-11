@@ -96,13 +96,12 @@ class DuplicatesViewModel(
         viewModelScope.launch {
             scans.result(TOOL, STAMP, DuplicateResult.serializer()).collect { result ->
                 if (result != null) {
-                    groupState.adopt(result.savedAt) {
+                    groupState.adopt(result.savedAt, result.value.items(), media, access) {
                         Selection.suggested(groupState.live(result.value.exact.map { it.group() }))
                     }
                 }
                 saved = result
                 loaded = true
-                prune()
             }
         }
         viewModelScope.launch { media.changes.collect { prune() } }
@@ -114,8 +113,10 @@ class DuplicatesViewModel(
 
     private suspend fun prune() {
         val result = saved?.value ?: return
-        groupState.prune((result.exact + result.visual).flatMap { group -> group.items.map { it.key } }, media, access)
+        groupState.prune(result.items(), media, access)
     }
+
+    private fun DuplicateResult.items() = (exact + visual).flatMap { it.items }
 
     fun chooseType(type: DuplicateScanType) {
         scanType = type

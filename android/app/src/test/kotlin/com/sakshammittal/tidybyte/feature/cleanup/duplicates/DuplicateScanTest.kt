@@ -295,6 +295,17 @@ class DuplicateScanTest {
         assertEquals(keys(1, 2), vm.selected.map { it.key })
     }
 
+    /** SAFE-05: a copy favorited after the scan is not marked when the tool opens again, nor kept marked when it changes. */
+    @Test
+    fun safe05_aCopyFavoritedAfterTheScanIsNotMarked() = runBlocking {
+        val vm = scanned()
+        media.library = media.library.map { if (it.id == 2L) it.copy(isFavorite = true) else it }
+        assertEquals(keys(1).toSet(), viewModel().groupState.selection.keys)
+        media.emitChange(changedKeys = setOf(mediaItem(2).key))
+        assertEquals(keys(1).toSet(), vm.groupState.selection.keys)
+        assertTrue(vm.exact.items.first { it.id == 2L }.isFavorite)
+    }
+
     /** SAFE-06: the keeper is never marked or sent, by a tap, Select, Select All, Keep as Best or the group delete. */
     @Test
     fun safe06_theKeeperIsNeverSelected() {

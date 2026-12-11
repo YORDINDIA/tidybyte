@@ -90,7 +90,8 @@ class TextPhotosViewModel(
 
     private suspend fun prune() {
         val result = saved.value?.value ?: return
-        val now = media.items(result.photos.map { it.key })
+        // A read the provider could not answer changes nothing.
+        val now = media.itemsForReconciliation(result.photos.map { it.key }) ?: return
         val full = access.state.value.media == MediaAccess.Full
         val found = result.photos.filter { TextPhotoPolicy.isStale(it.item(), now[it.key], full) }.mapTo(HashSet()) { it.key }
         if (found == stale) return
