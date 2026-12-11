@@ -63,6 +63,7 @@ import com.sakshammittal.tidybyte.feature.cleanup.common.DeleteOriginalsSwitch
 import com.sakshammittal.tidybyte.feature.cleanup.common.ItemHeader
 import com.sakshammittal.tidybyte.feature.cleanup.common.ItemToolScreen
 import com.sakshammittal.tidybyte.feature.cleanup.common.KeepReason
+import com.sakshammittal.tidybyte.feature.cleanup.common.KeepScreenOn
 import com.sakshammittal.tidybyte.feature.cleanup.common.NoThumbnails
 import com.sakshammittal.tidybyte.feature.cleanup.common.OriginalsKeptDialog
 import com.sakshammittal.tidybyte.feature.cleanup.common.PresetMenu
@@ -118,6 +119,7 @@ internal fun PhotoCompressionScreen(
     val kept by vm.session.kept.collectAsStateWithLifecycle()
     val message by vm.session.message.collectAsStateWithLifecycle()
     val running = progress?.running == true
+    if (running) KeepScreenOn()
     var confirm by rememberSaveable { mutableStateOf(false) }
     ItemToolScreen(
         model = vm,
@@ -161,7 +163,8 @@ internal fun PhotoCompressionScreen(
             ConfirmDialog(selected.size, deleteOriginals, onConfirm = { confirm = false; vm.compress(selected) }, onDismiss = { confirm = false })
         }
     }
-    if (kept.isNotEmpty() && !running) {
+    // One dialog at a time: the failure summary first, then the kept originals.
+    if (kept.isNotEmpty() && !running && message == null) {
         OriginalsKeptDialog(kept.size, vm.session::tryAgain, vm.session::removeCopies, vm.session::keepBoth)
     }
     message?.let { CompressionMessageDialog(it, R.string.there_isn_t_enough_free_space_to_compress_the_selected_photo, vm.session::dismissMessage) }

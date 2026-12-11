@@ -39,6 +39,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -324,6 +325,39 @@ class VideoCompressionTest {
         runBlocking { f.settle(runner) }
         vm.reload()
         until { keys(vm) == listOf(items[1].key) }
+    }
+
+    /** A start refused as Busy leaves the rows of the batch that runs as they are. */
+    @Test
+    fun aBusyStartKeepsTheRunningBatchRows() {
+        val (held, waiting, other) = runBlocking { f.seed(video(1, 50.0), video(2, 40.0), video(3, 30.0)) }
+        val runner = f.runner()
+        val vm = model(runner)
+        val started = CompletableDeferred<Unit>()
+        val hold = CompletableDeferred<Unit>()
+        transcoder.onTranscode = { if (it.key == held.key) { started.complete(Unit); hold.await() } }
+        vm.compress(listOf(held, waiting))
+        runBlocking { withTimeout(5_000) { started.await() } }
+        until { vm.rows.value[waiting.key] == CompressionRow.Waiting && vm.rows.value[held.key] is CompressionRow.Exporting }
+
+        vm.compress(listOf(other))
+        until { vm.session.message.value == CompressionMessage.Busy }
+        idleMain()
+        assertEquals(CompressionRow.Waiting, vm.rows.value[waiting.key])
+        assertEquals(CompressionRow.Exporting(null), vm.rows.value[held.key])
+        assertNull(vm.rows.value[other.key])
+
+        hold.complete(Unit)
+        runBlocking { f.settle(runner) }
+        until { vm.rows.value[waiting.key] == CompressionRow.Completed }
+    }
+
+    /** A screen opened again builds a new transcoder while the batch runs on the old one: both see one progress. */
+    @Test
+    fun everyTranscoderSharesTheExportProgress() {
+        val first = Media3Transcoder(f.app) { _, _ -> emptySet() }
+        val reopened = Media3Transcoder(f.app) { _, _ -> emptySet() }
+        assertSame(first.fraction, reopened.fraction)
     }
 
     /** COMP-08 through the screen's Cancel: the export stops, nothing is saved, and the row has no state. */

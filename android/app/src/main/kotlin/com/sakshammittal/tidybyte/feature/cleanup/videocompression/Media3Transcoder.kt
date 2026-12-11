@@ -33,10 +33,11 @@ import androidx.media3.common.MediaItem as Media3Item
  */
 @OptIn(UnstableApi::class)
 class Media3Transcoder(private val context: Context, private val encoderTypes: (width: Int, height: Int) -> Set<String>) : VideoTranscoder {
-    private val done = MutableStateFlow<Float?>(null)
-
-    /** The share of the running export that is done; null between exports. */
-    val fraction: StateFlow<Float?> = done.asStateFlow()
+    /**
+     * The share of the running export that is done; null between exports. Process-wide: a screen opened again
+     * builds a new transcoder, while the batch still runs on the old one.
+     */
+    val fraction: StateFlow<Float?> get() = progress
 
     override suspend fun transcode(original: MediaItem, target: VideoTarget, out: File): EncodeResult = withContext(Dispatchers.Main) {
         val result = CompletableDeferred<ExportResult>()
@@ -75,5 +76,9 @@ class Media3Transcoder(private val context: Context, private val encoderTypes: (
 
     private companion object {
         const val POLL_MS = 500L
+
+        /** One export at a time, so one share for every instance. */
+        val done = MutableStateFlow<Float?>(null)
+        val progress: StateFlow<Float?> = done.asStateFlow()
     }
 }

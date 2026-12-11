@@ -208,11 +208,17 @@ class CompressionSession(private val runner: CompressionRunner, private val type
 
     /** Starts [items] with [encoder]. [settled]: rows the tool kept back itself, for example an unknown size (COMP-07). */
     fun start(items: List<MediaItem>, encoder: Encoder, replaceOriginals: Boolean, settled: Map<String, CompressionRow> = emptyMap()) {
-        before.value = settled
-        skipped.value = emptyMap()
-        if (items.isEmpty()) return
+        if (items.isEmpty()) {
+            before.value = settled
+            return
+        }
         val start = runner.start(items, encoder, replaceOriginals)
-        batch.value = if (start == CompressionRunner.Start.Started) items.mapTo(HashSet()) { it.key } else emptySet()
+        // A refused start leaves the rows of the batch that runs, if any, as they are.
+        if (start == CompressionRunner.Start.Started) {
+            before.value = settled
+            skipped.value = emptyMap()
+            batch.value = items.mapTo(HashSet()) { it.key }
+        }
         shown.value = CompressionMessage.of(start)
     }
 

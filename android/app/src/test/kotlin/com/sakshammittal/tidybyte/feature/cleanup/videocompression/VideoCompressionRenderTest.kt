@@ -27,6 +27,7 @@ import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
 import com.sakshammittal.tidybyte.core.platform.Formatters
 import com.sakshammittal.tidybyte.core.work.compression.CompressionFixture
 import com.sakshammittal.tidybyte.core.work.compression.EncodeResult
+import com.sakshammittal.tidybyte.core.work.compression.MotionPhotoEncoder
 import com.sakshammittal.tidybyte.fakes.FakeCleanupLedger
 import com.sakshammittal.tidybyte.fakes.FakeThumbnailLoader
 import com.sakshammittal.tidybyte.fakes.mediaItem
@@ -74,8 +75,10 @@ class VideoCompressionRenderTest {
         Bitmap.createBitmap(40, 30, Bitmap.Config.ARGB_8888).apply { eraseColor(0xFF5A7D8E.toInt()) }.asImageBitmap()
     })
     private var hold: CompletableDeferred<Unit>? = null
-    private val transcoder = VideoTranscoder { _, _, out ->
+    private var failing = emptySet<String>()
+    private val transcoder = VideoTranscoder { original, _, out ->
         hold?.await()
+        if (original.key in failing) throw java.io.IOException("encoder died")
         out.writeBytes(ByteArray(1_000))
         EncodeResult("video/mp4")
     }
@@ -182,6 +185,24 @@ class VideoCompressionRenderTest {
         composeRule.waitUntil(10_000) { composeRule.onRoot().fetchSemanticsNode(); !view.keepScreenOn }
     }
 
+    /** A batch with a failure and a declined trash: the failure summary first, then the kept originals, never both. */
+    @Test
+    fun oneDialogAtATime() {
+        val vm = show()
+        composeRule.setContent { TidyTheme { VideoCompressionScreen(vm, thumbnails, onBack = {}, onOpenHistory = {}) } }
+        waitFor(Formatters.fileSize(context, 412_000_000))
+        val (saved, broken) = vm.visible.value!!
+        failing = setOf(broken.key)
+        f.mutations.declined = true
+        composeRule.runOnIdle { vm.compress(listOf(saved, broken)) }
+        waitFor(string(R.string.compressed_n_of_n_n_failed, 1, 2, 1))
+        assertEquals(1, composeRule.onAllNodes(isDialog()).fetchSemanticsNodes().size)
+
+        composeRule.onNodeWithText(string(R.string.ok)).performClick()
+        waitFor(plural(R.plurals.cleanup_n_originals_kept, 1, 1))
+        assertEquals(1, composeRule.onAllNodes(isDialog()).fetchSemanticsNodes().size)
+    }
+
     private val records = listOf(
         CompressionRecord(1, "external_primary:1", "external_primary:9", CompressionMediaType.Video, 412_000_000, 96_000_000, "720p", CompressionOutcome.Completed, true, true, 1_733_000_000_000),
         CompressionRecord(2, "external_primary:2", "external_primary:8", CompressionMediaType.Photo, 6_400_000, 1_900_000, "balanced", CompressionOutcome.Kept, true, false, 1_732_000_000_000),
@@ -216,6 +237,18 @@ class VideoCompressionRenderTest {
     @Test @Config(qualifiers = "+ar") fun historyArabic() = renderHistory("ar", Appearance.System)
 
     @Test @Config(fontScale = 2f) fun historyLargeFont() = renderHistory("font200", Appearance.Light)
+
+    /** A converted Motion Photo stores the preset id "still": the row names it, never the raw id. */
+    @Test
+    fun aMotionPhotoRowShowsStillImage() {
+        val motion = CompressionRecord(
+            5, "external_primary:5", "external_primary:7", CompressionMediaType.MotionPhoto, 4_000_000, 1_000_000,
+            MotionPhotoEncoder.PRESET_STILL, CompressionOutcome.Kept, true, false, 1_733_000_000_000,
+        )
+        composeRule.setContent { TidyTheme { CompressionHistoryScreen(flowOf(listOf(motion)), onBack = {}) } }
+        waitFor(string(R.string.still_image))
+        assertTrue(composeRule.onAllNodesWithText(MotionPhotoEncoder.PRESET_STILL).fetchSemanticsNodes().isEmpty())
+    }
 
     @Test
     fun emptyHistory() {
