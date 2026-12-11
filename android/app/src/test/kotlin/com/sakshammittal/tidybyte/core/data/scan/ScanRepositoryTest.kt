@@ -323,6 +323,21 @@ class ScanRepositoryTest {
         assertEquals(emptyMap<CleanupTool, Throwable>(), scans.errors.value)
     }
 
+    @Test
+    fun cancellingWithAnUnwritableCheckpointDoesNotFailTheScanScope() = runTest {
+        val blocked = File(tmp.root, "blocked").apply { writeText("") }
+        val scans = DefaultScanRepository(backgroundScope, SavedScanStore(File(blocked, "scans")), media, access) { now }
+        val script = Script()
+        scans.start(Blurry, "s1", int, int, script.block)
+        // Below the write interval: the pending checkpoint is first written during cancellation.
+        script.step { checkpoint(7) }
+        scans.cancel(Blurry)
+
+        // A subsequent scan joins the cancelled scan before loading its checkpoint.
+        assertEquals(-1, scans.resumeValue(Blurry, "s1"))
+        assertEquals(emptyMap<CleanupTool, Throwable>(), scans.errors.value)
+    }
+
     /** Settings > Clear Saved Scans: results, counts, running scans and their checkpoints all go. */
     @Test
     fun clearForgetsResultsCountsAndRunningScans() = runTest {

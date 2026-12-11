@@ -284,7 +284,11 @@ class DefaultScanRepository(
                         store.remove(checkpointName)
                     }
                 } else {
-                    saveUnsaved()
+                    try {
+                        saveUnsaved()
+                    } catch (writeError: IOException) {
+                        Log.e(TAG, "Checkpoint save during cancellation failed", writeError)
+                    }
                 }
             }
             throw e
