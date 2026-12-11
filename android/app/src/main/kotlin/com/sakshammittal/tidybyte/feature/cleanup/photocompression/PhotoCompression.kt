@@ -71,11 +71,11 @@ object PhotoCompressionPolicy {
     private val EFFICIENT = setOf("image/heic", "image/heif", "image/avif", "image/webp")
 
     /**
-     * Every photo that can be compressed: not a motion photo (a re-encode loses the video), not in [done] (the app's
-     * own copies and the originals of COMP-16). Known animation formats never enter the still-image picker.
+     * Every photo that can be compressed: not a motion photo (a re-encode loses the video). Known animation formats
+     * never enter the still-image picker. The app's own copies and the originals of COMP-16 are left out before this.
      */
-    fun listed(photos: List<MediaItem>, done: Set<String>): List<MediaItem> =
-        photos.filter { !it.isVideo && !MediaQueries.isMotionPhoto(it) && !knownAnimationFormat(it) && it.key !in done }
+    fun listed(photos: List<MediaItem>): List<MediaItem> =
+        photos.filter { !it.isVideo && !MediaQueries.isMotionPhoto(it) && !knownAnimationFormat(it) }
 
     private val animationTypes = setOf(
         "image/gif", "image/apng", "image/avif-sequence", "image/heif-sequence", "image/heic-sequence",

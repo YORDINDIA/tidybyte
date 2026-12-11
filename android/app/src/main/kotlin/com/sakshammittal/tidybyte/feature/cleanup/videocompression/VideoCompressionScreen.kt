@@ -155,7 +155,8 @@ internal fun VideoCompressionScreen(
             ConfirmDialog(selected.size, deleteOriginals, onConfirm = { confirm = false; vm.compress(selected) }, onDismiss = { confirm = false })
         }
     }
-    if (kept.isNotEmpty() && !running) {
+    // One dialog at a time: the failure summary first, then the kept originals.
+    if (kept.isNotEmpty() && !running && message == null) {
         OriginalsKeptDialog(kept.size, vm.session::tryAgain, vm.session::removeCopies, vm.session::keepBoth)
     }
     message?.let { CompressionMessageDialog(it, R.string.there_isn_t_enough_free_space_to_compress_the_selected_video, vm.session::dismissMessage) }

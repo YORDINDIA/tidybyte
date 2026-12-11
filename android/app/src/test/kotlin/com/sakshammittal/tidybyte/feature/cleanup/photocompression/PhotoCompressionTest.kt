@@ -17,6 +17,7 @@ import com.sakshammittal.tidybyte.core.work.compression.jpegBytes
 import com.sakshammittal.tidybyte.fakes.FakeCleanupLedger
 import com.sakshammittal.tidybyte.fakes.mediaItem
 import com.sakshammittal.tidybyte.fakes.testPreferences
+import com.sakshammittal.tidybyte.feature.cleanup.common.CompressionMessage
 import com.sakshammittal.tidybyte.feature.cleanup.common.CompressionRow
 import com.sakshammittal.tidybyte.feature.cleanup.common.KeepReason
 import com.sakshammittal.tidybyte.feature.cleanup.common.afterProcessDeath
@@ -102,12 +103,11 @@ class PhotoCompressionTest {
         mediaItem(id, name, mimeType = mimeType, sizeBytes = (mb * 1_000_000).toLong(), dateTakenMs = 1_600_000_000_000 + id)
 
     @Test
-    fun candidatesLeaveOutVideosMotionPhotosAndDoneOriginals() {
+    fun candidatesLeaveOutVideosAndMotionPhotos() {
         val plain = photo(1, 3.0)
         val video = mediaItem(2, "VID_2.mp4", mimeType = "video/mp4", sizeBytes = 9_000_000)
         val motion = photo(3, 4.0, "PXL_20260101.MP.jpg")
-        val done = photo(4, 5.0)
-        assertEquals(listOf(plain), PhotoCompressionPolicy.listed(listOf(plain, video, motion, done), setOf(done.key)))
+        assertEquals(listOf(plain), PhotoCompressionPolicy.listed(listOf(plain, video, motion)))
     }
 
     @Test
@@ -117,7 +117,7 @@ class PhotoCompressionTest {
         val avifSequence = photo(3, 9.0, mimeType = "image/avif-sequence")
         val webp = photo(4, 9.0, "still.webp", "image/webp")
         val png = photo(5, 9.0, "still.png", "image/png")
-        assertEquals(listOf(webp, png), PhotoCompressionPolicy.listed(listOf(gif, apng, avifSequence, webp, png), emptySet()))
+        assertEquals(listOf(webp, png), PhotoCompressionPolicy.listed(listOf(gif, apng, avifSequence, webp, png)))
     }
 
     /** Without Show All: 2 MB or more, not HEIF, AVIF or WebP. SAFE-19: an unknown size is never "large". */
@@ -270,6 +270,17 @@ class PhotoCompressionTest {
         vm.measure(items)
         idleMain()
         assertEquals(2, compressor.calls.size)
+    }
+
+    /** A failed size check shows a fixed, translated message: never the exception's text with an internal key. */
+    @Test
+    fun aFailedSizeCheckShowsAFixedMessage() {
+        val items = runBlocking { f.seed(photo(1, 3.0)) }
+        val vm = model(f.runner())
+        compressor.onCompress = { throw java.io.IOException("Not enough memory to compress ${it.key}") }
+        vm.measure(items)
+        until { !vm.measuring.value && vm.session.message.value != null }
+        assertEquals(CompressionMessage.MeasureFailed, vm.session.message.value)
     }
 
     /**

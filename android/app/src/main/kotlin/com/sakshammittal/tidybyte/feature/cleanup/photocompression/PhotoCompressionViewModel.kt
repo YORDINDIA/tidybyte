@@ -54,8 +54,8 @@ class PhotoCompressionViewModel(
     private val cacheDir: File,
 ) : ItemToolViewModel(
     handle, media, deleteFlow, TOOL, appScope, ItemSort.Largest, MediaQueries.photos,
-    excludedKeys = { compression.ownCopies() + compression.alreadyCompressed() },
-    filter = { PhotoCompressionPolicy.listed(it, emptySet()) },
+    excludedKeys = compression::excludedKeys,
+    filter = PhotoCompressionPolicy::listed,
 ) {
     val session = CompressionSession(compression, CompressionMediaType.Photo, viewModelScope)
 
@@ -129,7 +129,7 @@ class PhotoCompressionViewModel(
                     } catch (e: Exception) {
                         // A failed load is not "can't fit": say what failed and go on (iOS `measureFailure`).
                         Log.e(TAG, "Size check of ${item.key} failed", e)
-                        session.show(CompressionMessage.Error(e.localizedMessage ?: e.toString()))
+                        session.show(CompressionMessage.MeasureFailed)
                     } finally {
                         out.delete() // In cacheDir: the check's own temp file.
                     }
@@ -169,11 +169,6 @@ class PhotoCompressionViewModel(
     // Read at the tap, not from [presets]: a choice made just before it may not have reached that flow yet.
     private fun presetsOf(chosen: Map<String, PhotoPreset>, settings: AppSettings?) =
         PhotoPresets(chosen, PhotoPreset.of(settings?.defaultPhotoCompressionPreset) ?: PhotoPreset.High)
-
-    override fun onCleared() {
-        measureJob?.cancel()
-        super.onCleared()
-    }
 
     companion object {
         val TOOL = CleanupTool.PhotoCompression

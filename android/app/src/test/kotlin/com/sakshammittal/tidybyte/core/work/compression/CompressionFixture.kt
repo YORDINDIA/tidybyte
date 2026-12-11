@@ -91,8 +91,8 @@ class CompressionFixture {
         shadowOf(app).grantPermissions(Manifest.permission.ACCESS_MEDIA_LOCATION)
     }
 
-    fun runner() = CompressionRunner(
-        app.cacheDir, journal, db.compression(), MediaWriter(app), repo,
+    fun runner(cacheDir: File = app.cacheDir) = CompressionRunner(
+        cacheDir, journal, db.compression(), MediaWriter(app), repo,
         FingerprintAssetKeyGuard(db.fingerprints(), repo, access), mutations, access, visible, { freeBytes }, scope,
     ) { workerStarts++ }
 

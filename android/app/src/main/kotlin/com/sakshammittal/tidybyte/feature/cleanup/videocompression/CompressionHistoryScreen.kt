@@ -33,6 +33,7 @@ import com.sakshammittal.tidybyte.core.designsystem.component.ToolState
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.platform.Formatters
+import com.sakshammittal.tidybyte.core.work.compression.MotionPhotoEncoder
 import com.sakshammittal.tidybyte.feature.cleanup.common.ItemSort
 import com.sakshammittal.tidybyte.feature.cleanup.common.SortMenu
 import com.sakshammittal.tidybyte.feature.cleanup.common.ThemePreviews
@@ -149,8 +150,9 @@ private fun HistoryRow(record: CompressionRecord) {
 
 /** The journal's preset id as the tools name it; an unknown id as it is (iOS `presetLabel`). */
 @Composable
-private fun presetLabel(record: CompressionRecord): String = when (record.mediaType) {
-    CompressionMediaType.Photo -> PhotoPreset.of(record.preset)?.label()
+private fun presetLabel(record: CompressionRecord): String = when {
+    record.preset == MotionPhotoEncoder.PRESET_STILL -> stringResource(R.string.still_image)
+    record.mediaType == CompressionMediaType.Photo -> PhotoPreset.of(record.preset)?.label()
     else -> VideoPreset.entries.firstOrNull { it.id == record.preset }?.let { stringResource(it.label) }
 } ?: record.preset
 

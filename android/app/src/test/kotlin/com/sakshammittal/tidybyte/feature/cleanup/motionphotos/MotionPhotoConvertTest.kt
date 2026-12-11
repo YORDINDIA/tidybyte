@@ -72,9 +72,15 @@ class MotionPhotoConvertTest {
         }
     }
 
-    private fun model(runner: CompressionRunner, media: MediaRepository = f.repo, optIn: Boolean = true) = MotionPhotoViewModel(
+    private fun model(
+        runner: CompressionRunner,
+        media: MediaRepository = f.repo,
+        optIn: Boolean = true,
+        removeConvertedMarks: suspend (Set<String>) -> Unit = {},
+    ) = MotionPhotoViewModel(
         SavedStateHandle(), media, CleanupDeleteFlow(f.repo, f.access, f.mutations, FakeCleanupLedger()), appScope, runner, encoder, analysis,
         { item, info -> File(tmp.root, "preview.mp4").apply { writeBytes(ByteArray(info.videoLength.toInt()) { item.id.toByte() }) } },
+        removeConvertedMarks,
     ).also { if (optIn) it.setDeleteOriginals(true) }
 
     /** The DataStore, the journal and the parser answer on other threads; the ViewModel takes them on the main looper. */
@@ -125,6 +131,22 @@ class MotionPhotoConvertTest {
         runBlocking { f.settle(runner) }
         until { vm.rows.value[confirmed.key] == CompressionRow.Completed }
         assertEquals(listOf(confirmed.key), encoder.calls)
+    }
+
+    /** Each converted key leaves the review deck once, not again at every later step of the batch. */
+    @Test
+    fun eachConvertedKeyLeavesTheReviewDeckOnce() {
+        val items = runBlocking { f.seed(motion(1, "PXL_1.MP.jpg", 6_000_000), motion(2, "PXL_2.MP.jpg", 5_000_000), motion(3, "PXL_3.MP.jpg")) }
+        items.forEach { analysis.motionPhotos[it.key] = info(1_000_000) }
+        val removed = mutableListOf<String>()
+        val runner = f.runner()
+        val vm = model(runner, optIn = false, removeConvertedMarks = { removed += it })
+        until { vm.infos.value.size == 3 }
+        vm.convert(items)
+        runBlocking { f.settle(runner) }
+        until { removed.toSet() == items.map { it.key }.toSet() }
+        idleMain()
+        assertEquals(items.map { it.key }.sorted(), removed.sorted())
     }
 
     @Test
@@ -191,12 +213,11 @@ class MotionPhotoConvertTest {
     }
 
     @Test
-    fun ownCopiesAndDoneOriginalsAreNotListed() {
+    fun onlyNameRuleCandidatesAreListed() {
         val plain = motion(1, "IMG_1.jpg")
         val candidate = motion(2, "PXL_2.MP.jpg")
-        val done = motion(3, "PXL_3.MP.jpg")
         val video = mediaItem(4, "PXL_4.MP.mp4", mimeType = "video/mp4")
-        assertEquals(listOf(candidate), MotionPhotoPolicy.listed(listOf(plain, candidate, done, video), setOf(done.key)))
+        assertEquals(listOf(candidate), MotionPhotoPolicy.listed(listOf(plain, candidate, video)))
     }
 
     /** Bug 7: the original leaves the library after the convert. The row stays, Done, until a fresh load, and it cannot be selected or converted again. */

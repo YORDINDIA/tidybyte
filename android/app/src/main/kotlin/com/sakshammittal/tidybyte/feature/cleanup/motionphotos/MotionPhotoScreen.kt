@@ -146,7 +146,8 @@ fun MotionPhotoScreen(
             onPlay = vm::play,
         )
     }
-    if (kept.isNotEmpty() && !running) {
+    // One dialog at a time: the failure summary first, then the kept originals.
+    if (kept.isNotEmpty() && !running && message == null) {
         OriginalsKeptDialog(kept.size, vm.session::tryAgain, vm.session::removeCopies, vm.session::keepBoth)
     }
     message?.let { CompressionMessageDialog(it, R.string.there_isn_t_enough_free_space_to_compress_the_selected_photo, vm.session::dismissMessage) }
@@ -201,6 +202,7 @@ private fun MotionResults(
                 item = item,
                 info = infos[item.key],
                 row = rows[item.key],
+                running = running,
                 selected = item.key in selection.keys,
                 thumbnails = thumbnails,
                 onToggle = { onToggle(item) },
@@ -216,6 +218,7 @@ private fun MotionRow(
     item: MediaItem,
     info: MotionPhotoInfo?,
     row: CompressionRow?,
+    running: Boolean,
     selected: Boolean,
     thumbnails: ThumbnailLoader,
     onToggle: () -> Unit,
@@ -254,7 +257,8 @@ private fun MotionRow(
             }
             CompressionRowLabel(row, Modifier.padding(top = Spacing.xs))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                if (row == null) {
+                // One batch at a time: no single Convert while one runs.
+                if (row == null && !running) {
                     TextButton(onClick = onConvert) { Text(stringResource(R.string.cleanup_motion_convert)) }
                 }
                 TextButton(onClick = onPlay) { Text(stringResource(R.string.swipe_play_motion)) }
@@ -302,6 +306,7 @@ private fun MotionPhotoPreview() = TidyTheme {
             item = previewItems[0],
             info = MotionPhotoInfo(videoOffsetFromEnd = 3_200_000, videoLength = 3_200_000, presentationTimestampUs = 0),
             row = null,
+            running = false,
             selected = true,
             thumbnails = NoThumbnails,
             onToggle = {},
@@ -312,6 +317,7 @@ private fun MotionPhotoPreview() = TidyTheme {
             item = previewItems[1],
             info = MotionPhotoInfo(videoOffsetFromEnd = 2_100_000, videoLength = 2_100_000, presentationTimestampUs = null),
             row = CompressionRow.CopySaved,
+            running = false,
             selected = false,
             thumbnails = NoThumbnails,
             onToggle = {},

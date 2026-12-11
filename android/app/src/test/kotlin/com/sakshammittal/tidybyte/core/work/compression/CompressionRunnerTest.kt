@@ -13,6 +13,7 @@ import com.sakshammittal.tidybyte.core.work.compression.CompressionProgress.Phas
 import com.sakshammittal.tidybyte.core.work.compression.CompressionRunner.Start
 import com.sakshammittal.tidybyte.fakes.FakeMediaMutations.Call
 import com.sakshammittal.tidybyte.fakes.testPreferences
+import java.io.File
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -243,6 +244,66 @@ class CompressionRunnerTest {
         assertEquals(listOf(Call.Trash(setOf(items[1].key))), f.mutations.calls)
         assertEquals(mapOf(items[0].key to Kept, items[1].key to Completed), runner.progress.value.outcomes)
         assertEquals(0, f.trashed(items[0].key))
+        // Both versions stay for good: not offered again on the kept-originals list, where Try Again could do nothing.
+        assertEquals(false, f.rows().first().deletesOriginal)
+        assertEquals(emptyList<Any>(), runner.keptOriginals())
+        assertEquals(emptyList<Any>(), f.runner().keptOriginals())
+    }
+
+    /** The user removed the original before Try Again: the copy is saved and nothing is credited, so `Kept`, not `Failed`. */
+    @Test
+    fun anOriginalAlreadyGoneAtTryAgainEndsKeptNotFailed() = runBlocking {
+        val item = f.seed(f.photo(1)).single()
+        val runner = f.runner()
+        f.mutations.declined = true
+        runner.start(listOf(item), FakeEncoder(), replaceOriginals = true)
+        f.settle(runner)
+        val kept = runner.keptOriginals()
+        f.store.vanish(listOf(item.key))
+
+        f.mutations.declined = false
+        assertEquals(Start.Started, runner.trashOriginals(kept))
+        f.settle(runner)
+        assertEquals(listOf(Call.Trash(setOf(item.key))), f.mutations.calls) // The earlier decline only.
+        assertEquals(listOf(Kept), f.rows().map { it.outcome })
+        assertEquals(0L, f.rows().single().savedBytes)
+        assertEquals(emptyList<Any>(), runner.keptOriginals())
+    }
+
+    /** A copy saved but not read back stays in the library: the app still knows it as its own, never a candidate. */
+    @Test
+    fun aCopyThatCannotBeReadBackIsStillTheAppsOwn() = runBlocking {
+        val item = f.seed(f.photo(1)).single()
+        val runner = f.runner()
+        // The publish goes through, then the provider answers no query: the read-back finds nothing.
+        f.store.onWrite = { if (it == "update") f.store.nullCursor = true }
+        runner.start(listOf(item), FakeEncoder(), replaceOriginals = true)
+        f.settle(runner)
+        f.store.onWrite = {}
+        f.store.nullCursor = false
+
+        val copyKey = (f.store.files.keys - item.key).single()
+        val row = f.rows().single()
+        assertEquals(Failed, row.outcome)
+        assertEquals(copyKey, row.replacementKey)
+        assertTrue("The history shows a real size", row.compressedSizeBytes > 0)
+        assertEquals(setOf(copyKey), runner.ownCopies())
+        assertTrue(copyKey in runner.excludedKeys())
+        assertEquals(emptyList<Call>(), f.mutations.calls)
+        assertEquals(0, f.trashed(item.key))
+    }
+
+    /** A temp file that cannot be made fails the item; the row does not show an export after the batch. */
+    @Test
+    fun aTempFileThatCannotBeMadeFailsTheItem() = runBlocking {
+        val items = f.seed(f.photo(1))
+        val runner = f.runner(cacheDir = File(tmp.root, "gone"))
+        runner.start(items, FakeEncoder(), replaceOriginals = true)
+        f.settle(runner)
+        assertEquals(listOf(Failed), f.rows().map { it.outcome })
+        assertEquals(mapOf(items[0].key to Failed), runner.progress.value.outcomes)
+        assertEquals(null, runner.progress.value.current)
+        assertEquals(emptyList<Call>(), f.mutations.calls)
     }
 
     @Test
@@ -363,6 +424,17 @@ class CompressionRunnerTest {
         assertEquals(null, second.progress.value.current)
     }
 
+    /** A stop as an encode starts, before the runner holds that encode, still cancels it: the batch ends. */
+    @Test
+    fun aStopAsTheEncodeStartsStillCancelsIt() = runBlocking {
+        val items = f.seed(f.photo(1))
+        val runner = f.runner()
+        runner.start(items, FakeEncoder(onEncode = { runner.stop(); kotlinx.coroutines.awaitCancellation() }), replaceOriginals = true)
+        f.settle(runner)
+        assertEquals(listOf(Skipped), f.rows().map { it.outcome })
+        assertEquals(emptyList<Call>(), f.mutations.calls)
+    }
+
     /** COMP-16: an original with a Completed or Kept row is done while its copy is in the library. */
     @Test
     fun alreadyCompressedNeedsALiveCopy() = runBlocking {
@@ -378,6 +450,7 @@ class CompressionRunnerTest {
         // The user deletes the copy of item 2: it is a candidate again.
         f.store.set(listOf(copyOf(items[1].key)), MediaColumns.IS_TRASHED, 1)
         assertEquals(setOf(items[0].key), runner.alreadyCompressed())
+        assertEquals(runner.ownCopies() + runner.alreadyCompressed(), runner.excludedKeys())
     }
 
     @Test

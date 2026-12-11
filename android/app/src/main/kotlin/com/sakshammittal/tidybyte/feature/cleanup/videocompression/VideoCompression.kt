@@ -35,9 +35,6 @@ data class VideoTarget(val preset: VideoPreset, val shortSide: Int?, val bitrate
 object VideoCompressionPolicy {
     val sorts = listOf(ItemSort.Largest, ItemSort.Newest, ItemSort.Oldest, ItemSort.Longest)
 
-    /** Every video that is not one of the app's copies or an original of COMP-16 ([done]). */
-    fun listed(videos: List<MediaItem>, done: Set<String>): List<MediaItem> = videos.filter { it.isVideo && it.key !in done }
-
     /**
      * iOS `effectivePreset`: from [selected] down, the first preset whose long edge the source reaches, so the
      * export never scales up. A source under every preset, or of unknown size, gets the smallest.

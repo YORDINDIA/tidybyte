@@ -46,8 +46,7 @@ class VideoCompressionViewModel(
     fraction: Flow<Float?>,
 ) : SortedItemToolViewModel(
     handle, media, deleteFlow, TOOL, appScope, ItemSort.Largest, MediaQueries.videos,
-    excludedKeys = { compression.ownCopies() + compression.alreadyCompressed() },
-    filter = { VideoCompressionPolicy.listed(it, emptySet()) },
+    excludedKeys = compression::excludedKeys,
 ) {
     val session = CompressionSession(compression, CompressionMediaType.Video, viewModelScope)
 

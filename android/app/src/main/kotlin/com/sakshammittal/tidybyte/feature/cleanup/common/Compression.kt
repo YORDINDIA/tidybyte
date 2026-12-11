@@ -115,8 +115,10 @@ sealed interface CompressionRow {
         ): Map<String, CompressionRow> {
             val rows = HashMap(before)
             if (progress == null) return rows
-            if (progress.running) batch.forEach { rows[it] = Waiting }
-            progress.current?.let { rows[it] = Exporting(fraction) }
+            if (progress.running) {
+                batch.forEach { rows[it] = Waiting }
+                progress.current?.let { rows[it] = Exporting(fraction) }
+            }
             for ((key, outcome) in progress.outcomes) {
                 val row = when (outcome) {
                     CompressionOutcome.Pending -> CopySaved
@@ -143,7 +145,8 @@ sealed interface CompressionMessage {
     /** COMP-11: one summary after a batch with failures. */
     data class Summary(val done: Int, val failed: Int) : CompressionMessage
 
-    data class Error(val text: String) : CompressionMessage
+    /** A photo's size check failed. The log has the cause; the dialog has a fixed, translated text. */
+    data object MeasureFailed : CompressionMessage
 
     companion object {
         fun of(start: CompressionRunner.Start): CompressionMessage? = when (start) {
@@ -206,11 +209,17 @@ class CompressionSession(private val runner: CompressionRunner, private val type
 
     /** Starts [items] with [encoder]. [settled]: rows the tool kept back itself, for example an unknown size (COMP-07). */
     fun start(items: List<MediaItem>, encoder: Encoder, replaceOriginals: Boolean, settled: Map<String, CompressionRow> = emptyMap()) {
-        before.value = settled
-        skipped.value = emptyMap()
-        if (items.isEmpty()) return
+        if (items.isEmpty()) {
+            before.value = settled
+            return
+        }
         val start = runner.start(items, encoder, replaceOriginals)
-        batch.value = if (start == CompressionRunner.Start.Started) items.mapTo(HashSet()) { it.key } else emptySet()
+        // A refused start leaves the rows of the batch that runs, if any, as they are.
+        if (start == CompressionRunner.Start.Started) {
+            before.value = settled
+            skipped.value = emptyMap()
+            batch.value = items.mapTo(HashSet()) { it.key }
+        }
         shown.value = CompressionMessage.of(start)
     }
 
@@ -448,7 +457,7 @@ fun CompressionMessageDialog(message: CompressionMessage, @StringRes notEnoughSp
         CompressionMessage.NotVisible -> null to stringResource(R.string.cleanup_compression_not_visible)
         is CompressionMessage.Summary ->
             null to stringResource(R.string.compressed_n_of_n_n_failed, message.done, message.done + message.failed, message.failed)
-        is CompressionMessage.Error -> stringResource(R.string.something_went_wrong) to message.text
+        CompressionMessage.MeasureFailed -> stringResource(R.string.something_went_wrong) to stringResource(R.string.failed_to_re_encode_the_photo)
     }
     AlertDialog(
         onDismissRequest = onDismiss,

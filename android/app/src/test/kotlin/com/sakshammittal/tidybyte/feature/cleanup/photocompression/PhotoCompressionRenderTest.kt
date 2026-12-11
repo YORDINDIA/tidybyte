@@ -1,8 +1,10 @@
 package com.sakshammittal.tidybyte.feature.cleanup.photocompression
 
 import android.graphics.Bitmap
+import android.view.View
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasText
@@ -14,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
@@ -26,11 +29,14 @@ import com.sakshammittal.tidybyte.fakes.FakeCleanupLedger
 import com.sakshammittal.tidybyte.fakes.FakeThumbnailLoader
 import com.sakshammittal.tidybyte.fakes.mediaItem
 import com.sakshammittal.tidybyte.fakes.testPreferences
+import com.sakshammittal.tidybyte.feature.cleanup.common.idleMain
 import java.io.File
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -65,7 +71,9 @@ class PhotoCompressionRenderTest {
     private val thumbnails = FakeThumbnailLoader(thumbnail = {
         Bitmap.createBitmap(40, 30, Bitmap.Config.ARGB_8888).apply { eraseColor(0xFF5A7D8E.toInt()) }.asImageBitmap()
     })
+    private var hold: CompletableDeferred<Unit>? = null
     private val compressor = PhotoCompressor { _, _, out ->
+        hold?.await()
         out.writeBytes(jpegBytes(40))
         "image/jpeg"
     }
@@ -73,12 +81,21 @@ class PhotoCompressionRenderTest {
 
     @After
     fun tearDown() {
-        f.close()
-        prefsScope.cancel()
+        // The scopes stop first: a session still reading the kept originals after a batch must not meet a closed database.
+        models.forEach { it.viewModelScope.cancel() }
+        val end = System.currentTimeMillis() + 5_000
+        while (models.any { !it.viewModelScope.coroutineContext.job.isCompleted } && System.currentTimeMillis() < end) {
+            idleMain()
+            Thread.sleep(5)
+        }
         appScope.cancel()
+        prefsScope.cancel()
+        f.close()
     }
 
     private fun photo(id: Long, bytes: Long) = mediaItem(id, sizeBytes = bytes, dateTakenMs = 1_700_000_000_000 + id * 86_400_000)
+
+    private val models = mutableListOf<PhotoCompressionViewModel>()
 
     private fun show(vararg photos: Long): PhotoCompressionViewModel {
         runBlocking { f.seed(*photos.mapIndexed { i, bytes -> photo(i + 1L, bytes) }.toTypedArray()) }
@@ -86,6 +103,7 @@ class PhotoCompressionRenderTest {
             SavedStateHandle(), f.repo, CleanupDeleteFlow(f.repo, f.access, f.mutations, FakeCleanupLedger()), appScope, f.runner(),
             testPreferences(tmp.root, prefsScope), compressor, tmp.newFolder(),
         )
+        models += vm
         return vm
     }
 
@@ -156,6 +174,24 @@ class PhotoCompressionRenderTest {
     @Test @Config(qualifiers = "+ar") fun arabic() = render("ar", Appearance.System)
 
     @Test @Config(fontScale = 2f) fun largeFont() = render("font200", Appearance.Light)
+
+    /** The screen stays on while the batch runs (as Video and Motion), and goes back to the system setting after it. */
+    @Test
+    fun keepsTheScreenOnDuringABatch() {
+        val vm = show(6_400_000)
+        lateinit var view: View
+        composeRule.setContent {
+            view = LocalView.current
+            TidyTheme { PhotoCompressionScreen(vm, thumbnails, onBack = {}, onOpenHistory = {}) }
+        }
+        waitFor(Formatters.fileSize(context, 6_400_000))
+        hold = CompletableDeferred()
+        composeRule.runOnIdle { vm.compress(vm.visible.value!!) }
+        composeRule.waitUntil(5_000) { composeRule.onRoot().fetchSemanticsNode(); view.keepScreenOn }
+        hold!!.complete(Unit)
+        // A semantics read lets the main thread take the batch's progress; the view flag alone does not.
+        composeRule.waitUntil(10_000) { composeRule.onRoot().fetchSemanticsNode(); !view.keepScreenOn }
+    }
 
     /** Every photo is under 2 MB: "No Large Photos", and Show All Photos lists them. */
     @Test

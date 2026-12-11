@@ -7,23 +7,21 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
 
-/** 52b626f and COMP-16 as properties: the list is an ordered subset with no video, motion, animation or done key. */
+/** 52b626f as a property: the list is an ordered subset with no video, motion or animation. */
 class PhotoCompressionPolicyPropertyTest {
     @Test
-    fun listedIsAnOrderedSubsetOfStillsNotDone() = forAll { random, _ ->
+    fun listedIsAnOrderedSubsetOfStills() = forAll { random, _ ->
         val photos = random.nextMediaItems()
-        val done = photos.filter { random.nextInt(4) == 0 }.map { it.key }.toSet()
-        val listed = PhotoCompressionPolicy.listed(photos, done)
+        val listed = PhotoCompressionPolicy.listed(photos)
         assertEquals(photos.filter { it in listed }, listed)
         listed.forEach {
             assertFalse(it.isVideo)
             assertFalse(MediaQueries.isMotionPhoto(it))
             assertFalse(PhotoCompressionPolicy.knownAnimationFormat(it))
-            assertFalse(it.key in done)
         }
         // Nothing eligible is left out.
         assertEquals(
-            photos.count { !it.isVideo && !MediaQueries.isMotionPhoto(it) && !PhotoCompressionPolicy.knownAnimationFormat(it) && it.key !in done },
+            photos.count { !it.isVideo && !MediaQueries.isMotionPhoto(it) && !PhotoCompressionPolicy.knownAnimationFormat(it) },
             listed.size,
         )
     }
