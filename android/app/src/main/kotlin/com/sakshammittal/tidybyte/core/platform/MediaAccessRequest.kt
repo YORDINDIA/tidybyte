@@ -3,7 +3,6 @@ package com.sakshammittal.tidybyte.core.platform
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -14,8 +13,9 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.ActivityCompat
@@ -43,8 +43,8 @@ enum class PermissionAsk {
 }
 
 /**
- * The media permission flows (PRD §1.4): the system dialog, the app's Settings page and, on API 31+, the "Media
- * management" page. Each result refreshes [AccessRepository]. Make one with [rememberMediaAccessRequest].
+ * The media permission flows (PRD §1.4): the system dialog and the app's Settings page. Each result refreshes
+ * [AccessRepository]. Make one with [rememberMediaAccessRequest].
  */
 @Stable
 class MediaAccessRequest internal constructor() {
@@ -57,7 +57,6 @@ class MediaAccessRequest internal constructor() {
 
     internal var launchPermissions: () -> Unit = {}
     internal var launchSettings: () -> Unit = {}
-    internal var launchManageMedia: (() -> Unit)? = null
     internal var askNow: suspend () -> PermissionAsk = { ask }
 
     /** Shows the system dialog. Under partial access (API 34+) it lets the user select more photos. */
@@ -68,13 +67,6 @@ class MediaAccessRequest internal constructor() {
     }
 
     fun openSettings() = launchSettings()
-
-    /** False below API 31, where "Media management" does not exist. */
-    val canRequestManageMedia: Boolean get() = launchManageMedia != null
-
-    fun requestManageMedia() {
-        launchManageMedia?.invoke()
-    }
 
     /** Reads [ask] again, for example on resume after the user came back from Settings. */
     suspend fun refreshAsk() {
@@ -88,17 +80,20 @@ fun rememberMediaAccessRequest(access: AccessRepository, preferences: Preference
     val context = LocalContext.current
     val activity = LocalActivity.current
     val scope = rememberCoroutineScope()
-    val request = remember { MediaAccessRequest() }
+    // Saved across rotation: the system dialog stays open over the recreated activity, and its result still arrives.
+    val request = rememberSaveable(
+        saver = Saver<MediaAccessRequest, Boolean>({ it.requesting }, { MediaAccessRequest().apply { requesting = it } }),
+    ) { MediaAccessRequest() }
     // ACCESS_MEDIA_LOCATION is not a read permission: its rationale says nothing about the library.
     val rationale = {
         activity != null && access.mediaPermissions
             .filter { it != Manifest.permission.ACCESS_MEDIA_LOCATION }
             .any { ActivityCompat.shouldShowRequestPermissionRationale(activity, it) }
     }
-    var rationaleBefore by remember { mutableStateOf(false) }
+    var rationaleBefore by rememberSaveable { mutableStateOf(false) }
     // Refusals with no rationale before or after. One is Back or Cancel; a second one means the dialog no longer
     // shows, so the page must offer Open Settings, never a dead Allow Access.
-    var silentRefusals by remember { mutableIntStateOf(0) }
+    var silentRefusals by rememberSaveable { mutableIntStateOf(0) }
     request.askNow = { PermissionAsk.of(preferences.get(PrefKeys.hasRequestedMediaAccess) == true, rationale()) }
     val permissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         request.requesting = false
@@ -122,11 +117,6 @@ fun rememberMediaAccessRequest(access: AccessRepository, preferences: Preference
         permissions.launch(access.mediaPermissions.toTypedArray())
     }
     request.launchSettings = { settings.launch(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri)) }
-    request.launchManageMedia = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        { settings.launch(Intent(Settings.ACTION_REQUEST_MANAGE_MEDIA, packageUri)) }
-    } else {
-        null
-    }
     LaunchedEffect(request) { request.refreshAsk() }
     return request
 }

@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -89,9 +90,15 @@ class OnboardingTest {
         }
     }
 
-    private fun show(withRequest: Boolean = true, appearance: Appearance = Appearance.System, preview: @Composable () -> Unit = { Text(DEMO) }) {
+    private fun show(
+        withRequest: Boolean = true,
+        appearance: Appearance = Appearance.System,
+        tester: StateRestorationTester? = null,
+        preview: @Composable () -> Unit = { Text(DEMO) },
+    ) {
         watchFlag()
-        composeRule.setContent {
+        val setContent: (@Composable () -> Unit) -> Unit = tester?.let { it::setContent } ?: composeRule::setContent
+        setContent {
             CompositionLocalProvider(LocalActivityResultRegistryOwner provides object : ActivityResultRegistryOwner {
                 override val activityResultRegistry: ActivityResultRegistry = registry
             }) {
@@ -180,6 +187,23 @@ class OnboardingTest {
         // A second tap does nothing while the dialog is open.
         text(R.string.allow_access).performClick()
         composeRule.runOnIdle { assertEquals(1, registry.launched.size) }
+    }
+
+    /** Rotating while the system dialog is open keeps it "open": onboarding does not finish under it. */
+    @Test
+    fun rotationWhileTheSystemDialogIsOpenDoesNotFinish() {
+        val tester = StateRestorationTester(composeRule)
+        show(tester = tester)
+        toLastPage()
+        text(R.string.allow_access).performClick()
+        composeRule.runOnIdle { assertEquals(1, registry.launched.size) }
+        tester.emulateSavedInstanceStateRestore()
+        composeRule.runOnIdle { assertEquals(0, done) }
+        text(R.string.allow_access).performClick()
+        composeRule.runOnIdle {
+            assertEquals(1, registry.launched.size)
+            assertEquals(0, done)
+        }
     }
 
     /** The Swipe Guide from Settings: access is already granted, so the last page asks nothing. */

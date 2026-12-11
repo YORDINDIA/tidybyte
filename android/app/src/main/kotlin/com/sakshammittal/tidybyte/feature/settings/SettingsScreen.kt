@@ -143,10 +143,10 @@ fun SettingsScreen(
             language = tag
         },
         onManagePermissions = {
-            context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
+            startSafely(context, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
         },
         onManageMedia = {
-            context.startActivity(Intent(Settings.ACTION_REQUEST_MANAGE_MEDIA, Uri.parse("package:${context.packageName}")))
+            startSafely(context, Intent(Settings.ACTION_REQUEST_MANAGE_MEDIA, Uri.fromParts("package", context.packageName, null)))
         },
         onReminderToggle = { enabled ->
             // Android 13+ asks first. A denial keeps the toggle off and shows why (iOS SettingsView:384-402).
