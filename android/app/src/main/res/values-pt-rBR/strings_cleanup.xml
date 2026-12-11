@@ -13,7 +13,7 @@
         <item quantity="other">%d itens ignorados</item>
     </plurals>
     <string name="cleanup_deselect">Desmarcar</string>
-    <string name="cleanup_blurry_sensitivity_changed">Verificado com sensibilidade %1$s. A configuração agora é %2$s.</string>
+    <string name="cleanup_sensitivity_changed">Verificado com sensibilidade %1$s. A configuração agora é %2$s.</string>
     <plurals name="cleanup_n_originals_kept">
         <item quantity="one">%d original mantido</item>
         <item quantity="many">%d de originais mantidos</item>

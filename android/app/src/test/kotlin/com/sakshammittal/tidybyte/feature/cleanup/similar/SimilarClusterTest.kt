@@ -315,6 +315,19 @@ class SimilarClusterTest {
         assertEquals(3, scans.counts.value[CleanupTool.Similar])
     }
 
+    /** A delete that empties the open group closes the pager, and Restore does not open it again. */
+    @Test
+    fun restoreDoesNotReopenAnEmptiedPager() {
+        val vm = scanned()
+        vm.open(vm.group(1))
+        vm.deleteGroup(vm.group(1))
+        vm.delete.confirm()
+        assertNull(vm.openGroupId)
+        vm.delete.restore(vm.delete.outcome!!.notice!!)
+        assertEquals(2, vm.groups.size)
+        assertNull(vm.openGroupId)
+    }
+
     /** Waits until the setting and [vm] both hold [seconds]: the DataStore writes and emits on its own thread. */
     private fun settled(vm: SimilarViewModel, seconds: Double) {
         val end = System.currentTimeMillis() + 5_000

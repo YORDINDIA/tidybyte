@@ -17,8 +17,13 @@ import com.sakshammittal.tidybyte.feature.cleanup.common.MediaGroup
 import com.sakshammittal.tidybyte.feature.cleanup.common.SavedGroup
 import com.sakshammittal.tidybyte.feature.cleanup.common.libraryDigest
 import com.sakshammittal.tidybyte.feature.cleanup.common.live
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.serialization.Serializable
 
 /** iOS `DuplicateScanType`. */
@@ -65,6 +70,9 @@ internal const val AHASH_MAX_DISTANCE = 12
 internal const val HASH_EDGE = 300
 
 private const val EXACT_CHECKPOINT_EVERY = 10
+
+/** Photos decoded for the aHash at once, as Smart Categories does. */
+private const val AHASH_PARALLEL = 4
 private const val EMBEDDING_CACHE = 256
 
 /** SP8: the embedder confirms a visual duplicate at this cosine or above. */
@@ -156,10 +164,17 @@ class DuplicateScanner(
         val every = maxOf(photos.size / 100, 100)
         val hashes = LinkedHashMap(resume?.hashes.orEmpty())
         val hashed = resume?.hashed ?: 0
-        for (i in hashed until photos.size) {
-            aHash(photos[i])?.let { hashes[photos[i].key] = it }
-            run.progress(start + scale * 0.9f * (i + 1) / photos.size)
-            if ((i + 1) % every == 0) run.checkpoint(checkpoint(VisualProgress(i + 1, HashMap(hashes), 0, emptyList())))
+        val gate = Semaphore(AHASH_PARALLEL)
+        for (chunk in hashed until photos.size step every) {
+            val end = minOf(chunk + every, photos.size)
+            // Up to AHASH_PARALLEL photos decode at once. The results are applied in photo order below, so the progress
+            // and the checkpoints are the same as one photo at a time.
+            val chunkHashes = coroutineScope { (chunk until end).map { i -> async { gate.withPermit { aHash(photos[i]) } } }.awaitAll() }
+            for (i in chunk until end) {
+                chunkHashes[i - chunk]?.let { hashes[photos[i].key] = it }
+                run.progress(start + scale * 0.9f * (i + 1) / photos.size)
+                if ((i + 1) % every == 0) run.checkpoint(checkpoint(VisualProgress(i + 1, HashMap(hashes), 0, emptyList())))
+            }
         }
         // Greedy groups around an anchor: each later neighbour that the embedder confirms joins the anchor's group.
         val candidates = CandidatePairIndex(hashes, AHASH_MAX_DISTANCE)
@@ -228,6 +243,3 @@ class DuplicateScanner(
         )
     }
 }
-
-/** The items a result would delete by default: every member but the keeper (iOS `totalDuplicateCount`). */
-fun List<MediaGroup>.extraCount(): Int = sumOf { it.items.size - 1 }

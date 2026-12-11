@@ -30,6 +30,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.yield
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -212,6 +213,28 @@ class DuplicateScanTest {
         assertEquals(full, resumed)
     }
 
+    /** Up to 4 photos are decoded for the aHash at once; the groups are the same as one at a time. */
+    @Test
+    fun hashesPhotosInParallel() {
+        val items = (1L..30).map { mediaItem(it) }
+        items.forEach { aHashes[it.key] = if (it.id % 2 == 0L) 0xFFL else -0x100000000L; vectors[it.key] = base }
+        var inFlight = 0
+        var most = 0
+        val parallel = DuplicateScanner(
+            sha256 = { null },
+            aHash = { item ->
+                most = maxOf(most, ++inFlight)
+                yield()
+                inFlight--
+                aHashes[item.key]
+            },
+            embedding = { vectors[it.key] },
+        )
+        val result = runBlocking { parallel.scan(FakeScanRun(), DuplicateScanType.Visual, items) }
+        assertEquals(4, most)
+        assertEquals(scan(DuplicateScanType.Visual, items).visual.keySets(), result.visual.keySets())
+    }
+
     @Test
     fun visualResumesAfterTheHashedPhotos() {
         val items = (1L..250).map { mediaItem(it) }
@@ -295,6 +318,17 @@ class DuplicateScanTest {
         assertEquals(keys(1, 2), vm.selected.map { it.key })
     }
 
+    /** SAFE-05: a copy favorited after the scan is not marked when the tool opens again, nor kept marked when it changes. */
+    @Test
+    fun safe05_aCopyFavoritedAfterTheScanIsNotMarked() = runBlocking {
+        val vm = scanned()
+        media.library = media.library.map { if (it.id == 2L) it.copy(isFavorite = true) else it }
+        assertEquals(keys(1).toSet(), viewModel().groupState.selection.keys)
+        media.emitChange(changedKeys = setOf(mediaItem(2).key))
+        assertEquals(keys(1).toSet(), vm.groupState.selection.keys)
+        assertTrue(vm.exact.items.first { it.id == 2L }.isFavorite)
+    }
+
     /** SAFE-06: the keeper is never marked or sent, by a tap, Select, Select All, Keep as Best or the group delete. */
     @Test
     fun safe06_theKeeperIsNeverSelected() {
@@ -364,8 +398,23 @@ class DuplicateScanTest {
         assertEquals(listOf(Triple(CleanupKind.Duplicates, 1, 1_000_000L)), ledger.events.value.map { Triple(it.kind, it.itemCount, it.freedBytes) })
         assertEquals(keys(3, 4).toSet(), vm.exact.keys.toSet())
         assertTrue(vm.groupState.selection.keys.isEmpty())
+        assertEquals(2, scans.counts.value[CleanupTool.Duplicates])
         vm.delete.restore(vm.delete.outcome!!.notice!!)
         assertTrue(mediaItem(2).key in vm.exact.keys)
+        assertEquals(3, scans.counts.value[CleanupTool.Duplicates])
+    }
+
+    /** A delete that empties the open group closes the pager, and Restore does not open it again. */
+    @Test
+    fun restoreDoesNotReopenAnEmptiedPager() {
+        val vm = scanned()
+        vm.open(vm.visual)
+        vm.deleteGroup(vm.visual)
+        vm.delete.confirm()
+        assertNull(vm.openGroupId)
+        vm.delete.restore(vm.delete.outcome!!.notice!!)
+        assertEquals(2, vm.groups.size)
+        assertNull(vm.openGroupId)
     }
 
     /** SAFE-13: a ViewModel rebuilt from the same SavedStateHandle (process death) keeps the marks, picks and type. */

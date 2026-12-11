@@ -12,7 +12,7 @@
     </plurals>
     <string name="cleanup_size_and_date" translatable="false">%1$s · %2$s</string>
     <string name="cleanup_deselect">Deselect</string>
-    <string name="cleanup_blurry_sensitivity_changed">Scanned at %1$s sensitivity. The setting is now %2$s.</string>
+    <string name="cleanup_sensitivity_changed">Scanned at %1$s sensitivity. The setting is now %2$s.</string>
     <plurals name="cleanup_n_originals_kept">
         <item quantity="one">%d original kept</item>
         <item quantity="other">%d originals kept</item>

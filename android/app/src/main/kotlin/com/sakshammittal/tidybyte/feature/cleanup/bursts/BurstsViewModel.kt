@@ -26,6 +26,7 @@ import com.sakshammittal.tidybyte.feature.cleanup.common.GroupToolState
 import com.sakshammittal.tidybyte.feature.cleanup.common.MediaGroup
 import com.sakshammittal.tidybyte.feature.cleanup.common.Selection
 import com.sakshammittal.tidybyte.feature.cleanup.common.deletable
+import com.sakshammittal.tidybyte.feature.cleanup.common.extraCount
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -118,6 +119,7 @@ class BurstsViewModel(
                 // Restore brings the frames back: the bursts are no longer down to one photo.
                 collapsed = 0
                 groupState.restored(result)
+                scans.recordCount(TOOL, groups.extraCount())
             }
         },
         // Cleared at the tap, not when the restore ends: the notice must not show while the frames come back.
@@ -129,7 +131,7 @@ class BurstsViewModel(
             scans.result(TOOL, STAMP, BurstResult.serializer()).collect { result ->
                 if (result != null) {
                     val ids = result.value.groups.mapTo(HashSet()) { it.id }
-                    groupState.adopt(result.savedAt) { old ->
+                    groupState.adopt(result.savedAt, result.value.items(), media, access) { old ->
                         // Groups the rescan found again keep the user's choices; new groups get the suggestion.
                         markTouched(touched intersect ids)
                         mergedSelection(old, groupState.live(result.value.groups.map { it.group() }, burstPick(result.value.covers.toSet())), touched)
@@ -137,17 +139,14 @@ class BurstsViewModel(
                 }
                 saved = result
                 loaded = true
-                prune()
             }
         }
-        viewModelScope.launch { media.changes.collect { prune() } }
-        viewModelScope.launch { access.state.collect { if (it.media == MediaAccess.Full) prune() } }
+        viewModelScope.launch { media.changes.collect { groupState.changed(it, media, access) } }
+        viewModelScope.launch { access.state.collect { if (it.media == MediaAccess.Full) groupState.prune(media, access) } }
     }
 
-    private suspend fun prune() {
-        val result = saved?.value ?: return
-        groupState.prune(result.groups.flatMap { group -> group.items.map { it.key } }, media, access)
-    }
+
+    private fun BurstResult.items() = groups.flatMap { it.items }
 
     private fun applyDeleted(outcome: DeleteOutcome) {
         val removed = outcome.credited.map { it.key }.toSet() + outcome.dropped
@@ -155,7 +154,9 @@ class BurstsViewModel(
         val cleaned = groups.count { group -> group.items.count { it.key !in removed } == 1 }
         groupState.deleted(outcome)
         if (cleaned > 0) collapsed = cleaned
-        scans.recordCount(TOOL, groups.sumOf { it.items.size - 1 })
+        // A pager whose burst the delete emptied closes, so a Restore does not open it again.
+        if (groups.none { it.id == openGroupId }) open(null)
+        scans.recordCount(TOOL, groups.extraCount())
     }
 
     private fun markTouched(value: Set<String>) {
@@ -184,7 +185,7 @@ class BurstsViewModel(
         val scanner = scanner
         scans.start(TOOL, STAMP, BurstResult.serializer(), Unit.serializer()) {
             scanner.scan(this, media.query(MediaQueries.photos)).also { result ->
-                recordCount(result.groups.sumOf { it.items.size - 1 })
+                recordCount(result.groups.extraCount())
             }
         }
     }

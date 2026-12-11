@@ -232,7 +232,7 @@ class SmartCategoriesRenderTest {
 
         // A new setting offers a rescan.
         runBlocking { preferences.set(PrefKeys.smartCategorySensitivity, CategorySensitivity.Strict.name) }
-        waitFor(context.getString(R.string.cleanup_blurry_sensitivity_changed, string(R.string.balanced), string(R.string.strict)))
+        waitFor(context.getString(R.string.cleanup_sensitivity_changed, string(R.string.balanced), string(R.string.strict)))
         save("smart_${name}_rescan_offer")
         partial = true
         waitFor(string(R.string.limited_photo_access))

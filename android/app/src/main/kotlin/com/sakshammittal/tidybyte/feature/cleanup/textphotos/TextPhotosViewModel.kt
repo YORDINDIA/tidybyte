@@ -9,6 +9,7 @@ import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
 import com.sakshammittal.tidybyte.feature.cleanup.common.ItemSort
+import com.sakshammittal.tidybyte.feature.cleanup.common.SavedItem
 import com.sakshammittal.tidybyte.feature.cleanup.common.ScanListViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
@@ -19,9 +20,8 @@ import kotlinx.coroutines.flow.stateIn
 
 /**
  * Text Photos (PRD §3.2, iOS `TextPhotosViewModel`). The scan runs in [scans], so it outlives the screen. [items] holds
- * every live text photo of the saved result: a saved photo that is gone, edited, or now a favorite or a screenshot
- * ([TextPhotoPolicy.isStale]) leaves it. [age] narrows it without a new scan, against the scan's own time. The age, the
- * sort and the marks live in [handle] (SAFE-13); a mark that the age hides is dropped (iOS `formIntersection`).
+ * every live text photo of the saved result; [age] narrows it without a new scan, against the scan's own time. The age,
+ * the sort and the marks live in [handle] (SAFE-13); a mark that the age hides is dropped (iOS `formIntersection`).
  */
 class TextPhotosViewModel(
     handle: SavedStateHandle,
@@ -35,9 +35,11 @@ class TextPhotosViewModel(
 ) : ScanListViewModel<TextPhotoResult>(
     handle, scans, media, access, deleteFlow, TOOL, appScope, TextPhotoPolicy.defaultSort, STAMP, TextPhotoResult.serializer(),
     itemsOf = { it.photos },
-    isStale = { saved, now, full -> TextPhotoPolicy.isStale(saved.item(), now, full) },
 ) {
     val age: StateFlow<TextPhotoAge> = handle.getStateFlow(AGE, TextPhotoPolicy.defaultAge)
+
+    /** "New Scan" was tapped: the screen shows the start screen over the saved result (iOS `discardForNewScan`). */
+    val newScan: StateFlow<Boolean> = handle.getStateFlow(NEW_SCAN, false)
 
     /** Photos the scan could not load, and photos whose text recognition failed. */
     val skipped: StateFlow<Int> = saved.map { it?.value?.skipped ?: 0 }.stateIn(viewModelScope, SharingStarted.Eagerly, 0)
@@ -47,17 +49,20 @@ class TextPhotosViewModel(
         if (items == null || saved == null) null else TextPhotoPolicy.visible(items, age, saved.value.scannedAtMs, sort)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    /**
-     * The rows for [age] now; [visible] follows a dispatch later. Reads the age from [handle], not [age]: the base class
-     * can count while this class is still being built.
-     */
-    private fun shown(age: TextPhotoAge = handle[AGE] ?: TextPhotoPolicy.defaultAge): List<MediaItem> {
+    /** A saved photo also leaves when it is edited, now a favorite or now a screenshot, which partial access can see. */
+    override val checksWithoutFullAccess: Boolean get() = true
+
+    override fun stale(items: List<SavedItem>, now: Map<String, MediaItem>, full: Boolean): Set<String> =
+        items.filter { TextPhotoPolicy.isStale(it.item(), now[it.key], full) }.mapTo(HashSet()) { it.key }
+
+    /** iOS records the count for the chosen age (`ScanResults.record`). The handle, not [age]: the base `init` can call it first. */
+    override fun liveCount() = shown(handle.get<TextPhotoAge>(AGE) ?: TextPhotoPolicy.defaultAge).size
+
+    /** The rows for [age] now; [visible] follows a dispatch later. */
+    private fun shown(age: TextPhotoAge): List<MediaItem> {
         val scannedAt = saved.value?.value?.scannedAtMs ?: return emptyList()
         return TextPhotoPolicy.visible(items.value.orEmpty(), age, scannedAt, sort.value)
     }
-
-    /** iOS records the count for the chosen age (`ScanResults.record`); it survives the library change of a delete. */
-    override fun liveCount() = shown().size
 
     fun chooseAge(value: TextPhotoAge) {
         handle[AGE] = value
@@ -66,8 +71,13 @@ class TextPhotosViewModel(
         if (saved.value != null) recordCount()
     }
 
-    /** Start Scan, Try Again, Scan Again and New Scan. */
+    fun showNewScan() {
+        handle[NEW_SCAN] = true
+    }
+
+    /** Start Scan and Try Again. */
     override fun reload() {
+        handle[NEW_SCAN] = false
         val media = media
         val scanner = scanner
         val clock = clock
@@ -90,5 +100,6 @@ class TextPhotosViewModel(
         /** One result: the age is a view filter, not a scan setting. Bump when the result changes meaning. */
         const val STAMP = "v1"
         private const val AGE = "textPhotos.age"
+        private const val NEW_SCAN = "textPhotos.newScan"
     }
 }

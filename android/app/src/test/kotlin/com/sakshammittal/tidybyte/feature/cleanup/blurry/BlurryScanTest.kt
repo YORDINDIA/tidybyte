@@ -39,6 +39,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.yield
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -163,6 +164,23 @@ class BlurryScanTest {
         val resumed = scan(items, run = FakeScanRun(resumeFrom = stopped.checkpoints.last()))
         assertEquals(items.sortedBy { it.key }.drop(200).map { it.key }, calls)
         assertEquals(full, resumed)
+    }
+
+    /** Up to BLURRY_PARALLEL photos are measured at once; the result is the same as one at a time. */
+    @Test
+    fun measuresPhotosInParallel() {
+        val items = (1L..30).map { photo(it, if (it % 3 == 0L) 10f else 300f) }
+        var inFlight = 0
+        var most = 0
+        val parallel = BlurryScanner { item, sensitivity ->
+            most = maxOf(most, ++inFlight)
+            yield()
+            inFlight--
+            measured[item.key]?.let { (variance, luma) -> ImageQuality(variance, Exposure(luma, 0f, 0f), sensitivity) }
+        }
+        val result = runBlocking { parallel.scan(FakeScanRun(), BlurSensitivity.Medium, items) }
+        assertEquals(BLURRY_PARALLEL, most)
+        assertEquals(scan(items), result)
     }
 
     /** Generation expiry: a checkpoint of another library (an edit) or another sensitivity is not resumed. */
@@ -307,6 +325,26 @@ class BlurryScanTest {
         assertEquals(listOf(4L, 1L), vm.shown())
         access.current.value = AccessState(MediaAccess.Full, canManageMedia = false, canNotify = false)
         assertEquals(listOf(4L), vm.shown())
+    }
+
+    /** A library change reads back only the result's photos it names, not the whole result. */
+    @Test
+    fun aChangeReadsOnlyThePhotosItNames() = runBlocking {
+        val vm = scanned()
+        media.itemReads.clear()
+        media.emitChange(removedKeys = setOf(key(1), key(5)))
+        assertEquals(listOf(setOf(key(1))), media.itemReads)
+        assertEquals(listOf(4L), vm.shown())
+    }
+
+    /** A read the provider could not answer (a null cursor) does not empty the list or the count. */
+    @Test
+    fun anUnansweredReadKeepsTheList() = runBlocking {
+        val vm = scanned()
+        media.reconciliationUnavailable = true
+        media.emitChange(removedKeys = library.map { it.key }.toSet())
+        assertEquals(listOf(4L, 1L), vm.shown())
+        assertEquals(4, scans.counts.value[CleanupTool.Blurry])
     }
 
     /** SAFE-13: a ViewModel rebuilt from the same SavedStateHandle (process death) keeps the marks, tab and sort. */

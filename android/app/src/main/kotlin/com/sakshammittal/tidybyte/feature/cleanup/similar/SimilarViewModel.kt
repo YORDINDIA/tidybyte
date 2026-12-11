@@ -27,6 +27,7 @@ import com.sakshammittal.tidybyte.feature.cleanup.common.GroupToolState
 import com.sakshammittal.tidybyte.feature.cleanup.common.MediaGroup
 import com.sakshammittal.tidybyte.feature.cleanup.common.Selection
 import com.sakshammittal.tidybyte.feature.cleanup.common.deletable
+import com.sakshammittal.tidybyte.feature.cleanup.common.extraCount
 import com.sakshammittal.tidybyte.feature.cleanup.common.extras
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -116,14 +117,16 @@ class SimilarViewModel(
         onDeleted = { outcome ->
             appScope.launch(Dispatchers.Main) {
                 groupState.deleted(outcome)
+                // A pager whose group the delete emptied closes, so a Restore does not open it again.
+                if (groups.none { it.id == openGroupId }) open(null)
                 // A count from the live list: it survives the library change this delete causes (iOS `ScanResults.record`).
-                scans.recordCount(TOOL, groups.sumOf { it.items.size - 1 })
+                scans.recordCount(TOOL, groups.extraCount())
             }
         },
         onRestored = { result ->
             appScope.launch(Dispatchers.Main) {
                 groupState.restored(result)
-                scans.recordCount(TOOL, groups.sumOf { it.items.size - 1 })
+                scans.recordCount(TOOL, groups.extraCount())
             }
         },
     )
@@ -132,16 +135,15 @@ class SimilarViewModel(
         viewModelScope.launch {
             scans.result(TOOL, STAMP, SimilarResult.serializer()).collect { result ->
                 // A fresh scan starts with no marks (iOS `selectionAfterScan`).
-                if (result != null) groupState.adopt(result.savedAt) { Selection() }
+                if (result != null) groupState.adopt(result.savedAt, result.value.items(), media, access) { Selection() }
                 saved = result
                 loaded = true
-                prune()
             }
         }
-        viewModelScope.launch { media.changes.collect { prune() } }
+        viewModelScope.launch { media.changes.collect { groupState.changed(it, media, access) } }
         viewModelScope.launch {
             // A grant of full access makes "gone" knowable again.
-            access.state.collect { if (it.media == MediaAccess.Full) prune() }
+            access.state.collect { if (it.media == MediaAccess.Full) groupState.prune(media, access) }
         }
         // shortcut: an older settings emission can land just after setWindow and hold the old window for a few ms; count
         // the writes in flight and skip emissions until they end if a scan ever starts with a stale window.
@@ -150,10 +152,8 @@ class SimilarViewModel(
         }
     }
 
-    private suspend fun prune() {
-        val result = saved?.value ?: return
-        groupState.prune(result.groups.flatMap { group -> group.group.items.map { it.key } }, media, access)
-    }
+
+    private fun SimilarResult.items() = groups.flatMap { it.group.items }
 
     /** Why [group]'s keeper won. */
     fun reason(group: MediaGroup): BestReason = reasons[group.id] ?: BestReason.BestOverall

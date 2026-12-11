@@ -11,7 +11,7 @@
         <item quantity="other">%d Objekte übersprungen</item>
     </plurals>
     <string name="cleanup_deselect">Abwählen</string>
-    <string name="cleanup_blurry_sensitivity_changed">Gescannt mit Empfindlichkeit %1$s. Die Einstellung ist jetzt %2$s.</string>
+    <string name="cleanup_sensitivity_changed">Gescannt mit Empfindlichkeit %1$s. Die Einstellung ist jetzt %2$s.</string>
     <plurals name="cleanup_n_originals_kept">
         <item quantity="one">%d Original behalten</item>
         <item quantity="other">%d Originale behalten</item>

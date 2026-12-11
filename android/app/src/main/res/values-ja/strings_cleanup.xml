@@ -9,7 +9,7 @@
         <item quantity="other">%d 件をスキップ</item>
     </plurals>
     <string name="cleanup_deselect">選択解除</string>
-    <string name="cleanup_blurry_sensitivity_changed">感度「%1$s」でスキャンしました。現在の設定は「%2$s」です。</string>
+    <string name="cleanup_sensitivity_changed">感度「%1$s」でスキャンしました。現在の設定は「%2$s」です。</string>
     <plurals name="cleanup_n_originals_kept">
         <item quantity="other">%d 件の元ファイルを保持</item>
     </plurals>

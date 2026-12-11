@@ -32,7 +32,6 @@ import com.sakshammittal.tidybyte.core.designsystem.component.EmptyState
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.media.api.AccessRepository
-import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
@@ -66,14 +65,16 @@ fun TextPhotosScreen(
     appScope: CoroutineScope,
     onBack: () -> Unit,
     onReviewInSwipe: (Route.SwipeSession) -> Unit,
+    partialAccess: Boolean = false,
     onSelectMore: () -> Unit = {},
 ) {
     val vm = viewModel {
         TextPhotosViewModel(createSavedStateHandle(), scans, media, access, deleteFlow, appScope, TextPhotoScanner.of(analysis, thumbnails))
     }
     TextPhotosScreen(
-        vm, scans, access, thumbnails, onBack,
+        vm, scans, thumbnails, onBack,
         onReviewInSwipe = { keys, deckKey -> onReviewInSwipe(Route.SwipeSession(SwipeFilter.Custom(handoff.put(keys)), deckKey)) },
+        partialAccess = partialAccess,
         onSelectMore = onSelectMore,
     )
 }
@@ -83,14 +84,16 @@ fun TextPhotosScreen(
 internal fun TextPhotosScreen(
     vm: TextPhotosViewModel,
     scans: ScanRepository,
-    access: AccessRepository,
     thumbnails: ThumbnailLoader,
     onBack: () -> Unit,
     onReviewInSwipe: (keys: List<String>, deckKey: String) -> Unit,
+    partialAccess: Boolean = false,
     onSelectMore: () -> Unit = {},
 ) {
-    val accessState by access.state.collectAsStateWithLifecycle()
-    val phase = rememberToolPhase(scans, TextPhotosViewModel.TOOL, vm.resultCount)
+    val toolPhase = rememberToolPhase(scans, TextPhotosViewModel.TOOL, vm.resultCount)
+    val newScan by vm.newScan.collectAsStateWithLifecycle()
+    // "New Scan" shows the start screen again over the saved result.
+    val phase = if (newScan && (toolPhase == ToolPhase.Results || toolPhase == ToolPhase.Empty)) ToolPhase.Idle else toolPhase
     val visible by vm.visible.collectAsStateWithLifecycle()
     val age by vm.age.collectAsStateWithLifecycle()
     val sort by vm.sort.collectAsStateWithLifecycle()
@@ -104,7 +107,7 @@ internal fun TextPhotosScreen(
         explainer = stringResource(R.string.notes_tickets_receipts_and_boards_you_photographed_are_often),
         emptyBody = stringResource(R.string.no_photos_full_of_text_are_this_old),
         onBack = onBack,
-        partialAccess = accessState.media == MediaAccess.Partial,
+        partialAccess = partialAccess,
         onSelectMore = onSelectMore,
         onReviewInSwipe = if (shown.isEmpty()) null else ({ onReviewInSwipe(shown.map { it.key }, age.deckKey) }),
         phase = phase,
@@ -124,7 +127,7 @@ internal fun TextPhotosScreen(
             onSelectAll = { vm.selectAll(rows) },
             onDeselectAll = { vm.deselectAll(rows) },
             onDelete = { vm.delete.request(listOf(it)) },
-            onNewScan = vm::reload,
+            onNewScan = vm::showNewScan,
         )
     }
 }

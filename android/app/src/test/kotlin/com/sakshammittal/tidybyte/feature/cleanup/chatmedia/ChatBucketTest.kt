@@ -6,6 +6,7 @@ import com.sakshammittal.tidybyte.core.data.api.CleanupKind
 import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
 import com.sakshammittal.tidybyte.core.data.prefs.Preferences
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
+import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.api.MediaQueries.DEFAULT_CHAT_BUCKETS
 import com.sakshammittal.tidybyte.core.media.api.MediaQueries.chatBucket
 import com.sakshammittal.tidybyte.core.media.api.MediaQueries.chatBucketName
@@ -20,6 +21,7 @@ import com.sakshammittal.tidybyte.feature.cleanup.common.ItemSort
 import com.sakshammittal.tidybyte.feature.cleanup.common.MediaFilter
 import com.sakshammittal.tidybyte.feature.cleanup.common.afterProcessDeath
 import com.sakshammittal.tidybyte.feature.cleanup.common.confirmDelete
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -213,7 +215,7 @@ class ChatBucketTest {
         val vm = viewModel()
         vm.openAlbums()
         until { vm.albumsDraft.value != null }
-        assertEquals(library.map { it.relativePath }.toSet(), vm.albums.value.map { it.relativePath }.toSet())
+        assertEquals(library.map { it.relativePath }.toSet(), vm.albums.value!!.map { it.relativePath }.toSet())
         assertEquals(setOf(whatsapp, "${whatsapp}Sent/", "Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Video/", "Telegram/Telegram Images/"), vm.albumsDraft.value!!.toSet())
         vm.toggleAlbum("Telegram/Telegram Images/")
         vm.toggleAlbum("Pictures/Discord/")
@@ -265,6 +267,25 @@ class ChatBucketTest {
         assertEquals(setOf(mediaItem(2).key), second.selection.value.keys)
         assertEquals(listOf(2L, 1L), second.shown())
         assertEquals(true, "Pictures/Discord/" in second.albumsDraft.value!!)
-        until { second.albums.value.isNotEmpty() }
+        until { !second.albums.value.isNullOrEmpty() }
+    }
+
+    /** After a process death the open Albums dialog waits for its folders; it never says there are none while it reads. */
+    @Test
+    fun aRestoredAlbumsDialogIsLoadingNotEmpty() {
+        val handle = SavedStateHandle()
+        val first = viewModel(handle)
+        first.openAlbums()
+        until { first.albumsDraft.value != null }
+        val gate = CompletableDeferred<Unit>()
+        val slow = object : MediaRepository by media {
+            override suspend fun albums() = gate.await().let { media.albums() }
+        }
+        val second = ChatMediaViewModel(afterProcessDeath(handle), slow, flow, scope, preferences)
+        assertNull(second.albums.value)
+        gate.complete(Unit)
+        until { !second.albums.value.isNullOrEmpty() }
+        second.cancelAlbums()
+        assertNull(second.albums.value)
     }
 }

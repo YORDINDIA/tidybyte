@@ -186,7 +186,8 @@ class ScanToolsRenderTest {
             SimilarAnalysis(vector, PhotoQuality(if (item.id == 2L) 30f else 300f, 0.5f))
         }
         val vm = SimilarViewModel(SavedStateHandle(), scans, media, access, flow, scope, preferences, scanner)
-        composeRule.setContent { TidyTheme(appearance) { SimilarScreen(vm, scans, access, thumbnails, onBack = {}) } }
+        var partial by mutableStateOf(false)
+        composeRule.setContent { TidyTheme(appearance) { SimilarScreen(vm, scans, thumbnails, onBack = {}, partialAccess = partial) } }
 
         // Idle: the window slider moves the explainer and saves the setting.
         text(R.string.start_scan).assertIsDisplayed()
@@ -222,6 +223,7 @@ class ScanToolsRenderTest {
         composeRule.onNodeWithContentDescription(string(R.string.designsystem_back)).performClick()
         text(R.string.new_scan).assertIsDisplayed()
         access.current.value = AccessState(MediaAccess.Partial, canManageMedia = false, canNotify = false)
+        partial = true
         waitFor(string(R.string.limited_photo_access))
         save("similar_${name}_partial")
         // New Scan shows the slider again, at the saved window.
@@ -296,7 +298,7 @@ class ScanToolsRenderTest {
         save("blurry_${name}_empty_tab")
         // A new setting offers a rescan.
         runBlocking { preferences.set(PrefKeys.blurSensitivity, BlurSensitivity.High.name) }
-        val offer = context.getString(R.string.cleanup_blurry_sensitivity_changed, string(R.string.medium), string(R.string.high))
+        val offer = context.getString(R.string.cleanup_sensitivity_changed, string(R.string.medium), string(R.string.high))
         waitFor(offer)
         save("blurry_${name}_rescan_offer")
         partial = true

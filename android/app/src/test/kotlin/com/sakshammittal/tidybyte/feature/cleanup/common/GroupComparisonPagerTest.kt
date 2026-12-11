@@ -109,6 +109,14 @@ class GroupComparisonPagerTest {
         composeRule.onNodeWithText(string(R.string.best_quality)).assertIsDisplayed()
     }
 
+    /** SAFE-19: an unknown size reads "Size unknown", as on the grids and the swipe card. */
+    @Test
+    fun anUnknownSizeReadsSizeUnknown() {
+        group = MediaGroup("g", listOf(items[0].copy(sizeBytes = 0)) + items.drop(1), items[1].key)
+        show()
+        composeRule.onNodeWithText(string(R.string.size_unknown)).performScrollTo().assertIsDisplayed()
+    }
+
     @Test
     fun showsSharpnessAndExposureBars() {
         show(withQuality = true)

@@ -72,10 +72,10 @@ class ChatMediaViewModel(
         }
     }.eagerly(null)
 
-    private val albumList = MutableStateFlow<List<Album>>(emptyList())
+    private val albumList = MutableStateFlow<List<Album>?>(null)
 
-    /** The folders the Albums dialog lists. */
-    val albums: StateFlow<List<Album>> = albumList.asStateFlow()
+    /** The folders the Albums dialog lists; null while they are read. */
+    val albums: StateFlow<List<Album>?> = albumList.asStateFlow()
 
     /** The Albums dialog's checked `RELATIVE_PATH` values; null while the dialog is closed. */
     val albumsDraft: StateFlow<List<String>?> = handle.getStateFlow<ArrayList<String>?>(DRAFT, null)
@@ -115,12 +115,14 @@ class ChatMediaViewModel(
 
     fun cancelAlbums() {
         handle[DRAFT] = null
+        albumList.value = null
     }
 
     /** Done: the checked folders become `chatAlbumIDs`; the list shows All albums. An empty set chooses no folder. */
     fun saveAlbums() {
         val draft = albumsDraft.value ?: return
         handle[DRAFT] = null
+        albumList.value = null
         handle[BUCKET] = null
         viewModelScope.launch { preferences.set(PrefKeys.chatAlbumIDs, draft.toSet()) }
     }

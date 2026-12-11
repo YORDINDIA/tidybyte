@@ -35,9 +35,16 @@ class SelectionTest {
         assertFalse(keeper.key in Selection().toggle(keeper.key, group))
         assertFalse(keeper.key in Selection(setOf(keeper.key)).toggleGroup(group))
         assertFalse(keeper.key in Selection.suggested(listOf(group)))
-        val changed = Selection.suggested(listOf(group)).keeperChanged(plain.key)
+        val changed = Selection.suggested(listOf(group)).keeperChanged(plain.key, keeper.key)
         assertFalse(plain.key in changed)
         assertFalse(keeper.key in changed)
+    }
+
+    /** SAFE-06: a keeper change unmarks the old keeper too, even when it still held a mark from before it became the keeper. */
+    @Test
+    fun safe06_keeperChangeUnmarksTheOldKeeper() {
+        val changed = Selection(setOf(keeper.key, plain.key)).keeperChanged(favorite.key, keeper.key)
+        assertEquals(setOf(plain.key), changed.keys)
     }
 
     @Test

@@ -9,7 +9,7 @@
         <item quantity="other">已跳过 %d 项</item>
     </plurals>
     <string name="cleanup_deselect">取消选择</string>
-    <string name="cleanup_blurry_sensitivity_changed">已以%1$s灵敏度扫描。当前设置为%2$s。</string>
+    <string name="cleanup_sensitivity_changed">已以%1$s灵敏度扫描。当前设置为%2$s。</string>
     <plurals name="cleanup_n_originals_kept">
         <item quantity="other">已保留 %d 个原件</item>
     </plurals>

@@ -16,6 +16,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ListItem
@@ -196,12 +197,15 @@ private fun Notice(onAlbums: (() -> Unit)?) {
 
 /** iOS Albums sheet: one row per folder, "Name (count)" over its path, checked when its files are chat media. */
 @Composable
-private fun AlbumsDialog(albums: List<Album>, checked: List<String>, onToggle: (String) -> Unit, onCancel: () -> Unit, onDone: () -> Unit) {
+private fun AlbumsDialog(albums: List<Album>?, checked: List<String>, onToggle: (String) -> Unit, onCancel: () -> Unit, onDone: () -> Unit) {
     AlertDialog(
         onDismissRequest = onCancel,
         title = { Text(stringResource(R.string.chat_albums)) },
         text = {
-            if (albums.isEmpty()) {
+            if (albums == null) {
+                // A dialog restored after a process death: the folders are still being read.
+                CircularProgressIndicator()
+            } else if (albums.isEmpty()) {
                 Text(stringResource(R.string.no_albums_with_photos_were_found))
             } else {
                 LazyColumn {

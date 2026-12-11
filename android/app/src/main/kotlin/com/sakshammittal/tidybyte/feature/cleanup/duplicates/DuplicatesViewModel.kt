@@ -23,6 +23,7 @@ import com.sakshammittal.tidybyte.feature.cleanup.common.GroupToolState
 import com.sakshammittal.tidybyte.feature.cleanup.common.MediaGroup
 import com.sakshammittal.tidybyte.feature.cleanup.common.Selection
 import com.sakshammittal.tidybyte.feature.cleanup.common.deletable
+import com.sakshammittal.tidybyte.feature.cleanup.common.extraCount
 import com.sakshammittal.tidybyte.feature.cleanup.common.extras
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -85,37 +86,41 @@ class DuplicatesViewModel(
         onDeleted = { outcome ->
             appScope.launch(Dispatchers.Main) {
                 groupState.deleted(outcome)
+                // A pager whose group the delete emptied closes, so a Restore does not open it again.
+                if (groups.none { it.id == openGroupId }) open(null)
                 // A count from the live list: it survives the library change this delete causes (iOS `ScanResults.record`).
-                scans.recordCount(TOOL, groups.sumOf { it.items.size - 1 })
+                scans.recordCount(TOOL, groups.extraCount())
             }
         },
-        onRestored = { result -> appScope.launch(Dispatchers.Main) { groupState.restored(result) } },
+        onRestored = { result ->
+            appScope.launch(Dispatchers.Main) {
+                groupState.restored(result)
+                scans.recordCount(TOOL, groups.extraCount())
+            }
+        },
     )
 
     init {
         viewModelScope.launch {
             scans.result(TOOL, STAMP, DuplicateResult.serializer()).collect { result ->
                 if (result != null) {
-                    groupState.adopt(result.savedAt) {
+                    groupState.adopt(result.savedAt, result.value.items(), media, access) {
                         Selection.suggested(groupState.live(result.value.exact.map { it.group() }))
                     }
                 }
                 saved = result
                 loaded = true
-                prune()
             }
         }
-        viewModelScope.launch { media.changes.collect { prune() } }
+        viewModelScope.launch { media.changes.collect { groupState.changed(it, media, access) } }
         viewModelScope.launch {
             // A grant of full access makes "gone" knowable again.
-            access.state.collect { if (it.media == MediaAccess.Full) prune() }
+            access.state.collect { if (it.media == MediaAccess.Full) groupState.prune(media, access) }
         }
     }
 
-    private suspend fun prune() {
-        val result = saved?.value ?: return
-        groupState.prune((result.exact + result.visual).flatMap { group -> group.items.map { it.key } }, media, access)
-    }
+
+    private fun DuplicateResult.items() = (exact + visual).flatMap { it.items }
 
     fun chooseType(type: DuplicateScanType) {
         scanType = type
@@ -146,7 +151,7 @@ class DuplicatesViewModel(
         val scanner = scanner
         scans.start(TOOL, STAMP, DuplicateResult.serializer(), DuplicateCheckpoint.serializer()) {
             scanner.scan(this, type, media.query(MediaQueries.all)).also { result ->
-                recordCount((result.exact + result.visual).sumOf { it.items.size - 1 })
+                recordCount((result.exact + result.visual).extraCount())
             }
         }
     }

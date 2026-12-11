@@ -20,7 +20,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -62,12 +61,10 @@ import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
 import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
-import com.sakshammittal.tidybyte.feature.cleanup.common.CleanupToolScreen
 import com.sakshammittal.tidybyte.feature.cleanup.common.ItemGrid
 import com.sakshammittal.tidybyte.feature.cleanup.common.ItemToolScreen
 import com.sakshammittal.tidybyte.feature.cleanup.common.SortMenu
 import com.sakshammittal.tidybyte.feature.cleanup.common.ThemePreviews
-import com.sakshammittal.tidybyte.feature.cleanup.common.ToolPhase
 import com.sakshammittal.tidybyte.feature.cleanup.common.rememberToolPhase
 import com.sakshammittal.tidybyte.feature.cleanup.common.sizeText
 import kotlinx.coroutines.CoroutineScope
@@ -132,7 +129,7 @@ internal fun SmartCategoriesScreen(
         phase = phase,
         onCancel = vm::cancel,
         skipped = skipped,
-        actions = { if (phase == ToolPhase.Results) SortMenu(sort, SmartCategoriesViewModel.SORTS, { it.label }, vm::setSort) },
+        actions = { SortMenu(sort, SmartCategoriesViewModel.SORTS, { it.label }, vm::setSort) },
     ) { rows, _ -> SmartResults(vm, rows, thumbnails) }
 }
 
@@ -274,7 +271,7 @@ private fun Notes(vm: SmartCategoriesViewModel) {
     Column(Modifier.padding(top = Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         val scanned = scannedWith
         if (scanned != null && scanned != sensitivity) {
-            Text(stringResource(R.string.cleanup_blurry_sensitivity_changed, stringResource(scanned.label), stringResource(sensitivity.label)), style = note)
+            Text(stringResource(R.string.cleanup_sensitivity_changed, stringResource(scanned.label), stringResource(sensitivity.label)), style = note)
         }
         // The heuristics note shares its row with Scan Again, so the grid starts one row higher.
         FlowRow(
@@ -293,24 +290,6 @@ private fun Notes(vm: SmartCategoriesViewModel) {
             TextButton(onClick = vm::scan) { Text(stringResource(R.string.scan_again)) }
         }
     }
-}
-
-@ThemePreviews
-@Composable
-private fun SmartCategoriesIdlePreview() = TidyTheme {
-    CleanupToolScreen(
-        title = stringResource(SmartCategoriesViewModel.TOOL.titleRes),
-        icon = SmartCategoriesViewModel.TOOL.iconRes,
-        explainer = stringResource(R.string.group_photos_into_memes_documents_food_pets_nature_selfies_a),
-        emptyBody = stringResource(R.string.we_couldn_t_sort_any_photos_into_categories),
-        phase = ToolPhase.Idle,
-        selected = emptyList(),
-        onDelete = {},
-        snackbar = remember { SnackbarHostState() },
-        onScan = {},
-        onCancel = {},
-        onBack = {},
-    ) {}
 }
 
 @ThemePreviews
