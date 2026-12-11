@@ -32,4 +32,5 @@
     <string name="swipe_album_partial">TidyByte ನೀವು ಆಯ್ಕೆಮಾಡಿದ ಫೋಟೋಗಳನ್ನು ಮಾತ್ರ ನೋಡುತ್ತದೆ, ಆದ್ದರಿಂದ ಇಲ್ಲಿ ಕೆಲವು ಫೋಲ್ಡರ್‌ಗಳು ಕಾಣೆಯಾಗಿರಬಹುದು.</string>
     <string name="swipe_album_name_rule">/ ಇಲ್ಲದ ಮತ್ತು ಚುಕ್ಕೆಯಿಂದ ಆರಂಭವಾಗದ ಹೆಸರನ್ನು ಬಳಸಿ.</string>
     <string name="swipe_album_chat_warning">ಈ ಫೈಲ್ %s ಗೆ ಸೇರಿದೆ. ಸ್ಥಳಾಂತರಿಸಿದ ನಂತರ ಚಾಟ್ ಅದನ್ನು ಕಾಣೆಯಾಗಿದೆ ಎಂದು ತೋರಿಸಬಹುದು.</string>
+    <string name="swipe_motion_keep_it_convert_off">ನೀವು ಇದನ್ನು ಇರಿಸಿಕೊಳ್ಳಬಹುದು. ಇದು ಕಾಣುವವರೆಗೆ ಪರಿವರ್ತನೆ ಆಫ್ ಆಗಿದೆ.</string>
 </resources>

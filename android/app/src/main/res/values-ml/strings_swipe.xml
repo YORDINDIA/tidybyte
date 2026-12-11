@@ -32,4 +32,5 @@
     <string name="swipe_album_partial">നിങ്ങൾ തിരഞ്ഞെടുത്ത ഫോട്ടോകൾ മാത്രമേ TidyByte കാണൂ, അതിനാൽ ചില ഫോൾഡറുകൾ ഇവിടെ കാണാതിരിക്കാം.</string>
     <string name="swipe_album_name_rule">/ ഇല്ലാത്തതും കുത്തിൽ തുടങ്ങാത്തതുമായ ഒരു പേര് ഉപയോഗിക്കുക.</string>
     <string name="swipe_album_chat_warning">ഈ ഫയൽ %s-ന്റേതാണ്. നീക്കിയ ശേഷം ചാറ്റ് ഇത് കാണാതായതായി കാണിച്ചേക്കാം.</string>
+    <string name="swipe_motion_keep_it_convert_off">നിങ്ങൾക്ക് ഇത് നിലനിർത്താം. ഇത് കാണുന്നതുവരെ കൺവേർട്ട് ഓഫാണ്.</string>
 </resources>

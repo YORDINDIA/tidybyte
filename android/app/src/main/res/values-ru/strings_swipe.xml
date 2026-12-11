@@ -40,4 +40,5 @@
     <string name="swipe_album_partial">TidyByte видит только выбранные вами фото, поэтому некоторые папки здесь могут отсутствовать.</string>
     <string name="swipe_album_name_rule">Используйте имя без символа «/», которое не начинается с точки.</string>
     <string name="swipe_album_chat_warning">Этот файл принадлежит приложению %s. После перемещения в чате он может отображаться как отсутствующий.</string>
+    <string name="swipe_motion_keep_it_convert_off">Можно оставить. Преобразование недоступно, пока фото не покажется.</string>
 </resources>

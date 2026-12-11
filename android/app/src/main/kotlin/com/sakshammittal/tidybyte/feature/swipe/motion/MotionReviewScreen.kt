@@ -165,6 +165,11 @@ fun MotionReviewScreen(
         vm.closePlayback()
         onExit()
     }
+    // Cancel is a choice to stay: a parked link must not replay over it later.
+    fun cancelExit() {
+        vm.cancelExit()
+        gate?.clearParked()
+    }
     fun requestExit() {
         if (startingConversion) return
         if (vm.needsDeletionDecision) vm.requestDeletionReview() else leave()
@@ -174,8 +179,10 @@ fun MotionReviewScreen(
     val noticeText = notice?.let { stringResource(it.textRes()) }
     LaunchedEffect(notice) {
         val text = noticeText ?: return@LaunchedEffect
-        vm.dismissNotice()
+        // Show first, then clear: clearing first recomposes with no notice, which cancels this effect and the snackbar.
+        snackbar.currentSnackbarData?.dismiss()
         snackbar.showSnackbar(text)
+        vm.dismissNotice()
     }
     val haptics = rememberHaptics(hapticsEnabled)
     MotionReviewContent(
@@ -213,14 +220,14 @@ fun MotionReviewScreen(
     if (confirmExit) {
         val count = deck?.markedIds?.size ?: 0
         AlertDialog(
-            onDismissRequest = vm::cancelExit,
+            onDismissRequest = ::cancelExit,
             title = { Text(pluralStringResource(R.plurals.platform_n_live_photo_to_convert, count, count)) },
             confirmButton = {
                 TextButton(onClick = { vm.cancelExit(); leave() }) { Text(stringResource(R.string.keep_for_later)) }
             },
             dismissButton = {
                 FlowRow {
-                    TextButton(onClick = vm::cancelExit) { Text(stringResource(R.string.cancel)) }
+                    TextButton(onClick = ::cancelExit) { Text(stringResource(R.string.cancel)) }
                     TextButton(onClick = {
                         scope.launch { if (vm.discardAndConfirm()) leave() }
                     }) { Text(stringResource(R.string.discard)) }
@@ -352,7 +359,7 @@ internal fun MotionReviewContent(
 private fun MotionNotice.textRes(): Int = when (this) {
     MotionNotice.PreflightFailed -> R.string.something_went_wrong
     MotionNotice.LibraryChanged -> R.string.removed_changed_or_unavailable_photos_scan_again_to_include
-    MotionNotice.ConvertOff -> R.string.you_can_skip_it_convert_is_off_until_it_shows
+    MotionNotice.ConvertOff -> R.string.swipe_motion_keep_it_convert_off
     is MotionNotice.NotStarted -> when (result) {
         CompressionRunner.Start.NotEnoughSpace -> R.string.there_isn_t_enough_free_space_to_compress_the_selected_photo
         CompressionRunner.Start.NotVisible -> R.string.cleanup_compression_not_visible

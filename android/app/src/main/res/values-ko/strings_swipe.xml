@@ -28,4 +28,5 @@
     <string name="swipe_album_partial">TidyByte는 선택한 사진만 볼 수 있으므로 일부 폴더가 여기에 보이지 않을 수 있습니다.</string>
     <string name="swipe_album_name_rule">\'/\'가 없고 마침표로 시작하지 않는 이름을 사용하세요.</string>
     <string name="swipe_album_chat_warning">이 파일은 %s의 파일입니다. 이동한 뒤 채팅에서 누락된 것으로 표시될 수 있습니다.</string>
+    <string name="swipe_motion_keep_it_convert_off">남길 수 있습니다. 표시될 때까지 변환은 꺼져 있습니다.</string>
 </resources>

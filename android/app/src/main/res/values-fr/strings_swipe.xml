@@ -36,4 +36,5 @@
     <string name="swipe_album_partial">TidyByte ne voit que les photos que vous avez sélectionnées. Certains dossiers peuvent donc manquer ici.</string>
     <string name="swipe_album_name_rule">Utilisez un nom sans « / » et qui ne commence pas par un point.</string>
     <string name="swipe_album_chat_warning">Ce fichier appartient à %s. Après le déplacement, la conversation peut l\'afficher comme manquant.</string>
+    <string name="swipe_motion_keep_it_convert_off">Vous pouvez la garder. La conversion est désactivée tant qu’elle ne s’affiche pas.</string>
 </resources>

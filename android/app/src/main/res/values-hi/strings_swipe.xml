@@ -32,4 +32,5 @@
     <string name="swipe_album_partial">TidyByte केवल आपके चुने फ़ोटो देखता है, इसलिए यहाँ कुछ फ़ोल्डर गायब हो सकते हैं।</string>
     <string name="swipe_album_name_rule">ऐसा नाम इस्तेमाल करें जिसमें / न हो और जो बिंदु से शुरू न होता हो।</string>
     <string name="swipe_album_chat_warning">यह फ़ाइल %s की है। ले जाने के बाद चैट इसे गायब दिखा सकती है।</string>
+    <string name="swipe_motion_keep_it_convert_off">आप इसे रख सकते हैं। यह दिखने तक कन्वर्ट बंद है।</string>
 </resources>

@@ -32,4 +32,5 @@
     <string name="swipe_album_partial">మీరు ఎంచుకున్న ఫోటోలను మాత్రమే TidyByte చూస్తుంది, కాబట్టి ఇక్కడ కొన్ని ఫోల్డర్లు కనిపించకపోవచ్చు.</string>
     <string name="swipe_album_name_rule">/ లేని, చుక్కతో మొదలవని పేరును ఉపయోగించండి.</string>
     <string name="swipe_album_chat_warning">ఈ ఫైల్ %s కు చెందినది. తరలించిన తర్వాత చాట్ దీన్ని కనిపించనిదిగా చూపవచ్చు.</string>
+    <string name="swipe_motion_keep_it_convert_off">దీన్ని ఉంచవచ్చు. ఇది కనిపించే వరకు మార్చడం ఆఫ్‌లో ఉంటుంది.</string>
 </resources>
