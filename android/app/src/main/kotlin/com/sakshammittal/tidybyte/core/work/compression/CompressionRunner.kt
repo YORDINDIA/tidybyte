@@ -13,7 +13,6 @@ import com.sakshammittal.tidybyte.core.data.db.CompressionOutcome.Skipped
 import com.sakshammittal.tidybyte.core.data.journal.CompressionJournal
 import com.sakshammittal.tidybyte.core.media.api.AccessRepository
 import com.sakshammittal.tidybyte.core.media.api.AssetKeyGuard
-import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaMutations
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
@@ -101,14 +100,24 @@ class CompressionRunner(
     private val keptBoth = mutableSetOf<Long>()
 
     /** The keys of every copy this app saved. Never a candidate: a copy of a copy loses quality for nothing. */
-    suspend fun ownCopies(): Set<String> = records.history().first().mapNotNullTo(HashSet()) { it.replacementKey }
+    suspend fun ownCopies(): Set<String> = ownCopies(records.history().first())
 
     /**
      * COMP-16: originals with a `Completed` or `Kept` row whose copy is still in the library. Never a candidate: a
      * second copy loses quality for nothing. A copy the user deleted frees its original again (iOS `idsWithLiveCopy`).
      */
-    suspend fun alreadyCompressed(): Set<String> {
-        val done = records.history().first().filter { (it.outcome == Completed || it.outcome == Kept) && it.replacementKey != null }
+    suspend fun alreadyCompressed(): Set<String> = alreadyCompressed(records.history().first())
+
+    /** What a compression tool never lists: [ownCopies] and [alreadyCompressed], from one read of the journal. */
+    suspend fun excludedKeys(): Set<String> {
+        val history = records.history().first()
+        return ownCopies(history) + alreadyCompressed(history)
+    }
+
+    private fun ownCopies(history: List<CompressionRecord>): Set<String> = history.mapNotNullTo(HashSet()) { it.replacementKey }
+
+    private suspend fun alreadyCompressed(history: List<CompressionRecord>): Set<String> {
+        val done = history.filter { (it.outcome == Completed || it.outcome == Kept) && it.replacementKey != null }
         val live = media.items(done.map { it.replacementKey!! }).keys
         return done.filter { it.replacementKey in live }.mapTo(HashSet()) { it.originalKey }
     }
@@ -137,7 +146,8 @@ class CompressionRunner(
             } finally {
                 active = null
                 busy.unlock()
-                state.update { it.copy(phase = CompressionProgress.Phase.Done) }
+                // A throw can skip run()'s own reset of `current`: clear it here, or its row shows an export forever.
+                state.update { it.copy(phase = CompressionProgress.Phase.Done, current = null) }
             }
         }
         startWorker()
@@ -189,8 +199,8 @@ class CompressionRunner(
         dismiss()
     }
 
-    /** The summary closed: back to idle. The journal rows are final already. */
-    fun dismiss() {
+    /** Back to idle unless a batch or retry runs (used by [keepBoth]). The journal rows are final already. */
+    private fun dismiss() {
         if (!state.value.running) state.value = CompressionProgress()
     }
 
@@ -235,7 +245,13 @@ class CompressionRunner(
             state.update { it.copy(outcomes = it.outcomes + (item.key to Failed)) }
             return null
         }
-        val output = File.createTempFile("compress", null, cacheDir)
+        val output = try {
+            File.createTempFile("compress", null, cacheDir)
+        } catch (e: Exception) {
+            // No temp file (cache dir gone, disk full): the item fails here, so the batch and its `current` go on.
+            finish(item.key, id, Failed)
+            return null
+        }
         try {
             val result = try {
                 coroutineScope { async { encoder.encode(item, output) }.also { encoding = it }.await() }
@@ -258,8 +274,8 @@ class CompressionRunner(
             }
             journal.markSaveAttempted(id)
             val key = writer.save(item, output, result.mimeType)
-            // shortcut: a copy saved but not readable here ends Failed and stays in the library; record its key first
-            // if QA sees it (Wave 7 bug buffer).
+            // The copy is in the library now: name it at once, so [ownCopies] covers it even when the read-back fails.
+            journal.recordReplacementKey(id, key, output.length())
             val copy = checkNotNull(media.items(listOf(key))[key]) { "The saved copy $key is not readable" }
             journal.recordReplacement(id, copy, copy.sizeBytes)
             check(key != item.key && copy.sizeBytes == output.length() && writer.isReadableCopy(copy)) {
@@ -297,9 +313,8 @@ class CompressionRunner(
             val goodCopies = batch.filter { row ->
                 CompressionJournal.verifiedReplacement(row, now, same)?.let { writer.isReadableCopy(it) } == true
             }
-            val send = goodCopies.filter { row ->
-                mayRequest && row.originalKey in same && now[row.originalKey]?.sizeBytes == row.originalSizeBytes
-            }
+            val unchanged = { row: CompressionRecord -> row.originalKey in same && now[row.originalKey]?.sizeBytes == row.originalSizeBytes }
+            val send = goodCopies.filter { mayRequest && unchanged(it) }
             val result = if (send.isEmpty()) null else mutations.trash(send.map { now.getValue(it.originalKey) })
             if (result?.declined == true || result?.error != null) mayRequest = false
 
@@ -309,15 +324,19 @@ class CompressionRunner(
             val affectedRows = send.filter { it.originalKey in trashed }
             val after = if (affectedRows.isEmpty()) emptyMap() else readPairRows(affectedRows)
             val stillSame = guard.verify(after.values)
-            val full = access.state.value.media == MediaAccess.Full
             for (row in batch) {
                 val outcome = when {
                     row.originalKey in trashed -> {
                         val copy = CompressionJournal.verifiedReplacement(row, after, stillSame)
                         if (copy != null && writer.isReadableCopy(copy)) Completed else Failed
                     }
-                    row in goodCopies && row.originalKey in now -> Kept
-                    row in goodCopies && !full -> Kept
+                    // Edited elsewhere since step 1: never trashed, so it leaves the kept-originals list for good.
+                    row in goodCopies && row.originalKey in now && !unchanged(row) -> {
+                        journal.keepOriginal(row.id)
+                        Kept
+                    }
+                    // The copy is saved; an original that is already gone was the user's own removal, not credited here.
+                    row in goodCopies -> Kept
                     else -> Failed
                 }
                 finish(row.originalKey, row.id, outcome)
@@ -348,7 +367,7 @@ class CompressionRunner(
                 Log.e(TAG, "Step 2 retry stopped", e)
             } finally {
                 busy.unlock()
-                state.update { it.copy(phase = CompressionProgress.Phase.Done) }
+                state.update { it.copy(phase = CompressionProgress.Phase.Done, current = null) }
             }
         }
         return Start.Started

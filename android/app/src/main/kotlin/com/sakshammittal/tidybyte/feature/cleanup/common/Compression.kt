@@ -115,8 +115,10 @@ sealed interface CompressionRow {
         ): Map<String, CompressionRow> {
             val rows = HashMap(before)
             if (progress == null) return rows
-            if (progress.running) batch.forEach { rows[it] = Waiting }
-            progress.current?.let { rows[it] = Exporting(fraction) }
+            if (progress.running) {
+                batch.forEach { rows[it] = Waiting }
+                progress.current?.let { rows[it] = Exporting(fraction) }
+            }
             for ((key, outcome) in progress.outcomes) {
                 val row = when (outcome) {
                     CompressionOutcome.Pending -> CopySaved

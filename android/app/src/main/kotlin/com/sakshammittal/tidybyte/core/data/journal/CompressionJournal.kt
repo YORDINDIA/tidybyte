@@ -15,7 +15,7 @@ import com.sakshammittal.tidybyte.core.media.api.MediaRepository
  * The crash-safe journal of the save-copy-then-trash-original swap (iOS `CompressionJournal.swift`). Per item:
  * 1. [beginPending] before the encode. When it throws, abort the item: without the row a crash is not recoverable.
  * 2. [markSaveAttempted] just before the MediaStore insert of the copy.
- * 3. [recordReplacement] as soon as the copy is saved.
+ * 3. [recordReplacementKey] as soon as the copy is saved, then [recordReplacement] once it reads back.
  * 4. [finalize] with the real outcome.
  *
  * [reconcile] settles the rows that a crash left `Pending`. Unlike iOS it never trashes or deletes anything:
@@ -59,6 +59,13 @@ class CompressionJournal(
     suspend fun markSaveAttempted(id: Long) = edit(id) { it.copy(saveAttempted = true) }
 
     /**
+     * The key of the copy just saved, before it is read back: the copy is already in the library, so the app must
+     * know it as its own. [reconcile] does not trust it yet: that needs the fingerprint of [recordReplacement].
+     */
+    suspend fun recordReplacementKey(id: Long, key: String, compressedSizeBytes: Long) =
+        edit(id) { it.copy(replacementKey = key, compressedSizeBytes = compressedSizeBytes) }
+
+    /**
      * The saved copy, as re-read from MediaStore, and its real size: what [reconcile] trusts when the bookkeeping
      * after it is lost.
      */
@@ -66,6 +73,9 @@ class CompressionJournal(
         fingerprints.upsert(listOf(AssetFingerprint.of(replacement)))
         edit(id) { it.copy(replacementKey = replacement.key, compressedSizeBytes = compressedSizeBytes) }
     }
+
+    /** The original changed since [beginPending], so it is never trashed: from now on the row is a copy-only row. */
+    suspend fun keepOriginal(id: Long) = edit(id) { it.copy(deletesOriginal = false) }
 
     suspend fun finalize(id: Long, outcome: CompressionOutcome) {
         require(outcome != CompressionOutcome.Pending) { "finalize needs a final outcome" }
@@ -123,6 +133,8 @@ class CompressionJournal(
         /**
          * "Present" = in MediaStore, not pending and not trashed. A copy and no original: the swap finished. Both:
          * the crash came before the trash consent, so both stay. No copy: the original is the only version left.
+         * A live step 2 ends the same "copy, no original" state `Kept` (the original was not its trash), but after a
+         * crash the app cannot tell whether its own trash consent went through, so this credits it `Completed`.
          */
         fun resolve(originalPresent: Boolean, replacementPresent: Boolean): CompressionOutcome = when {
             !replacementPresent -> CompressionOutcome.Failed
