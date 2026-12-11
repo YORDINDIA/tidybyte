@@ -162,7 +162,7 @@ private fun Destination(route: Route, navigator: Navigator, access: AccessGateSt
                         MotionReviewViewModel(
                             createSavedStateHandle(),
                             null, c.media, c.db.deck(), c.analysis,
-                            excluded = { c.compression.ownCopies() + c.compression.alreadyCompressed() },
+                            excluded = c.compression::excludedKeys,
                             start = { items, replace -> c.compression.start(items, c.motionEncoder, replace) },
                             appScope = c.appScope,
                             recover = { token?.let { c.motionReviewQueue.resume(it) } },

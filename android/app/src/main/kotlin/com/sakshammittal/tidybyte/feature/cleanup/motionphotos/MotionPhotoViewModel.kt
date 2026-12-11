@@ -49,8 +49,8 @@ class MotionPhotoViewModel(
 ) : ItemToolViewModel(
     handle, media, deleteFlow, TOOL, appScope, ItemSort.Largest, MediaQueries.photos,
     keepCompleted = true,
-    excludedKeys = { compression.ownCopies() + compression.alreadyCompressed() },
-    filter = { MotionPhotoPolicy.listed(it, emptySet()) },
+    excludedKeys = compression::excludedKeys,
+    filter = MotionPhotoPolicy::listed,
 ) {
     val session = CompressionSession(compression, CompressionMediaType.MotionPhoto, viewModelScope)
 
@@ -77,11 +77,16 @@ class MotionPhotoViewModel(
 
     init {
         viewModelScope.launch {
+            // Each saved key once: the rows change at every step of a batch, and the check reads the library.
+            val handled = HashSet<String>()
             rows.collect { current ->
                 complete(current.filterValues { it == CompressionRow.Completed }.keys)
                 val saved = current.filterValues { it == CompressionRow.Completed ||
-                    it == CompressionRow.KeptOriginal(KeepReason.BothVersions) }.keys
-                if (saved.isNotEmpty()) removeConvertedMarks(saved.intersect(compression.alreadyCompressed()))
+                    it == CompressionRow.KeptOriginal(KeepReason.BothVersions) }.keys - handled
+                if (saved.isNotEmpty()) {
+                    handled += saved
+                    removeConvertedMarks(saved.intersect(compression.alreadyCompressed()))
+                }
             }
         }
         viewModelScope.launch {

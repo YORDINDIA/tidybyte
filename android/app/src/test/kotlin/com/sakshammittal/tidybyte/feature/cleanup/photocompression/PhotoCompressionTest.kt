@@ -103,12 +103,11 @@ class PhotoCompressionTest {
         mediaItem(id, name, mimeType = mimeType, sizeBytes = (mb * 1_000_000).toLong(), dateTakenMs = 1_600_000_000_000 + id)
 
     @Test
-    fun candidatesLeaveOutVideosMotionPhotosAndDoneOriginals() {
+    fun candidatesLeaveOutVideosAndMotionPhotos() {
         val plain = photo(1, 3.0)
         val video = mediaItem(2, "VID_2.mp4", mimeType = "video/mp4", sizeBytes = 9_000_000)
         val motion = photo(3, 4.0, "PXL_20260101.MP.jpg")
-        val done = photo(4, 5.0)
-        assertEquals(listOf(plain), PhotoCompressionPolicy.listed(listOf(plain, video, motion, done), setOf(done.key)))
+        assertEquals(listOf(plain), PhotoCompressionPolicy.listed(listOf(plain, video, motion)))
     }
 
     @Test
@@ -118,7 +117,7 @@ class PhotoCompressionTest {
         val avifSequence = photo(3, 9.0, mimeType = "image/avif-sequence")
         val webp = photo(4, 9.0, "still.webp", "image/webp")
         val png = photo(5, 9.0, "still.png", "image/png")
-        assertEquals(listOf(webp, png), PhotoCompressionPolicy.listed(listOf(gif, apng, avifSequence, webp, png), emptySet()))
+        assertEquals(listOf(webp, png), PhotoCompressionPolicy.listed(listOf(gif, apng, avifSequence, webp, png)))
     }
 
     /** Without Show All: 2 MB or more, not HEIF, AVIF or WebP. SAFE-19: an unknown size is never "large". */

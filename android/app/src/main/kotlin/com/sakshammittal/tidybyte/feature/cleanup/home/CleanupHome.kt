@@ -125,7 +125,7 @@ data class CleanupHome(val counts: Map<CleanupTool, Int>, val reclaimBytes: Long
                 // The tool's default list (Show All off), as iOS `photoCompressionCandidates`.
                 // shortcut: still counts the app's own copies and compressed originals that the tool hides, add the
                 // CompressionRunner's keys if users see the badge run higher than the list.
-                CleanupTool.PhotoCompression to PhotoCompressionPolicy.listed(items, emptySet()).count(PhotoCompressionPolicy::shrinks),
+                CleanupTool.PhotoCompression to PhotoCompressionPolicy.listed(items).count(PhotoCompressionPolicy::shrinks),
                 CleanupTool.ChatMedia to items.count { MediaQueries.chatBucket(it, chatEntries) != null },
             )
             val buckets = ReclaimBucketer.buckets(items, largeFileBytes)
