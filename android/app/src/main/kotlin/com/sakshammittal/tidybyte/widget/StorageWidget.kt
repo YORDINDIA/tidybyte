@@ -113,7 +113,7 @@ private fun StorageContent(context: Context, snapshot: WidgetSnapshot?, now: Lon
     } else {
         0.0
     }
-    val freeSize = snapshot.reclaimableBytes.takeIf { it > 0 }?.let { Formatters.shortFileSize(context, it) }
+    val freeSize = snapshot.reclaimableBytes.takeIf { it > 0 }?.let { Formatters.fileSize(context, it) }
     val headline = if (freeSize != null) {
         context.getString(R.string.widget_headline_free, freeSize)
     } else {
@@ -159,7 +159,7 @@ private fun StorageContent(context: Context, snapshot: WidgetSnapshot?, now: Lon
             )
             if (snapshot.lifetimeFreedBytes > 0) {
                 WidgetLink(
-                    context.getString(R.string.widget_freed, Formatters.shortFileSize(context, snapshot.lifetimeFreedBytes)),
+                    context.getString(R.string.widget_freed, Formatters.fileSize(context, snapshot.lifetimeFreedBytes)),
                     openLink(context, "tidybyte://activity"),
                     muted,
                 )
@@ -171,7 +171,7 @@ private fun StorageContent(context: Context, snapshot: WidgetSnapshot?, now: Lon
 private fun widgetRow(context: Context, countResource: Int, count: Int, bytes: Long) = context.getString(
     R.string.widget_row_detail,
     context.resources.getQuantityString(countResource, count, count),
-    Formatters.shortFileSize(context, bytes),
+    Formatters.fileSize(context, bytes),
 )
 
 @Composable

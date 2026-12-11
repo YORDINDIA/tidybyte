@@ -11,10 +11,10 @@ import org.junit.runner.RunWith
 class FormattersTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
 
-    /** Dashboards and the widget share one rounded form; the long form keeps two decimals. */
+    /** One rounded form on every tab and the widget, so a total never reads 1.78 GB in one place and 1.8 GB in another. */
     @Test
-    fun shortFileSizeRoundsAndFileSizeDoesNot() {
-        assertEquals("1.2 GB", Formatters.shortFileSize(context, 1_234_000_000))
-        assertEquals("1.23 GB", Formatters.fileSize(context, 1_234_000_000))
+    fun fileSizeRoundsToTheShortForm() {
+        assertEquals("1.2 GB", Formatters.fileSize(context, 1_234_000_000))
+        assertEquals("10 MB", Formatters.fileSize(context, 10_000_000))
     }
 }

@@ -124,6 +124,8 @@ class CleanupDeleteStateTest {
     fun aFailureBeforeTheTrashKeepsEveryItemMarked() {
         val broken = object : MediaRepository by FakeMediaRepository(items) {
             override suspend fun items(keys: Collection<String>): Map<String, MediaItem> = throw IllegalStateException("cursor")
+            override suspend fun itemsForReconciliation(keys: Collection<String>): Map<String, MediaItem>? =
+                throw IllegalStateException("cursor")
         }
         val state = CleanupDeleteState(CleanupDeleteFlow(broken, FakeAccessRepository(), fake, ledger), CleanupTool.Duplicates, appScope)
         state.request(items)

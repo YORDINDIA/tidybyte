@@ -98,7 +98,7 @@ private fun Body(summary: LedgerSummary, stale: Boolean) {
 
 @Composable
 private fun Hero(summary: LedgerSummary) {
-    val size = Formatters.shortFileSize(LocalContext.current, summary.lifetimeFreedBytes)
+    val size = Formatters.fileSize(LocalContext.current, summary.lifetimeFreedBytes)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         Text(stringResource(R.string.activity_hero_freed, size), style = MaterialTheme.typography.displaySmall)
         Text(
@@ -117,7 +117,7 @@ private fun Hero(summary: LedgerSummary) {
             style = MaterialTheme.typography.bodyLarge,
         )
         Text(
-            stringResource(R.string.activity_this_month, Formatters.shortFileSize(LocalContext.current, summary.monthFreedBytes)),
+            stringResource(R.string.activity_this_month, Formatters.fileSize(LocalContext.current, summary.monthFreedBytes)),
             style = MaterialTheme.typography.bodyLarge,
         )
     }
@@ -178,7 +178,7 @@ private fun ByKind(summary: LedgerSummary) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.width(Spacing.md))
-                Text(Formatters.shortFileSize(LocalContext.current, total.bytes), style = MaterialTheme.typography.bodyMedium)
+                Text(Formatters.fileSize(LocalContext.current, total.bytes), style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
@@ -200,7 +200,7 @@ private fun RecentList(events: List<LedgerEvent>) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Text(Formatters.shortFileSize(LocalContext.current, event.freedBytes), style = MaterialTheme.typography.bodyMedium)
+                Text(Formatters.fileSize(LocalContext.current, event.freedBytes), style = MaterialTheme.typography.bodyMedium)
             }
         }
     }

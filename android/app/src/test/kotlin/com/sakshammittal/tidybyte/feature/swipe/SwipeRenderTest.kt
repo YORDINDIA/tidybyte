@@ -35,6 +35,7 @@ import androidx.room.Room
 import com.sakshammittal.tidybyte.core.data.db.TidyDatabase
 import com.sakshammittal.tidybyte.fakes.FakeThumbnailLoader
 import java.io.File
+import java.text.NumberFormat
 import java.time.LocalDate
 import kotlin.math.abs
 import kotlinx.coroutines.flow.flowOf
@@ -126,7 +127,7 @@ class SwipeRenderTest {
         composeRule.setContent {
             TidyTheme(appearance) { SwipeHomeScreen(FakeMediaRepository(items), db.deck(), flowOf(AppSettings()), FakeThumbnailLoader(), onStart = {}) }
         }
-        composeRule.waitUntil(5_000) { composeRule.onAllNodes(hasText("4", substring = false)).fetchSemanticsNodes().isNotEmpty() }
+        composeRule.waitUntil(5_000) { composeRule.onAllNodes(hasText(NumberFormat.getIntegerInstance(context.resources.configuration.locales[0]).format(4), substring = false)).fetchSemanticsNodes().isNotEmpty() }
         save("home_$name")
         db.close()
     }

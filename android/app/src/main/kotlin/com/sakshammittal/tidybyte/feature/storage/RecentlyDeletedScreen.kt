@@ -135,7 +135,7 @@ private fun Header(state: RecentlyDeletedState) {
     val count = state.rows.size
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         Text(
-            pluralStringResource(R.plurals.storage_trash_detail, count, count, Formatters.shortFileSize(LocalContext.current, state.totalBytes)),
+            pluralStringResource(R.plurals.storage_trash_detail, count, count, Formatters.fileSize(LocalContext.current, state.totalBytes)),
             style = MaterialTheme.typography.titleMedium,
         )
         Text(
@@ -171,7 +171,7 @@ private fun TrashCell(row: TrashRow, selected: Boolean, thumbnails: ThumbnailLoa
                 modifier = Modifier.align(Alignment.TopStart).padding(Spacing.xs),
             )
         }
-        Text(Formatters.shortFileSize(LocalContext.current, row.item.sizeBytes), style = MaterialTheme.typography.labelLarge)
+        Text(Formatters.fileSize(LocalContext.current, row.item.sizeBytes), style = MaterialTheme.typography.labelLarge)
         Text(
             expiryText(row),
             style = MaterialTheme.typography.labelMedium,

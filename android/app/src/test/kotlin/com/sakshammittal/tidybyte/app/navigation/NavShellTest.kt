@@ -79,7 +79,7 @@ class NavShellTest {
     fun backPopsWithinTheTab() {
         setShell()
         tab(R.string.storage).performClick()
-        storageSavingsRow().performClick()
+        clickStorageSavingsRow()
         composeRule.runOnIdle { assertEquals(Route.Activity, navigator.state.currentStack.last()) }
 
         systemBack()
@@ -126,6 +126,17 @@ class NavShellTest {
     }
 
     /** The Storage dashboard's "Your savings" row, scrolled into view: the list is lazy and loads after the tab opens. */
+    /** The dashboard sections load one by one and can move the row between a find and a tap: retry both together. */
+    private fun clickStorageSavingsRow() {
+        composeRule.waitUntil(10_000) {
+            composeRule.onAllNodes(hasTestTag(DASHBOARD_LIST_TAG)).fetchSemanticsNodes().isNotEmpty() &&
+                runCatching {
+                    composeRule.onNodeWithTag(DASHBOARD_LIST_TAG).performScrollToNode(hasText(text(R.string.storage_your_savings)))
+                    composeRule.onNodeWithText(text(R.string.storage_your_savings)).performClick()
+                }.isSuccess
+        }
+    }
+
     private fun storageSavingsRow(): SemanticsNodeInteraction {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodes(hasTestTag(DASHBOARD_LIST_TAG)).fetchSemanticsNodes().isNotEmpty() &&
