@@ -163,6 +163,12 @@ class AlbumPickerTest {
     }
 
     @Test
+    fun loadingFoldersSaysLoadingAlbumsLikeTheHomeSheet() {
+        show(list = null)
+        composeRule.onNodeWithText(text(R.string.loading_albums_2)).assertIsDisplayed()
+    }
+
+    @Test
     fun noFoldersShowsTheEmptyState() {
         show(list = emptyList())
         composeRule.onNodeWithText(text(R.string.no_albums_with_photos_were_found)).assertIsDisplayed()

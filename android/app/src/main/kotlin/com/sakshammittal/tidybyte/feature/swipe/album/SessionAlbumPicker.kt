@@ -169,7 +169,7 @@ internal fun AlbumPickerContent(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 CircularProgressIndicator(Modifier.size(24.dp))
-                Text(stringResource(R.string.loading_albums), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.loading_albums_2), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             else -> FolderList(folders, recents, query, onPick, Modifier.weight(1f, fill = false))
         }
