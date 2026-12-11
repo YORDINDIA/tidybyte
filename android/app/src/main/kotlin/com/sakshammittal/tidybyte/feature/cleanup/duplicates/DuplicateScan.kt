@@ -228,6 +228,3 @@ class DuplicateScanner(
         )
     }
 }
-
-/** The items a result would delete by default: every member but the keeper (iOS `totalDuplicateCount`). */
-fun List<MediaGroup>.extraCount(): Int = sumOf { it.items.size - 1 }

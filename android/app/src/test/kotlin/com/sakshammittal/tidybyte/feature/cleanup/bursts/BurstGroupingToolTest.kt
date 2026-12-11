@@ -3,6 +3,7 @@ package com.sakshammittal.tidybyte.feature.cleanup.bursts
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.R
+import com.sakshammittal.tidybyte.core.media.api.CleanupTool
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
 import com.sakshammittal.tidybyte.fakes.FakeAccessRepository
@@ -25,6 +26,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -184,6 +186,21 @@ class BurstGroupingToolTest {
         assertEquals(3, vm.collapsed)
         vm.scan()
         assertEquals(0, vm.collapsed)
+    }
+
+    /** A delete that empties the open burst closes the pager; Restore brings the count back and leaves the list showing. */
+    @Test
+    fun restoreRecordsTheCountAndDoesNotReopenAnEmptiedPager() {
+        val vm = viewModel()
+        assertEquals(5, scans.counts.value[CleanupTool.Bursts])
+        vm.open(vm.group(rapid[0]))
+        vm.autoCleanAll()
+        vm.delete.confirm()
+        assertNull(vm.openGroupId)
+        assertEquals(0, scans.counts.value[CleanupTool.Bursts])
+        vm.delete.restore(vm.delete.outcome!!.notice!!)
+        assertEquals(5, scans.counts.value[CleanupTool.Bursts])
+        assertNull(vm.openGroupId)
     }
 
     /** SAFE-06 and SAFE-13: the keeper is never sent; touched groups and marks survive recreation and a rescan. */

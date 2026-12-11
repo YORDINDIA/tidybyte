@@ -27,6 +27,7 @@ import com.sakshammittal.tidybyte.feature.cleanup.common.GroupToolState
 import com.sakshammittal.tidybyte.feature.cleanup.common.MediaGroup
 import com.sakshammittal.tidybyte.feature.cleanup.common.Selection
 import com.sakshammittal.tidybyte.feature.cleanup.common.deletable
+import com.sakshammittal.tidybyte.feature.cleanup.common.extraCount
 import com.sakshammittal.tidybyte.feature.cleanup.common.extras
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -116,14 +117,16 @@ class SimilarViewModel(
         onDeleted = { outcome ->
             appScope.launch(Dispatchers.Main) {
                 groupState.deleted(outcome)
+                // A pager whose group the delete emptied closes, so a Restore does not open it again.
+                if (groups.none { it.id == openGroupId }) open(null)
                 // A count from the live list: it survives the library change this delete causes (iOS `ScanResults.record`).
-                scans.recordCount(TOOL, groups.sumOf { it.items.size - 1 })
+                scans.recordCount(TOOL, groups.extraCount())
             }
         },
         onRestored = { result ->
             appScope.launch(Dispatchers.Main) {
                 groupState.restored(result)
-                scans.recordCount(TOOL, groups.sumOf { it.items.size - 1 })
+                scans.recordCount(TOOL, groups.extraCount())
             }
         },
     )

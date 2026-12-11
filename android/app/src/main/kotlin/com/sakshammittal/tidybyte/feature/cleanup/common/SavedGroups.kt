@@ -79,3 +79,10 @@ fun Selection.deletable(groups: List<MediaGroup>): List<MediaItem> {
 
 /** Every member of [group] but its keeper: the group's "delete all but the keeper" (SAFE-06). */
 fun MediaGroup.extras(): List<MediaItem> = items.filter { it.key != keeperKey }
+
+/** The items the groups would delete by default: every member but the keeper (iOS `totalDuplicateCount`). */
+fun List<MediaGroup>.extraCount(): Int = sumOf { it.items.size - 1 }
+
+/** [extraCount] of saved groups. */
+@JvmName("savedExtraCount")
+fun List<SavedGroup>.extraCount(): Int = sumOf { it.items.size - 1 }

@@ -49,6 +49,7 @@ import com.sakshammittal.tidybyte.feature.cleanup.common.GroupSort
 import com.sakshammittal.tidybyte.feature.cleanup.common.SortMenu
 import com.sakshammittal.tidybyte.feature.cleanup.common.ThemePreviews
 import com.sakshammittal.tidybyte.feature.cleanup.common.ToolPhase
+import com.sakshammittal.tidybyte.feature.cleanup.common.extraCount
 import com.sakshammittal.tidybyte.feature.cleanup.common.rememberToolPhase
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
@@ -158,7 +159,7 @@ private fun WindowSlider(seconds: Double, onChange: (Double) -> Unit) {
 @Composable
 private fun ResultsHeader(vm: SimilarViewModel) {
     val context = LocalContext.current
-    val extras = vm.groups.sumOf { it.items.size - 1 }
+    val extras = vm.groups.extraCount()
     val bytes = if (vm.selected.any { it.sizeBytes <= 0 }) "–" else Formatters.fileSize(context, vm.selected.sumOf { it.sizeBytes })
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         Text(pluralStringResource(R.plurals.n_group_found, vm.groups.size, vm.groups.size), style = MaterialTheme.typography.titleMedium)

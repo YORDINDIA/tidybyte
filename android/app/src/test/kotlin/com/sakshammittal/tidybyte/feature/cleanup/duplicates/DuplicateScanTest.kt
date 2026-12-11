@@ -375,8 +375,23 @@ class DuplicateScanTest {
         assertEquals(listOf(Triple(CleanupKind.Duplicates, 1, 1_000_000L)), ledger.events.value.map { Triple(it.kind, it.itemCount, it.freedBytes) })
         assertEquals(keys(3, 4).toSet(), vm.exact.keys.toSet())
         assertTrue(vm.groupState.selection.keys.isEmpty())
+        assertEquals(2, scans.counts.value[CleanupTool.Duplicates])
         vm.delete.restore(vm.delete.outcome!!.notice!!)
         assertTrue(mediaItem(2).key in vm.exact.keys)
+        assertEquals(3, scans.counts.value[CleanupTool.Duplicates])
+    }
+
+    /** A delete that empties the open group closes the pager, and Restore does not open it again. */
+    @Test
+    fun restoreDoesNotReopenAnEmptiedPager() {
+        val vm = scanned()
+        vm.open(vm.visual)
+        vm.deleteGroup(vm.visual)
+        vm.delete.confirm()
+        assertNull(vm.openGroupId)
+        vm.delete.restore(vm.delete.outcome!!.notice!!)
+        assertEquals(2, vm.groups.size)
+        assertNull(vm.openGroupId)
     }
 
     /** SAFE-13: a ViewModel rebuilt from the same SavedStateHandle (process death) keeps the marks, picks and type. */
