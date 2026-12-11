@@ -41,7 +41,6 @@ import com.sakshammittal.tidybyte.core.work.snapshot.ReclaimBucket
 import com.sakshammittal.tidybyte.core.work.snapshot.ReclaimKind
 import com.sakshammittal.tidybyte.feature.activity.ActivityContent
 import com.sakshammittal.tidybyte.feature.activity.ActivityState
-import com.sakshammittal.tidybyte.feature.access.ManageMediaSheet
 import com.sakshammittal.tidybyte.feature.access.SelectPhotosPage
 import com.sakshammittal.tidybyte.feature.cleanup.common.CompressionMessage
 import com.sakshammittal.tidybyte.feature.cleanup.common.CompressionMessageDialog
@@ -425,18 +424,16 @@ class FontScaleFitTest {
     @Test @Config(qualifiers = "ta-w412dp-h915dp") fun tamilMovesBannerClip() = movesBannerClips()
     @Test @Config(qualifiers = "ml-w412dp-h915dp") fun malayalamMovesBannerClip() = movesBannerClips()
 
-    /** Access sheets and pages: the manage-media sheet, the select-photos page, and the compression not-visible dialog. */
+    /** Access pages: the select-photos page and the compression not-visible dialog. */
     private fun accessClips() {
-        val scan = scanStates(listOf(0, 1, 2)) { which ->
+        val scan = scanStates(listOf(0, 1)) { which ->
             when (which) {
-                0 -> ManageMediaSheet(onAllow = {}, onDismiss = {})
-                1 -> SelectPhotosPage(onSelect = {}, onOpenSettings = {}, onRetry = {})
+                0 -> SelectPhotosPage(onSelect = {}, onOpenSettings = {}, onRetry = {})
                 else -> CompressionMessageDialog(CompressionMessage.NotVisible, R.string.not_enough_space, onDismiss = {})
             }
         }
         scan.assertFits(
             mapOf(
-                "access_manage_media_allow" to s(R.string.access_manage_media_allow),
                 "access_select_photos" to s(R.string.access_select_photos),
                 "cleanup_compression_not_visible" to s(R.string.cleanup_compression_not_visible),
             ),

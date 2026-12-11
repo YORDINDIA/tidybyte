@@ -133,18 +133,14 @@ class DeepLinkNavigationTest {
         val session = FakeSession(needsDeletionDecision = true)
         gate.active = session
         setShell()
-        composeRule.runOnIdle {
-            navigator.push(Route.SwipeSession(SwipeFilter.AllMedia, null))
-            // A tab tap is gated now (AND-18): set the tab directly to model a session left on another tab.
-            navigator.state.selected = Tab.Storage
-        }
+        composeRule.runOnIdle { navigator.push(Route.SwipeSession(SwipeFilter.AllMedia, null)) }
 
         open("tidybyte://cleanup/duplicates")
 
         composeRule.runOnIdle {
             assertEquals(1, session.reviews)
-            assertEquals(DeepLink.Tool(CleanupTool.Duplicates), gate.parked.value)
-            // The exit dialog lives on the session's screen, so its tab comes forward.
+            assertEquals(DeepLink.Tool(CleanupTool.Duplicates), gate.parked)
+            // The exit dialog lives on the session's screen, which is already on screen: the tab does not change.
             assertEquals(Tab.Swipe, navigator.state.selected)
             assertEquals(listOf<Route>(Route.Cleanup), stack(Tab.Cleanup))
         }
@@ -158,7 +154,7 @@ class DeepLinkNavigationTest {
             assertEquals(Tab.Cleanup, navigator.state.selected)
             assertEquals(listOf(Route.Cleanup, Route.Tool(CleanupTool.Duplicates)), stack(Tab.Cleanup))
             assertEquals(listOf<Route>(Route.Swipe), stack(Tab.Swipe))
-            assertNull(gate.parked.value)
+            assertNull(gate.parked)
         }
         assertShows(text(R.string.duplicates))
     }
@@ -173,33 +169,63 @@ class DeepLinkNavigationTest {
         composeRule.runOnIdle {
             navigator.replayParked()
             assertEquals(Tab.Swipe, navigator.state.selected)
-            assertEquals(DeepLink.Storage, gate.parked.value)
+            assertEquals(DeepLink.Storage, gate.parked)
         }
 
         session.needsDeletionDecision = false
         composeRule.runOnIdle { navigator.replayParked() }
         composeRule.runOnIdle {
             assertEquals(Tab.Storage, navigator.state.selected)
-            assertNull(gate.parked.value)
+            assertNull(gate.parked)
         }
     }
 
     @Test
-    fun activityLinkIsNotGated() {
-        // iOS AppNavigation.showActivity: the Storage stack never hosts a session, so nothing can be lost.
+    fun activityLinkIsParkedWhileMarksWait() {
+        // Storage decks push a session onto the Storage stack; resetting it for Activity would drop the marks (SAFE-15).
         val session = FakeSession(needsDeletionDecision = true)
-        gate.active = session
+        val deck = Route.SwipeSession(SwipeFilter.Custom("keys"), null)
         setShell()
-        composeRule.runOnIdle { navigator.push(Route.SwipeSession(SwipeFilter.AllMedia, null)) }
+        composeRule.runOnIdle {
+            navigator.select(Tab.Storage)
+            navigator.push(deck)
+        }
+        composeRule.waitForIdle()
+        gate.active = session
 
         open("tidybyte://activity")
 
         composeRule.runOnIdle {
-            assertEquals(0, session.reviews)
-            assertNull(gate.parked.value)
+            assertEquals(1, session.reviews)
+            assertEquals(DeepLink.Activity, gate.parked)
             assertEquals(Tab.Storage, navigator.state.selected)
-            assertEquals(listOf(Route.Storage, Route.Activity), stack(Tab.Storage))
-            assertEquals(listOf(Route.Swipe, Route.SwipeSession(SwipeFilter.AllMedia, null)), stack(Tab.Swipe))
+            assertEquals(listOf(Route.Storage, deck), stack(Tab.Storage))
+        }
+    }
+
+    @Test
+    fun aParkedLinkKeepsTheTabOfTheSessionWithMarks() {
+        // An unmarked session on Swipe and a marked one on Cleanup: the dialog must show on Cleanup, not switch to Swipe.
+        val marked = FakeSession(needsDeletionDecision = true)
+        val idle = Route.SwipeSession(SwipeFilter.AllMedia, null)
+        val review = Route.SwipeSession(SwipeFilter.Custom("keys"), null)
+        setShell()
+        composeRule.runOnIdle {
+            navigator.push(idle)
+            navigator.select(Tab.Cleanup)
+            navigator.push(review)
+        }
+        composeRule.waitForIdle()
+        gate.active = marked
+
+        open("tidybyte://cleanup")
+
+        composeRule.runOnIdle {
+            assertEquals(1, marked.reviews)
+            assertEquals(DeepLink.CleanupHome, gate.parked)
+            assertEquals(Tab.Cleanup, navigator.state.selected)
+            assertEquals(listOf(Route.Cleanup, review), stack(Tab.Cleanup))
+            assertEquals(listOf(Route.Swipe, idle), stack(Tab.Swipe))
         }
     }
 
@@ -216,7 +242,7 @@ class DeepLinkNavigationTest {
 
         composeRule.runOnIdle {
             assertEquals(Tab.Settings, navigator.state.selected)
-            assertNull(gate.parked.value)
+            assertNull(gate.parked)
         }
     }
 

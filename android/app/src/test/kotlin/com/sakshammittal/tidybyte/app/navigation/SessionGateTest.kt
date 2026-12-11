@@ -37,7 +37,7 @@ class SessionGateTest {
         assertFalse(gate.parkIfNeeded(DeepLink.Swipe))
         gate.active = Session(false)
         assertFalse(gate.parkIfNeeded(DeepLink.Swipe))
-        assertNull(gate.parked.value)
+        assertNull(gate.parked)
     }
 
     @Test

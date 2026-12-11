@@ -22,10 +22,8 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -125,39 +123,6 @@ fun NoPhotosFoundPage(onOpenSettings: () -> Unit, onRetry: () -> Unit, modifier:
         }
         Button(onClick = onOpenSettings, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.open_settings)) }
         TextButton(onClick = onRetry) { Text(stringResource(R.string.try_again)) }
-    }
-}
-
-/**
- * Why to allow "Media management" (API 31+, SP2): without it Android shows a confirm dialog for every batch the app
- * trashes or moves. Optional; the app works without it.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun ManageMediaSheet(onAllow: () -> Unit, onDismiss: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(start = Spacing.xxl, end = Spacing.xxl, bottom = Spacing.xxl),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md),
-        ) {
-            Text(
-                stringResource(R.string.access_manage_media_title),
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.semantics { heading() },
-            )
-            Text(
-                stringResource(R.string.access_manage_media_body),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.End)) {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.not_now)) }
-                Button(onClick = onAllow) { Text(stringResource(R.string.access_manage_media_allow)) }
-            }
-        }
     }
 }
 

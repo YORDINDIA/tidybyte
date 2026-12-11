@@ -419,29 +419,6 @@
     "ar": "تم تنظيف %1$s حتى الآن",
     "he": "נוקו %1$s עד כה"
   },
-  "widget_shortcut_storage": {
-    "en": "Storage",
-    "hi": "स्टोरेज",
-    "bn": "স্টোরেজ",
-    "ta": "சேமிப்பகம்",
-    "te": "నిల్వ",
-    "mr": "स्टोरेज",
-    "gu": "સ્ટોરેજ",
-    "kn": "ಸಂಗ್ರಹಣೆ",
-    "ml": "സ്റ്റോറേജ്",
-    "pa": "ਸਟੋਰੇਜ",
-    "es": "Almacenamiento",
-    "fr": "Stockage",
-    "de": "Speicher",
-    "pt-BR": "Armazenamento",
-    "it": "Archiviazione",
-    "ja": "ストレージ",
-    "ko": "저장 공간",
-    "zh-Hans": "存储空间",
-    "ru": "Хранилище",
-    "ar": "التخزين",
-    "he": "אחסון"
-  },
   "widget_shortcut_activity": {
     "en": "Activity",
     "hi": "गतिविधि",
@@ -487,28 +464,5 @@
     "ru": "Свайп",
     "ar": "سحب",
     "he": "החלקה"
-  },
-  "widget_shortcut_cleanup": {
-    "en": "Cleanup",
-    "hi": "क्लीनअप",
-    "bn": "পরিষ্কার",
-    "ta": "சுத்தம்",
-    "te": "క్లీన్అప్",
-    "mr": "क्लीनअप",
-    "gu": "ક્લીનઅપ",
-    "kn": "ಕ್ಲೀನ್ಅಪ್",
-    "ml": "ക്ലീനപ്പ്",
-    "pa": "ਸਫ਼ਾਈ",
-    "es": "Limpieza",
-    "fr": "Nettoyage",
-    "de": "Bereinigung",
-    "pt-BR": "Limpeza",
-    "it": "Pulizia",
-    "ja": "クリーンアップ",
-    "ko": "정리",
-    "zh-Hans": "清理",
-    "ru": "Очистка",
-    "ar": "التنظيف",
-    "he": "ניקוי"
   }
 }

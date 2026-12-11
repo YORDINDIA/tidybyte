@@ -203,7 +203,7 @@ class ExitGateTest {
         parkStorage()
         composeRule.onNodeWithText(text(R.string.cancel)).performClick()
         composeRule.runOnIdle {
-            assertNull(gate.parked.value)
+            assertNull(gate.parked)
             assertFalse(dialogShown())
         }
         // Later the user deletes the marks from the review screen.

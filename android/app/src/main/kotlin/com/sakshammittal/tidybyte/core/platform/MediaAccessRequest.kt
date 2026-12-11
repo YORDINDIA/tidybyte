@@ -51,7 +51,7 @@ class MediaAccessRequest internal constructor() {
     var ask by mutableStateOf(PermissionAsk.NotAsked)
         internal set
 
-    /** True while the system dialog is open; a second request waits for it. */
+    /** True while the system dialog is open; a second request waits for it. Saved across rotation. */
     var requesting by mutableStateOf(false)
         internal set
 

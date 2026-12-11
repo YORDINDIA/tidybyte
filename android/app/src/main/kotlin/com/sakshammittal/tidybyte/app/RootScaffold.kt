@@ -1,6 +1,7 @@
 package com.sakshammittal.tidybyte.app
 
 import android.content.res.Resources
+import androidx.activity.compose.LocalActivity
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.ColumnScope
@@ -130,7 +131,7 @@ fun RootScaffold(navigator: Navigator, modifier: Modifier = Modifier, access: Ac
     }
 }
 
-/** One screen per route. Each feature story replaces its placeholder here. */
+/** One screen per route. */
 @Composable
 private fun Destination(route: Route, navigator: Navigator, access: AccessGateState?) {
     val back = navigator::pop
@@ -148,7 +149,8 @@ private fun Destination(route: Route, navigator: Navigator, access: AccessGateSt
                 snackbar = snackbar,
             )
         }
-        is Route.SwipeSession -> Gated(access, emptyLibraryPages = true) {
+        // No empty-library pages: trashing the last visible item must end on the session's own completion screen.
+        is Route.SwipeSession -> Gated(access) {
             val c = LocalAppContainer.current
             val app = LocalContext.current.applicationContext
             if (route.deckKey == MotionReviewViewModel.DECK) {
@@ -246,7 +248,11 @@ private fun Destination(route: Route, navigator: Navigator, access: AccessGateSt
         }
         Route.Onboarding -> {
             val c = LocalAppContainer.current
-            OnboardingScreen(c.access, access?.request, c.preferences, c.appScope, onDone = back, gesturePreview = { SwipeGesturePreview() })
+            val settings by c.preferences.settings.collectAsStateWithLifecycle(null)
+            OnboardingScreen(
+                c.access, access?.request, c.preferences, c.appScope, onDone = back,
+                gesturePreview = { SwipeGesturePreview(reduced = reduceSwipeMotion(settings?.reduceSwipeMotion, LocalContext.current)) },
+            )
         }
         Route.GooglePhotos -> {
             val c = LocalAppContainer.current
@@ -297,9 +303,7 @@ private fun ColumnScope.SwipeHomeBanners(c: AppContainer, access: AccessGateStat
         if (seen != null) {
             LimitedAccessBanner(onSelectMore = access.request::request, modifier = gutter, firstTime = !seen)
             // iOS marks the longer text read when the banner leaves the screen, so the user can read it first.
-            DisposableEffect(Unit) {
-                onDispose { if (!seen) c.appScope.launch { c.preferences.set(PrefKeys.hasSeenLimitedLibraryNotice, true) } }
-            }
+            if (!seen) OnLeave { c.appScope.launch { c.preferences.set(PrefKeys.hasSeenLimitedLibraryNotice, true) } }
         }
     }
     val queued by c.moves.queuedCount.collectAsStateWithLifecycle(0)
@@ -327,9 +331,21 @@ internal fun moveNotice(res: Resources, result: MutationResult): String? = when 
     else -> null
 }
 
+/**
+ * Runs [onLeave] when this leaves the composition, but not when the activity is recreated for a configuration change
+ * (rotation, locale, dark mode): the screen never left then (iOS `onDisappear`).
+ */
+@Composable
+internal fun OnLeave(onLeave: () -> Unit) {
+    val activity = LocalActivity.current
+    DisposableEffect(Unit) {
+        onDispose { if (activity?.isChangingConfigurations != true) onLeave() }
+    }
+}
+
 private val AccessGateState?.isPartial: Boolean get() = this?.access?.media == MediaAccess.Partial
 
-/** One Cleanup tool. Each story replaces its placeholder branch. */
+/** One Cleanup tool. */
 @Composable
 private fun ToolDestination(tool: CleanupTool, navigator: Navigator, access: AccessGateState?) {
     val c = LocalAppContainer.current

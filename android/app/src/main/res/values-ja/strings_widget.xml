@@ -16,8 +16,6 @@
     </plurals>
     <string name="widget_row_detail">%1$s、%2$s</string>
     <string name="widget_freed">これまでに%1$sをクリーンアップしました</string>
-    <string name="widget_shortcut_storage">ストレージ</string>
     <string name="widget_shortcut_activity">アクティビティ</string>
     <string name="widget_shortcut_swipe">スワイプ</string>
-    <string name="widget_shortcut_cleanup">クリーンアップ</string>
 </resources>

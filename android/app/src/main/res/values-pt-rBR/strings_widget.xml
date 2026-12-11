@@ -20,8 +20,6 @@
     </plurals>
     <string name="widget_row_detail">%1$s, %2$s</string>
     <string name="widget_freed">%1$s liberados até agora</string>
-    <string name="widget_shortcut_storage">Armazenamento</string>
     <string name="widget_shortcut_activity">Atividade</string>
     <string name="widget_shortcut_swipe">Deslizar</string>
-    <string name="widget_shortcut_cleanup">Limpeza</string>
 </resources>

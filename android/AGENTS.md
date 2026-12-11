@@ -84,7 +84,7 @@ All packages are under `com.sakshammittal.tidybyte`, in `app/src/main/kotlin/com
 | Package | Contents |
 |---|---|
 | `app` | `TidyApplication`, `MainActivity` (an `AppCompatActivity`), `AppContainer` (manual DI), the root scaffold |
-| `app.navigation` | `Routes.kt`, deep links, session gate, ID handoff |
+| `app.navigation` | `Route.kt`, deep links, session gate, ID handoff |
 | `core.media` (`.api`, `.consent`) | MediaStore queries, asset keys, detection rules, trash, moves, access |
 | `core.data` (`.api`, `.db`, `.prefs`, `.scan`) | Room, DataStore preferences, saved scans, cleanup ledger, compression journal |
 | `core.analysis` (`.api`, `.image`) | Image math, hashes, LiteRT embedder, ML Kit wrappers, quality score |
@@ -107,7 +107,7 @@ These files are frozen after Wave 0:
 
 - `settings.gradle.kts`, `gradle/libs.versions.toml`, `app/build.gradle.kts`
 - Every `AndroidManifest.xml`
-- `Routes.kt` and `AppContainer.kt`
+- `Route.kt` and `AppContainer.kt`
 - The Room entities and `TidyDatabase`
 - The theme (`core.designsystem` theme files)
 - Every `*.api` package

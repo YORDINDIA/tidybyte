@@ -4,9 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 
 /**
- * Changes [state] for tab taps, pushes, back and deep links (iOS `AppNavigation`). Deep links except
- * Activity go through [gate]: while a swipe session holds unconfirmed marks, a link is parked and the
- * session shows its exit dialog (PRD §2.5, §7).
+ * Changes [state] for tab taps, pushes, back and deep links (iOS `AppNavigation`). Every deep link goes
+ * through [gate]: while a swipe session holds unconfirmed marks, a link is parked and the session shows its
+ * exit dialog (PRD §2.5, §7; SAFE-15).
  */
 class Navigator(val state: NavigationState, private val gate: SessionGate) {
     /**
@@ -43,14 +43,10 @@ class Navigator(val state: NavigationState, private val gate: SessionGate) {
      * also reset that stack (iOS `requestSwipeDismissal`); the gate has already confirmed nothing is pending.
      */
     fun handle(link: DeepLink) {
-        // Activity is not gated (iOS AppNavigation.showActivity): it replaces only the Storage stack, which
-        // never hosts a swipe session, so no unconfirmed mark is lost.
-        if (link != DeepLink.Activity && gate.parkIfNeeded(link)) {
-            // The exit dialog belongs to the session's screen: show the tab that hosts it.
-            Tab.entries.firstOrNull { tab -> state.stacks.getValue(tab).any { it is Route.SwipeSession } }
-                ?.let { state.selected = it }
-            return
-        }
+        // Activity is gated too: the Storage tab can host a swipe session (Storage decks, a tool's Review in Swipe),
+        // and resetting its stack would drop the session's marks. The active session is the selected tab's top
+        // screen, so its exit dialog is already on screen.
+        if (gate.parkIfNeeded(link)) return
         when (link) {
             DeepLink.Storage -> {
                 reset(Tab.Swipe)

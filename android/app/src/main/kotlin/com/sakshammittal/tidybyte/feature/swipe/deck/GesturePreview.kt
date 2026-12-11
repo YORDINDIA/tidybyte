@@ -35,7 +35,6 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
@@ -75,10 +74,11 @@ private const val LOOP_MS = 7200
 /**
  * The first-run gesture demo (PRD §6.4): the real card shape and stamps on a demo photo, swiped toward delete, album
  * and keep in a loop. The legend under it always shows the three gestures and lights the one that runs. [reduced]
- * (Reduce Swipe Motion) keeps the card still: the legend alone explains the gestures. It mirrors in RTL.
+ * (Reduce Swipe Motion) keeps the card still: the legend alone explains the gestures. It mirrors in RTL. [reduced] has
+ * no default, so every caller passes the in-app setting through `reduceSwipeMotion`.
  */
 @Composable
-fun SwipeGesturePreview(modifier: Modifier = Modifier, reduced: Boolean = reduceSwipeMotion(null, LocalContext.current)) {
+fun SwipeGesturePreview(reduced: Boolean, modifier: Modifier = Modifier) {
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val density = LocalDensity.current
     val travel = with(density) { DEMO_DRAG_DP.dp.toPx() }
