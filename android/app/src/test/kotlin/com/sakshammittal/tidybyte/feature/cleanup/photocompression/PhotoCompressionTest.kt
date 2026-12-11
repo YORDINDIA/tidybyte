@@ -5,6 +5,8 @@ import android.media.MediaFormat
 import androidx.exifinterface.media.ExifInterface
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.sakshammittal.tidybyte.core.analysis.motion.MotionPhotoFixtures
+import com.sakshammittal.tidybyte.core.analysis.motion.MotionPhotoFixtures.ArraySource
 import com.sakshammittal.tidybyte.core.data.db.CompressionOutcome
 import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
 import com.sakshammittal.tidybyte.core.data.prefs.Preferences
@@ -79,9 +81,13 @@ class PhotoCompressionTest {
 
     private val compressor = FakeCompressor()
 
-    private fun model(runner: CompressionRunner, handle: SavedStateHandle = SavedStateHandle()) = PhotoCompressionViewModel(
+    private fun model(
+        runner: CompressionRunner,
+        handle: SavedStateHandle = SavedStateHandle(),
+        photoCompressor: PhotoCompressor = compressor,
+    ) = PhotoCompressionViewModel(
         handle, f.repo, CleanupDeleteFlow(f.repo, f.access, f.mutations, FakeCleanupLedger()), appScope, runner, preferences,
-        compressor, tmp.newFolder(),
+        photoCompressor, tmp.newFolder(),
     ).also { vm -> until { vm.visible.value != null && vm.presets.value.default == PhotoPreset.High } }
 
     /** The DataStore and the journal answer on IO; the ViewModel takes them on the main looper. */
@@ -108,6 +114,54 @@ class PhotoCompressionTest {
         val video = mediaItem(2, "VID_2.mp4", mimeType = "video/mp4", sizeBytes = 9_000_000)
         val motion = photo(3, 4.0, "PXL_20260101.MP.jpg")
         assertEquals(listOf(plain), PhotoCompressionPolicy.listed(listOf(plain, video, motion)))
+    }
+
+    /** The XMP marks a Motion Photo whatever the name, also when the video cannot be located. */
+    @Test
+    fun embeddedMotionIsFoundFromTheXmpAlone() {
+        val video = MotionPhotoFixtures.video(64)
+        val pixel = MotionPhotoFixtures.pixelFile(video)
+        val container = MotionPhotoFixtures.jpeg(MotionPhotoFixtures.seedXmp(video.size.toLong())) + video
+        val flaggedNoVideo = MotionPhotoFixtures.jpeg(MotionPhotoFixtures.xmp(attrs = """GCamera:MotionPhoto="1""""))
+        val otherXmp = MotionPhotoFixtures.jpeg(MotionPhotoFixtures.xmp(attrs = """GCamera:MotionPhoto="0""""))
+        listOf(pixel, container, flaggedNoVideo).forEach { assertTrue(PhotoCompressionPolicy.embedsMotion(ArraySource(it))) }
+        listOf(otherXmp, MotionPhotoFixtures.jpeg(null), jpegBytes(40)).forEach { assertFalse(PhotoCompressionPolicy.embedsMotion(ArraySource(it))) }
+    }
+
+    /**
+     * A Motion Photo renamed to `holiday.jpg` passes the name rule and is listed. With Replace Originals on, the real
+     * codec reads its XMP and fails the item before any decode: no copy is saved and the original is never trashed.
+     */
+    @Test
+    fun aRenamedMotionPhotoFailsAndKeepsItsOriginal() {
+        val motion = photo(1, 3.0, "holiday.jpg")
+        assertEquals(listOf(motion), PhotoCompressionPolicy.listed(listOf(motion)))
+        val items = runBlocking { f.seed(motion) }
+        f.store.files.getValue(items[0].key).writeBytes(decodableMotionPhoto(MotionPhotoFixtures.video(4_096)))
+        val runner = f.runner()
+        val vm = model(runner, photoCompressor = PhotoCodec(f.app, PhotoFormat.Jpeg))
+        assertEquals(listOf(items[0].key), keys(vm))
+        assertTrue(vm.deleteOriginals.value)
+
+        vm.compress(items)
+        runBlocking { f.settle(runner) }
+        until { vm.session.progress.value?.phase == Phase.Done && vm.rows.value[items[0].key] != null }
+        assertEquals(0, f.trashed(items[0].key))
+        assertEquals(CompressionRow.Failed, vm.rows.value[items[0].key])
+        assertEquals(listOf(CompressionOutcome.Failed), runBlocking { f.rows() }.map { it.outcome })
+        assertTrue(runBlocking { f.rows() }.none { it.saveAttempted || it.replacementKey != null })
+        assertEquals(setOf(items[0].key), f.store.files.keys)
+        assertEquals(emptyList<Any>(), f.mutations.calls)
+    }
+
+    /** A real, decodable JPEG with a Pixel Motion Photo XMP APP1 after SOI, and [video] after EOI. */
+    private fun decodableMotionPhoto(video: ByteArray): ByteArray {
+        val jpeg = jpegBytes(200)
+        val xmp = MotionPhotoFixtures.xmp(attrs = """GCamera:MicroVideo="1" GCamera:MicroVideoOffset="${video.size}"""")
+        val payload = "http://ns.adobe.com/xap/1.0/\u0000".toByteArray(Charsets.US_ASCII) + xmp.toByteArray(Charsets.UTF_8)
+        val size = payload.size + 2
+        val app1 = byteArrayOf(0xFF.toByte(), 0xE1.toByte(), (size shr 8).toByte(), size.toByte()) + payload
+        return jpeg.copyOfRange(0, 2) + app1 + jpeg.copyOfRange(2, jpeg.size) + video
     }
 
     @Test

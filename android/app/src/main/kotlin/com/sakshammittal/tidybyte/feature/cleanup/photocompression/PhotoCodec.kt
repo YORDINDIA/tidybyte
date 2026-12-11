@@ -4,6 +4,8 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import androidx.heifwriter.HeifWriter
+import com.sakshammittal.tidybyte.core.analysis.motion.ByteSource
+import com.sakshammittal.tidybyte.core.analysis.motion.withMotionBytes
 import com.sakshammittal.tidybyte.core.data.db.CompressionMediaType
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.write.MediaWriter
@@ -22,12 +24,23 @@ import kotlinx.coroutines.withContext
  * The photo encoder on the device (D6, iOS `PhotoCompressionService.encode`). ImageDecoder decodes the photo upright
  * and scaled in one bitmap; then HeifWriter writes HEIF, or the bitmap writes JPEG. A HEIF copy gets the EXIF dates
  * and GPS here, because ExifInterface cannot write HEIF afterwards; a JPEG copy gets them from the writer.
+ *
+ * Before any decode, the XMP of the original is read with [openBytes]: a file marked as a Motion Photo fails here, whatever
+ * its name, because a still copy would lose its video. [openBytes] throws when the bytes cannot be opened.
  */
-class PhotoCodec(private val context: Context, private val format: PhotoFormat) : PhotoCompressor {
+class PhotoCodec(
+    private val context: Context,
+    private val format: PhotoFormat,
+    private val openBytes: (MediaItem, (ByteSource) -> Boolean) -> Boolean = { item, block -> context.withMotionBytes(item, block) },
+) : PhotoCompressor {
     private val writer = MediaWriter(context)
 
     override suspend fun compress(original: MediaItem, preset: PhotoPreset, out: File): String? = withContext(Dispatchers.Default) {
         if (PhotoCompressionPolicy.knownAnimationFormat(original)) throw IOException("Animation cannot be compressed as a still image")
+        // The name rule (MediaQueries.isMotionPhoto) misses a renamed Motion Photo: check the bytes themselves.
+        if (withContext(Dispatchers.IO) { openBytes(original, PhotoCompressionPolicy::embedsMotion) }) {
+            throw IOException("A Motion Photo cannot be compressed as a still image")
+        }
         try {
             val exif = if (format == PhotoFormat.Heic || preset.targetBytes != null) exifOf(original) else null
             val target = preset.targetBytes

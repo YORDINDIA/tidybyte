@@ -6,6 +6,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.sakshammittal.tidybyte.R
+import com.sakshammittal.tidybyte.core.analysis.motion.ByteSource
+import com.sakshammittal.tidybyte.core.analysis.motion.MotionPhotoParser
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaQueries
 import com.sakshammittal.tidybyte.core.platform.Formatters
@@ -85,6 +87,17 @@ object PhotoCompressionPolicy {
     internal fun knownAnimationFormat(item: MediaItem): Boolean =
         item.mimeType.lowercase() in animationTypes ||
             item.displayName.substringAfterLast('.', "").lowercase() in animationExtensions
+
+    /**
+     * True when the XMP of [source] marks it as a Motion Photo (Pixel `MicroVideo`, `MotionPhoto` or a `MotionPhoto`
+     * container item), even when the video cannot be located. Wider than [MotionPhotoParser.parse] on purpose: a doubt
+     * keeps the original. Only the header before the image data is read.
+     */
+    fun embedsMotion(source: ByteSource): Boolean {
+        val xmp = MotionPhotoParser.xmpSegment(source)?.xmp ?: return false
+        return MotionPhotoParser.value(xmp, "MotionPhoto") == "1" || MotionPhotoParser.value(xmp, "MicroVideo") == "1" ||
+            MotionPhotoParser.containerItems(xmp).any { MotionPhotoParser.value(it, "Semantic") == "MotionPhoto" }
+    }
 
     /** The list without Show All: 2 MB or more and not HEIF, AVIF or WebP. An unknown size (0) shows only with Show All. */
     fun shrinks(item: MediaItem): Boolean = item.sizeBytes >= MIN_BYTES && !isEfficient(item)
