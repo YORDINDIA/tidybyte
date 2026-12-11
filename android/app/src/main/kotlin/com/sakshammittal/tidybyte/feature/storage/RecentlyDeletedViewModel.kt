@@ -16,6 +16,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -32,7 +33,8 @@ data class RecentlyDeletedState(
     /** Items the last Restore put back. Zero after a cancelled dialog. */
     val restored: Int = 0,
 ) {
-    val totalBytes: Long get() = rows.sumOf { maxOf(0L, it.item.sizeBytes) }
+    /** Null when a size is unknown, so the total shows "Size unknown" (SAFE-19). */
+    val totalBytes: Long? get() = knownTotal(rows.map { it.item })
 }
 
 /**
@@ -70,7 +72,8 @@ class RecentlyDeletedViewModel(
 
     init {
         if (handle.get<Any>(SELECTED_KEY) is List<*>) saveSelection(selected.value)
-        viewModelScope.launch { reload() }
+        // epoch is a StateFlow, so the first read starts at once. A trash or restore elsewhere reads again.
+        viewModelScope.launch { media.epoch.collectLatest { reload() } }
     }
 
     fun toggle(key: String) {

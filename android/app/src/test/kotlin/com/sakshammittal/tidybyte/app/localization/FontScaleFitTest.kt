@@ -248,7 +248,6 @@ class FontScaleFitTest {
             stats = LibraryStats.build(library, 10_000_000, storageDevice).copy(buckets = wins),
             byYear = StorageBucketer.byYear(library),
             bySource = StorageBucketer.bySource(library),
-            sizeUnknown = false,
         )
         val today = LocalDate.now().toEpochDay()
         val state = StorageDashboardState(

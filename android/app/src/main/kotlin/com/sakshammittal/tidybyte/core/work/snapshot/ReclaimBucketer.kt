@@ -33,7 +33,8 @@ object ReclaimBucketer {
         }
     }
 
-    private fun kindOf(item: MediaItem, largeFileThresholdBytes: Long): ReclaimKind? = when {
+    /** The bucket [item] counts in, or null when it is in none. */
+    internal fun kindOf(item: MediaItem, largeFileThresholdBytes: Long): ReclaimKind? = when {
         MediaQueries.isScreenshot(item) -> ReclaimKind.Screenshots
         MediaQueries.isMotionPhoto(item) -> ReclaimKind.MotionPhotos
         item.isVideo && item.sizeBytes > LARGE_VIDEO_BYTES -> ReclaimKind.LargeVideos

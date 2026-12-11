@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -42,7 +44,8 @@ private val CellShape = RoundedCornerShape(4.dp)
 
 /**
  * Square thumbnails, 110 dp or wider, keyed by asset key. A tap toggles selection: a primary ring and a
- * filled check when selected, an open circle when not. Favorites show a heart.
+ * filled check when selected, an open circle when not. Favorites show a heart. [header] spans the full width above
+ * the cells; [caption] goes under each cell.
  */
 @Composable
 fun MediaGrid(
@@ -53,6 +56,8 @@ fun MediaGrid(
     modifier: Modifier = Modifier,
     state: LazyGridState = rememberLazyGridState(),
     contentPadding: PaddingValues = PaddingValues(Spacing.lg),
+    header: (@Composable () -> Unit)? = null,
+    caption: (@Composable (MediaItem) -> Unit)? = null,
 ) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(110.dp),
@@ -62,8 +67,18 @@ fun MediaGrid(
         horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
         verticalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
+        if (header != null) {
+            item(span = { GridItemSpan(maxLineSpan) }, contentType = "header") { header() }
+        }
         items(items, key = { it.key }, contentType = { "media" }) { item ->
-            MediaGridCell(item, loader, item.key in selectedKeys) { onToggle(item) }
+            if (caption == null) {
+                MediaGridCell(item, loader, item.key in selectedKeys) { onToggle(item) }
+            } else {
+                Column {
+                    MediaGridCell(item, loader, item.key in selectedKeys) { onToggle(item) }
+                    caption(item)
+                }
+            }
         }
     }
 }

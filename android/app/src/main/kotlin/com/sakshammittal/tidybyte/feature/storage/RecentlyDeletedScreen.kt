@@ -1,47 +1,33 @@
 package com.sakshammittal.tidybyte.feature.storage
 
 import android.content.res.Configuration
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.designsystem.component.EmptyState
-import com.sakshammittal.tidybyte.core.designsystem.component.MediaThumbnail
+import com.sakshammittal.tidybyte.core.designsystem.component.MediaGrid
 import com.sakshammittal.tidybyte.core.designsystem.component.ToolScaffold
 import com.sakshammittal.tidybyte.core.designsystem.component.ToolState
 import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
@@ -51,7 +37,6 @@ import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
-import com.sakshammittal.tidybyte.core.platform.Formatters
 import kotlinx.coroutines.CoroutineScope
 
 /**
@@ -116,26 +101,24 @@ fun RecentlyDeletedContent(
 
 @Composable
 private fun TrashGrid(state: RecentlyDeletedState, thumbnails: ThumbnailLoader, onToggle: (String) -> Unit) {
-    LazyVerticalGrid(
-        columns = GridCells.Adaptive(112.dp),
+    val rows = remember(state.rows) { state.rows.associateBy { it.item.key } }
+    MediaGrid(
+        items = remember(state.rows) { state.rows.map { it.item } },
+        loader = thumbnails,
+        selectedKeys = state.selected,
+        onToggle = { onToggle(it.key) },
         modifier = Modifier.fillMaxSize().testTag(TRASH_GRID_TAG),
-        contentPadding = PaddingValues(Spacing.lg),
-        verticalArrangement = Arrangement.spacedBy(Spacing.md),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
-    ) {
-        item(span = { GridItemSpan(maxLineSpan) }) { Header(state) }
-        items(state.rows, key = { it.item.key }) { row ->
-            TrashCell(row, selected = row.item.key in state.selected, thumbnails = thumbnails, onToggle = onToggle)
-        }
-    }
+        header = { Header(state) },
+        caption = { item -> rows[item.key]?.let { TrashCaption(it) } },
+    )
 }
 
 @Composable
 private fun Header(state: RecentlyDeletedState) {
     val count = state.rows.size
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+    Column(Modifier.padding(bottom = Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         Text(
-            pluralStringResource(R.plurals.storage_trash_detail, count, count, Formatters.fileSize(LocalContext.current, state.totalBytes)),
+            pluralStringResource(R.plurals.storage_trash_detail, count, count, totalText(state.totalBytes)),
             style = MaterialTheme.typography.titleMedium,
         )
         Text(
@@ -152,26 +135,11 @@ private fun Header(state: RecentlyDeletedState) {
     }
 }
 
+/** The size and days left under a cell. */
 @Composable
-private fun TrashCell(row: TrashRow, selected: Boolean, thumbnails: ThumbnailLoader, onToggle: (String) -> Unit) {
-    val key = row.item.key
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .aspectRatio(1f)
-                .clip(RoundedCornerShape(12.dp))
-                .then(if (selected) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp)) else Modifier)
-                .toggleable(value = selected, role = Role.Checkbox, onValueChange = { onToggle(key) }),
-        ) {
-            MediaThumbnail(row.item, thumbnails, Modifier.fillMaxSize())
-            Checkbox(
-                checked = selected,
-                onCheckedChange = null,
-                modifier = Modifier.align(Alignment.TopStart).padding(Spacing.xs),
-            )
-        }
-        Text(Formatters.fileSize(LocalContext.current, row.item.sizeBytes), style = MaterialTheme.typography.labelLarge)
+private fun TrashCaption(row: TrashRow) {
+    Column(Modifier.padding(top = Spacing.xs, bottom = Spacing.sm)) {
+        Text(totalText(row.item.sizeBytes.takeIf { it > 0 }), style = MaterialTheme.typography.labelLarge)
         Text(
             expiryText(row),
             style = MaterialTheme.typography.labelMedium,
