@@ -313,6 +313,7 @@ struct SessionCompletionView: View {
                             ForEach(deletionReviewAssets.prefix(10)) { asset in
                                 AsyncThumbnailView(
                                     assetId: asset.id,
+                                    modificationDate: asset.modificationDate,
                                     photoService: viewModel.photoService,
                                     targetSize: CGSize(width: 140, height: 140)
                                 )

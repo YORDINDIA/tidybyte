@@ -121,8 +121,8 @@ actor PhotoLibraryService {
         case .assets(let ids):
             for id in ids { await ImageCache.shared.removeAllVariants(of: id) }
         case .unknown:
-            // Thumbnails are cached by id alone, with no modification date to
-            // tell an edited asset apart, so these do go.
+            // Some callers (album covers and compression history) only have an
+            // id, so an unclassified change still invalidates all thumbnails.
             await ImageCache.shared.removeAll()
         }
         onLibraryChange?()
@@ -529,12 +529,21 @@ actor PhotoLibraryService {
     func loadThumbnailWithQuality(
         for assetId: String,
         size: CGSize = CGSize(width: 200, height: 200),
-        contentMode: PHImageContentMode = .aspectFill
+        contentMode: PHImageContentMode = .aspectFill,
+        fallbackToLocalDecode: Bool = false
     ) async -> (image: UIImage?, isDegraded: Bool) {
         guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [assetId], options: allAssetsFetchOptions()).firstObject else {
             return (nil, false)
         }
-        return await loadThumbnailWithQuality(for: asset, size: size, contentMode: contentMode)
+        let fast = await loadThumbnailWithQuality(for: asset, size: size, contentMode: contentMode)
+        guard fast.image == nil, fallbackToLocalDecode, !Task.isCancelled else { return fast }
+        // A locally available photo may not have a fast rendition yet. Only
+        // mounted views request this bounded fallback; batch scans stay fast,
+        // and an iCloud-only photo cannot trigger an additional download.
+        return await requestImageWithQuality(
+            for: asset, targetSize: size, contentMode: contentMode,
+            deliveryMode: .highQualityFormat, resizeMode: .exact, allowsNetworkAccess: false
+        )
     }
 
     func loadThumbnailWithQuality(

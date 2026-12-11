@@ -104,6 +104,8 @@ struct TidybyteApp: App {
             #if DEBUG
             if ProcessInfo.processInfo.arguments.contains("-uitest-delete-hit-target") {
                 SelectToggleHitFixture()
+            } else if let layout = UserDefaults.standard.string(forKey: "uitest-photo-review") {
+                PhotoReviewFixture(isRightToLeft: layout == "rtl", editsPhoto: layout == "edit")
             } else if let example = UserDefaults.standard.string(forKey: "uitest-review-accessibility") {
                 ReviewAccessibilityFixture(example: example)
             } else {

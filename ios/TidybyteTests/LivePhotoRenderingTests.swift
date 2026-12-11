@@ -140,6 +140,35 @@ final class LivePhotoRenderingTests: XCTestCase {
         await ImageCache.shared.removeAllVariants(of: id)
     }
 
+    func testMountedThumbnailRefreshesWhenModificationDateChangesWithTheSameID() async throws {
+        let state = ThumbnailState()
+        let id = UUID().uuidString
+        let original = Date(timeIntervalSince1970: 1_000)
+        let edited = Date(timeIntervalSince1970: 1_001)
+        state.modificationDate = original
+        let originalKey = ImageCache.key(for: id, modificationDate: original, size: state.size)
+        await ImageCache.shared.setImage(solid(.red), for: originalKey)
+
+        let window = try window(showing: MountedThumbnail(state: state, assetId: id))
+        defer { window.isHidden = true }
+        let host = try XCTUnwrap(window.rootViewController?.view)
+        func waitForColor(channel: Int) async -> Bool {
+            await waitForLayout {
+                let pixel = self.samplePixel(host, at: CGPoint(x: host.bounds.midX, y: host.bounds.midY))
+                return pixel[channel] > 200 && (0..<3).allSatisfy { $0 == channel || pixel[$0] < 60 }
+            }
+        }
+
+        let originalAppeared = await waitForColor(channel: 0)
+        XCTAssertTrue(originalAppeared)
+        let editedKey = ImageCache.key(for: id, modificationDate: edited, size: state.size)
+        await ImageCache.shared.setImage(solid(.blue), for: editedKey)
+        state.modificationDate = edited
+        let editedAppeared = await waitForColor(channel: 2)
+        XCTAssertTrue(editedAppeared, "Same asset ID must render the edited image")
+        await ImageCache.shared.removeAllVariants(of: id)
+    }
+
     func testOuterCardPlaybackActionActivatesOnlyForLeadingLivePhotosAndVideos() async throws {
         for isTop in [false, true] {
             for type in [MediaType.photo, .video] {
@@ -225,13 +254,14 @@ private struct MountedCanvas: View {
 private final class ThumbnailState {
     var size = CGSize(width: 96, height: 96)
     var mode = ContentMode.fill
+    var modificationDate: Date?
 }
 
 private struct MountedThumbnail: View {
     let state: ThumbnailState
     let assetId: String
     var body: some View {
-        AsyncThumbnailView(assetId: assetId, photoService: .shared, targetSize: state.size, contentMode: state.mode)
+        AsyncThumbnailView(assetId: assetId, modificationDate: state.modificationDate, photoService: .shared, targetSize: state.size, contentMode: state.mode)
             .frame(width: 72, height: 72)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .ignoresSafeArea()
