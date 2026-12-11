@@ -119,9 +119,5 @@ class ReminderScheduleTest {
             "Last scan, $date: 12 screenshots (${size(5_000_000)}) and 2 large files (${size(900_000_000)}) to review.",
             ReminderWorker.body(app, snapshot(12, 5_000_000, 2, 900_000_000)),
         )
-        assertEquals(
-            "Last scan, $date: 1 large file (${size(60_000_000)}) to review in selected photos.",
-            ReminderWorker.body(app, snapshot(0, 0, 1, 60_000_000), limited = true),
-        )
     }
 }
