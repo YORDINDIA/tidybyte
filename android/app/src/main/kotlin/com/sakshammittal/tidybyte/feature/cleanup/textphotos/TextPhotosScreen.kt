@@ -90,7 +90,10 @@ internal fun TextPhotosScreen(
     onSelectMore: () -> Unit = {},
 ) {
     val accessState by access.state.collectAsStateWithLifecycle()
-    val phase = rememberToolPhase(scans, TextPhotosViewModel.TOOL, vm.resultCount)
+    val toolPhase = rememberToolPhase(scans, TextPhotosViewModel.TOOL, vm.resultCount)
+    val newScan by vm.newScan.collectAsStateWithLifecycle()
+    // "New Scan" shows the start screen again over the saved result.
+    val phase = if (newScan && (toolPhase == ToolPhase.Results || toolPhase == ToolPhase.Empty)) ToolPhase.Idle else toolPhase
     val visible by vm.visible.collectAsStateWithLifecycle()
     val age by vm.age.collectAsStateWithLifecycle()
     val sort by vm.sort.collectAsStateWithLifecycle()
@@ -124,7 +127,7 @@ internal fun TextPhotosScreen(
             onSelectAll = { vm.selectAll(rows) },
             onDeselectAll = { vm.deselectAll(rows) },
             onDelete = { vm.delete.request(listOf(it)) },
-            onNewScan = vm::reload,
+            onNewScan = vm::showNewScan,
         )
     }
 }

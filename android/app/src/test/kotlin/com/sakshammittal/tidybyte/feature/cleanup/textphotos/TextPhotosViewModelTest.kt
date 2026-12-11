@@ -26,6 +26,8 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -67,6 +69,21 @@ class TextPhotosViewModelTest {
         media.emitChange(removedKeys = library.map { it.key }.toSet())
         assertEquals(3, vm.visible.value!!.size)
         assertEquals(3, scans.counts.value[CleanupTool.TextPhotos])
+    }
+
+    /** New Scan goes back to the start screen without scanning (iOS `discardForNewScan`); the next scan clears it. */
+    @Test
+    fun newScanShowsTheStartScreenUntilTheNextScan() {
+        val handle = SavedStateHandle()
+        val vm = scanned(handle)
+        val saves = tick
+        vm.showNewScan()
+        assertTrue(vm.newScan.value)
+        assertEquals(saves, tick)
+        assertTrue(TextPhotosViewModel(handle, scans, media, access, flow, scope, TextPhotoScanner { null }) { scannedAt }.newScan.value)
+        vm.reload()
+        assertFalse(vm.newScan.value)
+        assertEquals(saves + 1, tick)
     }
 
     /**

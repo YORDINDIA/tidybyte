@@ -38,6 +38,9 @@ class TextPhotosViewModel(
 ) {
     val age: StateFlow<TextPhotoAge> = handle.getStateFlow(AGE, TextPhotoPolicy.defaultAge)
 
+    /** "New Scan" was tapped: the screen shows the start screen over the saved result (iOS `discardForNewScan`). */
+    val newScan: StateFlow<Boolean> = handle.getStateFlow(NEW_SCAN, false)
+
     /** Photos the scan could not load, and photos whose text recognition failed. */
     val skipped: StateFlow<Int> = saved.map { it?.value?.skipped ?: 0 }.stateIn(viewModelScope, SharingStarted.Eagerly, 0)
     val failed: StateFlow<Int> = saved.map { it?.value?.failed ?: 0 }.stateIn(viewModelScope, SharingStarted.Eagerly, 0)
@@ -68,8 +71,13 @@ class TextPhotosViewModel(
         if (saved.value != null) recordCount()
     }
 
-    /** Start Scan, Try Again, Scan Again and New Scan. */
+    fun showNewScan() {
+        handle[NEW_SCAN] = true
+    }
+
+    /** Start Scan and Try Again. */
     override fun reload() {
+        handle[NEW_SCAN] = false
         val media = media
         val scanner = scanner
         val clock = clock
@@ -92,5 +100,6 @@ class TextPhotosViewModel(
         /** One result: the age is a view filter, not a scan setting. Bump when the result changes meaning. */
         const val STAMP = "v1"
         private const val AGE = "textPhotos.age"
+        private const val NEW_SCAN = "textPhotos.newScan"
     }
 }
