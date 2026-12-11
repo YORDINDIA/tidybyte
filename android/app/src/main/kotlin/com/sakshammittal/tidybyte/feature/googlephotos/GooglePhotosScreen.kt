@@ -169,8 +169,11 @@ fun GooglePhotosBody(state: GooglePhotosState, actions: GooglePhotosActions, mod
                 toolState == ToolState.Empty -> Column(Modifier.fillMaxSize().padding(Spacing.xl), horizontalAlignment = Alignment.CenterHorizontally) {
                     Quota(state, actions)
                     Notice(state.notice, actions.retry)
-                    Text(stringResource(R.string.googlephotos_empty), style = MaterialTheme.typography.bodyLarge)
-                    TextButton(onClick = actions.pick) { Text(stringResource(R.string.googlephotos_pick_again)) }
+                    Text(
+                        stringResource(R.string.nothing_to_clean_in_the_n_items_you_picked, state.result?.items?.size ?: 0),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    TextButton(onClick = actions.pick) { Text(stringResource(R.string.pick_again)) }
                 }
                 shown != null -> Results(state, shown, actions)
             }
@@ -236,7 +239,7 @@ private fun PickStart(state: GooglePhotosState, actions: GooglePhotosActions) {
         Spacer(Modifier.height(Spacing.lg))
         Text(stringResource(R.string.googlephotos_pick_intro), style = MaterialTheme.typography.bodyLarge)
         Spacer(Modifier.height(Spacing.lg))
-        Button(onClick = actions.pick) { Text(stringResource(R.string.googlephotos_pick_photos)) }
+        Button(onClick = actions.pick) { Text(stringResource(R.string.pick_photos_to_scan)) }
     }
 }
 
@@ -278,7 +281,7 @@ private fun Results(state: GooglePhotosState, shown: Shown, actions: GooglePhoto
                     stringResource(R.string.googlephotos_recoverable, Formatters.fileSize(LocalContext.current, shown.recoverable)),
                     style = MaterialTheme.typography.titleMedium,
                 )
-                TextButton(onClick = actions.pick) { Text(stringResource(R.string.googlephotos_pick_again)) }
+                TextButton(onClick = actions.pick) { Text(stringResource(R.string.pick_again)) }
             }
             TextButton(onClick = actions.selectExtras) { Text(stringResource(R.string.select_extras)) }
         }
@@ -306,7 +309,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.section(
         ) {
             Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
             // A group's keeper is never selected (SAFE-06): Select All on a group section selects its extras.
-            TextButton(onClick = { actions.selectAll(ids.filterNot { it in keep }) }) { Text(stringResource(R.string.googlephotos_select_all)) }
+            TextButton(onClick = { actions.selectAll(ids.filterNot { it in keep }) }) { Text(stringResource(R.string.select_all)) }
         }
     }
     items(ids, key = { "$title-$it" }) { id ->
@@ -340,7 +343,7 @@ private fun ItemRow(name: String, size: Long?, selected: Boolean, keep: Boolean,
         }
         if (keep) {
             Spacer(Modifier.width(Spacing.sm))
-            Text(stringResource(R.string.googlephotos_keep), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(R.string.keep_2), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         }
     }
 }
@@ -426,7 +429,7 @@ private fun ReviewSheet(state: GooglePhotosState, actions: GooglePhotosActions, 
             }
             Spacer(Modifier.height(Spacing.lg))
             Row(Modifier.fillMaxWidth().padding(bottom = Spacing.xl), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(onClick = actions.openGooglePhotos) { Text(stringResource(R.string.googlephotos_open_in_google_photos)) }
+                TextButton(onClick = actions.openGooglePhotos) { Text(stringResource(R.string.open_google_photos)) }
                 FilledTonalButton(onClick = onMarkDone) { Text(stringResource(R.string.mark_as_deleted)) }
             }
         }

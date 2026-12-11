@@ -60,7 +60,7 @@ class GooglePhotosRenderTest {
         composeRule.onNodeWithText(string(R.string.sign_in_with_google)).assertIsDisplayed()
 
         show(GooglePhotosState(signedIn = true))
-        composeRule.onNodeWithText(string(R.string.googlephotos_pick_photos)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.pick_photos_to_scan)).assertIsDisplayed()
 
         show(GooglePhotosState(signedIn = true, phase = GooglePhotosPhase.WaitingForPick))
         composeRule.onNodeWithText(string(R.string.googlephotos_waiting_for_pick)).assertIsDisplayed()
@@ -71,8 +71,8 @@ class GooglePhotosRenderTest {
 
         show(sampleGooglePhotosState())
         composeRule.onNodeWithText(string(R.string.duplicates)).performScrollTo().assertIsDisplayed()
-        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText(string(R.string.googlephotos_keep)))
-        composeRule.onNodeWithText(string(R.string.googlephotos_keep)).assertIsDisplayed()
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText(string(R.string.keep_2)))
+        composeRule.onNodeWithText(string(R.string.keep_2)).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.review)).assertIsDisplayed()
     }
 
@@ -111,7 +111,7 @@ class GooglePhotosRenderTest {
         mount(Appearance.Light)
         show(sampleGooglePhotosState())
         // The duplicates section comes first, so its header holds the first Select All.
-        composeRule.onAllNodesWithText(string(R.string.googlephotos_select_all))[0].performClick()
+        composeRule.onAllNodesWithText(string(R.string.select_all))[0].performClick()
         assertEquals(listOf("b"), picked)
     }
 
