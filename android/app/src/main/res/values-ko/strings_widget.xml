@@ -16,8 +16,6 @@
     </plurals>
     <string name="widget_row_detail">%1$s, %2$s</string>
     <string name="widget_freed">지금까지 %1$s 정리함</string>
-    <string name="widget_shortcut_storage">저장 공간</string>
     <string name="widget_shortcut_activity">활동</string>
     <string name="widget_shortcut_swipe">스와이프</string>
-    <string name="widget_shortcut_cleanup">정리</string>
 </resources>

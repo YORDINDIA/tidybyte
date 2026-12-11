@@ -26,8 +26,6 @@
     </plurals>
     <string name="widget_row_detail">%1$s، %2$s</string>
     <string name="widget_freed">تم تنظيف %1$s حتى الآن</string>
-    <string name="widget_shortcut_storage">التخزين</string>
     <string name="widget_shortcut_activity">النشاط</string>
     <string name="widget_shortcut_swipe">سحب</string>
-    <string name="widget_shortcut_cleanup">التنظيف</string>
 </resources>

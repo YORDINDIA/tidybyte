@@ -18,8 +18,6 @@
     </plurals>
     <string name="widget_row_detail">%1$s, %2$s</string>
     <string name="widget_freed">এখন পর্যন্ত %1$s পরিষ্কার করা হয়েছে</string>
-    <string name="widget_shortcut_storage">স্টোরেজ</string>
     <string name="widget_shortcut_activity">কার্যকলাপ</string>
     <string name="widget_shortcut_swipe">সোয়াইপ</string>
-    <string name="widget_shortcut_cleanup">পরিষ্কার</string>
 </resources>

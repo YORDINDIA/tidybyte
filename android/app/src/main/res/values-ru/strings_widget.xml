@@ -22,8 +22,6 @@
     </plurals>
     <string name="widget_row_detail">%1$s, %2$s</string>
     <string name="widget_freed">Очищено %1$s на данный момент</string>
-    <string name="widget_shortcut_storage">Хранилище</string>
     <string name="widget_shortcut_activity">Активность</string>
     <string name="widget_shortcut_swipe">Свайп</string>
-    <string name="widget_shortcut_cleanup">Очистка</string>
 </resources>

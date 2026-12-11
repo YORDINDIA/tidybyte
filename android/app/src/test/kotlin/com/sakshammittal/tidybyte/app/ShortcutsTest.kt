@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.app.navigation.DeepLink
+import com.sakshammittal.tidybyte.core.media.api.CleanupTool
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -45,14 +46,15 @@ class ShortcutsTest {
     @Test
     fun everyShortcutResolvesThroughDeepLink() {
         val all = shortcuts()
-        assertEquals(listOf("storage", "activity", "swipe", "cleanup"), all.map { it.id })
+        assertEquals(listOf("storage", "activity", "swipe", "screenshots"), all.map { it.id })
         all.forEach { shortcut ->
             assertNotNull("${shortcut.id} must parse", DeepLink.parse(shortcut.data))
         }
         assertEquals(DeepLink.Storage, DeepLink.parse(all[0].data))
         assertEquals(DeepLink.Activity, DeepLink.parse(all[1].data))
         assertEquals(DeepLink.Swipe, DeepLink.parse(all[2].data))
-        assertEquals(DeepLink.CleanupHome, DeepLink.parse(all[3].data))
+        // PRD §7 and iOS CleanScreenshotsIntent: the fourth shortcut opens the Screenshots tool, not Cleanup home.
+        assertEquals(DeepLink.Tool(CleanupTool.Screenshots), DeepLink.parse(all[3].data))
     }
 
     @Test

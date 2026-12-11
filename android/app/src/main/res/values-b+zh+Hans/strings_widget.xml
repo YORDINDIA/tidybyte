@@ -16,8 +16,6 @@
     </plurals>
     <string name="widget_row_detail">%1$s，%2$s</string>
     <string name="widget_freed">目前已清理 %1$s</string>
-    <string name="widget_shortcut_storage">存储空间</string>
     <string name="widget_shortcut_activity">活动</string>
     <string name="widget_shortcut_swipe">滑动</string>
-    <string name="widget_shortcut_cleanup">清理</string>
 </resources>
