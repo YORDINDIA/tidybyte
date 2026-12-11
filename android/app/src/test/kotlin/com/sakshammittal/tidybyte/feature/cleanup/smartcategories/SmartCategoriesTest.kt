@@ -99,10 +99,19 @@ class SmartCategoriesTest {
         face: Float = 0f,
         sensitivity: CategorySensitivity = Balanced,
         item: MediaItem = mediaItem(1),
-    ): CategorizedPhoto {
+    ): CategorizedPhoto = scanOne(labels, coverage, face, sensitivity, item, textSucceeded = true).photos.single()
+
+    private fun scanOne(
+        labels: Map<String, Float>,
+        coverage: Float,
+        face: Float,
+        sensitivity: CategorySensitivity,
+        item: MediaItem,
+        textSucceeded: Boolean,
+    ): SmartResult {
         val engine = FakeAnalysisEngine().apply {
             labelMap = { labels }
-            textAmount = { TextAmount(0, 0, coverage) }
+            textAmount = { TextAmount(0, 0, coverage, succeeded = textSucceeded) }
             faceSummary = { FaceSummary(if (face > 0f) 1 else 0, face, null) }
         }
         val loader = object : ThumbnailLoader by FakeThumbnailLoader() {
@@ -111,7 +120,20 @@ class SmartCategoriesTest {
                 return Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888)
             }
         }
-        return runBlocking { SmartCategoriesScanner.of(engine, loader).scan(FakeScanRun(), sensitivity, listOf(item)) }.photos.single()
+        return runBlocking { SmartCategoriesScanner.of(engine, loader).scan(FakeScanRun(), sensitivity, listOf(item)) }
+    }
+
+    /** A failed text recognition makes the photo unreadable, as iOS: never filed as Other, and counted as skipped. */
+    @Test
+    fun aFailedTextRecognitionIsUnreadableNotOther() {
+        val camera = scanOne(mapOf("Dog" to 0.9f), 0f, 0f, Balanced, mediaItem(1), textSucceeded = false)
+        assertTrue(camera.photos.isEmpty())
+        assertEquals(1, camera.skipped)
+        val fromChat = scanOne(emptyMap(), 0f, 0f, Balanced, chat(2), textSucceeded = false)
+        assertEquals(1, fromChat.skipped)
+        val kept = fromChat.photos.single()
+        assertFalse(kept.analyzed)
+        assertFalse(Other in kept.categories)
     }
 
     /** The label floor is 0.30 Strict, 0.20 Balanced, 0.10 Broad, inclusive; a photo is decoded at 512 px. */
