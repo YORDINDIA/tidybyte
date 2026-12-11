@@ -42,7 +42,7 @@ import kotlinx.coroutines.withContext
  * 1. `MediaStore.getVersion()` differs from the saved one: run the key guard, then emit `versionChanged`, then save
  *    the version, unless the guard skipped the re-map ([com.sakshammittal.tidybyte.core.media.api.RemapResult.skipped]).
  * 2. Else `GENERATION_MODIFIED` above the saved generation gives the changed keys, and the key set against the last
- *    known set gives the removed keys (PRD §1.6, SP5).
+ *    known set gives the removed keys on attached volumes (PRD §1.6, SP5).
  *
  * The observer's URIs and flags only trigger a refresh. They are not used as keys: an observer on the `external`
  * URIs can see only `external` URIs, which do not name the key's volume, and a trash is an `IS_TRASHED` update, not a
@@ -140,15 +140,20 @@ class MediaStoreChangeMonitor internal constructor(
             if (generation != saved) changed += index.changedSince(volume, saved)
         }
         val current = index.keys()
+        // Read after the keys: a volume that detached during the read is not attached for this refresh.
+        val attached = generations.keys intersect index.volumes()
         val previous = known
+        // A detached volume (an SD card taken out) is not evidence that its files were deleted. Its keys stay known,
+        // so they count as removed only once the volume is back and they are still missing.
+        val unavailable = previous.orEmpty().filterTo(HashSet()) { it.substringBeforeLast(':') !in attached }
         if (previous != null) changed += current - previous
         changed.retainAll(current)
         // SAFE-17: under partial access a missing key is not a removed key (PRD §1.4).
         val fullAccess = access.state.value.media == MediaAccess.Full
-        val removed = if (previous != null && fullAccess) previous - current else emptySet()
+        val removed = if (previous != null && fullAccess) previous - current - unavailable else emptySet()
         saveGenerations(generations)
-        known = current
-        val visibilityChanged = !fullAccess && previous?.any { it !in current } == true
+        known = current + unavailable
+        val visibilityChanged = !fullAccess && previous?.any { it !in current && it !in unavailable } == true
         if (removed.isNotEmpty() || changed.isNotEmpty() || visibilityChanged) {
             publish(removed, changed, versionChanged = false, visibilityChanged = visibilityChanged)
         }
@@ -189,6 +194,9 @@ internal interface MediaIndex {
 
     /** Keys of every visible image and video (not pending, not trashed). */
     fun keys(): Set<String>
+
+    /** The attached external volumes, the volume part of a key. */
+    fun volumes(): Set<String>
 }
 
 /** [MediaIndex] on `MediaStore.Files`. SP5 also verifies provider behavior on a device. */
@@ -196,7 +204,9 @@ internal class MediaStoreIndex(private val context: Context) : MediaIndex {
     override fun version(): String = MediaStore.getVersion(context)
 
     override fun generations(): Map<String, Long> =
-        MediaStore.getExternalVolumeNames(context).associateWith { MediaStore.getGeneration(context, it) }
+        volumes().associateWith { MediaStore.getGeneration(context, it) }
+
+    override fun volumes(): Set<String> = MediaStore.getExternalVolumeNames(context)
 
     override fun changedSince(volume: String, after: Long) = keys(
         volume,

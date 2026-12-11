@@ -191,6 +191,50 @@ class LibraryChangeMonitorTest {
         assertEquals(2L, preferences.get(PrefKeys.mediaGeneration(VOLUME)))
     }
 
+    @Test
+    fun detachedVolumeIsNotALibraryRemoval() = runTest {
+        listOf(K1, K2, "$SD:4", "$SD:5").forEach { index.put(it, generation = 1) }
+        synced(generation = 1)
+        preferences.set(PrefKeys.mediaGeneration(SD), 1L)
+        val monitor = monitor()
+        monitor.sync()
+
+        // The SD card is taken out: its files still exist, so nothing is removed.
+        index.detached += SD
+        monitor.sync()
+        runCurrent()
+        assertEquals(emptyList<LibraryChange>(), seen)
+
+        // A real delete on internal storage while the card is out is still reported.
+        index.rows.remove(K2)
+        monitor.sync()
+        runCurrent()
+        assertEquals(listOf(LibraryChange(1, setOf(K2), emptySet(), versionChanged = false)), seen)
+
+        // Back in with one file deleted elsewhere: only that file is removed, the other comes back unchanged.
+        index.rows.remove("$SD:5")
+        index.detached -= SD
+        monitor.sync()
+        runCurrent()
+        assertEquals(LibraryChange(2, setOf("$SD:5"), emptySet(), versionChanged = false), seen.last())
+        assertEquals(2, seen.size)
+    }
+
+    @Test
+    fun volumeDetachingDuringTheKeyReadIsNotALibraryRemoval() = runTest {
+        listOf(K1, "$SD:4").forEach { index.put(it, generation = 1) }
+        synced(generation = 1)
+        preferences.set(PrefKeys.mediaGeneration(SD), 1L)
+        val monitor = monitor()
+        monitor.sync()
+
+        // Generations still list the card, but it is gone by the time the keys are read.
+        index.detachOnKeyRead = SD
+        monitor.sync()
+        runCurrent()
+        assertEquals(emptyList<LibraryChange>(), seen)
+    }
+
     /** SAFE-17: under partial access a missing key is not a removed key (PRD §1.4). */
     @Test
     fun partialAccessInvalidatesVisibilityWithoutReportingDeletedKeys() = runTest {
@@ -239,6 +283,8 @@ class LibraryChangeMonitorTest {
     private class FakeIndex : MediaIndex {
         var version = "v1"
         var failKeyRead = false
+        var detachOnKeyRead: String? = null
+        val detached = mutableSetOf<String>()
         val rows = mutableMapOf<String, Long>()
         val queries = mutableListOf<Pair<String, Long>>()
 
@@ -248,7 +294,8 @@ class LibraryChangeMonitorTest {
 
         override fun version() = version
 
-        override fun generations() = rows.entries.groupBy({ it.key.substringBefore(':') }, { it.value }).mapValues { it.value.max() }
+        override fun generations() = rows.entries.groupBy({ it.key.substringBefore(':') }, { it.value })
+            .mapValues { it.value.max() }.filterKeys { it !in detached }
 
         override fun changedSince(volume: String, after: Long): Set<String> {
             queries += volume to after
@@ -257,8 +304,11 @@ class LibraryChangeMonitorTest {
 
         override fun keys(): Set<String> {
             check(!failKeyRead) { "MediaStore index query returned no cursor" }
-            return rows.keys.toSet()
+            detachOnKeyRead?.let { detached += it }
+            return rows.keys.filterTo(HashSet()) { it.substringBefore(':') !in detached }
         }
+
+        override fun volumes() = rows.keys.mapTo(HashSet()) { it.substringBefore(':') } - detached
     }
 
     /** DataStore in memory, so the test runs on virtual time only. */
