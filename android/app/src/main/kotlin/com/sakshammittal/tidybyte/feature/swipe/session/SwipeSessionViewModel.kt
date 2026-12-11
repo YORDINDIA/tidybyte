@@ -731,7 +731,7 @@ class SwipeSessionViewModel(
 
     private fun savePending(keys: List<String>) {
         pending = keys
-        // Packed at 8 bytes a mark (Binder limit), so a session's own marks fit even at 25,000. Past MAX_SAVED_MARKS the
+        // Packed at 9 bytes a mark (Binder limit), so a session's own marks fit even at 25,000. Past MAX_SAVED_MARKS the
         // restored marks stay out as well: restoreSavedMarks reads them from Room again.
         handle[MARKS] = SavedKeys.pack(if (keys.size <= MAX_SAVED_MARKS) keys else keys.filterNot { it in restoredMarks })
     }

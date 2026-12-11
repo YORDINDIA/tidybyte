@@ -50,13 +50,13 @@ class GroupToolState(private val handle: SavedStateHandle) {
     fun select(value: Selection) {
         selection = value
         // Packed: an adopted result can auto-select 25,000 extras, which as strings pass the Binder limit.
-        handle[SELECTION] = SavedKeys.packSet(value.keys)
+        handle[SELECTION] = SavedKeys.pack(value.keys)
     }
 
     /** "Keep as Best": [item] keeps [group]; it and the old keeper leave the selection (SAFE-06). */
     fun pick(group: MediaGroup, item: MediaItem) {
         picks = picks.withKeeper(group, item)
-        handle[PICKS] = SavedKeys.packSet(picks)
+        handle[PICKS] = SavedKeys.pack(picks)
         select(selection.keeperChanged(item.key, group.keeperKey))
     }
 

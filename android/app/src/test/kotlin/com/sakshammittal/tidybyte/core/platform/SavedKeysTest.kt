@@ -31,7 +31,7 @@ class SavedKeysTest {
     @Test
     fun aSetComesBackWhole() {
         val keys = setOf("external_primary:5", "1234-ABCD:9", "external_primary:1", "1234-ABCD:2")
-        assertEquals(keys, SavedKeys.unpack(roundTrip(SavedKeys.packSet(keys))).toSet())
+        assertEquals(keys, SavedKeys.unpack(roundTrip(SavedKeys.pack(keys))).toSet())
     }
 
     @Test
@@ -44,6 +44,28 @@ class SavedKeysTest {
         } finally {
             parcel.recycle()
         }
+    }
+
+    /** A deck that mixes an SD card with internal storage interleaves volumes key by key: it still packs compactly. */
+    @Test
+    fun interleavedVolumesStayFarUnderTheBinderLimit() {
+        val keys = (1L..25_000L).map { if (it % 2 == 0L) "external_primary:${1_000_000 + it}" else "1234-ABCD:${1_000_000 + it}" }
+        val packed = SavedKeys.pack(keys)
+        val parcel = Parcel.obtain()
+        try {
+            parcel.writeBundle(packed)
+            assertTrue("packed ${parcel.dataSize()} bytes", parcel.dataSize() < 256 * 1024)
+        } finally {
+            parcel.recycle()
+        }
+        assertEquals(keys, SavedKeys.unpack(roundTrip(packed)))
+    }
+
+    /** A volume index that points past the volume list reads as no keys. */
+    @Test
+    fun anOutOfRangeVolumeReadsAsNoKeys() {
+        val damaged = SavedKeys.pack(listOf("external_primary:1")).apply { putByteArray("volumeOf", byteArrayOf(3)) }
+        assertEquals(emptyList<String>(), SavedKeys.unpack(damaged))
     }
 
     @Test
