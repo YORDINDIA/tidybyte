@@ -75,8 +75,9 @@ class AccessGateState internal constructor(
 }
 
 /**
- * Runs the root's access effects: a refresh on every resume, and the one picker offer per launch under partial
- * access with nothing selected. [onboarded] = `AppSettings.hasCompletedOnboarding`.
+ * Runs the root's access effects: a recount and a fresh [MediaAccessRequest.ask] on every resume, and the one picker
+ * offer per launch under partial access with nothing selected. `AppContainer.onResume` refreshes [access] itself.
+ * [onboarded] = `AppSettings.hasCompletedOnboarding`.
  */
 @Composable
 fun rememberAccessGate(
@@ -94,7 +95,6 @@ fun rememberAccessGate(
     val scope = rememberCoroutineScope()
     var resumes by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        access.refresh()
         resumes++
         scope.launch { request.refreshAsk() }
     }

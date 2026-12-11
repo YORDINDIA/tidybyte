@@ -12,6 +12,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -186,6 +188,28 @@ class AccessFlowTest {
         composeRule.waitForIdle()
         text(R.string.allow_access).assertIsDisplayed()
         assertEquals(null, runBlocking { preferences.get(PrefKeys.hasRequestedMediaAccess) })
+    }
+
+    /** A rotation while the system dialog is open: the request stays open until the dialog answers. */
+    @Test
+    fun anOpenRequestSurvivesRotation() {
+        val tester = StateRestorationTester(composeRule)
+        show(tester = tester)
+        text(R.string.allow_access).performClick()
+        tester.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+        text(R.string.allow_access).assertIsNotEnabled()
+        composeRule.runOnIdle { registry.answerLast(emptyMap<String, Boolean>()) }
+        text(R.string.allow_access).assertIsEnabled()
+        assertEquals(1, registry.permissionLaunches)
+    }
+
+    /** `AppContainer.onResume` refreshes access before the lifecycle's ON_RESUME: the gate does not read it again. */
+    @Test
+    fun resumeLeavesTheAccessRefreshToTheApp() {
+        show()
+        composeRule.waitForIdle()
+        assertEquals(0, access.refreshCalls)
     }
 
     /** SWIPE-09, SAFE-17: partial access with nothing selected opens the picker once per launch, also across rotation. */

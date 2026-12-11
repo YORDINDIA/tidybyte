@@ -15,6 +15,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.ActivityCompat
@@ -50,7 +52,7 @@ class MediaAccessRequest internal constructor() {
     var ask by mutableStateOf(PermissionAsk.NotAsked)
         internal set
 
-    /** True while the system dialog is open; a second request waits for it. */
+    /** True while the system dialog is open; a second request waits for it. Saved across rotation. */
     var requesting by mutableStateOf(false)
         internal set
 
@@ -79,7 +81,11 @@ fun rememberMediaAccessRequest(access: AccessRepository, preferences: Preference
     val context = LocalContext.current
     val activity = LocalActivity.current
     val scope = rememberCoroutineScope()
-    val request = remember { MediaAccessRequest() }
+    // The system dialog stays open over a rotation: a request restored as not requesting would let the screen act as if
+    // it had been answered. The launcher's callback clears it, even for an interrupted request.
+    val request = rememberSaveable(saver = Saver({ it.requesting }, { MediaAccessRequest().apply { requesting = it } })) {
+        MediaAccessRequest()
+    }
     // ACCESS_MEDIA_LOCATION is not a read permission: its rationale says nothing about the library.
     val rationale = {
         activity != null && access.mediaPermissions
