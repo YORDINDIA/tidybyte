@@ -13,38 +13,32 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.data.api.ScanRepository
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
-import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.media.api.AccessRepository
-import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
-import com.sakshammittal.tidybyte.core.platform.Formatters
 import com.sakshammittal.tidybyte.feature.cleanup.common.CleanupDeleteEffects
 import com.sakshammittal.tidybyte.feature.cleanup.common.CleanupToolScreen
 import com.sakshammittal.tidybyte.feature.cleanup.common.GroupComparisonPager
 import com.sakshammittal.tidybyte.feature.cleanup.common.GroupList
 import com.sakshammittal.tidybyte.feature.cleanup.common.GroupSort
 import com.sakshammittal.tidybyte.feature.cleanup.common.SortMenu
-import com.sakshammittal.tidybyte.feature.cleanup.common.ThemePreviews
 import com.sakshammittal.tidybyte.feature.cleanup.common.ToolPhase
 import com.sakshammittal.tidybyte.feature.cleanup.common.rememberToolPhase
+import com.sakshammittal.tidybyte.feature.cleanup.common.sizeText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.collectLatest
 
@@ -58,24 +52,23 @@ fun BurstsScreen(
     deleteFlow: CleanupDeleteFlow,
     appScope: CoroutineScope,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier,
+    partialAccess: Boolean = false,
     onSelectMore: () -> Unit = {},
 ) {
     val vm = viewModel { BurstsViewModel(createSavedStateHandle(), scans, media, access, deleteFlow, appScope, BurstScanner.of(thumbnails)) }
-    BurstsScreen(vm, scans, access, thumbnails, onBack, modifier, onSelectMore)
+    BurstsScreen(vm, scans, thumbnails, onBack, partialAccess = partialAccess, onSelectMore = onSelectMore)
 }
 
 @Composable
 internal fun BurstsScreen(
     vm: BurstsViewModel,
     scans: ScanRepository,
-    access: AccessRepository,
     thumbnails: ThumbnailLoader,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    partialAccess: Boolean = false,
     onSelectMore: () -> Unit = {},
 ) {
-    val accessState by access.state.collectAsStateWithLifecycle()
     val phase = rememberToolPhase(scans, BurstsViewModel.TOOL, vm.groupCount)
     val open = vm.groups.firstOrNull { it.id == vm.openGroupId }?.takeIf { phase == ToolPhase.Results }
     BackHandler(open != null) { vm.open(null) }
@@ -95,7 +88,7 @@ internal fun BurstsScreen(
         onCancel = vm::cancel,
         onBack = { if (open != null) vm.open(null) else onBack() },
         modifier = modifier,
-        partialAccess = accessState.media == MediaAccess.Partial,
+        partialAccess = partialAccess,
         onSelectMore = onSelectMore,
         actions = { if (open == null) SortMenu(vm.sort, GroupSort.entries, { it.label }, vm::chooseSort) },
     ) {
@@ -143,10 +136,9 @@ private fun CollapseNotice(vm: BurstsViewModel, snackbar: SnackbarHostState) {
 /** The group count, what Auto-Clean removes, Scan Again and Auto-Clean. */
 @Composable
 private fun Summary(vm: BurstsViewModel) {
-    val context = LocalContext.current
     val total = vm.groups.sumOf { it.items.size }
     val removable = vm.autoClean.size
-    val bytes = if (vm.autoClean.any { it.sizeBytes <= 0 }) "–" else Formatters.fileSize(context, vm.autoClean.sumOf { it.sizeBytes })
+    val bytes = sizeText(vm.autoClean)
     FlowRow(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.End),
@@ -166,22 +158,4 @@ private fun Summary(vm: BurstsViewModel) {
             Text(stringResource(R.string.auto_clean))
         }
     }
-}
-
-@ThemePreviews
-@Composable
-private fun BurstsIdlePreview() = TidyTheme {
-    CleanupToolScreen(
-        title = stringResource(R.string.burst_photos),
-        icon = R.drawable.ic_burst_mode,
-        explainer = stringResource(R.string.clean_up_burst_sequences),
-        emptyBody = stringResource(R.string.you_don_t_have_any_burst_photo_groups),
-        phase = ToolPhase.Idle,
-        selected = emptyList(),
-        onDelete = {},
-        snackbar = remember { SnackbarHostState() },
-        onScan = {},
-        onCancel = {},
-        onBack = {},
-    ) {}
 }

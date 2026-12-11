@@ -9,7 +9,7 @@
         <item quantity="other">항목 %d개 건너뜀</item>
     </plurals>
     <string name="cleanup_deselect">선택 해제</string>
-    <string name="cleanup_blurry_sensitivity_changed">%1$s 민감도로 검사했습니다. 현재 설정은 %2$s입니다.</string>
+    <string name="cleanup_sensitivity_changed">%1$s 민감도로 검사했습니다. 현재 설정은 %2$s입니다.</string>
     <plurals name="cleanup_n_originals_kept">
         <item quantity="other">원본 %d개 보관</item>
     </plurals>

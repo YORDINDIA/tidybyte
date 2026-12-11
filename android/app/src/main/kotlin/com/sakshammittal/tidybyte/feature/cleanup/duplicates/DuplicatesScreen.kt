@@ -16,23 +16,19 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.analysis.api.AnalysisEngine
 import com.sakshammittal.tidybyte.core.data.api.ScanRepository
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
-import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.media.api.AccessRepository
-import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
@@ -42,7 +38,6 @@ import com.sakshammittal.tidybyte.feature.cleanup.common.GroupComparisonPager
 import com.sakshammittal.tidybyte.feature.cleanup.common.GroupList
 import com.sakshammittal.tidybyte.feature.cleanup.common.GroupSort
 import com.sakshammittal.tidybyte.feature.cleanup.common.SortMenu
-import com.sakshammittal.tidybyte.feature.cleanup.common.ThemePreviews
 import com.sakshammittal.tidybyte.feature.cleanup.common.ToolPhase
 import com.sakshammittal.tidybyte.feature.cleanup.common.rememberToolPhase
 import kotlinx.coroutines.CoroutineScope
@@ -58,26 +53,25 @@ fun DuplicatesScreen(
     deleteFlow: CleanupDeleteFlow,
     appScope: CoroutineScope,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier,
+    partialAccess: Boolean = false,
     onSelectMore: () -> Unit = {},
 ) {
     val vm = viewModel {
         DuplicatesViewModel(createSavedStateHandle(), scans, media, access, deleteFlow, appScope, DuplicateScanner.of(analysis, thumbnails))
     }
-    DuplicatesScreen(vm, scans, access, thumbnails, onBack, modifier, onSelectMore)
+    DuplicatesScreen(vm, scans, thumbnails, onBack, partialAccess = partialAccess, onSelectMore = onSelectMore)
 }
 
 @Composable
 internal fun DuplicatesScreen(
     vm: DuplicatesViewModel,
     scans: ScanRepository,
-    access: AccessRepository,
     thumbnails: ThumbnailLoader,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    partialAccess: Boolean = false,
     onSelectMore: () -> Unit = {},
 ) {
-    val accessState by access.state.collectAsStateWithLifecycle()
     val toolPhase = rememberToolPhase(scans, DuplicatesViewModel.TOOL, vm.groupCount)
     // "New Scan" shows the scan types again over the saved result (iOS DUP-05).
     val phase = if (vm.newScan && (toolPhase == ToolPhase.Results || toolPhase == ToolPhase.Empty)) ToolPhase.Idle else toolPhase
@@ -98,7 +92,7 @@ internal fun DuplicatesScreen(
         onCancel = vm::cancel,
         onBack = { if (open != null) vm.open(null) else onBack() },
         modifier = modifier,
-        partialAccess = accessState.media == MediaAccess.Partial,
+        partialAccess = partialAccess,
         onSelectMore = onSelectMore,
         skipped = vm.skipped,
         idleOptions = { ScanTypePicker(vm.scanType, vm::chooseType) },
@@ -168,23 +162,4 @@ private fun ResultsHeader(vm: DuplicatesViewModel) {
             TextButton(onClick = vm::showNewScan) { Text(stringResource(R.string.new_scan)) }
         }
     }
-}
-
-@ThemePreviews
-@Composable
-private fun DuplicatesIdlePreview() = TidyTheme {
-    CleanupToolScreen(
-        title = stringResource(R.string.duplicates),
-        icon = R.drawable.ic_content_copy,
-        explainer = stringResource(R.string.scan_your_library_for_exact_and_visually_similar_duplicates),
-        emptyBody = stringResource(R.string.your_photo_library_is_clean),
-        phase = ToolPhase.Idle,
-        selected = emptyList(),
-        onDelete = {},
-        snackbar = remember { SnackbarHostState() },
-        onScan = {},
-        onCancel = {},
-        onBack = {},
-        idleOptions = { ScanTypePicker(DuplicateScanType.All) {} },
-    ) {}
 }

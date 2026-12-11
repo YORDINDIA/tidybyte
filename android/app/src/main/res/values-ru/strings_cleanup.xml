@@ -15,7 +15,7 @@
         <item quantity="other">%d объекта пропущено</item>
     </plurals>
     <string name="cleanup_deselect">Снять выбор</string>
-    <string name="cleanup_blurry_sensitivity_changed">Сканирование выполнено с чувствительностью «%1$s». Теперь настройка: %2$s.</string>
+    <string name="cleanup_sensitivity_changed">Сканирование выполнено с чувствительностью «%1$s». Теперь настройка: %2$s.</string>
     <plurals name="cleanup_n_originals_kept">
         <item quantity="one">%d оригинал сохранен</item>
         <item quantity="few">%d оригинала сохранены</item>

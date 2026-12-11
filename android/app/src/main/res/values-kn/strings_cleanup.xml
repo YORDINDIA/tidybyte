@@ -11,7 +11,7 @@
         <item quantity="other">%d ಐಟಂಗಳು ಬಿಟ್ಟುಬಿಡಲಾಗಿದೆ</item>
     </plurals>
     <string name="cleanup_deselect">ಆಯ್ಕೆ ರದ್ದುಮಾಡಿ</string>
-    <string name="cleanup_blurry_sensitivity_changed">%1$s ಸಂವೇದನೆಯಲ್ಲಿ ಸ್ಕ್ಯಾನ್ ಮಾಡಲಾಗಿದೆ. ಸೆಟ್ಟಿಂಗ್ ಈಗ %2$s ಆಗಿದೆ.</string>
+    <string name="cleanup_sensitivity_changed">%1$s ಸಂವೇದನೆಯಲ್ಲಿ ಸ್ಕ್ಯಾನ್ ಮಾಡಲಾಗಿದೆ. ಸೆಟ್ಟಿಂಗ್ ಈಗ %2$s ಆಗಿದೆ.</string>
     <plurals name="cleanup_n_originals_kept">
         <item quantity="one">%d ಮೂಲ ಇರಿಸಲಾಗಿದೆ</item>
         <item quantity="other">%d ಮೂಲಗಳನ್ನು ಇರಿಸಲಾಗಿದೆ</item>

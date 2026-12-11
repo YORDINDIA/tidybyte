@@ -1,6 +1,9 @@
 package com.sakshammittal.tidybyte.feature.cleanup
 
 import android.graphics.Bitmap
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.semantics.SemanticsActions
@@ -84,6 +87,9 @@ class GroupToolsRenderTest {
     private val thumbnails = FakeThumbnailLoader(thumbnail = { item ->
         Bitmap.createBitmap(40, 30, Bitmap.Config.ARGB_8888).apply { eraseColor(colors[(item.id % 3).toInt()]) }.asImageBitmap()
     })
+
+    /** RootScaffold's partial access flag. */
+    private var partial by mutableStateOf(false)
 
     /** What the scan lambdas do: wait on [hold], fail, or find what the maps say. */
     private var hold: CompletableDeferred<Unit>? = null
@@ -170,7 +176,7 @@ class GroupToolsRenderTest {
             embedding = { floatArrayOf(1f, 0f) },
         )
         val vm = DuplicatesViewModel(SavedStateHandle(), scans, media, access, flow, scope, scanner)
-        composeRule.setContent { TidyTheme(appearance) { DuplicatesScreen(vm, scans, access, thumbnails, onBack = {}) } }
+        composeRule.setContent { TidyTheme(appearance) { DuplicatesScreen(vm, scans, thumbnails, onBack = {}, partialAccess = partial) } }
     }
 
     private fun renderDuplicates(name: String, appearance: Appearance) {
@@ -220,6 +226,7 @@ class GroupToolsRenderTest {
         text(R.string.cancel).performClick()
         // Partial access: the banner shows over the results.
         access.current.value = AccessState(MediaAccess.Partial, canManageMedia = false, canNotify = false)
+        partial = true
         waitFor(string(R.string.limited_photo_access))
         save("duplicates_${name}_partial")
         // New Scan shows the scan types again.
@@ -263,7 +270,7 @@ class GroupToolsRenderTest {
     private fun showBursts(appearance: Appearance): BurstsViewModel {
         val scanner = BurstScanner { step(); 0x0F0FL }
         val vm = BurstsViewModel(SavedStateHandle(), scans, media, access, flow, scope, scanner)
-        composeRule.setContent { TidyTheme(appearance) { BurstsScreen(vm, scans, access, thumbnails, onBack = {}) } }
+        composeRule.setContent { TidyTheme(appearance) { BurstsScreen(vm, scans, thumbnails, onBack = {}, partialAccess = partial) } }
         return vm
     }
 
@@ -286,6 +293,7 @@ class GroupToolsRenderTest {
         save("bursts_${name}_compare")
         composeRule.onNodeWithContentDescription(string(R.string.designsystem_back)).performClick()
         access.current.value = AccessState(MediaAccess.Partial, canManageMedia = false, canNotify = false)
+        partial = true
         waitFor(string(R.string.limited_photo_access))
         save("bursts_${name}_partial")
     }
@@ -297,6 +305,16 @@ class GroupToolsRenderTest {
     @Test @Config(qualifiers = "+ar") fun burstsArabic() = renderBursts("ar", Appearance.System)
 
     @Test @Config(fontScale = 2f) fun burstsLargeFont() = renderBursts("font200", Appearance.Light)
+
+    /** SAFE-19: the summary names an unknown size the way the grids do, not with a dash. */
+    @Test
+    fun burstsSummaryShowsAnUnknownSize() {
+        media.library = listOf(pixel[0].copy(sizeBytes = 0)) + pixel.drop(1) + rapid + single
+        showBursts(Appearance.Light)
+        text(R.string.start_scan).performClick()
+        waitFor(string(R.string.auto_clean))
+        waitFor(string(R.string.size_unknown))
+    }
 
     /**
      * LF-04 (iOS `BurstCleanerView.swift:160-190`): a delete with the pager open shows the pager again on the frames

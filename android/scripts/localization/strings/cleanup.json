@@ -259,7 +259,7 @@
     "ar": "إلغاء التحديد",
     "he": "בטל בחירה"
   },
-  "cleanup_blurry_sensitivity_changed": {
+  "cleanup_sensitivity_changed": {
     "en": "Scanned at %1$s sensitivity. The setting is now %2$s.",
     "hi": "%1$s संवेदनशीलता पर स्कैन किया गया। सेटिंग अब %2$s है।",
     "bn": "%1$s সংবেদনশীলতায় স্ক্যান করা হয়েছে। সেটিং এখন %2$s।",

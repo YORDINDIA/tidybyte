@@ -180,8 +180,8 @@ private fun Page(item: MediaItem, status: Status, thumbnails: ThumbnailLoader, q
         }
         Column(Modifier.widthIn(max = 560.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             Detail(stringResource(R.string.resolution), "${item.width} × ${item.height}")
-            // An unknown size (0, SAFE-19) shows a dash, not "0 B".
-            Detail(stringResource(R.string.file_size), if (item.sizeBytes > 0) Formatters.fileSize(context, item.sizeBytes) else "–")
+            // An unknown size (0, SAFE-19) shows "Size unknown", not "0 B".
+            Detail(stringResource(R.string.file_size), if (item.sizeBytes > 0) Formatters.fileSize(context, item.sizeBytes) else stringResource(R.string.size_unknown))
             Detail(stringResource(R.string.date), Formatters.dateTime(item.dateTakenMs ?: item.dateModifiedMs, locale))
             if (quality != null) {
                 // blurScore is 0 = sharp, so the sharpness bar is its complement.

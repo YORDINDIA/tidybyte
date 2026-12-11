@@ -13,7 +13,7 @@
         <item quantity="other">%d פריטים דולגו</item>
     </plurals>
     <string name="cleanup_deselect">בטל בחירה</string>
-    <string name="cleanup_blurry_sensitivity_changed">הסריקה בוצעה ברגישות %1$s. ההגדרה עכשיו היא %2$s.</string>
+    <string name="cleanup_sensitivity_changed">הסריקה בוצעה ברגישות %1$s. ההגדרה עכשיו היא %2$s.</string>
     <plurals name="cleanup_n_originals_kept">
         <item quantity="one">%d קובץ מקורי נשמר</item>
         <item quantity="two">%d קבצים מקוריים נשמרו</item>

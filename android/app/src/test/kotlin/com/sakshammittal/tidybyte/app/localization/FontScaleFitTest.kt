@@ -714,7 +714,7 @@ class FontScaleFitTest {
             media.library = listOf(weeks3, months2, months5, plain, noImage, unreadable)
             val vm = TextPhotosViewModel(SavedStateHandle(), scans, media, access, flow, scope, scanner) { scannedAt.toInstant().toEpochMilli() }
             setAt13 {
-                TextPhotosScreen(vm, scans, access, FakeThumbnailLoader(), onBack = {}, onReviewInSwipe = { _, _ -> })
+                TextPhotosScreen(vm, scans, FakeThumbnailLoader(), onBack = {}, onReviewInSwipe = { _, _ -> })
             }
             val scan = ClipScan(FONT)
             settle()

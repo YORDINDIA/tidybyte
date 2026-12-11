@@ -13,7 +13,7 @@
         <item quantity="other">Se omitieron %d elementos</item>
     </plurals>
     <string name="cleanup_deselect">Deseleccionar</string>
-    <string name="cleanup_blurry_sensitivity_changed">Se escaneó con sensibilidad %1$s. El ajuste ahora es %2$s.</string>
+    <string name="cleanup_sensitivity_changed">Se escaneó con sensibilidad %1$s. El ajuste ahora es %2$s.</string>
     <plurals name="cleanup_n_originals_kept">
         <item quantity="one">Se conservó %d original</item>
         <item quantity="many">Se conservaron %d de originales</item>

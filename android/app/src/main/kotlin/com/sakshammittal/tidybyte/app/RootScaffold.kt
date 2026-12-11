@@ -348,13 +348,16 @@ private fun ToolDestination(tool: CleanupTool, navigator: Navigator, access: Acc
             partialAccess = access.isPartial, onSelectMore = selectMore,
         )
         CleanupTool.Duplicates -> DuplicatesScreen(
-            c.scans, c.media, c.access, c.analysis, c.thumbnails, c.cleanupDelete, c.appScope, back, onSelectMore = selectMore,
+            c.scans, c.media, c.access, c.analysis, c.thumbnails, c.cleanupDelete, c.appScope, back,
+            partialAccess = access.isPartial, onSelectMore = selectMore,
         )
         CleanupTool.Bursts -> BurstsScreen(
-            c.scans, c.media, c.access, c.thumbnails, c.cleanupDelete, c.appScope, back, onSelectMore = selectMore,
+            c.scans, c.media, c.access, c.thumbnails, c.cleanupDelete, c.appScope, back,
+            partialAccess = access.isPartial, onSelectMore = selectMore,
         )
         CleanupTool.Similar -> SimilarScreen(
-            c.scans, c.media, c.access, c.analysis, c.thumbnails, c.cleanupDelete, c.appScope, c.preferences, back, onSelectMore = selectMore,
+            c.scans, c.media, c.access, c.analysis, c.thumbnails, c.cleanupDelete, c.appScope, c.preferences, back,
+            partialAccess = access.isPartial, onSelectMore = selectMore,
         )
         CleanupTool.Blurry -> BlurryScreen(
             c.scans, c.media, c.access, c.thumbnails, c.cleanupDelete, c.appScope, c.preferences, c.handoff, back,
@@ -362,7 +365,7 @@ private fun ToolDestination(tool: CleanupTool, navigator: Navigator, access: Acc
         )
         CleanupTool.TextPhotos -> TextPhotosScreen(
             c.scans, c.media, c.access, c.analysis, c.thumbnails, c.cleanupDelete, c.handoff, c.appScope, back,
-            onReviewInSwipe = navigator::push, onSelectMore = selectMore,
+            onReviewInSwipe = navigator::push, partialAccess = access.isPartial, onSelectMore = selectMore,
         )
         CleanupTool.SmartCategories -> SmartCategoriesScreen(
             c.scans, c.media, c.access, c.thumbnails, c.analysis, c.cleanupDelete, c.appScope, c.preferences, c.handoff, back,

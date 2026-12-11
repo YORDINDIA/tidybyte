@@ -19,7 +19,7 @@
         <item quantity="other">تم تخطي %d عنصر</item>
     </plurals>
     <string name="cleanup_deselect">إلغاء التحديد</string>
-    <string name="cleanup_blurry_sensitivity_changed">تم الفحص بحساسية %1$s. الإعداد الآن %2$s.</string>
+    <string name="cleanup_sensitivity_changed">تم الفحص بحساسية %1$s. الإعداد الآن %2$s.</string>
     <plurals name="cleanup_n_originals_kept">
         <item quantity="zero">تم الاحتفاظ بـ%d أصل</item>
         <item quantity="one">تم الاحتفاظ بـ%d أصل</item>

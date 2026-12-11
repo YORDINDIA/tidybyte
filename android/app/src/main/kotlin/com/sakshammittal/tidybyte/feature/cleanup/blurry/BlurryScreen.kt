@@ -17,13 +17,11 @@ import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -43,7 +41,6 @@ import com.sakshammittal.tidybyte.core.data.api.ScanRepository
 import com.sakshammittal.tidybyte.core.data.prefs.Preferences
 import com.sakshammittal.tidybyte.core.designsystem.iconRes
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
-import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.designsystem.titleRes
 import com.sakshammittal.tidybyte.core.media.api.AccessRepository
 import com.sakshammittal.tidybyte.core.media.api.BlurSensitivity
@@ -52,11 +49,9 @@ import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
 import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
-import com.sakshammittal.tidybyte.feature.cleanup.common.CleanupToolScreen
 import com.sakshammittal.tidybyte.feature.cleanup.common.ItemGrid
 import com.sakshammittal.tidybyte.feature.cleanup.common.ItemToolScreen
 import com.sakshammittal.tidybyte.feature.cleanup.common.SortMenu
-import com.sakshammittal.tidybyte.feature.cleanup.common.ThemePreviews
 import com.sakshammittal.tidybyte.feature.cleanup.common.ToolPhase
 import com.sakshammittal.tidybyte.feature.cleanup.common.rememberToolPhase
 import com.sakshammittal.tidybyte.feature.cleanup.common.sizeText
@@ -123,7 +118,7 @@ internal fun BlurryScreen(
         onCancel = vm::cancel,
         skipped = unreadable,
         idleOptions = { SensitivityPicker(sensitivity, vm::setSensitivity) },
-        actions = { if (phase == ToolPhase.Results) SortMenu(sort, BlurryViewModel.SORTS, { it.label }, vm::setSort) },
+        actions = { SortMenu(sort, BlurryViewModel.SORTS, { it.label }, vm::setSort) },
     ) { rows, _ -> BlurryResults(vm, rows, thumbnails) }
 }
 
@@ -219,7 +214,7 @@ private fun Notes(vm: BlurryViewModel) {
     Column(Modifier.padding(top = Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         val scanned = scannedWith
         if (scanned != null && scanned != sensitivity) {
-            Text(stringResource(R.string.cleanup_blurry_sensitivity_changed, stringResource(scanned.label), stringResource(sensitivity.label)), style = note)
+            Text(stringResource(R.string.cleanup_sensitivity_changed, stringResource(scanned.label), stringResource(sensitivity.label)), style = note)
         }
         // The skipped note shares its row with the buttons, so the grid starts one row higher.
         FlowRow(
@@ -255,23 +250,4 @@ private fun ScoreBar(label: String, value: Float) {
             .padding(horizontal = Spacing.xs)
             .clearAndSetSemantics { contentDescription = "$label $percent" },
     )
-}
-
-@ThemePreviews
-@Composable
-private fun BlurryIdlePreview() = TidyTheme {
-    CleanupToolScreen(
-        title = stringResource(BlurryViewModel.TOOL.titleRes),
-        icon = BlurryViewModel.TOOL.iconRes,
-        explainer = stringResource(R.string.find_blurry_too_dark_and_overexposed_photos),
-        emptyBody = stringResource(R.string.your_library_looks_clean),
-        phase = ToolPhase.Idle,
-        selected = emptyList(),
-        onDelete = {},
-        snackbar = remember { SnackbarHostState() },
-        onScan = {},
-        onCancel = {},
-        onBack = {},
-        idleOptions = { SensitivityPicker(BlurSensitivity.Medium) {} },
-    ) {}
 }

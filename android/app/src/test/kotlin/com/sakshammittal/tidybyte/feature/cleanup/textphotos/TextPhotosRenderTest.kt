@@ -133,7 +133,7 @@ class TextPhotosRenderTest {
         media.library = listOf(weeks3, months2, months5, plain, noImage, unreadable)
         val vm = TextPhotosViewModel(SavedStateHandle(), scans, media, access, flow, scope, scanner) { scannedAt.toInstant().toEpochMilli() }
         composeRule.setContent {
-            TidyTheme(appearance) { TextPhotosScreen(vm, scans, access, thumbnails, onBack = {}, onReviewInSwipe = { keys, deck -> reviews += keys to deck }) }
+            TidyTheme(appearance) { TextPhotosScreen(vm, scans, thumbnails, onBack = {}, onReviewInSwipe = { keys, deck -> reviews += keys to deck }) }
         }
 
         // Idle: the explainer, what the scan leaves out, Start Scan.
@@ -204,7 +204,7 @@ class TextPhotosRenderTest {
     fun deleteCreditsTheTextPhotosKind() {
         media.library = listOf(weeks3, months2, months5)
         val vm = TextPhotosViewModel(SavedStateHandle(), scans, media, access, flow, scope, scanner) { scannedAt.toInstant().toEpochMilli() }
-        composeRule.setContent { TidyTheme { TextPhotosScreen(vm, scans, access, thumbnails, onBack = {}, onReviewInSwipe = { _, _ -> }) } }
+        composeRule.setContent { TidyTheme { TextPhotosScreen(vm, scans, thumbnails, onBack = {}, onReviewInSwipe = { _, _ -> }) } }
         text(R.string.start_scan).performClick()
         waitFor(plural(R.plurals.n_text_photo, 2))
         composeRule.runOnIdle { vm.toggle(months2) }
