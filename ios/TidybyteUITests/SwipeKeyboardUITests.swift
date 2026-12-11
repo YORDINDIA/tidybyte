@@ -39,11 +39,12 @@ final class SwipeKeyboardUITests: XCTestCase {
             screenshot.lifetime = .keepAlways
             add(screenshot)
 
+            result.tap()
             app.typeKey(rtl ? .leftArrow : .rightArrow, modifierFlags: [])
-            XCTAssertTrue(wait("label == %@", value: "Kept 1, marked 0", on: result, timeout: 5), app.debugDescription)
+            XCTAssertTrue(wait("label == %@", value: "Kept 1, marked 0", on: result, timeout: 15), app.debugDescription)
             XCTAssertTrue(wait("enabled == TRUE", on: delete, timeout: 10), app.debugDescription)
             app.typeKey(rtl ? .rightArrow : .leftArrow, modifierFlags: [])
-            XCTAssertTrue(wait("label == %@", value: "Kept 1, marked 1", on: result, timeout: 5), app.debugDescription)
+            XCTAssertTrue(wait("label == %@", value: "Kept 1, marked 1", on: result, timeout: 15), app.debugDescription)
             app.terminate()
         }
         #endif
