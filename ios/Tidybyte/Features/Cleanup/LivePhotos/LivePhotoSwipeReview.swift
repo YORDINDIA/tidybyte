@@ -441,7 +441,7 @@ struct LivePhotoSwipeReviewView: View {
                 actionLabel(systemImage: "livephoto", title: "Skip", size: ScaledSize.actionButton,
                             font: .title2.bold(), fill: Color(.systemGray))
             }
-            .keyboardShortcut(.leftArrow, modifiers: [])
+            .keyboardShortcut(SwipeDirection.delete.keyboardShortcut(isRightToLeft: isRightToLeft))
             .disabled(deck.isFinished)
             .accessibilityLabel("Skip")
 
@@ -458,7 +458,7 @@ struct LivePhotoSwipeReviewView: View {
                 actionLabel(systemImage: "livephoto.slash", title: "Convert", size: ScaledSize.actionButton,
                             font: .title2.bold(), fill: Color.successFill)
             }
-            .keyboardShortcut(.rightArrow, modifiers: [])
+            .keyboardShortcut(SwipeDirection.keep.keyboardShortcut(isRightToLeft: isRightToLeft))
             .disabled(deck.isFinished || !canConvertTopCard)
             .opacity(canConvertTopCard ? 1 : 0.4)
             .accessibilityLabel("Convert")

@@ -4,8 +4,8 @@
   "purpose": "The two Creative Assets that frame the product page: the 21:9 header that sits above the gallery, and the 3:2 creative shown in search results.",
   "generatedFrom": {
     "art": [
-      "docs/growth/art/cleanup.png",
-      "docs/growth/art/search.png"
+      "docs/growth/art/header.jpg",
+      "docs/growth/art/search.jpg"
     ],
     "copy": "Tidybyte/Resources/Localizable.xcstrings + docs/appstore/listings.json"
   },

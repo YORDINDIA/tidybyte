@@ -75,7 +75,7 @@ far, and a whole-library fetch always wins:
 | Details that are not incremental, or no baseline fetch yet | `.unknown` | keep all | drop all |
 
 A narrow baseline lists changes to its own assets only. It cannot show an edit
-to an asset outside it, so every answer from it drops the thumbnails. Thumbnails are cached by id alone, with no modification date.
+to an asset outside it, so every answer from it drops the thumbnails. Thumbnail keys include the size bucket, crop mode and available asset modification date. An id-only caller still relies on PhotoKit change notifications.
 
 This is safe because an asset's resources change in two ways only:
 

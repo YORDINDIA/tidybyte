@@ -13,11 +13,12 @@ settings:
     SWIFT_VERSION: "5.9"
     TARGETED_DEVICE_FAMILY: "1,2"
     # Single version source (A10): every target inherits these; bump once here.
-    # 1.4.3 / build 18: visual duplicate scans use bounded memory on large libraries.
-    # 1.4.2 (build 17) is live.
+    # 1.4.4 / build 19: large-library scan resilience and resume, 15 new
+    # languages, swipe arrow-key and edited-thumbnail fixes.
+    # 1.4.3 (build 18) is live.
     # Build numbers only go up (see the version table in docs/APP_STORE_LISTING.md).
-    CURRENT_PROJECT_VERSION: 18
-    MARKETING_VERSION: "1.4.3"
+    CURRENT_PROJECT_VERSION: 19
+    MARKETING_VERSION: "1.4.4"
     # Google Photos source (optional). The iOS OAuth client ID from Google
     # Cloud, e.g. 1234-abc.apps.googleusercontent.com. Empty (or not a
     # *.apps.googleusercontent.com ID) hides the source in every build. Setup: ios/docs/google-photos-oauth-setup.md.

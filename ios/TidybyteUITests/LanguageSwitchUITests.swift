@@ -144,8 +144,29 @@ final class LanguageSwitchUITests: XCTestCase {
             return
         }
         let asText = app.staticTexts[endonym].firstMatch
-        XCTAssertTrue(asText.waitForExistence(timeout: 5), "the \(endonym) row must be offered")
-        asText.tap()
+        if asText.waitForExistence(timeout: 5) {
+            asText.tap()
+            return
+        }
+        // Newer systems present the picker menu lazily: rows outside the
+        // visible band are not in the hierarchy until the menu scrolls to
+        // them, and the menu opens centred on the current language. Scroll
+        // the menu's own scroll view (never the app: a swipe on the app
+        // dismisses the menu) and re-check between scrolls.
+        let menuScroll = app.scrollViews.firstMatch
+        for _ in 0..<4 {
+            if asButton.waitForExistence(timeout: 2) {
+                asButton.tap()
+                return
+            }
+            if asText.waitForExistence(timeout: 2) {
+                asText.tap()
+                return
+            }
+            guard menuScroll.exists else { break }
+            menuScroll.swipeDown()
+        }
+        XCTFail("the \(endonym) row must be offered: \(app.debugDescription)")
     }
 
     // MARK: - The flow

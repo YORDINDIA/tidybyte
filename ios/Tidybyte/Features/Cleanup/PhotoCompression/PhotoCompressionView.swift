@@ -306,7 +306,7 @@ private struct PhotoCompressionRow: View {
                 .accessibilityLabel(viewModel.selectedIds.contains(photo.id) ? "Deselect photo" : "Select photo")
                 .accessibilityAddTraits(viewModel.selectedIds.contains(photo.id) ? [.isButton, .isSelected] : .isButton)
 
-                AsyncThumbnailView(assetId: photo.id, photoService: photoService)
+                AsyncThumbnailView(assetId: photo.id, modificationDate: photo.asset.modificationDate, photoService: photoService)
                     .frame(width: 60, height: 60)
                     .clipShape(RoundedRectangle(cornerRadius: CornerRadius.small))
                     .overlay(alignment: .bottomLeading) {

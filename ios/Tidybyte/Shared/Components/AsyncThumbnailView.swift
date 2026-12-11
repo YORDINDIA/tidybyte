@@ -3,19 +3,29 @@ import SwiftUI
 
 struct AsyncThumbnailView: View {
     let assetId: String
+    var modificationDate: Date? = nil
     let photoService: PhotoLibraryService
     var targetSize: CGSize = CGSize(width: 200, height: 200)
     var contentMode: ContentMode = .fill
 
     @State private var image: UIImage?
     @State private var hasLoaded = false
-    /// Includes the decode size class and crop mode as well as the photo.
-    @State private var loadedKey: String?
+    @Environment(LibraryChangeMonitor.self) private var libraryMonitor: LibraryChangeMonitor?
+    @State private var loadedID: LoadID?
+
+    private struct LoadID: Equatable {
+        let key: ImageCache.Key
+        let libraryGeneration: Int?
+    }
+
+    private var loadID: LoadID {
+        LoadID(key: cacheKey, libraryGeneration: libraryMonitor?.generation)
+    }
 
     var photoContentMode: PHImageContentMode { contentMode == .fit ? .aspectFit : .aspectFill }
 
-    var cacheKey: String {
-        ImageCache.key(for: assetId, size: targetSize, fit: photoContentMode == .aspectFit)
+    var cacheKey: ImageCache.Key {
+        ImageCache.key(for: assetId, modificationDate: modificationDate, size: targetSize, fit: photoContentMode == .aspectFit)
     }
 
     var body: some View {
@@ -36,14 +46,17 @@ struct AsyncThumbnailView: View {
                 SkeletonView(cornerRadius: 0)
             }
         }
-        .task(id: cacheKey) {
+        .task(id: loadID) { [loadID] in
             // Keep the image on reappearance. A new asset, crop mode or size
             // class needs a different decode.
-            let sharpKey = cacheKey
-            guard sharpKey != loadedKey else { return }
-            loadedKey = nil
-            image = nil
-            hasLoaded = false
+            guard loadID != loadedID, !Task.isCancelled else { return }
+            let sharpKey = loadID.key
+            let sameVariant = loadedID?.key == sharpKey
+            loadedID = nil
+            if !sameVariant {
+                image = nil
+                hasLoaded = false
+            }
 
             // E4: consult the sharp key first, then the degraded one. A cached
             // soft placeholder no longer blocks a sharp re-fetch for the whole
@@ -53,22 +66,25 @@ struct AsyncThumbnailView: View {
                 guard !Task.isCancelled else { return }
                 image = cached
                 hasLoaded = true
-                loadedKey = sharpKey
+                loadedID = loadID
                 return
             }
-            let degradedKey = "\(sharpKey)#degraded"
+            // A generation-only update may have selectively evicted this crop.
+            guard !Task.isCancelled else { return }
+            image = nil
+            hasLoaded = false
+            let degradedKey = sharpKey.degradedVariant
             if let cached = await ImageCache.shared.image(for: degradedKey) {
                 guard !Task.isCancelled else { return }
                 image = cached
                 hasLoaded = true
                 showingDegraded = true
-                loadedKey = sharpKey
             }
 
             // E5: an edit of THIS asset can land while the load is in flight,
             // which moves its cache stamp. Those bytes are pre-edit, so the
             // store refuses them — and showing them while pinning
-            // `loadedKey` would leave the edited image unseen for as long
+            // loadedID would leave the edited image unseen for as long
             // as this view lives. Retry with a fresh stamp instead. The stamp is
             // per-asset, so an edit of a different asset neither refuses this
             // store nor costs a retry.
@@ -78,25 +94,26 @@ struct AsyncThumbnailView: View {
                 let (loaded, isDegraded) = await photoService.loadThumbnailWithQuality(
                     for: assetId,
                     size: targetSize,
-                    contentMode: photoContentMode
+                    contentMode: photoContentMode,
+                    fallbackToLocalDecode: true
                 )
                 guard !Task.isCancelled else { return }
                 guard let loaded else { break }
                 if isDegraded {
                     // File the soft placeholder under the degraded key; never
                     // overwrite something sharper we're already showing. A soft
-                    // preview is shown even if its store is refused: the sharp
-                    // pass below supersedes it either way.
-                    if !showingDegraded {
-                        await ImageCache.shared.setImage(loaded, for: degradedKey, assetId: assetId, ifStamp: stamp)
-                        withAnimation(.easeIn(duration: 0.2)) { image = loaded }
-                        showingDegraded = true
-                    }
+                    // preview follows the same edit-race guard as a sharp one.
+                    guard !showingDegraded else { break }
+                    let stored = await ImageCache.shared.setImage(loaded, for: degradedKey, ifStamp: stamp)
+                    guard !Task.isCancelled else { return }
+                    guard stored else { continue }
+                    withAnimation(.easeIn(duration: 0.2)) { image = loaded }
                     break
                 }
-                if await ImageCache.shared.setImage(loaded, for: sharpKey, assetId: assetId, ifStamp: stamp) {
+                if await ImageCache.shared.setImage(loaded, for: sharpKey, ifStamp: stamp) {
                     // The soft placeholder is superseded.
                     await ImageCache.shared.removeImage(for: degradedKey)
+                    guard !Task.isCancelled else { return }
                     withAnimation(.easeIn(duration: 0.2)) { image = loaded }
                     break
                 }
@@ -105,8 +122,9 @@ struct AsyncThumbnailView: View {
                 // unless this was the last attempt — a bound keeps a library
                 // that is changing under us from spinning here.
             }
+            guard !Task.isCancelled else { return }
             hasLoaded = true
-            loadedKey = sharpKey
+            loadedID = loadID
         }
     }
 }

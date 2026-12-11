@@ -172,10 +172,10 @@ export const SPECS = {
  * that empty region actually is, so the two layers do not collide.
  */
 const ART = {
-  cleanup: { path: 'docs/growth/art/cleanup.png', side: 'left' },
-  dupes: { path: 'docs/growth/art/duplicates.png', side: 'right' },
-  shots: { path: 'docs/growth/art/screenshots.png', side: 'left' },
-  search: { path: 'docs/growth/art/search.png', side: 'top' },
+  header: { path: 'docs/growth/art/header.jpg', side: 'left' },
+  search: { path: 'docs/growth/art/search.jpg', side: 'left' },
+  dupes: { path: 'docs/growth/art/duplicates.jpg', side: 'left' },
+  shots: { path: 'docs/growth/art/screenshots.jpg', side: 'left' },
 };
 
 /** The image path for an art reference, for callers that only need the file. */
@@ -288,7 +288,7 @@ export const SURFACES = [
       },
       {
         id: 'storage-checkup',
-        art: ART.cleanup,
+        art: ART.search,
         copy: {
           name: { catalog: 'Storage' },
           short: { catalog: 'Free Up Space' },
@@ -326,7 +326,7 @@ export const SURFACES = [
       },
       {
         id: 'storage-dashboard',
-        art: ART.cleanup,
+        art: ART.search,
         copy: {
           name: { catalog: 'Storage' },
           tagline: { catalog: 'Free Up Space' },
@@ -335,7 +335,7 @@ export const SURFACES = [
       },
       {
         id: 'swipe-cleanup',
-        art: ART.cleanup,
+        art: ART.search,
         copy: {
           name: { catalog: 'Cleanup' },
           tagline: { catalog: "Decide what's worth keeping" },
@@ -356,9 +356,9 @@ export const SURFACES = [
       {
         id: 'product-page-header',
         spec: 'productPageHeader',
-        art: ART.cleanup,
+        art: ART.header,
         copy: {
-          headline: { catalog: 'Free Up Space' },
+          headline: { catalog: 'Find Duplicate Photos' },
           sub: { catalog: 'All processing happens on your device.' },
           brand: { literal: 'TidyByte' },
         },
@@ -368,8 +368,8 @@ export const SURFACES = [
         spec: 'searchResults',
         art: ART.search,
         copy: {
-          headline: { listing: 'name' },
-          sub: { listing: 'subtitle' },
+          headline: { catalog: 'Find Duplicate Photos' },
+          sub: { catalog: 'All processing happens on your device.' },
         },
       },
     ],
@@ -389,7 +389,7 @@ export const SURFACES = [
     treatments: [
       {
         id: 'treatment-a-privacy',
-        art: ART.cleanup,
+        art: ART.search,
         copy: {
           headline: { catalog: 'Free Up Space' },
           sub: { catalog: 'All processing happens on your device.' },
@@ -427,9 +427,9 @@ export const SURFACES = [
       {
         id: 'header',
         spec: 'productPageHeader',
-        art: ART.cleanup,
+        art: ART.header,
         copy: {
-          headline: { catalog: 'Free Up Space' },
+          headline: { catalog: 'Find Duplicate Photos' },
           sub: { catalog: 'All processing happens on your device.' },
         },
       },
@@ -438,8 +438,8 @@ export const SURFACES = [
         spec: 'searchResults',
         art: ART.search,
         copy: {
-          headline: { listing: 'name' },
-          sub: { listing: 'subtitle' },
+          headline: { catalog: 'Find Duplicate Photos' },
+          sub: { catalog: 'All processing happens on your device.' },
         },
       },
     ],

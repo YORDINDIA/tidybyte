@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Live drag position of one card. A reference type so a drag frame
 /// invalidates only the views that read `offset` (the top card), not the
@@ -102,6 +103,34 @@ final class SwipeDeckFlights {
 /// What a swipe does, and where the card flies when it commits.
 enum SwipeDirection: Equatable {
     case delete, keep, album, skip
+
+    /// Physical keys follow the same screen edges as swipes. SwiftUI must
+    /// not remap keys that this method has already localized.
+    func keyboardShortcut(isRightToLeft: Bool) -> KeyboardShortcut {
+        let key: KeyEquivalent
+        switch self {
+        case .delete: key = isRightToLeft ? .rightArrow : .leftArrow
+        case .keep: key = isRightToLeft ? .leftArrow : .rightArrow
+        case .album: key = .upArrow
+        case .skip: key = .downArrow
+        }
+        return KeyboardShortcut(key, modifiers: [], localization: .custom)
+    }
+
+    @MainActor
+    static func keyboardDirection(for input: String, isRightToLeft: Bool) -> Self? {
+        let key: KeyEquivalent
+        switch input {
+        case UIKeyCommand.inputLeftArrow: key = .leftArrow
+        case UIKeyCommand.inputRightArrow: key = .rightArrow
+        case UIKeyCommand.inputUpArrow: key = .upArrow
+        case UIKeyCommand.inputDownArrow: key = .downArrow
+        default: return nil
+        }
+        return [Self.delete, .keep, .album, .skip].first {
+            $0.keyboardShortcut(isRightToLeft: isRightToLeft).key == key
+        }
+    }
 
     /// Fraction of the card width a drag must travel to commit.
     static let commitFraction: CGFloat = 0.4
@@ -230,6 +259,7 @@ enum SwipeDirection: Equatable {
 // so the card tracks the finger 1:1.
 struct SwipeCardDeck: View {
     @Bindable var viewModel: SwipeSessionViewModel
+    var albumSheetVisible = false
     /// Surfaces the "marked for deletion — tap Undo" hint in the parent's toast.
     /// Called with the id of the photo just marked for deletion, so the
     /// toast's Undo can check it still undoes that photo.
@@ -330,6 +360,20 @@ struct SwipeCardDeck: View {
                 .padding(.top, 12)
                 .padding(.bottom, 8)
         }
+        .onChange(of: renderTarget, initial: true) { _, target in
+            // Cards read the same pixel target, regardless of whether geometry,
+            // display density, or both changed. A zero size is ignored by the model.
+            viewModel.updateRenderTarget(target)
+        }
+        .background {
+            SwipeArrowCommands(active: !viewModel.showAlbumPicker && !albumSheetVisible, canHandle: { keyboardDecision(for: $0) != nil }) { input in
+                guard let direction = keyboardDecision(for: input) else { return }
+                commit(direction)
+            }
+            // Keep a mounted UIKit view with real geometry for first responder.
+            // The view itself opts out of touch and accessibility hit testing.
+            .frame(width: 1, height: 1)
+        }
         .onAppear {
             // Warm the Taptic Engine so the drag-start impact is not the one
             // that pays for spinning it up.
@@ -372,6 +416,14 @@ struct SwipeCardDeck: View {
             motion.isDragging = false
             snapBack()
         }
+    }
+
+    private func keyboardDecision(for input: String) -> SwipeDirection? {
+        guard !decisionsDisabled, !viewModel.showAlbumPicker, !albumSheetVisible,
+              !isTopCardZoomed, !motion.isDragging,
+              let direction = SwipeDirection.keyboardDirection(for: input, isRightToLeft: isRightToLeft),
+              direction != .delete || canDeleteTopCard else { return nil }
+        return direction
     }
 
     // MARK: - Card Stack
@@ -444,19 +496,6 @@ struct SwipeCardDeck: View {
             .frame(width: geometry.size.width, height: geometry.size.height)
             .onGeometryChange(for: CGSize.self) { $0.size } action: { newSize in
                 deckSize = newSize
-                // Publish the render target: the session sizes its prefetch and
-                // cache release from it, and the cards size their own loads from
-                // it, so all three agree on one decode size through a resize.
-                viewModel.updateRenderTarget(
-                    CGSize(width: newSize.width * displayScale, height: newSize.height * displayScale)
-                )
-            }
-            .onChange(of: displayScale) { _, _ in
-                // The deck's own size did not change, so the geometry observer
-                // stays silent: a scale-only change (an external display, or a
-                // Stage Manager pane on a different-density screen) would leave
-                // the prefetch and the cache release on the old pixel size.
-                viewModel.updateRenderTarget(renderTarget)
             }
         }
     }
@@ -604,8 +643,6 @@ struct SwipeCardDeck: View {
                     background: Color.destructiveFill
                 )
             }
-            // Keys follow the swipe: left deletes, right keeps.
-            .keyboardShortcut(.leftArrow, modifiers: [])
             .disabled(decisionsDisabled || !canDeleteTopCard)
             .opacity(canDeleteTopCard ? 1 : 0.4)
             .accessibilityLabel("Delete")
@@ -622,7 +659,6 @@ struct SwipeCardDeck: View {
                     background: Color(.systemGray)
                 )
             }
-            .keyboardShortcut(.downArrow, modifiers: [])
             .disabled(decisionsDisabled)
             .accessibilityLabel("Skip")
             .accessibilityHint("Leaves this photo unchanged and won't show it in Not Swiped Yet unless reset")
@@ -657,7 +693,6 @@ struct SwipeCardDeck: View {
                     background: Color.actionFill
                 )
             }
-            .keyboardShortcut(.upArrow, modifiers: [])
             .disabled(decisionsDisabled)
             .accessibilityLabel("Add to Album")
             .accessibilityHint("Opens the album picker to file this photo")
@@ -673,7 +708,6 @@ struct SwipeCardDeck: View {
                     background: Color.successFill
                 )
             }
-            .keyboardShortcut(.rightArrow, modifiers: [])
             .disabled(decisionsDisabled)
             .accessibilityLabel("Keep")
             .accessibilityHint("Keeps this photo without prompting")
@@ -701,6 +735,156 @@ struct SwipeCardDeck: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
+        }
+    }
+}
+
+/// A responder scoped to the mounted swipe deck, not the app window. Since
+/// iOS 15 ordinary shortcuts and key handlers can lose unmodified arrows to
+/// focus navigation; these four deck commands explicitly take priority.
+private struct SwipeArrowCommands: UIViewRepresentable {
+    let active: Bool
+    let canHandle: (String) -> Bool
+    let onArrow: (String) -> Void
+
+    func makeUIView(context: Context) -> Responder {
+        let view = Responder()
+        view.isAccessibilityElement = false
+        view.accessibilityElementsHidden = true
+        return view
+    }
+
+    func updateUIView(_ view: Responder, context: Context) {
+        view.canHandle = canHandle
+        view.onArrow = onArrow
+        view.active = active && context.environment.isEnabled
+    }
+
+    static func dismantleUIView(_ view: Responder, coordinator: ()) {
+        view.active = false
+        view.canHandle = nil
+        view.onArrow = nil
+    }
+
+    final class Responder: UIView {
+        var canHandle: ((String) -> Bool)?
+        var onArrow: ((String) -> Void)?
+        var active = false {
+            didSet {
+                guard active != oldValue else { return }
+                if active {
+                    requestInitialResponder()
+                } else {
+                    needsInitialFocus = false
+                    if isFirstResponder { resignFirstResponder() }
+                }
+            }
+        }
+
+        private var needsInitialFocus = false
+
+        override func point(inside point: CGPoint, with event: UIEvent?) -> Bool { false }
+
+        override var canBecomeFirstResponder: Bool { active && !assistiveNavigation }
+        private var assistiveNavigation: Bool {
+            UIAccessibility.isVoiceOverRunning || UIAccessibility.isSwitchControlRunning
+        }
+
+        private var acceptsArrow: Bool {
+            guard active, isFirstResponder, !assistiveNavigation,
+                  let window, window.isKeyWindow else { return false }
+            // Never prioritize actions behind a sheet, an alert, or another window.
+            return window.rootViewController?.presentedViewController == nil
+        }
+
+        private lazy var arrows: [UIKeyCommand] = [
+            UIKeyCommand.inputLeftArrow, UIKeyCommand.inputRightArrow,
+            UIKeyCommand.inputUpArrow, UIKeyCommand.inputDownArrow
+        ].map { input in
+            let command = UIKeyCommand(input: input, modifierFlags: [], action: #selector(Responder.handleArrow(_:)))
+            command.wantsPriorityOverSystemBehavior = true
+            command.allowsAutomaticLocalization = false
+            command.allowsAutomaticMirroring = false
+            if #available(iOS 26, *) { command.repeatBehavior = .nonRepeatable }
+            return command
+        }
+
+        override var keyCommands: [UIKeyCommand]? {
+            // Do not snapshot loading or image readiness in UIKit's command list.
+            // canPerformAction and the handler validate the current card instead.
+            guard active, !assistiveNavigation else { return nil }
+            return arrows
+        }
+
+        override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+            if action == #selector(Responder.handleArrow(_:)) {
+                guard acceptsArrow else { return false }
+                if let input = (sender as? UIKeyCommand)?.input { return canHandle?(input) == true }
+                return true
+            }
+            return super.canPerformAction(action, withSender: sender)
+        }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            let center = NotificationCenter.default
+            center.removeObserver(self, name: UIWindow.didBecomeKeyNotification, object: nil)
+            center.removeObserver(self, name: UIApplication.didBecomeActiveNotification, object: nil)
+            if let window {
+                center.addObserver(self, selector: #selector(retryInitialFocus(_:)),
+                                   name: UIWindow.didBecomeKeyNotification, object: window)
+                center.addObserver(self, selector: #selector(retryInitialFocus(_:)),
+                                   name: UIApplication.didBecomeActiveNotification, object: nil)
+                if active { requestInitialResponder() }
+            } else {
+                needsInitialFocus = false
+                if isFirstResponder { resignFirstResponder() }
+            }
+        }
+
+        private func requestInitialResponder() {
+            needsInitialFocus = true
+            attemptInitialFocus()
+        }
+
+        @objc private func retryInitialFocus(_ notification: Notification) {
+            // Permission dialogs can leave the deck mounted before its window is key.
+            // Retry only an outstanding mount/activation request, never on card changes
+            // or after a different control intentionally took focus.
+            if needsInitialFocus { attemptInitialFocus() }
+        }
+
+        private func attemptInitialFocus() {
+            Task { @MainActor [weak self] in
+                guard let self, needsInitialFocus else { return }
+                let windowIsKey = window?.isKeyWindow == true
+                let presentsOverlay = window?.rootViewController?.presentedViewController != nil
+                let eligible = canBecomeFirstResponder
+                #if DEBUG
+                if ProcessInfo.processInfo.arguments.contains("-uitest-photo-review") {
+                    print("Swipe keyboard focus: key=\(windowIsKey), overlay=\(presentsOverlay), eligible=\(eligible)")
+                }
+                #endif
+                guard windowIsKey, !presentsOverlay, eligible else { return }
+                let acquired = isFirstResponder || becomeFirstResponder()
+                if acquired { needsInitialFocus = false }
+                #if DEBUG
+                if ProcessInfo.processInfo.arguments.contains("-uitest-photo-review") {
+                    print("Swipe keyboard focus acquired: \(acquired)")
+                }
+                #endif
+            }
+        }
+
+        @objc private func handleArrow(_ command: UIKeyCommand) {
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("-uitest-photo-review") {
+                print("Swipe keyboard command delivered; acceptsArrow=\(acceptsArrow)")
+            }
+            #endif
+            guard acceptsArrow, let input = command.input, command.modifierFlags.isEmpty,
+                  canHandle?(input) == true else { return }
+            onArrow?(input)
         }
     }
 }

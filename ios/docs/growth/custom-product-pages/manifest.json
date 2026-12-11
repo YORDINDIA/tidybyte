@@ -4,9 +4,9 @@
   "purpose": "Up to 70 additional product pages, each with its own URL, promotional text, and screenshot set. Used for paid campaigns and feature-specific landing. Each page needs its own review.",
   "generatedFrom": {
     "art": [
-      "docs/growth/art/duplicates.png",
-      "docs/growth/art/screenshots.png",
-      "docs/growth/art/cleanup.png"
+      "docs/growth/art/duplicates.jpg",
+      "docs/growth/art/screenshots.jpg",
+      "docs/growth/art/search.jpg"
     ],
     "copy": "Tidybyte/Resources/Localizable.xcstrings + docs/appstore/listings.json"
   },

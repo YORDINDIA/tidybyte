@@ -11,6 +11,9 @@ struct ReviewAccessibilityFixture: View {
     @State private var cached = false
     @State private var result = ""
 
+    private let revisionAssetId = "revision-fixture"
+    private var revisionDate: Date { Date(timeIntervalSince1970: alternate ? 1_001 : 1_000) }
+
     private var asset: AssetSummary {
         AssetSummary(id: alternate ? "second.jpg" : "first.jpg", mediaType: .photo,
                      creationDate: Date(timeIntervalSince1970: alternate ? 1_700_000_000 : 1_600_000_000),
@@ -59,6 +62,15 @@ struct ReviewAccessibilityFixture: View {
                         .frame(width: 120, height: 120)
                 }
                 probe(.activate("Preview photo"))
+            case "thumbnail-revision":
+                if cached {
+                    Text(verbatim: alternate ? "Edited photo" : "Original photo")
+                        .font(.headline)
+                    AsyncThumbnailView(assetId: revisionAssetId, modificationDate: revisionDate, photoService: .shared)
+                        .frame(width: 220, height: 220)
+                        .accessibilityLabel(Text(verbatim: "Thumbnail"))
+                        .accessibilityIdentifier("revision-thumbnail")
+                }
             case "cloud":
                 let item = CloudMediaItem(id: asset.id, kind: alternate ? .video : .photo, createTime: nil,
                                          filename: asset.id, mimeType: alternate ? "video/mp4" : "image/jpeg",
@@ -70,7 +82,15 @@ struct ReviewAccessibilityFixture: View {
                 EmptyView()
             }
             Button {
-                alternate.toggle()
+                if example == "thumbnail-revision" {
+                    Task { @MainActor in
+                        let next = !alternate
+                        await cacheRevision(edited: next)
+                        alternate = next
+                    }
+                } else {
+                    alternate.toggle()
+                }
                 selected = false
                 result = ""
             } label: {
@@ -80,6 +100,11 @@ struct ReviewAccessibilityFixture: View {
         }
         .padding()
         .task {
+            if example == "thumbnail-revision" {
+                await cacheRevision(edited: false)
+                cached = true
+                return
+            }
             guard example == "local" else { return }
             let image = UIGraphicsImageRenderer(size: CGSize(width: 2, height: 2)).image { $0.fill(CGRect(x: 0, y: 0, width: 2, height: 2)) }
             for id in ["first.jpg", "second.jpg"] {
@@ -88,6 +113,22 @@ struct ReviewAccessibilityFixture: View {
             }
             cached = true
         }
+    }
+
+    private func cacheRevision(edited: Bool) async {
+        let size = CGSize(width: 200, height: 200)
+        let bounds = CGRect(origin: .zero, size: size)
+        let image = UIGraphicsImageRenderer(size: size).image { context in
+            let colors: [UIColor] = edited ? [.systemBlue, .systemTeal] : [.systemOrange, .systemPink]
+            colors[0].setFill()
+            context.fill(bounds)
+            colors[1].setFill()
+            context.cgContext.fillEllipse(in: bounds.insetBy(dx: 30, dy: 30))
+        }
+        let key = ImageCache.key(for: revisionAssetId,
+                                 modificationDate: Date(timeIntervalSince1970: edited ? 1_001 : 1_000),
+                                 size: size)
+        await ImageCache.shared.setImage(image, for: key)
     }
 
     private var burstModel: BurstCleanerViewModel {

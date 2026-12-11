@@ -262,6 +262,7 @@ struct GroupComparisonView<G: ComparisonGroup, Detail: View>: View {
                         } else {
                             AsyncThumbnailView(
                                 assetId: asset.id,
+                                modificationDate: asset.modificationDate,
                                 photoService: photoService,
                                 targetSize: CGSize(width: 600, height: 600),
                                 contentMode: .fit
