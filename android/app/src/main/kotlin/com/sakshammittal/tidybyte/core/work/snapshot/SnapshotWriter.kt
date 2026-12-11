@@ -72,8 +72,10 @@ class SnapshotWriter(
                 largeFileCount = stats.largeFileCount,
                 largeFileBytes = stats.largeFileBytes,
                 reclaimableBytes = stats.reclaimableBytes,
-                lifetimeFreedBytes = lifetime.lifetimeFreedBytes,
-                lifetimeItemCount = lifetime.lifetimeItemCount,
+                // shortcut: a restore of trash the app never credited debits the ledger below zero, so the widget
+                // clamps at zero; debit only credited keys once the ledger can tell them apart (CR on core.data.api)
+                lifetimeFreedBytes = lifetime.lifetimeFreedBytes.coerceAtLeast(0),
+                lifetimeItemCount = lifetime.lifetimeItemCount.coerceAtLeast(0),
             ),
         )
         preferences.set(PrefKeys.lastStorageScanAt, now)

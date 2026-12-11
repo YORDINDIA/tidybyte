@@ -376,7 +376,8 @@ private fun SavingsRow(state: StorageDashboardState, onOpenActivity: () -> Unit)
         pluralStringResource(
             R.plurals.storage_savings_detail,
             state.lifetimeItemCount,
-            Formatters.fileSize(LocalContext.current, state.lifetimeFreedBytes),
+            // A restore of trash the app never credited can debit the ledger below zero.
+            Formatters.fileSize(LocalContext.current, state.lifetimeFreedBytes.coerceAtLeast(0)),
             state.lifetimeItemCount,
         )
     } else {

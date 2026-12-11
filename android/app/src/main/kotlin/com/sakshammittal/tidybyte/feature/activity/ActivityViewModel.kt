@@ -26,7 +26,7 @@ object ActivityFigures {
     /** The most recent events the list shows (iOS `CleanupActivitySummary`). */
     const val RECENT_LIMIT = 25
 
-    /** Days in the 30-day window with at least one cleanup or restore. */
+    /** Days in the 30-day window whose net item count (cleanups minus restores) is non-zero, as iOS activeDayCount. */
     fun activeDays(summary: LedgerSummary): Int = summary.daily.count { it.itemCount != 0 }
 
     fun recent(summary: LedgerSummary): List<LedgerEvent> = summary.recent.take(RECENT_LIMIT)
