@@ -32,4 +32,20 @@ class CandidatePairIndexPropertyTest {
         val pairs = keys.indices.flatMap { i -> index.later(i).map { keys[i] to it } }.toSet()
         assertEquals(candidatePairs(hashes, maxDistance), pairs)
     }
+
+    /**
+     * Proof sketch for the dropped 0-hash sentinel: the brightest cell is at or above the integer mean (max >= sum/64 >=
+     * floor(sum/64)), so its bit is set and no 64-cell grid hashes to 0. Checked on random, uniform and one-hot grids.
+     */
+    @Test
+    fun averageHashIsNeverZero() = forAll(cases = 2_000) { random, case ->
+        val grid = when (case % 3) {
+            0 -> IntArray(64) { random.nextInt(0, 256) }
+            1 -> IntArray(64) { random.nextInt(0, 256) }.let { g -> IntArray(64) { g[0] } }
+            else -> IntArray(64).also { it[random.nextInt(64)] = random.nextInt(1, 256) }
+        }
+        val hash = averageHash(grid)
+        assertEquals("grid ${grid.toList()}", true, hash != 0L)
+        assertEquals("the brightest cell's bit", 1L, (hash ushr grid.indices.maxBy { grid[it] }) and 1L)
+    }
 }
