@@ -14,6 +14,11 @@ import com.sakshammittal.tidybyte.core.media.api.MediaQueries
 import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
 import com.sakshammittal.tidybyte.feature.cleanup.common.SavedItem
 import com.sakshammittal.tidybyte.feature.cleanup.common.libraryDigest
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.serialization.Serializable
 
 /** A tab of the Blurry tool (iOS `BlurryTab`; Lens Smudge is dropped). [score] is the bar label, [count] the tab label. */
@@ -68,6 +73,9 @@ data class BlurryCheckpoint(
 internal const val BLURRY_CHECKPOINT_EVERY = 100
 internal const val BLURRY_PROGRESS_EVERY = 10
 
+/** Photos decoded and measured at once, as Smart Categories does. */
+internal const val BLURRY_PARALLEL = 4
+
 /**
  * The Blurry scan (PRD §3.1, iOS `BlurryPhotosViewModel.scan`): every photo in key order but screenshots, measured at
  * 512 px. Blurry below the sensitivity's variance, dark below 0.12 mean luma, overexposed above 0.88. [measure] returns
@@ -83,23 +91,34 @@ class BlurryScanner(private val measure: suspend (MediaItem, BlurSensitivity) ->
         val found = resume?.photos.orEmpty().toMutableList()
         var screenshots = resume?.screenshots ?: 0
         var unreadable = resume?.unreadable ?: 0
-        for (index in (resume?.next ?: 0) until photos.size) {
-            val photo = photos[index]
-            if (MediaQueries.isScreenshot(photo)) {
-                screenshots++
-            } else {
-                val quality = measure(photo, sensitivity)
-                // A decode failure counts as sharp: it is not flagged, only counted.
-                if (quality == null) {
-                    unreadable++
-                } else if (quality.isBlurry || quality.isTooDark || quality.isOverexposed) {
-                    found += BlurryPhoto(SavedItem.of(photo), quality.laplacianVariance, quality.exposure.meanLuminance)
-                }
+        val gate = Semaphore(BLURRY_PARALLEL)
+        for (chunk in (resume?.next ?: 0) until photos.size step BLURRY_CHECKPOINT_EVERY) {
+            val end = minOf(chunk + BLURRY_CHECKPOINT_EVERY, photos.size)
+            // Up to BLURRY_PARALLEL photos decode at once. The results are applied in key order below, so the progress
+            // and the checkpoints are the same as one photo at a time.
+            val qualities = coroutineScope {
+                (chunk until end).map { index ->
+                    async { photos[index].takeUnless(MediaQueries::isScreenshot)?.let { gate.withPermit { measure(it, sensitivity) } } }
+                }.awaitAll()
             }
-            val done = index + 1
-            if (done % BLURRY_PROGRESS_EVERY == 0) run.progress(done.toFloat() / photos.size)
-            if (done % BLURRY_CHECKPOINT_EVERY == 0) {
-                run.checkpoint(BlurryCheckpoint(sensitivity, library, done, found.toList(), screenshots, unreadable))
+            for (index in chunk until end) {
+                val photo = photos[index]
+                if (MediaQueries.isScreenshot(photo)) {
+                    screenshots++
+                } else {
+                    val quality = qualities[index - chunk]
+                    // A decode failure counts as sharp: it is not flagged, only counted.
+                    if (quality == null) {
+                        unreadable++
+                    } else if (quality.isBlurry || quality.isTooDark || quality.isOverexposed) {
+                        found += BlurryPhoto(SavedItem.of(photo), quality.laplacianVariance, quality.exposure.meanLuminance)
+                    }
+                }
+                val done = index + 1
+                if (done % BLURRY_PROGRESS_EVERY == 0) run.progress(done.toFloat() / photos.size)
+                if (done % BLURRY_CHECKPOINT_EVERY == 0) {
+                    run.checkpoint(BlurryCheckpoint(sensitivity, library, done, found.toList(), screenshots, unreadable))
+                }
             }
         }
         run.progress(1f)

@@ -39,6 +39,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.yield
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -163,6 +164,23 @@ class BlurryScanTest {
         val resumed = scan(items, run = FakeScanRun(resumeFrom = stopped.checkpoints.last()))
         assertEquals(items.sortedBy { it.key }.drop(200).map { it.key }, calls)
         assertEquals(full, resumed)
+    }
+
+    /** Up to BLURRY_PARALLEL photos are measured at once; the result is the same as one at a time. */
+    @Test
+    fun measuresPhotosInParallel() {
+        val items = (1L..30).map { photo(it, if (it % 3 == 0L) 10f else 300f) }
+        var inFlight = 0
+        var most = 0
+        val parallel = BlurryScanner { item, sensitivity ->
+            most = maxOf(most, ++inFlight)
+            yield()
+            inFlight--
+            measured[item.key]?.let { (variance, luma) -> ImageQuality(variance, Exposure(luma, 0f, 0f), sensitivity) }
+        }
+        val result = runBlocking { parallel.scan(FakeScanRun(), BlurSensitivity.Medium, items) }
+        assertEquals(BLURRY_PARALLEL, most)
+        assertEquals(scan(items), result)
     }
 
     /** Generation expiry: a checkpoint of another library (an edit) or another sensitivity is not resumed. */
