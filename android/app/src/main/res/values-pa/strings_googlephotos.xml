@@ -2,20 +2,14 @@
 <resources>
     <string name="googlephotos_source_this_phone">ਇਹ ਫ਼ੋਨ</string>
     <string name="googlephotos_pick_intro">ਜਾਂਚਣ ਲਈ ਫ਼ੋਟੋਆਂ ਅਤੇ ਵੀਡੀਓ ਚੁਣੋ। TidyByte ਸਿਰਫ਼ ਉਹੀ ਚੀਜ਼ਾਂ ਪੜ੍ਹਦਾ ਹੈ ਜੋ ਤੁਸੀਂ ਚੁਣਦੇ ਹੋ।</string>
-    <string name="googlephotos_pick_photos">ਫ਼ੋਟੋਆਂ ਚੁਣੋ</string>
-    <string name="googlephotos_pick_again">ਦੁਬਾਰਾ ਚੁਣੋ</string>
     <string name="googlephotos_waiting_for_pick">ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਚੋਣ ਪੂਰੀ ਕਰੋ। ਹੋ ਜਾਣ \'ਤੇ TidyByte ਇੱਥੇ ਜਾਰੀ ਰਹੇਗਾ।</string>
-    <string name="googlephotos_empty">ਤੁਹਾਡੀਆਂ ਚੁਣੀਆਂ ਚੀਜ਼ਾਂ ਵਿੱਚ ਕੋਈ ਡੁਪਲੀਕੇਟ, ਮਿਲਦੀਆਂ-ਜੁਲਦੀਆਂ ਫ਼ੋਟੋਆਂ, ਧੁੰਦਲੀਆਂ ਫ਼ੋਟੋਆਂ, ਸਕਰੀਨਸ਼ਾਟ ਜਾਂ ਵੱਡੀਆਂ ਵੀਡੀਓ ਨਹੀਂ ਮਿਲੇ।</string>
     <string name="googlephotos_selected">%1$d ਚੁਣੇ ਗਏ · %2$s</string>
     <string name="googlephotos_recoverable">%1$s ਵਾਪਸ ਲਿਆ ਜਾ ਸਕਦਾ ਹੈ</string>
-    <string name="googlephotos_keep">ਰੱਖੋ</string>
     <string name="googlephotos_size_unknown">ਆਕਾਰ ਅਣਜਾਣ</string>
     <string name="googlephotos_quota_used">%2$s ਵਿੱਚੋਂ %1$s ਵਰਤਿਆ</string>
     <string name="googlephotos_quota_loading">ਸਟੋਰੇਜ ਲੋਡ ਹੋ ਰਹੀ ਹੈ…</string>
-    <string name="googlephotos_select_all">ਸਭ ਚੁਣੋ</string>
     <string name="googlephotos_review_title">ਚੁਣੇ ਗਏ ਦੀ ਸਮੀਖਿਆ ਕਰੋ</string>
     <string name="googlephotos_copy_filename">ਫ਼ਾਈਲ ਦਾ ਨਾਮ ਕਾਪੀ ਕਰੋ</string>
-    <string name="googlephotos_open_in_google_photos">Google Photos ਵਿੱਚ ਖੋਲ੍ਹੋ</string>
     <string name="googlephotos_filename_copied">ਫ਼ਾਈਲ ਦਾ ਨਾਮ ਕਾਪੀ ਹੋ ਗਿਆ</string>
     <string name="googlephotos_notice_no_network">ਨੈੱਟਵਰਕ ਕਨੈਕਸ਼ਨ ਨਹੀਂ ਹੈ। ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਜਾਂਚੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="googlephotos_notice_picker_timeout">ਚੋਣ ਦਾ ਸਮਾਂ ਖ਼ਤਮ ਹੋ ਗਿਆ। ਫ਼ੋਟੋਆਂ ਦੁਬਾਰਾ ਚੁਣੋ।</string>

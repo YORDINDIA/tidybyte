@@ -11,7 +11,8 @@
 #   3. :app:assembleStandardRelease and :app:bundleStandardRelease
 #   4. jarsigner -verify on the AAB, and the AAB signer certificate SHA-256 equals the SHA-256 of the keyAlias
 #      entry in the keystore.
-#   5. aapt2 dump permissions on the APK shows no INTERNET.
+#   5. The release checks that CI runs on the APK: scripts/check-boundary.sh --apk (no INTERNET),
+#      scripts/check-r8-rules.sh, and scripts/check-manifest.sh --apk --deps (needs apkanalyzer).
 #   6. Version code and version name from the APK manifest (versionCode and versionName come from
 #      app/build.gradle.kts, which this script does not edit).
 #
@@ -86,17 +87,20 @@ key_sha=$(TB_STOREPASS="$store_pass" keytool -list -v -keystore "$storefile" -al
 unset store_pass
 [ -n "$aab_sha" ] && [ "$aab_sha" = "$key_sha" ] || die "the AAB signer does not match alias $alias_name"
 
-# 5. Permissions.
-aapt2=$(printf '%s\n' "${ANDROID_HOME:-/nonexistent}"/build-tools/*/aapt2 | sort -V | tail -n 1)
-[ -x "$aapt2" ] || die "aapt2 not found (run: source scripts/env.sh)"
-perms=$("$aapt2" dump permissions "$apk")
-internet=$(printf '%s\n' "$perms" | grep -c "'android.permission.INTERNET'" || true)
-[ "$internet" -eq 0 ] || die "the APK requests INTERNET"
+# 5. The release checks that CI runs (.github/workflows/android.yml).
+echo "==> release checks"
+scripts/check-boundary.sh --apk "$apk"
+scripts/check-r8-rules.sh
+deps_file=$(mktemp)
+badging_file=$(mktemp)
+trap 'rm -f "$deps_file" "$badging_file"' EXIT
+./gradlew :app:dependencies --configuration standardReleaseRuntimeClasspath > "$deps_file"
+scripts/check-manifest.sh --apk "$apk" --deps "$deps_file"
 
 # 6. Version.
+aapt2=$(printf '%s\n' "${ANDROID_HOME:-/nonexistent}"/build-tools/*/aapt2 | sort -V | tail -n 1)
+[ -x "$aapt2" ] || die "aapt2 not found (run: source scripts/env.sh)"
 badging=$("$aapt2" dump badging "$apk")
-badging_file=$(mktemp)
-trap 'rm -f "$badging_file"' EXIT
 printf '%s\n' "$badging" > "$badging_file"
 IFS=$'\t' read -r vcode vname < <(version_of "$badging_file")
 [ -n "$vcode" ] && [ -n "$vname" ] || die "no version in the APK manifest"

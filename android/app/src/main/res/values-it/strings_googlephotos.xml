@@ -2,20 +2,14 @@
 <resources>
     <string name="googlephotos_source_this_phone">Questo telefono</string>
     <string name="googlephotos_pick_intro">Scegli le foto e i video da controllare. TidyByte legge solo gli elementi che scegli.</string>
-    <string name="googlephotos_pick_photos">Scegli foto</string>
-    <string name="googlephotos_pick_again">Scegli di nuovo</string>
     <string name="googlephotos_waiting_for_pick">Completa la scelta nel browser. TidyByte continua qui quando hai finito.</string>
-    <string name="googlephotos_empty">Negli elementi scelti non sono stati trovati duplicati, foto simili, foto sfocate, schermate o video grandi.</string>
     <string name="googlephotos_selected">%1$d selezionati · %2$s</string>
     <string name="googlephotos_recoverable">%1$s possono essere recuperati</string>
-    <string name="googlephotos_keep">Tieni</string>
     <string name="googlephotos_size_unknown">Dimensione sconosciuta</string>
     <string name="googlephotos_quota_used">%1$s di %2$s utilizzati</string>
     <string name="googlephotos_quota_loading">Caricamento dello spazio…</string>
-    <string name="googlephotos_select_all">Seleziona tutto</string>
     <string name="googlephotos_review_title">Esamina selezionati</string>
     <string name="googlephotos_copy_filename">Copia nome file</string>
-    <string name="googlephotos_open_in_google_photos">Apri in Google Foto</string>
     <string name="googlephotos_filename_copied">Nome file copiato</string>
     <string name="googlephotos_notice_no_network">Nessuna connessione di rete. Controlla la connessione e riprova.</string>
     <string name="googlephotos_notice_picker_timeout">Tempo scaduto per la scelta. Scegli di nuovo le foto.</string>

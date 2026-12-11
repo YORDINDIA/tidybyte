@@ -1,5 +1,6 @@
 package com.sakshammittal.tidybyte.feature.googlephotos
 
+import android.app.Application
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -9,6 +10,7 @@ import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -17,11 +19,13 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.GraphicsMode
 
 /** Every Google Photos state, in light, dark, Arabic and a 200 % font (AND-46). */
@@ -56,7 +60,7 @@ class GooglePhotosRenderTest {
         composeRule.onNodeWithText(string(R.string.sign_in_with_google)).assertIsDisplayed()
 
         show(GooglePhotosState(signedIn = true))
-        composeRule.onNodeWithText(string(R.string.googlephotos_pick_photos)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.pick_photos_to_scan)).assertIsDisplayed()
 
         show(GooglePhotosState(signedIn = true, phase = GooglePhotosPhase.WaitingForPick))
         composeRule.onNodeWithText(string(R.string.googlephotos_waiting_for_pick)).assertIsDisplayed()
@@ -67,8 +71,8 @@ class GooglePhotosRenderTest {
 
         show(sampleGooglePhotosState())
         composeRule.onNodeWithText(string(R.string.duplicates)).performScrollTo().assertIsDisplayed()
-        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText(string(R.string.googlephotos_keep)))
-        composeRule.onNodeWithText(string(R.string.googlephotos_keep)).assertIsDisplayed()
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText(string(R.string.keep_2)))
+        composeRule.onNodeWithText(string(R.string.keep_2)).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.review)).assertIsDisplayed()
     }
 
@@ -97,5 +101,31 @@ class GooglePhotosRenderTest {
         composeRule.onNodeWithText(string(R.string.googlephotos_review_title)).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.mark_as_deleted)).performClick()
         assertTrue(marked)
+    }
+
+    /** Select All on a group section selects the extras only: the KEEP copy is never selected (SAFE-06). */
+    @Test
+    fun selectAllOnAGroupNeverSelectsTheKeeper() {
+        var picked: List<String>? = null
+        actions = GooglePhotosActions(selectAll = { picked = it })
+        mount(Appearance.Light)
+        show(sampleGooglePhotosState())
+        // The duplicates section comes first, so its header holds the first Select All.
+        composeRule.onAllNodesWithText(string(R.string.select_all))[0].performClick()
+        assertEquals(listOf("b"), picked)
+    }
+
+    /** With no app for the link (no Google Photos, no browser), the button does nothing and does not crash. */
+    @Test
+    fun openGooglePhotosWithNoHandlerDoesNotCrash() {
+        shadowOf(ApplicationProvider.getApplicationContext<Application>()).checkActivities(true)
+        openGooglePhotos(context)
+    }
+
+    @Test
+    fun openGooglePhotosOpensTheWebLink() {
+        openGooglePhotos(context)
+        val started = shadowOf(ApplicationProvider.getApplicationContext<Application>()).nextStartedActivity
+        assertEquals("https://photos.google.com/", started.dataString)
     }
 }

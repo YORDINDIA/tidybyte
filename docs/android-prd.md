@@ -192,7 +192,7 @@ Room v1 (`core/data/db/TidyDatabase.kt`). The schema is exported to `app/schemas
 | `hapticsEnabled` | true |
 | `reduceSwipeMotion` | unset. Unset follows the system animator duration scale. A set value wins. |
 | `appAppearancePreference` | system (`Shared/Localization/AppAppearance.swift:70`) |
-| `mediaSource` | unset = this phone; `googlePhotos` = Google Photos. `google` flavor only (`Features/GooglePhotos/GooglePhotosViewModel.swift:5-14`). |
+| `mediaSource` | unset = this phone; `GooglePhotos` = Google Photos (the Kotlin enum name; iOS stores `googlePhotos`, and the value never moves between the platforms). `google` flavor only (`Features/GooglePhotos/GooglePhotosViewModel.swift:5-14`). |
 | `swipeUndoHintCount` | 0 (iOS `@AppStorage` in `Features/Swipe/SwipeSessionView.swift:25`) |
 | `mediaStoreVersion`, `mediaGeneration.<volume>` | Android only: the last seen `MediaStore.getVersion()` and `getGeneration(volume)` (§1.6) |
 

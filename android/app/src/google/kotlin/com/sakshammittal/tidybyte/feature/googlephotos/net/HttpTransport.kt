@@ -6,7 +6,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /** One response. [contentLength] is -1 when the server sends none. */
-class HttpResponse(val code: Int, val body: ByteArray, val contentLength: Long)
+class HttpResponse(val body: ByteArray, val contentLength: Long)
 
 /**
  * The one place that opens a connection. Only the `google` build calls it, after the user signs in to Google Photos
@@ -36,7 +36,7 @@ internal object HttpTransport {
             val stream = if (code in 200..299) connection.inputStream else connection.errorStream
             val bytes = if (method == "HEAD" || stream == null) ByteArray(0) else stream.use { it.readBytes() }
             if (code !in 200..299) throw GooglePhotosError.Http(code)
-            return HttpResponse(code, bytes, connection.contentLengthLong)
+            return HttpResponse(bytes, connection.contentLengthLong)
         } catch (e: IOException) {
             throw GooglePhotosError.NoNetwork
         } finally {

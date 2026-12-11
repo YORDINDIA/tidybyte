@@ -9,9 +9,11 @@ import com.sakshammittal.tidybyte.fakes.FakeGooglePhotosBackend
 import com.sakshammittal.tidybyte.feature.googlephotos.api.CloudItem
 import com.sakshammittal.tidybyte.feature.googlephotos.api.GooglePhotosError
 import java.io.ByteArrayOutputStream
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertThrows
 import org.junit.Test
@@ -67,7 +69,6 @@ class GooglePhotosScanTest {
         embed("b", floatArrayOf(1f, 0f))
         val result = scan(listOf(a, b), sizes = mapOf("a" to 1_000_000L, "b" to 3_000_000L))
         val group = result.duplicateGroups.single()
-        assertTrue(group.isExactDuplicate)
         assertEquals(listOf("b", "a"), group.itemIds)
         assertTrue(result.similarGroups.isEmpty())
     }
@@ -79,8 +80,7 @@ class GooglePhotosScanTest {
         embed("a", floatArrayOf(1f, 0f))
         embed("b", floatArrayOf(0.92f, 0.3919f))
         val result = scan(listOf(a, b))
-        val group = result.similarGroups.single()
-        assertFalse(group.isExactDuplicate)
+        assertEquals(1, result.similarGroups.size)
         assertTrue(result.duplicateGroups.isEmpty())
     }
 
@@ -91,7 +91,8 @@ class GooglePhotosScanTest {
         embed("a", floatArrayOf(1f, 0f))
         embed("b", floatArrayOf(1f, 0f))
         val result = scan(listOf(a, b))
-        assertFalse(result.similarGroups.single().isExactDuplicate)
+        assertEquals(1, result.similarGroups.size)
+        assertTrue(result.duplicateGroups.isEmpty())
     }
 
     @Test
@@ -107,9 +108,10 @@ class GooglePhotosScanTest {
             photo("png", name = "IMG_png.png", mime = "image/png", w = 1000, h = 500),
             photo("tall", name = "IMG_tall.jpg", mime = "image/jpeg", w = 1000, h = 500),
             video("rec", name = "screen recording 1.mp4"),
+            video("rpreplay", name = "RPReplay_Final1690000000.MP4"),
         )
         val result = scan(items)
-        assertEquals(listOf("named", "png", "rec"), result.screenshots)
+        assertEquals(listOf("named", "png", "rec", "rpreplay"), result.screenshots)
     }
 
     @Test
@@ -166,5 +168,58 @@ class GooglePhotosScanTest {
         var last = 0f
         runBlocking { scanner.scan(listOf(photo("a"), photo("b")), BlurSensitivity.Medium, 10_000_000L) { last = it } }
         assertEquals(1f, last, 0.001f)
+    }
+
+    /** Videos only get a size step, so the total counts them once: a mixed pick still ends at 1. */
+    @Test
+    fun progressEndsAtOneWithVideos() {
+        val items = listOf(photo("a"), video("v1"), video("v2"))
+        setUp(items)
+        var last = 0f
+        runBlocking { scanner.scan(items, BlurSensitivity.Medium, 10_000_000L) { last = it } }
+        assertEquals(1f, last, 0.001f)
+    }
+
+    /** Large libraries: progress at most once per percent, not once per item. */
+    @Test
+    fun progressIsReportedAtMostOncePerPercent() {
+        val items = (1..300).map { video("v$it") }
+        setUp(items)
+        val reports = mutableListOf<Float>()
+        runBlocking { scanner.scan(items, BlurSensitivity.Medium, 10_000_000L) { synchronized(reports) { reports += it } } }
+        assertTrue("${reports.size} reports", reports.size <= 101)
+        assertEquals(1f, reports.max(), 0.001f)
+    }
+
+    /** One preview download per photo: the embedding comes from the same bitmap as the hash. */
+    @Test
+    fun eachPreviewIsDownloadedOnce() {
+        val a = photo("a")
+        val b = photo("b")
+        embed("a", floatArrayOf(1f, 0f))
+        embed("b", floatArrayOf(1f, 0f))
+        setUp(listOf(a, b))
+        val downloads = AtomicInteger(0)
+        backend.preview = { downloads.incrementAndGet(); previewOf(it) }
+        val result = runBlocking { scanner.scan(listOf(a, b), BlurSensitivity.Medium, 10_000_000L) { } }
+        assertEquals(1, result.duplicateGroups.size)
+        assertEquals(2, downloads.get())
+    }
+
+    /** The decode and the image math leave the caller's thread (the main thread in the app). */
+    @Test
+    fun theImageMathRunsOnTheCpuDispatcher() {
+        val executor = Executors.newSingleThreadExecutor { Thread(it, "scan-cpu") }
+        try {
+            val threads = mutableSetOf<String>()
+            val cpuScanner = GooglePhotosScanner(backend, analysis, executor.asCoroutineDispatcher())
+            setUp(listOf(photo("a")))
+            analysis.embeddingOf = { synchronized(threads) { threads += Thread.currentThread().name }; null }
+            runBlocking { cpuScanner.scan(listOf(photo("a")), BlurSensitivity.Medium, 10_000_000L) { } }
+            // Coroutine debug mode appends " @coroutine#n" to the thread name.
+            assertTrue(threads.toString(), threads.isNotEmpty() && threads.all { it.startsWith("scan-cpu") })
+        } finally {
+            executor.shutdown()
+        }
     }
 }

@@ -521,10 +521,10 @@ class FontScaleFitTest {
         scan.record(composeRule)
         scan.assertFits(
             mapOf(
-                "googlephotos_pick_photos" to s(R.string.googlephotos_pick_photos),
-                "googlephotos_pick_again" to s(R.string.googlephotos_pick_again),
-                "googlephotos_select_all" to s(R.string.googlephotos_select_all),
-                "googlephotos_keep" to s(R.string.googlephotos_keep),
+                "pick_photos_to_scan" to s(R.string.pick_photos_to_scan),
+                "pick_again" to s(R.string.pick_again),
+                "select_all" to s(R.string.select_all),
+                "keep_2" to s(R.string.keep_2),
                 "googlephotos_recoverable" to s(R.string.googlephotos_recoverable),
                 "googlephotos_review_title" to s(R.string.googlephotos_review_title),
             ),

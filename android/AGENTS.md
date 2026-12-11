@@ -48,14 +48,18 @@ is by design.
 
 | Step | Command | Fails when |
 |---|---|---|
-| `strings` | `node scripts/localization/build.mjs --check`, `node --test scripts/localization/` | A generated string file is out of date, or a strings test fails |
+| `strings` | `node ../ios/scripts/localization/build-catalog.mjs` (rewrites `ios/Tidybyte/Resources/Localizable.xcstrings`), `node scripts/localization/build.mjs --check`, `node --test scripts/localization/` | A generated string file is out of date, or a strings test fails |
 | `boundary` | `scripts/check-boundary.sh` | Network code outside `app/src/google`, a cross-feature import, or an unapproved library (see "Network and dependencies") |
 | `delete` | `scripts/check-no-permanent-delete.sh` | A permanent delete (see "Safety rules") |
+| `selfchecks` | The `--self-test` modes of `check-r8-rules.sh`, `check-manifest.sh`, `check-release-start.sh` and `release.sh` | A release script fails on its fixtures |
 | `gradle` | `./gradlew assembleStandardDebug lintStandardDebug testStandardDebugUnitTest` | Build, lint or unit test failure. `--fast` skips lint |
+| `google` | `./gradlew compileGoogleDebugKotlin testGoogleDebugUnitTest --tests '*googlephotos*'` with a dummy `GOOGLE_OAUTH_CLIENT_ID` | The `google` flavor does not compile, or a Google Photos test fails under it |
 | `schema` | `git diff --exit-code -- app/schemas`, and no untracked file in `app/schemas` | The Room schema changed and is not staged or committed |
 
 CI (`.github/workflows/android.yml`, Ubuntu) runs the gate, then `./gradlew assembleStandardRelease`
-(unsigned) and `scripts/check-boundary.sh --apk` on the release APK. CI runs when `android/`, the
+(unsigned), `scripts/check-boundary.sh --apk` on the release APK, `scripts/check-r8-rules.sh`, and
+`scripts/check-manifest.sh --apk --deps` (the release manifest audit). `scripts/release.sh` runs the same
+three checks on the signed release. CI runs when `android/`, the
 iOS string catalog or `ios/scripts/localization/` changes. It is not a required check.
 
 ### Emulators (QA lane only)

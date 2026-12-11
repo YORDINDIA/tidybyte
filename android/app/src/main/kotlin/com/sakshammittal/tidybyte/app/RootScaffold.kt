@@ -107,10 +107,16 @@ private val Tab.label: Int
 
 /**
  * The four tabs: a bar on phones, a rail on wide windows. Each tab shows its own back stack. [access] null = no
- * access gate (previews and the shell tests); the app passes its one root gate.
+ * access gate (previews and the shell tests); the app passes its one root gate. [googlePhotos] is the one Google Photos
+ * view model that Cleanup, Storage and the Google Photos route share, null without a backend.
  */
 @Composable
-fun RootScaffold(navigator: Navigator, modifier: Modifier = Modifier, access: AccessGateState? = null) {
+fun RootScaffold(
+    navigator: Navigator,
+    modifier: Modifier = Modifier,
+    access: AccessGateState? = null,
+    googlePhotos: GooglePhotosViewModel? = rememberGooglePhotosViewModel(),
+) {
     val state = navigator.state
     ReviewMilestoneOnResume(LocalAppContainer.current.preferences)
     NavigationSuiteScaffold(
@@ -127,15 +133,26 @@ fun RootScaffold(navigator: Navigator, modifier: Modifier = Modifier, access: Ac
         modifier = modifier,
     ) {
         NavDisplay(
-            entries = state.toEntries { key -> NavEntry(key) { Destination(key as Route, navigator, access) } },
+            entries = state.toEntries { key -> NavEntry(key) { Destination(key as Route, navigator, access, googlePhotos) } },
             onBack = navigator::pop,
         )
     }
 }
 
+/**
+ * The Google Photos view model at activity scope, outside the nav entries: the backend holds one account for the app,
+ * so every screen that shows it must share one state (iOS `GooglePhotosViewModel.shared`). Null without a backend.
+ */
+@Composable
+private fun rememberGooglePhotosViewModel(): GooglePhotosViewModel? {
+    val c = LocalAppContainer.current
+    val backend = c.googlePhotos ?: return null
+    return viewModel { GooglePhotosViewModel(backend, c.analysis, c.preferences.settings) }
+}
+
 /** One screen per route. */
 @Composable
-private fun Destination(route: Route, navigator: Navigator, access: AccessGateState?) {
+private fun Destination(route: Route, navigator: Navigator, access: AccessGateState?, googlePhotos: GooglePhotosViewModel?) {
     val back = navigator::pop
     when (route) {
         Route.Swipe -> Gated(access, emptyLibraryPages = true) {
@@ -191,7 +208,7 @@ private fun Destination(route: Route, navigator: Navigator, access: AccessGateSt
                 )
             }
         }
-        Route.Cleanup -> SourceGate(LocalAppContainer.current) {
+        Route.Cleanup -> SourceGate(LocalAppContainer.current, googlePhotos) {
             Gated(access) {
                 val c = LocalAppContainer.current
                 CleanupHomeScreen(
@@ -210,7 +227,7 @@ private fun Destination(route: Route, navigator: Navigator, access: AccessGateSt
             val c = LocalAppContainer.current
             CompressionHistoryScreen(c.db.compression().history(), back)
         }
-        Route.Storage -> SourceGate(LocalAppContainer.current) {
+        Route.Storage -> SourceGate(LocalAppContainer.current, googlePhotos) {
             Gated(access) {
                 val c = LocalAppContainer.current
                 val app = LocalContext.current.applicationContext
@@ -245,7 +262,7 @@ private fun Destination(route: Route, navigator: Navigator, access: AccessGateSt
                 writeSnapshot = { c.snapshotWriter.write() }, applyReminders = c.reminders::apply, appScope = c.appScope,
                 onOpenSwipeGuide = { navigator.push(Route.Onboarding) },
                 onOpenRecentlyDeleted = { navigator.push(Route.RecentlyDeleted) },
-                onOpenGooglePhotos = { navigator.push(Route.GooglePhotos) }.takeIf { c.googlePhotos != null },
+                onOpenGooglePhotos = { navigator.push(Route.GooglePhotos) }.takeIf { googlePhotos != null },
                 onOpenLicenses = { navigator.push(Route.Licenses) },
                 videoPresets = VideoPreset.entries.map { PresetChoice(it.id, it.label) },
                 photoPresets = PhotoPreset.qualities.map { PresetChoice(it.id, it.labelRes()!!) },
@@ -260,30 +277,20 @@ private fun Destination(route: Route, navigator: Navigator, access: AccessGateSt
                 gesturePreview = { SwipeGesturePreview(reduced = reduceSwipeMotion(settings?.reduceSwipeMotion, LocalContext.current)) },
             )
         }
-        Route.GooglePhotos -> {
-            val c = LocalAppContainer.current
-            c.googlePhotos?.let { backend ->
-                GooglePhotosScreen(
-                    viewModel { GooglePhotosViewModel(createSavedStateHandle(), backend, c.analysis, c.preferences.settings) },
-                    back,
-                )
-            }
-        }
+        Route.GooglePhotos -> googlePhotos?.let { GooglePhotosScreen(it, back) }
     }
 }
 
 /**
  * The "This phone" / "Google Photos" switch around Cleanup and Storage. Without a backend (the standard build, or a
- * build with no client ID) it shows [content] alone.
+ * build with no client ID) there is no [photos] view model, so it shows [content] alone and no switch.
  */
 @Composable
-private fun SourceGate(c: AppContainer, content: @Composable () -> Unit) {
-    val backend = c.googlePhotos ?: return content()
+private fun SourceGate(c: AppContainer, photos: GooglePhotosViewModel?, content: @Composable () -> Unit) {
+    photos ?: return content()
     val settings by c.preferences.settings.collectAsStateWithLifecycle(null)
     val scope = rememberCoroutineScope()
-    val photos = viewModel { GooglePhotosViewModel(createSavedStateHandle(), backend, c.analysis, c.preferences.settings) }
     MediaSourceGate(
-        backend = backend,
         source = mediaSourceOf(settings?.mediaSource),
         onSourceChange = { scope.launch { c.preferences.set(PrefKeys.mediaSource, it.name) } },
         device = content,

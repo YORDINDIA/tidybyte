@@ -2,20 +2,14 @@
 <resources>
     <string name="googlephotos_source_this_phone">এই ফোন</string>
     <string name="googlephotos_pick_intro">যাচাই করার জন্য ফটো ও ভিডিও বাছুন। TidyByte শুধু আপনার বাছাই করা আইটেম পড়ে।</string>
-    <string name="googlephotos_pick_photos">ফটো বাছুন</string>
-    <string name="googlephotos_pick_again">আবার বাছুন</string>
     <string name="googlephotos_waiting_for_pick">ব্রাউজারে বাছাই শেষ করুন। শেষ হলে TidyByte এখান থেকেই চলবে।</string>
-    <string name="googlephotos_empty">আপনার বাছাই করা আইটেমে কোনও ডুপ্লিকেট, একইরকম ফটো, ঝাপসা ফটো, স্ক্রিনশট বা বড় ভিডিও পাওয়া যায়নি।</string>
     <string name="googlephotos_selected">%1$d টি নির্বাচিত · %2$s</string>
     <string name="googlephotos_recoverable">%1$s পুনরুদ্ধার করা যাবে</string>
-    <string name="googlephotos_keep">রাখুন</string>
     <string name="googlephotos_size_unknown">আকার অজানা</string>
     <string name="googlephotos_quota_used">%2$s এর মধ্যে %1$s ব্যবহৃত</string>
     <string name="googlephotos_quota_loading">স্টোরেজ লোড হচ্ছে…</string>
-    <string name="googlephotos_select_all">সব নির্বাচন করুন</string>
     <string name="googlephotos_review_title">নির্বাচিত পর্যালোচনা করুন</string>
     <string name="googlephotos_copy_filename">ফাইলের নাম কপি করুন</string>
-    <string name="googlephotos_open_in_google_photos">Google Photos-এ খুলুন</string>
     <string name="googlephotos_filename_copied">ফাইলের নাম কপি হয়েছে</string>
     <string name="googlephotos_notice_no_network">নেটওয়ার্ক সংযোগ নেই। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</string>
     <string name="googlephotos_notice_picker_timeout">বাছাইয়ের সময় শেষ হয়ে গেছে। ফটো আবার বাছুন।</string>

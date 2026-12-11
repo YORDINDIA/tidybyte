@@ -2,20 +2,14 @@
 <resources>
     <string name="googlephotos_source_this_phone">This phone</string>
     <string name="googlephotos_pick_intro">Pick the photos and videos to check. TidyByte reads only the items you pick.</string>
-    <string name="googlephotos_pick_photos">Pick photos</string>
-    <string name="googlephotos_pick_again">Pick again</string>
     <string name="googlephotos_waiting_for_pick">Finish the pick in the browser. TidyByte continues here when you are done.</string>
-    <string name="googlephotos_empty">No duplicates, similar photos, blurry photos, screenshots or large videos were found in the items you picked.</string>
     <string name="googlephotos_selected">%1$d selected · %2$s</string>
     <string name="googlephotos_recoverable">%1$s can be recovered</string>
-    <string name="googlephotos_keep">Keep</string>
     <string name="googlephotos_size_unknown">Size unknown</string>
     <string name="googlephotos_quota_used">%1$s of %2$s used</string>
     <string name="googlephotos_quota_loading">Loading storage…</string>
-    <string name="googlephotos_select_all">Select all</string>
     <string name="googlephotos_review_title">Review selected</string>
     <string name="googlephotos_copy_filename">Copy filename</string>
-    <string name="googlephotos_open_in_google_photos">Open in Google Photos</string>
     <string name="googlephotos_filename_copied">Filename copied</string>
     <string name="googlephotos_notice_no_network">No network connection. Check your connection and try again.</string>
     <string name="googlephotos_notice_picker_timeout">The pick timed out. Pick the photos again.</string>
