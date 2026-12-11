@@ -6,6 +6,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.sakshammittal.tidybyte.R
+import com.sakshammittal.tidybyte.core.analysis.motion.ByteSource
+import com.sakshammittal.tidybyte.core.analysis.motion.MotionPhotoParser
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaQueries
 import com.sakshammittal.tidybyte.core.platform.Formatters
@@ -85,6 +87,59 @@ object PhotoCompressionPolicy {
     internal fun knownAnimationFormat(item: MediaItem): Boolean =
         item.mimeType.lowercase() in animationTypes ||
             item.displayName.substringAfterLast('.', "").lowercase() in animationExtensions
+
+    /**
+     * True when [source] carries a video a still copy would lose: its XMP marks it as a Motion Photo (Pixel `MicroVideo`,
+     * `MotionPhoto` or a `MotionPhoto` container item), even when the video cannot be located, or [embedsVideo] finds a
+     * video inside it. Wider than [MotionPhotoParser.parse] on purpose: a doubt keeps the original.
+     */
+    fun embedsMotion(source: ByteSource): Boolean {
+        val xmp = MotionPhotoParser.xmpSegment(source)?.xmp
+        val flagged = xmp != null && (
+            MotionPhotoParser.value(xmp, "MotionPhoto") == "1" || MotionPhotoParser.value(xmp, "MicroVideo") == "1" ||
+                MotionPhotoParser.containerItems(xmp).any { MotionPhotoParser.value(it, "Semantic") == "MotionPhoto" }
+            )
+        return flagged || embedsVideo(source)
+    }
+
+    /**
+     * True when an MP4 or QuickTime `ftyp` box (a small big-endian box size, then `ftyp`) sits anywhere in [source] but at
+     * offset 4, where a HEIF or AVIF file keeps its own. This finds the video of a Motion Photo the XMP does not mark: a
+     * Samsung trailer (`MotionPhoto_Data`), a HEIC Motion Photo (an `mpvd` box or an appended MP4), or any appended clip.
+     * The whole file is read once, in chunks.
+     */
+    internal fun embedsVideo(source: ByteSource): Boolean {
+        var offset = 0L
+        var carry = ByteArray(0)
+        while (offset < source.length) {
+            val chunk = source.read(offset, SCAN_CHUNK)
+            if (chunk.isEmpty()) break
+            val window = carry + chunk
+            val base = offset - carry.size
+            // i is the index of the `f` of `ftyp`; the 4 bytes before it are the box size.
+            for (i in 4..window.size - 4) {
+                if (window[i] != F || window[i + 1] != T || window[i + 2] != Y || window[i + 3] != P) continue
+                if (base + i == 4L) continue
+                val size = window.boxSize(i - 4)
+                if (size in 8..MAX_FTYP_BYTES) return true
+            }
+            // The last 7 bytes can start a size and `ftyp` that ends in the next chunk.
+            carry = window.copyOfRange(maxOf(0, window.size - 7), window.size)
+            offset += chunk.size
+        }
+        return false
+    }
+
+    private fun ByteArray.boxSize(at: Int): Long =
+        ((this[at].toLong() and 0xFF) shl 24) or ((this[at + 1].toLong() and 0xFF) shl 16) or
+            ((this[at + 2].toLong() and 0xFF) shl 8) or (this[at + 3].toLong() and 0xFF)
+
+    private const val SCAN_CHUNK = 256 * 1024
+    private const val MAX_FTYP_BYTES = 4_096L
+    private const val F = 'f'.code.toByte()
+    private const val T = 't'.code.toByte()
+    private const val Y = 'y'.code.toByte()
+    private const val P = 'p'.code.toByte()
 
     /** The list without Show All: 2 MB or more and not HEIF, AVIF or WebP. An unknown size (0) shows only with Show All. */
     fun shrinks(item: MediaItem): Boolean = item.sizeBytes >= MIN_BYTES && !isEfficient(item)
