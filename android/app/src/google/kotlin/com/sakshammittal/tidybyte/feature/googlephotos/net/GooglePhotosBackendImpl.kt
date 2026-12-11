@@ -67,8 +67,12 @@ internal class GooglePhotosBackendImpl(private val context: Context) : GooglePho
         accept(authorized)
     }
 
+    /** With no account (signed out already, or Google sent none) there is nothing to revoke: it only forgets the token. */
     override suspend fun signOut() {
-        val who = account ?: throw GooglePhotosError.Failed("No Google account is signed in.")
+        val who = account ?: run {
+            token = null
+            return
+        }
         val request = RevokeAccessRequest.builder().setScopes(scopes).setAccount(who).build()
         try {
             Identity.getAuthorizationClient(context).revokeAccess(request).awaitTask()
@@ -128,9 +132,12 @@ internal class GooglePhotosBackendImpl(private val context: Context) : GooglePho
         withContext(Dispatchers.IO) { HttpTransport.send(method, url, requireToken()).body }
 }
 
-private fun ApiException.toGooglePhotosError(): GooglePhotosError =
-    if (statusCode == CommonStatusCodes.NETWORK_ERROR) GooglePhotosError.NoNetwork
-    else GooglePhotosError.Failed(message ?: "Google sign-in failed.")
+/** A user who closes the consent sheet gets `CANCELED`, which is a silent cancel, not a failure. */
+internal fun ApiException.toGooglePhotosError(): GooglePhotosError = when (statusCode) {
+    CommonStatusCodes.NETWORK_ERROR -> GooglePhotosError.NoNetwork
+    CommonStatusCodes.CANCELED -> GooglePhotosError.ConsentCancelled
+    else -> GooglePhotosError.Failed(message ?: "Google sign-in failed.")
+}
 
 /** Bridges a Play services [Task] to a coroutine: success resumes, failure throws its exception. */
 private suspend fun <T> Task<T>.awaitTask(): T = suspendCancellableCoroutine { cont ->
