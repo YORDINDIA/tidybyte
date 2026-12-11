@@ -84,8 +84,8 @@ class CompressionJournal(
     }
 
     /**
-     * Settles every `Pending` row against MediaStore ([resolve]). With partial or no access a missing item may
-     * only be hidden, so the rows stay `Pending` until a run with full access (SAFE-11, SAFE-17).
+     * Settles `Pending` rows against a confirmed MediaStore snapshot ([resolve]). Partial access, detached
+     * volumes and incomplete reads do not prove a file is gone, so affected rows stay `Pending` (SAFE-11, SAFE-17).
      *
      * Do not call it while a compression batch is active: it would settle the batch's live rows as crashed ones.
      * AND-33 owns that coordination.
@@ -94,20 +94,28 @@ class CompressionJournal(
         if (access.state.value.media != MediaAccess.Full) return
         val pending = dao.pending()
         if (pending.isEmpty()) return
-        // A `dropped:` key lost its file in a MediaStore rebuild: absent, and no valid key to ask about.
-        val keys = pending.flatMap { listOfNotNull(it.originalKey, it.replacementKey) }.filterNot { it.startsWith("dropped:") }
-        val present = media.items(keys)
-        // The stored fingerprints, not just the existence of these MediaStore IDs.
-        val verified = fingerprints.verifiedKeys(present.values)
-        if (access.state.value.media != MediaAccess.Full) return
-        for (row in pending) {
-            val outcome = resolve(
-                originalPresent = row.originalKey in present,
-                replacementPresent = verifiedReplacement(row, present, verified) != null,
-            )
-            dao.update(row.copy(outcome = outcome))
+        // A missing volume must not block batches for independent mounted volumes. Read all keys for each
+        // dependency set together so a crossed-volume replacement never settles on a partial snapshot.
+        val byVolumes = pending.groupBy { row -> reconciliationKeys(row).map { it.substringBeforeLast(':') }.toSet() }
+        for (rows in byVolumes.values) {
+            val keys = rows.flatMap(::reconciliationKeys).distinct()
+            val present = media.itemsForReconciliation(keys) ?: continue
+            // The stored fingerprints, not just the existence of these MediaStore IDs.
+            val verified = fingerprints.verifiedKeys(present.values)
+            if (access.state.value.media != MediaAccess.Full) return
+            for (row in rows) {
+                val outcome = resolve(
+                    originalPresent = row.originalKey in present,
+                    replacementPresent = verifiedReplacement(row, present, verified) != null,
+                )
+                dao.update(row.copy(outcome = outcome))
+            }
         }
     }
+
+    // A dropped key lost its file in a completed MediaStore remap, so it is already known to be absent.
+    private fun reconciliationKeys(row: CompressionRecord): List<String> =
+        listOfNotNull(row.originalKey, row.replacementKey).filterNot { it.startsWith("dropped:") }
 
     private suspend fun edit(id: Long, change: (CompressionRecord) -> CompressionRecord) {
         dao.update(change(checkNotNull(dao.get(id)) { "No compression row $id" }))

@@ -13,6 +13,8 @@ import com.sakshammittal.tidybyte.core.data.db.CompressionRecord
 import com.sakshammittal.tidybyte.core.data.db.TidyDatabase
 import com.sakshammittal.tidybyte.core.data.guard.FingerprintAssetKeyGuard
 import com.sakshammittal.tidybyte.core.media.api.MediaAccess
+import com.sakshammittal.tidybyte.core.media.api.MediaItem
+import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.fakes.FakeAccessRepository
 import com.sakshammittal.tidybyte.fakes.FakeMediaRepository
 import com.sakshammittal.tidybyte.fakes.mediaItem
@@ -140,6 +142,59 @@ class CompressionJournalTest {
         fun CompressionRecord.state() = Triple(originalKey, replacementKey, outcome)
         assertEquals(Triple("external_primary:11", "external_primary:12", Kept), row(kept).state())
         assertEquals(Triple("external_primary:13", "dropped:external_primary:4", Failed), row(lost).state())
+    }
+
+    @Test
+    fun detachedVolumeDefersOnlyDependentRowsUntilItRemounts() = runTest {
+        val sd = "1234-abcd"
+        val sdOriginal = original.copy(id = 3, volume = sd)
+        val sdCopy = copy.copy(id = 4, volume = sd)
+        // A replacement can live on a different volume from its original.
+        val crossOriginal = original.copy(id = 5, volume = sd)
+        val crossCopy = copy.copy(id = 6)
+        var mounted = false
+        val storage = object : MediaRepository by media {
+            override suspend fun itemsForReconciliation(keys: Collection<String>) =
+                if (!mounted && keys.any { it.startsWith("$sd:") }) null else media.items(keys)
+        }
+        journal = CompressionJournal(db.compression(), db.fingerprints(), storage, access) { 42 }
+
+        suspend fun crash(original: MediaItem, copy: MediaItem): Long {
+            val id = journal.beginPending(original, CompressionMediaType.Photo, "high", deletesOriginal = true)
+            journal.markSaveAttempted(id)
+            journal.recordReplacement(id, copy)
+            return id
+        }
+        val onSd = crash(sdOriginal, sdCopy)
+        val acrossVolumes = crash(crossOriginal, crossCopy)
+        val onPrimary = crash(original, copy)
+        media.library = listOf(original, copy, crossCopy)
+
+        journal.reconcile()
+        assertEquals(Pending, row(onSd).outcome)
+        assertEquals(Pending, row(acrossVolumes).outcome)
+        assertEquals(Kept, row(onPrimary).outcome)
+
+        mounted = true
+        media.library += listOf(sdOriginal, sdCopy, crossOriginal)
+        journal.reconcile()
+        assertEquals(Kept, row(onSd).outcome)
+        assertEquals(Kept, row(acrossVolumes).outcome)
+        assertEquals(Kept, row(onPrimary).outcome)
+    }
+
+    @Test
+    fun incompleteReadWithoutAnSdCardCannotSettleRows() = runTest {
+        val id = begin()
+        journal.recordReplacement(id, copy)
+        media.library = emptyList()
+        media.reconciliationUnavailable = true
+        journal.reconcile()
+        assertEquals(Pending, row(id).outcome)
+
+        media.reconciliationUnavailable = false
+        journal.reconcile()
+        assertEquals(Failed, row(id).outcome)
     }
 
     @Test
