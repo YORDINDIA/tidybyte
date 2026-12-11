@@ -221,7 +221,6 @@ private fun VideoResults(
                     allSelected = visible.isNotEmpty() && visible.all { it.key in selection },
                     onSelectAll = onSelectAll,
                     onDeselectAll = onDeselectAll,
-                    inset = false,
                 )
                 if (showSwitch) DeleteOriginalsSwitch(deleteOriginals, onDeleteOriginals)
             }

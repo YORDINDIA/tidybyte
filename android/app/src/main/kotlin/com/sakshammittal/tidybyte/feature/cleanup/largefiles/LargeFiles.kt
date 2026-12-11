@@ -249,7 +249,6 @@ private fun LargeFileResults(
                     allSelected = visible.isNotEmpty() && visible.all { it.key in selection },
                     onSelectAll = onSelectAll,
                     onDeselectAll = onDeselectAll,
-                    inset = false,
                 )
             }
         }
