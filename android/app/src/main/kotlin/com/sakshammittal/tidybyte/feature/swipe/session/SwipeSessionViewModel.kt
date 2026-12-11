@@ -362,8 +362,8 @@ class SwipeSessionViewModel(
             } finally {
                 committing = false
             }
-            // iOS leaves only once nothing is pending: a declined or failed batch keeps the user here.
-            if (reason?.leavesAfterDelete == true && pending.isEmpty()) leave(reason.target)
+            // iOS leaves only once nothing is pending: a declined or failed batch keeps the user here. commitNow applied the moves.
+            if (reason?.leavesAfterDelete == true && pending.isEmpty()) leave(reason.target, applyMoves = false)
         }
     }
 
@@ -651,10 +651,10 @@ class SwipeSessionViewModel(
         }
     }
 
-    private fun leave(target: ExitTarget) {
+    private fun leave(target: ExitTarget, applyMoves: Boolean = true) {
         exitDialog = null
         // Any exit applies this session's moves (PRD §2.6).
-        serial(appScope) { mutations.applyPendingMoves(sessionId) }
+        if (applyMoves) serial(appScope) { mutations.applyPendingMoves(sessionId) }
         exitTo = target
     }
 

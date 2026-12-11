@@ -498,6 +498,19 @@ class SwipeSessionTest {
     }
 
     @Test
+    fun aCommitThatLeavesAppliesTheMovesOnce() = runTest {
+        val vm = harness().started()
+        vm.swipe(DeckAction.Delete)
+        vm.file("Pictures/Trips/")
+        vm.finish(ExitTarget.Cleanup)
+        assertEquals(ExitReason.Cleanup, vm.exitDialog)
+        vm.commit()!!.join()
+        vm.idle()
+        assertEquals(ExitTarget.Cleanup, vm.exitTo)
+        assertEquals(listOf(Call.Trash(setOf(keys[0])), Call.ApplyMoves(vm.sessionId)), h.mutations.calls)
+    }
+
+    @Test
     fun keepForLaterLeavesTheMarksInTheSavedDeck() = runTest {
         val vm = harness().started()
         vm.swipe(DeckAction.Delete)
