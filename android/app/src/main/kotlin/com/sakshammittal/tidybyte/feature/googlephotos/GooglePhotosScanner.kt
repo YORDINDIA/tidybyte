@@ -16,14 +16,17 @@ import com.sakshammittal.tidybyte.feature.googlephotos.api.CloudItem
 import com.sakshammittal.tidybyte.feature.googlephotos.api.GooglePhotosError
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
 
 /** A group of similar photos. [itemIds] are best first: larger file, then newer. */
-data class CloudGroup(val id: String, val itemIds: List<String>, val isExactDuplicate: Boolean)
+data class CloudGroup(val itemIds: List<String>)
 
 /**
  * The findings of one scan. [sizes] holds null for an unknown size. [recoverableBytes] is the size of every flagged
@@ -53,11 +56,16 @@ fun extraIds(groups: List<CloudGroup>, hidden: Set<String>): List<String> =
     groups.flatMap { group -> group.itemIds.filterNot { it in hidden }.drop(1) }
 
 /**
- * The scan of PRD §8 step 7. Photos: an aHash prefilter (core `candidatePairs`), then the embedder on the candidate
- * photos only, with the SP8 cosines. Blurry uses the user's sensitivity. A download that fails is skipped, as on iOS.
- * An auth or network error stops the scan, so the screen can show it and offer a retry.
+ * The scan of PRD §8 step 7. Each photo's preview is downloaded once and gives its aHash, blur score and embedding, as
+ * on iOS. The aHash prefilter (core `candidatePairs`) picks the pairs, and the SP8 cosines group them. Blurry uses the
+ * user's sensitivity. A download that fails is skipped, as on iOS. An auth or network error stops the scan, so the
+ * screen can show it and offer a retry. The decode and the image math run on [cpu], not on the caller's thread.
  */
-class GooglePhotosScanner(private val backend: GooglePhotosBackend, private val analysis: AnalysisEngine) {
+class GooglePhotosScanner(
+    private val backend: GooglePhotosBackend,
+    private val analysis: AnalysisEngine,
+    private val cpu: CoroutineDispatcher = Dispatchers.Default,
+) {
     /** [progress] gets a fraction from 0 to 1. [largeFileBytes] applies to videos only. */
     suspend fun scan(
         items: List<CloudItem>,
@@ -65,9 +73,14 @@ class GooglePhotosScanner(private val backend: GooglePhotosBackend, private val 
         largeFileBytes: Long,
         progress: (Float) -> Unit,
     ): CloudScanResult = coroutineScope {
-        val total = maxOf(1, items.size * 2)
+        val photos = items.filter { !it.isVideo }
+        // One step per size request and one per photo preview. Progress is reported at most once per percent.
+        val total = maxOf(1, items.size + photos.size)
         val done = AtomicInteger(0)
-        fun step() = progress(done.incrementAndGet().toFloat() / total)
+        fun step() {
+            val d = done.incrementAndGet()
+            if (d * 100 / total != (d - 1) * 100 / total) progress(d.toFloat() / total)
+        }
 
         val sizeGate = Semaphore(SIZE_REQUESTS)
         val sizes = items.map { item ->
@@ -76,32 +89,27 @@ class GooglePhotosScanner(private val backend: GooglePhotosBackend, private val 
         val sizeById: Map<String, Long?> = items.zip(sizes).associate { (item, size) -> item.id to size }
 
         val previewGate = Semaphore(PREVIEW_REQUESTS)
-        val photos = items.filter { !it.isVideo }
         val analyzed = photos.map { item ->
             async {
                 previewGate.withPermit {
-                    tolerant { backend.preview(item) }?.let(::decode)?.let { bitmap ->
-                        val gray = grayBuffer(bitmap)
-                        val hash = averageHash(areaResize(gray.luma, gray.width, gray.height, 8, 8))
-                        val blurry = quality(gray.luma, gray.width, gray.height, blur).isBlurry
-                        bitmap.recycle()
-                        Analyzed(item.id, hash, blurry)
+                    tolerant { backend.preview(item) }?.let { bytes ->
+                        withContext(cpu) {
+                            decode(bytes)?.let { bitmap ->
+                                val gray = grayBuffer(bitmap)
+                                val hash = averageHash(areaResize(gray.luma, gray.width, gray.height, 8, 8))
+                                val blurry = quality(gray.luma, gray.width, gray.height, blur).isBlurry
+                                val vector = analysis.embedding(bitmap)
+                                bitmap.recycle()
+                                Analyzed(item.id, hash, blurry, vector)
+                            }
+                        }
                     }
                 }.also { step() }
             }
         }.awaitAll().filterNotNull()
 
         val pairs = candidatePairs(analyzed.associate { it.id to it.hash })
-        val candidates = pairs.flatMapTo(HashSet()) { listOf(it.first, it.second) }
-        val vectors = photos.filter { it.id in candidates }.map { item ->
-            async {
-                previewGate.withPermit {
-                    tolerant { backend.preview(item) }?.let(::decode)?.let { bitmap ->
-                        analysis.embedding(bitmap).also { bitmap.recycle() }
-                    }
-                }?.let { item.id to it }
-            }
-        }.awaitAll().filterNotNull().toMap()
+        val vectors = analyzed.mapNotNull { a -> a.vector?.let { a.id to it } }.toMap()
 
         val edges = pairs.mapNotNull { (a, b) ->
             val va = vectors[a] ?: return@mapNotNull null
@@ -122,8 +130,7 @@ class GooglePhotosScanner(private val backend: GooglePhotosBackend, private val 
             val exact = sameSize && group.indices.all { i ->
                 (i + 1 until group.size).all { j -> (edges[pairKey(group[i], group[j])] ?: 0f) >= NEAR_DUPLICATE_COSINE }
             }
-            val id = "g${duplicates.size + similar.size + 1}"
-            (if (exact) duplicates else similar) += CloudGroup(id, group, exact)
+            (if (exact) duplicates else similar) += CloudGroup(group)
         }
 
         CloudScanResult(
@@ -137,7 +144,7 @@ class GooglePhotosScanner(private val backend: GooglePhotosBackend, private val 
         )
     }
 
-    private data class Analyzed(val id: String, val hash: Long, val blurry: Boolean)
+    private class Analyzed(val id: String, val hash: Long, val blurry: Boolean, val vector: FloatArray?)
 
     /** Connected components of the edges. Every node is in an edge, so every component has two or more members. */
     private fun components(edges: Map<String, Float>): List<List<String>> {
@@ -183,6 +190,8 @@ class GooglePhotosScanner(private val backend: GooglePhotosBackend, private val 
         fun isScreenshot(item: CloudItem): Boolean {
             val name = item.filename.lowercase()
             if (SCREEN_NAMES.any { name.contains(it) }) return true
+            // iPhone screen recordings (iOS `isScreenRecordingFilename`).
+            if (name.startsWith("rpreplay_final") && name.endsWith(".mp4")) return true
             return item.mimeType == "image/png" && item.width > 0 && item.height > 0 &&
                 maxOf(item.width, item.height).toDouble() / minOf(item.width, item.height) in 1.7..2.4
         }

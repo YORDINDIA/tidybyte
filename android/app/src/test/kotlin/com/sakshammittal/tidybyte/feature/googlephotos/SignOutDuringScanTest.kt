@@ -1,6 +1,5 @@
 package com.sakshammittal.tidybyte.feature.googlephotos
 
-import androidx.lifecycle.SavedStateHandle
 import com.sakshammittal.tidybyte.core.data.prefs.AppSettings
 import com.sakshammittal.tidybyte.fakes.FakeAnalysisEngine
 import com.sakshammittal.tidybyte.fakes.FakeGooglePhotosBackend
@@ -55,7 +54,7 @@ class SignOutDuringScanTest {
                 return ByteArray(0)
             }
         }
-        val vm = GooglePhotosViewModel(SavedStateHandle(), backend, FakeAnalysisEngine(), flowOf(AppSettings()))
+        val vm = GooglePhotosViewModel(backend, FakeAnalysisEngine(), flowOf(AppSettings()), cpu = dispatcher)
         vm.signIn()
         advanceUntilIdle()
         vm.pickAndScan()

@@ -2,7 +2,6 @@ package com.sakshammittal.tidybyte.feature.googlephotos
 
 import android.content.Intent
 import android.content.IntentSender
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sakshammittal.tidybyte.core.analysis.api.AnalysisEngine
@@ -10,6 +9,8 @@ import com.sakshammittal.tidybyte.core.data.prefs.AppSettings
 import com.sakshammittal.tidybyte.feature.googlephotos.api.GooglePhotosError
 import com.sakshammittal.tidybyte.feature.googlephotos.api.StorageQuota
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,8 +30,8 @@ sealed interface GooglePhotosPhase {
 enum class GooglePhotosNotice { NoNetwork, SessionEnded, PickerTimeout, NoPickerLink, SignOutFailed, Failed }
 
 /**
- * What the Google Photos screen shows. [hidden] holds the items the user marked as deleted, for this session only, as
- * iOS does. [selected] persists in the saved state. [consent] is the sender for the Google consent sheet.
+ * What the Google Photos screen shows. [hidden] holds the items the user marked as deleted, and [selected] the items
+ * the user picked, both for this session only, as iOS does. [consent] is the sender for the Google consent sheet.
  */
 data class GooglePhotosState(
     val signedIn: Boolean = false,
@@ -48,19 +49,19 @@ data class GooglePhotosState(
 /**
  * The Google Photos flow of PRD §8. Every network call runs inside [run] or [loadQuota], which check the session
  * [generation]: sign-out bumps it, so a late result from the old account cannot land (iOS `sessionGeneration`).
- * A 401 asks the backend for a fresh token once, then retries the call (AND-46).
+ * A 401 asks the backend for a fresh token once, then retries the call (AND-46). The backend holds one account for
+ * the whole app, so the app keeps one instance for Cleanup, Storage and Settings (iOS `GooglePhotosViewModel.shared`).
+ * [cpu] runs the scan's image math.
  */
 class GooglePhotosViewModel(
-    private val savedState: SavedStateHandle,
     private val backend: GooglePhotosBackend,
     analysis: AnalysisEngine,
     private val settings: Flow<AppSettings>,
+    cpu: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
-    private val scanner = GooglePhotosScanner(backend, analysis)
+    private val scanner = GooglePhotosScanner(backend, analysis, cpu)
     private val picker = GooglePhotosPicker(backend)
-    private val _state = MutableStateFlow(
-        GooglePhotosState(selected = savedState.get<ArrayList<String>>(SELECTED_KEY)?.toSet().orEmpty()),
-    )
+    private val _state = MutableStateFlow(GooglePhotosState())
     val state: StateFlow<GooglePhotosState> = _state.asStateFlow()
 
     private var generation = 0
@@ -76,6 +77,11 @@ class GooglePhotosViewModel(
         }
     }
 
+    /** The screen launched the consent sheet. Clearing the sender keeps a recreated screen from launching it again. */
+    fun consentLaunched() {
+        _state.update { it.copy(consent = null) }
+    }
+
     /** The consent sheet returned. [data] is null when the user closed it. */
     fun onConsentResult(data: Intent?) {
         _state.update { it.copy(consent = null) }
@@ -89,7 +95,8 @@ class GooglePhotosViewModel(
         generation++
         work?.cancel()
         work = null
-        _state.update { it.copy(phase = GooglePhotosPhase.Idle, notice = null) }
+        // The bumped generation drops any quota load in flight, so nothing else clears its loading flag.
+        _state.update { it.copy(phase = GooglePhotosPhase.Idle, notice = null, quotaLoading = false) }
         viewModelScope.launch {
             try {
                 backend.signOut()
@@ -98,7 +105,8 @@ class GooglePhotosViewModel(
                 throw e
             } catch (e: Exception) {
                 retryAction = ::signOut
-                _state.update { it.copy(notice = GooglePhotosNotice.SignOutFailed) }
+                // The account stays signed in, so a missing quota offers its own Try again.
+                _state.update { it.copy(notice = GooglePhotosNotice.SignOutFailed, quotaFailed = it.quota == null) }
             }
         }
     }
@@ -132,8 +140,9 @@ class GooglePhotosViewModel(
         work = run(::pickAndScan) {
             val session = reauthorizeOnce { backend.createSession() }
             backend.openPicker(session.pickerUri + "/autoclose")
+            // awaitPick closes the session itself when it fails, so only the listing needs the finally.
+            picker.awaitPick(session)
             val items = try {
-                picker.awaitPick(session)
                 reauthorizeOnce { backend.listItems(session.id) }
             } finally {
                 picker.closeSession(session.id)
@@ -149,7 +158,6 @@ class GooglePhotosViewModel(
             _state.update {
                 it.copy(phase = GooglePhotosPhase.Idle, result = scan, selected = emptySet(), hidden = emptySet())
             }
-            savedState[SELECTED_KEY] = ArrayList<String>()
             loadQuota()
         }
     }
@@ -233,17 +241,18 @@ class GooglePhotosViewModel(
 
     private fun setSelected(selected: Set<String>) {
         _state.update { it.copy(selected = selected) }
-        savedState[SELECTED_KEY] = ArrayList(selected)
     }
 
-    /** Drops everything that belongs to the signed-in account. Sign-out and a lost session both use it. */
+    /**
+     * Drops everything that belongs to the signed-in account. Sign-out and a lost session both use it. It also retires
+     * the account's requests, so a pick or quota load still in flight cannot land on the signed-out screen (iOS
+     * `retireAccountRequests`).
+     */
     private fun clearAccount() {
+        generation++
+        work?.cancel()
+        work = null
         _state.value = GooglePhotosState()
-        savedState[SELECTED_KEY] = ArrayList<String>()
-    }
-
-    private companion object {
-        const val SELECTED_KEY = "selected"
     }
 }
 

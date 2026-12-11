@@ -20,41 +20,34 @@ enum class MediaSource { Device, GooglePhotos }
 
 fun mediaSourceOf(raw: String?): MediaSource = MediaSource.entries.firstOrNull { it.name == raw } ?: MediaSource.Device
 
-/**
- * The "This phone" / "Google Photos" switch. It shows only when [backend] exists: the standard build and a build
- * without a client ID have none, so they show the phone content and no switch (PRD §8 Media source).
- */
+/** The "This phone" / "Google Photos" switch above the content of [source] (PRD §8 Media source). */
 @Composable
 fun MediaSourceGate(
-    backend: GooglePhotosBackend?,
     source: MediaSource,
     onSourceChange: (MediaSource) -> Unit,
     device: @Composable () -> Unit,
     googlePhotos: @Composable () -> Unit,
 ) {
-    val effective = if (backend == null) MediaSource.Device else source
     Column(Modifier.fillMaxSize()) {
-        if (backend != null) {
-            SingleChoiceSegmentedButtonRow(
-                Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.sm),
-            ) {
-                MediaSource.entries.forEachIndexed { index, option ->
-                    SegmentedButton(
-                        selected = effective == option,
-                        onClick = { onSourceChange(option) },
-                        shape = SegmentedButtonDefaults.itemShape(index, MediaSource.entries.size),
-                    ) {
-                        Text(
-                            stringResource(
-                                if (option == MediaSource.Device) R.string.googlephotos_source_this_phone else R.string.google_photos,
-                            ),
-                        )
-                    }
+        SingleChoiceSegmentedButtonRow(
+            Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+        ) {
+            MediaSource.entries.forEachIndexed { index, option ->
+                SegmentedButton(
+                    selected = source == option,
+                    onClick = { onSourceChange(option) },
+                    shape = SegmentedButtonDefaults.itemShape(index, MediaSource.entries.size),
+                ) {
+                    Text(
+                        stringResource(
+                            if (option == MediaSource.Device) R.string.googlephotos_source_this_phone else R.string.google_photos,
+                        ),
+                    )
                 }
             }
         }
         Box(Modifier.weight(1f)) {
-            if (effective == MediaSource.GooglePhotos && backend != null) googlePhotos() else device()
+            if (source == MediaSource.GooglePhotos) googlePhotos() else device()
         }
     }
 }

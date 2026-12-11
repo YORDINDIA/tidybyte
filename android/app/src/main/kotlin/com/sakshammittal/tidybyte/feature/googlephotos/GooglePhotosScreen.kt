@@ -1,6 +1,5 @@
 package com.sakshammittal.tidybyte.feature.googlephotos
 
-import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -62,7 +61,6 @@ import com.sakshammittal.tidybyte.core.platform.Formatters
 import com.sakshammittal.tidybyte.feature.googlephotos.api.CloudItem
 import com.sakshammittal.tidybyte.feature.googlephotos.api.StorageQuota
 
-private const val GOOGLE_PHOTOS_PACKAGE = "com.google.android.apps.photos"
 private const val GOOGLE_PHOTOS_WEB = "https://photos.google.com/"
 
 /** The Google Photos screen with its own app bar. The wiring creates [viewModel] only when a backend exists. */
@@ -87,7 +85,12 @@ private fun rememberGooglePhotos(viewModel: GooglePhotosViewModel): Pair<GoogleP
         viewModel.onConsentResult(it.data)
     }
     LaunchedEffect(state.consent) {
-        state.consent?.let { consent.launch(IntentSenderRequest.Builder(it).build()) }
+        val sender = state.consent ?: return@LaunchedEffect
+        try {
+            consent.launch(IntentSenderRequest.Builder(sender).build())
+        } finally {
+            viewModel.consentLaunched()
+        }
     }
     val actions = GooglePhotosActions(
         signIn = viewModel::signIn,
@@ -130,36 +133,31 @@ fun GooglePhotosContent(
     actions: GooglePhotosActions = GooglePhotosActions(),
     modifier: Modifier = Modifier,
 ) {
-    val body: @Composable () -> Unit = { GooglePhotosBody(state, actions) }
+    // GooglePhotosBody picks its own state, so the scaffold only provides the app bar.
     ToolScaffold(
         title = stringResource(R.string.google_photos),
-        state = toolStateOf(state),
+        state = ToolState.Idle,
         onBack = onBack,
         modifier = modifier,
-        idle = body,
-        scanning = body,
-        empty = body,
-        results = body,
+        idle = { GooglePhotosBody(state, actions) },
     )
 }
 
-private fun toolStateOf(state: GooglePhotosState): ToolState {
-    val shown = state.result?.let { Shown(it, state.hidden) }
-    return when {
+private fun toolStateOf(state: GooglePhotosState, shown: Shown?): ToolState =
+    when {
         state.phase != GooglePhotosPhase.Idle -> ToolState.Scanning
         !state.signedIn || shown == null -> ToolState.Idle
         shown.isEmpty -> ToolState.Empty
         else -> ToolState.Results
     }
-}
 
 /** The screen content without an app bar: the states, the selection bar and the review sheet. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GooglePhotosBody(state: GooglePhotosState, actions: GooglePhotosActions, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val shown = state.result?.let { Shown(it, state.hidden) }
-    val toolState = toolStateOf(state)
+    val shown = remember(state.result, state.hidden) { state.result?.let { Shown(it, state.hidden) } }
+    val toolState = toolStateOf(state, shown)
     var showReview by rememberSaveable { mutableStateOf(false) }
     val selectedBytes = state.result?.let { result -> state.selected.sumOf { result.sizes[it] ?: 0L } } ?: 0L
 
@@ -307,7 +305,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.section(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
-            TextButton(onClick = { actions.selectAll(ids) }) { Text(stringResource(R.string.googlephotos_select_all)) }
+            // A group's keeper is never selected (SAFE-06): Select All on a group section selects its extras.
+            TextButton(onClick = { actions.selectAll(ids.filterNot { it in keep }) }) { Text(stringResource(R.string.googlephotos_select_all)) }
         }
     }
     items(ids, key = { "$title-$it" }) { id ->
@@ -434,12 +433,12 @@ private fun ReviewSheet(state: GooglePhotosState, actions: GooglePhotosActions, 
     }
 }
 
-/** Opens the Google Photos app when it is installed, else the web app. The app query needs no manifest entry. */
-private fun openGooglePhotos(context: Context) {
-    val app = Intent(Intent.ACTION_VIEW).setPackage(GOOGLE_PHOTOS_PACKAGE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    try {
-        context.startActivity(app)
-    } catch (e: ActivityNotFoundException) {
+/**
+ * Opens photos.google.com. The Google Photos app claims that link when it is installed, else a browser opens it. With
+ * neither, nothing happens.
+ */
+internal fun openGooglePhotos(context: Context) {
+    runCatching {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GOOGLE_PHOTOS_WEB)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 }
@@ -485,7 +484,7 @@ internal fun sampleGooglePhotosState(): GooglePhotosState {
     val result = CloudScanResult(
         items = items.associateBy { it.id },
         sizes = mapOf("a" to 4_200_000L, "b" to 3_100_000L, "c" to 2_400_000L, "d" to 800_000L, "e" to 62_000_000L),
-        duplicateGroups = listOf(CloudGroup("g1", listOf("a", "b"), isExactDuplicate = true)),
+        duplicateGroups = listOf(CloudGroup(listOf("a", "b"))),
         similarGroups = emptyList(),
         blurry = listOf("c"),
         screenshots = listOf("d"),
