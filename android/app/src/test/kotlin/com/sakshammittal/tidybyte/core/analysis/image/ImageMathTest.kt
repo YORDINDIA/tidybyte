@@ -46,6 +46,12 @@ class ImageMathTest {
         assertThrows(IllegalArgumentException::class.java) { cosineSimilarity(floatArrayOf(1f), floatArrayOf(1f, 2f)) }
     }
 
+    /** Every pair within [maxDistance] bits, each ordered (smaller key first), from the per-anchor lookups. */
+    private fun indexPairs(hashes: Map<String, Long>, maxDistance: Int = 12): Set<Pair<String, String>> {
+        val index = CandidatePairIndex(hashes, maxDistance)
+        return index.keys.indices.flatMapTo(HashSet()) { i -> index.later(i).map { index.keys[i] to it } }
+    }
+
     @Test
     fun candidatePairsEqualBruteForce() {
         val random = Random(7)
@@ -64,7 +70,7 @@ class ImageMathTest {
             }.toSet()
         }
         assertTrue(expected.size > 1000)
-        assertEquals(expected, candidatePairs(hashes))
+        assertEquals(expected, indexPairs(hashes))
     }
 
     /** The brightest of 64 cells is always at or above the integer mean, so no grid hashes to 0. */
@@ -82,8 +88,8 @@ class ImageMathTest {
     @Test
     fun aZeroHashIsAnOrdinaryHash() {
         val hashes = mapOf("b" to 0L, "a" to -1L, "c" to 0x0F0FL)
-        assertEquals(setOf("b" to "c"), candidatePairs(hashes))
-        assertEquals(emptySet<Pair<String, String>>(), candidatePairs(mapOf("a" to 0L)))
+        assertEquals(setOf("b" to "c"), indexPairs(hashes))
+        assertEquals(emptySet<Pair<String, String>>(), indexPairs(mapOf("a" to 0L)))
     }
 
     @Test
