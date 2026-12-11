@@ -97,57 +97,13 @@ private fun SwipeHomePreview() {
     }
 }
 
+/** A session deck with three marks and a Worst Shots review reason on the top card. */
 @SwipePreviews
 @Composable
-private fun SwipeCardDeckPreview() {
-    TidyTheme {
-        Surface {
-            SwipeCardDeck(
-                cards = sampleItems.map { DeckCard(it) },
-                canUndo = true,
-                onDecide = { _, _ -> },
-                onUndo = {},
-                loader = sampleLoader,
-                snackbar = remember { SnackbarHostState() },
-                reduceMotion = false,
-                hapticsEnabled = false,
-                showZoomHint = false,
-                onZoomHintShown = {},
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
-    }
-}
-
-@SwipePreviews
-@Composable
-private fun SwipeSessionPreview() {
+private fun WorstShotsDeckPreview() {
     TidyTheme {
         val snackbar = remember { SnackbarHostState() }
-        SessionScaffold(12, 240, marked = 3, onReview = {}, onExit = {}, error = null, onRetry = {}, onDismissError = {}, snackbar = snackbar) {
-            SwipeCardDeck(
-                cards = sampleItems.map { DeckCard(it) },
-                canUndo = true,
-                onDecide = { _, _ -> },
-                onUndo = {},
-                loader = sampleLoader,
-                snackbar = snackbar,
-                reduceMotion = false,
-                hapticsEnabled = false,
-                showZoomHint = false,
-                onZoomHintShown = {},
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
-    }
-}
-
-/** A Worst Shots or Largest First deck: the same frame as the session, with the review reason when there is one. */
-@Composable
-private fun SwipeDeckFramePreview(reviewReason: String?) {
-    TidyTheme {
-        val snackbar = remember { SnackbarHostState() }
-        SessionScaffold(1, sampleItems.size, marked = 0, onReview = {}, onExit = {}, error = null, onRetry = {}, onDismissError = {}, snackbar = snackbar) {
+        SessionScaffold(1, sampleItems.size, marked = 3, onReview = {}, onExit = {}, error = null, onRetry = {}, onDismissError = {}, snackbar = snackbar) {
             SwipeCardDeck(
                 cards = sampleItems.map { DeckCard(it) },
                 canUndo = false,
@@ -160,7 +116,7 @@ private fun SwipeDeckFramePreview(reviewReason: String?) {
                 showZoomHint = false,
                 onZoomHintShown = {},
                 modifier = Modifier.fillMaxSize(),
-                reviewReason = reviewReason,
+                reviewReason = "Blurry",
             )
         }
     }
@@ -185,24 +141,6 @@ private fun WorstShotsLibraryChangedPreview() {
         }
     }
 }
-
-@SwipePreviews
-@Composable
-private fun WorstShotsDeckPreview() = SwipeDeckFramePreview(reviewReason = "Blurry")
-
-@SwipePreviews
-@Composable
-private fun LargestFirstLoadingPreview() {
-    TidyTheme {
-        SessionScaffold(0, 0, marked = 0, onReview = null, onExit = {}, error = null, onRetry = {}, onDismissError = {}, snackbar = remember { SnackbarHostState() }) {
-            LoadingRing(null, Modifier.align(Alignment.Center))
-        }
-    }
-}
-
-@SwipePreviews
-@Composable
-private fun LargestFirstDeckPreview() = SwipeDeckFramePreview(reviewReason = null)
 
 @SwipePreviews
 @Composable
@@ -261,7 +199,7 @@ private fun SwipeAlbumPickerPreview() {
 private fun SwipeSessionLostPreview() {
     TidyTheme {
         SessionScaffold(0, 0, marked = 0, onReview = {}, onExit = {}, error = null, onRetry = {}, onDismissError = {}, snackbar = remember { SnackbarHostState() }) {
-            SessionEndPanel(SessionEnd.Lost, canUndo = false, startOverBlocked = false, onStartOver = {}, onTryAgain = {}, onLeave = {}, onUndo = {})
+            SessionEndPanel(SessionEnd.Lost, startOverBlocked = false, onStartOver = {}, onTryAgain = {}, onLeave = {})
         }
     }
 }
@@ -271,7 +209,7 @@ private fun SwipeSessionLostPreview() {
 private fun SwipeSessionCaughtUpPreview() {
     TidyTheme {
         SessionScaffold(0, 0, marked = 0, onReview = {}, onExit = {}, error = null, onRetry = {}, onDismissError = {}, snackbar = remember { SnackbarHostState() }) {
-            SessionEndPanel(SessionEnd.CaughtUp, canUndo = true, startOverBlocked = true, onStartOver = {}, onTryAgain = {}, onLeave = {}, onUndo = {})
+            SessionEndPanel(SessionEnd.CaughtUp, startOverBlocked = true, onStartOver = {}, onTryAgain = {}, onLeave = {})
         }
     }
 }

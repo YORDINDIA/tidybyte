@@ -234,12 +234,10 @@ internal fun SwipeSession(
             )
             cards.isEmpty() -> SessionEndPanel(
                 end = vm.end,
-                canUndo = vm.canUndo,
                 startOverBlocked = startOverBlocked,
                 onStartOver = { confirmStartOver = true },
                 onTryAgain = { vm.load() },
                 onLeave = vm::requestExit,
-                onUndo = { vm.undo() },
             )
             else -> SwipeCardDeck(
                 cards = cards.take(3),
@@ -400,16 +398,11 @@ private fun DeletionErrorBanner(count: Int, reason: String, onRetry: () -> Unit,
 @Composable
 internal fun SessionEndPanel(
     end: SessionEnd,
-    canUndo: Boolean,
     startOverBlocked: Boolean,
     onStartOver: () -> Unit,
     onTryAgain: () -> Unit,
     onLeave: () -> Unit,
-    onUndo: () -> Unit,
 ) {
-    val undo: @Composable ColumnScope.() -> Unit = {
-        if (canUndo) TextButton(onClick = onUndo) { Text(stringResource(R.string.undo)) }
-    }
     when (end) {
         // The Custom list lived only in memory: after a process death nothing can rebuild it.
         SessionEnd.Lost -> EndPanel(
@@ -425,7 +418,6 @@ internal fun SessionEndPanel(
             stringResource(R.string.you_ve_already_swiped_through_all_your_photos_try_all_media),
         ) {
             Button(onClick = onLeave) { Text(stringResource(R.string.try_another_filter)) }
-            undo()
         }
         SessionEnd.CaughtUp -> EndPanel(
             R.drawable.ic_check_circle,
@@ -441,7 +433,6 @@ internal fun SessionEndPanel(
                     textAlign = TextAlign.Center,
                 )
             }
-            undo()
         }
         SessionEnd.Empty -> EndPanel(
             R.drawable.ic_check_circle,
@@ -449,7 +440,6 @@ internal fun SessionEndPanel(
             stringResource(R.string.no_more_photos_to_review_with_this_filter),
         ) {
             Button(onClick = onTryAgain) { Text(stringResource(R.string.try_again)) }
-            undo()
         }
     }
 }
