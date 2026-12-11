@@ -2,6 +2,9 @@ package com.sakshammittal.tidybyte.feature.swipe.motion
 
 import android.content.Context
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -270,5 +273,27 @@ class MotionReviewRenderTest {
         composeRule.waitForIdle()
         button(string(R.string.start_over)).performClick()
         assertEquals(1, calls.startOver)
+    }
+
+    // The top bar while Convert Now checks the marks
+
+    @Test fun undoIsHiddenWhileConvertNowStarts() {
+        // Finished in this visit, so the top bar offers Undo.
+        val undoable = finished.copy(undoFloor = 0)
+        var starting by mutableStateOf(false)
+        composeRule.setContent {
+            TidyTheme(Appearance.Light) {
+                MotionReviewContent(
+                    deck = undoable, review = true, reviewKeys = listOf(keys[0], keys[2]), items = items, shown = emptySet(),
+                    deleteOriginals = false, thumbnails = thumbnails, reduceMotion = true, snackbar = SnackbarHostState(),
+                    onExit = {}, onDecide = { true }, onUndo = {}, onShown = { _, _ -> }, onOpenReview = {}, onResume = {},
+                    onToggle = {}, onDeleteOriginals = {}, onConvertNow = {}, onDiscard = {}, onStartOver = {},
+                    startingConversion = starting,
+                )
+            }
+        }
+        button(string(R.string.undo)).assertIsDisplayed()
+        composeRule.runOnIdle { starting = true }
+        button(string(R.string.undo)).assertDoesNotExist()
     }
 }

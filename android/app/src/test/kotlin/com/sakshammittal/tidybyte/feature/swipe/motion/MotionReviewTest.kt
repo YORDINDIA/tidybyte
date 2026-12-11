@@ -5,6 +5,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.sakshammittal.tidybyte.core.analysis.api.AnalysisEngine
 import com.sakshammittal.tidybyte.core.analysis.api.MotionPhotoInfo
 import com.sakshammittal.tidybyte.core.data.db.TidyDatabase
 import com.sakshammittal.tidybyte.core.designsystem.motion.SwipeDirection
@@ -14,6 +15,7 @@ import com.sakshammittal.tidybyte.core.work.compression.CompressionRunner
 import com.sakshammittal.tidybyte.fakes.FakeAnalysisEngine
 import com.sakshammittal.tidybyte.fakes.FakeMediaRepository
 import com.sakshammittal.tidybyte.fakes.mediaItem
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -22,6 +24,7 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -157,6 +160,44 @@ class MotionReviewTest {
         vm.convertNow {}
         advanceUntilIdle()
         assertEquals(listOf(keys[0]), starts.single().first.map { it.key })
+    }
+
+    @Test fun theMarksCannotChangeWhileConvertNowChecksThem() = runTest {
+        // Parsing a Motion Photo reads the file; hold it so the preflight is still running.
+        val parsing = CompletableDeferred<Unit>()
+        val slow = object : AnalysisEngine by analysis {
+            override suspend fun motionPhoto(item: MediaItem): MotionPhotoInfo? {
+                parsing.await()
+                return analysis.motionPhoto(item)
+            }
+        }
+        val vm = MotionReviewViewModel(
+            SavedStateHandle(), keys, media, db.deck(), slow, excluded = { emptySet() },
+            start = { items, replace -> starts += items to replace; result },
+            appScope = backgroundScope, clock = { 1_000L },
+        ).ready()
+        keys.forEach { vm.setShown(it, true) }
+        vm.decide(convert = false)?.join()
+        vm.decide(convert = false)?.join()
+        vm.decide(convert = true)?.join()
+        var started = false
+        vm.convertNow { started = true }
+        runCurrent()
+        assertTrue(vm.startingConversion.value)
+
+        // Undo would unmark the last photo after Convert Now had read it; every other change is refused too.
+        assertNull(vm.undo())
+        assertNull(vm.toggle(keys[2]))
+        assertNull(vm.decide(convert = false))
+        assertNull(vm.startOver())
+        vm.resume()
+        assertTrue(vm.review.value)
+
+        parsing.complete(Unit)
+        advanceUntilIdle()
+        assertTrue(started)
+        assertEquals(listOf(keys[2]), starts.single().first.map { it.key })
+        assertEquals(listOf(keys[2]), vm.state.value!!.markedIds)
     }
 
     @Test fun convertNowRefusesAChangedMediaStoreIdentity() = runTest {
@@ -300,7 +341,7 @@ class MotionReviewTest {
         assertEquals(DeckDecision.KeepMotion, decisions()[keys[0]])
         assertEquals(marked, vm.reviewKeys.value)
 
-        vm.discard()?.join()
+        assertTrue(vm.discardAndConfirm())
         vm.idle()
         assertEquals(mapOf(keys[0] to DeckDecision.KeepMotion, keys[1] to DeckDecision.KeepMotion), decisions())
 

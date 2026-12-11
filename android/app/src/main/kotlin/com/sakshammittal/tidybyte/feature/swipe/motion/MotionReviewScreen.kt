@@ -285,7 +285,8 @@ internal fun MotionReviewContent(
                     IconButton(onClick = onExit) { Icon(painterResource(R.drawable.ic_close), stringResource(R.string.close)) }
                 },
                 actions = {
-                    if (deck != null) {
+                    // Undo and Resume would change the marks that Convert Now is checking.
+                    if (deck != null && !startingConversion) {
                         when {
                             !review -> TextButton(onClick = onOpenReview) { Text(stringResource(R.string.done)) }
                             deck.isFinished.not() -> TextButton(onClick = onResume) { Text(stringResource(R.string.resume_session)) }
