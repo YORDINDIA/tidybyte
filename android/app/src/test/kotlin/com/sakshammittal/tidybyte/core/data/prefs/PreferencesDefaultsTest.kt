@@ -56,7 +56,6 @@ class PreferencesDefaultsTest {
         prefs.set(PrefKeys.photoCompressionSortOrder, "random")
         prefs.set(PrefKeys.reminderWeekday, 8)
         prefs.set(PrefKeys.appAppearancePreference, "system")
-        prefs.set(PrefKeys.lastStorageScanAt, 0L)
         assertEquals(AppSettings(), prefs.settings.first())
     }
 

@@ -60,12 +60,11 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         }
 
         /**
-         * The iOS bodies (`NotificationService.reminderBody`): the last scan with its date and amounts, the
-         * selected-photos variant when [limited], or the generic line when there is no snapshot or nothing in it.
+         * The iOS bodies (`NotificationService.reminderBody`): the last scan with its date and amounts, or the
+         * generic line when there is no snapshot or nothing in it. Snapshots are written with full access only, so
+         * the iOS selected-photos variant never applies.
          */
-        // shortcut: no caller passes limited = true, because snapshots are written with full access only; pass the
-        // access of the snapshot once SnapshotWriter records one under partial access.
-        fun body(context: Context, snapshot: WidgetSnapshot?, limited: Boolean = false): String {
+        fun body(context: Context, snapshot: WidgetSnapshot?): String {
             val generic = context.getString(R.string.screenshots_and_large_files_add_up_take_a_few_minutes_to_rev)
             if (snapshot == null) return generic
             val locale = context.resources.configuration.locales[0]
@@ -75,8 +74,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
             }
             if (parts.isEmpty()) return generic
             val date = Formatters.mediumDate(snapshot.capturedAt, locale)
-            val template = if (limited) R.string.last_scan_x_x_to_review_in_selected_photos else R.string.last_scan_x_x_to_review
-            return context.getString(template, date, Formatters.list(parts, locale))
+            return context.getString(R.string.last_scan_x_x_to_review, date, Formatters.list(parts, locale))
         }
 
         private fun amount(context: Context, plural: Int, count: Int, bytes: Long): String {

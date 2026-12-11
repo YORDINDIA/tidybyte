@@ -1,14 +1,16 @@
 package com.sakshammittal.tidybyte.core.data.db
 
+import androidx.annotation.VisibleForTesting
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
-/** The folder-move queue. A swipe queues through `DeckDao.record`; [upsert] is for reverse moves. */
+/** The folder-move queue. A swipe queues through `DeckDao.record`. */
 @Dao
 interface MoveDao {
-    /** Reverse moves only: the key already has an `asset_fingerprint` row from its `DeckDao.record`. */
+    /** Seeds tests with a row in any state. The app queues only through `DeckDao.record`. */
+    @VisibleForTesting
     @Upsert
     suspend fun upsert(move: PendingMove)
 
@@ -25,9 +27,6 @@ interface MoveDao {
     @Query("SELECT * FROM pending_move WHERE state = 'Queued' AND sessionId = :sessionId ORDER BY createdAt")
     fun observeQueuedInSession(sessionId: String): Flow<List<PendingMove>>
 
-    @Query("SELECT * FROM pending_move WHERE state = 'Failed' ORDER BY createdAt")
-    suspend fun failed(): List<PendingMove>
-
     /** The "N moves waiting" banner. */
     @Query("SELECT COUNT(*) FROM pending_move WHERE state = 'Queued'")
     fun queuedCount(): Flow<Int>
@@ -37,10 +36,6 @@ interface MoveDao {
     fun failedCount(): Flow<Int>
 
     /** Start Over is off while the deck has queued moves. */
-    @Query("SELECT COUNT(*) FROM pending_move WHERE state = 'Queued' AND deckKey = :deckKey")
-    suspend fun queuedCountInDeck(deckKey: String): Int
-
-    /** [queuedCountInDeck] as it changes: the swipe session's Start Over button. */
     @Query("SELECT COUNT(*) FROM pending_move WHERE state = 'Queued' AND deckKey = :deckKey")
     fun observeQueuedCountInDeck(deckKey: String): Flow<Int>
 
@@ -69,8 +64,4 @@ interface MoveDao {
     /** The banner's Discard, for the keys it read; at most `MAX_SQL_ARGS` keys. */
     @Query("DELETE FROM pending_move WHERE state = 'Queued' AND assetKey IN (:keys)")
     suspend fun deleteQueued(keys: List<String>)
-
-    /** The banner's Discard. */
-    @Query("DELETE FROM pending_move WHERE state = 'Queued'")
-    suspend fun deleteAllQueued()
 }

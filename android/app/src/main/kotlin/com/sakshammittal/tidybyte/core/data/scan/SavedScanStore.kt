@@ -2,6 +2,7 @@ package com.sakshammittal.tidybyte.core.data.scan
 
 import com.sakshammittal.tidybyte.core.data.api.Saved
 import java.io.File
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -23,8 +24,9 @@ class SavedScanStore(private val dir: File, private val json: Json = Json) {
             dir.mkdirs()
             val tmp = File(dir, "$name.json.tmp")
             tmp.writeText(text)
-            // rename replaces the old file in one step, so a crash never leaves half a file.
-            check(tmp.renameTo(file(name))) { "Could not save $name" }
+            // rename replaces the old file in one step, so a crash never leaves half a file. An IOException, so
+            // callers that survive a full disk catch this too.
+            if (!tmp.renameTo(file(name))) throw IOException("Could not save $name")
         }
 
     suspend fun <T> load(name: String, stamp: String, serializer: KSerializer<T>): Saved<T>? = io {

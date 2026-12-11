@@ -52,7 +52,7 @@ class CompressionJournalTest {
         if (step >= 2) journal.markSaveAttempted(id)
         if (step >= 3) {
             media.library += copy
-            journal.recordReplacement(id, copy, copy.sizeBytes)
+            journal.recordReplacement(id, copy)
         }
         // Step 4, trash requested: the dialog was up, nothing changed. Step 5, trash confirmed: the original is trashed.
         if (step >= 5) media.library -= original
@@ -68,7 +68,7 @@ class CompressionJournalTest {
             row(id),
         )
         journal.markSaveAttempted(id)
-        journal.recordReplacement(id, copy, copy.sizeBytes)
+        journal.recordReplacement(id, copy)
         journal.finalize(id, Completed)
         assertEquals(
             CompressionRecord(id, original.key, copy.key, CompressionMediaType.Photo, 10_000, 4_000, "high", Completed, true, true, 42),
@@ -105,7 +105,7 @@ class CompressionJournalTest {
     fun aJournaledCopyThatIsGoneFails() = runTest {
         val id = begin()
         journal.markSaveAttempted(id)
-        journal.recordReplacement(id, copy, copy.sizeBytes)
+        journal.recordReplacement(id, copy)
         journal.reconcile()
         assertEquals(Failed, row(id).outcome)
         assertEquals(listOf(original), media.library)
@@ -115,7 +115,7 @@ class CompressionJournalTest {
     fun replacedCopyIdCannotTurnACrashIntoACompletedSwap() = runTest {
         val id = begin()
         journal.markSaveAttempted(id)
-        journal.recordReplacement(id, copy, copy.sizeBytes)
+        journal.recordReplacement(id, copy)
         media.library = listOf(copy.copy(displayName = "another-photo.jpg"))
         journal.reconcile()
         assertEquals(Failed, row(id).outcome)
@@ -127,10 +127,10 @@ class CompressionJournalTest {
     fun aVersionChangeReKeysJournalRows() = runTest {
         val kept = begin()
         journal.markSaveAttempted(kept)
-        journal.recordReplacement(kept, copy, copy.sizeBytes)
+        journal.recordReplacement(kept, copy)
         val lost = journal.beginPending(mediaItem(3), CompressionMediaType.Video, "720p", deletesOriginal = true)
         journal.markSaveAttempted(lost)
-        journal.recordReplacement(lost, mediaItem(4), 100)
+        journal.recordReplacement(lost, mediaItem(4))
         // The rebuild gives both versions of the first swap new `_ID`s; the second swap's copy is gone.
         media.library = listOf(original.copy(id = 11), copy.copy(id = 12), mediaItem(3).copy(id = 13))
 

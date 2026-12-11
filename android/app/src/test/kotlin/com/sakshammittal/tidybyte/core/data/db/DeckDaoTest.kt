@@ -42,9 +42,10 @@ class DeckDaoTest {
         albumPath: String? = null,
         now: Long = 1,
         sizeBytes: Long = 1_000,
+        sessionId: String = "s1",
     ) = deck.record(
         deckKey, AssetFingerprint(key, sizeBytes, null, "$key.jpg", "image/jpeg"), decision, albumPath,
-        fromRelativePath = "DCIM/Camera/", sessionId = "s1", now = now,
+        fromRelativePath = "DCIM/Camera/", sessionId = sessionId, now = now,
     )
 
     private suspend fun decisionsOf(deckKey: String) = deck.decisions(deckKey).associate { it.assetKey to it.decision }
@@ -96,6 +97,40 @@ class DeckDaoTest {
         moves.markApplied("k2", at = 9)
         record("allMedia", "k2", Skip)
         assertEquals(MoveState.Applied, moves.get("k2")?.state)
+    }
+
+    @Test
+    fun aMarkOrMotionDecisionInAnotherDeckKeepsTheQueuedMove() = runTest {
+        record("allMedia", "k1", Album, albumPath = "Pictures/Pets/")
+        record("motionPhotos", "k1", DeckDecision.KeepMotion)
+        record("motionPhotos", "k1", DeckDecision.Convert)
+        record("screenshots", "k1", Marked)
+        record(null, "k1", Marked, sessionId = "s2")
+        assertEquals(MoveState.Queued, moves.get("k1")?.state)
+    }
+
+    @Test
+    fun aMarkInTheSameDeckOrSessionDropsTheQueuedMove() = runTest {
+        record("allMedia", "k1", Album, albumPath = "Pictures/Pets/")
+        record("allMedia", "k1", Marked)
+        assertNull(moves.get("k1"))
+
+        record(null, "k2", Album, albumPath = "Pictures/Pets/")
+        record(null, "k2", Marked)
+        assertNull(moves.get("k2"))
+    }
+
+    @Test
+    fun aLaterKeepDropsAFailedMove() = runTest {
+        record("allMedia", "k1", Album, albumPath = "Pictures/Pets/")
+        moves.markFailed("k1")
+        record("screenshots", "k1", Keep)
+        assertNull(moves.get("k1"))
+
+        record("allMedia", "k2", Album, albumPath = "Pictures/Pets/")
+        moves.markFailed("k2")
+        record("allMedia", "k2", Marked)
+        assertNull(moves.get("k2"))
     }
 
     @Test

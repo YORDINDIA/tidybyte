@@ -306,4 +306,47 @@ class ScanRepositoryTest {
         assertEquals(6, scans.resumeValue(Blurry, "s1"))
         assertEquals(emptyMap<CleanupTool, Throwable>(), scans.errors.value)
     }
+
+    /** A full disk fails every write: the scan still publishes its result, and a checkpoint failure is not an error. */
+    @Test
+    fun aFullDiskKeepsTheScanAndItsResult() = runTest {
+        File(tmp.root, "full").writeText("")
+        val scans = DefaultScanRepository(backgroundScope, SavedScanStore(File(tmp.root, "full/scans")), media, access) { now }
+        val script = Script(result = 12)
+        scans.start(Duplicates, "s1", int, int, script.block)
+        script.step { checkpoint(0) }
+        now = 10_000
+        script.step { checkpoint(1) }
+        script.finish()
+
+        assertEquals(Saved(12, 10_000L), scans.awaitResult(Duplicates, "s1"))
+        assertEquals(emptyMap<CleanupTool, Throwable>(), scans.errors.value)
+    }
+
+    /** Settings > Clear Saved Scans: results, counts, running scans and their checkpoints all go. */
+    @Test
+    fun clearForgetsResultsCountsAndRunningScans() = runTest {
+        val scans = repository()
+        scans.start(Duplicates, "s1", int, int) {
+            recordCount(4)
+            12
+        }
+        scans.awaitResult(Duplicates, "s1")
+        scans.recordCount(Screenshots, 9)
+        scans.counts.first { it == mapOf(Duplicates to 4, Screenshots to 9) }
+        val running = Script()
+        scans.start(Blurry, "s1", int, int, running.block)
+        running.step { checkpoint(6) }
+        now = 10_000
+        running.step { checkpoint(7) }
+        assertEquals(7, store.load("blurry.progress", "s1", int)?.value)
+
+        scans.clear()
+
+        assertNull(scans.result(Duplicates, "s1", int).first())
+        assertEquals(emptyMap<CleanupTool, Int>(), scans.counts.first { it.isEmpty() })
+        assertEquals(emptyMap<CleanupTool, Float>(), scans.progress.value)
+        assertNull(store.load("duplicates", "s1", int))
+        assertEquals(-1, scans.resumeValue(Blurry, "s1"))
+    }
 }

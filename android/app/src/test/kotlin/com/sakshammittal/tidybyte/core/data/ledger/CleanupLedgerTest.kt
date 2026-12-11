@@ -113,6 +113,19 @@ class CleanupLedgerTest {
         assertEquals(2_000L to 2, cache())
     }
 
+    /** A restore of trash this app never credited (another app's) keeps its row but leaves no total below zero. */
+    @Test
+    fun restoringUncreditedTrashNeverDrivesTotalsBelowZero() = runTest {
+        ledger.record(CleanupKind.Restored, itemCount = 2, freedBytes = 1_000, atMs = nowMs)
+
+        val summary = ledger.summary.first()
+        assertEquals(LedgerSummary.KindTotal(CleanupKind.Restored, -2, -1_000), summary.byKind.single())
+        assertEquals(0L, summary.lifetimeFreedBytes)
+        assertEquals(0, summary.lifetimeItemCount)
+        assertEquals(0L, summary.monthFreedBytes)
+        assertEquals(0L to 0, cache())
+    }
+
     /** COMP-01 and SAFE-10: only a completed compression counts; a skipped (not smaller) or pending row adds nothing. */
     @Test
     fun summaryIncludesCompletedCompressionRowsOnly() = runTest {

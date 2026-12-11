@@ -90,4 +90,11 @@ class ActivityRenderTest {
         show(ActivityState(LedgerSummary.build(emptyList(), now, ZoneOffset.UTC)))
         composeRule.onNodeWithText(text(R.string.activity_empty)).assertIsDisplayed()
     }
+
+    /** Only restores (of trash this app never credited) net to a negative count: still nothing to show. */
+    @Test
+    fun aNegativeNetCountShowsTheEmptyState() {
+        show(ActivityState(LedgerSummary.build(listOf(LedgerEvent(CleanupKind.Restored, -1, -100, now)), now, ZoneOffset.UTC)))
+        composeRule.onNodeWithText(text(R.string.activity_empty)).assertIsDisplayed()
+    }
 }

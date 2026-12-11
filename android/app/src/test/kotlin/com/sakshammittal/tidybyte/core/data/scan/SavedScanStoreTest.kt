@@ -2,6 +2,7 @@ package com.sakshammittal.tidybyte.core.data.scan
 
 import com.sakshammittal.tidybyte.core.data.api.Saved
 import java.io.File
+import java.io.IOException
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -9,6 +10,7 @@ import kotlinx.serialization.builtins.serializer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -66,5 +68,13 @@ class SavedScanStoreTest {
         store.clear()
         assertNull(store.load("similar", "s1", groups))
         assertFalse(dir.exists())
+    }
+
+    /** A failed rename throws an IOException, which `flush()` and the scan runner catch. */
+    @Test
+    fun aFailedRenameThrowsAnIOException() = runTest {
+        File(dir, "duplicates.json/child").mkdirs()
+        val error = runCatching { store.save("duplicates", "s1", value, groups) }.exceptionOrNull()
+        assertTrue(error is IOException)
     }
 }

@@ -33,6 +33,7 @@ import com.sakshammittal.tidybyte.app.navigation.Tab
 import com.sakshammittal.tidybyte.app.navigation.toEntries
 import com.sakshammittal.tidybyte.core.analysis.motion.MotionPreviews
 import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
+import com.sakshammittal.tidybyte.core.data.scan.DefaultScanRepository
 import com.sakshammittal.tidybyte.core.designsystem.component.LimitedAccessBanner
 import com.sakshammittal.tidybyte.core.designsystem.component.MovesWaitingBanner
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
@@ -236,7 +237,10 @@ private fun Destination(route: Route, navigator: Navigator, access: AccessGateSt
             val c = LocalAppContainer.current
             SettingsScreen(
                 preferences = c.preferences, access = c.access,
-                resetSwipeHistory = { c.db.deck().clearHistory() }, removeSavedScans = { c.savedScans.clear() },
+                resetSwipeHistory = { c.db.deck().clearHistory() }, removeSavedScans = {
+                    // The repository also forgets the in-memory results and stops running scans.
+                    (c.scans as? DefaultScanRepository)?.clear() ?: c.savedScans.clear()
+                },
                 writeSnapshot = { c.snapshotWriter.write() }, applyReminders = c.reminders::apply, appScope = c.appScope,
                 onOpenSwipeGuide = { navigator.push(Route.Onboarding) },
                 onOpenRecentlyDeleted = { navigator.push(Route.RecentlyDeleted) },

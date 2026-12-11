@@ -283,7 +283,7 @@ class CompressionRunner(
             // The copy is in the library now: name it at once, so [ownCopies] covers it even when the read-back fails.
             journal.recordReplacementKey(id, key, output.length())
             val copy = checkNotNull(media.items(listOf(key))[key]) { "The saved copy $key is not readable" }
-            journal.recordReplacement(id, copy, copy.sizeBytes)
+            journal.recordReplacement(id, copy)
             check(key != item.key && copy.sizeBytes == output.length() && writer.isReadableCopy(copy)) {
                 "The saved copy cannot be verified"
             }

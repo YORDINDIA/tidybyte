@@ -17,11 +17,6 @@ abstract class FingerprintDao {
     @Query("SELECT * FROM asset_fingerprint")
     abstract suspend fun all(): List<AssetFingerprint>
 
-    @Transaction
-    open suspend fun delete(keys: Collection<String>) {
-        keys.chunked(MAX_SQL_ARGS).forEach { deleteChunk(it) }
-    }
-
     /**
      * Re-keys every key column in one transaction. [changes] maps old keys to new keys and must be one-to-one;
      * a swap (A to B, B to A) is fine. [dropped] keys leave every table, but compression history keeps them as

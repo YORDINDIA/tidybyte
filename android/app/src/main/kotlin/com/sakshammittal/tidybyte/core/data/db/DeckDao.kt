@@ -22,7 +22,10 @@ abstract class DeckDao {
      * - with no [deckKey] (an unsaved session) writes no deck row and clears no mark, as iOS records nothing then
      *   (`SwipeSessionViewModel.swift:406-412`);
      * - `Album` queues a `pending_move` to [albumPath], unless the file is already there (PRD §2.6);
-     * - any other decision deletes the key's queued move.
+     * - `Keep` and `Skip` delete the key's queued or failed move, from any deck: the newest location choice wins;
+     * - `Marked`, `Convert` and `KeepMotion` delete it only when it was filed from this deck (or, with no [deckKey],
+     *   this session), whose `Album` entry they replace. A mark can still be undone, and a motion decision says
+     *   nothing about where the file goes, so another deck's move stays.
      * It writes no `swipe_record`; use [upsertRecord].
      */
     @Transaction
@@ -45,8 +48,10 @@ abstract class DeckDao {
         }
         if (decision == DeckDecision.Album && !albumPath.equals(fromRelativePath, ignoreCase = true)) {
             upsertMove(PendingMove(key, deckKey, sessionId, fromRelativePath, albumPath!!, MoveState.Queued, now, null))
+        } else if (decision == DeckDecision.Album || decision == DeckDecision.Keep || decision == DeckDecision.Skip) {
+            deleteUnappliedMove(key)
         } else {
-            deleteQueuedMove(key)
+            deleteUnappliedMoveFiledFrom(key, deckKey, sessionId)
         }
     }
 
@@ -128,8 +133,14 @@ abstract class DeckDao {
     @Upsert
     protected abstract suspend fun upsertFingerprint(fingerprint: AssetFingerprint)
 
-    @Query("DELETE FROM pending_move WHERE assetKey = :key AND state = 'Queued'")
-    protected abstract suspend fun deleteQueuedMove(key: String)
+    @Query("DELETE FROM pending_move WHERE assetKey = :key AND state IN ('Queued', 'Failed')")
+    protected abstract suspend fun deleteUnappliedMove(key: String)
+
+    @Query(
+        "DELETE FROM pending_move WHERE assetKey = :key AND state IN ('Queued', 'Failed') AND deckKey IS :deckKey " +
+            "AND (:deckKey IS NOT NULL OR sessionId = :sessionId)",
+    )
+    protected abstract suspend fun deleteUnappliedMoveFiledFrom(key: String, deckKey: String?, sessionId: String)
 
     @Query("DELETE FROM swipe_deck_entry WHERE assetKey IN (:keys)")
     protected abstract suspend fun deleteEntriesEverywhere(keys: List<String>)
