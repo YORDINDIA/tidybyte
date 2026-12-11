@@ -78,10 +78,10 @@ class MotionPhotoRenderTest {
         mediaItem(id, name, mimeType = "image/jpeg", sizeBytes = bytes, dateTakenMs = 1_700_000_000_000 + id * 86_400_000)
             .copy(width = 4032, height = 3024)
 
-    private fun show(): MotionPhotoViewModel {
-        val items = runBlocking {
-            f.seed(motion(1, "PXL_20260102_181502123.MP.jpg", 9_400_000), motion(2, "PXL_20251224_093011456.MP.jpg", 6_100_000))
-        }
+    private fun show(
+        vararg seeded: MediaItem = arrayOf(motion(1, "PXL_20260102_181502123.MP.jpg", 9_400_000), motion(2, "PXL_20251224_093011456.MP.jpg", 6_100_000)),
+    ): MotionPhotoViewModel {
+        val items = runBlocking { f.seed(*seeded) }
         items.forEach { analysis.motionPhotos[it.key] = MotionPhotoInfo(3_200_000, 3_200_000, null) }
         return MotionPhotoViewModel(
             SavedStateHandle(), f.repo, CleanupDeleteFlow(f.repo, f.access, f.mutations, FakeCleanupLedger()), appScope, f.runner(),
@@ -132,4 +132,12 @@ class MotionPhotoRenderTest {
     @Test @Config(qualifiers = "+ar") fun arabic() = render("ar", Appearance.System)
 
     @Test @Config(fontScale = 2f) fun largeFont() = render("font200", Appearance.Light)
+
+    @Test fun anUnknownSizeReadsSizeUnknown() {
+        // MediaStore reports no SIZE (SAFE-19): the row says so instead of "0 B".
+        val vm = show(motion(1, "PXL_20260102_181502123.MP.jpg", 0))
+        composeRule.setContent { TidyTheme(Appearance.Light) { MotionPhotoScreen(vm, thumbnails, onBack = {}, onOpenHistory = {}) } }
+        waitFor(string(R.string.size_unknown))
+        composeRule.onNodeWithText("0 B").assertDoesNotExist()
+    }
 }

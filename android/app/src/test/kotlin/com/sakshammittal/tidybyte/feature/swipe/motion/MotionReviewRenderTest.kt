@@ -5,6 +5,16 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
+import com.sakshammittal.tidybyte.core.designsystem.motion.SwipeMotion
+import com.sakshammittal.tidybyte.core.designsystem.theme.LocalTidyColors
+import com.sakshammittal.tidybyte.core.designsystem.theme.TidyColors
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -82,6 +92,7 @@ class MotionReviewRenderTest {
         shown: Set<String>,
         reviewKeys: List<String>,
         calls: Calls,
+        items: Map<String, MediaItem> = this.items,
         onShown: (String, Boolean) -> Unit = { _, _ -> },
     ) {
         composeRule.setContent {
@@ -295,5 +306,121 @@ class MotionReviewRenderTest {
         button(string(R.string.undo)).assertIsDisplayed()
         composeRule.runOnIdle { starting = true }
         button(string(R.string.undo)).assertDoesNotExist()
+    }
+
+    // Unknown sizes (SAFE-19)
+
+    @Test fun anUnknownSizeReadsSizeUnknown() {
+        val unknown = items + (keys[0] to library[0].copy(sizeBytes = 0))
+        content(Appearance.Light, finished, review = true, shown = emptySet(), reviewKeys = listOf(keys[0]), calls = Calls(), items = unknown)
+        composeRule.onNodeWithText(string(R.string.size_unknown)).assertIsDisplayed()
+        composeRule.onNodeWithText("0 B").assertDoesNotExist()
+    }
+
+    @Test fun theTopCardLabelReadsSizeUnknown() {
+        val unknown = items + (keys[0] to library[0].copy(sizeBytes = 0))
+        content(Appearance.Light, fresh, review = false, shown = emptySet(), reviewKeys = emptyList(), calls = Calls(), items = unknown)
+        val label = composeRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions))
+            .fetchSemanticsNode().config[SemanticsProperties.ContentDescription].single()
+        assertTrue(label, label.endsWith(string(R.string.size_unknown)))
+    }
+
+    // Colors: Convert is the green forward action, Keep the neutral one (iOS LivePhotoSwipeReview)
+
+    @Test fun convertIsGreenAndKeepIsNeutral() {
+        lateinit var colors: TidyColors
+        composeRule.setContent {
+            TidyTheme(Appearance.Light) {
+                colors = LocalTidyColors.current
+                MotionReviewContent(
+                    deck = fresh, review = false, reviewKeys = emptyList(), items = items, shown = setOf(keys[0]),
+                    deleteOriginals = false, thumbnails = thumbnails, reduceMotion = true, snackbar = SnackbarHostState(),
+                    onExit = {}, onDecide = { true }, onUndo = {}, onShown = { _, _ -> }, onOpenReview = {}, onResume = {},
+                    onToggle = {}, onDeleteOriginals = {}, onConvertNow = {}, onDiscard = {}, onStartOver = {},
+                )
+            }
+        }
+        composeRule.waitForIdle()
+        assertEquals(colors.keepFill, circleFill(string(R.string.convert)))
+        assertEquals(colors.neutralFill, circleFill(string(R.string.keep_2)))
+    }
+
+    /** The fill of the circle of the button [label]: a pixel between the circle's edge and its icon. */
+    private fun circleFill(label: String): Color {
+        val node = button(label)
+        val image = node.captureToImage().toPixelMap()
+        val circle = 60.dp.value * context.resources.displayMetrics.density
+        return image[image.width / 2, (circle * 0.12f).toInt()]
+    }
+
+    // One keyed card loop
+
+    @Test fun theNextCardComesUpWithoutLoadingAgain() {
+        thumbnails.thumbnail = { ImageBitmap(8, 8) }
+        val events = mutableListOf<Pair<String, Boolean>>()
+        var deck by mutableStateOf(fresh)
+        composeRule.setContent {
+            TidyTheme(Appearance.Light) {
+                MotionReviewContent(
+                    deck = deck, review = false, reviewKeys = emptyList(), items = items, shown = setOf(keys[0], keys[1]),
+                    deleteOriginals = false, thumbnails = thumbnails, reduceMotion = false, snackbar = SnackbarHostState(),
+                    onExit = {}, onDecide = { convert -> deck = deck.decide(convert); true }, onUndo = {},
+                    onShown = { key, on -> events += key to on }, onOpenReview = {}, onResume = {},
+                    onToggle = {}, onDeleteOriginals = {}, onConvertNow = {}, onDiscard = {}, onStartOver = {},
+                )
+            }
+        }
+        composeRule.waitForIdle()
+        assertTrue(events.toString(), keys[1] to true in events)
+        val loads = thumbnails.loaded.count { it == keys[1] }
+        events.clear()
+        button(string(R.string.keep_2)).performClick()
+        composeRule.waitForIdle()
+        // The second photo was already on screen under the first: it stays shown and is not loaded again.
+        assertTrue(events.toString(), keys[1] to false !in events)
+        assertEquals(loads, thumbnails.loaded.count { it == keys[1] })
+    }
+
+    // Reduce Swipe Motion (PRD §2.3)
+
+    private fun dragTopCard(reduceMotion: Boolean): Pair<Rect, Rect> {
+        // A loaded photo: a failed one puts its retry button where the drag starts.
+        thumbnails.thumbnail = { ImageBitmap(8, 8) }
+        composeRule.setContent {
+            TidyTheme(Appearance.Light) {
+                MotionReviewContent(
+                    deck = fresh, review = false, reviewKeys = emptyList(), items = items, shown = setOf(keys[0]),
+                    deleteOriginals = false, thumbnails = thumbnails, reduceMotion = reduceMotion, snackbar = SnackbarHostState(),
+                    onExit = {}, onDecide = { true }, onUndo = {}, onShown = { _, _ -> }, onOpenReview = {}, onResume = {},
+                    onToggle = {}, onDeleteOriginals = {}, onConvertNow = {}, onDiscard = {}, onStartOver = {},
+                )
+            }
+        }
+        composeRule.waitForIdle()
+        val card = composeRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions))
+        val before = card.fetchSemanticsNode().boundsInRoot
+        card.performTouchInput {
+            down(center)
+            moveBy(Offset(40f, 0f))
+            moveBy(Offset(40f, 0f))
+            moveBy(Offset(40f, 0f))
+        }
+        composeRule.waitForIdle()
+        return before to card.fetchSemanticsNode().boundsInRoot
+    }
+
+    @Test fun reduceMotionDrawsAQuarterOfTheDragWithNoTilt() {
+        val (before, during) = dragTopCard(reduceMotion = true)
+        val moved = during.left - before.left
+        // 120 px of drag past the touch slop draws as about 30 px, and the card does not turn.
+        assertTrue("moved $moved", moved > 0f && moved <= 120f * SwipeMotion.REDUCED_TRAVEL + 1f)
+        assertEquals(before.height, during.height, 1f)
+    }
+
+    @Test fun fullMotionFollowsTheDragAndTilts() {
+        val (before, during) = dragTopCard(reduceMotion = false)
+        // The right edge leaves the window, so compare the left edges; a turned card's bounds grow taller.
+        assertTrue("moved ${during.left - before.left}", during.left - before.left > 120f * SwipeMotion.REDUCED_TRAVEL + 1f)
+        assertTrue("tilted ${during.height} vs ${before.height}", during.height > before.height + 1f)
     }
 }
