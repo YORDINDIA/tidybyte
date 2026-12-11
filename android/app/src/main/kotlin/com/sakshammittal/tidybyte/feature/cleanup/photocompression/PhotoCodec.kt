@@ -25,8 +25,9 @@ import kotlinx.coroutines.withContext
  * and scaled in one bitmap; then HeifWriter writes HEIF, or the bitmap writes JPEG. A HEIF copy gets the EXIF dates
  * and GPS here, because ExifInterface cannot write HEIF afterwards; a JPEG copy gets them from the writer.
  *
- * Before any decode, the XMP of the original is read with [openBytes]: a file marked as a Motion Photo fails here, whatever
- * its name, because a still copy would lose its video. [openBytes] throws when the bytes cannot be opened.
+ * Before any decode, the original is read with [openBytes]: a file whose XMP marks a Motion Photo, or that holds a video,
+ * fails here whatever its name, because a still copy would lose its video. [openBytes] throws when the bytes cannot be
+ * opened.
  */
 class PhotoCodec(
     private val context: Context,
@@ -37,7 +38,7 @@ class PhotoCodec(
 
     override suspend fun compress(original: MediaItem, preset: PhotoPreset, out: File): String? = withContext(Dispatchers.Default) {
         if (PhotoCompressionPolicy.knownAnimationFormat(original)) throw IOException("Animation cannot be compressed as a still image")
-        // The name rule (MediaQueries.isMotionPhoto) misses a renamed Motion Photo: check the bytes themselves.
+        // The name rule (MediaQueries.isMotionPhoto) misses a renamed or Samsung Motion Photo: check the bytes themselves.
         if (withContext(Dispatchers.IO) { openBytes(original, PhotoCompressionPolicy::embedsMotion) }) {
             throw IOException("A Motion Photo cannot be compressed as a still image")
         }
