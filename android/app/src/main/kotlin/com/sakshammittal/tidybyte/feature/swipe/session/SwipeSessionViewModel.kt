@@ -474,10 +474,11 @@ class SwipeSessionViewModel(
     }
 
     private suspend fun loadNow(isCurrent: () -> Boolean = { true }) {
-        val cards = cards()
+        val (all, cards) = cards()
         val decided = deckKey?.let { deck.decisions(it) }.orEmpty()
         if (!isCurrent()) throw WorstShotsInvalidated()
-        base = cards.associateBy { it.item.key }
+        // Swiped cards stay in [base]: an undo restored after a process death brings them back.
+        base = all.associateBy { it.item.key }
         baseCount = cards.size
         if (deckKey != null && !marksRestored) {
             val marked = decided.filter { it.decision == DeckDecision.Marked }.map { it.assetKey }
@@ -530,8 +531,9 @@ class SwipeSessionViewModel(
         }
     }
 
-    private suspend fun cards(): List<DeckCard> {
-        if (filter == SwipeFilter.WorstShots) return worstCards.orEmpty()
+    /** Every card the filter yields, then the ones Not Swiped Yet and Largest First still show. */
+    private suspend fun cards(): Pair<List<DeckCard>, List<DeckCard>> {
+        if (filter == SwipeFilter.WorstShots) return worstCards.orEmpty().let { it to it }
         val items = when (filter) {
             is SwipeFilter.Custom -> {
                 // The handoff gives its list once; Try Again and Start Over reuse it. Null: it died with the process.
@@ -543,7 +545,7 @@ class SwipeSessionViewModel(
         }
         val unswiped = filter == SwipeFilter.NotSwipedYet || filter == SwipeFilter.LargestFirst
         val swiped = if (unswiped) deck.swipedKeys().toHashSet() else emptySet()
-        return withContext(Dispatchers.Default) { deckCards(items, swiped) }
+        return withContext(Dispatchers.Default) { allAndUnswipedCards(items, swiped) }
     }
 
     /** A saved deck's marks come back once per session (`SwipeSessionViewModel.swift:380-404`). */
@@ -777,15 +779,23 @@ class SwipeSessionViewModel(
  * One card per burst (PRD §2.8), in the order of [items]: the keeper stands for its frames. [swiped] leaves out
  * swiped keys and every burst with a swiped frame (`SwipeSessionViewModel.swift:520-526`).
  */
-internal fun deckCards(items: List<MediaItem>, swiped: Set<String>): List<DeckCard> {
+internal fun deckCards(items: List<MediaItem>, swiped: Set<String>): List<DeckCard> = allAndUnswipedCards(items, swiped).second
+
+/** [deckCards] without and with [swiped], from one burst grouping. */
+internal fun allAndUnswipedCards(items: List<MediaItem>, swiped: Set<String>): Pair<List<DeckCard>, List<DeckCard>> {
     // shortcut: OEM name groups only, the dHash time-run check (PRD §1.3 rule 3) is too slow at deck start; add it when a scan caches burst runs.
     val bursts = BurstGrouping.groups(items) { false }
     val burstOf = HashMap<String, Burst>()
     bursts.forEach { burst -> burst.frames.forEach { burstOf[it.key] = burst } }
     val swipedBursts = bursts.filter { burst -> burst.frames.any { it.key in swiped } }.mapTo(HashSet()) { it.id }
-    return items.mapNotNull { item ->
+    val all = ArrayList<DeckCard>()
+    val unswiped = ArrayList<DeckCard>()
+    items.forEach { item ->
         val burst = burstOf[item.key]
-        val hidden = item.key in swiped || burst != null && (burst.keeper.key != item.key || burst.id in swipedBursts)
-        if (hidden) null else DeckCard(item, isBurst = burst != null, isMotionPhoto = MediaQueries.isMotionPhoto(item))
+        if (burst != null && burst.keeper.key != item.key) return@forEach
+        val card = DeckCard(item, isBurst = burst != null, isMotionPhoto = MediaQueries.isMotionPhoto(item))
+        all += card
+        if (item.key !in swiped && (burst == null || burst.id !in swipedBursts)) unswiped += card
     }
+    return all to unswiped
 }

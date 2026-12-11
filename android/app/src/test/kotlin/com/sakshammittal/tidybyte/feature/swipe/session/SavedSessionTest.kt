@@ -153,6 +153,35 @@ class SavedSessionTest {
     }
 
     @Test
+    fun notSwipedYetUndoAfterProcessDeathBringsTheKeptCardBack() = runTest {
+        val handle = SavedStateHandle()
+        harness().started(SwipeFilter.NotSwipedYet, handle = handle).swipe(DeckAction.Keep)
+        val second = h.started(SwipeFilter.NotSwipedYet, handle = handle.restored())
+        assertEquals(keys.drop(1), second.cardKeys)
+        second.undo()!!.join()
+        second.idle()
+        assertEquals(keys, second.cardKeys)
+        assertEquals(0, second.passed)
+        assertNull(h.record(keys[0]))
+    }
+
+    @Test
+    fun largestFirstUndoOfAnAlbumAfterProcessDeathBringsTheCardBack() = runTest {
+        val handle = SavedStateHandle()
+        val first = harness().started(SwipeFilter.LargestFirst, handle = handle)
+        val filed = first.top.key
+        first.decide(first.top, DeckAction.Album)
+        first.pickAlbum("Pictures/Trips/")!!.join()
+        val second = h.started(SwipeFilter.LargestFirst, handle = handle.restored())
+        assertFalse(filed in second.cardKeys)
+        second.undo()!!.join()
+        second.idle()
+        assertEquals(filed, second.top.key)
+        assertEquals(0, second.passed)
+        assertNull(h.moves.get(filed))
+    }
+
+    @Test
     fun aCustomDeckReadsItsHandoffOnceAndTryAgainReusesIt() = runTest {
         var reads = 0
         val vm = harness().session(SwipeFilter.Custom("handoff"), deckKey = null, customKeys = { reads++; listOf(keys[2], keys[0]) })
