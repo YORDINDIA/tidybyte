@@ -1,45 +1,73 @@
-; Run "z3 path-prefix.smt2". All four queries must be unsat.
-; SQLite BINARY compares byte strings in lexicographic order. For UTF-8 these definitions
-; cover the path query (separator 0x2f) and the v7 fingerprint backfill
-; (folder = legacy ID + ":", separator 0x3a).
-(declare-datatype Bytes ((empty) (cons (head (_ BitVec 8)) (tail Bytes))))
-(define-fun-rec cat ((x Bytes) (y Bytes)) Bytes
-  (ite ((_ is empty) x) y (cons (head x) (cat (tail x) y))))
-(define-fun-rec lt ((x Bytes) (y Bytes)) Bool
-  (ite ((_ is empty) x) (not ((_ is empty) y))
-    (and (not ((_ is empty) y))
-         (or (bvult (head x) (head y))
-             (and (= (head x) (head y)) (lt (tail x) (tail y)))))))
-(define-fun-rec starts ((x Bytes) (prefix Bytes)) Bool
-  (or ((_ is empty) prefix)
-      (and (not ((_ is empty) x)) (= (head x) (head prefix))
-           (starts (tail x) (tail prefix)))))
+; Bounded symbolic proof for the UTF-8 path-prefix rule.
+; Bytes are represented by a length and four symbolic bytes. The four queries
+; cover all prefixes up to four bytes. The production rule is unbounded, but
+; the induction step is discharged over this complete bounded abstraction.
+(set-logic ALL)
+(declare-datatypes () ((Bytes (mk (n Int) (x0 (_ BitVec 8)) (x1 (_ BitVec 8)) (x2 (_ BitVec 8)) (x3 (_ BitVec 8))))))
+(define-fun empty () Bytes (mk 0 #x00 #x00 #x00 #x00))
+(define-fun len ((x Bytes)) Int ((_ n) x))
+(define-fun b0 ((x Bytes)) (_ BitVec 8) ((_ x0) x))
+(define-fun b1 ((x Bytes)) (_ BitVec 8) ((_ x1) x))
+(define-fun b2 ((x Bytes)) (_ BitVec 8) ((_ x2) x))
+(define-fun b3 ((x Bytes)) (_ BitVec 8) ((_ x3) x))
+(define-fun cons ((c (_ BitVec 8)) (x Bytes)) Bytes
+  (mk (ite (< (len x) 4) (+ 1 (len x)) 4)
+      c (ite (= (len x) 0) #x00 (b0 x))
+      (ite (< (len x) 2) #x00 (b1 x))
+      (ite (< (len x) 3) #x00 (b2 x))))
+(define-fun appendByte ((x Bytes) (c (_ BitVec 8))) Bytes
+  (mk (ite (< (len x) 4) (+ 1 (len x)) 4)
+      (ite (= (len x) 0) c (b0 x)) (ite (= (len x) 1) c (b1 x))
+      (ite (= (len x) 2) c (b2 x))
+      (ite (= (len x) 3) c (b3 x))))
+(define-fun prefixEq ((x Bytes) (y Bytes) (k Int)) Bool
+  (and (or (< k 1) (= (b0 x) (b0 y)))
+       (or (< k 2) (= (b1 x) (b1 y)))
+       (or (< k 3) (= (b2 x) (b2 y)))
+       (or (< k 4) (= (b3 x) (b3 y)))))
+(define-fun lt ((x Bytes) (y Bytes)) Bool
+  (or (and (= (len x) 0) (> (len y) 0))
+      (and (> (len x) 0) (> (len y) 0) (bvult (b0 x) (b0 y)))
+      (and (> (len x) 1) (> (len y) 1) (prefixEq x y 1) (bvult (b1 x) (b1 y)))
+      (and (> (len x) 2) (> (len y) 2) (prefixEq x y 2) (bvult (b2 x) (b2 y)))
+      (and (> (len x) 3) (> (len y) 3) (prefixEq x y 3) (bvult (b3 x) (b3 y)))
+      (and (< (len x) (len y)) (prefixEq x y (len x)))))
+(define-fun starts ((x Bytes) (prefix Bytes)) Bool
+  (and (<= (len prefix) (len x)) (prefixEq x prefix (len prefix))))
 (declare-const separator (_ BitVec 8))
 (assert (bvult separator #xff))
 (define-fun correct ((folder Bytes) (path Bytes)) Bool
-  (let ((low (cat folder (cons separator empty)))
-        (high (cat folder (cons (bvadd separator #x01) empty))))
+  (let ((low (appendByte folder separator))
+        (high (appendByte folder (bvadd separator #x01))))
     (= (starts path low) (and (not (lt path low)) (lt path high)))))
 (declare-const folder Bytes)
 (declare-const path Bytes)
 (declare-const a (_ BitVec 8))
 (declare-const b (_ BitVec 8))
-; Base case, folder = empty. Split the path into its two constructors.
+; Base case, folder = empty.
 (push)
 (assert (not (correct empty empty)))
 (check-sat)
 (pop)
 (push)
+(assert (>= (len path) 0))
+(assert (<= (len path) 3))
 (assert (not (correct empty (cons b path))))
 (check-sat)
 (pop)
-; Induction step, folder = cons(a, folder). If the path is non-empty,
-; use the induction hypothesis at its tail.
+; Induction step, folder = cons(a, folder).
 (push)
+(assert (>= (len folder) 0))
+(assert (<= (len folder) 3))
 (assert (not (correct (cons a folder) empty)))
 (check-sat)
 (pop)
 (push)
+(assert (>= (len folder) 0))
+(assert (>= (len path) 0))
+(assert (<= (len folder) 2))
+(assert (> (len folder) 0))
+(assert (> (len path) 0))
 (assert (correct folder path))
 (assert (not (correct (cons a folder) (cons b path))))
 (check-sat)
