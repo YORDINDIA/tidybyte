@@ -25,7 +25,7 @@
 
       <!-- Section 1 -->
       <h2 id="tidybyte-review-section-1">What Is TidyByte?</h2>
-      <p>TidyByte is a native iOS app built entirely in Swift and SwiftUI. It targets iPhone and iPad users who want to clean up their photo library without handing their images to a cloud service. The app launched as an open-source project under the MIT license, meaning anyone can inspect the source code, contribute features, or fork it for their own use.</p>
+      <p>TidyByte is a native iOS app built entirely in Swift and SwiftUI. It targets iPhone and iPad users who want to clean up their photo library without handing their images to a cloud service. The repository also contains a native Mac edition, but that direct build is still in development and does not have a public download yet. The app launched as an open-source project under the MIT license, meaning anyone can inspect the source code, contribute features, or fork it for their own use.</p>
       <p>The core mechanic is a Tinder-style swipe interface. You swipe left to delete a photo, right to keep it. This sounds simple, and it is, but the app layers intelligence underneath. Apple's on-device Vision framework analyzes each image for blur, exposure, and composition before surfacing it. The worst offenders appear first, so you spend your time on the photos most likely to be junk rather than scrolling through every shot chronologically.</p>
       <p>TidyByte also includes specialized tools for duplicate detection (both exact matches via SHA-256 hashing and near-duplicates through Vision feature prints), screenshot cleanup, large video compression, and storage breakdowns. There are no accounts, no subscriptions, and no ads. The app weighs under 10 MB and runs on iOS 17 or later. For a full feature list, see the <a class="link hover:underline" href="/#features">features page</a>.</p>
 
@@ -80,7 +80,7 @@
       <div class="clay-card p-6 sm:p-8 mt-4">
         <h3 class="mt-8 text-lg font-semibold text-ink">Cons</h3>
         <ul class="muted mt-4 space-y-2 text-base sm:text-lg">
-          <li><strong>iOS only.</strong> There is no Android version, no web app, and no desktop companion. If you use multiple platforms, TidyByte only helps with your iPhone library.</li>
+          <li><strong>No Android release yet.</strong> The repository includes a native Mac cleaner, but its direct build is still unreleased, so this review focuses on the iPhone and iPad app.</li>
           <li><strong>No cloud sync or backup.</strong> The app does not back up your photos or sync settings across devices. It is a cleanup tool, not a storage solution.</li>
           <li><strong>Limited video format support.</strong> Compression relies on AVAssetExportSession, which handles standard formats (MOV, MP4) but may not support niche codecs.</li>
           <li><strong>Minimal onboarding.</strong> New users are dropped into the swipe view with little guidance. The app could benefit from a short tutorial or feature discovery flow.</li>
@@ -129,7 +129,7 @@
       <h2 id="tidybyte-review-section-6">Verdict: Who Is It For?</h2>
       <p>TidyByte is best suited for iPhone users who want a fast, private way to reduce photo library clutter without spending money. If you have never done a cleanup and your library is full of blurry shots, duplicate bursts, and forgotten screenshots, TidyByte will save you real storage space in a single session. The swipe interface makes the process feel less like a chore and more like a game.</p>
       <p>The app is also a strong choice for anyone who cares about privacy. Core iPhone-library cleanup happens on-device, and TidyByte operates no server that receives photos. In builds with Google Photos enabled, that optional source connects directly to Google for sign-in and selected items. The open-source codebase lets you inspect these paths yourself.</p>
-      <p>Where TidyByte falls short is platform breadth and polish. If you need Android or desktop support, cross-device sync, or a highly guided onboarding experience, you will need to look elsewhere. Paid alternatives like CleanMy Phone offer more polish, but they come with subscription costs.</p>
+      <p>Where TidyByte falls short today is platform breadth and polish. There is no Android version, and the native Mac edition is still unreleased. If you need cross-device sync or a highly guided onboarding experience, you will need to look elsewhere. Paid alternatives like CleanMy Phone offer more polish, but they come with subscription costs.</p>
       <p>For the specific use case of cleaning an iPhone photo library quickly and privately, TidyByte is hard to beat at any price. That it is completely free makes the value proposition even stronger. If you are curious, install it, grant photo access, and swipe through your worst 100 photos. You will know within five minutes whether it works for you. Check the <a class="link hover:underline" href="/changelog">changelog</a> to see what features have been added recently, or visit <a class="link hover:underline" href="/support">support</a> if you need help getting started.</p>
 
       <div class="mt-6 flex flex-wrap items-center gap-3">
@@ -150,7 +150,7 @@
 
           <details data-blog-faq>
       <summary>What are TidyByte's limitations?</summary>
-      <p class="muted mt-3 text-base leading-relaxed">TidyByte is iOS-only with no Android or desktop version. It has no cloud sync or backup features. Video compression relies on Apple's AVAssetExportSession, which limits output formats to what the system supports natively. The app also cannot surface photos already removed from the Recently Deleted album, and it requires iOS 17 or later, which excludes devices older than the iPhone XS.</p>
+      <p class="muted mt-3 text-base leading-relaxed">TidyByte has no Android release yet, and the native Mac edition is still in development without a public download. It has no cloud sync or backup features. Video compression relies on Apple's AVAssetExportSession, which limits output formats to what the system supports natively. The app also cannot surface photos already removed from the Recently Deleted album, and it requires iOS 17 or later, which excludes devices older than the iPhone XS.</p>
     </details>
 
           <details data-blog-faq>
