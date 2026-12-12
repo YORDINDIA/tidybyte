@@ -269,7 +269,7 @@ class ReleaseRegressions(unittest.TestCase):
             root = pathlib.Path(tmp)
             scripts = root / "scripts/publish"
             scripts.mkdir(parents=True)
-            for name in ("publish.mjs", "asc.mjs", "plan.mjs"):
+            for name in ("publish.mjs", "asc.mjs", "plan.mjs", "iaps.mjs"):
                 shutil.copy(HERE.parent / name, scripts)
             localization = root / "scripts/localization"
             localization.mkdir()
