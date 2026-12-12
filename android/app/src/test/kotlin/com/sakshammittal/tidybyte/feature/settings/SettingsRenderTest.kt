@@ -100,7 +100,6 @@ class SettingsRenderTest {
                         onRate = { opened += "rate" },
                         onShare = { opened += "share" },
                         onFeedback = { opened += "feedback" },
-                        onSupport = { opened += "support" },
                         googleFlavor = false,
                         queuedMoves = queuedMoves,
                     )
@@ -162,14 +161,13 @@ class SettingsRenderTest {
     }
 
     @Test
-    fun feedbackRowsOpenTheirIntentsAndSupportStaysHidden() {
+    fun feedbackRowsOpenTheirIntents() {
         show()
         assertRowShows(R.string.settings_send_feedback)
         composeRule.onNodeWithText(context.getString(R.string.settings_send_feedback)).performClick()
         composeRule.onNodeWithText(context.getString(R.string.settings_rate)).performClick()
         composeRule.onNodeWithText(context.getString(R.string.share_tidybyte)).performClick()
         assertEquals(listOf("feedback", "rate", "share"), opened)
-        assertTrue(composeRule.onAllNodesWithText(context.getString(R.string.settings_support)).fetchSemanticsNodes().isEmpty())
     }
 
     @Test

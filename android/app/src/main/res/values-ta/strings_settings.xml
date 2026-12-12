@@ -28,7 +28,6 @@
     <string name="settings_photos_and_videos">புகைப்படங்களும் வீடியோக்களும்</string>
     <string name="settings_send_feedback">கருத்தை அனுப்பு</string>
     <string name="settings_rate">TidyByte-ஐ மதிப்பிடுங்கள்</string>
-    <string name="settings_support">ஆதரவு</string>
     <string name="settings_share_message">இந்தச் சாதனத்திலேயே இயங்கும் தனிப்பட்ட சுத்தம் செய்யும் ஆப் TidyByte மூலம் என் புகைப்பட நூலகத்தை சுத்தம் செய்கிறேன். %1$s</string>
     <string name="settings_feedback_subject">TidyByte கருத்து</string>
     <string name="settings_feedback_prompt">எது தடையாக இருந்தது:\n\nTidyByte-ஐ எப்படி மேம்படுத்தலாம்:</string>

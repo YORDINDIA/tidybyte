@@ -726,7 +726,7 @@ Source: `Features/Settings/SettingsView.swift`.
   - Report a Bug and Request a Feature: email through `ACTION_SENDTO` with a `mailto:` URI.
   - Rate on Google Play: the D3 `market://` link, with the https fallback.
   - Share TidyByte: an `ACTION_SEND` chooser.
-  - Support link: iOS links to "Buy Me a Coffee". The Play build leaves it out, unless a Play Payments policy check in Wave 7 clears it. The user decides.
+  - Support link: none. The owner decided the app stays free with no support link, on iOS and Android.
 - **About.** Version, build, and licenses from a static asset.
 
 ### 6.2 Review prompt

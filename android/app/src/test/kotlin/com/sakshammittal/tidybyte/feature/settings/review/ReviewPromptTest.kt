@@ -80,9 +80,4 @@ class ReviewPromptTest {
             mail.getStringExtra(Intent.EXTRA_TEXT),
         )
     }
-
-    @Test
-    fun theSupportRowIsOffInTheStandardBuild() {
-        assertFalse(Feedback.SHOW_SUPPORT_LINK)
-    }
 }

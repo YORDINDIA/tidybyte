@@ -175,7 +175,6 @@ class FontScaleFitTest {
                         onRate = {},
                         onShare = {},
                         onFeedback = {},
-                        onSupport = {},
                         googleFlavor = false,
                     )
                 }

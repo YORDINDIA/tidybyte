@@ -220,7 +220,7 @@ Every item of the iOS feature inventory maps to one story or one Dropped row. Th
 | 4.3.12 | Feedback email: Report a Bug, Request a Feature | AND-42 | `ACTION_SENDTO` mailto. |
 | 4.3.13 | Rate on the App Store | AND-42 | Rate on Google Play (`market://`). |
 | 4.3.14 | Share with Friends | AND-42 | `ACTION_SEND` chooser. |
-| 4.3.15 | Support link (Buy Me a Coffee) | AND-42 | Left out of the Play build unless the AND-48 Payments policy check clears it. The owner decides. |
+| 4.3.15 | Support link (Buy Me a Coffee) | AND-42 | Removed. The owner decided the app stays free with no support link, on iOS and Android. |
 | 4.3.16 | About: version, build, acknowledgements | AND-40 | |
 | 4.4 | Google Photos source | AND-46 | `google` flavor only. |
 | 4.4.1 | Storage mode: quota and insights | AND-46 | |

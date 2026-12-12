@@ -70,7 +70,6 @@ import com.sakshammittal.tidybyte.core.media.api.CategorySensitivity
 import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
 import com.sakshammittal.tidybyte.core.media.api.deckKey
-import com.sakshammittal.tidybyte.feature.settings.review.Feedback
 import com.sakshammittal.tidybyte.feature.settings.review.StoreLinks
 import com.sakshammittal.tidybyte.feature.settings.review.feedbackMail
 import com.sakshammittal.tidybyte.feature.settings.review.shareMessage
@@ -170,7 +169,6 @@ fun SettingsScreen(
         onRate = { startSafely(context, StoreLinks.rateIntent(BuildConfig.APPLICATION_ID) { it.resolveActivity(context.packageManager) != null }) },
         onShare = { startSafely(context, StoreLinks.shareIntent(shareMessage(context))) },
         onFeedback = { startSafely(context, feedbackMail(context)) },
-        onSupport = { startSafely(context, Intent(Intent.ACTION_VIEW, Uri.parse(Feedback.SUPPORT_URL))) },
     )
 }
 
@@ -210,7 +208,6 @@ fun SettingsContent(
     onRate: () -> Unit,
     onShare: () -> Unit,
     onFeedback: () -> Unit,
-    onSupport: () -> Unit,
     modifier: Modifier = Modifier,
     googleFlavor: Boolean = BuildConfig.FLAVOR == "google",
     queuedMoves: Int = 0,
@@ -419,9 +416,6 @@ fun SettingsContent(
                 item { SettingRow(title = stringResource(R.string.settings_rate), value = null, onClick = onRate) }
             }
             item { SettingRow(title = stringResource(R.string.share_tidybyte), value = null, onClick = onShare) }
-            if (Feedback.SHOW_SUPPORT_LINK) {
-                item { SettingRow(title = stringResource(R.string.settings_support), value = null, onClick = onSupport) }
-            }
 
             item { Header(R.string.about) }
             item { SettingRow(title = stringResource(R.string.version), value = BuildConfig.VERSION_NAME, onClick = null) }
@@ -740,7 +734,6 @@ private fun SettingsPreview() {
             onRate = {},
             onShare = {},
             onFeedback = {},
-            onSupport = {},
             googleFlavor = false,
         )
     }

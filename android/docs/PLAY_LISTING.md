@@ -6,7 +6,7 @@ This document holds the Play Console copy for the `standard` flavor, and the ans
 
 These items need an answer from the owner before the listing is submitted.
 
-1. **Support link.** Include the Buy Me a Coffee link in the Play build, or leave it out. See section 6. The `standard` build leaves it out by default (`Feedback.SHOW_SUPPORT_LINK = false`).
+1. **Support link.** Resolved: the app has no support or donation link. See section 6.
 2. **Target audience.** This draft says 18 and over, and not designed for children. Confirm it.
 3. **Signing certificate subject.** Check the subject of the `upload` certificate before the first upload. See `docs/RELEASE_AUDIT.md`, O2.
 4. **Feature filter.** Every row in `FEATURE_TRACKER.md` reads "Not tested", so no row has the status Done or Partial. This copy uses the stories that are merged on `feat/android`. Confirm that this is the right filter.
@@ -128,14 +128,7 @@ The app shows the user's own photos. The app itself contains no objectionable ma
 
 ## 6. Payments policy note
 
-The `standard` build has no billing library and no purchase flow. The Buy Me a Coffee link appears in the iOS listing and in `FEATURE_TRACKER.md` (row 4.3.15). The tracker says the link stays out of the Play build unless the payments policy check clears it.
-
-Options for the owner:
-
-- **Option A: leave the link out (current default).** The Play build has no support link. `Feedback.SHOW_SUPPORT_LINK` stays `false`. No policy review is needed for this option.
-- **Option B: include an external link.** The Settings screen opens a web page that accepts a voluntary donation. The page opens in the browser, and the app does not process a payment.
-
-This document did not verify the current Google Play payments policy text. Read the policy before choosing option B. The decision belongs to the owner. This document does not recommend either option.
+The app is free with no support or donation link. The `standard` build has no billing library and no purchase flow, so no payments policy review is needed.
 
 ## 7. Screenshots
 
