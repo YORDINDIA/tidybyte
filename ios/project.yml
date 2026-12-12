@@ -17,7 +17,7 @@ settings:
     # languages, swipe arrow-key and edited-thumbnail fixes.
     # 1.4.3 (build 18) is live.
     # Build numbers only go up (see the version table in docs/APP_STORE_LISTING.md).
-    CURRENT_PROJECT_VERSION: 19
+    CURRENT_PROJECT_VERSION: 20
     MARKETING_VERSION: "1.4.4"
     # Google Photos source (optional). The iOS OAuth client ID from Google
     # Cloud, e.g. 1234-abc.apps.googleusercontent.com. Empty (or not a
