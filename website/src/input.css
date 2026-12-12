@@ -247,6 +247,50 @@
 }
 
 @layer components {
+  /* Cross-platform product previews. CSS-only keeps the landing page fast and
+     gives crawlers meaningful headings and links instead of screenshot text. */
+  .platform-previews { display: grid; gap: 1rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .platform-preview { min-width: 0; overflow: hidden; border: 2px solid rgb(var(--c-ink)); border-radius: 1.5rem; background: rgb(var(--c-surface-card)); box-shadow: 5px 6px 0 rgb(var(--c-shadow) / .12); }
+  .platform-preview__top { display: flex; align-items: center; gap: .45rem; padding: .8rem 1rem; border-bottom: 1px solid rgb(var(--c-hairline)); font: 700 .72rem/1 Inter, sans-serif; color: rgb(var(--c-ink)); }
+  .platform-preview__dot { width: .5rem; height: .5rem; border-radius: 999px; background: rgb(var(--c-orange)); box-shadow: 0 0 0 3px rgb(var(--c-orange) / .15); }
+  .platform-preview__status { margin-inline-start: auto; color: rgb(var(--c-muted)); font-weight: 600; }
+  .platform-preview__copy { padding: 1rem 1.1rem 1.2rem; }
+  .platform-preview__copy h3 { margin: 0; font: 700 1.25rem/1.1 Fredoka, sans-serif; color: rgb(var(--c-ink)); }
+  .platform-preview__copy p { min-height: 2.7rem; margin: .45rem 0 .8rem; font-size: .86rem; line-height: 1.45; color: rgb(var(--c-body)); }
+  .platform-preview__copy .link { font-size: .78rem; font-weight: 700; }
+  .platform-preview__phone, .platform-preview__android, .platform-preview__mac { position: relative; margin: 1rem auto 0; }
+  .platform-preview__phone { width: 43%; aspect-ratio: .52; padding: .42rem; border: 3px solid #151517; border-radius: 1.45rem; background: #151517; box-shadow: 0 10px 20px rgb(18 18 20 / .18); }
+  .platform-preview__phone::before { content: ''; position: absolute; inset: .42rem; border-radius: 1.1rem; background: linear-gradient(160deg,#273b62,#e88b65 58%,#f5d19a); }
+  .platform-preview__island { position: absolute; z-index: 1; top: .7rem; left: 50%; width: 34%; height: .45rem; border-radius: 1rem; background: #050505; transform: translateX(-50%); }
+  .platform-preview__photo { position: absolute; z-index: 1; inset: 31% .72rem 24%; border-radius: .7rem; background: linear-gradient(145deg,#f4c077 0 22%,#ba6a57 22% 43%,#385d75 43%); opacity: .92; }
+  .platform-preview__actions { position: absolute; z-index: 1; inset-inline: .75rem; bottom: .65rem; display: flex; align-items: center; justify-content: space-between; color: white; font-size: .55rem; }
+  .platform-preview__actions b { display: grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: #ff453a; font-size: .85rem; }
+  .platform-preview__actions b:last-child { background: #30d158; }
+  .platform-preview__actions span { opacity: .75; }
+  .platform-preview--ios { background: linear-gradient(160deg,rgb(var(--cp-peach) / .8),rgb(var(--c-surface-card)) 60%); }
+  .platform-preview--android { background: linear-gradient(160deg,rgb(var(--cp-mint) / .8),rgb(var(--c-surface-card)) 60%); }
+  .platform-preview--mac { background: linear-gradient(160deg,rgb(var(--cp-sky) / .75),rgb(var(--c-surface-card)) 60%); }
+  .platform-preview__android { width: 86%; aspect-ratio: 1.15; padding: 1rem .8rem; border: 3px solid #17251b; border-radius: 1.15rem; background: #eef7ec; box-shadow: 0 10px 20px rgb(18 18 20 / .14); }
+  .platform-preview__android-bar { width: 34%; height: .28rem; margin: 0 auto 1.1rem; border-radius: 1rem; background: #17251b; opacity: .8; }
+  .platform-preview__android-card { display: flex; align-items: center; gap: .55rem; padding: .65rem; border-radius: .7rem; background: white; box-shadow: 0 3px 8px rgb(18 18 20 / .08); color: #17251b; }
+  .platform-preview__android-card b, .platform-preview__android-card small { display: block; }
+  .platform-preview__android-card b { font-size: .68rem; }
+  .platform-preview__android-card small { margin-top: .2rem; font-size: .48rem; opacity: .65; }
+  .platform-preview__android-card em { margin-inline-start: auto; font-size: 1.1rem; font-style: normal; }
+  .platform-preview__android-icon { display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: .5rem; background: #b7e8a5; font-size: .9rem; }
+  .platform-preview__android-row { display: grid; grid-template-columns: 1.4fr .8fr .6fr; gap: .35rem; margin-top: 1rem; }
+  .platform-preview__android-row span { height: .38rem; border-radius: 1rem; background: #bdd9b8; }
+  .platform-preview__mac { display: flex; width: 88%; aspect-ratio: 1.42; overflow: hidden; border: 3px solid #151517; border-radius: .75rem; background: #1d1d21; box-shadow: 0 10px 20px rgb(18 18 20 / .18); }
+  .platform-preview__mac-sidebar { display: grid; align-content: start; gap: .45rem; width: 30%; padding: 1.5rem .55rem .7rem; background: #151517; }
+  .platform-preview__mac-sidebar i { display: block; height: .3rem; border-radius: 1rem; background: #6c6c72; opacity: .7; }
+  .platform-preview__mac-sidebar i:first-child { background: #5cb0ff; opacity: 1; }
+  .platform-preview__mac-main { flex: 1; padding: 1rem .8rem; color: white; font-size: .72rem; }
+  .platform-preview__meter { display: block; height: .36rem; margin-top: 1rem; border-radius: 1rem; background: linear-gradient(90deg,#0a84ff 42%,#bf5af2 42% 62%,#30d158 62% 77%,#ff9f0a 77%); }
+  .platform-preview__scan { width: fit-content; margin-top: 1.1rem; padding: .45rem .65rem; border-radius: .45rem; background: #0066cc; font-size: .56rem; font-weight: 700; }
+  @media (max-width: 800px) { .platform-previews { grid-template-columns: 1fr; max-width: 28rem; margin-inline: auto; } .platform-preview { display: grid; grid-template-columns: 42% 58%; } .platform-preview__top { grid-column: 1 / -1; } .platform-preview__phone, .platform-preview__android, .platform-preview__mac { grid-row: 2 / span 2; grid-column: 1; width: 78%; margin-block: 1rem; } .platform-preview__copy { grid-column: 2; align-self: center; padding-inline: .6rem 1rem; } .platform-preview__copy p { min-height: 0; } }
+  @media (prefers-reduced-motion: no-preference) { .platform-preview { transition: transform 220ms var(--ease-out-quart), box-shadow 220ms var(--ease-out-quart); } .platform-preview:hover { transform: translateY(-5px) rotate(-.35deg); box-shadow: 7px 10px 0 rgb(var(--c-shadow) / .14); } .platform-preview__photo { animation: platform-photo-drift 8s ease-in-out infinite alternate; } .platform-preview__meter { animation: platform-meter-pulse 3s ease-in-out infinite; transform-origin: left; } }
+  @media (prefers-reduced-motion: reduce) { .platform-preview__photo, .platform-preview__meter { animation: none; } }
+
   .container-prose {
     @apply mx-auto w-full max-w-content px-4 sm:px-8 lg:px-12;
   }
@@ -1545,6 +1589,9 @@
   from { opacity: 0.45; transform: translateY(4px); }
   to { opacity: 1; transform: none; }
 }
+
+@keyframes platform-photo-drift { from { transform: scale(1) translate3d(0,0,0); } to { transform: scale(1.04) translate3d(1.5%, -1% ,0); } }
+@keyframes platform-meter-pulse { 0%, 100% { opacity: .82; } 50% { opacity: 1; } }
 
 /* Interactive Swipe Deck physics */
 .ios-deck {

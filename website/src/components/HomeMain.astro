@@ -180,6 +180,34 @@ const { quickAnswer = "", iosVersion } = Astro.props;
   </div>
 </section>
 
+<!-- Platform preview: a compact, truthful tour of the three shipped surfaces. -->
+<section class="home-sec pt-8 sm:pt-12" aria-labelledby="platform-preview-title">
+  <div class="cp-wrap">
+    <div class="mx-auto max-w-2xl text-center" data-reveal>
+      <p class="eyebrow">One toolkit, three native apps</p>
+      <h2 id="platform-preview-title" class="h-section mt-3">A cleaner view on every screen.</h2>
+      <p class="lede mt-4">TidyByte keeps the same local-first promise on iPhone, Android, and Mac. These lightweight previews show what each app is built to do.</p>
+    </div>
+    <ul role="list" class="platform-previews mt-10" data-reveal-group>
+      <li class="platform-preview platform-preview--ios" data-reveal>
+        <div class="platform-preview__top"><span class="platform-preview__dot"></span><span>iPhone · Swipe</span><span class="platform-preview__status">Local</span></div>
+        <div class="platform-preview__phone"><div class="platform-preview__island"></div><div class="platform-preview__photo"></div><div class="platform-preview__actions"><b>×</b><span>Review</span><b>✓</b></div></div>
+        <div class="platform-preview__copy"><h3>iPhone &amp; iPad</h3><p>Swipe, review, and undo without uploading a single photo.</p><a class="link" href="https://apps.apple.com/app/id6775769763" target="_blank" rel="noopener">Get the iOS app &rarr;</a></div>
+      </li>
+      <li class="platform-preview platform-preview--android" data-reveal>
+        <div class="platform-preview__top"><span class="platform-preview__dot"></span><span>Android · Clean</span><span class="platform-preview__status">On-device</span></div>
+        <div class="platform-preview__android"><div class="platform-preview__android-bar"></div><div class="platform-preview__android-card"><span class="platform-preview__android-icon">✦</span><span><b>Find the clutter</b><small>Duplicates, screenshots, and large files</small></span><em>›</em></div><div class="platform-preview__android-row"><span></span><span></span><span></span></div></div>
+        <div class="platform-preview__copy"><h3>Android</h3><p>Find duplicates and reclaim space with clear, reviewable actions.</p><a class="link" href="https://github.com/YORDINDIA/tidybyte" target="_blank" rel="noopener">Explore the open source app &rarr;</a></div>
+      </li>
+      <li class="platform-preview platform-preview--mac" data-reveal>
+        <div class="platform-preview__top"><span class="platform-preview__dot"></span><span>Mac · Overview</span><span class="platform-preview__status">APFS-safe</span></div>
+        <div class="platform-preview__mac"><div class="platform-preview__mac-sidebar"><i></i><i></i><i></i><i></i></div><div class="platform-preview__mac-main"><strong>Macintosh HD</strong><span class="platform-preview__meter"></span><div class="platform-preview__scan">Scan My Mac</div></div></div>
+        <div class="platform-preview__copy"><h3>macOS</h3><p>Scan caches, developer files, and duplicates, then approve every clean-up.</p><a class="link" href="/mac">Tour TidyByte for Mac &rarr;</a></div>
+      </li>
+    </ul>
+  </div>
+</section>
+
 <!-- Quick answer box -->
 <section class="mt-10">
   <div class="cp-wrap max-w-4xl">
