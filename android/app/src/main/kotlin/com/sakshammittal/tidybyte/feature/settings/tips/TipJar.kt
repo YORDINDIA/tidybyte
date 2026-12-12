@@ -3,10 +3,13 @@ package com.sakshammittal.tidybyte.feature.settings.tips
 import android.app.Activity
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.sakshammittal.tidybyte.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 /**
  * Buy Me a Coffee: three consumable in-app tips. Play payments policy rules out an external tip link, so tips go
@@ -69,11 +72,23 @@ class TipJarViewModel(private val billing: TipBilling) : ViewModel() {
         _state.value = if (_products.value.isEmpty()) TipState.Unavailable else TipState.Ready
     }
 
+    /** Starts [purchase] in the view model scope, so an activity restart during the Play sheet does not cancel it. */
+    fun buy(activity: Activity, productId: String) {
+        viewModelScope.launch { purchase(activity, productId) }
+    }
+
     /** Ignored while another purchase runs, so a double tap starts one purchase. */
     suspend fun purchase(activity: Activity, productId: String) {
         if (_state.value is TipState.Purchasing) return
         _state.value = TipState.Purchasing(productId)
-        _state.value = when (billing.purchase(activity, productId)) {
+        val result = try {
+            billing.purchase(activity, productId)
+        } catch (cancelled: CancellationException) {
+            // Do not leave the rows disabled. A purchase that still completes is consumed on the next resume.
+            _state.value = TipState.Ready
+            throw cancelled
+        }
+        _state.value = when (result) {
             TipResult.Purchased -> TipState.Thanked
             TipResult.Pending -> TipState.Pending
             TipResult.Cancelled -> TipState.Ready

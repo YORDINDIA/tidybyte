@@ -189,7 +189,7 @@ fun SettingsScreen(
         onFeedback = { startSafely(context, feedbackMail(context)) },
         tipState = tipState,
         tipProducts = tipProducts,
-        onTip = { productId -> if (activity != null) tipScope.launch { tipJar.purchase(activity, productId) } },
+        onTip = { productId -> if (activity != null) tipJar.buy(activity, productId) },
     )
 }
 

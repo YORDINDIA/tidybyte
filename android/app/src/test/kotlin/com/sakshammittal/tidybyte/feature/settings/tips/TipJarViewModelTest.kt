@@ -1,6 +1,7 @@
 package com.sakshammittal.tidybyte.feature.settings.tips
 
 import android.app.Activity
+import android.os.Looper
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
@@ -11,6 +12,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
+import org.robolectric.Shadows.shadowOf
 
 /** The tip jar state machine: load, purchase outcomes, the double-tap guard, and leftover purchases on resume. */
 @RunWith(AndroidJUnit4::class)
@@ -92,6 +94,27 @@ class TipJarViewModelTest {
         vm.onResume()
         assertEquals(1, billing.consumeCalls)
         assertEquals(TipState.Thanked, vm.state.value)
+    }
+
+    @Test
+    fun buyRunsInTheViewModelScope() = runBlocking {
+        val vm = TipJarViewModel(FakeBilling())
+        vm.load()
+        vm.buy(activity, "tip.small")
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(TipState.Thanked, vm.state.value)
+    }
+
+    @Test
+    fun cancelledPurchaseDoesNotStayPurchasing() = runBlocking {
+        val billing = FakeBilling().apply { gate = CompletableDeferred() }
+        val vm = TipJarViewModel(billing)
+        vm.load()
+        val job = launch { vm.purchase(activity, "tip.small") }
+        yield()
+        job.cancel()
+        job.join()
+        assertEquals(TipState.Ready, vm.state.value)
     }
 
     @Test

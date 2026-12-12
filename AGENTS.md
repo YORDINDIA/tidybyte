@@ -37,7 +37,9 @@ Run these from inside each folder:
 ## Conventions
 
 - Apple frameworks only; no third-party dependencies, network calls,
-  analytics, or accounts in the apps.
+  analytics, or accounts in the apps. Exception: the Buy Me a Coffee tips
+  (`tip.small`, `tip.medium`, `tip.large`) use StoreKit on iOS and Play
+  Billing on Android.
 - The Mac app's exceptions (Sparkle updates, the opt-in AI gateway) are listed
   in `macos/AGENTS.md` under "Network and dependencies".
 - Strict concurrency everywhere — fix warnings, don't silence them. macOS

@@ -19,6 +19,8 @@ import com.android.billingclient.api.queryPurchasesAsync
 import kotlinx.coroutines.CompletableDeferred
 import kotlin.coroutines.resume
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Google Play Billing for the tips. Billing talks to the Play Store app over IPC, so the app keeps no INTERNET
@@ -33,9 +35,12 @@ class PlayTipBilling(context: Context) : TipBilling, PurchasesUpdatedListener {
     private var details: Map<String, ProductDetails> = emptyMap()
     private var inFlight: CompletableDeferred<TipResult>? = null
 
-    private suspend fun connect(): Boolean {
-        if (client.isReady) return true
-        return suspendCancellableCoroutine { cont ->
+    /** Play answers a second startConnection() during connecting with an error, so connections are serialized. */
+    private val connecting = Mutex()
+
+    private suspend fun connect(): Boolean = connecting.withLock {
+        if (client.isReady) return@withLock true
+        suspendCancellableCoroutine { cont ->
             client.startConnection(object : BillingClientStateListener {
                 override fun onBillingSetupFinished(result: BillingResult) {
                     if (cont.isActive) cont.resume(result.responseCode == BillingClient.BillingResponseCode.OK)
