@@ -1008,6 +1008,7 @@ ${pageFaqScript(monitorBody, { label: MAC_FAQ_LABEL, id: "https://tidybyte.site/
     },
     title: "TidyByte Review: The Free Photo Cleaner | TidyByte",
     description: "An honest TidyByte review covering features, privacy, speed, and limitations. Find out if this free, on-device photo cleaner is right for you.",
+    dateModified: "2026-12-12",
   }),
   blogPage("tidybyte-vs-gemini-photos", BLOG_LAUNCH, {
     breadcrumb: "TidyByte vs CleanMy Phone (formerly Gemini Photos): Free vs Paid Compared",
