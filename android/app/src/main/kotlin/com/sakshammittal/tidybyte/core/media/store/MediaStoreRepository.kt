@@ -28,6 +28,11 @@ class MediaStoreRepository(
     private val volumes: () -> Set<String> = { MediaStore.getExternalVolumeNames(context) },
 ) : MediaRepository, LibraryChangeSource by changes {
 
+    // Folder membership changes only with the library epoch. Queued moves are
+    // read on every call because they can change without a MediaStore event.
+    private var cachedFolderEpoch = Int.MIN_VALUE
+    private var cachedFolders: List<Album> = emptyList()
+
     override suspend fun query(query: MediaQuery): List<MediaItem> = withContext(Dispatchers.IO) {
         val (selection, args) = prefilter(query)
         volumes().flatMap { read(it, selection, args) }.filter(query::matches).sortedWith(query.sort.comparator)
@@ -83,8 +88,17 @@ class MediaStoreRepository(
     }
 
     override suspend fun albums(): List<Album> {
-        val folders = query(MediaQueries.all).groupBy { it.relativePath }
-            .map { (path, items) -> Album(path, albumName(path), items.size, items.first().key) }
+        val currentEpoch = epoch.value
+        val folders = if (cachedFolderEpoch == currentEpoch) {
+            cachedFolders
+        } else {
+            query(MediaQueries.all).groupBy { it.relativePath }
+                .map { (path, items) -> Album(path, albumName(path), items.size, items.first().key) }
+                .also {
+                    cachedFolders = it
+                    cachedFolderEpoch = currentEpoch
+                }
+        }
         val known = folders.map { it.relativePath.lowercase() }.toSet()
         val pending = moves.queued().map { it.toRelativePath }.distinctBy { it.lowercase() }
             .filter { it.lowercase() !in known }

@@ -3,6 +3,7 @@ from itertools import zip_longest
 from pathlib import Path
 import subprocess
 import sys
+import time
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,8 +34,11 @@ def check():
                          f"models without expectations: {sorted(models - EXPECTED.keys())}")
 
     passed = []
+    durations = []
     for path, expected in EXPECTED.items():
+        started = time.monotonic()
         result = subprocess.run(["z3", "-smt2", ROOT / path], capture_output=True, text=True, timeout=60)
+        durations.append((path, time.monotonic() - started))
         lines = result.stdout.splitlines()
         diagnostics = [line for line in lines if line.startswith("(error") or line == "unsupported"]
         if result.returncode or result.stderr or diagnostics:
@@ -46,7 +50,13 @@ def check():
             if got != want:
                 raise ValueError(f"{path}, query {index}: expected {want or 'no further result'}, got {got or 'no result'}")
         passed.extend(answers)
-    print(f"{len(models)} models: {passed.count('unsat')} UNSAT obligations, {passed.count('sat')} SAT witnesses")
+    unsat = passed.count("unsat")
+    sat = passed.count("sat")
+    if (unsat, sat) != (52, 20):
+        raise ValueError(f"unexpected proof inventory: {unsat} UNSAT obligations, {sat} SAT witnesses")
+    slowest = ", ".join(f"{path} {duration:.3f}s" for path, duration in sorted(durations, key=lambda item: item[1], reverse=True)[:3])
+    print(f"{len(models)} models: {unsat} UNSAT obligations, {sat} SAT witnesses")
+    print(f"slowest models: {slowest}")
 
 
 if __name__ == "__main__":

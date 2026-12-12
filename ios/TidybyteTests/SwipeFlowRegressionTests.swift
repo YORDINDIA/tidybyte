@@ -37,7 +37,7 @@ final class SwipeFlowRegressionTests: XCTestCase {
 
     private struct ScaledDeck: View {
         let model: SwipeSessionViewModel
-        let input: DisplayInput
+        @Bindable var input: DisplayInput
         var body: some View {
             SwipeCardDeck(viewModel: model, onUndoHint: { _ in })
                 .frame(width: 320, height: 480)

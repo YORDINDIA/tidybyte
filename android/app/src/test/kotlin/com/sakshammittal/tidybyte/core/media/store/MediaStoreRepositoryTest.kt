@@ -222,6 +222,25 @@ class MediaStoreRepositoryTest {
         )
     }
 
+    @Test
+    fun albumsReuseTheFolderSnapshotUntilTheLibraryEpochChanges() = runTest {
+        store.add(mediaItem(1, relativePath = "Pictures/Trips/"))
+        repo.albums()
+        store.queries.clear()
+
+        // Opening another picker only reads the move queue. It does not scan
+        // every MediaStore row again.
+        val first = repo.albums()
+        repeat(99) {
+            assertEquals(first, repo.albums())
+        }
+        assertTrue(store.queries.isEmpty())
+
+        changes.emitChange(changedKeys = setOf("external_primary:1"))
+        repo.albums()
+        assertEquals(1, store.queries.size)
+    }
+
     /** SAFE-03: reading the library never writes to it (the fake provider fails on any write). */
     @Test
     fun safe03_readsNeverWrite() = runTest {

@@ -154,7 +154,7 @@ final class LanguageSwitchUITests: XCTestCase {
         // the menu's own scroll view (never the app: a swipe on the app
         // dismisses the menu) and re-check between scrolls.
         let menuScroll = app.scrollViews.firstMatch
-        for _ in 0..<4 {
+        for _ in 0..<12 {
             if asButton.waitForExistence(timeout: 2) {
                 asButton.tap()
                 return
@@ -163,8 +163,14 @@ final class LanguageSwitchUITests: XCTestCase {
                 asText.tap()
                 return
             }
-            guard menuScroll.exists else { break }
-            menuScroll.swipeDown()
+            if menuScroll.exists {
+                menuScroll.swipeDown()
+            } else {
+                // On iOS 27 the picker can be a presentation without a
+                // published ScrollView. A downward gesture still advances
+                // its lazy list toward the first rows.
+                app.swipeDown()
+            }
         }
         XCTFail("the \(endonym) row must be offered: \(app.debugDescription)")
     }
