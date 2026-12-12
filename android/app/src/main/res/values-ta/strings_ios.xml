@@ -473,6 +473,7 @@
     <string name="kept_last_frame">வைக்கப்பட்டது: கடைசி சட்டகம்</string>
     <string name="kept_your_choice">வைக்கப்பட்டது: உங்கள் தேர்வு</string>
     <string name="language">மொழி</string>
+    <string name="large_coffee">பெரிய காபி</string>
     <string name="large_file_threshold">பெரிய கோப்பு வரம்பு</string>
     <string name="large_files">பெரிய கோப்புகள்</string>
     <string name="large_videos">பெரிய வீடியோக்கள்</string>
@@ -513,6 +514,7 @@
     <string name="max_file_size">அதிகபட்ச கோப்பு அளவு</string>
     <string name="media">மீடியா</string>
     <string name="medium">நடுத்தர</string>
+    <string name="medium_coffee">நடுத்தர காபி</string>
     <string name="memes_social">மீம்கள் / சமூகம்</string>
     <string name="min_size_x">குறைந்தபட்ச அளவு: %s</string>
     <string name="mixed">கலவை</string>
@@ -642,6 +644,7 @@
     <string name="preview_screenshot_x">ஸ்கிரீன்ஷாட் முன்னோட்டம், %s</string>
     <string name="preview_video_x">வீடியோ முன்னோட்டம், %s</string>
     <string name="previous">முந்தையது</string>
+    <string name="purchase_pending_approval">வாங்குதல் ஒப்புதலுக்காகக் காத்திருக்கிறது.</string>
     <string name="quality_analyzed_from_a_low_resolution_copy">குறைந்த தெளிவுத்திறன் நகலிலிருந்து தரம் பரிசோதிக்கப்பட்டது</string>
     <string name="quality_for_selected_items">தேர்ந்தெடுத்த உருப்படிகளின் தரம்</string>
     <string name="quality_x">தரம்: %s</string>
@@ -769,6 +772,7 @@
     <string name="slowed_down_to_free_up_memory">நினைவகத்தை விடுவிக்க வேகம் குறைக்கப்பட்டது</string>
     <string name="slowed_down_to_keep_this_device_cool">சாதனத்தை குளிர்ச்சியாக வைக்க வேகம் குறைக்கப்பட்டது</string>
     <string name="slowed_down_to_save_battery">பேட்டரியைச் சேமிக்க வேகம் குறைக்கப்பட்டது</string>
+    <string name="small_coffee">சிறிய காபி</string>
     <string name="smallest_change_that_fits_the_size_limit">அளவு வரம்பில் பொருந்தும் மிகச் சிறிய மாற்றம்</string>
     <string name="smart_categories">ஸ்மார்ட் வகைகள்</string>
     <string name="smart_category_sensitivity">ஸ்மார்ட் வகை உணர்திறன்</string>
@@ -813,6 +817,7 @@
     <string name="swipe_to_organize">ஒழுங்கமைக்க ஸ்வைப் செய்</string>
     <string name="tell_us_what_got_in_the_way">எது தடையாக இருந்தது என்று சொல்லுங்கள்.</string>
     <string name="text_photos">உரைப் புகைப்படங்கள்</string>
+    <string name="thank_you_for_the_coffee">காபிக்கு நன்றி!</string>
     <string name="thanks_for_the_support">ஆதரவுக்கு நன்றி</string>
     <string name="that_photo_can_t_be_undone_anymore">அந்தப் புகைப்படத்தை இனி மீளச் செய்ய முடியாது.</string>
     <string name="the_best_copy_of_each_group_will_be_kept">ஒவ்வொரு குழுவிலும் சிறந்த நகல் வைக்கப்படும்.</string>
@@ -821,6 +826,7 @@
     <string name="the_converted_still_is_missing_from_your_library">மாற்றப்பட்ட நிலைப்படம் உங்கள் நூலகத்தில் இல்லை.</string>
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">செய்தியை அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது %s-க்கு எங்களுக்கு மின்னஞ்சல் அனுப்பவும்.</string>
     <string name="the_message_couldn_t_be_sent_try_again_or_email_us_at_x">செய்தியை அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது %s-க்கு எங்களுக்கு மின்னஞ்சல் அனுப்பவும்.</string>
+    <string name="the_purchase_did_not_complete_try_again">வாங்குதல் முடியவில்லை. மீண்டும் முயலவும்.</string>
     <string name="the_selected_burst_frames_will_be_deleted_your_chosen_best_p">தேர்ந்தெடுத்த பர்ஸ்ட் சட்டங்கள் நீக்கப்படும். நீங்கள் தேர்ந்தெடுத்த சிறந்த புகைப்படங்கள் வைக்கப்படும்.</string>
     <string name="the_session_includes_every_photo_and_video_taken_on_or_befor">இந்த அமர்வில் இந்தத் தேதியில் அல்லது அதற்கு முன் எடுத்த ஒவ்வொரு புகைப்படமும் வீடியோவும் அடங்கும்.</string>
     <string name="there_isn_t_enough_free_space_to_compress_the_selected_photo">தேர்ந்தெடுத்த புகைப்படங்களைச் சுருக்குவதற்குப் போதுமான காலி இடம் இல்லை. சிறிது இடத்தைக் காலி செய்து மீண்டும் முயற்சி செய்யுங்கள்.</string>
@@ -851,6 +857,7 @@
     <string name="time_window_n_s">நேர வரம்பு: %d வினாடிகள்</string>
     <string name="time_for_a_photo_cleanup">புகைப்பட சுத்தத்திற்கான நேரம்</string>
     <string name="time_window_photos_taken_this_close_together_count_as_simila">நேர வரம்பு: இவ்வளவு நெருக்கமாக எடுத்த புகைப்படங்கள் ஒத்தவையாகக் கணக்கிடப்படும். அதிக மங்கல் உணர்திறன் அதிக புகைப்படங்களைக் குறிக்கும். பரந்த வரிசைப்படுத்தல் அதிக புகைப்படங்களை வகைகளில் சேர்க்கும், தவறுகளும் அதிகரிக்கும்.</string>
+    <string name="tips_are_not_available_right_now">டிப்ஸ் இப்போது கிடைக்கவில்லை.</string>
     <string name="too_bright">மிக ஒளிர்வானது</string>
     <string name="too_dark">மிக இருண்டது</string>
     <string name="total_saved_x">மொத்த சேமிப்பு: %s</string>

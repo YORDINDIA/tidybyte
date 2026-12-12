@@ -37,10 +37,6 @@ object StoreLinks {
 object Feedback {
     const val ADDRESS = "contact@sakshammittal.com"
 
-    /** Off until the Play policy check (PRD §6.2, Wave 7). One flag keeps the Support row out of the standard build. */
-    const val SHOW_SUPPORT_LINK = false
-    const val SUPPORT_URL = "https://buymeacoffee.com/sakshammittal"
-
     fun mailIntent(subject: String, prompt: String, versionName: String, release: String, sdk: Int): Intent =
         Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$ADDRESS"))
             .putExtra(Intent.EXTRA_SUBJECT, subject)

@@ -424,6 +424,7 @@
     <string name="kept_last_frame">保留：最后一帧</string>
     <string name="kept_your_choice">保留：你的选择</string>
     <string name="language">语言</string>
+    <string name="large_coffee">大杯咖啡</string>
     <string name="large_file_threshold">大文件阈值</string>
     <string name="large_files">大文件</string>
     <string name="large_videos">大型视频</string>
@@ -464,6 +465,7 @@
     <string name="max_file_size">最大文件大小</string>
     <string name="media">媒体</string>
     <string name="medium">中</string>
+    <string name="medium_coffee">中杯咖啡</string>
     <string name="memes_social">表情包 / 社交</string>
     <string name="min_size_x">最小大小：%s</string>
     <string name="mixed">混合</string>
@@ -593,6 +595,7 @@
     <string name="preview_screenshot_x">预览截屏，%s</string>
     <string name="preview_video_x">预览视频，%s</string>
     <string name="previous">上一张</string>
+    <string name="purchase_pending_approval">购买正在等待批准。</string>
     <string name="quality_analyzed_from_a_low_resolution_copy">质量基于低分辨率副本分析</string>
     <string name="quality_for_selected_items">所选项目的质量</string>
     <string name="quality_x">质量：%s</string>
@@ -720,6 +723,7 @@
     <string name="slowed_down_to_free_up_memory">已降低速度，以释放内存</string>
     <string name="slowed_down_to_keep_this_device_cool">已降低速度，以保持此设备凉爽</string>
     <string name="slowed_down_to_save_battery">已降低速度，以节省电量</string>
+    <string name="small_coffee">小杯咖啡</string>
     <string name="smallest_change_that_fits_the_size_limit">符合大小上限的最小改动</string>
     <string name="smart_categories">智能分类</string>
     <string name="smart_category_sensitivity">智能分类灵敏度</string>
@@ -764,6 +768,7 @@
     <string name="swipe_to_organize">滑动整理</string>
     <string name="tell_us_what_got_in_the_way">告诉我们是什么阻碍了你。</string>
     <string name="text_photos">文字照片</string>
+    <string name="thank_you_for_the_coffee">感谢你的咖啡！</string>
     <string name="thanks_for_the_support">感谢你的支持</string>
     <string name="that_photo_can_t_be_undone_anymore">该照片已无法撤销。</string>
     <string name="the_best_copy_of_each_group_will_be_kept">每组中最佳的副本将被保留。</string>
@@ -772,6 +777,7 @@
     <string name="the_converted_still_is_missing_from_your_library">你的图库中找不到转换后的静帧图像。</string>
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">消息无法发送。请重试，或发送邮件至 %s。</string>
     <string name="the_message_couldn_t_be_sent_try_again_or_email_us_at_x">消息无法发送。请重试，或发送邮件至 %s。</string>
+    <string name="the_purchase_did_not_complete_try_again">购买未完成，请重试。</string>
     <string name="the_selected_burst_frames_will_be_deleted_your_chosen_best_p">所选连拍帧将被删除。你选择的最佳照片将被保留。</string>
     <string name="the_session_includes_every_photo_and_video_taken_on_or_befor">本次会话包含在该日期当天或之前拍摄的所有照片和视频。</string>
     <string name="there_isn_t_enough_free_space_to_compress_the_selected_photo">可用空间不足，无法压缩所选照片。请释放一些空间后重试。</string>
@@ -801,6 +807,7 @@
     <string name="time_window_n_s">时间窗口：%d 秒</string>
     <string name="time_for_a_photo_cleanup">该清理照片了</string>
     <string name="time_window_photos_taken_this_close_together_count_as_simila">时间窗口：拍摄时间如此接近的照片会被视为相似。模糊灵敏度越高，标记的照片越多。宽松分类会把更多照片归入类别，但错误也更多。</string>
+    <string name="tips_are_not_available_right_now">目前无法打赏。</string>
     <string name="too_bright">过亮</string>
     <string name="too_dark">过暗</string>
     <string name="total_saved_x">总计节省：%s</string>

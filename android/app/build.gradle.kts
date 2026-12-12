@@ -30,8 +30,8 @@ android {
         applicationId = "com.sakshammittal.tidybyte"
         minSdk = 30
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -170,6 +170,7 @@ dependencies {
     implementation(libs.mlkit.image.labeling)
     implementation(libs.mlkit.face.detection)
     implementation(libs.play.review)
+    implementation(libs.play.billing)
     implementation(libs.litert)
 
     "googleImplementation"(libs.play.services.auth)

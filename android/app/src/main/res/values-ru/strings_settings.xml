@@ -28,7 +28,6 @@
     <string name="settings_photos_and_videos">Фото и видео</string>
     <string name="settings_send_feedback">Отправить отзыв</string>
     <string name="settings_rate">Оценить TidyByte</string>
-    <string name="settings_support">Поддержка</string>
     <string name="settings_share_message">Я привожу в порядок медиатеку с помощью TidyByte, приватного приложения для очистки, которое работает на этом устройстве. %1$s</string>
     <string name="settings_feedback_subject">Отзыв о TidyByte</string>
     <string name="settings_feedback_prompt">Что помешало:\n\nЧто сделало бы TidyByte лучше:</string>

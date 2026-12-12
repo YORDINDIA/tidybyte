@@ -28,7 +28,6 @@
     <string name="settings_photos_and_videos">ফটো ও ভিডিও</string>
     <string name="settings_send_feedback">ফিডব্যাক পাঠান</string>
     <string name="settings_rate">TidyByte-কে রেট দিন</string>
-    <string name="settings_support">সহায়তা</string>
     <string name="settings_share_message">এই ডিভাইসেই চলা একটি ব্যক্তিগত ক্লিনআপ অ্যাপ TidyByte দিয়ে আমি আমার ফটো লাইব্রেরি পরিষ্কার করছি। %1$s</string>
     <string name="settings_feedback_subject">TidyByte মতামত</string>
     <string name="settings_feedback_prompt">কী বাধা দিয়েছে:\n\nTidyByte কীভাবে আরও ভালো হতে পারে:</string>

@@ -522,6 +522,7 @@
     <string name="kept_last_frame">Conservada: último fotograma</string>
     <string name="kept_your_choice">Conservada: tu elección</string>
     <string name="language">Idioma</string>
+    <string name="large_coffee">Café grande</string>
     <string name="large_file_threshold">Umbral de archivos grandes</string>
     <string name="large_files">Archivos grandes</string>
     <string name="large_videos">Vídeos grandes</string>
@@ -562,6 +563,7 @@
     <string name="max_file_size">Tamaño máximo de archivo</string>
     <string name="media">Elementos</string>
     <string name="medium">Media</string>
+    <string name="medium_coffee">Café mediano</string>
     <string name="memes_social">Memes / Redes</string>
     <string name="min_size_x">Tamaño mínimo: %s</string>
     <string name="mixed">Mixta</string>
@@ -691,6 +693,7 @@
     <string name="preview_screenshot_x">Vista previa de la captura, %s</string>
     <string name="preview_video_x">Vista previa del vídeo, %s</string>
     <string name="previous">Anterior</string>
+    <string name="purchase_pending_approval">Compra pendiente de aprobación.</string>
     <string name="quality_analyzed_from_a_low_resolution_copy">Calidad analizada a partir de una copia de baja resolución</string>
     <string name="quality_for_selected_items">Calidad de los elementos seleccionados</string>
     <string name="quality_x">Calidad: %s</string>
@@ -818,6 +821,7 @@
     <string name="slowed_down_to_free_up_memory">Ralentizado para liberar memoria</string>
     <string name="slowed_down_to_keep_this_device_cool">Ralentizado para mantener fresco este dispositivo</string>
     <string name="slowed_down_to_save_battery">Ralentizado para ahorrar batería</string>
+    <string name="small_coffee">Café pequeño</string>
     <string name="smallest_change_that_fits_the_size_limit">El cambio más pequeño que cabe en el límite de tamaño</string>
     <string name="smart_categories">Categorías inteligentes</string>
     <string name="smart_category_sensitivity">Sensibilidad de las categorías inteligentes</string>
@@ -862,6 +866,7 @@
     <string name="swipe_to_organize">Desliza para organizar</string>
     <string name="tell_us_what_got_in_the_way">Cuéntanos qué te lo impidió.</string>
     <string name="text_photos">Fotos con texto</string>
+    <string name="thank_you_for_the_coffee">¡Gracias por el café!</string>
     <string name="thanks_for_the_support">Gracias por el apoyo</string>
     <string name="that_photo_can_t_be_undone_anymore">Ya no puedes deshacer esa foto.</string>
     <string name="the_best_copy_of_each_group_will_be_kept">Se conservará la mejor copia de cada grupo.</string>
@@ -870,6 +875,7 @@
     <string name="the_converted_still_is_missing_from_your_library">La foto fija convertida no está en tu fototeca.</string>
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">No se pudo enviar el mensaje. Inténtalo de nuevo o escríbenos a %s.</string>
     <string name="the_message_couldn_t_be_sent_try_again_or_email_us_at_x">No se pudo enviar el mensaje. Inténtalo de nuevo o escríbenos a %s.</string>
+    <string name="the_purchase_did_not_complete_try_again">La compra no se completó. Inténtalo de nuevo.</string>
     <string name="the_selected_burst_frames_will_be_deleted_your_chosen_best_p">Se eliminarán los fotogramas de ráfaga seleccionados. Tus mejores fotos elegidas se conservan.</string>
     <string name="the_session_includes_every_photo_and_video_taken_on_or_befor">La sesión incluye todas las fotos y los vídeos tomados en esta fecha o antes.</string>
     <string name="there_isn_t_enough_free_space_to_compress_the_selected_photo">No hay suficiente espacio libre para comprimir las fotos seleccionadas. Libera espacio e inténtalo de nuevo.</string>
@@ -901,6 +907,7 @@
     <string name="time_window_n_s">Intervalo: %d s</string>
     <string name="time_for_a_photo_cleanup">Es hora de limpiar tus fotos</string>
     <string name="time_window_photos_taken_this_close_together_count_as_simila">Intervalo: las fotos tomadas con esta cercanía cuentan como similares. Una sensibilidad de desenfoque más alta marca más fotos. La clasificación amplia pone más fotos en categorías, con más errores.</string>
+    <string name="tips_are_not_available_right_now">Las propinas no están disponibles ahora.</string>
     <string name="too_bright">Demasiado brillante</string>
     <string name="too_dark">Demasiado oscura</string>
     <string name="total_saved_x">Total ahorrado: %s</string>

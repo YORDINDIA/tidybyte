@@ -119,7 +119,6 @@ class RtlLayoutTest {
                         onRate = {},
                         onShare = {},
                         onFeedback = {},
-                        onSupport = {},
                         googleFlavor = false,
                     )
                 }

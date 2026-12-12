@@ -28,7 +28,6 @@
     <string name="settings_photos_and_videos">Photos and videos</string>
     <string name="settings_send_feedback">Send feedback</string>
     <string name="settings_rate">Rate TidyByte</string>
-    <string name="settings_support">Support</string>
     <string name="settings_share_message">I\'m cleaning up my photo library with TidyByte, a private cleanup app that runs on this device. %1$s</string>
     <string name="settings_feedback_subject">TidyByte Feedback</string>
     <string name="settings_feedback_prompt">What got in the way:\n\nWhat would make TidyByte better:</string>

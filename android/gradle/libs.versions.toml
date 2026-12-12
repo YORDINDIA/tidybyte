@@ -21,6 +21,7 @@ mlkitTextRecognition = "16.0.1"
 mlkitImageLabeling = "17.0.9"
 mlkitFaceDetection = "16.1.7"
 playReview = "2.0.2"
+playBilling = "9.2.1"
 playServicesAuth = "22.0.0"
 browser = "1.10.0"
 junit = "4.13.2"
@@ -76,6 +77,7 @@ mlkit-text-recognition = { group = "com.google.mlkit", name = "text-recognition"
 mlkit-image-labeling = { group = "com.google.mlkit", name = "image-labeling", version.ref = "mlkitImageLabeling" }
 mlkit-face-detection = { group = "com.google.mlkit", name = "face-detection", version.ref = "mlkitFaceDetection" }
 play-review = { group = "com.google.android.play", name = "review", version.ref = "playReview" }
+play-billing = { group = "com.android.billingclient", name = "billing-ktx", version.ref = "playBilling" }
 play-services-auth = { group = "com.google.android.gms", name = "play-services-auth", version.ref = "playServicesAuth" }
 
 junit = { group = "junit", name = "junit", version.ref = "junit" }

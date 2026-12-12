@@ -170,6 +170,9 @@ network. The Android app has one exception, the `google` flavor.
   `INTERNET` and `ACCESS_NETWORK_STATE`, which libraries declare. CI runs
   `scripts/check-boundary.sh --apk` on the release APK: `aapt2 dump permissions` must show no
   `INTERNET` line (SAFE-12).
+- **Play Billing (tips).** The Buy Me a Coffee tips use `com.android.billingclient:billing-ktx`.
+  Billing talks to the Play Store app over IPC, so `standard` still has no `INTERNET`. It adds
+  `com.android.vending.BILLING`, and `scripts/check-manifest.sh --deps` allows no other billing library.
 - **ML Kit metrics.** ML Kit sends usage metrics through the `datatransport` CCT backend. Both
   flavors remove that backend in `app/src/main/AndroidManifest.xml`.
 - **`google` (Google Photos).** Adds `INTERNET`, `play-services-auth` and `androidx.browser`. The
@@ -187,6 +190,7 @@ Approved libraries. `scripts/check-boundary.sh` fails on any other entry in
 | `com.google.mlkit` | Text recognition, image labeling, face detection (bundled models) | both |
 | `com.google.ai.edge.litert` | LiteRT runtime for the image embedder | both |
 | `com.google.android.play:review` | In-app review prompt | both |
+| `com.android.billingclient:billing-ktx` | Buy Me a Coffee tips: consumables `tip.small`, `tip.medium`, `tip.large` | both |
 | `com.google.android.gms:play-services-auth` | Google sign-in for Google Photos | `google` only (`googleImplementation`) |
 | `org.jetbrains.kotlinx`, `org.jetbrains.kotlin` | Coroutines, serialization | both |
 | `com.google.devtools.ksp`, `com.android.tools.build` | Build tools | build only |

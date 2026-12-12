@@ -473,6 +473,7 @@
     <string name="kept_last_frame">Behalten: letztes Bild</string>
     <string name="kept_your_choice">Behalten: deine Wahl</string>
     <string name="language">Sprache</string>
+    <string name="large_coffee">Großer Kaffee</string>
     <string name="large_file_threshold">Schwellenwert für große Dateien</string>
     <string name="large_files">Große Dateien</string>
     <string name="large_videos">Große Videos</string>
@@ -513,6 +514,7 @@
     <string name="max_file_size">Max. Dateigröße</string>
     <string name="media">Medien</string>
     <string name="medium">Mittel</string>
+    <string name="medium_coffee">Mittlerer Kaffee</string>
     <string name="memes_social">Memes / Social</string>
     <string name="min_size_x">Mindestgröße: %s</string>
     <string name="mixed">Gemischt</string>
@@ -642,6 +644,7 @@
     <string name="preview_screenshot_x">Screenshot-Vorschau, %s</string>
     <string name="preview_video_x">Vorschau des Videos, %s</string>
     <string name="previous">Zurück</string>
+    <string name="purchase_pending_approval">Kauf wartet auf Genehmigung.</string>
     <string name="quality_analyzed_from_a_low_resolution_copy">Qualität anhand einer Kopie mit niedriger Auflösung analysiert</string>
     <string name="quality_for_selected_items">Qualität für ausgewählte Objekte</string>
     <string name="quality_x">Qualität: %s</string>
@@ -769,6 +772,7 @@
     <string name="slowed_down_to_free_up_memory">Verlangsamt, um Speicher freizugeben</string>
     <string name="slowed_down_to_keep_this_device_cool">Verlangsamt, damit dieses Gerät kühl bleibt</string>
     <string name="slowed_down_to_save_battery">Verlangsamt, um Akku zu sparen</string>
+    <string name="small_coffee">Kleiner Kaffee</string>
     <string name="smallest_change_that_fits_the_size_limit">Kleinste Änderung, die ins Größenlimit passt</string>
     <string name="smart_categories">Intelligente Kategorien</string>
     <string name="smart_category_sensitivity">Empfindlichkeit intelligenter Kategorien</string>
@@ -813,6 +817,7 @@
     <string name="swipe_to_organize">Wischen zum Organisieren</string>
     <string name="tell_us_what_got_in_the_way">Sag uns, was dich gestört hat.</string>
     <string name="text_photos">Textfotos</string>
+    <string name="thank_you_for_the_coffee">Danke für den Kaffee!</string>
     <string name="thanks_for_the_support">Danke für deine Unterstützung</string>
     <string name="that_photo_can_t_be_undone_anymore">Dieses Foto kann nicht mehr rückgängig gemacht werden.</string>
     <string name="the_best_copy_of_each_group_will_be_kept">Die beste Kopie jeder Gruppe wird behalten.</string>
@@ -821,6 +826,7 @@
     <string name="the_converted_still_is_missing_from_your_library">Das konvertierte Standbild fehlt in deiner Mediathek.</string>
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">Die Nachricht konnte nicht gesendet werden. Bitte versuche es erneut oder schreibe uns an %s.</string>
     <string name="the_message_couldn_t_be_sent_try_again_or_email_us_at_x">Die Nachricht konnte nicht gesendet werden. Versuche es erneut oder schreibe uns an %s.</string>
+    <string name="the_purchase_did_not_complete_try_again">Der Kauf wurde nicht abgeschlossen. Versuche es erneut.</string>
     <string name="the_selected_burst_frames_will_be_deleted_your_chosen_best_p">Die ausgewählten Serienbilder werden gelöscht. Deine gewählten besten Fotos bleiben erhalten.</string>
     <string name="the_session_includes_every_photo_and_video_taken_on_or_befor">Die Sitzung umfasst alle Fotos und Videos, die an oder vor diesem Datum aufgenommen wurden.</string>
     <string name="there_isn_t_enough_free_space_to_compress_the_selected_photo">Es ist nicht genug freier Speicher vorhanden, um die ausgewählten Fotos zu komprimieren. Gib etwas Speicher frei und versuche es erneut.</string>
@@ -851,6 +857,7 @@
     <string name="time_window_n_s">Zeitfenster: %d s</string>
     <string name="time_for_a_photo_cleanup">Zeit für eine Fotobereinigung</string>
     <string name="time_window_photos_taken_this_close_together_count_as_simila">Zeitfenster: Fotos, die so kurz nacheinander aufgenommen wurden, gelten als ähnlich. Eine höhere Unschärfeempfindlichkeit markiert mehr Fotos. Eine breite Sortierung ordnet mehr Fotos Kategorien zu, mit mehr Fehlern.</string>
+    <string name="tips_are_not_available_right_now">Trinkgeld ist gerade nicht verfügbar.</string>
     <string name="too_bright">Zu hell</string>
     <string name="too_dark">Zu dunkel</string>
     <string name="total_saved_x">Insgesamt gespart: %s</string>

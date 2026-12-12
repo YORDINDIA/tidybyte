@@ -28,7 +28,6 @@
     <string name="settings_photos_and_videos">ഫോട്ടോകളും വീഡിയോകളും</string>
     <string name="settings_send_feedback">ഫീഡ്ബാക്ക് അയയ്ക്കുക</string>
     <string name="settings_rate">TidyByte-ന് റേറ്റ് ചെയ്യുക</string>
-    <string name="settings_support">പിന്തുണ</string>
     <string name="settings_share_message">ഈ ഉപകരണത്തിൽ തന്നെ പ്രവർത്തിക്കുന്ന സ്വകാര്യ ക്ലീനപ്പ് ആപ്പായ TidyByte ഉപയോഗിച്ച് ഞാൻ എന്റെ ഫോട്ടോ ലൈബ്രറി വൃത്തിയാക്കുന്നു. %1$s</string>
     <string name="settings_feedback_subject">TidyByte ഫീഡ്ബാക്ക്</string>
     <string name="settings_feedback_prompt">എന്താണ് തടസ്സമായത്:\n\nTidyByte മെച്ചപ്പെടുത്താൻ എന്തുചെയ്യണം:</string>

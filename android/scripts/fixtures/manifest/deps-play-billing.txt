@@ -1,0 +1,2 @@
++--- androidx.core:core:1.13.0
+\--- com.android.billingclient:billing-ktx:9.2.1

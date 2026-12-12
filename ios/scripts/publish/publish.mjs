@@ -11,6 +11,7 @@
  *   build    upload the signed IPA
  *   details  update name, subtitle, keywords, description, promo text, what's new
  *   media    upload assets to the library and place them on every surface
+ *   iaps     create the Buy Me a Coffee tip IAPs; --submit adds them to review (iaps.mjs)
  *   submit   create a review submission and submit the version
  *   all      build, then details, then media, then submit
  *
@@ -30,6 +31,7 @@ import { basename, join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { AscError, EDITABLE_STATES, createClient, credentialsFromEnv, findApp } from './asc.mjs';
+import { cmdIaps } from './iaps.mjs';
 import {
   BUNDLE_ID, MARKETING_URL, PRIVACY_POLICY_URL, SUPPORT_URL, loadPlan,
   orderLookups, orderSequence,
@@ -1278,6 +1280,11 @@ const COMMANDS = {
   details: cmdDetails,
   media: cmdMedia,
   order: cmdOrder,
+  async iaps() {
+    heading('In-app purchases (Buy Me a Coffee tips)');
+    const { client, appId } = await connect();
+    await cmdIaps({ client, appId, dryRun, submit: args.includes('--submit') });
+  },
   submit: cmdSubmit,
   /**
    * Reports credential state without making an API call.

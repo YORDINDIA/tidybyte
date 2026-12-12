@@ -522,6 +522,7 @@
     <string name="kept_last_frame">נשמר: הפריים האחרון</string>
     <string name="kept_your_choice">נשמר: הבחירה שלך</string>
     <string name="language">שפה</string>
+    <string name="large_coffee">קפה גדול</string>
     <string name="large_file_threshold">סף קבצים גדולים</string>
     <string name="large_files">קבצים גדולים</string>
     <string name="large_videos">סרטונים גדולים</string>
@@ -562,6 +563,7 @@
     <string name="max_file_size">גודל קובץ מרבי</string>
     <string name="media">מדיה</string>
     <string name="medium">בינוני</string>
+    <string name="medium_coffee">קפה בינוני</string>
     <string name="memes_social">ממים / חברתי</string>
     <string name="min_size_x">גודל מינימלי: %s</string>
     <string name="mixed">מעורב</string>
@@ -691,6 +693,7 @@
     <string name="preview_screenshot_x">תצוגה מקדימה של צילום מסך, %s</string>
     <string name="preview_video_x">תצוגה מקדימה של סרטון, %s</string>
     <string name="previous">הקודם</string>
+    <string name="purchase_pending_approval">הרכישה ממתינה לאישור.</string>
     <string name="quality_analyzed_from_a_low_resolution_copy">האיכות נותחה מעותק ברזולוציה נמוכה</string>
     <string name="quality_for_selected_items">איכות עבור פריטים נבחרים</string>
     <string name="quality_x">איכות: %s</string>
@@ -818,6 +821,7 @@
     <string name="slowed_down_to_free_up_memory">הואט כדי לפנות זיכרון</string>
     <string name="slowed_down_to_keep_this_device_cool">הואט כדי לשמור על קור המכשיר</string>
     <string name="slowed_down_to_save_battery">הואט כדי לחסוך בסוללה</string>
+    <string name="small_coffee">קפה קטן</string>
     <string name="smallest_change_that_fits_the_size_limit">השינוי הקטן ביותר שנכנס למגבלת הגודל</string>
     <string name="smart_categories">קטגוריות חכמות</string>
     <string name="smart_category_sensitivity">רגישות הקטגוריות החכמות</string>
@@ -862,6 +866,7 @@
     <string name="swipe_to_organize">החלק כדי לסדר</string>
     <string name="tell_us_what_got_in_the_way">ספר לנו מה הפריע.</string>
     <string name="text_photos">תמונות טקסט</string>
+    <string name="thank_you_for_the_coffee">תודה על הקפה!</string>
     <string name="thanks_for_the_support">תודה על התמיכה</string>
     <string name="that_photo_can_t_be_undone_anymore">לא ניתן יותר לבטל את התמונה הזו.</string>
     <string name="the_best_copy_of_each_group_will_be_kept">העותק הטוב ביותר מכל קבוצה יישמר.</string>
@@ -870,6 +875,7 @@
     <string name="the_converted_still_is_missing_from_your_library">התמונה הסטטית המומרת חסרה מהספרייה שלך.</string>
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">לא ניתן לשלוח את ההודעה. נסה שוב או כתוב לנו לכתובת %s.</string>
     <string name="the_message_couldn_t_be_sent_try_again_or_email_us_at_x">לא ניתן לשלוח את ההודעה. נסה שוב, או כתוב לנו לכתובת %s.</string>
+    <string name="the_purchase_did_not_complete_try_again">הרכישה לא הושלמה. נסו שוב.</string>
     <string name="the_selected_burst_frames_will_be_deleted_your_chosen_best_p">הפריימים שנבחרו מהרצף יימחקו. התמונות הטובות שבחרת נשמרות.</string>
     <string name="the_session_includes_every_photo_and_video_taken_on_or_befor">ההפעלה כוללת כל תמונה וסרטון שצולמו בתאריך זה או לפניו.</string>
     <string name="there_isn_t_enough_free_space_to_compress_the_selected_photo">אין מספיק מקום פנוי לכיווץ התמונות שנבחרו. פנה מקום ונסה שוב.</string>
@@ -901,6 +907,7 @@
     <string name="time_window_n_s">חלון זמן: %d שנ׳</string>
     <string name="time_for_a_photo_cleanup">הגיע הזמן לניקוי תמונות</string>
     <string name="time_window_photos_taken_this_close_together_count_as_simila">חלון זמן: תמונות שצולמו בסמיכות כזו נחשבות דומות. רגישות טשטוש גבוהה יותר מסמנת יותר תמונות. מיון רחב מכניס יותר תמונות לקטגוריות, עם יותר טעויות.</string>
+    <string name="tips_are_not_available_right_now">טיפים אינם זמינים כרגע.</string>
     <string name="too_bright">בהירות מדי</string>
     <string name="too_dark">כהות מדי</string>
     <string name="total_saved_x">סה\"כ נחסך: %s</string>

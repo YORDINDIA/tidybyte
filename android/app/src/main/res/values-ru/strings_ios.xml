@@ -571,6 +571,7 @@
     <string name="kept_last_frame">Оставлено: последний кадр</string>
     <string name="kept_your_choice">Оставлено: ваш выбор</string>
     <string name="language">Язык</string>
+    <string name="large_coffee">Большой кофе</string>
     <string name="large_file_threshold">Порог больших файлов</string>
     <string name="large_files">Большие файлы</string>
     <string name="large_videos">Большие видео</string>
@@ -611,6 +612,7 @@
     <string name="max_file_size">Макс. размер файла</string>
     <string name="media">Медиафайлы</string>
     <string name="medium">Средняя</string>
+    <string name="medium_coffee">Средний кофе</string>
     <string name="memes_social">Мемы / соцсети</string>
     <string name="min_size_x">Мин. размер: %s</string>
     <string name="mixed">Смешанное</string>
@@ -740,6 +742,7 @@
     <string name="preview_screenshot_x">Просмотреть скриншот, %s</string>
     <string name="preview_video_x">Просмотр видео, %s</string>
     <string name="previous">Назад</string>
+    <string name="purchase_pending_approval">Покупка ожидает одобрения.</string>
     <string name="quality_analyzed_from_a_low_resolution_copy">Качество оценено по копии низкого разрешения</string>
     <string name="quality_for_selected_items">Качество для выбранных объектов</string>
     <string name="quality_x">Качество: %s</string>
@@ -867,6 +870,7 @@
     <string name="slowed_down_to_free_up_memory">Замедлено, чтобы освободить память</string>
     <string name="slowed_down_to_keep_this_device_cool">Замедлено, чтобы устройство не перегревалось</string>
     <string name="slowed_down_to_save_battery">Замедлено для экономии заряда</string>
+    <string name="small_coffee">Маленький кофе</string>
     <string name="smallest_change_that_fits_the_size_limit">Минимальное изменение в пределах лимита размера</string>
     <string name="smart_categories">Умные категории</string>
     <string name="smart_category_sensitivity">Чувствительность умных категорий</string>
@@ -911,6 +915,7 @@
     <string name="swipe_to_organize">Сортируйте свайпами</string>
     <string name="tell_us_what_got_in_the_way">Расскажите, что вам помешало.</string>
     <string name="text_photos">Фото с текстом</string>
+    <string name="thank_you_for_the_coffee">Спасибо за кофе!</string>
     <string name="thanks_for_the_support">Спасибо за поддержку</string>
     <string name="that_photo_can_t_be_undone_anymore">Это фото больше нельзя вернуть.</string>
     <string name="the_best_copy_of_each_group_will_be_kept">Лучшая копия из каждой группы будет сохранена.</string>
@@ -919,6 +924,7 @@
     <string name="the_converted_still_is_missing_from_your_library">Преобразованного статичного фото нет в вашей медиатеке.</string>
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">Не удалось отправить сообщение. Повторите попытку или напишите нам на %s.</string>
     <string name="the_message_couldn_t_be_sent_try_again_or_email_us_at_x">Не удалось отправить сообщение. Повторите попытку или напишите нам на %s.</string>
+    <string name="the_purchase_did_not_complete_try_again">Покупка не завершена. Попробуйте ещё раз.</string>
     <string name="the_selected_burst_frames_will_be_deleted_your_chosen_best_p">Выбранные кадры серии будут удалены. Выбранные вами лучшие фото сохранятся.</string>
     <string name="the_session_includes_every_photo_and_video_taken_on_or_befor">Сеанс включает все фото и видео, снятые в этот день или раньше.</string>
     <string name="there_isn_t_enough_free_space_to_compress_the_selected_photo">Недостаточно свободного места, чтобы сжать выбранные фото. Освободите место и повторите попытку.</string>
@@ -951,6 +957,7 @@
     <string name="time_window_n_s">Временное окно: %d с</string>
     <string name="time_for_a_photo_cleanup">Пора очистить фото</string>
     <string name="time_window_photos_taken_this_close_together_count_as_simila">Временное окно: снимки, сделанные с таким интервалом, считаются похожими. Чем выше чувствительность к размытию, тем больше фото отмечается. Широкая сортировка относит больше фото к категориям, но и ошибок больше.</string>
+    <string name="tips_are_not_available_right_now">Чаевые сейчас недоступны.</string>
     <string name="too_bright">Слишком светлые</string>
     <string name="too_dark">Слишком темные</string>
     <string name="total_saved_x">Всего сэкономлено: %s</string>

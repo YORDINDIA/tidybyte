@@ -28,7 +28,6 @@
     <string name="settings_photos_and_videos">Fotos und Videos</string>
     <string name="settings_send_feedback">Feedback senden</string>
     <string name="settings_rate">TidyByte bewerten</string>
-    <string name="settings_support">Support</string>
     <string name="settings_share_message">Ich räume meine Fotomediathek mit TidyByte auf, einer privaten Aufräum-App, die auf diesem Gerät läuft. %1$s</string>
     <string name="settings_feedback_subject">TidyByte-Feedback</string>
     <string name="settings_feedback_prompt">Was war im Weg:\n\nWas würde TidyByte besser machen:</string>

@@ -424,6 +424,7 @@
     <string name="kept_last_frame">남기기: 마지막 프레임</string>
     <string name="kept_your_choice">남기기: 직접 선택</string>
     <string name="language">언어</string>
+    <string name="large_coffee">큰 커피</string>
     <string name="large_file_threshold">대용량 파일 기준</string>
     <string name="large_files">대용량 파일</string>
     <string name="large_videos">대용량 동영상</string>
@@ -464,6 +465,7 @@
     <string name="max_file_size">최대 파일 크기</string>
     <string name="media">미디어</string>
     <string name="medium">보통</string>
+    <string name="medium_coffee">중간 커피</string>
     <string name="memes_social">밈 / 소셜</string>
     <string name="min_size_x">최소 크기: %s</string>
     <string name="mixed">혼합</string>
@@ -593,6 +595,7 @@
     <string name="preview_screenshot_x">스크린샷 미리 보기, %s</string>
     <string name="preview_video_x">동영상 미리보기, %s</string>
     <string name="previous">이전</string>
+    <string name="purchase_pending_approval">구매 승인을 기다리는 중입니다.</string>
     <string name="quality_analyzed_from_a_low_resolution_copy">저해상도 복사본으로 분석한 화질</string>
     <string name="quality_for_selected_items">선택한 항목의 화질</string>
     <string name="quality_x">화질: %s</string>
@@ -720,6 +723,7 @@
     <string name="slowed_down_to_free_up_memory">메모리를 확보하려고 속도를 줄였습니다</string>
     <string name="slowed_down_to_keep_this_device_cool">기기를 시원하게 유지하려고 속도를 줄였습니다</string>
     <string name="slowed_down_to_save_battery">배터리를 절약하려고 속도를 줄였습니다</string>
+    <string name="small_coffee">작은 커피</string>
     <string name="smallest_change_that_fits_the_size_limit">크기 제한에 맞는 최소 변경</string>
     <string name="smart_categories">스마트 카테고리</string>
     <string name="smart_category_sensitivity">스마트 카테고리 민감도</string>
@@ -764,6 +768,7 @@
     <string name="swipe_to_organize">스와이프로 정리</string>
     <string name="tell_us_what_got_in_the_way">어떤 점이 불편했는지 알려 주세요.</string>
     <string name="text_photos">텍스트 사진</string>
+    <string name="thank_you_for_the_coffee">커피 감사합니다!</string>
     <string name="thanks_for_the_support">응원해 주셔서 감사합니다</string>
     <string name="that_photo_can_t_be_undone_anymore">그 사진은 더 이상 되돌릴 수 없습니다.</string>
     <string name="the_best_copy_of_each_group_will_be_kept">각 그룹에서 가장 좋은 복사본은 유지됩니다.</string>
@@ -772,6 +777,7 @@
     <string name="the_converted_still_is_missing_from_your_library">변환된 정지 이미지가 사진 보관함에 없습니다.</string>
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">메시지를 보내지 못했습니다. 다시 시도하거나 %s으로 이메일을 보내 주세요.</string>
     <string name="the_message_couldn_t_be_sent_try_again_or_email_us_at_x">메시지를 보내지 못했습니다. 다시 시도하거나 %s으로 이메일을 보내 주세요.</string>
+    <string name="the_purchase_did_not_complete_try_again">구매가 완료되지 않았습니다. 다시 시도하세요.</string>
     <string name="the_selected_burst_frames_will_be_deleted_your_chosen_best_p">선택한 연속 촬영 프레임이 삭제됩니다. 선택한 최고의 사진은 유지됩니다.</string>
     <string name="the_session_includes_every_photo_and_video_taken_on_or_befor">이 세션에는 이 날짜 또는 그 이전에 촬영한 모든 사진과 동영상이 포함됩니다.</string>
     <string name="there_isn_t_enough_free_space_to_compress_the_selected_photo">선택한 사진을 압축할 공간이 부족합니다. 공간을 확보한 뒤 다시 시도해 주세요.</string>
@@ -801,6 +807,7 @@
     <string name="time_window_n_s">시간 범위: %d초</string>
     <string name="time_for_a_photo_cleanup">사진 정리할 시간</string>
     <string name="time_window_photos_taken_this_close_together_count_as_simila">시간 범위: 이 정도로 가까운 시간에 찍은 사진은 비슷한 사진으로 간주합니다. 흐림 민감도가 높을수록 더 많은 사진이 표시됩니다. 넓은 정렬은 더 많은 사진을 카테고리에 넣지만 오류도 늘어납니다.</string>
+    <string name="tips_are_not_available_right_now">지금은 팁을 사용할 수 없습니다.</string>
     <string name="too_bright">너무 밝음</string>
     <string name="too_dark">너무 어두움</string>
     <string name="total_saved_x">총 확보량: %s</string>

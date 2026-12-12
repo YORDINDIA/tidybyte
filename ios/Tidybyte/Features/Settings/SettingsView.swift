@@ -492,15 +492,11 @@ struct SettingsView: View {
                 ShareLink(item: AppStoreLinks.shareMessage(statLine: nil)) {
                     Label("Share with Friends", systemImage: "square.and.arrow.up")
                 }
-
-                Button {
-                    if let url = URL(string: "https://buymeacoffee.com/sakshammittal") {
-                        openURL(url)
-                    }
-                } label: {
-                    Label("Buy Me a Coffee", systemImage: "cup.and.saucer.fill")
-                }
             }
+
+            // MARK: - Buy Me a Coffee
+            // Consumable in-app tips (guideline 3.1.1 rules out an external tip link).
+            tipJarSection
 
             // MARK: - About
             Section("About") {
@@ -615,6 +611,60 @@ struct SettingsView: View {
                 // nor queued — surface it instead of dismissing silently.
                 showMailSendFailedAlert = (result == .failed)
             }
+        }
+    }
+
+    private var tipJarSection: some View {
+        let tipJar = TipJarStore.shared
+        let isPurchasing: Bool = if case .purchasing = tipJar.state { true } else { false }
+        return Section {
+            if tipJar.state == .loading && tipJar.products.isEmpty {
+                ProgressView()
+                    .frame(maxWidth: .infinity)
+            }
+            ForEach(tipJar.products, id: \.id) { product in
+                Button {
+                    HapticHelper.impact(.light)
+                    Task { await tipJar.purchase(product) }
+                } label: {
+                    HStack {
+                        Label(Self.tipName(for: product.id), systemImage: "cup.and.saucer.fill")
+                        Spacer()
+                        if tipJar.state == .purchasing(product.id) {
+                            ProgressView()
+                        } else {
+                            // Color.secondary, not .secondary: the button tint would turn the price blue.
+                            Text(product.displayPrice)
+                                .foregroundStyle(Color.secondary)
+                                .monospacedDigit()
+                        }
+                    }
+                }
+                .disabled(isPurchasing)
+            }
+        } header: {
+            Text("Buy Me a Coffee")
+        } footer: {
+            switch tipJar.state {
+            case .thanked: Text("Thank you for the coffee!")
+            case .pending: Text("Purchase pending approval.")
+            case .failed: Text("The purchase did not complete. Try again.")
+            case .unavailable: Text("Tips are not available right now.")
+            case .loading, .ready, .purchasing: EmptyView()
+            }
+        }
+        .task {
+            if tipJar.state == .loading || tipJar.state == .unavailable {
+                await tipJar.load()
+            }
+        }
+    }
+
+    private static func tipName(for productID: String) -> LocalizedStringKey {
+        switch productID {
+        case "tip.medium": "Medium Coffee"
+        case "tip.large": "Large Coffee"
+        default: "Small Coffee"
         }
     }
 

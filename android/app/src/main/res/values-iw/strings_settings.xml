@@ -28,7 +28,6 @@
     <string name="settings_photos_and_videos">תמונות וסרטונים</string>
     <string name="settings_send_feedback">שלח משוב</string>
     <string name="settings_rate">דרג את TidyByte</string>
-    <string name="settings_support">תמיכה</string>
     <string name="settings_share_message">אני מנקה את ספריית התמונות שלי עם TidyByte, אפליקציית ניקוי פרטית שפועלת במכשיר הזה. %1$s</string>
     <string name="settings_feedback_subject">משוב על TidyByte</string>
     <string name="settings_feedback_prompt">מה הפריע:\n\nמה היה הופך את TidyByte לטוב יותר:</string>

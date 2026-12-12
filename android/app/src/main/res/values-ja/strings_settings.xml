@@ -28,7 +28,6 @@
     <string name="settings_photos_and_videos">写真とビデオ</string>
     <string name="settings_send_feedback">フィードバックを送信</string>
     <string name="settings_rate">TidyByte を評価</string>
-    <string name="settings_support">サポート</string>
     <string name="settings_share_message">TidyByte で写真ライブラリを整理しています。この端末で動作する、プライバシーに配慮したクリーンアップアプリです。%1$s</string>
     <string name="settings_feedback_subject">TidyByte へのフィードバック</string>
     <string name="settings_feedback_prompt">何が問題でしたか:\n\nTidyByte をより良くするには何が必要ですか:</string>

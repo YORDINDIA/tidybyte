@@ -473,6 +473,7 @@
     <string name="kept_last_frame">Kept: last frame</string>
     <string name="kept_your_choice">Kept: your choice</string>
     <string name="language">Language</string>
+    <string name="large_coffee">Large Coffee</string>
     <string name="large_file_threshold">Large File Threshold</string>
     <string name="large_files">Large Files</string>
     <string name="large_videos">Large Videos</string>
@@ -513,6 +514,7 @@
     <string name="max_file_size">Max File Size</string>
     <string name="media">Media</string>
     <string name="medium">Medium</string>
+    <string name="medium_coffee">Medium Coffee</string>
     <string name="memes_social">Memes / Social</string>
     <string name="min_size_x">Min size: %s</string>
     <string name="mixed">Mixed</string>
@@ -642,6 +644,7 @@
     <string name="preview_screenshot_x">Preview screenshot, %s</string>
     <string name="preview_video_x">Preview video, %s</string>
     <string name="previous">Previous</string>
+    <string name="purchase_pending_approval">Purchase pending approval.</string>
     <string name="quality_analyzed_from_a_low_resolution_copy">Quality analyzed from a low-resolution copy</string>
     <string name="quality_for_selected_items">Quality for selected items</string>
     <string name="quality_x">Quality: %s</string>
@@ -769,6 +772,7 @@
     <string name="slowed_down_to_free_up_memory">Slowed down to free up memory</string>
     <string name="slowed_down_to_keep_this_device_cool">Slowed down to keep this device cool</string>
     <string name="slowed_down_to_save_battery">Slowed down to save battery</string>
+    <string name="small_coffee">Small Coffee</string>
     <string name="smallest_change_that_fits_the_size_limit">Smallest change that fits the size limit</string>
     <string name="smart_categories">Smart Categories</string>
     <string name="smart_category_sensitivity">Smart Category Sensitivity</string>
@@ -813,6 +817,7 @@
     <string name="swipe_to_organize">Swipe to Organize</string>
     <string name="tell_us_what_got_in_the_way">Tell us what got in the way.</string>
     <string name="text_photos">Text Photos</string>
+    <string name="thank_you_for_the_coffee">Thank you for the coffee!</string>
     <string name="thanks_for_the_support">Thanks for the support</string>
     <string name="that_photo_can_t_be_undone_anymore">That photo can\'t be undone anymore.</string>
     <string name="the_best_copy_of_each_group_will_be_kept">The best copy of each group will be kept.</string>
@@ -821,6 +826,7 @@
     <string name="the_converted_still_is_missing_from_your_library">The converted still is missing from your library.</string>
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">The message couldn\'t be sent. Please try again or email us at %s.</string>
     <string name="the_message_couldn_t_be_sent_try_again_or_email_us_at_x">The message couldn\'t be sent. Try again, or email us at %s.</string>
+    <string name="the_purchase_did_not_complete_try_again">The purchase did not complete. Try again.</string>
     <string name="the_selected_burst_frames_will_be_deleted_your_chosen_best_p">The selected burst frames will be deleted. Your chosen best photos are kept.</string>
     <string name="the_session_includes_every_photo_and_video_taken_on_or_befor">The session includes every photo and video taken on or before this date.</string>
     <string name="there_isn_t_enough_free_space_to_compress_the_selected_photo">There isn\'t enough free space to compress the selected photos. Free up some space and try again.</string>
@@ -851,6 +857,7 @@
     <string name="time_window_n_s">Time Window: %ds</string>
     <string name="time_for_a_photo_cleanup">Time for a Photo Cleanup</string>
     <string name="time_window_photos_taken_this_close_together_count_as_simila">Time window: photos taken this close together count as similar. Higher blur sensitivity flags more photos. Broad sorting puts more photos in categories, with more mistakes.</string>
+    <string name="tips_are_not_available_right_now">Tips are not available right now.</string>
     <string name="too_bright">Too bright</string>
     <string name="too_dark">Too dark</string>
     <string name="total_saved_x">Total saved: %s</string>

@@ -522,6 +522,7 @@
     <string name="kept_last_frame">Conservata: ultimo fotogramma</string>
     <string name="kept_your_choice">Conservata: la tua scelta</string>
     <string name="language">Lingua</string>
+    <string name="large_coffee">Caffè grande</string>
     <string name="large_file_threshold">Soglia file di grandi dimensioni</string>
     <string name="large_files">File di grandi dimensioni</string>
     <string name="large_videos">Video di grandi dimensioni</string>
@@ -562,6 +563,7 @@
     <string name="max_file_size">Dimensione massima file</string>
     <string name="media">Contenuti</string>
     <string name="medium">Media</string>
+    <string name="medium_coffee">Caffè medio</string>
     <string name="memes_social">Meme / Social</string>
     <string name="min_size_x">Dimensione minima: %s</string>
     <string name="mixed">Mista</string>
@@ -691,6 +693,7 @@
     <string name="preview_screenshot_x">Anteprima dello screenshot, %s</string>
     <string name="preview_video_x">Anteprima video, %s</string>
     <string name="previous">Precedente</string>
+    <string name="purchase_pending_approval">Acquisto in attesa di approvazione.</string>
     <string name="quality_analyzed_from_a_low_resolution_copy">Qualità analizzata da una copia a bassa risoluzione</string>
     <string name="quality_for_selected_items">Qualità per gli elementi selezionati</string>
     <string name="quality_x">Qualità: %s</string>
@@ -818,6 +821,7 @@
     <string name="slowed_down_to_free_up_memory">Rallentato per liberare memoria</string>
     <string name="slowed_down_to_keep_this_device_cool">Rallentato per mantenere fresco il dispositivo</string>
     <string name="slowed_down_to_save_battery">Rallentato per risparmiare batteria</string>
+    <string name="small_coffee">Caffè piccolo</string>
     <string name="smallest_change_that_fits_the_size_limit">La modifica più piccola che rientra nel limite</string>
     <string name="smart_categories">Categorie intelligenti</string>
     <string name="smart_category_sensitivity">Sensibilità categorie intelligenti</string>
@@ -862,6 +866,7 @@
     <string name="swipe_to_organize">Scorri per organizzare</string>
     <string name="tell_us_what_got_in_the_way">Dicci cosa ti ha bloccato.</string>
     <string name="text_photos">Foto con testo</string>
+    <string name="thank_you_for_the_coffee">Grazie per il caffè!</string>
     <string name="thanks_for_the_support">Grazie per il supporto</string>
     <string name="that_photo_can_t_be_undone_anymore">Non puoi più annullare quella foto.</string>
     <string name="the_best_copy_of_each_group_will_be_kept">La copia migliore di ogni gruppo verrà conservata.</string>
@@ -870,6 +875,7 @@
     <string name="the_converted_still_is_missing_from_your_library">La foto statica convertita non è nella tua libreria.</string>
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">Impossibile inviare il messaggio. Riprova o scrivici a %s.</string>
     <string name="the_message_couldn_t_be_sent_try_again_or_email_us_at_x">Impossibile inviare il messaggio. Riprova o scrivici a %s.</string>
+    <string name="the_purchase_did_not_complete_try_again">L’acquisto non è stato completato. Riprova.</string>
     <string name="the_selected_burst_frames_will_be_deleted_your_chosen_best_p">I fotogrammi della raffica selezionati verranno eliminati. Le foto migliori che hai scelto vengono conservate.</string>
     <string name="the_session_includes_every_photo_and_video_taken_on_or_befor">La sessione include tutte le foto e i video scattati in questa data o prima.</string>
     <string name="there_isn_t_enough_free_space_to_compress_the_selected_photo">Non c\'è spazio libero sufficiente per comprimere le foto selezionate. Libera spazio e riprova.</string>
@@ -901,6 +907,7 @@
     <string name="time_window_n_s">Intervallo: %ds</string>
     <string name="time_for_a_photo_cleanup">È ora di pulire le foto</string>
     <string name="time_window_photos_taken_this_close_together_count_as_simila">Intervallo: le foto scattate a questa distanza contano come simili. Una sensibilità sfocatura più alta segnala più foto. L\'ordinamento ampio mette più foto nelle categorie, con più errori.</string>
+    <string name="tips_are_not_available_right_now">Le mance non sono disponibili al momento.</string>
     <string name="too_bright">Troppo chiara</string>
     <string name="too_dark">Troppo scura</string>
     <string name="total_saved_x">Totale liberato: %s</string>

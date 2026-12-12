@@ -74,7 +74,7 @@ Beyond swiping, TidyByte packs a full toolkit of smart cleanup tools that surfac
 
 Your iPhone photo library stays on your device. TidyByte analyzes and cleans photos on-device with Apple's Vision and Photos frameworks, including local AI search that finds photos from a plain-language description. There is no TidyByte backend or account, no ads, and no tracking. Your iPhone photo library is never uploaded to TidyByte.
 
-TidyByte is free, with no in-app purchases and no paywalls. Every feature is available to everyone.
+Every feature is free for everyone, with no paywalls. Optional Buy Me a Coffee tips support development and unlock nothing.
 
 Features:
 • Tinder-style swipe to review photos and videos — swipe to delete or keep
@@ -276,7 +276,7 @@ TidyByte cleans up the device photo library. To review it properly:
 - On first launch, the app requests Photo Library access — please grant FULL access (read & write). Without it, the Swipe screen and Cleanup tools have nothing to operate on.
 - Optionally, the app requests Notifications permission only if "Cleanup Reminders" is enabled in Settings; it is not required to review the app.
 - No TidyByte account or login is needed.
-- The app is free with no in-app purchases. All processing is on-device. 1.2.0 has no Google Photos UI (no OAuth client ID is set), so the review notes need no test Google account. When a client ID is added, the Cleanup tab shows an "iPhone / Google Photos" switch, and the review notes then need a test Google account from the OAuth test-user list.
+- Every feature is free. Settings > Buy Me a Coffee sells three optional consumable tips (tip.small, tip.medium, tip.large) that unlock nothing. All processing is on-device. 1.2.0 has no Google Photos UI (no OAuth client ID is set), so the review notes need no test Google account. When a client ID is added, the Cleanup tab shows an "iPhone / Google Photos" switch, and the review notes then need a test Google account from the OAuth test-user list.
 - Write actions (deleting photos, saving compressed videos/converted Live Photos) go through the standard iOS PhotoKit confirmation prompts.
 ```
 

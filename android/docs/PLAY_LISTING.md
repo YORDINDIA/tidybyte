@@ -6,7 +6,7 @@ This document holds the Play Console copy for the `standard` flavor, and the ans
 
 These items need an answer from the owner before the listing is submitted.
 
-1. **Support link.** Include the Buy Me a Coffee link in the Play build, or leave it out. See section 6. The `standard` build leaves it out by default (`Feedback.SHOW_SUPPORT_LINK = false`).
+1. **Support link.** Decided: Buy Me a Coffee uses Google Play Billing, not a link. See section 6.
 2. **Target audience.** This draft says 18 and over, and not designed for children. Confirm it.
 3. **Signing certificate subject.** Check the subject of the `upload` certificate before the first upload. See `docs/RELEASE_AUDIT.md`, O2.
 4. **Feature filter.** Every row in `FEATURE_TRACKER.md` reads "Not tested", so no row has the status Done or Partial. This copy uses the stories that are merged on `feat/android`. Confirm that this is the right filter.
@@ -59,7 +59,7 @@ PRIVACY
 Your photos stay on your phone. TidyByte has no account, no ads and no analytics. Photo analysis runs on your device. The app does not request internet access.
 
 FREE
-TidyByte has no ads, no subscription and no in-app purchases.
+TidyByte has no ads and no subscription. Every feature is free. Optional Buy Me a Coffee tips support development and unlock nothing.
 ```
 
 ## 2. Photo and video permission declaration
@@ -117,7 +117,7 @@ Use the IARC questionnaire with these answers.
 - User-generated content or chat: no. The app shows the user's own media and shares nothing.
 - Users can interact or exchange information: no.
 - Shares the user's location: no.
-- Digital purchases: no.
+- Digital purchases: yes. Optional consumable tips that unlock nothing.
 
 The app shows the user's own photos. The app itself contains no objectionable material.
 
@@ -126,16 +126,17 @@ The app shows the user's own photos. The app itself contains no objectionable ma
 - Target audience: 18 and over. Not designed for children. (Owner decision, see the top of this document.)
 - Ads: the app contains no ads.
 
-## 6. Payments policy note
+## 6. In-app products
 
-The `standard` build has no billing library and no purchase flow. The Buy Me a Coffee link appears in the iOS listing and in `FEATURE_TRACKER.md` (row 4.3.15). The tracker says the link stays out of the Play build unless the payments policy check clears it.
+Buy Me a Coffee sells three consumable in-app products through Google Play Billing (`com.android.billingclient:billing-ktx`). A tip unlocks nothing. The app consumes each purchase, so the user can tip again. The app has no external payment link.
 
-Options for the owner:
+| Product ID | Name | Description | Price (USD) |
+|---|---|---|---|
+| `tip.small` | Small Coffee | A one-time tip that supports TidyByte. | 0.99 |
+| `tip.medium` | Medium Coffee | A one-time tip that supports TidyByte. | 2.99 |
+| `tip.large` | Large Coffee | A one-time tip that supports TidyByte. | 4.99 |
 
-- **Option A: leave the link out (current default).** The Play build has no support link. `Feedback.SHOW_SUPPORT_LINK` stays `false`. No policy review is needed for this option.
-- **Option B: include an external link.** The Settings screen opens a web page that accepts a voluntary donation. The page opens in the browser, and the app does not process a payment.
-
-This document did not verify the current Google Play payments policy text. Read the policy before choosing option B. The decision belongs to the owner. This document does not recommend either option.
+Create the products in Play Console, **Monetize with Play > Products > One-time products**, after a build with the `BILLING` permission is uploaded to a test track. Set them to Active. Add license testers to test a purchase. The app reads the name from its own strings and the price from Play.
 
 ## 7. Screenshots
 
