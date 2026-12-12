@@ -7,6 +7,10 @@
     "source": "3c5bf4549fa9626b5a5530e6cde74b03cd958787f476f318021aec7adc0dd80f",
     "image": "3dd7ac49561f105be02c1f3dc7049115c505cbcb958e029eebe227c44267f2c2"
   },
+  "changelog": {
+    "source": "bfcec8ba5c7ebf99bd92875138ce2fccd4582e10e1d1b4487a1f7eb29f314bfb",
+    "image": "021f75d53764b50f1b0d934f1d941f13fd7bb8bd34b0892e8adf4fc474e4e8d3"
+  },
   "chat-media-cleaner": {
     "source": "bbcb5f9f134785030ed3c2b2384810a353c9c6384545b0ec41295fef26c9413f",
     "image": "1120d92e0ef08847be8c8a07538afb2d137353d986e11099e3f7958371a92c8f"
@@ -18,6 +22,10 @@
   "free-photo-cleaner-no-subscription": {
     "source": "8826849a035d04cc636198069501c4e47028cd562a3cb99ea5b2d04be3ae29a2",
     "image": "8d4751c65ab4e34def854c544d8178f12d2e7945f605108acbdc2e3f14610bf4"
+  },
+  "home": {
+    "source": "bd296b3aac68eb4161cce191c5bd4dfadb68dfe7a4cea194a36ca0286254fb43",
+    "image": "550f0df9e6429fb25fff1b2186c17a39fc7b25e9173b19a5ce2e11ee2ef608c9"
   },
   "image-compression": {
     "source": "302bb427ac06beb062b4250511bc23ae3007ebf50ed727fb0d2c83357b624e57",
@@ -31,6 +39,10 @@
     "source": "ad9dd5f812c7f439ad85bf991cc9c6197e0fd6fa8bd96d96879acedecacdfe90",
     "image": "2eaf54710bd502fddb75f8cb97041e7384bf303b3c91243aa01fe05943cf3298"
   },
+  "mac": {
+    "source": "d6246dcfe7183664a705a1989bbcc85f039a56d86191eaa6eda01b880fdd6b19",
+    "image": "62dcbf1dcaf89d8cec09c7185e0ae6ec4f11699d2889ce427b31f4d9a4b59289"
+  },
   "on-device-ai-photo-search": {
     "source": "be5384b273f078f76d1e616d0fbab853b27cb00ebb0a80fa4fac4ee8fd4a5f82",
     "image": "4120a6b28a59752eb089745d90d4642f8e8455400fb577c823f388173b7159d6"
@@ -42,6 +54,10 @@
   "photo-organizer": {
     "source": "d7b72fb245a563ea146180fc2afe282bd4be3160ef4b5a01a188792a5c0274e0",
     "image": "4be38cafa224155adfb35e9556ac22aa33402134e8c123bf87213eb274f772b4"
+  },
+  "privacy": {
+    "source": "d52f33cc43d9451c696c1f3b1a156d786f5a609021f9d7e6cfb864b4bac90046",
+    "image": "c35022215e6d362d1ccc6004a4c7407a016c3a5c8354f3b6c9c538c8e4feb397"
   },
   "screen-recording-cleaner": {
     "source": "f7f0cc05575e260b573e6bf65d32cc3dabeb33e0a5a1729be69dc6f74f814cc8",
@@ -59,32 +75,16 @@
     "source": "6ed83ce4c910efba2168e0f0ccd04402da537626321006996de349a2fc829c98",
     "image": "008bb20f625679714d1638e4c8635aaf9805633d4adfdb3de9b734f4bf876fd7"
   },
-  "video-compression": {
-    "source": "a74ac010ceac16ade3be926ee0627520a1fc760424e3f0c9e87db80bc61eb546",
-    "image": "ef5e4d5c024b23ffbe2c1c3baea874b4506dac413da01afc4f2349c492cf8929"
-  },
-  "home": {
-    "source": "bd296b3aac68eb4161cce191c5bd4dfadb68dfe7a4cea194a36ca0286254fb43",
-    "image": "550f0df9e6429fb25fff1b2186c17a39fc7b25e9173b19a5ce2e11ee2ef608c9"
-  },
-  "privacy": {
-    "source": "d52f33cc43d9451c696c1f3b1a156d786f5a609021f9d7e6cfb864b4bac90046",
-    "image": "c35022215e6d362d1ccc6004a4c7407a016c3a5c8354f3b6c9c538c8e4feb397"
+  "support": {
+    "source": "396e6978f876131bd82c4a6d032f83314a8c37e1239d9acb0f87a885c1f9d9f7",
+    "image": "d00b2d8d6abb05b7eb847290bbbcacf123742d7ca194275a3b1ef93c7308224e"
   },
   "terms": {
     "source": "75ce0553f0b3f5a9810be43db47f93d8c4efb45accfcc01973348ad845d56e03",
     "image": "63f90526c366437334c80d3ec0b223c339bf50ce065966609c66c721a5cca8aa"
   },
-  "support": {
-    "source": "396e6978f876131bd82c4a6d032f83314a8c37e1239d9acb0f87a885c1f9d9f7",
-    "image": "d00b2d8d6abb05b7eb847290bbbcacf123742d7ca194275a3b1ef93c7308224e"
-  },
-  "mac": {
-    "source": "d6246dcfe7183664a705a1989bbcc85f039a56d86191eaa6eda01b880fdd6b19",
-    "image": "62dcbf1dcaf89d8cec09c7185e0ae6ec4f11699d2889ce427b31f4d9a4b59289"
-  },
-  "changelog": {
-    "source": "bfcec8ba5c7ebf99bd92875138ce2fccd4582e10e1d1b4487a1f7eb29f314bfb",
-    "image": "021f75d53764b50f1b0d934f1d941f13fd7bb8bd34b0892e8adf4fc474e4e8d3"
+  "video-compression": {
+    "source": "a74ac010ceac16ade3be926ee0627520a1fc760424e3f0c9e87db80bc61eb546",
+    "image": "ef5e4d5c024b23ffbe2c1c3baea874b4506dac413da01afc4f2349c492cf8929"
   }
 }
