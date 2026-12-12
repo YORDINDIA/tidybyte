@@ -247,7 +247,6 @@
     <string name="build">ਬਿਲਡ</string>
     <string name="burst">ਬਰਸਟ</string>
     <string name="burst_photos">ਬਰਸਟ ਫ਼ੋਟੋਆਂ</string>
-    <string name="buy_me_a_coffee">ਮੈਨੂੰ ਇੱਕ ਕੌਫੀ ਖਰੀਦ ਕੇ ਦਿਓ</string>
     <string name="by_source">ਸਰੋਤ ਅਨੁਸਾਰ</string>
     <string name="by_year">ਸਾਲ ਅਨੁਸਾਰ</string>
     <string name="camera">ਕੈਮਰਾ</string>
@@ -473,7 +472,6 @@
     <string name="kept_last_frame">ਰੱਖੀ: ਆਖ਼ਰੀ ਫਰੇਮ</string>
     <string name="kept_your_choice">ਰੱਖੀ: ਤੁਹਾਡੀ ਚੋਣ</string>
     <string name="language">ਭਾਸ਼ਾ</string>
-    <string name="large_coffee">ਵੱਡੀ ਕੌਫ਼ੀ</string>
     <string name="large_file_threshold">ਵੱਡੀ ਫ਼ਾਈਲ ਦੀ ਹੱਦ</string>
     <string name="large_files">ਵੱਡੀਆਂ ਫ਼ਾਈਲਾਂ</string>
     <string name="large_videos">ਵੱਡੇ ਵੀਡੀਓ</string>
@@ -514,7 +512,6 @@
     <string name="max_file_size">ਵੱਧ ਤੋਂ ਵੱਧ ਫ਼ਾਈਲ ਆਕਾਰ</string>
     <string name="media">ਮੀਡੀਆ</string>
     <string name="medium">ਮੱਧਮ</string>
-    <string name="medium_coffee">ਦਰਮਿਆਨੀ ਕੌਫ਼ੀ</string>
     <string name="memes_social">ਮੀਮਜ਼ / ਸੋਸ਼ਲ</string>
     <string name="min_size_x">ਘੱਟੋ-ਘੱਟ ਆਕਾਰ: %s</string>
     <string name="mixed">ਮਿਸ਼ਰਤ</string>
@@ -644,7 +641,6 @@
     <string name="preview_screenshot_x">ਸਕ੍ਰੀਨਸ਼ਾਟ ਪੂਰਵਦਰਸ਼ਨ, %s</string>
     <string name="preview_video_x">ਵੀਡੀਓ ਦੀ ਝਲਕ, %s</string>
     <string name="previous">ਪਿਛਲਾ</string>
-    <string name="purchase_pending_approval">ਖਰੀਦ ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ ਵਿੱਚ ਹੈ।</string>
     <string name="quality_analyzed_from_a_low_resolution_copy">ਕੁਆਲਿਟੀ ਘੱਟ ਰੈਜ਼ੋਲਿਊਸ਼ਨ ਕਾਪੀ ਤੋਂ ਵਿਸ਼ਲੇਸ਼ਿਤ</string>
     <string name="quality_for_selected_items">ਚੁਣੀਆਂ ਆਈਟਮਾਂ ਲਈ ਕੁਆਲਿਟੀ</string>
     <string name="quality_x">ਕੁਆਲਿਟੀ: %s</string>
@@ -772,7 +768,6 @@
     <string name="slowed_down_to_free_up_memory">ਮੈਮਰੀ ਖਾਲੀ ਕਰਨ ਲਈ ਗਤੀ ਘਟਾਈ ਗਈ</string>
     <string name="slowed_down_to_keep_this_device_cool">ਡਿਵਾਈਸ ਨੂੰ ਠੰਡਾ ਰੱਖਣ ਲਈ ਗਤੀ ਘਟਾਈ ਗਈ</string>
     <string name="slowed_down_to_save_battery">ਬੈਟਰੀ ਬਚਾਉਣ ਲਈ ਗਤੀ ਘਟਾਈ ਗਈ</string>
-    <string name="small_coffee">ਛੋਟੀ ਕੌਫ਼ੀ</string>
     <string name="smallest_change_that_fits_the_size_limit">ਆਕਾਰ ਸੀਮਾ ਵਿੱਚ ਫਿੱਟ ਹੋਣ ਵਾਲਾ ਸਭ ਤੋਂ ਛੋਟਾ ਬਦਲਾਅ</string>
     <string name="smart_categories">ਸਮਾਰਟ ਸ਼੍ਰੇਣੀਆਂ</string>
     <string name="smart_category_sensitivity">ਸਮਾਰਟ ਸ਼੍ਰੇਣੀ ਸੰਵੇਦਨਸ਼ੀਲਤਾ</string>
@@ -817,7 +812,6 @@
     <string name="swipe_to_organize">ਸੰਗਠਿਤ ਕਰਨ ਲਈ ਸਵਾਈਪ ਕਰੋ</string>
     <string name="tell_us_what_got_in_the_way">ਦੱਸੋ ਕੀ ਰੁਕਾਵਟ ਬਣਿਆ.</string>
     <string name="text_photos">ਲਿਖਤ ਵਾਲੀਆਂ ਫ਼ੋਟੋਆਂ</string>
-    <string name="thank_you_for_the_coffee">ਕੌਫ਼ੀ ਲਈ ਧੰਨਵਾਦ!</string>
     <string name="thanks_for_the_support">ਸਾਥ ਲਈ ਧੰਨਵਾਦ</string>
     <string name="that_photo_can_t_be_undone_anymore">ਉਹ ਫ਼ੋਟੋ ਹੁਣ ਵਾਪਸ ਨਹੀਂ ਲਿਆਂਦੀ ਜਾ ਸਕਦੀ.</string>
     <string name="the_best_copy_of_each_group_will_be_kept">ਹਰ ਸਮੂਹ ਦੀ ਸਭ ਤੋਂ ਵਧੀਆ ਕਾਪੀ ਰੱਖੀ ਜਾਵੇਗੀ।</string>
@@ -826,7 +820,6 @@
     <string name="the_converted_still_is_missing_from_your_library">ਬਦਲੀ ਗਈ ਸਥਿਰ ਫ਼ੋਟੋ ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਨਹੀਂ ਹੈ.</string>
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">ਸੁਨੇਹਾ ਨਹੀਂ ਭੇਜਿਆ ਜਾ ਸਕਿਆ. ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ ਸਾਨੂੰ %s ਉੱਤੇ ਈਮੇਲ ਕਰੋ.</string>
     <string name="the_message_couldn_t_be_sent_try_again_or_email_us_at_x">ਸੁਨੇਹਾ ਭੇਜਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ. ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ ਸਾਨੂੰ %s ਉੱਤੇ ਈਮੇਲ ਕਰੋ.</string>
-    <string name="the_purchase_did_not_complete_try_again">ਖਰੀਦ ਪੂਰੀ ਨਹੀਂ ਹੋਈ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="the_selected_burst_frames_will_be_deleted_your_chosen_best_p">ਚੁਣੇ ਗਏ ਬਰਸਟ ਫ਼ਰੇਮ ਮਿਟਾਏ ਜਾਣਗੇ। ਤੁਹਾਡੀਆਂ ਚੁਣੀਆਂ ਸਭ ਤੋਂ ਵਧੀਆ ਫ਼ੋਟੋਆਂ ਰੱਖੀਆਂ ਜਾਣਗੀਆਂ।</string>
     <string name="the_session_includes_every_photo_and_video_taken_on_or_befor">ਸੈਸ਼ਨ ਵਿੱਚ ਇਸ ਤਾਰੀਖ਼ ਨੂੰ ਜਾਂ ਇਸ ਤੋਂ ਪਹਿਲਾਂ ਖਿੱਚੀਆਂ ਸਾਰੀਆਂ ਫ਼ੋਟੋਆਂ ਅਤੇ ਵੀਡੀਓ ਸ਼ਾਮਲ ਹਨ.</string>
     <string name="there_isn_t_enough_free_space_to_compress_the_selected_photo">ਚੁਣੀਆਂ ਫ਼ੋਟੋਆਂ ਨੂੰ ਕੰਪਰੈਸ ਕਰਨ ਲਈ ਲੋੜੀਂਦੀ ਖਾਲੀ ਥਾਂ ਨਹੀਂ ਹੈ. ਕੁਝ ਥਾਂ ਖਾਲੀ ਕਰੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ.</string>
@@ -857,7 +850,6 @@
     <string name="time_window_n_s">ਸਮਾਂ ਵਿੰਡੋ: %d ਸ</string>
     <string name="time_for_a_photo_cleanup">ਫ਼ੋਟੋ ਸਫ਼ਾਈ ਦਾ ਸਮਾਂ</string>
     <string name="time_window_photos_taken_this_close_together_count_as_simila">ਸਮਾਂ ਵਿੰਡੋ: ਇੰਨੇ ਨੇੜੇ ਖਿੱਚੀਆਂ ਫ਼ੋਟੋਆਂ ਸਮਾਨ ਗਿਣੀਆਂ ਜਾਂਦੀਆਂ ਹਨ. ਵੱਧ ਧੁੰਦਲਾਪਣ ਸੰਵੇਦਨਸ਼ੀਲਤਾ ਵੱਧ ਫ਼ੋਟੋਆਂ ਨਿਸ਼ਾਨਬੱਧ ਕਰਦੀ ਹੈ. ਚੌੜੀ ਲੜੀਬੱਧਤਾ ਵੱਧ ਫ਼ੋਟੋਆਂ ਸ਼੍ਰੇਣੀਆਂ ਵਿੱਚ ਪਾਉਂਦੀ ਹੈ, ਜਿਸ ਨਾਲ ਵੱਧ ਗਲਤੀਆਂ ਹੁੰਦੀਆਂ ਹਨ.</string>
-    <string name="tips_are_not_available_right_now">ਟਿੱਪ ਹੁਣ ਉਪਲਬਧ ਨਹੀਂ ਹਨ।</string>
     <string name="too_bright">ਬਹੁਤ ਰੌਸ਼ਨ</string>
     <string name="too_dark">ਬਹੁਤ ਗੂੜ੍ਹੀ</string>
     <string name="total_saved_x">ਕੁੱਲ ਬਚਾਇਆ: %s</string>

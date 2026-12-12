@@ -207,7 +207,6 @@
     <string name="build">ビルド</string>
     <string name="burst">バースト</string>
     <string name="burst_photos">バースト写真</string>
-    <string name="buy_me_a_coffee">コーヒーを一杯おごる</string>
     <string name="by_source">取得元別</string>
     <string name="by_year">年別</string>
     <string name="camera">カメラ</string>
@@ -424,7 +423,6 @@
     <string name="kept_last_frame">残す: 最後のコマ</string>
     <string name="kept_your_choice">残す: あなたの選択</string>
     <string name="language">言語</string>
-    <string name="large_coffee">コーヒー（L）</string>
     <string name="large_file_threshold">大きいファイルのしきい値</string>
     <string name="large_files">大きいファイル</string>
     <string name="large_videos">大きなビデオ</string>
@@ -465,7 +463,6 @@
     <string name="max_file_size">最大ファイルサイズ</string>
     <string name="media">メディア</string>
     <string name="medium">中</string>
-    <string name="medium_coffee">コーヒー（M）</string>
     <string name="memes_social">ミーム / SNS</string>
     <string name="min_size_x">最小サイズ: %s</string>
     <string name="mixed">混在</string>
@@ -595,7 +592,6 @@
     <string name="preview_screenshot_x">スクリーンショットをプレビュー、%s</string>
     <string name="preview_video_x">ビデオをプレビュー、%s</string>
     <string name="previous">前へ</string>
-    <string name="purchase_pending_approval">購入は承認待ちです。</string>
     <string name="quality_analyzed_from_a_low_resolution_copy">低解像度のコピーから解析した画質</string>
     <string name="quality_for_selected_items">選択した項目の画質</string>
     <string name="quality_x">画質: %s</string>
@@ -723,7 +719,6 @@
     <string name="slowed_down_to_free_up_memory">メモリを空けるため速度を落としています</string>
     <string name="slowed_down_to_keep_this_device_cool">デバイスを冷やすため速度を落としています</string>
     <string name="slowed_down_to_save_battery">バッテリーを節約するため速度を落としています</string>
-    <string name="small_coffee">コーヒー（S）</string>
     <string name="smallest_change_that_fits_the_size_limit">サイズの上限に収まる最小の変更</string>
     <string name="smart_categories">スマートカテゴリ</string>
     <string name="smart_category_sensitivity">スマートカテゴリの感度</string>
@@ -768,7 +763,6 @@
     <string name="swipe_to_organize">スワイプで整理</string>
     <string name="tell_us_what_got_in_the_way">何が邪魔になったか教えてください。</string>
     <string name="text_photos">テキストの写真</string>
-    <string name="thank_you_for_the_coffee">コーヒーをありがとうございます！</string>
     <string name="thanks_for_the_support">ご支援ありがとうございます</string>
     <string name="that_photo_can_t_be_undone_anymore">その写真はもう取り消せません。</string>
     <string name="the_best_copy_of_each_group_will_be_kept">各グループのベストなコピーは残されます。</string>
@@ -777,7 +771,6 @@
     <string name="the_converted_still_is_missing_from_your_library">変換した静止画がライブラリに見つかりません。</string>
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">メッセージを送信できませんでした。もう一度お試しいただくか、%s までメールでご連絡ください。</string>
     <string name="the_message_couldn_t_be_sent_try_again_or_email_us_at_x">メッセージを送信できませんでした。もう一度お試しいただくか、%s までメールでご連絡ください。</string>
-    <string name="the_purchase_did_not_complete_try_again">購入が完了しませんでした。もう一度お試しください。</string>
     <string name="the_selected_burst_frames_will_be_deleted_your_chosen_best_p">選択した連写フレームを削除します。選んだベストな写真は残ります。</string>
     <string name="the_session_includes_every_photo_and_video_taken_on_or_befor">このセッションには、この日付以前に撮影されたすべての写真とビデオが含まれます。</string>
     <string name="there_isn_t_enough_free_space_to_compress_the_selected_photo">選択した写真を圧縮するための空き容量が足りません。容量を空けてもう一度お試しください。</string>
@@ -807,7 +800,6 @@
     <string name="time_window_n_s">時間範囲: %d秒</string>
     <string name="time_for_a_photo_cleanup">写真を整理する時間です</string>
     <string name="time_window_photos_taken_this_close_together_count_as_simila">時間範囲: この間隔で撮影された写真は類似として扱われます。ぼやけの感度を上げると、より多くの写真が対象になります。大まかな並べ替えではより多くの写真がカテゴリに入りますが、誤りも増えます。</string>
-    <string name="tips_are_not_available_right_now">現在チップはご利用いただけません。</string>
     <string name="too_bright">明るすぎ</string>
     <string name="too_dark">暗すぎ</string>
     <string name="total_saved_x">節約した合計: %s</string>

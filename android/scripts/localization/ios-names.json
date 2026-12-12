@@ -139,7 +139,6 @@
   "Build": "build",
   "Burst": "burst",
   "Burst Photos": "burst_photos",
-  "Buy Me a Coffee": "buy_me_a_coffee",
   "By Source": "by_source",
   "By Year": "by_year",
   "Camera": "camera",
@@ -919,12 +918,5 @@
   "Select and delete once the scan finishes.": "select_and_delete_once_the_scan_finishes",
   "Slowed down to free up memory": "slowed_down_to_free_up_memory",
   "Slowed down to keep this device cool": "slowed_down_to_keep_this_device_cool",
-  "Slowed down to save battery": "slowed_down_to_save_battery",
-  "Large Coffee": "large_coffee",
-  "Medium Coffee": "medium_coffee",
-  "Purchase pending approval.": "purchase_pending_approval",
-  "Small Coffee": "small_coffee",
-  "Thank you for the coffee!": "thank_you_for_the_coffee",
-  "The purchase did not complete. Try again.": "the_purchase_did_not_complete_try_again",
-  "Tips are not available right now.": "tips_are_not_available_right_now"
+  "Slowed down to save battery": "slowed_down_to_save_battery"
 }

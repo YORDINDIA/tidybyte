@@ -14,7 +14,7 @@
 #      name a permission, so that only the system or a signed caller can use it.
 #   4. No ML Kit datatransport backend is registered (meta-data "backend:com.google.android.datatransport...").
 #   5. Every uses-permission has a row in android/docs/RELEASE_AUDIT.md.
-#   6. With --deps: no billing library other than Play Billing on the standardRelease runtime classpath.
+#   6. With --deps: no billing library on the standardRelease runtime classpath.
 #
 # shortcut: the APK is read through apkanalyzer, which the SDK cmdline-tools provide. The XML is parsed with
 # the Python standard library. Upgrade to a checked-in manifest diff if the parser misses a rule.
@@ -38,8 +38,7 @@ if [ "${1:-}" = --self-test ]; then
   }
   expect "a compliant manifest passes" 0 --manifest "$f/good.xml" --deps "$f/deps-good.txt" --audit "$f/audit.md"
   expect "INTERNET, backup, exports and an unaudited permission fail" 1 --manifest "$f/bad.xml" --audit "$f/audit.md"
-  expect "a billing library other than Play Billing fails" 1 --manifest "$f/good.xml" --deps "$f/deps-billing.txt" --audit "$f/audit.md"
-  expect "Play Billing on the classpath passes" 0 --manifest "$f/good.xml" --deps "$f/deps-play-billing.txt" --audit "$f/audit.md"
+  expect "a billing library on the classpath fails" 1 --manifest "$f/good.xml" --deps "$f/deps-billing.txt" --audit "$f/audit.md"
   [ "$fail" -eq 0 ] || { echo "check-manifest: self-test FAILED ($fail of $((pass + fail)))"; exit 1; }
   echo "check-manifest: self-test OK ($pass cases)"
   exit 0
@@ -128,11 +127,11 @@ for p in sorted(set(perms)):
     if p and f"`{p}`" not in audit_text:
         bad(f"permission {p} has no row in {audit_path}")
 
-# 6. Billing on the runtime classpath: only Google Play Billing (the tip jar) is allowed.
+# 6. Billing on the runtime classpath.
 if deps_path:
     for line in open(deps_path, encoding="utf-8"):
-        if re.search(r"billing", line, re.IGNORECASE) and "com.android.billingclient:" not in line:
-            bad(f"billing library other than Play Billing on the standardRelease runtime classpath: {line.strip()}")
+        if re.search(r"billing", line, re.IGNORECASE):
+            bad(f"billing library on the standardRelease runtime classpath: {line.strip()}")
 
 if broken:
     for b in broken:

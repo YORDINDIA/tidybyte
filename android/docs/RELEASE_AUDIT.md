@@ -12,7 +12,7 @@ This audit covers the merged manifest and the runtime classpath of the `standard
 | Rule | Result |
 |---|---|
 | No `android.permission.INTERNET` (SAFE-12) | Pass. `aapt2 dump permissions` lists no INTERNET line. |
-| Only Play Billing on `standardReleaseRuntimeClasspath` | Pass. The dependency report has `com.android.billingclient:billing-ktx` (the Buy Me a Coffee tips) and no other billing artifact. |
+| No billing library on `standardReleaseRuntimeClasspath` | Pass. The dependency report has no billing artifact. |
 | ML Kit datatransport backend not registered | Pass. The merged manifest has no `backend:com.google.android.datatransport.cct` meta-data. See note N1. |
 | `allowBackup` is false | Pass. `allowBackup="false"` and `fullBackupContent="false"`. No backup of the database. |
 | Exported components of this app | Pass. `MainActivity` only. |
@@ -38,7 +38,6 @@ Each row names the reason, the PRD section, and the story that needs it. The sou
 | `android.permission.FOREGROUND_SERVICE_DATA_SYNC` | App | Listed in the PRD only as the fallback if SP10 fails on `mediaProcessing`. | PRD 1.4. SP10 (pending). | Open. See O1. |
 | `android.permission.WAKE_LOCK` | Library (`androidx.media3:media3-exoplayer`) | ExoPlayer declares it. The app does not call `setWakeMode`, so app code does not request the lock. | Not checked | Keep (library). See O3. |
 | `android.permission.RECEIVE_BOOT_COMPLETED` | Library (`androidx.work:work-runtime`) | WorkManager reschedules its jobs after a reboot. | Not checked | Keep (library) |
-| `com.android.vending.BILLING` | Library (`com.android.billingclient:billing`) | Buy the three consumable Buy Me a Coffee tips through Google Play. Billing talks to the Play Store app, so the app still has no INTERNET permission. | Settings, Buy Me a Coffee. | Keep (library) |
 | `com.sakshammittal.tidybyte.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | Library (AndroidX core) | Signature permission that protects receivers registered at run time. The app does not request it. | Internal. | Keep (library) |
 
 The app declares none of the library permissions in its own `AndroidManifest.xml`. They come in through the merge. The merge report names the library for each one. For `FOREGROUND_SERVICE_DATA_SYNC`, the report names no library, so the app declares it.

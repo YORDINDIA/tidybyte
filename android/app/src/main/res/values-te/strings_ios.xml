@@ -247,7 +247,6 @@
     <string name="build">బిల్డ్</string>
     <string name="burst">బర్స్ట్</string>
     <string name="burst_photos">బరస్ట్ ఫోటోలు</string>
-    <string name="buy_me_a_coffee">నాకు ఒక కాఫీ కొనిపెట్టండి</string>
     <string name="by_source">మూలం ప్రకారం</string>
     <string name="by_year">సంవత్సరం ప్రకారం</string>
     <string name="camera">కెమెరా</string>
@@ -473,7 +472,6 @@
     <string name="kept_last_frame">ఉంచబడింది: చివరి ఫ్రేమ్</string>
     <string name="kept_your_choice">ఉంచబడింది: మీ ఎంపిక</string>
     <string name="language">భాష</string>
-    <string name="large_coffee">పెద్ద కాఫీ</string>
     <string name="large_file_threshold">పెద్ద ఫైల్ పరిమితి</string>
     <string name="large_files">పెద్ద ఫైళ్లు</string>
     <string name="large_videos">పెద్ద వీడియోలు</string>
@@ -514,7 +512,6 @@
     <string name="max_file_size">గరిష్ఠ ఫైల్ పరిమాణం</string>
     <string name="media">మీడియా</string>
     <string name="medium">మధ్యస్థ</string>
-    <string name="medium_coffee">మీడియం కాఫీ</string>
     <string name="memes_social">మీమ్లు / సోషల్</string>
     <string name="min_size_x">కనీస పరిమాణం: %s</string>
     <string name="mixed">మిశ్రమం</string>
@@ -644,7 +641,6 @@
     <string name="preview_screenshot_x">స్క్రీన్‌షాట్ ప్రివ్యూ, %s</string>
     <string name="preview_video_x">వీడియో ప్రివ్యూ, %s</string>
     <string name="previous">మునుపటి</string>
-    <string name="purchase_pending_approval">కొనుగోలు ఆమోదం కోసం వేచి ఉంది.</string>
     <string name="quality_analyzed_from_a_low_resolution_copy">తక్కువ రిజల్యూషన్ కాపీ నుండి నాణ్యత విశ్లేషించబడింది</string>
     <string name="quality_for_selected_items">ఎంచుకున్న అంశాల నాణ్యత</string>
     <string name="quality_x">నాణ్యత: %s</string>
@@ -772,7 +768,6 @@
     <string name="slowed_down_to_free_up_memory">మెమరీని ఖాళీ చేయడానికి వేగం తగ్గించబడింది</string>
     <string name="slowed_down_to_keep_this_device_cool">పరికరాన్ని చల్లగా ఉంచడానికి వేగం తగ్గించబడింది</string>
     <string name="slowed_down_to_save_battery">బ్యాటరీని ఆదా చేయడానికి వేగం తగ్గించబడింది</string>
-    <string name="small_coffee">చిన్న కాఫీ</string>
     <string name="smallest_change_that_fits_the_size_limit">పరిమాణ పరిమితిలో సరిపోయే అతి చిన్న మార్పు</string>
     <string name="smart_categories">స్మార్ట్ వర్గాలు</string>
     <string name="smart_category_sensitivity">స్మార్ట్ వర్గ సున్నితత్వం</string>
@@ -817,7 +812,6 @@
     <string name="swipe_to_organize">నిర్వహించడానికి స్వైప్ చేయండి</string>
     <string name="tell_us_what_got_in_the_way">ఏది అడ్డుపడిందో మాకు చెప్పండి.</string>
     <string name="text_photos">టెక్స్ట్ ఫోటోలు</string>
-    <string name="thank_you_for_the_coffee">కాఫీకి ధన్యవాదాలు!</string>
     <string name="thanks_for_the_support">మద్దతుకు ధన్యవాదాలు</string>
     <string name="that_photo_can_t_be_undone_anymore">ఆ ఫోటోను ఇక వెనక్కి తీసుకోలేరు.</string>
     <string name="the_best_copy_of_each_group_will_be_kept">ప్రతి గ్రూప్‌లోని ఉత్తమ కాపీ ఉంచబడుతుంది.</string>
@@ -826,7 +820,6 @@
     <string name="the_converted_still_is_missing_from_your_library">మార్చిన స్థిర చిత్రం మీ లైబ్రరీలో లేదు.</string>
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">సందేశం పంపలేకపోయాం. మళ్లీ ప్రయత్నించండి లేదా %sకు మాకు ఇమెయిల్ చేయండి.</string>
     <string name="the_message_couldn_t_be_sent_try_again_or_email_us_at_x">సందేశాన్ని పంపలేకపోయాం. మళ్లీ ప్రయత్నించండి, లేదా %sకు మాకు ఇమెయిల్ చేయండి.</string>
-    <string name="the_purchase_did_not_complete_try_again">కొనుగోలు పూర్తి కాలేదు. మళ్లీ ప్రయత్నించండి.</string>
     <string name="the_selected_burst_frames_will_be_deleted_your_chosen_best_p">ఎంచుకున్న బర్స్ట్ ఫ్రేమ్‌లు తొలగించబడతాయి. మీరు ఎంచుకున్న ఉత్తమ ఫోటోలు ఉంచబడతాయి.</string>
     <string name="the_session_includes_every_photo_and_video_taken_on_or_befor">ఈ సెషన్లో ఈ తేదీన లేదా దీనికి ముందు తీసిన ప్రతి ఫోటో, వీడియో ఉంటుంది.</string>
     <string name="there_isn_t_enough_free_space_to_compress_the_selected_photo">ఎంచుకున్న ఫోటోలను కుదించడానికి సరిపడా ఖాళీ స్థలం లేదు. కొంత స్థలం ఖాళీ చేసి మళ్లీ ప్రయత్నించండి.</string>
@@ -857,7 +850,6 @@
     <string name="time_window_n_s">సమయ విండో: %d సెకన్లు</string>
     <string name="time_for_a_photo_cleanup">ఫోటో క్లీన్అప్కు సమయం</string>
     <string name="time_window_photos_taken_this_close_together_count_as_simila">సమయ విండో: ఇంత దగ్గరగా తీసిన ఫోటోలు సమానమైనవిగా లెక్కించబడతాయి. ఎక్కువ అస్పష్టత సున్నితత్వం ఎక్కువ ఫోటోలను గుర్తిస్తుంది. విస్తృత క్రమబద్ధీకరణ ఎక్కువ ఫోటోలను వర్గాల్లో చేరుస్తుంది, తప్పులూ పెరుగుతాయి.</string>
-    <string name="tips_are_not_available_right_now">టిప్‌లు ఇప్పుడు అందుబాటులో లేవు.</string>
     <string name="too_bright">చాలా ప్రకాశవంతం</string>
     <string name="too_dark">చాలా చీకటి</string>
     <string name="total_saved_x">మొత్తం పొదుపు: %s</string>

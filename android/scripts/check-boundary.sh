@@ -105,7 +105,6 @@ check_dependencies() {
     function approved(c,   g) {
       g = c; sub(/:.*/, "", g)
       return g ~ /^androidx\./ || g == "com.google.mlkit" || c == "com.google.android.play:review" ||
-        c == "com.android.billingclient:billing-ktx" ||
         c == "com.google.android.gms:play-services-auth" || g == "com.google.ai.edge.litert" ||
         g == "org.jetbrains.kotlinx" || g == "org.jetbrains.kotlin" || g == "com.google.devtools.ksp" ||
         g == "com.android.tools.build" || g == "junit" || g == "org.robolectric"

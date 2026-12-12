@@ -247,7 +247,6 @@
     <string name="build">ബിൽഡ്</string>
     <string name="burst">ബർസ്റ്റ്</string>
     <string name="burst_photos">ബർസ്റ്റ് ഫോട്ടോകൾ</string>
-    <string name="buy_me_a_coffee">എനിക്ക് ഒരു കാപ്പി വാങ്ങിത്തരൂ</string>
     <string name="by_source">ഉറവിടം അനുസരിച്ച്</string>
     <string name="by_year">വർഷം അനുസരിച്ച്</string>
     <string name="camera">ക്യാമറ</string>
@@ -473,7 +472,6 @@
     <string name="kept_last_frame">നിലനിർത്തി: അവസാന ഫ്രെയിം</string>
     <string name="kept_your_choice">നിലനിർത്തി: നിങ്ങളുടെ തിരഞ്ഞെടുപ്പ്</string>
     <string name="language">ഭാഷ</string>
-    <string name="large_coffee">വലിയ കോഫി</string>
     <string name="large_file_threshold">വലിയ ഫയൽ പരിധി</string>
     <string name="large_files">വലിയ ഫയലുകൾ</string>
     <string name="large_videos">വലിയ വീഡിയോകൾ</string>
@@ -514,7 +512,6 @@
     <string name="max_file_size">പരമാവധി ഫയൽ വലിപ്പം</string>
     <string name="media">മീഡിയ</string>
     <string name="medium">ഇടത്തരം</string>
-    <string name="medium_coffee">ഇടത്തരം കോഫി</string>
     <string name="memes_social">മീമുകൾ / സോഷ്യൽ</string>
     <string name="min_size_x">കുറഞ്ഞ വലിപ്പം: %s</string>
     <string name="mixed">മിശ്രിതം</string>
@@ -644,7 +641,6 @@
     <string name="preview_screenshot_x">സ്ക്രീൻഷോട്ട് പ്രിവ്യൂ, %s</string>
     <string name="preview_video_x">വീഡിയോ പ്രിവ്യൂ, %s</string>
     <string name="previous">മുമ്പത്തേത്</string>
-    <string name="purchase_pending_approval">വാങ്ങൽ അനുമതിക്കായി കാത്തിരിക്കുന്നു.</string>
     <string name="quality_analyzed_from_a_low_resolution_copy">കുറഞ്ഞ റെസല്യൂഷൻ പകർപ്പിൽ നിന്ന് ഗുണനിലവാരം വിശകലനം ചെയ്തു</string>
     <string name="quality_for_selected_items">തിരഞ്ഞെടുത്ത ഇനങ്ങൾക്കുള്ള ഗുണനിലവാരം</string>
     <string name="quality_x">ഗുണനിലവാരം: %s</string>
@@ -772,7 +768,6 @@
     <string name="slowed_down_to_free_up_memory">മെമ്മറി ഒഴിവാക്കാൻ വേഗത കുറച്ചു</string>
     <string name="slowed_down_to_keep_this_device_cool">ഉപകരണം തണുപ്പിക്കാൻ വേഗത കുറച്ചു</string>
     <string name="slowed_down_to_save_battery">ബാറ്ററി ലാഭിക്കാൻ വേഗത കുറച്ചു</string>
-    <string name="small_coffee">ചെറിയ കോഫി</string>
     <string name="smallest_change_that_fits_the_size_limit">വലിപ്പ പരിധിക്ക് യോജിക്കുന്ന ഏറ്റവും ചെറിയ മാറ്റം</string>
     <string name="smart_categories">സ്മാർട്ട് കാറ്റഗറികൾ</string>
     <string name="smart_category_sensitivity">സ്മാർട്ട് കാറ്റഗറി സെൻസിറ്റിവിറ്റി</string>
@@ -817,7 +812,6 @@
     <string name="swipe_to_organize">ക്രമീകരിക്കാൻ സ്വൈപ്പ് ചെയ്യുക</string>
     <string name="tell_us_what_got_in_the_way">എന്താണ് തടസ്സമായതെന്ന് ഞങ്ങളോട് പറയുക.</string>
     <string name="text_photos">ടെക്സ്റ്റ് ഫോട്ടോകൾ</string>
-    <string name="thank_you_for_the_coffee">കോഫിക്ക് നന്ദി!</string>
     <string name="thanks_for_the_support">പിന്തുണയ്ക്ക് നന്ദി</string>
     <string name="that_photo_can_t_be_undone_anymore">ആ ഫോട്ടോ ഇനി പഴയപടിയാക്കാനാകില്ല.</string>
     <string name="the_best_copy_of_each_group_will_be_kept">ഓരോ ഗ്രൂപ്പിലെയും മികച്ച പകർപ്പ് നിലനിർത്തും.</string>
@@ -826,7 +820,6 @@
     <string name="the_converted_still_is_missing_from_your_library">മാറ്റിയ സ്റ്റിൽ നിങ്ങളുടെ ലൈബ്രറിയിൽ ഇല്ല.</string>
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">സന്ദേശം അയയ്ക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക അല്ലെങ്കിൽ %s-ലേക്ക് ഇമെയിൽ ചെയ്യുക.</string>
     <string name="the_message_couldn_t_be_sent_try_again_or_email_us_at_x">സന്ദേശം അയയ്ക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക, അല്ലെങ്കിൽ %s-ലേക്ക് ഞങ്ങൾക്ക് ഇമെയിൽ ചെയ്യുക.</string>
-    <string name="the_purchase_did_not_complete_try_again">വാങ്ങൽ പൂർത്തിയായില്ല. വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="the_selected_burst_frames_will_be_deleted_your_chosen_best_p">തിരഞ്ഞെടുത്ത ബർസ്റ്റ് ഫ്രെയിമുകൾ ഇല്ലാതാക്കും. നിങ്ങൾ തിരഞ്ഞെടുത്ത മികച്ച ഫോട്ടോകൾ നിലനിർത്തും.</string>
     <string name="the_session_includes_every_photo_and_video_taken_on_or_befor">ഈ തീയതിയിലോ അതിന് മുമ്പോ എടുത്ത എല്ലാ ഫോട്ടോകളും വീഡിയോകളും ഈ സെഷനിൽ ഉൾപ്പെടുന്നു.</string>
     <string name="there_isn_t_enough_free_space_to_compress_the_selected_photo">തിരഞ്ഞെടുത്ത ഫോട്ടോകൾ കംപ്രസ് ചെയ്യാൻ മതിയായ ഒഴിവുള്ള സ്ഥലമില്ല. കുറച്ച് സ്ഥലം ഒഴിവാക്കി വീണ്ടും ശ്രമിക്കുക.</string>
@@ -857,7 +850,6 @@
     <string name="time_window_n_s">സമയ പരിധി: %ds</string>
     <string name="time_for_a_photo_cleanup">ഫോട്ടോ ക്ലീനപ്പിന്റെ സമയം</string>
     <string name="time_window_photos_taken_this_close_together_count_as_simila">സമയ പരിധി: ഇത്രയും അടുത്ത് എടുത്ത ഫോട്ടോകൾ സമാനമായി കണക്കാക്കും. കൂടിയ മങ്ങൽ സെൻസിറ്റിവിറ്റി കൂടുതൽ ഫോട്ടോകൾ അടയാളപ്പെടുത്തും. വിശാല ക്രമീകരണം കൂടുതൽ ഫോട്ടോകളെ കാറ്റഗറികളിൽ ചേർക്കും, കൂടുതൽ തെറ്റുകളോടെ.</string>
-    <string name="tips_are_not_available_right_now">ടിപ്പുകൾ ഇപ്പോൾ ലഭ്യമല്ല.</string>
     <string name="too_bright">വളരെ തെളിച്ചം</string>
     <string name="too_dark">വളരെ ഇരുണ്ടത്</string>
     <string name="total_saved_x">ആകെ ലാഭിച്ചത്: %s</string>

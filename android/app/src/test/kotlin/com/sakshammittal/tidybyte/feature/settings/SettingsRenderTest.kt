@@ -23,8 +23,6 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.R
-import com.sakshammittal.tidybyte.feature.settings.tips.TipProduct
-import com.sakshammittal.tidybyte.feature.settings.tips.TipState
 import com.sakshammittal.tidybyte.core.data.prefs.AppSettings
 import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
@@ -66,8 +64,6 @@ class SettingsRenderTest {
         feedbackAvailable: Boolean = true,
         language: String = "",
         queuedMoves: Int = 0,
-        tipState: TipState = TipState.Unavailable,
-        tipProducts: List<TipProduct> = emptyList(),
     ) {
         composeRule.setContent {
             val density = LocalDensity.current
@@ -104,9 +100,6 @@ class SettingsRenderTest {
                         onRate = { opened += "rate" },
                         onShare = { opened += "share" },
                         onFeedback = { opened += "feedback" },
-                        tipState = tipState,
-                        tipProducts = tipProducts,
-                        onTip = { opened += it },
                         googleFlavor = false,
                         queuedMoves = queuedMoves,
                     )
@@ -175,30 +168,6 @@ class SettingsRenderTest {
         composeRule.onNodeWithText(context.getString(R.string.settings_rate)).performClick()
         composeRule.onNodeWithText(context.getString(R.string.share_tidybyte)).performClick()
         assertEquals(listOf("feedback", "rate", "share"), opened)
-    }
-
-    @Test
-    fun tipRowsShowPricesAndBuyTheTappedTip() {
-        show(
-            tipState = TipState.Ready,
-            tipProducts = listOf(TipProduct("tip.small", "$0.99", 990_000), TipProduct("tip.medium", "$2.99", 2_990_000)),
-        )
-        assertRowShows(R.string.small_coffee)
-        composeRule.onNodeWithText("$0.99", substring = true).assertIsDisplayed()
-        composeRule.onNodeWithText(context.getString(R.string.medium_coffee)).performClick()
-        assertEquals(listOf("tip.medium"), opened)
-    }
-
-    @Test
-    fun tipsShowUnavailableWhenTheStoreHasNone() {
-        show()
-        assertRowShows(R.string.tips_are_not_available_right_now)
-    }
-
-    @Test
-    fun tipsShowThanksAfterAPurchase() {
-        show(tipState = TipState.Thanked, tipProducts = listOf(TipProduct("tip.small", "$0.99", 990_000)))
-        assertRowShows(R.string.thank_you_for_the_coffee)
     }
 
     @Test

@@ -11,8 +11,6 @@ struct TidybyteApp: App {
     private let modelContainer: ModelContainer?
     /// Owns the once-per-day scan + widget refreshes (APP-01/02/03/04/09).
     private let widgetCoordinator = WidgetSnapshotCoordinator()
-    /// Finishes tip transactions that complete outside the purchase sheet.
-    private let tipTransactionListener: Task<Void, Never>
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -32,7 +30,6 @@ struct TidybyteApp: App {
         // MetricKit hands over last launch's crash and hang reports on this
         // launch. Local only: they go to the log and a small file, never out.
         CrashDiagnosticsSubscriber.start()
-        tipTransactionListener = TipJarStore.shared.listenForTransactions()
 
         modelContainer = Self.makeModelContainer()
         // Set before launch finishes, so a tap that cold-launches the app is

@@ -247,7 +247,6 @@
     <string name="build">बिल्ड</string>
     <string name="burst">बर्स्ट</string>
     <string name="burst_photos">बर्स्ट फ़ोटो</string>
-    <string name="buy_me_a_coffee">मुझे कॉफ़ी पिलाएँ</string>
     <string name="by_source">स्रोत के अनुसार</string>
     <string name="by_year">वर्ष के अनुसार</string>
     <string name="camera">कैमरा</string>
@@ -473,7 +472,6 @@
     <string name="kept_last_frame">रखी गई: आख़िरी फ़्रेम</string>
     <string name="kept_your_choice">रखी गई: आपकी पसंद</string>
     <string name="language">भाषा</string>
-    <string name="large_coffee">बड़ी कॉफ़ी</string>
     <string name="large_file_threshold">बड़ी फ़ाइल की सीमा</string>
     <string name="large_files">बड़ी फ़ाइलें</string>
     <string name="large_videos">बड़े वीडियो</string>
@@ -514,7 +512,6 @@
     <string name="max_file_size">अधिकतम फ़ाइल साइज़</string>
     <string name="media">मीडिया</string>
     <string name="medium">मध्यम</string>
-    <string name="medium_coffee">मीडियम कॉफ़ी</string>
     <string name="memes_social">मीम / सोशल</string>
     <string name="min_size_x">न्यूनतम आकार: %s</string>
     <string name="mixed">मिश्रित</string>
@@ -644,7 +641,6 @@
     <string name="preview_screenshot_x">स्क्रीनशॉट पूर्वावलोकन, %s</string>
     <string name="preview_video_x">वीडियो का प्रीव्यू, %s</string>
     <string name="previous">पिछला</string>
-    <string name="purchase_pending_approval">खरीदारी मंज़ूरी के इंतज़ार में है।</string>
     <string name="quality_analyzed_from_a_low_resolution_copy">गुणवत्ता का विश्लेषण कम रिज़ॉल्यूशन की कॉपी से किया गया</string>
     <string name="quality_for_selected_items">चयनित आइटम की गुणवत्ता</string>
     <string name="quality_x">गुणवत्ता: %s</string>
@@ -772,7 +768,6 @@
     <string name="slowed_down_to_free_up_memory">मेमोरी खाली करने के लिए धीमा किया गया</string>
     <string name="slowed_down_to_keep_this_device_cool">डिवाइस को ठंडा रखने के लिए धीमा किया गया</string>
     <string name="slowed_down_to_save_battery">बैटरी बचाने के लिए धीमा किया गया</string>
-    <string name="small_coffee">छोटी कॉफ़ी</string>
     <string name="smallest_change_that_fits_the_size_limit">सबसे छोटा बदलाव जो साइज़ सीमा में आ जाए</string>
     <string name="smart_categories">स्मार्ट श्रेणियाँ</string>
     <string name="smart_category_sensitivity">स्मार्ट श्रेणी संवेदनशीलता</string>
@@ -817,7 +812,6 @@
     <string name="swipe_to_organize">व्यवस्थित करने के लिए स्वाइप करें</string>
     <string name="tell_us_what_got_in_the_way">बताइए किस चीज़ ने रोका.</string>
     <string name="text_photos">टेक्स्ट वाली फ़ोटो</string>
-    <string name="thank_you_for_the_coffee">कॉफ़ी के लिए धन्यवाद!</string>
     <string name="thanks_for_the_support">साथ देने के लिए धन्यवाद</string>
     <string name="that_photo_can_t_be_undone_anymore">उस फ़ोटो को अब पूर्ववत नहीं किया जा सकता.</string>
     <string name="the_best_copy_of_each_group_will_be_kept">हर समूह की सबसे अच्छी प्रति रखी जाएगी।</string>
@@ -826,7 +820,6 @@
     <string name="the_converted_still_is_missing_from_your_library">कन्वर्ट की गई स्थिर छवि आपकी लाइब्रेरी में नहीं है.</string>
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">संदेश भेजा नहीं जा सका. कृपया फिर से प्रयास करें या हमें %s पर ईमेल करें.</string>
     <string name="the_message_couldn_t_be_sent_try_again_or_email_us_at_x">संदेश भेजा नहीं जा सका. फिर से प्रयास करें, या हमें %s पर ईमेल करें.</string>
-    <string name="the_purchase_did_not_complete_try_again">खरीदारी पूरी नहीं हुई। फिर से कोशिश करें।</string>
     <string name="the_selected_burst_frames_will_be_deleted_your_chosen_best_p">चुने गए बर्स्ट फ़्रेम हटाए जाएँगे। आपकी चुनी गई सबसे अच्छी फ़ोटो रखी जाएँगी।</string>
     <string name="the_session_includes_every_photo_and_video_taken_on_or_befor">सेशन में इस तारीख़ को या उससे पहले ली गई हर फ़ोटो और वीडियो शामिल है.</string>
     <string name="there_isn_t_enough_free_space_to_compress_the_selected_photo">चयनित फ़ोटो को कंप्रेस करने के लिए पर्याप्त खाली जगह नहीं है. कुछ जगह खाली करें और फिर से प्रयास करें.</string>
@@ -857,7 +850,6 @@
     <string name="time_window_n_s">समय विंडो: %d सेकंड</string>
     <string name="time_for_a_photo_cleanup">फ़ोटो क्लीनअप का समय</string>
     <string name="time_window_photos_taken_this_close_together_count_as_simila">समय विंडो: इतने करीब ली गई फ़ोटो मिलती-जुलती गिनी जाती हैं. ज़्यादा धुंधलापन संवेदनशीलता से ज़्यादा फ़ोटो चिह्नित होती हैं. व्यापक क्रमबद्धता ज़्यादा फ़ोटो को श्रेणियों में डालती है, जिससे गलतियाँ बढ़ती हैं.</string>
-    <string name="tips_are_not_available_right_now">टिप अभी उपलब्ध नहीं हैं।</string>
     <string name="too_bright">बहुत चमकदार</string>
     <string name="too_dark">बहुत गहरी</string>
     <string name="total_saved_x">कुल बचत: %s</string>

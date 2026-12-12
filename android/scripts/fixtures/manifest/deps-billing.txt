@@ -1,2 +1,2 @@
 +--- androidx.core:core:1.13.0
-\--- com.example.payments:billing-sdk:1.0.0
+\--- com.android.billingclient:billing:7.0.0

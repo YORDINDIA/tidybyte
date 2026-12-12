@@ -6,7 +6,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
@@ -42,7 +41,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -56,17 +54,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sakshammittal.tidybyte.BuildConfig
 import com.sakshammittal.tidybyte.R
-import com.sakshammittal.tidybyte.feature.settings.tips.PlayTipBilling
-import com.sakshammittal.tidybyte.feature.settings.tips.TipJarViewModel
-import com.sakshammittal.tidybyte.feature.settings.tips.TipProduct
-import com.sakshammittal.tidybyte.feature.settings.tips.TipState
-import com.sakshammittal.tidybyte.feature.settings.tips.Tips
 import com.sakshammittal.tidybyte.core.data.prefs.AppSettings
 import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
 import com.sakshammittal.tidybyte.core.data.prefs.Preferences
@@ -85,7 +76,6 @@ import com.sakshammittal.tidybyte.feature.settings.review.shareMessage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
@@ -134,14 +124,6 @@ fun SettingsScreen(
     val rateAvailable = remember { StoreLinks.rateIntent(context.packageName) { it.isHandled(context) }.isHandled(context) }
     val feedbackAvailable = remember { feedbackMail(context).isHandled(context) }
     var language by remember { mutableStateOf(AppCompatDelegate.getApplicationLocales().toLanguageTags()) }
-    val tipJar = viewModel { TipJarViewModel(PlayTipBilling(context.applicationContext)) }
-    val tipState by tipJar.state.collectAsStateWithLifecycle()
-    val tipProducts by tipJar.products.collectAsStateWithLifecycle()
-    val activity = LocalActivity.current
-    val tipScope = rememberCoroutineScope()
-    LaunchedEffect(tipJar) { tipJar.load() }
-    // Consumes a tip that finished while the app was away (a pending payment, or a purchase cut off by a kill).
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { tipScope.launch { tipJar.onResume() } }
 
     SettingsContent(
         actions = vm,
@@ -187,9 +169,6 @@ fun SettingsScreen(
         onRate = { startSafely(context, StoreLinks.rateIntent(BuildConfig.APPLICATION_ID) { it.resolveActivity(context.packageManager) != null }) },
         onShare = { startSafely(context, StoreLinks.shareIntent(shareMessage(context))) },
         onFeedback = { startSafely(context, feedbackMail(context)) },
-        tipState = tipState,
-        tipProducts = tipProducts,
-        onTip = { productId -> if (activity != null) tipJar.buy(activity, productId) },
     )
 }
 
@@ -230,9 +209,6 @@ fun SettingsContent(
     onShare: () -> Unit,
     onFeedback: () -> Unit,
     modifier: Modifier = Modifier,
-    tipState: TipState = TipState.Unavailable,
-    tipProducts: List<TipProduct> = emptyList(),
-    onTip: (String) -> Unit = {},
     googleFlavor: Boolean = BuildConfig.FLAVOR == "google",
     queuedMoves: Int = 0,
 ) {
@@ -441,27 +417,6 @@ fun SettingsContent(
             }
             item { SettingRow(title = stringResource(R.string.share_tidybyte), value = null, onClick = onShare) }
 
-            item { Header(R.string.buy_me_a_coffee) }
-            items(tipProducts.size) { index ->
-                val tip = tipProducts[index]
-                SettingRow(
-                    title = stringResource(Tips.name(tip.id)),
-                    value = tip.price,
-                    onClick = { onTip(tip.id) },
-                    enabled = tipState !is TipState.Purchasing,
-                )
-            }
-            tipMessage(tipState)?.let { message ->
-                item {
-                    Text(
-                        stringResource(message),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                    )
-                }
-            }
-
             item { Header(R.string.about) }
             item { SettingRow(title = stringResource(R.string.version), value = BuildConfig.VERSION_NAME, onClick = null) }
             item { SettingRow(title = stringResource(R.string.build), value = BuildConfig.VERSION_CODE.toString(), onClick = null) }
@@ -605,16 +560,6 @@ private fun SettingRow(title: String, value: String?, onClick: (() -> Unit)?, su
         colors = colors,
         modifier = if (onClick != null) Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick) else Modifier,
     )
-}
-
-/** The line under the tips for [state], or null when there is nothing to say. */
-@StringRes
-private fun tipMessage(state: TipState): Int? = when (state) {
-    TipState.Thanked -> R.string.thank_you_for_the_coffee
-    TipState.Pending -> R.string.purchase_pending_approval
-    TipState.Failed -> R.string.the_purchase_did_not_complete_try_again
-    TipState.Unavailable -> R.string.tips_are_not_available_right_now
-    TipState.Loading, TipState.Ready, is TipState.Purchasing -> null
 }
 
 /** Material's disabled content alpha. */

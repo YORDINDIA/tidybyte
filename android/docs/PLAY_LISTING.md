@@ -6,7 +6,7 @@ This document holds the Play Console copy for the `standard` flavor, and the ans
 
 These items need an answer from the owner before the listing is submitted.
 
-1. **Support link.** Decided: Buy Me a Coffee uses Google Play Billing, not a link. See section 6.
+1. **Support link.** Resolved: the app has no support or donation link. See section 6.
 2. **Target audience.** This draft says 18 and over, and not designed for children. Confirm it.
 3. **Signing certificate subject.** Check the subject of the `upload` certificate before the first upload. See `docs/RELEASE_AUDIT.md`, O2.
 4. **Feature filter.** Every row in `FEATURE_TRACKER.md` reads "Not tested", so no row has the status Done or Partial. This copy uses the stories that are merged on `feat/android`. Confirm that this is the right filter.
@@ -59,7 +59,7 @@ PRIVACY
 Your photos stay on your phone. TidyByte has no account, no ads and no analytics. Photo analysis runs on your device. The app does not request internet access.
 
 FREE
-TidyByte has no ads and no subscription. Every feature is free. Optional Buy Me a Coffee tips support development and unlock nothing.
+TidyByte has no ads, no subscription and no in-app purchases.
 ```
 
 ## 2. Photo and video permission declaration
@@ -117,7 +117,7 @@ Use the IARC questionnaire with these answers.
 - User-generated content or chat: no. The app shows the user's own media and shares nothing.
 - Users can interact or exchange information: no.
 - Shares the user's location: no.
-- Digital purchases: yes. Optional consumable tips that unlock nothing.
+- Digital purchases: no.
 
 The app shows the user's own photos. The app itself contains no objectionable material.
 
@@ -126,17 +126,9 @@ The app shows the user's own photos. The app itself contains no objectionable ma
 - Target audience: 18 and over. Not designed for children. (Owner decision, see the top of this document.)
 - Ads: the app contains no ads.
 
-## 6. In-app products
+## 6. Payments policy note
 
-Buy Me a Coffee sells three consumable in-app products through Google Play Billing (`com.android.billingclient:billing-ktx`). A tip unlocks nothing. The app consumes each purchase, so the user can tip again. The app has no external payment link.
-
-| Product ID | Name | Description | Price (USD) |
-|---|---|---|---|
-| `tip.small` | Small Coffee | A one-time tip that supports TidyByte. | 0.99 |
-| `tip.medium` | Medium Coffee | A one-time tip that supports TidyByte. | 2.99 |
-| `tip.large` | Large Coffee | A one-time tip that supports TidyByte. | 4.99 |
-
-Create the products in Play Console, **Monetize with Play > Products > One-time products**, after a build with the `BILLING` permission is uploaded to a test track. Set them to Active. Add license testers to test a purchase. The app reads the name from its own strings and the price from Play.
+The app is free with no support or donation link. The `standard` build has no billing library and no purchase flow, so no payments policy review is needed.
 
 ## 7. Screenshots
 

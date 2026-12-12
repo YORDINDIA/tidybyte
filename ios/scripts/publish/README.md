@@ -107,8 +107,6 @@ node scripts/publish/publish.mjs prepare
                            # creates the editable version + its localizations
 npm run publish:details    # pushes name, subtitle, keywords, description, what's new
 npm run publish:media      # uploads assets and creates placements
-node scripts/publish/publish.mjs iaps --submit
-                           # creates the Buy Me a Coffee tip IAPs and adds them to review
 npm run publish:submit     # submits the version for review
 ```
 
