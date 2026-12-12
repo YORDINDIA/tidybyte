@@ -59,6 +59,8 @@ enum CardImageRequest {
 }
 
 struct CardView: View {
+    @Environment(\.formattingLocale) private var formattingLocale
+
     let asset: AssetSummary
     let photoService: PhotoLibraryService
     let isTopCard: Bool
@@ -277,7 +279,7 @@ struct CardView: View {
                             }
 
                             if let date = asset.creationDate {
-                                Text(date, style: .date)
+                                Text(date, format: .dateTime.day().month(.abbreviated).year().locale(formattingLocale))
                                     .font(.caption)
                                     .foregroundStyle(.white.opacity(0.8))
                             }

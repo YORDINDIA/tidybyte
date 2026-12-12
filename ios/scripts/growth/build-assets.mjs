@@ -6,7 +6,7 @@
  *
  * ## What it produces
  *
- * Five App Store growth surfaces, each in every app localization:
+ * Five App Store growth surfaces, each in every eligible creative localization:
  *
  *   1. In-App Events        — a 16:9 card and a 9:16 details image per event
  *   2. Custom Product Pages — a 3:2 creative per page
@@ -294,6 +294,11 @@ async function main() {
 
   if (plan.length === 0) {
     console.error(`No assets match --surface ${onlySurface}`);
+    process.exit(1);
+  }
+
+  if (languages.length === 0) {
+    console.error(`No creative locale matches --language ${onlyLanguage}`);
     process.exit(1);
   }
 

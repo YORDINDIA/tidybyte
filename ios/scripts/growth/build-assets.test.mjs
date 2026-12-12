@@ -4,7 +4,9 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, u
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { FONT_STACKS, LANGUAGES, RTL_LANGUAGES, RENDER_SOURCE_PATHS, ROOT, SURFACES, planAssets, surfaceManifest } from './manifest.mjs';
+import { LANGUAGES as APP_LANGUAGES } from '../localization/plural-categories.mjs';
+import { LOCALE_BY_LANGUAGE } from '../localization/app-store-locales.mjs';
+import { APP_ONLY_LANGUAGES, FONT_STACKS, LANGUAGES, RTL_LANGUAGES, RENDER_SOURCE_PATHS, ROOT, SURFACES, loadSources, planAssets, resolveCopy, surfaceManifest } from './manifest.mjs';
 
 function renderFixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'tidybyte-render-'));
@@ -70,6 +72,13 @@ test('filtered rendering only publishes manifests for surfaces rendered in every
   }
 });
 
+test('an unsupported creative locale fails without replacing checked-in manifests', t => {
+  const { manifests, run } = renderFixture(t);
+  const before = manifests.map(path => readFileSync(path, 'utf8'));
+  assert.throws(() => run('--language', 'en-AU'), /No creative locale matches --language en-AU/);
+  assert.deepEqual(manifests.map(path => readFileSync(path, 'utf8')), before);
+});
+
 test('each render input independently invalidates exactly its dependent cached images', t => {
   const { sources, art, outputs, languages, run } = renderFixture(t);
   const inputs = [...sources, ...art];
@@ -86,7 +95,20 @@ test('each render input independently invalidates exactly its dependent cached i
   }
 });
 
-test('the checked-in creative plans cover all app locales with explicit fonts and reading direction', () => {
+test('each app locale is either covered by creatives or explicitly app-only', () => {
+  const listings = JSON.parse(readFileSync(join(ROOT, 'docs/appstore/listings.json'), 'utf8'));
+  for (const language of LANGUAGES) {
+    assert.ok(LOCALE_BY_LANGUAGE[language], language);
+    assert.ok(listings[language]?.promotionalText, language);
+  }
+  for (const language of APP_ONLY_LANGUAGES) {
+    assert.ok(!Object.hasOwn(LOCALE_BY_LANGUAGE, language), language);
+    assert.ok(!Object.hasOwn(listings, language), language);
+  }
+  assert.deepEqual([...LANGUAGES, ...APP_ONLY_LANGUAGES].sort(), [...APP_LANGUAGES].sort());
+});
+
+test('the checked-in creative plans cover all eligible locales with explicit fonts and reading direction', () => {
   const assets = planAssets().flatMap(asset => LANGUAGES.map(language => ({ ...asset, language })));
   assert.deepEqual(new Set(Object.keys(FONT_STACKS)), new Set(LANGUAGES));
   assert.deepEqual(RTL_LANGUAGES, new Set(['ar', 'he', 'ur']));
@@ -95,4 +117,15 @@ test('the checked-in creative plans cover all app locales with explicit fonts an
     const onDisk = JSON.parse(readFileSync(join(ROOT, 'docs/growth', surface.id, 'manifest.json'), 'utf8'));
     assert.deepEqual(onDisk, expected, surface.id);
   }
+});
+
+test('all eligible creative text resolves without falling back to English', () => {
+  const sources = loadSources();
+  const missing = [];
+  for (const asset of planAssets()) {
+    for (const language of LANGUAGES) {
+      for (const ref of Object.values(asset.copy)) resolveCopy(ref, language, sources, missing);
+    }
+  }
+  assert.deepEqual([...new Set(missing)], []);
 });

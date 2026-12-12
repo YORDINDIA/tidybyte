@@ -19,12 +19,16 @@ test('catalog reconstructs after deletion and follows every tracked input on sub
   const path = join(resources, 'Localizable.xcstrings');
   const siriKey = 'Open ${applicationName}';
   const siriPath = join(resources, 'AppShortcuts.xcstrings');
-  write('catalog-keys.json', ['%lld item', 'Scanner', 'Widget']);
+  write('catalog-keys.json', ['%lld item', 'Favorite', 'Scanner', 'Widget']);
+  write('translations/en-AU.json', { strings: { Favorite: 'Favourite' } });
+  write('translations/fr-CA.json', { strings: { Favorite: 'Favori' }, plurals: { '%lld item': { one: '%lld article' } } });
   write('translations/_plural-keys.json', { '%lld item': { one: '%lld item', other: '%lld items' } });
   const { generateCatalogs } = await import(pathToFileURL(join(scripts, 'build-catalog.mjs')));
   for (const label of ['Affichage A', 'Affichage B']) {
     write('translations/_app-shortcuts.json', { en: { [siriKey]: [siriKey] }, fr: { [siriKey]: [label + ' ${applicationName}'] } });
-    write('translations/fr.json', { strings: { Widget: label } });
+    write('translations/fr.json', { strings: { Widget: label }, plurals: { '%lld item': {
+      one: '%lld élément', many: '%lld éléments', other: '%lld éléments',
+    } } });
     for (const previous of [undefined, 'invalid JSON', '{"strings":{"Obsolete":{}}}']) {
       if (previous === undefined) rmSync(path, { force: true });
       else writeFileSync(path, previous);
@@ -33,8 +37,17 @@ test('catalog reconstructs after deletion and follows every tracked input on sub
       assert.deepEqual(Object.keys(shortcuts.strings), [siriKey]);
       assert.deepEqual(shortcuts.strings[siriKey].localizations.fr.stringSet.values, [label + ' ${applicationName}']);
       assert.deepEqual(shortcuts, JSON.parse(readFileSync(siriPath)));
-      assert.deepEqual(Object.keys(catalog.strings), ['%lld item', 'Scanner', 'Widget']);
+      assert.deepEqual(Object.keys(catalog.strings), ['%lld item', 'Favorite', 'Scanner', 'Widget']);
       assert.equal(catalog.strings.Widget.localizations.fr.stringUnit.value, label);
+      assert.deepEqual(catalog.strings.Widget.localizations['en-AU'].stringUnit, { state: 'translated', value: 'Widget' });
+      assert.equal(catalog.strings.Widget.localizations['en-GB'].stringUnit.state, 'needs_review');
+      assert.equal(catalog.strings.Favorite.localizations['en-AU'].stringUnit.value, 'Favourite');
+      assert.equal(catalog.strings.Widget.localizations['fr-CA'].stringUnit.value, label);
+      assert.equal(catalog.strings.Scanner.localizations['fr-CA'].stringUnit.state, 'needs_review');
+      const frCA = catalog.strings['%lld item'].localizations['fr-CA'].variations.plural;
+      assert.equal(frCA.one.stringUnit.value, '%lld article');
+      assert.equal(frCA.other.stringUnit.value, '%lld éléments');
+      assert.equal(frCA.many.stringUnit.value, '%lld éléments');
       assert.deepEqual(JSON.parse(readFileSync(path)), catalog);
       const original = statSync(path);
       generateCatalogs();

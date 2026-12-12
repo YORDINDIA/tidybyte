@@ -15,9 +15,9 @@
  *   - `Tidybyte/Resources/Localizable.xcstrings` — the app's own UI wording.
  *   - `docs/appstore/listings.json` — the App Store listing fields.
  *
- * Nothing is newly translated for marketing. That is deliberate: Apple requires
- * text in a creative asset to be localized for every language the app supports,
- * and a second, parallel translation of the same ideas would drift from the app.
+ * Nothing is newly translated for marketing. A second, parallel translation of
+ * the same ideas would drift from the app. We require localized copy for all
+ * storefront languages in the creative plan.
  * Pulling from the catalog means the asset says exactly what the screen behind
  * it says, in the words the app already uses.
  *
@@ -28,6 +28,8 @@
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { generateCatalogs } from '../localization/build-catalog.mjs';
+import { LOCALE_BY_LANGUAGE } from '../localization/app-store-locales.mjs';
+import { LANGUAGES as APP_LANGUAGES } from '../localization/plural-categories.mjs';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -50,13 +52,20 @@ export const RENDER_SOURCE_PATHS = [
   SHORTCUTS_PATH,
   fileURLToPath(import.meta.url),
   fileURLToPath(new URL('./build-assets.mjs', import.meta.url)),
+  fileURLToPath(new URL('../localization/app-store-locales.mjs', import.meta.url)),
+  fileURLToPath(new URL('../localization/plural-categories.mjs', import.meta.url)),
   join(ROOT, '../website/public/assets/fonts/fredoka-var-latin.woff2'),
   join(ROOT, '../website/public/assets/fonts/fredoka-var-latin-ext.woff2'),
 ];
 
-// App languages are the source of truth for creative assets. Storefront-only
-// translations such as es-MX do not add a creative language here.
-export { LANGUAGES } from '../localization/plural-categories.mjs';
+// These app locales do not have separately authored storefront listings yet.
+export const APP_ONLY_LANGUAGES = Object.freeze(['en-AU', 'en-CA', 'en-GB', 'fr-CA']);
+
+// Only locales that have both app copy and an App Store listing render
+// creatives. Storefront-only translations (such as es-MX) lack app copy.
+export const LANGUAGES = Object.freeze(APP_LANGUAGES.filter(language =>
+  Object.hasOwn(LOCALE_BY_LANGUAGE, language),
+));
 
 /**
  * Per-script font stacks for the text layer.

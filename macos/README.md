@@ -2,7 +2,7 @@
 
 Tidybyte finds space you can reclaim on your Mac and removes it only after you approve. It is the Mac companion to [Tidybyte for iPhone and iPad](https://apps.apple.com/app/tidybyte/id6775769763).
 
-Everything runs on your Mac. Files move to the Trash, Photos items move to Recently Deleted, and History can restore supported operations. Ships in **21 languages** (including right-to-left Arabic and Hebrew) with a live language switcher in Settings.
+Everything runs on your Mac. Files move to the Trash, Photos items move to Recently Deleted, and History can restore supported operations. Ships in **25 locales** (including right-to-left Arabic and Hebrew) with a live language switcher in Settings.
 
 ## Features
 

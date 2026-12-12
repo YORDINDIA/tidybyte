@@ -1,6 +1,6 @@
 # Localization pipeline
 
-The iOS app includes 35 languages besides English; App Store copy also has a
+The iOS app includes 39 localizations besides base English; App Store copy also has a
 Mexican Spanish storefront variant. Each surface has its own pipeline. The iOS app and App Store listing pipelines live here,
 in `ios/scripts/localization/`, and run from `ios/`. The website pipeline lives in
 `website/scripts/localization/site/` and runs from `website/`.
@@ -51,6 +51,10 @@ Individual steps:
 XcodeGen creates `Localizable.xcstrings` before discovering resources and records the current Node executable for GUI builds. The app and widget both depend on the `AppCatalog` target. Each build reads the current inputs and replaces the generated file only when its bytes change. The growth renderer and CLI audits use the same generator.
 
 `catalog-keys.json` lists the live app and widget keys. Run `refresh.sh` after changing user-facing Swift source. It rebuilds the list from compiler strings, `L10n` calls and plural keys. The scanner still writes `strings.found.json` with source locations for diagnosis. Commit the changed key list and translations. The Siri phrase table is generated separately from `translations/_app-shortcuts.json`.
+
+Australian, Canadian and UK English overlay base English; Canadian French
+overlays French. Their complete localized strings are built into separate
+app bundles. They do not alter App Store or website copy.
 
 ### Where the build output comes from
 

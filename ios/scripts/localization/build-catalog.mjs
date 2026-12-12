@@ -62,14 +62,24 @@ function translationFile(language) {
   return existsSync(path) ? readRequired(path) : {};
 }
 
+// A sparse overlay is valid only for explicitly related regional variants.
+export const REGIONAL_BASE = Object.freeze({ 'en-AU': 'en', 'en-CA': 'en', 'en-GB': 'en', 'fr-CA': 'fr' });
+
 function loadTranslations() {
   const byLanguage = new Map();
   for (const language of LANGUAGES) {
     if (language === 'en') continue;
     const file = translationFile(language);
+    const parent = existsSync(join(TRANSLATIONS_DIR, `${language}.json`)) ? REGIONAL_BASE[language] : undefined;
+    const base = parent && parent !== 'en' ? translationFile(parent) : {};
+    const plurals = { ...base.plurals };
+    for (const [key, forms] of Object.entries(file.plurals ?? {})) {
+      plurals[key] = { ...plurals[key], ...forms };
+    }
     byLanguage.set(language, {
-      strings: file.strings ?? {},
-      plurals: file.plurals ?? {},
+      strings: { ...base.strings, ...file.strings },
+      plurals,
+      inheritEnglish: parent === 'en',
     });
   }
   return byLanguage;
@@ -139,7 +149,7 @@ function localizationsFor(key, pluralForms, translations) {
       const forms = translation.plurals?.[key];
       const categories = {};
       for (const category of PLURAL_CATEGORIES[language]) {
-        const value = forms?.[category];
+        const value = forms?.[category] ?? (translation.inheritEnglish ? englishPlural[category] ?? englishPlural.other : undefined);
         if (value) {
           // Positionalize against the matching English category, so a
           // reordered plural form is pinned to the right arguments too.
@@ -155,7 +165,7 @@ function localizationsFor(key, pluralForms, translations) {
       // (to English) instead of disappearing from the catalog.
     }
 
-    const translated = translation.strings?.[key];
+    const translated = translation.strings?.[key] ?? (translation.inheritEnglish ? key : undefined);
     if (typeof translated === 'string' && translated.length > 0) {
       localizations[language] = isPlural
         ? { variations: { plural: { other: stringUnit(positionalize(key, translated)) } } }

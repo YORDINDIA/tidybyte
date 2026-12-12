@@ -326,7 +326,7 @@ struct ActivityView: View {
 struct RecentCleanupRow: View {
     let event: CleanupEvent
     let color: Color
-    @Environment(\.locale) private var locale
+    @Environment(\.formattingLocale) private var locale
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {

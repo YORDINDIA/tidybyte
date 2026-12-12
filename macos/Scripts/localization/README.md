@@ -1,6 +1,6 @@
 # macOS Localization Pipeline
 
-Tidybyte for Mac ships 21 languages (`en` plus 20 localized languages matching iOS: `hi`, `bn`, `ta`, `te`, `mr`, `gu`, `kn`, `ml`, `pa`, `es`, `fr`, `de`, `pt-BR`, `it`, `ja`, `ko`, `zh-Hans`, `ru`, `ar`, `he`).
+Tidybyte for Mac ships 25 locales. The authoritative list and plural categories are in `plural-categories.json`; every locale is also available in Tidybyte’s language picker. The English regional catalogs inherit the English source, and Canadian French inherits the French translations. Their checked-in files contain only regional copy differences.
 
 ## Catalogs
 

@@ -25,7 +25,7 @@ final class CleanupCountLanguageTests: XCTestCase {
                     }
                     XCTAssertEqual(numbers, expected, "\(language.rawValue): \(text)")
                 }
-                if language != .english {
+                if !language.isEnglishLocalization {
                     XCTAssertNotEqual(compressed, "Compressed \(completed) of \(total). \(failed) failed.")
                     XCTAssertNotEqual(converted, "Converted \(completed) of \(total). \(failed) failed.")
                 }

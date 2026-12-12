@@ -1,0 +1,33 @@
+{
+  "strings": {
+    "1. TidyByte saves %@.\n2. When all copies are saved, iOS asks you to delete %@.\n\nIf you tap Don't Allow, you keep both versions. Deleted originals stay in Recently Deleted for 30 days.": "1. TidyByte enregistre %@.\n2. Une fois toutes les copies enregistrées, iOS vous demande de supprimer %@.\n\nSi vous touchez « Ne pas autoriser », vous conservez les deux versions. Les originaux supprimés restent dans l’album Suppressions récentes pendant 30 jours.",
+    "All Caught Up!": "Tout est à jour!",
+    "All Photos Reviewed!": "Toutes les photos ont été examinées!",
+    "Allow Access": "Autoriser l’accès",
+    "Allow Access to Photos": "Autoriser l’accès aux photos",
+    "Allow Photo Access?": "Autoriser l’accès aux photos?",
+    "Delete Item?": "Supprimer l’élément?",
+    "Deleted items go to Recently Deleted in Photos for 30 days.": "Les éléments supprimés restent dans l’album Suppressions récentes de Photos pendant 30 jours.",
+    "Deleted items go to Recently Deleted in Photos, where you can restore them for 30 days.": "Les éléments supprimés sont déplacés dans l’album Suppressions récentes de Photos, où vous pouvez les restaurer pendant 30 jours.",
+    "Enjoying TidyByte?": "Vous aimez TidyByte?",
+    "How Much Can I Free Up?": "Combien d'espace puis-je libérer?",
+    "How Much Can I Free?": "Combien puis-je libérer?",
+    "Items in Recently Deleted still use space until Photos empties it, so \"Apps, system & other\" can grow right after a cleanup.": "Les éléments de l’album Suppressions récentes occupent toujours de l’espace tant que Photos ne vide pas l’album. La catégorie « Apps, système et autres » peut donc grossir après le nettoyage.",
+    "Kept: favorite": "Conservée : déjà dans les favoris",
+    "Moved to Recently Deleted": "Déplacement dans Suppressions récentes",
+    "No Mail Account": "Aucun compte de courriel",
+    "No email account is set up on this device. Please email us at %@.": "Aucun compte de courriel n’est configuré sur cet appareil. Écrivez-nous à %@.",
+    "No mail account is set up on this device. Email us at %@.": "Aucun compte de courriel n’est configuré sur cet appareil. Envoyez-nous un courriel à %@.",
+    "Open Photos, find Recently Deleted under Utilities, then unlock it and delete the items you no longer need.": "Ouvrez Photos, cherchez Suppressions récentes sous Utilitaires, déverrouillez l’album et supprimez les éléments dont vous n’avez plus besoin.",
+    "Recently Deleted": "Suppressions récentes",
+    "Space comes back after Photos empties Recently Deleted (up to 30 days).": "L’espace se libère quand Photos vide l’album Suppressions récentes (jusqu’à 30 jours).",
+    "Start this deck over?": "Recommencer cette pile?",
+    "Swipe Through Your Library": "Parcourez votre photothèque",
+    "This cleanup moved %@ to Recently Deleted. Open Photos to empty it.": "Le nettoyage a déplacé %@ dans l’album Suppressions récentes. Ouvrez Photos pour vider l’album.",
+    "What should we fix?": "Que devrions-nous corriger?",
+    "Your library looks clean!": "Votre photothèque semble propre!",
+    "Your photo library is clean!": "Votre photothèque est propre!",
+    "iOS will ask you to confirm. Deleted items go to Recently Deleted in Photos, where you can restore them for 30 days.": "iOS vous demandera de confirmer. Les éléments supprimés sont déplacés dans l’album Suppressions récentes de Photos, où vous pouvez les restaurer pendant 30 jours."
+  },
+  "plurals": {}
+}
