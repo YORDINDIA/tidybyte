@@ -13,8 +13,9 @@ settings:
     SWIFT_VERSION: "5.9"
     TARGETED_DEVICE_FAMILY: "1,2"
     # Single version source (A10): every target inherits these; bump once here.
-    # 1.4.4 / build 19: large-library scan resilience and resume, 15 new
-    # languages, swipe arrow-key and edited-thumbnail fixes.
+    # 1.4.4 / build 20: large-library scan resilience and resume, 15 new
+    # languages, swipe arrow-key and edited-thumbnail fixes. Build 19 was
+    # rejected; build 20 also removes the Buy Me a Coffee link.
     # 1.4.3 (build 18) is live.
     # Build numbers only go up (see the version table in docs/APP_STORE_LISTING.md).
     CURRENT_PROJECT_VERSION: 20
