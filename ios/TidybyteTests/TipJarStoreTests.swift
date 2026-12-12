@@ -14,14 +14,24 @@ final class TipJarStoreTests: XCTestCase {
         session.clearTransactions()
     }
 
+    /// A store with the three tips loaded. Skips when this runner's StoreKit test
+    /// daemon cannot load TipJar.storekit (GitHub's macOS runners log
+    /// SKInternalErrorDomain Code=3 for every session call), so CI does not fail on
+    /// a missing daemon while machines with working StoreKit testing run the test.
+    private func loadedStore() async throws -> TipJarStore {
+        let store = TipJarStore()
+        await store.load()
+        try XCTSkipIf(store.products.isEmpty, "SKTestSession could not load TipJar.storekit on this runner")
+        return store
+    }
+
     override func tearDown() async throws {
         session.clearTransactions()
         session = nil
     }
 
-    func testLoadReturnsThreeTipsSortedByPrice() async {
-        let store = TipJarStore()
-        await store.load()
+    func testLoadReturnsThreeTipsSortedByPrice() async throws {
+        let store = try await loadedStore()
         XCTAssertEqual(store.state, .ready)
         XCTAssertEqual(store.products.map(\.id), ["tip.small", "tip.medium", "tip.large"])
     }
@@ -34,8 +44,7 @@ final class TipJarStoreTests: XCTestCase {
     }
 
     func testSuccessfulPurchaseThanks() async throws {
-        let store = TipJarStore()
-        await store.load()
+        let store = try await loadedStore()
         let product = try XCTUnwrap(store.products.first { $0.id == "tip.medium" })
         await store.purchase(product)
         XCTAssertEqual(store.state, .thanked)
@@ -44,16 +53,14 @@ final class TipJarStoreTests: XCTestCase {
     }
 
     func testFailedPurchaseShowsFailureNotThanks() async throws {
-        let store = TipJarStore()
-        await store.load()
+        let store = try await loadedStore()
         session.failTransactionsEnabled = true
         await store.purchase(try XCTUnwrap(store.products.first))
         XCTAssertEqual(store.state, .failed)
     }
 
     func testAskToBuyLeavesPurchasePending() async throws {
-        let store = TipJarStore()
-        await store.load()
+        let store = try await loadedStore()
         session.askToBuyEnabled = true
         await store.purchase(try XCTUnwrap(store.products.first))
         XCTAssertEqual(store.state, .pending)
@@ -67,8 +74,7 @@ final class TipJarStoreTests: XCTestCase {
     }
 
     func testSecondPurchaseWhileBusyIsIgnored() async throws {
-        let store = TipJarStore()
-        await store.load()
+        let store = try await loadedStore()
         let product = try XCTUnwrap(store.products.first)
         async let first: Void = store.purchase(product)
         async let second: Void = store.purchase(product)
