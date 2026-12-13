@@ -11,6 +11,8 @@ import type { PageMeta } from "./page-meta";
 import HOME_META from "./home-meta.json";
 import { breadcrumbScript, pageFaqScript } from "../lib/page-schema";
 import supportBody from "../content/pages/support.html?raw";
+import pricingBody from "../content/pages/pricing.html?raw";
+import privacyBody from "../content/pages/privacy.html?raw";
 import macBody from "../content/pages/mac.html?raw";
 import monitorBody from "../content/pages/activity-monitor-alternative.html?raw";
 import { TOOL_PAGES } from "./tools";
@@ -86,7 +88,7 @@ const CORE_PAGES: PageMeta[] = [
   corePage("/", {
     title: HOME_META.title,
     description: HOME_META.description,
-    dateModified: "2026-11-05",
+    dateModified: "2026-12-13",
     fontPreload: true,
     contentFile: "index",
     headTail: `
@@ -120,9 +122,9 @@ const CORE_PAGES: PageMeta[] = [
     },
     "creator": {
       "@type": "Person",
-      "@id": "https://sakshammittal.com/#person",
-      "name": "Saksham Mittal",
-      "url": "https://sakshammittal.com/"
+      "@id": "https://yord.si/#person",
+      "name": "YORD.si",
+      "url": "https://yord.si/"
     },
     "softwareRequirements": "iOS 17.0 or later",
     "featureList": [
@@ -174,7 +176,7 @@ const CORE_PAGES: PageMeta[] = [
     "name": "TidyByte",
     "url": "https://tidybyte.site",
     "logo": "https://tidybyte.site/assets/img/icon-1024.png",
-    "founder": { "@id": "https://sakshammittal.com/#person" },
+    "founder": { "@id": "https://yord.si/#person" },
     "sameAs": [
       "https://github.com/YORDINDIA/tidybyte"
     ],
@@ -197,7 +199,8 @@ const CORE_PAGES: PageMeta[] = [
   corePage("/privacy", {
     title: "Privacy Policy — TidyByte",
     description: "TidyByte processes local iPhone photos on-device and operates no server that receives them. Optional Google Photos connects directly to Google in enabled builds.",
-    headTail: "\n\n" + breadcrumbScript("/privacy", "Privacy Policy"),
+    dateModified: "2026-12-13",
+    headTail: "\n\n" + breadcrumbScript("/privacy", "Privacy Policy") + pageFaqScript(privacyBody),
   }),
   corePage("/terms", {
     title: "Terms of Service — TidyByte",
@@ -214,12 +217,14 @@ const CORE_PAGES: PageMeta[] = [
     description: "TidyByte is free on iPhone, iPad, and Mac. No ads, no subscription, no in-app purchases. Core cleanup needs no account. Optional sign-ins are listed.",
     useAppIcon: true,
     ogHeight: "1024",
-    headTail: "\n\n" + breadcrumbScript("/pricing", "Pricing"),
+    dateModified: "2026-12-13",
+    headTail: "\n\n" + breadcrumbScript("/pricing", "Pricing") + pageFaqScript(pricingBody),
   }),
   corePage("/mac", {
     title: "TidyByte for Mac: Mac Cleaner & Activity Monitor Alternative",
     description: "TidyByte for Mac is a free, open-source Mac cleaner and system monitor. It finds caches, developer files, duplicates, leftovers. Nothing changes until you approve.",
     fontPreload: true,
+    dateModified: "2026-12-13",
     headTail: `
 
   <!-- Structured Data: SoftwareApplication -->
@@ -266,9 +271,9 @@ ${MAC_RELEASE ? `    "downloadUrl": ${JSON.stringify(MAC_RELEASE.downloadUrl)},
     },
     "creator": {
       "@type": "Person",
-      "@id": "https://sakshammittal.com/#person",
-      "name": "Saksham Mittal",
-      "url": "https://sakshammittal.com/"
+      "@id": "https://yord.si/#person",
+      "name": "YORD.si",
+      "url": "https://yord.si/"
     },
     "sameAs": [
       "https://github.com/YORDINDIA/tidybyte"
@@ -335,9 +340,9 @@ ${MAC_RELEASE ? `    "downloadUrl": ${JSON.stringify(MAC_RELEASE.downloadUrl)},
     },
     "creator": {
       "@type": "Person",
-      "@id": "https://sakshammittal.com/#person",
-      "name": "Saksham Mittal",
-      "url": "https://sakshammittal.com/"
+      "@id": "https://yord.si/#person",
+      "name": "YORD.si",
+      "url": "https://yord.si/"
     },
     "sameAs": [
       "https://github.com/YORDINDIA/tidybyte"
@@ -456,6 +461,7 @@ ${pageFaqScript(monitorBody, { label: MAC_FAQ_LABEL, id: "https://tidybyte.site/
     description: "Find the best duplicate photo finder for iPhone in 2026. TidyByte, iOS built-in Duplicates, Remo, Slidebox compared. Free tools, honest reviews.",
   }),
   blogPage("best-free-photo-cleaner-apps-iphone-2026", BLOG_LAUNCH, {
+    dateModified: "2026-12-13",
     blog: {
       heading: "7 Best Free Photo Cleaner Apps for iPhone in 2026",
       imageAlt: "Clay illustration: three small clay smartphones on a winners podium with a few chunky clay coins scattered at the base",
@@ -487,6 +493,7 @@ ${pageFaqScript(monitorBody, { label: MAC_FAQ_LABEL, id: "https://tidybyte.site/
     description: "Looking for the best iPhone cleaner app with no subscription? Compare TidyByte, built-in iOS tools, and one-time-purchase alternatives in this 2026 guide.",
   }),
   blogPage("best-photo-cleaner-app-iphone-2026", BLOG_LAUNCH, {
+    dateModified: "2026-12-13",
     breadcrumb: "Best Photo Cleaner App for iPhone 2026",
     blog: {
       heading: "Best Photo Cleaner App for iPhone in 2026",
@@ -503,6 +510,7 @@ ${pageFaqScript(monitorBody, { label: MAC_FAQ_LABEL, id: "https://tidybyte.site/
     description: "We tested every major iPhone photo cleaner in 2026. Compare privacy, features, pricing, and UX to find the best photo cleaner app for your needs.",
   }),
   blogPage("can-i-undo-deleting-photos-cleaner-app", BLOG_LAUNCH, {
+    dateModified: "2026-12-13",
     blog: {
       heading: "Can I Undo Deleting Photos from a Photo Cleaner App?",
       imageAlt: "Clay illustration: a clay photograph hopping back out of a small clay trash bin along a dotted motion arc",
@@ -518,6 +526,7 @@ ${pageFaqScript(monitorBody, { label: MAC_FAQ_LABEL, id: "https://tidybyte.site/
     description: "Can I undo deleting photos from a cleaner app? Learn about the 30-day recovery window, Recently Deleted, and how TidyByte protects your photos.",
   }),
   blogPage("compress-videos-iphone", BLOG_LAUNCH, {
+    dateModified: "2026-12-13",
     blog: {
       heading: "How to Compress Videos on iPhone to Save Space",
       imageAlt: "Clay illustration: a chunky clay film clapperboard being gently pressed into a much smaller cube by two symmetric downward arrows",
@@ -581,6 +590,7 @@ ${pageFaqScript(monitorBody, { label: MAC_FAQ_LABEL, id: "https://tidybyte.site/
     description: "Find and remove duplicate photos on your iPhone for free. SHA-256 exact matching and Vision near-duplicate detection. 100% on-device, no ads.",
   }),
   blogPage("find-blurry-photos-iphone", BLOG_LAUNCH, {
+    dateModified: "2026-12-13",
     blog: {
       heading: "Find & Delete Blurry Photos on Your iPhone",
       imageAlt: "Clay illustration: two clay photographs leaning against each other",
@@ -598,6 +608,7 @@ ${pageFaqScript(monitorBody, { label: MAC_FAQ_LABEL, id: "https://tidybyte.site/
     description: "Thousands of blurry, dark, or shaky photos in your camera roll? Learn how TidyByte automatically detects blurry and poorly-exposed photos so you can delete them.",
   }),
   blogPage("find-delete-duplicate-photos-iphone", BLOG_LAUNCH, {
+    dateModified: "2026-12-13",
     blog: {
       heading: "How to Find and Delete Duplicate Photos on Your iPhone",
       imageAlt: "Clay illustration: a small clay trash bin with a twin pair of identical photographs leaning over its edge",
@@ -948,6 +959,7 @@ ${pageFaqScript(monitorBody, { label: MAC_FAQ_LABEL, id: "https://tidybyte.site/
     description: "Your iPhone says storage is full but you have no photos? Learn what's eating your space — from Other storage to app caches — and how TidyByte's dashboard reveals it.",
   }),
   blogPage("iphone-storage-full-free-up-space", BLOG_LAUNCH, {
+    dateModified: "2026-12-13",
     blog: {
       heading: "iPhone Storage Full? Here's Exactly How to Free Up Space in 2026",
       imageAlt: "Clay illustration: a suitcase-shaped clay phone with its lid open and a few items gently floating up and out",
@@ -1090,6 +1102,201 @@ ${pageFaqScript(monitorBody, { label: MAC_FAQ_LABEL, id: "https://tidybyte.site/
     },
     title: "Why Are There Duplicate Photos on My iPhone? | TidyByte",
     description: "Learn why duplicate photos appear in your iPhone library from iCloud sync, HDR mode, burst shots, messaging apps, editing, and backup restores. Fix it free.",
+  }),
+  blogPage("tidybyte-vs-google-photos", "2026-12-13T00:00:00Z", {
+    blog: {
+      heading: "TidyByte vs Google Photos: On-Device Cleanup vs Cloud Backup",
+      imageAlt: "Clay illustration: a clay cloud with uploaded photographs beside a clay smartphone cleaning its own photo stack on the device.",
+      categories: ["comparisons"],
+      readingMinutes: 5,
+      related: [
+        { slug: "are-photo-cleaner-apps-safe" },
+        { slug: "open-source-iphone-photo-cleaner" },
+        { slug: "can-i-undo-deleting-photos-cleaner-app" },
+      ],
+    },
+    title: "TidyByte vs Google Photos: Cleanup vs Cloud | TidyByte",
+    description: "Compare TidyByte and Google Photos: on-device iPhone cleanup vs cloud backup. See cost, accounts, processing location, and what deletion affects.",
+  }),
+  blogPage("empty-recently-deleted-free-space", "2026-12-13T00:00:00Z", {
+    blog: {
+      heading: "Empty Recently Deleted to Free Space on iPhone",
+      imageAlt: "Clay illustration: a small clay trash bin being emptied of clay photographs while a clay smartphone shows free space.",
+      categories: ["storage"],
+      readingMinutes: 4,
+      related: [
+        { slug: "can-i-undo-deleting-photos-cleaner-app" },
+        { slug: "iphone-storage-full-free-up-space" },
+        { slug: "do-photo-cleaner-apps-delete-icloud-photos" },
+      ],
+    },
+    title: "Empty Recently Deleted to Free Space Now | TidyByte",
+    description: "Deleted photos stay in Recently Deleted for about 30 days and still take space. Learn how to empty the album safely and free space now.",
+  }),
+  blogPage("cleanup-limited-photo-access", "2026-12-13T00:00:00Z", {
+    blog: {
+      heading: "Clean Up Photos With Limited Photo Access",
+      imageAlt: "Clay illustration: a clay smartphone with a small gate open to a selected row of clay photographs and the rest closed off.",
+      categories: ["tutorials"],
+      readingMinutes: 4,
+      related: [
+        { slug: "how-to-organize-thousands-of-photos-iphone" },
+        { slug: "are-photo-cleaner-apps-safe" },
+        { slug: "how-to-use-tidybyte" },
+      ],
+    },
+    title: "Cleanup With Limited Photo Access on iPhone | TidyByte",
+    description: "Use Limited Photo Access with TidyByte. Clean only the photos you select, add more in iOS Settings, and resume where you stopped.",
+  }),
+  blogPage("clean-up-ipad-photos", "2026-12-13T00:00:00Z", {
+    blog: {
+      heading: "How to Clean Up Photos on iPad",
+      imageAlt: "Clay illustration: a wide clay tablet in landscape orientation showing a neat grid of clay photographs.",
+      categories: ["tutorials"],
+      readingMinutes: 4,
+      related: [
+        { slug: "how-to-organize-iphone-photos" },
+        { slug: "how-to-use-tidybyte" },
+        { slug: "how-to-organize-thousands-of-photos-iphone" },
+      ],
+    },
+    title: "Clean Up iPad Photos: A Simple Guide | TidyByte",
+    description: "Clean up iPad photos with TidyByte's universal app. Same tools on a larger screen, in portrait and landscape, free with no account needed.",
+  }),
+  blogPage("compress-prores-4k-video-iphone", "2026-12-13T00:00:00Z", {
+    blog: {
+      heading: "How to Compress ProRes and 4K Video on iPhone",
+      imageAlt: "Clay illustration: a large clay video frame being pressed into a smaller clay video frame by two downward arrows.",
+      categories: ["tutorials"],
+      readingMinutes: 4,
+      related: [
+        { slug: "compress-videos-iphone" },
+        { slug: "how-to-find-large-files-in-iphone-photo-library" },
+        { slug: "how-to-compress-photos-on-iphone" },
+      ],
+    },
+    title: "Compress ProRes and 4K Video on iPhone | TidyByte",
+    description: "Compress ProRes and 4K video on iPhone with sharing presets. Check the result size first, then decide whether to keep the original file.",
+  }),
+  blogPage("convert-heic-to-jpeg-iphone", "2026-12-13T00:00:00Z", {
+    blog: {
+      heading: "How to Convert HEIC Photos to JPEG on iPhone",
+      imageAlt: "Clay illustration: two clay photograph cards side by side, one smaller than the other.",
+      categories: ["tutorials"],
+      readingMinutes: 6,
+      related: [
+        { slug: "how-to-compress-photos-on-iphone" },
+        { slug: "how-to-manage-live-photos-iphone" },
+        { slug: "compress-videos-iphone" },
+      ],
+    },
+    title: "Convert HEIC to JPEG on iPhone | TidyByte",
+    description: "Convert HEIC photos to JPEG copies on iPhone for websites, printers, and non-Apple devices. Keep your originals and choose what to delete.",
+  }),
+  blogPage("find-oldest-photos-iphone", "2026-12-13T00:00:00Z", {
+    blog: {
+      heading: "How to Find the Oldest Photos on Your iPhone",
+      imageAlt: "Clay illustration: a stack of clay photographs with the oldest, faded card on top.",
+      categories: ["tutorials"],
+      readingMinutes: 7,
+      related: [
+        { slug: "how-to-organize-thousands-of-photos-iphone" },
+        { slug: "how-to-clean-up-iphone-for-free" },
+        { slug: "how-to-clean-up-iphone-photo-library-fast" },
+      ],
+    },
+    title: "How to Find Oldest Photos on iPhone | TidyByte",
+    description: "Find the oldest photos on iPhone by date. Review the earliest months first, sort by album, and delete only after you confirm each item.",
+  }),
+  blogPage("iphone-storage-not-going-down-after-deleting", "2026-12-13T00:00:00Z", {
+    blog: {
+      heading: "iPhone Storage Not Going Down After Deleting Photos?",
+      imageAlt: "Clay illustration: a clay smartphone with a round storage gauge that stays at full beside a small trash bin.",
+      categories: ["storage"],
+      readingMinutes: 6,
+      related: [
+        { slug: "empty-recently-deleted-free-space" },
+        { slug: "iphone-storage-full-but-no-photos" },
+        { slug: "iphone-storage-full-free-up-space" },
+      ],
+    },
+    title: "Storage Not Going Down After Deleting? | TidyByte",
+    description: "iPhone storage did not go down after you deleted photos? Check Recently Deleted, sync status, and other storage to find where the space is held.",
+  }),
+  blogPage("archive-iphone-photos-before-deleting", "2026-12-13T00:00:00Z", {
+    blog: {
+      heading: "How to Archive iPhone Photos Before You Delete Them",
+      imageAlt: "Clay illustration: a clay smartphone beside a labeled clay storage box, with photo cards moving into the box.",
+      categories: ["tutorials"],
+      readingMinutes: 7,
+      related: [
+        { slug: "how-to-clean-iphone-before-selling" },
+        { slug: "iphone-storage-full-free-up-space" },
+        { slug: "how-to-clean-up-iphone-for-free" },
+      ],
+    },
+    title: "Archive iPhone Photos Before Deleting | TidyByte",
+    description: "Archive iPhone photos to a computer before you delete them. Copy, verify that files open and counts match, then delete with a safety window.",
+  }),
+  blogPage("keep-both-vs-replace-trash-original", "2026-12-13T00:00:00Z", {
+    blog: {
+      heading: "Keep Both vs Replace & Trash Original on Mac",
+      imageAlt: "Clay illustration: two clay photo copies side by side, one marked with a plus sign and one next to a small clay trash bin.",
+      categories: ["features"],
+      readingMinutes: 5,
+      related: [
+        { slug: "compress-videos-iphone" },
+        { slug: "how-to-compress-photos-on-iphone" },
+        { slug: "how-to-clean-iphone-storage-without-deleting-photos" },
+      ],
+    },
+    title: "Keep Both vs Replace & Trash Original on Mac | TidyByte",
+    description: "TidyByte for Mac offers Keep Both and Replace & Trash Original for compressed photos. Learn what each mode does, when to use it, and how to recover the original.",
+  }),
+  blogPage("verify-photo-cleaner-no-network-calls", "2026-12-13T00:00:00Z", {
+    blog: {
+      heading: "How to Verify a Photo Cleaner Makes No Network Calls",
+      imageAlt: "Clay illustration: a clay magnifying glass held over a clay smartphone showing small photo thumbnails.",
+      categories: ["privacy"],
+      readingMinutes: 7,
+      related: [
+        { slug: "open-source-iphone-photo-cleaner" },
+        { slug: "are-photo-cleaner-apps-safe" },
+        { slug: "can-i-undo-deleting-photos-cleaner-app" },
+      ],
+    },
+    title: "Verify a Photo Cleaner Makes No Network Calls | TidyByte",
+    description: "Learn how to verify a photo cleaner makes no network calls for core cleanup. Read the source, check permissions and SDKs, read the privacy label, and watch traffic.",
+  }),
+  blogPage("clean-whatsapp-media-iphone", "2026-12-13T00:00:00Z", {
+    blog: {
+      heading: "How to Clean WhatsApp Media on Your iPhone",
+      imageAlt: "Clay illustration: a round clay chat bubble filled with small clay photo cards.",
+      categories: ["tutorials"],
+      readingMinutes: 6,
+      related: [
+        { slug: "how-to-clean-up-screenshots-on-iphone" },
+        { slug: "how-to-clean-up-iphone-photo-library-fast" },
+        { slug: "iphone-storage-full-free-up-space" },
+      ],
+    },
+    title: "How to Clean WhatsApp Media on Your iPhone | TidyByte",
+    description: "WhatsApp media fills your iPhone photo library. Turn down auto-download, review saved chat media in TidyByte, and check in-app storage in WhatsApp settings.",
+  }),
+  blogPage("find-receipts-text-screenshots-iphone", "2026-12-13T00:00:00Z", {
+    blog: {
+      heading: "Find Receipts and Text Screenshots on iPhone",
+      imageAlt: "Clay illustration: a clay receipt with chunky clay text lines next to a clay magnifying glass.",
+      categories: ["features"],
+      readingMinutes: 6,
+      related: [
+        { slug: "how-to-clean-up-screenshots-on-iphone" },
+        { slug: "how-to-delete-screenshots-from-iphone" },
+        { slug: "how-to-organize-iphone-photos" },
+      ],
+    },
+    title: "Find Receipts in Text Screenshots on iPhone | TidyByte",
+    description: "Find receipts, tickets, and documents in iPhone photos with on-device plain-language search. Review text screenshots, then delete only files you confirm.",
   }),
 ];
 

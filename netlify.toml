@@ -182,6 +182,11 @@
   status = 200
 
 [[redirects]]
+  from = "/offline-photo-cleaner"
+  to = "/offline-photo-cleaner.html"
+  status = 200
+
+[[redirects]]
   from = "/on-device-ai-photo-search"
   to = "/on-device-ai-photo-search.html"
   status = 200

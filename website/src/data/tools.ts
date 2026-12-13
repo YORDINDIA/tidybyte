@@ -53,6 +53,8 @@ export interface Tool {
   ctaBody: string;
   /** Hub pages list their children instead of a prose body */
   hub?: boolean;
+  /** Real last-edit date for this page. Defaults to the shared tool date. */
+  dateModified?: string;
 }
 
 const SCREENSHOT_W = 353;
@@ -1533,6 +1535,7 @@ export const TOOLS: Tool[] = [
       "photo-cleaner",
       "screenshot-cleaner",
       "storage-cleaner",
+      "offline-photo-cleaner",
     ],
     relatedPosts: [
       "/blog/how-to-organize-thousands-of-photos-iphone",
@@ -1542,6 +1545,93 @@ export const TOOLS: Tool[] = [
     ctaHeading: "Search your library by description.",
     ctaBody:
       "Download TidyByte Free and let local AI find the photos you have been scrolling past for years.",
+  },
+  {
+    slug: "offline-photo-cleaner",
+    name: "Offline photo cleaner",
+    title: "Offline Photo Cleaner for iPhone | TidyByte",
+    description:
+      "Clean iPhone library offline. Core cleanup runs on-device in airplane mode; iCloud-only items may need download, and optional Google Photos needs network.",
+    h1: "Offline photo cleaner for iPhone.",
+    badge: "Works offline",
+    lede:
+      "Clean duplicates, blurry photos and screenshots on your iPhone with no network connection. Core cleanup runs on-device in airplane mode for photos already on the device. Optional Google Photos is separate and needs network.",
+    quickAnswer:
+      "TidyByte core photo cleanup works offline in airplane mode for photos already on your iPhone. You can review duplicates, blurry photos and screenshots and confirm deletions. Photos stored only in iCloud may need to download first. The optional Google Photos source needs network connection and is separate from local cleanup.",
+    keywords: [
+      "offline photo cleaner",
+      "photo cleaner without internet",
+      "on-device photo cleaner",
+      "airplane mode photo cleanup",
+      "private photo cleaner iphone",
+    ],
+    screenshot: {
+      name: "01-swipe-home",
+      alt: "TidyByte home screen with the filters and entry points used to start an AI-assisted photo search.",
+      caption: "Describe the photo, then act on what comes back.",
+    },
+    compare: {
+      caption: "Offline photo cleanup compared",
+      columns: ["TidyByte", "Google Photos", "Cloud-based cleaners"],
+      rows: [
+        {
+          label: "Airplane mode, photos on device",
+          cells: [
+            "Works offline for local cleanup",
+            "No — requires network",
+            "No — requires network",
+          ],
+        },
+        {
+          label: "Photos stored only in iCloud",
+          cells: [
+            "May need to download the item first",
+            "Not applicable to iCloud library",
+            "Requires network to access files",
+          ],
+        },
+        {
+          label: "Optional Google Photos source",
+          cells: [
+            "Optional and separate; needs network when enabled",
+            "The source service itself",
+            "Separate source; needs network",
+          ],
+        },
+      ],
+    },
+    faqs: [
+      {
+        q: "Does TidyByte work offline?",
+        a: "Yes, for core cleanup of photos already on your iPhone. Turn on airplane mode, open TidyByte, review duplicates, blurry photos and screenshots, and confirm deletions. The scan and review run on-device and need no network connection or TidyByte server.",
+      },
+      {
+        q: "What needs a network connection?",
+        a: "Photos stored only in iCloud may need to download to your device first. The optional Google Photos source, where enabled, needs network to connect to Google. Local cleanup of already-downloaded photos does not need network.",
+      },
+      {
+        q: "Do I need an account to clean up offline?",
+        a: "No. TidyByte core cleanup needs no account and sends no photos to a TidyByte server. You do not need a paid tier to review groups and confirm deletions for photos on your device.",
+      },
+      {
+        q: "Is the offline photo cleaner free?",
+        a: "Yes. TidyByte is free with no ads, no account and no paid tier for core cleanup. Deleted items move to Recently Deleted, where you can undo the deletion for 30 days.",
+      },
+    ],
+    relatedTools: [
+      "on-device-ai-photo-search",
+      "storage-cleaner",
+      "photo-cleaner",
+    ],
+    relatedPosts: [
+      "/blog/are-photo-cleaner-apps-safe",
+      "/blog/open-source-iphone-photo-cleaner",
+      "/blog/how-to-clean-up-iphone-for-free",
+    ],
+    ctaHeading: "Clean up offline, on your iPhone.",
+    ctaBody:
+      "Download TidyByte Free and run core cleanup in airplane mode for photos already on your device.",
+    dateModified: "2026-12-13",
   },
 ];
 
@@ -1608,7 +1698,9 @@ export function toolPageMeta(t: Tool): PageMeta {
       width: 1200,
       height: 630,
     },
-    dateModified: "2026-10-18",
+    // Shared last-edit date for tools; a tool sets its own dateModified
+    // in TOOLS when its content changes.
+    dateModified: t.dateModified ?? "2026-10-18",
     inLanguage: "en",
     speakable: {
       "@type": "SpeakableSpecification",

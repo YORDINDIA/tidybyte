@@ -24,6 +24,8 @@ export const GET: APIRoute = () => {
     "",
     "Mac distribution: Direct DMG releases include Sparkle auto-updates, the 13-dashboard system-wide Monitor, optional LaunchAgent APFS clone-folding, the `tidybyte` CLI (`status|top|ports|agents|limits|history`), and `tidybyte-mcp` inside `Tidybyte.app/Contents/MacOS/` (read-only/preview-first by default; `execute` and `undo` require `confirm: true`, with `execute` limited to APFS clone folding and SQLite undo history). Sandboxed Mac App Store builds focus safely on user-selected folders and your Photos library without system-wide Monitor, Sparkle, CLI/MCP, external AI gateway calls, or LaunchAgent automation.",
     "",
+    "Author/publisher: YORD.si (https://yord.si/). Contact: contact@sakshammittal.com. Source: https://github.com/YORDINDIA/tidybyte (MIT).",
+    "",
     "Download for iPhone & iPad (App Store): https://apps.apple.com/app/id6775769763",
     MAC_RELEASE
       ? `Download for Mac Direct v${MAC_RELEASE.version}: ${MAC_RELEASE.downloadUrl}`

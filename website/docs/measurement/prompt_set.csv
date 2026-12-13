@@ -1,0 +1,101 @@
+prompt_id,group,prompt_text,pattern,created_by,frozen_date
+A01,A_branded,What is TidyByte?,branded_definition,YORD.si,2026-12-13
+A02,A_branded,Is TidyByte free or does it have a subscription?,branded_price,YORD.si,2026-12-13
+A03,A_branded,Does TidyByte upload my photos?,branded_privacy_upload,YORD.si,2026-12-13
+A04,A_branded,Is TidyByte available for Android?,branded_platform_android,YORD.si,2026-12-13
+A05,A_branded,TidyByte vs Smart Cleaner: which is better?,branded_vs_competitor,YORD.si,2026-12-13
+A06,A_branded,Is TidyByte really free with no in-app purchases?,branded_price_no_iap,YORD.si,2026-12-13
+A07,A_branded,Does TidyByte have ads?,branded_no_ads,YORD.si,2026-12-13
+A08,A_branded,Do I need an account to use TidyByte?,branded_no_account,YORD.si,2026-12-13
+A09,A_branded,Is TidyByte available on iPad?,branded_ipad,YORD.si,2026-12-13
+A10,A_branded,Is TidyByte available on Mac?,branded_mac,YORD.si,2026-12-13
+A11,A_branded,Does TidyByte work offline on-device?,branded_offline_ondevice,YORD.si,2026-12-13
+A12,A_branded,What does TidyByte do with duplicate photos?,branded_duplicates,YORD.si,2026-12-13
+A13,A_branded,What does TidyByte do with similar and blurry photos?,branded_similar_blurry,YORD.si,2026-12-13
+A14,A_branded,Is there a free alternative to TidyByte for iPhone photo cleaning?,branded_alternatives,YORD.si,2026-12-13
+A15,A_branded,TidyByte vs CleanMy Phone: which is better?,branded_vs_competitor,YORD.si,2026-12-13
+A16,A_branded,TidyByte vs Gemini Photos: which is better?,branded_vs_competitor,YORD.si,2026-12-13
+A17,A_branded,TidyByte vs Slidebox: which is better?,branded_vs_competitor,YORD.si,2026-12-13
+A18,A_branded,How much does TidyByte cost per year?,branded_price_year,YORD.si,2026-12-13
+A19,A_branded,Is TidyByte safe to use with my private photos?,branded_safety,YORD.si,2026-12-13
+A20,A_branded,Where can I download TidyByte?,branded_download,YORD.si,2026-12-13
+B01,B_category,best free iPhone storage cleaner,category_storage_cleaner,YORD.si,2026-12-13
+B02,B_category,best photo cleaner app for iPhone with no subscription,category_no_subscription,YORD.si,2026-12-13
+B03,B_category,best duplicate photo finder for iPhone,category_duplicates,YORD.si,2026-12-13
+B04,B_category,best free app to find similar photos on iPhone,category_similar,YORD.si,2026-12-13
+B05,B_category,best iPhone cleaner app that works offline,category_offline,YORD.si,2026-12-13
+B06,B_category,best screenshot cleaner app for iPhone,category_screenshots,YORD.si,2026-12-13
+B07,B_category,best app to find blurry photos on iPhone,category_blurry,YORD.si,2026-12-13
+B08,B_category,best app to find Live Photos on iPhone,category_live_photos,YORD.si,2026-12-13
+B09,B_category,best app to clean burst photos on iPhone,category_burst,YORD.si,2026-12-13
+B10,B_category,best app to compress photos on iPhone for free,category_compress_photo,YORD.si,2026-12-13
+B11,B_category,best app to compress videos on iPhone for free,category_compress_video,YORD.si,2026-12-13
+B12,B_category,best app to find large files on iPhone,category_large_files,YORD.si,2026-12-13
+B13,B_category,best free photo organizer app for iPhone,category_organizer,YORD.si,2026-12-13
+B14,B_category,best app to delete screen recordings on iPhone,category_screen_recordings,YORD.si,2026-12-13
+B15,B_category,best app to clean WhatsApp media on iPhone,category_chat_media,YORD.si,2026-12-13
+B16,B_category,best on-device photo search app for iPhone,category_ondevice_search,YORD.si,2026-12-13
+B17,B_category,best free photo cleaner app for iPhone with no ads,category_no_ads,YORD.si,2026-12-13
+B18,B_category,best free photo cleaner app for iPhone with no account,category_no_account,YORD.si,2026-12-13
+B19,B_category,best private photo cleaner app for iPhone,category_privacy,YORD.si,2026-12-13
+B20,B_category,best photo cleaner app for iPhone and iPad,category_iphone_ipad,YORD.si,2026-12-13
+C01,C_comparison,CleanMyPhone alternative that is free,comparison_cleanmy_alt,YORD.si,2026-12-13
+C02,C_comparison,Smart Cleaner vs TidyByte,comparison_smart_cleaner,YORD.si,2026-12-13
+C03,C_comparison,Free alternative to Gemini Photos for iPhone,comparison_gemini_alt,YORD.si,2026-12-13
+C04,C_comparison,Slidebox alternative for iPhone,comparison_slidebox_alt,YORD.si,2026-12-13
+C05,C_comparison,free alternative to Cleanup app,comparison_cleanup_alt,YORD.si,2026-12-13
+C06,C_comparison,CleanMy Phone alternative for iPhone,comparison_cleanmy_phone_alt,YORD.si,2026-12-13
+C07,C_comparison,Smart Cleaner alternative that is free,comparison_smart_cleaner_alt,YORD.si,2026-12-13
+C08,C_comparison,Gemini Photos alternative for iPhone,comparison_gemini_alt2,YORD.si,2026-12-13
+C09,C_comparison,Best free alternative to paid iPhone cleaner apps,comparison_generic_paid_alt,YORD.si,2026-12-13
+C10,C_comparison,TidyByte vs Cleanup: which is better?,comparison_tidybyte_cleanup,YORD.si,2026-12-13
+C11,C_comparison,TidyByte vs CleanMy Phone: free or paid?,comparison_tidybyte_cleanmy,YORD.si,2026-12-13
+C12,C_comparison,Slidebox vs TidyByte: which is better?,comparison_slidebox_tidybyte,YORD.si,2026-12-13
+C13,C_comparison,Gemini Photos vs TidyByte: which is better?,comparison_gemini_tidybyte,YORD.si,2026-12-13
+C14,C_comparison,Smart Cleaner vs CleanMy Phone: which is better?,comparison_smart_vs_cleanmy,YORD.si,2026-12-13
+C15,C_comparison,Free iPhone cleaner with no subscription vs Smart Cleaner,comparison_free_vs_smart,YORD.si,2026-12-13
+C16,C_comparison,No-ads iPhone photo cleaner alternative to Cleanup,comparison_noads_cleanup_alt,YORD.si,2026-12-13
+C17,C_comparison,On-device photo cleaner alternative to Gemini Photos,comparison_ondevice_gemini_alt,YORD.si,2026-12-13
+C18,C_comparison,Offline duplicate finder alternative to Slidebox,comparison_offline_slidebox_alt,YORD.si,2026-12-13
+C19,C_comparison,Best TidyByte alternative for iPhone photo cleaning,comparison_tidybyte_alternative,YORD.si,2026-12-13
+C20,C_comparison,"Which iPhone cleaner is free, private, and has no account?",comparison_generic_private_free,YORD.si,2026-12-13
+D01,D_howto,How do I find duplicate photos on my iPhone?,howto_duplicate_photo_cleaner,YORD.si,2026-12-13
+D02,D_howto,iPhone storage full but no photos — how do I free space?,howto_storage_cleaner,YORD.si,2026-12-13
+D03,D_howto,How to clean up screenshots on iPhone fast,howto_screenshot_cleaner,YORD.si,2026-12-13
+D04,D_howto,How to compress a video on iPhone without losing quality,howto_video_compression,YORD.si,2026-12-13
+D05,D_howto,"How do I organize 10,000 photos on iPhone?",howto_photo_organizer,YORD.si,2026-12-13
+D06,D_howto,How do I clean up my iPhone photo library?,howto_photo_cleaner,YORD.si,2026-12-13
+D07,D_howto,How do I find similar photos on my iPhone?,howto_similar_photo_cleaner,YORD.si,2026-12-13
+D08,D_howto,How do I find and delete blurry photos on iPhone?,howto_blurry_photo_cleaner,YORD.si,2026-12-13
+D09,D_howto,How do I find large files and videos on my iPhone?,howto_large_file_cleaner,YORD.si,2026-12-13
+D10,D_howto,How do I clean up burst photos on my iPhone?,howto_burst_photo_cleaner,YORD.si,2026-12-13
+D11,D_howto,How do I convert Live Photos to still photos on iPhone?,howto_live_photo_converter,YORD.si,2026-12-13
+D12,D_howto,How do I compress photos on iPhone to save space?,howto_image_compression,YORD.si,2026-12-13
+D13,D_howto,How do I clean up photos for free with no subscription?,howto_free_no_subscription,YORD.si,2026-12-13
+D14,D_howto,How do I delete old screen recordings on iPhone?,howto_screen_recording_cleaner,YORD.si,2026-12-13
+D15,D_howto,How do I clean up WhatsApp photos and videos on iPhone?,howto_chat_media_cleaner,YORD.si,2026-12-13
+D16,D_howto,How do I search my photos by on-device AI on iPhone?,howto_ondevice_ai_search,YORD.si,2026-12-13
+D17,D_howto,How do I free iPhone storage without deleting photos I need?,howto_storage_cleaner2,YORD.si,2026-12-13
+D18,D_howto,How do I find duplicate screenshots on iPhone?,howto_screenshot_duplicates,YORD.si,2026-12-13
+D19,D_howto,How do I shrink a large video on iPhone before sending it?,howto_video_compression_share,YORD.si,2026-12-13
+D20,D_howto,How do I review similar photos and keep the best one?,howto_similar_review,YORD.si,2026-12-13
+E01,E_privacy,"Photo cleaner app that processes photos on-device, no upload",privacy_ondevice_no_upload,YORD.si,2026-12-13
+E02,E_privacy,Are iPhone cleaner apps safe? Which don't collect data?,privacy_safe_no_collect,YORD.si,2026-12-13
+E03,E_privacy,Free photo cleaner with no ads and no account,privacy_no_ads_no_account,YORD.si,2026-12-13
+E04,E_privacy,Open source iPhone photo cleaner,privacy_open_source,YORD.si,2026-12-13
+E05,E_privacy,Duplicate photo finder that works offline,privacy_offline_duplicates,YORD.si,2026-12-13
+E06,E_privacy,Is TidyByte free with no in-app purchases?,privacy_fact_free_no_iap,YORD.si,2026-12-13
+E07,E_privacy,Does a photo cleaner need to upload photos to work?,privacy_ondevice_why,YORD.si,2026-12-13
+E08,E_privacy,Which photo cleaner apps work without an account?,privacy_no_account,YORD.si,2026-12-13
+E09,E_privacy,Which iPhone cleaner apps have no ads?,privacy_no_ads,YORD.si,2026-12-13
+E10,E_privacy,Is there a photo cleaner for iPhone that is not on Android?,privacy_platform,YORD.si,2026-12-13
+E11,E_privacy,"Does TidyByte work on iPhone and iPad only, not Android?",privacy_platform_fact,YORD.si,2026-12-13
+E12,E_privacy,Free iPhone photo cleaner with no subscription and no upload,privacy_free_no_upload,YORD.si,2026-12-13
+E13,E_privacy,Private duplicate photo finder for iPhone with no upload,privacy_private_duplicates,YORD.si,2026-12-13
+E14,E_privacy,"No-ads, no-account photo cleaner for iPhone",privacy_no_ads_no_account2,YORD.si,2026-12-13
+E15,E_privacy,Offline photo cleaner that does not send photos to a server,privacy_offline_no_server,YORD.si,2026-12-13
+E16,E_privacy,Is it safe to give a cleaner app access to all my photos?,privacy_photo_access_safety,YORD.si,2026-12-13
+E17,E_privacy,Which cleaner apps process photos on-device on iPhone?,privacy_ondevice_apps,YORD.si,2026-12-13
+E18,E_privacy,Free photo cleaner with no in-app purchases for iPhone,privacy_free_no_iap2,YORD.si,2026-12-13
+E19,E_privacy,"Photo cleaner with no account, no ads, and no upload for iPhone",privacy_all_facts,YORD.si,2026-12-13
+E20,E_privacy,iPad photo cleaner that works offline and on-device,privacy_ipad_offline,YORD.si,2026-12-13

@@ -202,7 +202,7 @@ test("footer section links stay on the reader's home and product labels agree", 
 // words in context so changes elsewhere in a sentence do not invalidate it.
 test("localized chrome renders reviewed labels and preserves author-name placement", async (t) => {
   const page = await openPage(t, { viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
-  const author = "Saksham Mittal";
+  const author = "YORD.si";
   const credits = {
     pa: `${author} ਵੱਲੋਂ ਬਣਾਇਆ ਗਿਆ`, gu: `${author} દ્વારા બનાવેલ`,
     mr: `${author} यांनी बनवलेले`, hi: `${author} द्वारा बनाया गया`, ko: `제작자: ${author}`,
@@ -234,7 +234,7 @@ test("localized chrome renders reviewed labels and preserves author-name placeme
   for (const { code, file } of homes) {
     await page.goto(`http://site.test/${file}.html`);
     if (credits[code]) {
-      const creditLink = page.locator('footer a[href="https://sakshammittal.com/"]');
+      const creditLink = page.locator('footer a[href="https://yord.si/"]');
       const text = await creditLink.evaluate((a) => a.parentElement.textContent.replace(/\s+/g, " ").trim());
       if ((await creditLink.textContent()) !== author || !text.includes(credits[code])) errors.push(`${code}: ${credits[code]}`);
     }

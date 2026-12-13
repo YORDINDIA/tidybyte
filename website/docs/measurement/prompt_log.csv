@@ -1,0 +1,1 @@
+run_date,run_id,prompt_id,group,engine,model_or_ui,locale_country,language,logged_in,incognito,sample_n,mentioned,citation_url,citation_position,recommended_rank,facts_correct,facts_wrong,score,error_notes,answer_file
