@@ -308,7 +308,7 @@ Line references in this section are to `Features/Swipe/SwipeSessionViewModel.swi
    - Write a `marked` deck entry if the deck is saved.
    - Capture the size into `pendingDeletionSizeById`.
    - Do **not** write a `swipe_record`. Set `marksSavedForLater = false`.
-   - Show the toast "Marked for deletion. Nothing is deleted until you confirm at the end." with Undo.
+   - Show no toast or snackbar: a mark is the most common action, and a top banner hid the next card's badges (Favorite among them). Undo is in the action row.
 2. **Gate.** Delete is refused until the top card's image has shown (`shownAssetIds`, `Features/Swipe/SwipeCardDeck.swift:180-185`).
    - On refusal: snap back, `REJECT` haptic, toast "Delete is off until the photo loads." (`Features/Swipe/SwipeCardDeck.swift:482-488`).
 3. **Exit gate (SWIPE-02).** Back, predictive back or a tab change with pending marks opens a dialog (`Features/Swipe/SessionCompletionView.swift:165-198`).

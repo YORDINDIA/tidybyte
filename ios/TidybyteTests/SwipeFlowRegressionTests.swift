@@ -39,7 +39,7 @@ final class SwipeFlowRegressionTests: XCTestCase {
         let model: SwipeSessionViewModel
         @Bindable var input: DisplayInput
         var body: some View {
-            SwipeCardDeck(viewModel: model, onUndoHint: { _ in })
+            SwipeCardDeck(viewModel: model)
                 .frame(width: 320, height: 480)
                 .environment(\.dynamicTypeSize, .accessibility1)
                 .environment(\.displayScale, input.scale)
@@ -150,68 +150,6 @@ final class SwipeFlowRegressionTests: XCTestCase {
                     if !accepted { XCTAssertEqual(motion.offset, .zero) }
                 }
             }
-        }
-    }
-
-    func testToastUndoChecksItsNamedMarkBeforeChangingTheSession() throws {
-        enum History: CaseIterable { case marked, newerMark, newerSkip, discarded, unmarked }
-        enum Blocker: CaseIterable { case none, mutation, album, deletion }
-        for history in History.allCases {
-            for blocker in Blocker.allCases {
-                let session = try makeViewModel(assetCount: 4)
-                session.loadDetails = { _ in [:] }
-                let named = try XCTUnwrap(session.currentAsset?.id)
-                session.swipeLeft()
-                switch history {
-                case .marked: break
-                case .newerMark: session.swipeLeft()
-                case .newerSkip: session.skip()
-                case .discarded: session.discardPendingDeletions()
-                case .unmarked: session.unmarkPendingDeletion(id: named)
-                }
-                session.isPerformingMutation = blocker == .mutation
-                session.showAlbumPicker = blocker == .album
-                session.isDeletingBatch = blocker == .deletion
-                let index = session.currentIndex
-                let marks = session.pendingDeletionIds
-                let stack = session.undoStack.map(\.asset.id)
-                let result = session.undoMark(for: named)
-                let expected: SwipeSessionViewModel.MarkedPhotoUndo
-                switch history {
-                case .discarded, .unmarked: expected = .unavailable
-                case .newerMark, .newerSkip: expected = .newerAction
-                case .marked: expected = blocker == .none ? .undone : .busy
-                }
-                XCTAssertEqual(result, expected)
-                XCTAssertEqual(session.currentIndex, expected == .undone ? index - 1 : index)
-                XCTAssertEqual(session.pendingDeletionIds, expected == .undone ? [] : marks)
-                XCTAssertEqual(session.undoStack.map(\.asset.id), expected == .undone ? [] : stack)
-                if expected == .undone {
-                    XCTAssertEqual(session.currentAsset?.id, named)
-                    XCTAssertEqual(session.undoMark(for: named), .unavailable)
-                }
-            }
-        }
-    }
-
-    func testTheNextSwipeAfterToastUndoActsOnTheRestoredCard() throws {
-        for next in [SwipeDirection.delete, .keep, .skip] {
-            let session = try makeViewModel(assetCount: 3)
-            session.loadDetails = { _ in [:] }
-            let named = try XCTUnwrap(session.currentAsset?.id)
-            session.swipeLeft()
-            XCTAssertEqual(session.undoMark(for: named), .undone)
-            switch next {
-            case .delete: session.swipeLeft()
-            case .keep: session.swipeRight()
-            case .skip: session.skip()
-            case .album: return XCTFail("An album decision requires its picker")
-            }
-            XCTAssertEqual(session.currentIndex, 1)
-            XCTAssertEqual(session.undoStack.map(\.asset.id), [named])
-            XCTAssertEqual(session.pendingDeletionIds, next == .delete ? [named] : [])
-            let expected: SwipeDecision = next == .delete ? .deleted : next == .keep ? .kept : .skipped
-            XCTAssertEqual(session.undoStack.last?.decision, expected)
         }
     }
 

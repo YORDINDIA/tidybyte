@@ -554,7 +554,6 @@
     <string name="manage_apps_system_storage">Gestionar apps y almacenamiento del sistema</string>
     <string name="mark_as_deleted">Marcar como eliminado</string>
     <string name="marked_for_deletion">Marcada para eliminación</string>
-    <string name="marked_for_deletion_nothing_is_deleted_until_you_confirm_at">Marcado para eliminación. No se elimina nada hasta que lo confirmes al final.</string>
     <string name="marks_every_photo_in_this_group_for_deletion_except_the_one">Marca para eliminación todas las fotos de este grupo, excepto la que conservas</string>
     <string name="marks_this_photo_for_deletion_and_shows_the_next_one">Marca esta foto para eliminación y muestra la siguiente</string>
     <string name="max_x">Máx. %s</string>
@@ -862,7 +861,6 @@
     <string name="tell_us_what_got_in_the_way">Cuéntanos qué te lo impidió.</string>
     <string name="text_photos">Fotos con texto</string>
     <string name="thanks_for_the_support">Gracias por el apoyo</string>
-    <string name="that_photo_can_t_be_undone_anymore">Ya no puedes deshacer esa foto.</string>
     <string name="the_best_copy_of_each_group_will_be_kept">Se conservará la mejor copia de cada grupo.</string>
     <string name="the_best_photo_from_each_group_will_be_kept">Se conservará la mejor foto de cada grupo.</string>
     <string name="the_compressed_copy_is_missing_from_your_library">La copia comprimida no está en tu fototeca.</string>
@@ -912,7 +910,6 @@
     <string name="try_a_different_search_term">Prueba otro término de búsqueda.</string>
     <string name="unable_to_load_quota">No se pudo cargar la cuota.</string>
     <string name="undo">Deshacer</string>
-    <string name="undo_your_newer_actions_first_to_reach_that_photo">Deshaz primero las acciones más recientes para llegar a esa foto.</string>
     <string name="unknown">Desconocido</string>
     <string name="unknown_error">Error desconocido</string>
     <string name="unmarks_every_photo_in_this_group">Desmarca todas las fotos de este grupo</string>

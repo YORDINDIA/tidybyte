@@ -100,18 +100,21 @@ class SwipeSessionTest {
         assertEquals(mapOf(keys[0] to DeckDecision.Marked), decisions())
         assertTrue(h.deck.swipedKeys().isEmpty())
         assertEquals(listOf(keys[0]), vm.pending)
-        assertTrue((vm.notice as SessionNotice.Marked).long)
         assertTrue(h.mutations.calls.isEmpty())
     }
 
     @Test
-    fun theFirstThreeMarkToastsExplainTheRuleThenTheShortOneShows() = runTest {
+    fun aMarkShowsNoSnackbarAndTheActionRowUndoUnmarksIt() = runTest {
         val vm = harness().started()
-        val long = (1..4).map {
+        repeat(4) {
             vm.swipe(DeckAction.Delete)
-            (vm.notice as SessionNotice.Marked).long
+            // The banner covered the next card's badges, Favorite among them.
+            assertNull(vm.notice)
         }
-        assertEquals(listOf(true, true, true, false), long)
+        vm.undo()!!.join()
+        assertEquals(keys.take(3), vm.pending)
+        assertEquals(keys[3], vm.top.key)
+        assertNull(vm.notice)
     }
 
     @Test
@@ -275,25 +278,6 @@ class SwipeSessionTest {
         assertNull(vm.undo())
         first.join()
         assertEquals(listOf(UndoStep(keys[0], DeckDecision.Keep)), vm.history)
-    }
-
-    @Test
-    fun theToastUndoOfAnOlderMarkAsksForTheNewerStepsFirst() = runTest {
-        val vm = harness().started()
-        vm.swipe(DeckAction.Delete)
-        vm.swipe(DeckAction.Keep)
-        assertNull(vm.undoMark(keys[0]))
-        assertSame(SessionNotice.OutOfOrder, vm.notice)
-        assertEquals(listOf(keys[0]), vm.pending)
-    }
-
-    @Test
-    fun theToastUndoOfTheNewestMarkUnmarksIt() = runTest {
-        val vm = harness().started()
-        vm.swipe(DeckAction.Delete)
-        vm.undoMark(keys[0])!!.join()
-        assertTrue(vm.pending.isEmpty())
-        assertEquals(keys[0], vm.top.key)
     }
 
     // Commit (PRD §2.5 steps 4, 5) and the safety contract

@@ -504,14 +504,6 @@ private fun NoticeEffect(vm: SwipeSessionViewModel, snackbar: SnackbarHostState)
         if (notice == null) return@LaunchedEffect
         snackbar.currentSnackbarData?.dismiss()
         when (notice) {
-            is SessionNotice.Marked -> {
-                val text = resources.getString(
-                    if (notice.long) R.string.marked_for_deletion_nothing_is_deleted_until_you_confirm_at else R.string.marked_for_deletion,
-                )
-                val answer = snackbar.showSnackbar(text, resources.getString(R.string.undo), duration = SnackbarDuration.Long)
-                vm.consume(notice)
-                if (answer == SnackbarResult.ActionPerformed) vm.undoMark(notice.key)
-            }
             is SessionNotice.Deleted -> {
                 val batch = notice.outcome.notice
                 val text = deletedText(resources, notice)
@@ -535,11 +527,10 @@ private fun NoticeEffect(vm: SwipeSessionViewModel, snackbar: SnackbarHostState)
 }
 
 private fun simpleText(res: Resources, notice: SessionNotice): String = when (notice) {
-    SessionNotice.CantUndo -> res.getString(R.string.that_photo_can_t_be_undone_anymore)
-    SessionNotice.OutOfOrder -> res.getString(R.string.undo_your_newer_actions_first_to_reach_that_photo)
+    SessionNotice.CantUndo -> res.getString(R.string.swipe_cant_undo_photo)
     SessionNotice.MoveBackCancelled -> res.getString(R.string.swipe_move_back_cancelled)
     is SessionNotice.UndoFailed -> res.getString(R.string.failed_to_undo_album_change_x, notice.reason)
-    is SessionNotice.Marked, is SessionNotice.Deleted -> error("shown by NoticeEffect")
+    is SessionNotice.Deleted -> error("shown by NoticeEffect")
 }
 
 /** PRD §2.5 step 5: the problem first, else "Moved N items to trash"; then the changed-file notes. Null = nothing. */

@@ -505,7 +505,6 @@
     <string name="manage_apps_system_storage">యాప్లు &amp; సిస్టమ్ నిల్వను నిర్వహించండి</string>
     <string name="mark_as_deleted">తొలగించినట్టు గుర్తించు</string>
     <string name="marked_for_deletion">తొలగించడానికి గుర్తించబడింది</string>
-    <string name="marked_for_deletion_nothing_is_deleted_until_you_confirm_at">తొలగింపు కోసం గుర్తించబడింది. చివర్లో మీరు నిర్ధారించే వరకు ఏదీ తొలగించబడదు.</string>
     <string name="marks_every_photo_in_this_group_for_deletion_except_the_one">ఉంచే ఫోటో తప్ప, ఈ సమూహంలోని అన్ని ఫోటోలను తొలగించడానికి గుర్తిస్తుంది</string>
     <string name="marks_this_photo_for_deletion_and_shows_the_next_one">ఈ ఫోటోను తొలగించడానికి గుర్తించి తదుపరిది చూపిస్తుంది</string>
     <string name="max_x">గరిష్ఠం %s</string>
@@ -813,7 +812,6 @@
     <string name="tell_us_what_got_in_the_way">ఏది అడ్డుపడిందో మాకు చెప్పండి.</string>
     <string name="text_photos">టెక్స్ట్ ఫోటోలు</string>
     <string name="thanks_for_the_support">మద్దతుకు ధన్యవాదాలు</string>
-    <string name="that_photo_can_t_be_undone_anymore">ఆ ఫోటోను ఇక వెనక్కి తీసుకోలేరు.</string>
     <string name="the_best_copy_of_each_group_will_be_kept">ప్రతి గ్రూప్‌లోని ఉత్తమ కాపీ ఉంచబడుతుంది.</string>
     <string name="the_best_photo_from_each_group_will_be_kept">ప్రతి సమూహం నుండి ఉత్తమ ఫోటో ఉంచబడుతుంది.</string>
     <string name="the_compressed_copy_is_missing_from_your_library">కుదించిన కాపీ మీ లైబ్రరీలో లేదు.</string>
@@ -862,7 +860,6 @@
     <string name="try_a_different_search_term">వేరే శోధన పదాన్ని ప్రయత్నించండి.</string>
     <string name="unable_to_load_quota">కోటాను లోడ్ చేయడం సాధ్యం కాలేదు.</string>
     <string name="undo">అన్డూ</string>
-    <string name="undo_your_newer_actions_first_to_reach_that_photo">ఆ ఫోటోకు చేరుకోవడానికి ముందు మీ కొత్త చర్యలను వెనక్కి తీసుకోండి.</string>
     <string name="unknown">తెలియదు</string>
     <string name="unknown_error">తెలియని లోపం</string>
     <string name="unmarks_every_photo_in_this_group">ఈ సమూహంలోని అన్ని ఫోటోల గుర్తును తీసివేస్తుంది</string>

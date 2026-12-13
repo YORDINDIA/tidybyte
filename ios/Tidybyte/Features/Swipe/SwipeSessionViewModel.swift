@@ -668,21 +668,6 @@ final class SwipeSessionViewModel {
         advance()
     }
 
-    enum MarkedPhotoUndo {
-        case undone, unavailable, newerAction, busy
-    }
-
-    /// Toast Undo names one photo. Check and remove its mark in the same
-    /// main-actor turn so a newer swipe cannot become the action being undone.
-    func undoMark(for id: String) -> MarkedPhotoUndo {
-        guard isPendingDeletion(id),
-              undoStack.contains(where: { $0.asset.id == id && $0.decision == .deleted }) else { return .unavailable }
-        guard let last = undoStack.last, last.decision == .deleted, last.asset.id == id else { return .newerAction }
-        guard !isPerformingMutation, !showAlbumPicker, !isDeletingBatch else { return .busy }
-        undoDeletion(last.asset)
-        return .undone
-    }
-
     private func undoDeletion(_ asset: AssetSummary) {
         undoStack.removeLast()
         // A partial commit may already have deleted this card.
