@@ -32,7 +32,7 @@ test("site.js escapes key lookups safely and handles RTL carousel scroll offsets
 
 test("HomeMain keeps H1/H2 as unified sentences and og-cards bundles Inter font", () => {
   const home = readFileSync(join(root, "src/components/HomeMain.astro"), "utf8");
-  assert.ok(home.includes("The best free storage cleaner for iPhone and Mac."), "H1 is a single translatable sentence");
+  assert.ok(home.includes("The free cleaner for iPhone, Android, and desktop."), "H1 is a single translatable sentence");
   assert.ok(home.includes("Clean your library in minutes."), "bottom CTA H2 is a single translatable sentence");
   const og = readFileSync(join(root, "scripts/og-cards.mjs"), "utf8");
   assert.ok(og.includes("inter-var-latin.woff2"), "og-cards bundles self-hosted Inter font");

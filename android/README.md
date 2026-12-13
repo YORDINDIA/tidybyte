@@ -7,6 +7,12 @@ Jetpack Compose and Material 3. It is in development and is not on Google Play y
 
 Everything runs on the phone. The release build (`standard`) has no network permission.
 
+## Download
+
+Open the [latest successful Android APK workflow run](https://github.com/YORDINDIA/tidybyte/actions/workflows/android-apk.yml),
+then download the `tidybyte-android-apk` artifact. This is an unsigned release APK for Android 11
+or newer. Enable installation from the source you use to open the downloaded APK.
+
 This folder is `android/` in the monorepo. It builds on its own. Run every command from inside it.
 
 ## Requirements
