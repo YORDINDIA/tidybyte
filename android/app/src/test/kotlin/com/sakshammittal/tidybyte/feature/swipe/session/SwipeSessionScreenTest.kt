@@ -246,7 +246,8 @@ class SwipeSessionScreenTest {
         save("after_mark")
         composeRule.onAllNodes(hasText(text(R.string.marked_for_deletion))).fetchSemanticsNodes().let { assertTrue(it.isEmpty()) }
         assertNull(vm.notice)
-        composeRule.onNodeWithText(text(R.string.undo), useUnmergedTree = true).performClick()
+        // The action-row Undo: its circle carries the name, the visible label is hidden from semantics.
+        composeRule.onNodeWithContentDescription(text(R.string.undo)).performClick()
         await { vm.pending.isEmpty() }
         composeRule.onNodeWithText(text(R.string.n_of_n, 1, 4)).assertIsDisplayed()
     }
