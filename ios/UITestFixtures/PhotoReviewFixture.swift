@@ -35,7 +35,7 @@ struct PhotoReviewFixture: View {
             } else if let model {
                 Text(verbatim: "Kept \(model.sessionStats.keptCount), marked \(model.pendingDeletionIds.count)")
                     .accessibilityIdentifier("keyboard-result")
-                SwipeCardDeck(viewModel: model, onUndoHint: { _ in })
+                SwipeCardDeck(viewModel: model)
                     .environment(\.layoutDirection, isRightToLeft ? .rightToLeft : .leftToRight)
             } else {
                 Button {
