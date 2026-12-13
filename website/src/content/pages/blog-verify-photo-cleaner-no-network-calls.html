@@ -1,0 +1,130 @@
+  <!-- BLOG_HEADER -->
+
+  <p class="lede mt-5">You can verify a photo cleaner&rsquo;s network use without trust alone. Read the source code for network paths, check the permissions the app requests, confirm there are no third-party SDKs, and read the App Store privacy label. For TidyByte, core iPhone-library cleanup runs on your device and photos are not sent to a TidyByte server.</p>
+
+  <!-- BLOG_HERO -->
+
+  <!-- BLOG_TOC -->
+
+
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="container-prose mx-auto max-w-prose pt-6 text-sm text-muted">
+      <ol class="flex items-center gap-1.5">
+        <li><a href="/" class="hover:text-ink">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href="/blog" class="hover:text-ink">Blog</a></li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page" class="text-muted">{{BLOG_HEADING}}</li>
+      </ol>
+    </nav>
+
+    <!-- Article -->
+    <article data-blog-prose>
+
+      
+
+      
+
+      <!-- Section 1 -->
+      <h2 id="verify-photo-cleaner-no-network-calls-section-1">What &ldquo;No Network Calls&rdquo; Should Mean</h2>
+
+      <p>A photo cleaner with no network calls for core cleanup does not send your photos to a server. It reads and analyzes files on your device. It deletes files only after you confirm each action.</p>
+
+      <p>TidyByte follows this rule for core iPhone-library cleanup. Local analysis, duplicate detection, and compression run on-device. TidyByte operates no server that receives your photos. One optional path is separate: in builds with Google Photos enabled, the app connects directly to Google when you choose that source. That connection is not a TidyByte server.</p>
+
+      <p>The steps below show you how to audit any photo cleaner. They also show you how to audit TidyByte, because its source code is public. Our post on an <a href="/blog/open-source-iphone-photo-cleaner" class="link hover:underline">open source iPhone photo cleaner</a> explains why public code matters.</p>
+
+      <!-- Section 2 -->
+      <h2 id="verify-photo-cleaner-no-network-calls-section-2">Audit the App in Four Steps</h2>
+
+      <h3>Step 1: Read the source code for network paths</h3>
+
+      <p>Search the code for network entry points such as <code class="text-ink">URLSession</code> and <code class="text-ink">URLRequest</code>. Read each result. Note the destination it connects to and the action that triggers it. For TidyByte, the network code serves the optional Google Photos source. It connects directly to Google for sign-in and for actions you choose in enabled builds. Local library code uses Apple&rsquo;s PhotoKit on your device.</p>
+
+      <h3>Step 2: Check the permissions the app requests</h3>
+
+      <p>A photo cleaner needs access to your photo library to do its work. Check that the request matches the task. Core cleanup in TidyByte needs no account. If an app asks for data that the task does not need, such as contacts or precise location for a local duplicate scan, treat that request as a reason to ask questions.</p>
+
+      <h3>Step 3: Confirm there are no third-party SDKs</h3>
+
+      <p>Look for dependency files and SDK folders in the project. Analytics, advertising, and crash-reporting SDKs are common sources of network calls. TidyByte uses Apple frameworks only and includes no third-party SDKs for ads or analytics. Fewer SDKs mean fewer destinations to audit.</p>
+
+      <h3>Step 4: Read the App Store privacy label</h3>
+
+      <p>Open the app&rsquo;s App Store page and read the privacy label. TidyByte&rsquo;s label states &ldquo;Data Not Collected&rdquo;. Compare the label with the source code and the permissions. The label is a statement by the developer. The code is evidence you can read yourself. Both should agree.</p>
+
+      <!-- Section 3 -->
+      <h2 id="verify-photo-cleaner-no-network-calls-section-3">Watch Network Traffic on a Mac</h2>
+
+      <p>Source code shows what an app can do. A network monitor shows what a device does while the app runs. On a Mac, open a network monitor before you start a cleanup session. Note the connection destinations you see during core cleanup.</p>
+
+      <p>For core local cleanup, you should see no connection to a TidyByte server, because TidyByte operates none. If you use the optional Google Photos source in an enabled build, connections go directly to Google for that task. Connections to unknown advertising or analytics destinations are a sign to stop and re-read the privacy label and the source.</p>
+
+      <p>Repeat the check on a second session. Compare the destinations from both sessions. A stable result is easier to trust than a long list of changing destinations.</p>
+
+      <p>Run the monitor check with the app idle as well. Note any connection that occurs before you start a task. A connection at launch deserves the same source-code check as a connection during cleanup.</p>
+
+      <h3>Record what each check shows</h3>
+
+      <p>Write down the destination, the step that triggered it, and the code path you found for it. A short record makes the second session easier to compare. It also shows you which claims still lack evidence.</p>
+
+      <!-- Section 4 -->
+      <h2 id="verify-photo-cleaner-no-network-calls-section-4">What a Clean Audit Result Looks Like</h2>
+
+      <p>A clean result has four parts. The source shows no server path for core cleanup. The permissions match the task. No third-party SDKs send data elsewhere. The App Store privacy label matches the code.</p>
+
+      <p>TidyByte is free, with no paid tier, no ads, and no account for core cleanup. Read the <a href="/privacy" class="link hover:underline">TidyByte privacy policy</a> for the written statement, and use the <a href="/support" class="link hover:underline">support page</a> if a check raises a question you cannot answer from the code.</p>
+
+      <p>Keep one rule in every audit. A claim is not a check. Read the code, read the label, and watch the traffic. Close the gap between the claim and the evidence before you grant photo library access.</p>
+
+      <!-- Section 5 -->
+      <h2 id="verify-photo-cleaner-no-network-calls-section-5">When a Check Fails</h2>
+
+      <p>Stop the audit at the first failed check. Do not grant photo library access until you can explain the result. An unknown destination, an unused permission, or a third-party SDK each needs an answer from the developer or the code.</p>
+
+      <h3>Ask for the missing evidence</h3>
+
+      <p>Ask the developer to point to the code path, the permission reason, and the privacy label entry for that item. A clear answer names the destination and the trigger. A vague answer leaves the gap open.</p>
+
+      <p>Contact TidyByte through the <a href="/support" class="link hover:underline">support page</a> if a check in this post raises a question about TidyByte itself. We will point you to the relevant code path or policy section.</p>
+
+      <h3>Decide after the answer</h3>
+
+      <p>Use the answer to finish the audit or to stop it. A named destination with a matching code path closes the check. An unexplained destination leaves the audit open, and the app should not get photo library access.</p>
+
+      <p>Record the final result with your notes from the traffic check. The record shows which evidence supports each claim. You can repeat the same audit after any major app update.</p>
+
+      <p>Keep the record with the app version you tested. Code and labels can change between versions.</p>
+
+      <!-- FAQ Section -->
+      <h2 id="faq">Frequently Asked Questions</h2>
+
+      <div class="mt-6 space-y-4">
+            <details data-blog-faq>
+      <summary>How can I verify a photo cleaner makes no network calls?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">Read the source code for network paths, check the permissions the app requests, confirm there are no third-party SDKs, and read the App Store privacy label. Then watch network traffic during a cleanup session and compare the destinations with the code.</p>
+    </details>
+
+            <details data-blog-faq>
+      <summary>Does TidyByte send photos to a server?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">No. Core iPhone-library cleanup runs on your device, and TidyByte operates no server that receives photos. In builds with Google Photos enabled, the optional Google Photos source connects directly to Google when you use it.</p>
+    </details>
+
+            <details data-blog-faq>
+      <summary>What does the App Store privacy label "Data Not Collected" mean?</summary>
+      <p class="muted mt-3 text-base leading-relaxed">It is the developer statement shown on the app&rsquo;s App Store page. Treat it as one part of an audit. Confirm it against the source code, the permissions, and the network traffic you observe.</p>
+    </details>
+      </div>
+
+      <!-- CTA Card -->
+      <section data-blog-download class="clay-card mt-12 p-6 sm:p-8 text-center">
+        <h2>Clean photos on your device, with code you can read</h2>
+        <p>TidyByte is free, open source, and has no ads or account for core cleanup.</p>
+        <a href="/blog/open-source-iphone-photo-cleaner" class="btn-ghost">Why open source matters</a>
+      </section>
+
+    </article>
+  
+  <!-- BLOG_RELATED -->
+</article>
+  </main>

@@ -16,9 +16,9 @@ export function blogArticleScript(meta) {
     description: blog.schemaDescription ?? meta.description,
     datePublished: meta.datePublished,
     dateModified: meta.dateModified,
-    author: { '@type': 'Organization', name: 'TidyByte', url: 'https://tidybyte.site' },
+    author: { '@type': 'Person', '@id': 'https://yord.si/#person', name: 'YORD.si', url: 'https://yord.si/' },
     publisher: {
-      '@type': 'Organization', name: 'TidyByte', url: 'https://tidybyte.site',
+      '@type': 'Organization', '@id': 'https://tidybyte.site/#org', name: 'TidyByte', url: 'https://tidybyte.site',
       logo: { '@type': 'ImageObject', url: 'https://tidybyte.site/assets/img/icon-1024.png', width: 1024, height: 1024 },
     },
     mainEntityOfPage: { '@type': 'WebPage', url: meta.canonical },

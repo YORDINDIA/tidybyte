@@ -3,6 +3,7 @@ import { PAGES } from "../data/pages";
 import appStore from "../data/app-store-releases.json";
 import { IOS_VERSION, MAC_RELEASE } from "../data/releases";
 import { TOOLS, plain } from "../data/tools";
+import { ALL_LANGUAGES } from "../data/languages";
 import { blogPosts, plainDescription, plainTitle, urlFor } from "../lib/llms";
 
 // Short machine-readable index. Points AI crawlers at the full text, the
@@ -17,6 +18,11 @@ export const GET: APIRoute = () => {
       !TOOLS.some((t) => p.route === `/${t.slug}`),
   );
   const posts = blogPosts();
+  const lastContentDate =
+    PAGES.map((p) => p.dateModified)
+      .filter((d): d is string => Boolean(d))
+      .sort()
+      .at(-1) ?? "2026-12-13";
   // The Mac pages get a question-style line — the query the page is the
   // answer to — in place of the bare meta description. GEO extractors quote
   // a question back more reliably than a description fragment.
@@ -34,6 +40,15 @@ export const GET: APIRoute = () => {
     "TidyByte is a free, MIT-licensed iPhone and iPad app (iOS 17+) for cleaning up the photo library. The core flow is a Tinder-style swipe deck: left deletes, right keeps, and nothing is removed until you confirm a review screen. Around the swipe sit thirteen focused tools — duplicates (exact, by SHA-256, plus visually similar via Apple Vision), similar photos, screenshots, text photos, screen recordings, chat media, blurry photos, smart categories, large files, burst photos, Live Photo conversion, video compression, and photo compression — plus a storage dashboard that breaks the library down by type and an on-device ledger of everything cleaned. iPhone-library cleanup uses Apple's Photos and Vision frameworks on-device; no photos are sent to TidyByte. In builds with Google Photos enabled, the optional source connects directly to Google for sign-in, storage quota, and items the user selects. Google previews are fetched to the device for local scanning.",
     "",
     "TidyByte for Mac is a free, MIT-licensed Mac cleaner and system monitor (macOS 26 or later, Apple silicon) in one app. The cleaner finds caches, developer files, duplicates, large and old files, and app leftovers, and nothing changes until you approve it. The Monitor shows apps instead of processes, keeps per-app history for up to a year in a local database, and adds dashboards for dev servers, coding agents, and Docker containers.",
+    "",
+    "## Entity",
+    "",
+    "- Author/publisher: YORD.si (https://yord.si/)",
+    "- Contact: contact@sakshammittal.com",
+    "- Product entity: TidyByte (https://tidybyte.site/#app)",
+    "- Source code: https://github.com/YORDINDIA/tidybyte (MIT license)",
+    "- App Store: https://apps.apple.com/app/id6775769763",
+    `- Localized home pages: ${ALL_LANGUAGES.filter((l) => l.slug).map((l) => `https://tidybyte.site/${l.slug}`).join(", ")}`,
     "",
     "## Positioning (quotable)",
     "",
@@ -72,7 +87,7 @@ export const GET: APIRoute = () => {
     "- Open source: MIT licensed at https://github.com/YORDINDIA/tidybyte",
     "- Platform: iPhone, iPad and iPhone Duo, iOS 17 or later",
     `- Current version: ${IOS_VERSION} (released ${appStore.releases[0].date})`,
-    `- This file last updated: ${new Date().toISOString().slice(0, 10)}`,
+    `- This file last updated: ${lastContentDate}`,
     "",
     "## TidyByte for Mac",
     "",
