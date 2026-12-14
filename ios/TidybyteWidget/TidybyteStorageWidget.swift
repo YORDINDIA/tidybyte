@@ -48,12 +48,12 @@ struct TidybyteStorageWidget: Widget {
 
 extension View {
     /// Both widgets run outside the app. Read its language override from the
-    /// App Group, keeping the device region for number and date formatting.
+    /// App Group. Preserve explicit regional choices for text as LanguageStore does.
     func widgetLanguage() -> some View {
         let language = LanguagePreferenceStore.stored()
         let resolved = language ?? AppLanguage.matchingDeviceLanguage()
         return self
-            .environment(\.locale, Formatters.locale(for: language))
+            .environment(\.locale, language?.regionalTextLocale ?? Formatters.locale(for: language))
             .environment(\.layoutDirection, resolved?.isRightToLeft == true ? .rightToLeft : .leftToRight)
     }
 }

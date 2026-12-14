@@ -1,3 +1,4 @@
+import Combine
 import UIKit
 
 @MainActor
@@ -16,7 +17,10 @@ final class ShortcutAppDelegate: NSObject, UIApplicationDelegate {
 }
 
 @MainActor
-final class ShortcutSceneDelegate: NSObject, UIWindowSceneDelegate {
+final class ShortcutSceneDelegate: NSObject, UIWindowSceneDelegate, ObservableObject {
+    // SwiftUI injects this delegate into the environment of the receiving window.
+    let pendingShortcut = PendingRoute()
+
     func scene(
         _ scene: UIScene,
         willConnectTo session: UISceneSession,
@@ -46,7 +50,7 @@ final class ShortcutSceneDelegate: NSObject, UIWindowSceneDelegate {
         case "\(bundleID).largeFiles": link = .cleanupTool(.largeFiles)
         default: return false
         }
-        PendingRoute.shared.link = link
+        pendingShortcut.link = link
         return true
     }
 }
