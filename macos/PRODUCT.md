@@ -4,7 +4,7 @@
 
 ## Platform
 
-Native macOS application, SwiftUI (macOS 26 Liquid Glass), Apple silicon (`arm64`), macOS 26 and later. Ships in 21 languages including RTL Arabic and Hebrew with a live in-app switcher.
+Native macOS application, SwiftUI (macOS 26 Liquid Glass), Apple silicon (`arm64`), macOS 26 and later. Ships in 25 locales including RTL Arabic and Hebrew with a live in-app switcher.
 
 ## Users and purpose
 

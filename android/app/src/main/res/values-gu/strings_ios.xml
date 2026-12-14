@@ -505,7 +505,6 @@
     <string name="manage_apps_system_storage">એપ્સ અને સિસ્ટમ સ્ટોરેજનું સંચાલન કરો</string>
     <string name="mark_as_deleted">કાઢી નાખેલા તરીકે ચિહ્નિત કરો</string>
     <string name="marked_for_deletion">કાઢી નાખવા માટે ચિહ્નિત</string>
-    <string name="marked_for_deletion_nothing_is_deleted_until_you_confirm_at">કાઢી નાખવા માટે ચિહ્નિત. તમે અંતે પુષ્ટિ કરો ત્યાં સુધી કંઈ કાઢી નાખવામાં આવતું નથી.</string>
     <string name="marks_every_photo_in_this_group_for_deletion_except_the_one">આ જૂથના બધા ફોટા કાઢી નાખવા ચિહ્નિત કરે છે, રાખવાના ફોટા સિવાય</string>
     <string name="marks_this_photo_for_deletion_and_shows_the_next_one">આ ફોટો કાઢી નાખવા ચિહ્નિત કરે છે અને આગલો બતાવે છે</string>
     <string name="max_x">મહત્તમ %s</string>
@@ -815,7 +814,6 @@
     <string name="tell_us_what_got_in_the_way">કઈ વસ્તુ અડચણરૂપ બની તે જણાવો.</string>
     <string name="text_photos">લખાણવાળા ફોટા</string>
     <string name="thanks_for_the_support">ટેકા બદલ આભાર</string>
-    <string name="that_photo_can_t_be_undone_anymore">એ ફોટો હવે પૂર્વવત્ કરી શકાશે નહીં.</string>
     <string name="the_best_copy_of_each_group_will_be_kept">દરેક જૂથની શ્રેષ્ઠ નકલ રાખવામાં આવશે.</string>
     <string name="the_best_photo_from_each_group_will_be_kept">દરેક જૂથમાંથી શ્રેષ્ઠ ફોટો રાખવામાં આવશે.</string>
     <string name="the_compressed_copy_is_missing_from_your_library">કોમ્પ્રેસ કરેલી કૉપી તમારી લાઇબ્રેરીમાં નથી.</string>
@@ -864,7 +862,6 @@
     <string name="try_a_different_search_term">અલગ શોધ શબ્દ અજમાવો.</string>
     <string name="unable_to_load_quota">ક્વોટા લોડ કરવામાં અસમર્થ.</string>
     <string name="undo">પૂર્વવત્ કરો</string>
-    <string name="undo_your_newer_actions_first_to_reach_that_photo">એ ફોટો સુધી પહોંચવા પહેલાં તમારી નવી ક્રિયાઓ પૂર્વવત્ કરો.</string>
     <string name="unknown">અજાણ્યું</string>
     <string name="unknown_error">અજાણી ભૂલ</string>
     <string name="unmarks_every_photo_in_this_group">આ જૂથના બધા ફોટાનું ચિહ્ન દૂર કરે છે</string>

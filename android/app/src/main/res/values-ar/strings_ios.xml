@@ -701,7 +701,6 @@
     <string name="manage_apps_system_storage">إدارة التطبيقات وتخزين النظام</string>
     <string name="mark_as_deleted">تحديد كمحذوف</string>
     <string name="marked_for_deletion">محددة للحذف</string>
-    <string name="marked_for_deletion_nothing_is_deleted_until_you_confirm_at">تم وضع علامة للحذف. لن يُحذف شيء حتى تؤكد في النهاية.</string>
     <string name="marks_every_photo_in_this_group_for_deletion_except_the_one">يحدد كل الصور في هذه المجموعة للحذف، باستثناء الصورة التي ستحتفظ بها</string>
     <string name="marks_this_photo_for_deletion_and_shows_the_next_one">يحدد هذه الصورة للحذف ويعرض التالية</string>
     <string name="max_x">الحد الأقصى %s</string>
@@ -1011,7 +1010,6 @@
     <string name="tell_us_what_got_in_the_way">أخبرنا بما أعاقك.</string>
     <string name="text_photos">صور النصوص</string>
     <string name="thanks_for_the_support">شكرًا لدعمك</string>
-    <string name="that_photo_can_t_be_undone_anymore">لم يعد ممكنًا التراجع عن هذه الصورة.</string>
     <string name="the_best_copy_of_each_group_will_be_kept">سيُحتفظ بأفضل نسخة من كل مجموعة.</string>
     <string name="the_best_photo_from_each_group_will_be_kept">سيتم الاحتفاظ بأفضل صورة من كل مجموعة.</string>
     <string name="the_compressed_copy_is_missing_from_your_library">النسخة المضغوطة مفقودة من مكتبتك.</string>
@@ -1064,7 +1062,6 @@
     <string name="try_a_different_search_term">جرّب عبارة بحث أخرى.</string>
     <string name="unable_to_load_quota">تعذر تحميل الحصة.</string>
     <string name="undo">تراجع</string>
-    <string name="undo_your_newer_actions_first_to_reach_that_photo">تراجع عن إجراءاتك الأحدث أولًا للوصول إلى هذه الصورة.</string>
     <string name="unknown">غير معروف</string>
     <string name="unknown_error">خطأ غير معروف</string>
     <string name="unmarks_every_photo_in_this_group">يلغي تحديد كل الصور في هذه المجموعة</string>

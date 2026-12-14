@@ -25,6 +25,7 @@ export const LANGUAGES = [
   'en', 'hi', 'bn', 'ta', 'te', 'mr', 'gu', 'kn', 'ml', 'pa',
   'es', 'fr', 'de', 'pt-BR', 'it', 'ja', 'ko', 'zh-Hans', 'ru', 'ar', 'he',
   'zh-Hant', 'id', 'vi', 'th', 'tr', 'pl', 'nl', 'uk', 'ms', 'ro', 'cs', 'el', 'sv', 'ur', 'or',
+  'en-AU', 'en-CA', 'en-GB', 'fr-CA',
 ];
 
 /**

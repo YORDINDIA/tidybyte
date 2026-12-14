@@ -456,7 +456,6 @@
     <string name="manage_apps_system_storage">앱 및 시스템 저장 공간 관리</string>
     <string name="mark_as_deleted">삭제로 표시</string>
     <string name="marked_for_deletion">삭제 표시됨</string>
-    <string name="marked_for_deletion_nothing_is_deleted_until_you_confirm_at">삭제 대상으로 표시했습니다. 마지막에 확인하기 전까지는 아무것도 삭제되지 않습니다.</string>
     <string name="marks_every_photo_in_this_group_for_deletion_except_the_one">남길 사진을 제외하고 이 그룹의 모든 사진을 삭제 대상으로 표시합니다</string>
     <string name="marks_this_photo_for_deletion_and_shows_the_next_one">이 사진을 삭제 대상으로 표시하고 다음 항목을 표시합니다</string>
     <string name="max_x">최대 %s</string>
@@ -766,7 +765,6 @@
     <string name="tell_us_what_got_in_the_way">어떤 점이 불편했는지 알려 주세요.</string>
     <string name="text_photos">텍스트 사진</string>
     <string name="thanks_for_the_support">응원해 주셔서 감사합니다</string>
-    <string name="that_photo_can_t_be_undone_anymore">그 사진은 더 이상 되돌릴 수 없습니다.</string>
     <string name="the_best_copy_of_each_group_will_be_kept">각 그룹에서 가장 좋은 복사본은 유지됩니다.</string>
     <string name="the_best_photo_from_each_group_will_be_kept">각 그룹에서 가장 좋은 사진이 남겨집니다.</string>
     <string name="the_compressed_copy_is_missing_from_your_library">압축된 복사본이 사진 보관함에 없습니다.</string>
@@ -814,7 +812,6 @@
     <string name="try_a_different_search_term">다른 검색어를 입력해 보세요.</string>
     <string name="unable_to_load_quota">저장 공간 할당량을 불러올 수 없습니다.</string>
     <string name="undo">실행 취소</string>
-    <string name="undo_your_newer_actions_first_to_reach_that_photo">해당 사진으로 돌아가려면 최근 작업부터 먼저 되돌려야 합니다.</string>
     <string name="unknown">알 수 없음</string>
     <string name="unknown_error">알 수 없는 오류</string>
     <string name="unmarks_every_photo_in_this_group">이 그룹의 모든 사진 표시를 해제합니다</string>

@@ -554,7 +554,6 @@
     <string name="manage_apps_system_storage">Gerenciar apps e armazenamento do sistema</string>
     <string name="mark_as_deleted">Marcar como apagado</string>
     <string name="marked_for_deletion">Marcado para exclusão</string>
-    <string name="marked_for_deletion_nothing_is_deleted_until_you_confirm_at">Marcado para exclusão. Nada é apagado até você confirmar no final.</string>
     <string name="marks_every_photo_in_this_group_for_deletion_except_the_one">Marca para exclusão todas as fotos deste grupo, exceto a que você vai manter</string>
     <string name="marks_this_photo_for_deletion_and_shows_the_next_one">Marca esta foto para exclusão e mostra a próxima</string>
     <string name="max_x">Máx. %s</string>
@@ -864,7 +863,6 @@
     <string name="tell_us_what_got_in_the_way">Conte o que atrapalhou.</string>
     <string name="text_photos">Fotos com texto</string>
     <string name="thanks_for_the_support">Obrigado pelo apoio</string>
-    <string name="that_photo_can_t_be_undone_anymore">Você não pode mais desfazer essa foto.</string>
     <string name="the_best_copy_of_each_group_will_be_kept">A melhor cópia de cada grupo será mantida.</string>
     <string name="the_best_photo_from_each_group_will_be_kept">A melhor foto de cada grupo será mantida.</string>
     <string name="the_compressed_copy_is_missing_from_your_library">A cópia comprimida não está na sua biblioteca.</string>
@@ -914,7 +912,6 @@
     <string name="try_a_different_search_term">Tente outro termo de busca.</string>
     <string name="unable_to_load_quota">Não foi possível carregar a cota.</string>
     <string name="undo">Desfazer</string>
-    <string name="undo_your_newer_actions_first_to_reach_that_photo">Desfaça primeiro as ações mais recentes para chegar a essa foto.</string>
     <string name="unknown">Desconhecido</string>
     <string name="unknown_error">Erro desconhecido</string>
     <string name="unmarks_every_photo_in_this_group">Desmarca todas as fotos deste grupo</string>

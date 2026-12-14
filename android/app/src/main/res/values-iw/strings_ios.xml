@@ -554,7 +554,6 @@
     <string name="manage_apps_system_storage">ניהול אפליקציות ואחסון המערכת</string>
     <string name="mark_as_deleted">סמן כנמחק</string>
     <string name="marked_for_deletion">סומנו למחיקה</string>
-    <string name="marked_for_deletion_nothing_is_deleted_until_you_confirm_at">סומן למחיקה. שום דבר לא יימחק עד שתאשר בסוף.</string>
     <string name="marks_every_photo_in_this_group_for_deletion_except_the_one">מסמן למחיקה את כל התמונות בקבוצה זו, חוץ מהתמונה שנשמרת</string>
     <string name="marks_this_photo_for_deletion_and_shows_the_next_one">מסמן תמונה זו למחיקה ומציג את הבאה</string>
     <string name="max_x">מקסימום %s</string>
@@ -864,7 +863,6 @@
     <string name="tell_us_what_got_in_the_way">ספר לנו מה הפריע.</string>
     <string name="text_photos">תמונות טקסט</string>
     <string name="thanks_for_the_support">תודה על התמיכה</string>
-    <string name="that_photo_can_t_be_undone_anymore">לא ניתן יותר לבטל את התמונה הזו.</string>
     <string name="the_best_copy_of_each_group_will_be_kept">העותק הטוב ביותר מכל קבוצה יישמר.</string>
     <string name="the_best_photo_from_each_group_will_be_kept">התמונה הטובה בכל קבוצה תישמר.</string>
     <string name="the_compressed_copy_is_missing_from_your_library">העותק המכווץ חסר מהספרייה שלך.</string>
@@ -914,7 +912,6 @@
     <string name="try_a_different_search_term">נסה מילת חיפוש אחרת.</string>
     <string name="unable_to_load_quota">לא ניתן לטעון את המכסה.</string>
     <string name="undo">בטל</string>
-    <string name="undo_your_newer_actions_first_to_reach_that_photo">בטל קודם את הפעולות החדשות יותר כדי להגיע לתמונה הזו.</string>
     <string name="unknown">לא ידוע</string>
     <string name="unknown_error">שגיאה לא ידועה</string>
     <string name="unmarks_every_photo_in_this_group">מבטל את הסימון של כל התמונות בקבוצה זו</string>

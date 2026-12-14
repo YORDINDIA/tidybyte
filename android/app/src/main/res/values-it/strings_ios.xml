@@ -554,7 +554,6 @@
     <string name="manage_apps_system_storage">Gestisci app e archiviazione di sistema</string>
     <string name="mark_as_deleted">Contrassegna come eliminati</string>
     <string name="marked_for_deletion">Contrassegnato per l\'eliminazione</string>
-    <string name="marked_for_deletion_nothing_is_deleted_until_you_confirm_at">Contrassegnato per l\'eliminazione. Nulla viene eliminato finché non confermi alla fine.</string>
     <string name="marks_every_photo_in_this_group_for_deletion_except_the_one">Contrassegna per l\'eliminazione tutte le foto di questo gruppo, tranne quella da tenere</string>
     <string name="marks_this_photo_for_deletion_and_shows_the_next_one">Contrassegna questa foto per l\'eliminazione e mostra la successiva</string>
     <string name="max_x">Max %s</string>
@@ -864,7 +863,6 @@
     <string name="tell_us_what_got_in_the_way">Dicci cosa ti ha bloccato.</string>
     <string name="text_photos">Foto con testo</string>
     <string name="thanks_for_the_support">Grazie per il supporto</string>
-    <string name="that_photo_can_t_be_undone_anymore">Non puoi più annullare quella foto.</string>
     <string name="the_best_copy_of_each_group_will_be_kept">La copia migliore di ogni gruppo verrà conservata.</string>
     <string name="the_best_photo_from_each_group_will_be_kept">La foto migliore di ogni gruppo verrà conservata.</string>
     <string name="the_compressed_copy_is_missing_from_your_library">La copia compressa non è nella tua libreria.</string>
@@ -914,7 +912,6 @@
     <string name="try_a_different_search_term">Prova un altro termine di ricerca.</string>
     <string name="unable_to_load_quota">Impossibile caricare la quota.</string>
     <string name="undo">Annulla</string>
-    <string name="undo_your_newer_actions_first_to_reach_that_photo">Annulla prima le azioni più recenti per raggiungere quella foto.</string>
     <string name="unknown">Sconosciuto</string>
     <string name="unknown_error">Errore sconosciuto</string>
     <string name="unmarks_every_photo_in_this_group">Rimuove il contrassegno da tutte le foto di questo gruppo</string>

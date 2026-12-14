@@ -456,7 +456,6 @@
     <string name="manage_apps_system_storage">アプリとシステムのストレージを管理</string>
     <string name="mark_as_deleted">削除済みにする</string>
     <string name="marked_for_deletion">削除対象</string>
-    <string name="marked_for_deletion_nothing_is_deleted_until_you_confirm_at">削除対象としてマークしました。最後に確認するまで何も削除されません。</string>
     <string name="marks_every_photo_in_this_group_for_deletion_except_the_one">このグループの写真を、残す写真を除いてすべて削除対象にします</string>
     <string name="marks_this_photo_for_deletion_and_shows_the_next_one">この写真を削除対象にして次を表示します</string>
     <string name="max_x">最大 %s</string>
@@ -766,7 +765,6 @@
     <string name="tell_us_what_got_in_the_way">何が邪魔になったか教えてください。</string>
     <string name="text_photos">テキストの写真</string>
     <string name="thanks_for_the_support">ご支援ありがとうございます</string>
-    <string name="that_photo_can_t_be_undone_anymore">その写真はもう取り消せません。</string>
     <string name="the_best_copy_of_each_group_will_be_kept">各グループのベストなコピーは残されます。</string>
     <string name="the_best_photo_from_each_group_will_be_kept">各グループで最も良い写真が残されます。</string>
     <string name="the_compressed_copy_is_missing_from_your_library">圧縮したコピーがライブラリに見つかりません。</string>
@@ -814,7 +812,6 @@
     <string name="try_a_different_search_term">別の検索語を試してください。</string>
     <string name="unable_to_load_quota">容量情報を読み込めませんでした。</string>
     <string name="undo">取り消す</string>
-    <string name="undo_your_newer_actions_first_to_reach_that_photo">その写真にたどり着くには、まず新しい操作から取り消してください。</string>
     <string name="unknown">不明</string>
     <string name="unknown_error">不明なエラー</string>
     <string name="unmarks_every_photo_in_this_group">このグループのすべての写真の削除対象を解除します</string>

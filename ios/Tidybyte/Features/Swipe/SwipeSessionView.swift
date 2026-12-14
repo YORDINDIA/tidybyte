@@ -13,16 +13,13 @@ struct SwipeSessionView: View {
     /// animations.
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// Single transient-message channel. The undo hint and the one-time zoom
+    /// Single transient-message channel. Warnings and the one-time zoom
     /// hint both surface here so they can never stack or overlap.
     @State private var toast: ToastMessage?
     /// Drives the shared pre-prompt explainer when the empty state has to ask
     /// for access rather than hand the user off to Settings.
     @State private var showPermissionPrimer = false
     @AppStorage(AppPreferences.Key.hasSeenZoomHint) private var hasSeenZoomHint = false
-    /// The explanatory undo text shows the first few times only; after that
-    /// the toast is just "Marked for deletion" with its Undo button.
-    @AppStorage("swipeUndoHintCount") private var undoHintCount = 0
     @State private var confirmStartOver = false
     /// The presentation binding can reset before UIKit finishes dismissing.
     @State private var albumSheetVisible = false
@@ -71,24 +68,10 @@ struct SwipeSessionView: View {
             } else {
                 // The card stack and its action bar live in their own view so a
                 // drag frame re-renders only the deck, not this whole screen.
-                SwipeCardDeck(viewModel: viewModel, albumSheetVisible: albumSheetVisible, onUndoHint: { markedId in
-                    // A ToastMessage carries a plain String, so these have to be
-                    // looked up here — `Text` never sees them.
-                    let text = undoHintCount < 3
-                        ? L10n.string("Marked for deletion. Nothing is deleted until you confirm at the end.")
-                        : L10n.string("Marked for deletion")
-                    undoHintCount += 1
-                    toast = ToastMessage(text: text, systemImage: "trash", actionTitle: L10n.string("Undo")) {
-                        switch viewModel.undoMark(for: markedId) {
-                        case .undone: toast = nil
-                        case .unavailable:
-                            toast = ToastMessage(text: L10n.string("That photo can't be undone anymore."), style: .warning)
-                        case .newerAction:
-                            toast = ToastMessage(text: L10n.string("Undo your newer actions first to reach that photo."), style: .warning)
-                        case .busy: break
-                        }
-                    }
-                }, onDeleteBlocked: {
+                // A delete swipe shows no toast: it is the most common action
+                // here, and a banner at the top covered the next photo's badges
+                // (Favorite among them). Undo stays in the action bar.
+                SwipeCardDeck(viewModel: viewModel, albumSheetVisible: albumSheetVisible, onDeleteBlocked: {
                     toast = ToastMessage(text: L10n.string("Delete is off until the photo loads."), systemImage: "hourglass", style: .warning)
                 })
             }

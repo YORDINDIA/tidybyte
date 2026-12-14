@@ -160,7 +160,7 @@ struct GroupComparisonView<G: ComparisonGroup, Detail: View>: View {
     /// Read by the formatted values below: the environment is what makes this
     /// row re-render on a language change. `Formatters` resolves against
     /// `Locale.current` on its own, which never changes.
-    @Environment(\.locale) private var locale
+    @Environment(\.formattingLocale) private var locale
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {

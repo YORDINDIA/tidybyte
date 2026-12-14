@@ -505,7 +505,6 @@
     <string name="manage_apps_system_storage">Apps- &amp; System-Speicher verwalten</string>
     <string name="mark_as_deleted">Als gelöscht markieren</string>
     <string name="marked_for_deletion">Zum Löschen markiert</string>
-    <string name="marked_for_deletion_nothing_is_deleted_until_you_confirm_at">Zum Löschen markiert. Nichts wird gelöscht, bis du es am Ende bestätigst.</string>
     <string name="marks_every_photo_in_this_group_for_deletion_except_the_one">Markiert alle Fotos dieser Gruppe zum Löschen, außer dem, das du behältst</string>
     <string name="marks_this_photo_for_deletion_and_shows_the_next_one">Markiert dieses Foto zum Löschen und zeigt das nächste</string>
     <string name="max_x">Max. %s</string>
@@ -815,7 +814,6 @@
     <string name="tell_us_what_got_in_the_way">Sag uns, was dich gestört hat.</string>
     <string name="text_photos">Textfotos</string>
     <string name="thanks_for_the_support">Danke für deine Unterstützung</string>
-    <string name="that_photo_can_t_be_undone_anymore">Dieses Foto kann nicht mehr rückgängig gemacht werden.</string>
     <string name="the_best_copy_of_each_group_will_be_kept">Die beste Kopie jeder Gruppe wird behalten.</string>
     <string name="the_best_photo_from_each_group_will_be_kept">Das beste Foto jeder Gruppe wird behalten.</string>
     <string name="the_compressed_copy_is_missing_from_your_library">Die komprimierte Kopie fehlt in deiner Mediathek.</string>
@@ -864,7 +862,6 @@
     <string name="try_a_different_search_term">Versuche einen anderen Suchbegriff.</string>
     <string name="unable_to_load_quota">Speicherkontingent konnte nicht geladen werden.</string>
     <string name="undo">Rückgängig</string>
-    <string name="undo_your_newer_actions_first_to_reach_that_photo">Mache zuerst deine neueren Aktionen rückgängig, um zu diesem Foto zu gelangen.</string>
     <string name="unknown">Unbekannt</string>
     <string name="unknown_error">Unbekannter Fehler</string>
     <string name="unmarks_every_photo_in_this_group">Hebt die Markierung aller Fotos dieser Gruppe auf</string>

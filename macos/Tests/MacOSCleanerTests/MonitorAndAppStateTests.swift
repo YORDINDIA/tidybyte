@@ -221,11 +221,16 @@ final class MonitorAndAppStateTests: XCTestCase {
 }
 
 final class LanguageCoverageTests: XCTestCase {
-    func testAll21ConcreteLanguagesRTLFlagsAndMatching() {
+    func testConcreteLanguagesRTLFlagsAndMatching() {
         let concrete = AppLanguage.concreteLanguages
-        XCTAssertEqual(concrete.count, 21)
-        XCTAssertEqual(AppLanguage.allCases.count, 22)
-        XCTAssertEqual(Set(concrete.map(\.rawValue)).count, 21)
+        let expected = Set([
+            "en", "hi", "bn", "ta", "te", "mr", "gu", "kn",
+            "ml", "pa", "es", "fr", "de", "pt-BR", "it", "ja",
+            "ko", "zh-Hans", "ru", "ar", "he", "en-AU", "en-CA", "en-GB",
+            "fr-CA"
+        ])
+        XCTAssertEqual(Set(concrete.map(\.rawValue)), expected)
+        XCTAssertEqual(AppLanguage.allCases.count, expected.count + 1)
 
         for lang in AppLanguage.allCases {
             XCTAssertFalse(lang.endonym.isEmpty)
@@ -239,6 +244,13 @@ final class LanguageCoverageTests: XCTestCase {
         XCTAssertEqual(AppLanguage.match(identifier: "zh-Hans-SG"), .chineseSimplified)
         XCTAssertNil(AppLanguage.match(identifier: "zh-Hant"))
         XCTAssertNil(AppLanguage.match(identifier: "zh-TW"))
+        XCTAssertEqual(AppLanguage.match(identifier: "en_au"), .englishAustralia)
+        XCTAssertEqual(AppLanguage.match(identifier: "en-Latn-GB"), .englishUK)
+        XCTAssertEqual(AppLanguage.match(identifier: "en-CA"), .englishCanada)
+        XCTAssertEqual(AppLanguage.match(identifier: "en-US"), .english)
+        XCTAssertEqual(AppLanguage.match(identifier: "en-x-gb"), .english)
+        XCTAssertEqual(AppLanguage.match(identifier: "fr-CA"), .frenchCanada)
+        XCTAssertEqual(AppLanguage.match(identifier: "fr-FR"), .french)
         XCTAssertEqual(AppLanguage.match(identifier: "pt_PT"), .portugueseBrazil)
         XCTAssertEqual(AppLanguage.match(identifier: "pt-BR"), .portugueseBrazil)
         XCTAssertEqual(AppLanguage.match(identifier: "ar-SA"), .arabic)
@@ -246,7 +258,7 @@ final class LanguageCoverageTests: XCTestCase {
     }
 
     @MainActor
-    func testPreferenceRoundTripLanguageStoreAndL10nBundlesAcrossAll21Languages() throws {
+    func testPreferenceRoundTripLanguageStoreAndL10nBundlesAcrossEveryLocale() throws {
         let suiteName = "TidybyteTests-\(UUID().uuidString)"
         addTeardownBlock { UserDefaults().removePersistentDomain(forName: suiteName) }
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
@@ -261,6 +273,7 @@ final class LanguageCoverageTests: XCTestCase {
 
             store.selectedLanguage = lang
             XCTAssertEqual(store.effectiveLanguage, lang)
+            XCTAssertEqual(store.locale, Locale(identifier: lang.rawValue))
             XCTAssertEqual(store.layoutDirection, lang.isRightToLeft ? .rightToLeft : .leftToRight)
 
             let resolvedBundle = L10n.bundle(for: lang)
@@ -268,7 +281,7 @@ final class LanguageCoverageTests: XCTestCase {
 
             let localizedCancel = L10n.string("Cancel", language: lang)
             XCTAssertFalse(localizedCancel.isEmpty)
-            if lang == .english {
+            if lang == .english || lang.rawValue.hasPrefix("en-") {
                 XCTAssertEqual(localizedCancel, "Cancel")
             } else {
                 XCTAssertNotEqual(localizedCancel, "Cancel", "Expected non-English translation for \(lang.rawValue)")
@@ -276,6 +289,14 @@ final class LanguageCoverageTests: XCTestCase {
         }
 
         XCTAssertNotEqual(L10n.string("Duplicates", language: .arabic), "Duplicates")
+        XCTAssertEqual(L10n.string("Empty Trash", language: .englishAustralia), "Empty Bin")
+        XCTAssertEqual(L10n.string("Empty Trash", language: .englishUK), "Empty Bin")
+        XCTAssertEqual(L10n.string("Empty Trash", language: .englishCanada), "Empty Trash")
+        XCTAssertEqual(
+            L10n.string("Colorblind-friendly chart colors", language: .englishCanada),
+            "Colour-blind-friendly chart colours"
+        )
+        XCTAssertEqual(L10n.string("Upload", language: .frenchCanada), "Téléversement")
         store.reset()
         XCTAssertEqual(store.language, .system)
         XCTAssertNil(LanguagePreferenceStore.stored(in: defaults))

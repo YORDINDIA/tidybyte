@@ -61,7 +61,7 @@ struct CompressionHistoryView: View {
     /// Read here and passed to the date format below. The body re-runs on a
     /// language switch, and the `String` values in each row (such as
     /// `presetLabel`) only update that way.
-    @Environment(\.locale) private var locale
+    @Environment(\.formattingLocale) private var locale
     @State private var mediaFilter: HistoryFilter = .all
     /// Newest first is the query order, so it is the default.
     @State private var sortOrder: MediaSortOrder = .newest

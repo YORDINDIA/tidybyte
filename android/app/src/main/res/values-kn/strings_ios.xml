@@ -505,7 +505,6 @@
     <string name="manage_apps_system_storage">ಆ್ಯಪ್ಗಳು ಮತ್ತು ಸಿಸ್ಟಂ ಸಂಗ್ರಹಣೆ ನಿರ್ವಹಿಸಿ</string>
     <string name="mark_as_deleted">ಅಳಿಸಿದಂತೆ ಗುರುತಿಸಿ</string>
     <string name="marked_for_deletion">ಅಳಿಸಲು ಗುರುತಿಸಲಾಗಿದೆ</string>
-    <string name="marked_for_deletion_nothing_is_deleted_until_you_confirm_at">ಅಳಿಸಲು ಗುರುತಿಸಲಾಗಿದೆ. ಕೊನೆಯಲ್ಲಿ ನೀವು ಖಚಿತಪಡಿಸುವವರೆಗೆ ಏನೂ ಅಳಿಸುವುದಿಲ್ಲ.</string>
     <string name="marks_every_photo_in_this_group_for_deletion_except_the_one">ಇರಿಸಿಕೊಳ್ಳುವ ಫೋಟೋ ಹೊರತುಪಡಿಸಿ, ಈ ಗುಂಪಿನ ಎಲ್ಲಾ ಫೋಟೋಗಳನ್ನು ಅಳಿಸಲು ಗುರುತಿಸುತ್ತದೆ</string>
     <string name="marks_this_photo_for_deletion_and_shows_the_next_one">ಈ ಫೋಟೋವನ್ನು ಅಳಿಸಲು ಗುರುತಿಸಿ ಮುಂದಿನದನ್ನು ತೋರಿಸುತ್ತದೆ</string>
     <string name="max_x">ಗರಿಷ್ಠ %s</string>
@@ -815,7 +814,6 @@
     <string name="tell_us_what_got_in_the_way">ಏನು ಅಡ್ಡಿಯಾಯಿತು ಎಂದು ನಮಗೆ ತಿಳಿಸಿ.</string>
     <string name="text_photos">ಪಠ್ಯವಿರುವ ಫೋಟೋಗಳು</string>
     <string name="thanks_for_the_support">ಬೆಂಬಲಕ್ಕೆ ಧನ್ಯವಾದಗಳು</string>
-    <string name="that_photo_can_t_be_undone_anymore">ಆ ಫೋಟೋವನ್ನು ಇನ್ನು ಹಿಂತಿರುಗಿಸಲಾಗುವುದಿಲ್ಲ.</string>
     <string name="the_best_copy_of_each_group_will_be_kept">ಪ್ರತಿ ಗುಂಪಿನ ಅತ್ಯುತ್ತಮ ಪ್ರತಿಯನ್ನು ಉಳಿಸಲಾಗುತ್ತದೆ.</string>
     <string name="the_best_photo_from_each_group_will_be_kept">ಪ್ರತಿ ಗುಂಪಿನಿಂದ ಅತ್ಯುತ್ತಮ ಫೋಟೋವನ್ನು ಇರಿಸಲಾಗುತ್ತದೆ.</string>
     <string name="the_compressed_copy_is_missing_from_your_library">ಸಂಕುಚಿಸಿದ ಪ್ರತಿ ನಿಮ್ಮ ಲೈಬ್ರರಿಯಲ್ಲಿಲ್ಲ.</string>
@@ -864,7 +862,6 @@
     <string name="try_a_different_search_term">ಬೇರೆ ಹುಡುಕಾಟ ಪದವನ್ನು ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="unable_to_load_quota">ಕೋಟಾ ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
     <string name="undo">ಹಿಂತಿರುಗಿಸಿ</string>
-    <string name="undo_your_newer_actions_first_to_reach_that_photo">ಆ ಫೋಟೋ ತಲುಪಲು ಮೊದಲು ನಿಮ್ಮ ಹೊಸ ಕ್ರಿಯೆಗಳನ್ನು ಹಿಂತಿರುಗಿಸಿ.</string>
     <string name="unknown">ಅಜ್ಞಾತ</string>
     <string name="unknown_error">ಅಜ್ಞಾತ ದೋಷ</string>
     <string name="unmarks_every_photo_in_this_group">ಈ ಗುಂಪಿನ ಎಲ್ಲಾ ಫೋಟೋಗಳ ಗುರುತನ್ನು ತೆಗೆದುಹಾಕುತ್ತದೆ</string>

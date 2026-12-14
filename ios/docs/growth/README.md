@@ -25,7 +25,7 @@ that before it captures and stops with the Device Hub steps if it is wrong; add
 | Product Page Optimization | 3 treatment creatives | 3 treatments + original |
 | Header and Search | 2 creatives | — |
 
-**357 images total** (17 assets × 21 languages) in
+**612 images total** (17 assets × 36 creative locales) in
 `docs/growth/<surface>/by-language/`.
 
 ## Why the art and the text are generated separately
@@ -39,8 +39,11 @@ Every asset is two layers:
 The split is forced by two facts that conflict. A diffusion model cannot render
 20 scripts reliably — the Indic conjuncts and the Arabic joining forms come out
 as mush. And Apple requires text inside a creative asset to be **localized for
-every language the app supports**. Generating the art once and the type 21 times
-is the only way to satisfy both.
+each supported storefront language**. The creative plan covers locales with
+both in-app translations and authored storefront copy. App-only regional
+locales (en-AU, en-CA, en-GB and fr-CA) do not change existing storefront
+placements; listing copy and creative assets can be added together later.
+Storefront-only translations such as es-MX do not have separate app UI copy.
 
 The renderer is the same approach as `scripts/og-cards.mjs`: Playwright, an
 inline HTML template, the Fredoka brand face. The difference is the font stack.
@@ -94,7 +97,7 @@ Playwright writes RGBA by default, so `omitBackground: false` plus a validator
 check on the PNG color type is what keeps it out.
 
 Apple allows text in a creative asset, but requires it localized for every
-supported language. That is why coverage is a hard gate rather than a nice-to-have.
+language in the creative plan. That is why coverage is a hard gate rather than a nice-to-have.
 
 ## Screenshots
 

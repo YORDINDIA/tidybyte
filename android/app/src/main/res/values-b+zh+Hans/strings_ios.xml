@@ -456,7 +456,6 @@
     <string name="manage_apps_system_storage">管理 App 与系统储存空间</string>
     <string name="mark_as_deleted">标记为已删除</string>
     <string name="marked_for_deletion">已标记为删除</string>
-    <string name="marked_for_deletion_nothing_is_deleted_until_you_confirm_at">已标记为删除。在你最后确认之前，不会删除任何内容。</string>
     <string name="marks_every_photo_in_this_group_for_deletion_except_the_one">将此组中除保留照片外的所有照片标记为删除</string>
     <string name="marks_this_photo_for_deletion_and_shows_the_next_one">将此照片标记为删除并显示下一张</string>
     <string name="max_x">最大 %s</string>
@@ -766,7 +765,6 @@
     <string name="tell_us_what_got_in_the_way">告诉我们是什么阻碍了你。</string>
     <string name="text_photos">文字照片</string>
     <string name="thanks_for_the_support">感谢你的支持</string>
-    <string name="that_photo_can_t_be_undone_anymore">该照片已无法撤销。</string>
     <string name="the_best_copy_of_each_group_will_be_kept">每组中最佳的副本将被保留。</string>
     <string name="the_best_photo_from_each_group_will_be_kept">每组中最好的照片将被保留。</string>
     <string name="the_compressed_copy_is_missing_from_your_library">你的图库中找不到压缩后的副本。</string>
@@ -814,7 +812,6 @@
     <string name="try_a_different_search_term">请尝试其他搜索词。</string>
     <string name="unable_to_load_quota">无法加载存储配额。</string>
     <string name="undo">撤销</string>
-    <string name="undo_your_newer_actions_first_to_reach_that_photo">要先撤销较新的操作，才能回到该照片。</string>
     <string name="unknown">未知</string>
     <string name="unknown_error">未知错误</string>
     <string name="unmarks_every_photo_in_this_group">取消标记此组中的所有照片</string>

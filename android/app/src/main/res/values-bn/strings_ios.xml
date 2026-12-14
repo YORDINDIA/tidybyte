@@ -505,7 +505,6 @@
     <string name="manage_apps_system_storage">অ্যাপ ও সিস্টেম স্টোরেজ পরিচালনা করুন</string>
     <string name="mark_as_deleted">মোছা হিসেবে চিহ্নিত করুন</string>
     <string name="marked_for_deletion">মুছে ফেলার জন্য চিহ্নিত</string>
-    <string name="marked_for_deletion_nothing_is_deleted_until_you_confirm_at">মুছে ফেলার জন্য চিহ্নিত. শেষে নিশ্চিত না করলে কিছুই মোছা হবে না.</string>
     <string name="marks_every_photo_in_this_group_for_deletion_except_the_one">এই গ্রুপের সব ফটো মুছে ফেলার জন্য চিহ্নিত করে, যেটি রাখবেন সেটি ছাড়া</string>
     <string name="marks_this_photo_for_deletion_and_shows_the_next_one">এই ফটোটি মুছে ফেলার জন্য চিহ্নিত করে পরেরটি দেখায়</string>
     <string name="max_x">সর্বোচ্চ %s</string>
@@ -815,7 +814,6 @@
     <string name="tell_us_what_got_in_the_way">বলুন কোনটা বাধা হয়ে দাঁড়িয়েছে.</string>
     <string name="text_photos">লেখাযুক্ত ফটো</string>
     <string name="thanks_for_the_support">সহযোগিতার জন্য ধন্যবাদ</string>
-    <string name="that_photo_can_t_be_undone_anymore">ওই ফটোটি আর ফিরিয়ে আনা যাবে না.</string>
     <string name="the_best_copy_of_each_group_will_be_kept">প্রতিটি গ্রুপের সেরা কপিটি রাখা হবে।</string>
     <string name="the_best_photo_from_each_group_will_be_kept">প্রতিটি গ্রুপের সেরা ফটো রাখা হবে.</string>
     <string name="the_compressed_copy_is_missing_from_your_library">কমপ্রেস করা কপি আপনার লাইব্রেরিতে নেই.</string>
@@ -864,7 +862,6 @@
     <string name="try_a_different_search_term">অন্য কোনো শব্দ দিয়ে অনুসন্ধান করুন।</string>
     <string name="unable_to_load_quota">কোটা লোড করা যায়নি।</string>
     <string name="undo">আনডু করুন</string>
-    <string name="undo_your_newer_actions_first_to_reach_that_photo">ওই ফটোতে পৌঁছাতে আগে আপনার নতুন কাজগুলি আনডু করুন.</string>
     <string name="unknown">অজানা</string>
     <string name="unknown_error">অজানা ত্রুটি</string>
     <string name="unmarks_every_photo_in_this_group">এই গ্রুপের সব ফটোর চিহ্ন সরিয়ে দেয়</string>

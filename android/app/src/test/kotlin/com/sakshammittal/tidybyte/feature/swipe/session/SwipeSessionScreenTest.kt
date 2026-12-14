@@ -48,6 +48,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -236,13 +237,17 @@ class SwipeSessionScreenTest {
     }
 
     @Test
-    fun theDeckShowsNOfMAndTheMarkToastUndoesTheMark() {
-        val vm = open()
+    fun aMarkShowsNoBannerOverTheNextCardAndTheActionRowUndoesIt() {
+        // The next card is a favorite: the mark banner used to sit on top of its badge.
+        val vm = open(library.mapIndexed { i, item -> if (i == 1) item.copy(isFavorite = true) else item })
         composeRule.onNodeWithText(text(R.string.n_of_n, 1, 4)).assertIsDisplayed()
         vm.act { decide(top, DeckAction.Delete) }
         composeRule.onNodeWithText(text(R.string.n_of_n, 2, 4)).assertIsDisplayed()
-        composeRule.onNodeWithText(text(R.string.marked_for_deletion_nothing_is_deleted_until_you_confirm_at)).assertIsDisplayed()
-        composeRule.onNodeWithText(text(R.string.undo), useUnmergedTree = true).performClick()
+        save("after_mark")
+        composeRule.onAllNodes(hasText(text(R.string.marked_for_deletion))).fetchSemanticsNodes().let { assertTrue(it.isEmpty()) }
+        assertNull(vm.notice)
+        // The action-row Undo: its circle carries the name, the visible label is hidden from semantics.
+        composeRule.onNodeWithContentDescription(text(R.string.undo)).performClick()
         await { vm.pending.isEmpty() }
         composeRule.onNodeWithText(text(R.string.n_of_n, 1, 4)).assertIsDisplayed()
     }

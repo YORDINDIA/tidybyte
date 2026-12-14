@@ -505,7 +505,6 @@
     <string name="manage_apps_system_storage">ആപ്പുകളും സിസ്റ്റം സ്റ്റോറേജും നിയന്ത്രിക്കുക</string>
     <string name="mark_as_deleted">ഇല്ലാതാക്കിയതായി അടയാളപ്പെടുത്തുക</string>
     <string name="marked_for_deletion">ഇല്ലാതാക്കാൻ അടയാളപ്പെടുത്തി</string>
-    <string name="marked_for_deletion_nothing_is_deleted_until_you_confirm_at">ഇല്ലാതാക്കാൻ അടയാളപ്പെടുത്തി. അവസാനം നിങ്ങൾ സ്ഥിരീകരിക്കുന്നതുവരെ ഒന്നും ഇല്ലാതാക്കില്ല.</string>
     <string name="marks_every_photo_in_this_group_for_deletion_except_the_one">നിലനിർത്തുന്ന ഫോട്ടോ ഒഴികെ, ഈ ഗ്രൂപ്പിലെ എല്ലാ ഫോട്ടോകളും ഇല്ലാതാക്കാൻ അടയാളപ്പെടുത്തുന്നു</string>
     <string name="marks_this_photo_for_deletion_and_shows_the_next_one">ഈ ഫോട്ടോ ഇല്ലാതാക്കാൻ അടയാളപ്പെടുത്തി അടുത്തത് കാണിക്കുന്നു</string>
     <string name="max_x">പരമാവധി %s</string>
@@ -815,7 +814,6 @@
     <string name="tell_us_what_got_in_the_way">എന്താണ് തടസ്സമായതെന്ന് ഞങ്ങളോട് പറയുക.</string>
     <string name="text_photos">ടെക്സ്റ്റ് ഫോട്ടോകൾ</string>
     <string name="thanks_for_the_support">പിന്തുണയ്ക്ക് നന്ദി</string>
-    <string name="that_photo_can_t_be_undone_anymore">ആ ഫോട്ടോ ഇനി പഴയപടിയാക്കാനാകില്ല.</string>
     <string name="the_best_copy_of_each_group_will_be_kept">ഓരോ ഗ്രൂപ്പിലെയും മികച്ച പകർപ്പ് നിലനിർത്തും.</string>
     <string name="the_best_photo_from_each_group_will_be_kept">ഓരോ ഗ്രൂപ്പിൽ നിന്നും മികച്ച ഫോട്ടോ നിലനിർത്തും.</string>
     <string name="the_compressed_copy_is_missing_from_your_library">കംപ്രസ് ചെയ്ത പകർപ്പ് നിങ്ങളുടെ ലൈബ്രറിയിൽ ഇല്ല.</string>
@@ -864,7 +862,6 @@
     <string name="try_a_different_search_term">മറ്റൊരു തിരയൽ പദം പരീക്ഷിക്കുക.</string>
     <string name="unable_to_load_quota">ക്വോട്ട ലോഡ് ചെയ്യാനായില്ല.</string>
     <string name="undo">പഴയപടിയാക്കുക</string>
-    <string name="undo_your_newer_actions_first_to_reach_that_photo">ആ ഫോട്ടോയിൽ എത്താൻ ആദ്യം നിങ്ങളുടെ പുതിയ നടപടികൾ പഴയപടിയാക്കുക.</string>
     <string name="unknown">അജ്ഞാതം</string>
     <string name="unknown_error">അജ്ഞാതമായ പിശക്</string>
     <string name="unmarks_every_photo_in_this_group">ഈ ഗ്രൂപ്പിലെ എല്ലാ ഫോട്ടോകളുടെയും അടയാളം നീക്കുന്നു</string>

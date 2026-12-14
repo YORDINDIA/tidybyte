@@ -603,7 +603,6 @@
     <string name="manage_apps_system_storage">Управление программами и системным хранилищем</string>
     <string name="mark_as_deleted">Пометить как удаленное</string>
     <string name="marked_for_deletion">Помечено для удаления</string>
-    <string name="marked_for_deletion_nothing_is_deleted_until_you_confirm_at">Помечено для удаления. Ничего не удаляется, пока вы не подтвердите в конце.</string>
     <string name="marks_every_photo_in_this_group_for_deletion_except_the_one">Помечает для удаления все фото в этой группе, кроме того, которое останется</string>
     <string name="marks_this_photo_for_deletion_and_shows_the_next_one">Помечает это фото для удаления и показывает следующее</string>
     <string name="max_x">Макс. %s</string>
@@ -913,7 +912,6 @@
     <string name="tell_us_what_got_in_the_way">Расскажите, что вам помешало.</string>
     <string name="text_photos">Фото с текстом</string>
     <string name="thanks_for_the_support">Спасибо за поддержку</string>
-    <string name="that_photo_can_t_be_undone_anymore">Это фото больше нельзя вернуть.</string>
     <string name="the_best_copy_of_each_group_will_be_kept">Лучшая копия из каждой группы будет сохранена.</string>
     <string name="the_best_photo_from_each_group_will_be_kept">Лучшее фото из каждой группы будет сохранено.</string>
     <string name="the_compressed_copy_is_missing_from_your_library">Сжатой копии нет в вашей медиатеке.</string>
@@ -964,7 +962,6 @@
     <string name="try_a_different_search_term">Попробуйте другой поисковый запрос.</string>
     <string name="unable_to_load_quota">Не удалось загрузить квоту.</string>
     <string name="undo">Отменить</string>
-    <string name="undo_your_newer_actions_first_to_reach_that_photo">Чтобы добраться до этого фото, сначала отмените более поздние действия.</string>
     <string name="unknown">Неизвестно</string>
     <string name="unknown_error">Неизвестная ошибка</string>
     <string name="unmarks_every_photo_in_this_group">Снимает отметку со всех фото в этой группе</string>

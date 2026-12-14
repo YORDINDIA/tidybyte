@@ -505,7 +505,6 @@
     <string name="manage_apps_system_storage">ஆப்கள் &amp; சிஸ்டம் சேமிப்பை நிர்வகி</string>
     <string name="mark_as_deleted">நீக்கியதாகக் குறி</string>
     <string name="marked_for_deletion">நீக்குவதற்குக் குறிக்கப்பட்டது</string>
-    <string name="marked_for_deletion_nothing_is_deleted_until_you_confirm_at">நீக்குவதற்குக் குறிக்கப்பட்டது. இறுதியில் நீங்கள் உறுதிப்படுத்தும் வரை எதுவும் நீக்கப்படாது.</string>
     <string name="marks_every_photo_in_this_group_for_deletion_except_the_one">வைத்திருக்கும் புகைப்படம் தவிர, இந்தக் குழுவின் எல்லாப் புகைப்படங்களையும் நீக்குவதற்குக் குறிக்கும்</string>
     <string name="marks_this_photo_for_deletion_and_shows_the_next_one">இந்தப் புகைப்படத்தை நீக்குவதற்குக் குறித்து அடுத்ததைக் காட்டுகிறது</string>
     <string name="max_x">அதிகபட்சம் %s</string>
@@ -815,7 +814,6 @@
     <string name="tell_us_what_got_in_the_way">எது தடையாக இருந்தது என்று சொல்லுங்கள்.</string>
     <string name="text_photos">உரைப் புகைப்படங்கள்</string>
     <string name="thanks_for_the_support">ஆதரவுக்கு நன்றி</string>
-    <string name="that_photo_can_t_be_undone_anymore">அந்தப் புகைப்படத்தை இனி மீளச் செய்ய முடியாது.</string>
     <string name="the_best_copy_of_each_group_will_be_kept">ஒவ்வொரு குழுவிலும் சிறந்த நகல் வைக்கப்படும்.</string>
     <string name="the_best_photo_from_each_group_will_be_kept">ஒவ்வொரு குழுவின் சிறந்த புகைப்படம் வைக்கப்படும்.</string>
     <string name="the_compressed_copy_is_missing_from_your_library">சுருக்கப்பட்ட நகல் உங்கள் நூலகத்தில் இல்லை.</string>
@@ -864,7 +862,6 @@
     <string name="try_a_different_search_term">வேறு தேடல் சொல்லை முயற்சிக்கவும்.</string>
     <string name="unable_to_load_quota">ஒதுக்கீட்டை ஏற்ற முடியவில்லை.</string>
     <string name="undo">மீளச் செய்</string>
-    <string name="undo_your_newer_actions_first_to_reach_that_photo">அந்தப் புகைப்படத்தை அடைய முதலில் உங்கள் புதிய செயல்களை மீளச் செய்யவும்.</string>
     <string name="unknown">தெரியாதது</string>
     <string name="unknown_error">தெரியாத பிழை</string>
     <string name="unmarks_every_photo_in_this_group">இந்தக் குழுவின் எல்லாப் புகைப்படங்களின் குறியையும் நீக்கும்</string>

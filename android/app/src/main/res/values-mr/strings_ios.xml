@@ -505,7 +505,6 @@
     <string name="manage_apps_system_storage">अ‍ॅप्स आणि सिस्टम स्टोरेज व्यवस्थापित करा</string>
     <string name="mark_as_deleted">हटवलेले म्हणून चिन्हांकित करा</string>
     <string name="marked_for_deletion">हटवण्यासाठी चिन्हांकित</string>
-    <string name="marked_for_deletion_nothing_is_deleted_until_you_confirm_at">हटवण्यासाठी चिन्हांकित. तुम्ही शेवटी पुष्टी करेपर्यंत काहीही हटवले जात नाही.</string>
     <string name="marks_every_photo_in_this_group_for_deletion_except_the_one">ठेवायचा फोटो सोडून, या गटातील सर्व फोटो हटवण्यासाठी चिन्हांकित करते</string>
     <string name="marks_this_photo_for_deletion_and_shows_the_next_one">हा फोटो हटवण्यासाठी चिन्हांकित करतो आणि पुढचा दाखवतो</string>
     <string name="max_x">कमाल %s</string>
@@ -815,7 +814,6 @@
     <string name="tell_us_what_got_in_the_way">कशामुळे अडचण आली ते सांगा.</string>
     <string name="text_photos">मजकूर असलेले फोटो</string>
     <string name="thanks_for_the_support">पाठिंब्याबद्दल धन्यवाद</string>
-    <string name="that_photo_can_t_be_undone_anymore">तो फोटो आता पूर्ववत करता येणार नाही.</string>
     <string name="the_best_copy_of_each_group_will_be_kept">प्रत्येक गटातील सर्वोत्तम प्रत ठेवली जाईल.</string>
     <string name="the_best_photo_from_each_group_will_be_kept">प्रत्येक गटातील सर्वोत्तम फोटो ठेवला जाईल.</string>
     <string name="the_compressed_copy_is_missing_from_your_library">कंप्रेस केलेली प्रत तुमच्या लायब्ररीत नाही.</string>
@@ -864,7 +862,6 @@
     <string name="try_a_different_search_term">वेगळा शोध शब्द वापरून पहा.</string>
     <string name="unable_to_load_quota">कोटा लोड करता आला नाही.</string>
     <string name="undo">पूर्वपदावर आणा</string>
-    <string name="undo_your_newer_actions_first_to_reach_that_photo">त्या फोटोपर्यंत पोहोचण्यासाठी आधी तुमच्या नवीन क्रिया पूर्ववत करा.</string>
     <string name="unknown">अज्ञात</string>
     <string name="unknown_error">अज्ञात त्रुटी</string>
     <string name="unmarks_every_photo_in_this_group">या गटातील सर्व फोटोंचे चिन्ह काढते</string>
