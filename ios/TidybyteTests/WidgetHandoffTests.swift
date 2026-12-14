@@ -133,6 +133,37 @@ final class WidgetHandoffTests: XCTestCase {
         XCTAssertEqual(DeepLink.from(url: URL(string: "tidybyte://activity")!), .activity)
     }
 
+    func testEmbeddedWidgetIncludesAppTranslations() throws {
+        let plugins = try XCTUnwrap(Bundle.main.builtInPlugInsURL)
+        let widget = try XCTUnwrap(Bundle(url: plugins.appendingPathComponent("TidybyteWidget.appex")))
+        for language in ["en", "de", "ar"] {
+            let folder = try XCTUnwrap(widget.url(forResource: language, withExtension: "lproj"))
+            let localized = try XCTUnwrap(Bundle(url: folder))
+            let title = localized.localizedString(forKey: "Quick Actions", value: "missing", table: nil)
+            XCTAssertNotEqual(title, "missing", language)
+            if language != "en" { XCTAssertNotEqual(title, "Quick Actions", language) }
+        }
+    }
+
+    @MainActor
+    func testQuickActionsOpenTheExpectedTabAndTool() throws {
+        let navigation = AppNavigation()
+        let routes: [(URL, CleanupTool)] = [
+            (WidgetLinks.screenshots, .screenshots),
+            (WidgetLinks.duplicates, .duplicates),
+            (WidgetLinks.largeFiles, .largeFiles)
+        ]
+        for (url, tool) in routes {
+            navigation.selectedTab = .storage
+            navigation.handle(try XCTUnwrap(DeepLink.from(url: url)))
+            XCTAssertEqual(navigation.selectedTab, .cleanup)
+            XCTAssertEqual(navigation.cleanupPath, [tool])
+        }
+        navigation.handle(try XCTUnwrap(DeepLink.from(url: WidgetLinks.swipe)))
+        XCTAssertEqual(navigation.selectedTab, .swipe)
+        XCTAssertTrue(navigation.cleanupPath.isEmpty)
+    }
+
     // MARK: - Navigation
 
     @MainActor

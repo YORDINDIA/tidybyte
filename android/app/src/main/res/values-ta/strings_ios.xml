@@ -987,4 +987,7 @@
     <string name="today">இன்று</string>
     <string name="used">பயன்படுத்தப்பட்டது</string>
     <string name="x_2">→ %s</string>
+    <string name="open_swipe_or_a_cleanup_tool">ஸ்வைப் அல்லது சுத்தம் செய்யும் கருவியைத் திறக்கவும்.</string>
+    <string name="quick_actions">விரைவுச் செயல்கள்</string>
+    <string name="view_source_on_github">GitHub இல் மூலக் குறியீட்டைப் பார்க்கவும்</string>
 </resources>

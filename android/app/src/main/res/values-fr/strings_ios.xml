@@ -1051,4 +1051,7 @@
     <string name="today">aujourd\'hui</string>
     <string name="used">utilisé</string>
     <string name="x_2">→ %s</string>
+    <string name="open_swipe_or_a_cleanup_tool">Ouvrez Balayer ou un outil de nettoyage.</string>
+    <string name="quick_actions">Actions rapides</string>
+    <string name="view_source_on_github">Voir le code source sur GitHub</string>
 </resources>

@@ -4,6 +4,15 @@ import UIKit
 import Photos
 
 struct SettingsView: View {
+    static let repositoryURL = URL(string: "https://github.com/YORDINDIA/tidybyte")!
+
+    static var repositoryLink: some View {
+        Link(destination: repositoryURL) {
+            Label("View source on GitHub", systemImage: "arrow.up.right.square")
+        }
+        .accessibilityIdentifier("settings.github")
+    }
+
     @Environment(WidgetSnapshotCoordinator.self) private var widgetCoordinator
     /// The live language/appearance state. Changing the language here
     /// re-renders the whole app: `RootView` injects `\.locale`, so every screen
@@ -269,6 +278,7 @@ struct SettingsView: View {
                         // than on the next launch.
                         AppPreferences.saveHapticsEnabled(enabled)
                         HapticHelper.refreshEnabledState()
+                        if enabled { HapticHelper.impact(.light) }
                     }
             } footer: {
                 Text("Vibration feedback when you swipe, tap, and finish a cleanup.")
@@ -516,6 +526,8 @@ struct SettingsView: View {
                     Text(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1")
                         .foregroundStyle(.secondary)
                 }
+
+                Self.repositoryLink
 
                 VStack(alignment: .leading, spacing: Spacing.xs) {
                     Text("Acknowledgements")

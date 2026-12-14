@@ -987,4 +987,7 @@
     <string name="today">today</string>
     <string name="used">used</string>
     <string name="x_2">→ %s</string>
+    <string name="open_swipe_or_a_cleanup_tool">Open Swipe or a cleanup tool.</string>
+    <string name="quick_actions">Quick Actions</string>
+    <string name="view_source_on_github">View source on GitHub</string>
 </resources>

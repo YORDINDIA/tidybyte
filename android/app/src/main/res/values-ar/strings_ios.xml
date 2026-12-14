@@ -1243,4 +1243,7 @@
     <string name="today">اليوم</string>
     <string name="used">مستخدم</string>
     <string name="x_2">→ %s</string>
+    <string name="open_swipe_or_a_cleanup_tool">افتح «سحب» أو إحدى أدوات التنظيف.</string>
+    <string name="quick_actions">إجراءات سريعة</string>
+    <string name="view_source_on_github">عرض الشفرة المصدرية على GitHub</string>
 </resources>

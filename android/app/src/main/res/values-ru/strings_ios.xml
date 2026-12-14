@@ -1115,4 +1115,7 @@
     <string name="today">сегодня</string>
     <string name="used">занято</string>
     <string name="x_2">→ %s</string>
+    <string name="open_swipe_or_a_cleanup_tool">Откройте «Свайп» или инструмент очистки.</string>
+    <string name="quick_actions">Быстрые действия</string>
+    <string name="view_source_on_github">Посмотреть исходный код на GitHub</string>
 </resources>

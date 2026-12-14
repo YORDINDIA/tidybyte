@@ -5,6 +5,8 @@ import Photos
 
 @main
 struct TidybyteApp: App {
+    @UIApplicationDelegateAdaptor(ShortcutAppDelegate.self) private var shortcutDelegate
+
     /// Nil only when SwiftData cannot be initialized at all — see
     /// `makeModelContainer()`. `body` then renders a degraded screen instead of
     /// trapping during launch.

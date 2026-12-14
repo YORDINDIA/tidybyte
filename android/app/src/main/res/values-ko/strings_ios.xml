@@ -923,4 +923,7 @@
     <string name="today">오늘</string>
     <string name="used">사용됨</string>
     <string name="x_2">→ %s</string>
+    <string name="open_swipe_or_a_cleanup_tool">스와이프 또는 정리 도구를 여세요.</string>
+    <string name="quick_actions">빠른 동작</string>
+    <string name="view_source_on_github">GitHub에서 소스 코드 보기</string>
 </resources>

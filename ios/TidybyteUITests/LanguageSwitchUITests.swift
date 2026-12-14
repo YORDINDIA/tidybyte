@@ -277,6 +277,19 @@ final class LanguageSwitchUITests: XCTestCase {
         )
     }
 
+    func testGitHubLinkUsesSelectedLanguage() {
+        let app = launch()
+        switchToGerman(in: app)
+        let link = app.descendants(matching: .any).matching(identifier: "settings.github").firstMatch
+        for _ in 0..<12 {
+            if link.exists && link.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(link.waitForExistence(timeout: 5))
+        XCTAssertTrue(link.isHittable)
+        XCTAssertEqual(link.label, "Quellcode auf GitHub ansehen")
+    }
+
     /// Walks Settings and picks German, asserting the switch took effect there
     /// before returning. Shared by both tests so the German assertions cannot
     /// drift apart.

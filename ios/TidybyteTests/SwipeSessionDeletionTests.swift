@@ -224,6 +224,36 @@ final class SwipeSessionDeletionTests: XCTestCase {
         XCTAssertEqual(vm.pendingKeepAsset?.id, "asset-0", "A second filing request must not overwrite the pending keep")
     }
 
+    func testUndoRequestsOneImpactPerRestoredCardIncludingLastCard() async throws {
+        let vm = try makeViewModel()
+        vm.swipeRight()
+        vm.skip()
+        vm.swipeLeft()
+        XCTAssertFalse(vm.hasMoreCards)
+
+        var impacts = 0
+        for expected in 1...3 {
+            await vm.undo { impacts += 1 }
+            XCTAssertEqual(impacts, expected)
+            XCTAssertEqual(vm.currentIndex, 3 - expected)
+        }
+        await vm.undo { XCTFail("An empty undo stack must be silent") }
+    }
+
+    func testBlockedAndDiscardedUndoDoNotRequestFeedback() async throws {
+        let vm = try makeViewModel()
+        vm.swipeLeft()
+        vm.isDeletingBatch = true
+        await vm.undo { XCTFail("Undo is blocked during a batch") }
+        XCTAssertEqual(vm.undoStack.count, 1)
+
+        vm.isDeletingBatch = false
+        vm.discardPendingDeletions()
+        await vm.undo { XCTFail("A discarded mark cannot restore a card") }
+        XCTAssertTrue(vm.undoStack.isEmpty)
+        XCTAssertEqual(vm.currentIndex, 1)
+    }
+
     func testUndoOfKeepRestoresStateAndRemovesRecord() async throws {
         let vm = try makeViewModel()
 

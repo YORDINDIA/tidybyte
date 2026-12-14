@@ -157,13 +157,8 @@ targets:
       # literals, so it needs both. Both depend only on the two files above.
       - path: Tidybyte/Shared/Localization/L10n.swift
       - path: Tidybyte/Shared/Localization/Formatters.swift
-    resources:
-      # The widget shares the app's catalog rather than keeping its own.
-      #
-      # One catalog means one translation file per language, one coverage gate,
-      # and no chance of the widget drifting from the app's terminology. The
-      # widget's own strings are a dozen keys, so the extra table costs a few
-      # hundred bytes in the extension bundle.
+      # XcodeGen needs this entry under sources to copy the shared translations
+      # into the extension's own bundle.
       - path: Tidybyte/Resources/Localizable.xcstrings
         buildPhase: resources
     info:
