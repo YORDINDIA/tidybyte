@@ -590,6 +590,7 @@
     <string name="oldest">ਪੁਰਾਣੇ</string>
     <string name="open_google_photos">Google Photos ਖੋਲ੍ਹੋ</string>
     <string name="open_settings">ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ</string>
+    <string name="open_swipe_or_a_cleanup_tool">ਸਵਾਈਪ ਜਾਂ ਸਫ਼ਾਈ ਦਾ ਕੋਈ ਟੂਲ ਖੋਲ੍ਹੋ।</string>
     <string name="open_tidybyte_to_finish">ਪੂਰਾ ਕਰਨ ਲਈ TidyByte ਖੋਲ੍ਹੋ</string>
     <string name="open_tidybyte_to_refresh">ਰਿਫ਼ਰੈਸ਼ ਕਰਨ ਲਈ TidyByte ਖੋਲ੍ਹੋ</string>
     <string name="open_tidybyte_to_scan_your_library">ਆਪਣੀ ਲਾਇਬ੍ਰੇਰੀ ਸਕੈਨ ਕਰਨ ਲਈ TidyByte ਖੋਲ੍ਹੋ</string>
@@ -645,6 +646,7 @@
     <string name="quality_for_selected_items">ਚੁਣੀਆਂ ਆਈਟਮਾਂ ਲਈ ਕੁਆਲਿਟੀ</string>
     <string name="quality_x">ਕੁਆਲਿਟੀ: %s</string>
     <string name="quality_x_keep_originals">ਕੁਆਲਿਟੀ: %s · ਅਸਲੀਆਂ ਰੱਖੋ</string>
+    <string name="quick_actions">ਤੁਰੰਤ ਕਾਰਵਾਈਆਂ</string>
     <string name="re_encode_photos_to_save_space">ਥਾਂ ਬਚਾਉਣ ਲਈ ਫ਼ੋਟੋਆਂ ਦੁਬਾਰਾ ਐਨਕੋਡ ਕਰੋ</string>
     <string name="reads_the_text_in_your_photos_on_this_device">ਇਸੇ ਡਿਵਾਈਸ \'ਤੇ ਤੁਹਾਡੀਆਂ ਫ਼ੋਟੋਆਂ ਦੀ ਲਿਖਤ ਪੜ੍ਹਦਾ ਹੈ</string>
     <string name="recent">ਹਾਲੀਆ</string>
@@ -883,6 +885,7 @@
     <string name="video_preview_playing">ਵੀਡੀਓ ਝਲਕ ਚੱਲ ਰਹੀ ਹੈ</string>
     <string name="video_unavailable">ਵੀਡੀਓ ਉਪਲਬਧ ਨਹੀਂ</string>
     <string name="videos">ਵੀਡੀਓ</string>
+    <string name="view_source_on_github">GitHub ਉੱਤੇ ਸੋਰਸ ਕੋਡ ਵੇਖੋ</string>
     <string name="visual">ਦਿੱਖੀ</string>
     <string name="visual_matches_are_not_selected_open_a_group_to_pick_or_tap">ਦਿੱਖੀ ਮੇਲ ਨਹੀਂ ਚੁਣੇ ਗਏ. ਚੁਣਨ ਲਈ ਗਰੁੱਪ ਖੋਲ੍ਹੋ, ਜਾਂ ਸਭ ਚੁਣੋ ਨੂੰ ਟੈਪ ਕਰੋ.</string>
     <string name="we_couldn_t_sort_any_photos_into_categories">ਅਸੀਂ ਕੋਈ ਵੀ ਫ਼ੋਟੋ ਸ਼੍ਰੇਣੀਆਂ ਵਿੱਚ ਨਹੀਂ ਪਾ ਸਕੇ.</string>
@@ -987,7 +990,4 @@
     <string name="today">ਅੱਜ</string>
     <string name="used">ਵਰਤੀ</string>
     <string name="x_2">→ %s</string>
-    <string name="open_swipe_or_a_cleanup_tool">ਸਵਾਈਪ ਜਾਂ ਸਫ਼ਾਈ ਦਾ ਕੋਈ ਟੂਲ ਖੋਲ੍ਹੋ।</string>
-    <string name="quick_actions">ਤੁਰੰਤ ਕਾਰਵਾਈਆਂ</string>
-    <string name="view_source_on_github">GitHub ਉੱਤੇ ਸੋਰਸ ਕੋਡ ਵੇਖੋ</string>
 </resources>

@@ -590,6 +590,7 @@
     <string name="oldest">जुने</string>
     <string name="open_google_photos">Google Photos उघडा</string>
     <string name="open_settings">सेटिंग्ज उघडा</string>
+    <string name="open_swipe_or_a_cleanup_tool">स्वाइप किंवा साफसफाईचे साधन उघडा.</string>
     <string name="open_tidybyte_to_finish">पूर्ण करण्यासाठी TidyByte उघडा</string>
     <string name="open_tidybyte_to_refresh">रिफ्रेश करण्यासाठी TidyByte उघडा</string>
     <string name="open_tidybyte_to_scan_your_library">तुमची लायब्ररी स्कॅन करण्यासाठी TidyByte उघडा</string>
@@ -645,6 +646,7 @@
     <string name="quality_for_selected_items">निवडलेल्या आयटमसाठी दर्जा</string>
     <string name="quality_x">दर्जा: %s</string>
     <string name="quality_x_keep_originals">दर्जा: %s · मूळ ठेवा</string>
+    <string name="quick_actions">झटपट कृती</string>
     <string name="re_encode_photos_to_save_space">जागा वाचवण्यासाठी फोटो पुन्हा एन्कोड करा</string>
     <string name="reads_the_text_in_your_photos_on_this_device">याच डिव्हाइसवर तुमच्या फोटोंमधील मजकूर वाचते</string>
     <string name="recent">अलीकडील</string>
@@ -883,6 +885,7 @@
     <string name="video_preview_playing">व्हिडिओ पूर्वावलोकन सुरू आहे</string>
     <string name="video_unavailable">व्हिडिओ उपलब्ध नाही</string>
     <string name="videos">व्हिडिओ</string>
+    <string name="view_source_on_github">GitHub वर सोर्स कोड पहा</string>
     <string name="visual">दृश्य</string>
     <string name="visual_matches_are_not_selected_open_a_group_to_pick_or_tap">दिसण्यात सारखे फोटो निवडलेले नाहीत. निवडण्यासाठी गट उघडा किंवा सर्व निवडा टॅप करा.</string>
     <string name="we_couldn_t_sort_any_photos_into_categories">आम्हाला कोणतेही फोटो श्रेणींमध्ये वर्गीकृत करता आले नाहीत.</string>
@@ -987,7 +990,4 @@
     <string name="today">आज</string>
     <string name="used">वापरले</string>
     <string name="x_2">→ %s</string>
-    <string name="open_swipe_or_a_cleanup_tool">स्वाइप किंवा साफसफाईचे साधन उघडा.</string>
-    <string name="quick_actions">झटपट कृती</string>
-    <string name="view_source_on_github">GitHub वर सोर्स कोड पहा</string>
 </resources>

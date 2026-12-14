@@ -590,6 +590,7 @@
     <string name="oldest">Älteste</string>
     <string name="open_google_photos">Google Photos öffnen</string>
     <string name="open_settings">Einstellungen öffnen</string>
+    <string name="open_swipe_or_a_cleanup_tool">Öffne „Wischen“ oder ein Bereinigungswerkzeug.</string>
     <string name="open_tidybyte_to_finish">Öffne TidyByte, um den Vorgang abzuschließen</string>
     <string name="open_tidybyte_to_refresh">TidyByte öffnen zum Aktualisieren</string>
     <string name="open_tidybyte_to_scan_your_library">Öffne TidyByte, um deine Mediathek zu scannen</string>
@@ -645,6 +646,7 @@
     <string name="quality_for_selected_items">Qualität für ausgewählte Objekte</string>
     <string name="quality_x">Qualität: %s</string>
     <string name="quality_x_keep_originals">Qualität: %s · Originale behalten</string>
+    <string name="quick_actions">Schnellaktionen</string>
     <string name="re_encode_photos_to_save_space">Kodiere Fotos neu, um Speicherplatz zu sparen</string>
     <string name="reads_the_text_in_your_photos_on_this_device">Liest den Text in deinen Fotos auf diesem Gerät</string>
     <string name="recent">Zuletzt</string>
@@ -883,6 +885,7 @@
     <string name="video_preview_playing">Video-Vorschau wird abgespielt</string>
     <string name="video_unavailable">Video nicht verfügbar</string>
     <string name="videos">Videos</string>
+    <string name="view_source_on_github">Quellcode auf GitHub ansehen</string>
     <string name="visual">Visuell</string>
     <string name="visual_matches_are_not_selected_open_a_group_to_pick_or_tap">Visuelle Übereinstimmungen sind nicht ausgewählt. Öffne eine Gruppe zum Auswählen oder tippe auf Alle auswählen.</string>
     <string name="we_couldn_t_sort_any_photos_into_categories">Wir konnten keine Fotos in Kategorien einordnen.</string>
@@ -987,7 +990,4 @@
     <string name="today">heute</string>
     <string name="used">belegt</string>
     <string name="x_2">→ %s</string>
-    <string name="open_swipe_or_a_cleanup_tool">Öffne „Wischen“ oder ein Bereinigungswerkzeug.</string>
-    <string name="quick_actions">Schnellaktionen</string>
-    <string name="view_source_on_github">Quellcode auf GitHub ansehen</string>
 </resources>

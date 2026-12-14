@@ -590,6 +590,7 @@
     <string name="oldest">Oldest</string>
     <string name="open_google_photos">Open Google Photos</string>
     <string name="open_settings">Open Settings</string>
+    <string name="open_swipe_or_a_cleanup_tool">Open Swipe or a cleanup tool.</string>
     <string name="open_tidybyte_to_finish">Open TidyByte to finish</string>
     <string name="open_tidybyte_to_refresh">Open TidyByte to refresh</string>
     <string name="open_tidybyte_to_scan_your_library">Open TidyByte to scan your library</string>
@@ -645,6 +646,7 @@
     <string name="quality_for_selected_items">Quality for selected items</string>
     <string name="quality_x">Quality: %s</string>
     <string name="quality_x_keep_originals">Quality: %s · keep originals</string>
+    <string name="quick_actions">Quick Actions</string>
     <string name="re_encode_photos_to_save_space">Re-encode photos to save space</string>
     <string name="reads_the_text_in_your_photos_on_this_device">Reads the text in your photos on this device</string>
     <string name="recent">Recent</string>
@@ -883,6 +885,7 @@
     <string name="video_preview_playing">Video preview playing</string>
     <string name="video_unavailable">Video unavailable</string>
     <string name="videos">Videos</string>
+    <string name="view_source_on_github">View source on GitHub</string>
     <string name="visual">Visual</string>
     <string name="visual_matches_are_not_selected_open_a_group_to_pick_or_tap">Visual matches are not selected. Open a group to pick, or tap Select All.</string>
     <string name="we_couldn_t_sort_any_photos_into_categories">We couldn\'t sort any photos into categories.</string>
@@ -987,7 +990,4 @@
     <string name="today">today</string>
     <string name="used">used</string>
     <string name="x_2">→ %s</string>
-    <string name="open_swipe_or_a_cleanup_tool">Open Swipe or a cleanup tool.</string>
-    <string name="quick_actions">Quick Actions</string>
-    <string name="view_source_on_github">View source on GitHub</string>
 </resources>

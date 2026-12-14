@@ -786,6 +786,7 @@
     <string name="oldest">الأقدم</string>
     <string name="open_google_photos">فتح Google Photos</string>
     <string name="open_settings">فتح «الإعدادات»</string>
+    <string name="open_swipe_or_a_cleanup_tool">افتح «سحب» أو إحدى أدوات التنظيف.</string>
     <string name="open_tidybyte_to_finish">افتح TidyByte للإنهاء</string>
     <string name="open_tidybyte_to_refresh">افتح TidyByte للتحديث</string>
     <string name="open_tidybyte_to_scan_your_library">افتح TidyByte لفحص مكتبتك</string>
@@ -841,6 +842,7 @@
     <string name="quality_for_selected_items">الجودة للعناصر المحددة</string>
     <string name="quality_x">الجودة: %s</string>
     <string name="quality_x_keep_originals">الجودة: %s · الاحتفاظ بالأصول</string>
+    <string name="quick_actions">إجراءات سريعة</string>
     <string name="re_encode_photos_to_save_space">أعد ترميز الصور لتوفير المساحة</string>
     <string name="reads_the_text_in_your_photos_on_this_device">يقرأ النص في صورك على هذا الجهاز</string>
     <string name="recent">الأحدث</string>
@@ -1087,6 +1089,7 @@
     <string name="video_preview_playing">معاينة الفيديو قيد التشغيل</string>
     <string name="video_unavailable">الفيديو غير متاح</string>
     <string name="videos">الفيديوهات</string>
+    <string name="view_source_on_github">عرض الشفرة المصدرية على GitHub</string>
     <string name="visual">بصري</string>
     <string name="visual_matches_are_not_selected_open_a_group_to_pick_or_tap">التطابقات البصرية غير محددة. افتح مجموعة للاختيار، أو اضغط «تحديد الكل».</string>
     <string name="we_couldn_t_sort_any_photos_into_categories">لم نتمكن من ترتيب أي صور في فئات.</string>
@@ -1243,7 +1246,4 @@
     <string name="today">اليوم</string>
     <string name="used">مستخدم</string>
     <string name="x_2">→ %s</string>
-    <string name="open_swipe_or_a_cleanup_tool">افتح «سحب» أو إحدى أدوات التنظيف.</string>
-    <string name="quick_actions">إجراءات سريعة</string>
-    <string name="view_source_on_github">عرض الشفرة المصدرية على GitHub</string>
 </resources>

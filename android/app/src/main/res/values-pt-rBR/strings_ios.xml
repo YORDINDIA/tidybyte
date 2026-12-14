@@ -639,6 +639,7 @@
     <string name="oldest">Mais antigos</string>
     <string name="open_google_photos">Abrir o Google Photos</string>
     <string name="open_settings">Abrir Ajustes</string>
+    <string name="open_swipe_or_a_cleanup_tool">Abra Deslizar ou uma ferramenta de limpeza.</string>
     <string name="open_tidybyte_to_finish">Abra o TidyByte para concluir</string>
     <string name="open_tidybyte_to_refresh">Abra o TidyByte para atualizar</string>
     <string name="open_tidybyte_to_scan_your_library">Abra o TidyByte para analisar sua biblioteca</string>
@@ -694,6 +695,7 @@
     <string name="quality_for_selected_items">Qualidade dos itens selecionados</string>
     <string name="quality_x">Qualidade: %s</string>
     <string name="quality_x_keep_originals">Qualidade: %s · manter originais</string>
+    <string name="quick_actions">Ações rápidas</string>
     <string name="re_encode_photos_to_save_space">Recodifique fotos para liberar espaço</string>
     <string name="reads_the_text_in_your_photos_on_this_device">Lê o texto das suas fotos neste dispositivo</string>
     <string name="recent">Recentes</string>
@@ -934,6 +936,7 @@
     <string name="video_preview_playing">Prévia do vídeo em reprodução</string>
     <string name="video_unavailable">Vídeo indisponível</string>
     <string name="videos">Vídeos</string>
+    <string name="view_source_on_github">Ver código-fonte no GitHub</string>
     <string name="visual">Visuais</string>
     <string name="visual_matches_are_not_selected_open_a_group_to_pick_or_tap">As correspondências visuais não estão selecionadas. Abra um grupo para escolher ou toque em Selecionar tudo.</string>
     <string name="we_couldn_t_sort_any_photos_into_categories">Não foi possível classificar nenhuma foto em categorias.</string>
@@ -1051,7 +1054,4 @@
     <string name="today">hoje</string>
     <string name="used">usado</string>
     <string name="x_2">→ %s</string>
-    <string name="open_swipe_or_a_cleanup_tool">Abra Deslizar ou uma ferramenta de limpeza.</string>
-    <string name="quick_actions">Ações rápidas</string>
-    <string name="view_source_on_github">Ver código-fonte no GitHub</string>
 </resources>

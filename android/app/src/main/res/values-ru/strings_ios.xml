@@ -688,6 +688,7 @@
     <string name="oldest">Сначала старые</string>
     <string name="open_google_photos">Открыть Google Photos</string>
     <string name="open_settings">Открыть «Настройки»</string>
+    <string name="open_swipe_or_a_cleanup_tool">Откройте «Свайп» или инструмент очистки.</string>
     <string name="open_tidybyte_to_finish">Откройте TidyByte, чтобы завершить</string>
     <string name="open_tidybyte_to_refresh">Откройте TidyByte для обновления</string>
     <string name="open_tidybyte_to_scan_your_library">Откройте TidyByte, чтобы просканировать медиатеку</string>
@@ -743,6 +744,7 @@
     <string name="quality_for_selected_items">Качество для выбранных объектов</string>
     <string name="quality_x">Качество: %s</string>
     <string name="quality_x_keep_originals">Качество: %s · оригиналы сохраняются</string>
+    <string name="quick_actions">Быстрые действия</string>
     <string name="re_encode_photos_to_save_space">Перекодируйте фото, чтобы освободить место</string>
     <string name="reads_the_text_in_your_photos_on_this_device">Читает текст на ваших фото на этом устройстве</string>
     <string name="recent">Недавние</string>
@@ -985,6 +987,7 @@
     <string name="video_preview_playing">Воспроизведение предпросмотра видео</string>
     <string name="video_unavailable">Видео недоступно</string>
     <string name="videos">Видео</string>
+    <string name="view_source_on_github">Посмотреть исходный код на GitHub</string>
     <string name="visual">Визуальные</string>
     <string name="visual_matches_are_not_selected_open_a_group_to_pick_or_tap">Визуальные совпадения не выбраны. Откройте группу, чтобы выбрать, или нажмите «Выбрать все».</string>
     <string name="we_couldn_t_sort_any_photos_into_categories">Не удалось распределить фото по категориям.</string>
@@ -1115,7 +1118,4 @@
     <string name="today">сегодня</string>
     <string name="used">занято</string>
     <string name="x_2">→ %s</string>
-    <string name="open_swipe_or_a_cleanup_tool">Откройте «Свайп» или инструмент очистки.</string>
-    <string name="quick_actions">Быстрые действия</string>
-    <string name="view_source_on_github">Посмотреть исходный код на GitHub</string>
 </resources>

@@ -541,6 +541,7 @@
     <string name="oldest">오래된순</string>
     <string name="open_google_photos">Google Photos 열기</string>
     <string name="open_settings">설정 열기</string>
+    <string name="open_swipe_or_a_cleanup_tool">스와이프 또는 정리 도구를 여세요.</string>
     <string name="open_tidybyte_to_finish">TidyByte를 열어 완료</string>
     <string name="open_tidybyte_to_refresh">TidyByte를 열어 새로 고침</string>
     <string name="open_tidybyte_to_scan_your_library">TidyByte를 열어 보관함 스캔</string>
@@ -596,6 +597,7 @@
     <string name="quality_for_selected_items">선택한 항목의 화질</string>
     <string name="quality_x">화질: %s</string>
     <string name="quality_x_keep_originals">화질: %s · 원본 유지</string>
+    <string name="quick_actions">빠른 동작</string>
     <string name="re_encode_photos_to_save_space">사진을 다시 인코딩해 공간 절약</string>
     <string name="reads_the_text_in_your_photos_on_this_device">이 기기에서 사진 속 텍스트를 읽습니다</string>
     <string name="recent">최근</string>
@@ -832,6 +834,7 @@
     <string name="video_preview_playing">동영상 미리보기 재생 중</string>
     <string name="video_unavailable">동영상을 사용할 수 없음</string>
     <string name="videos">동영상</string>
+    <string name="view_source_on_github">GitHub에서 소스 코드 보기</string>
     <string name="visual">시각적 유사</string>
     <string name="visual_matches_are_not_selected_open_a_group_to_pick_or_tap">시각적 일치 항목이 선택되지 않았습니다. 그룹을 열어 선택하거나 전체 선택을 탭하세요.</string>
     <string name="we_couldn_t_sort_any_photos_into_categories">사진을 카테고리로 분류하지 못했습니다.</string>
@@ -923,7 +926,4 @@
     <string name="today">오늘</string>
     <string name="used">사용됨</string>
     <string name="x_2">→ %s</string>
-    <string name="open_swipe_or_a_cleanup_tool">스와이프 또는 정리 도구를 여세요.</string>
-    <string name="quick_actions">빠른 동작</string>
-    <string name="view_source_on_github">GitHub에서 소스 코드 보기</string>
 </resources>

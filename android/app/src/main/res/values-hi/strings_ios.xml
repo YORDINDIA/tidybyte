@@ -590,6 +590,7 @@
     <string name="oldest">सबसे पुराना</string>
     <string name="open_google_photos">Google Photos खोलें</string>
     <string name="open_settings">सेटिंग्स खोलें</string>
+    <string name="open_swipe_or_a_cleanup_tool">स्वाइप या सफ़ाई का कोई टूल खोलें।</string>
     <string name="open_tidybyte_to_finish">पूरा करने के लिए TidyByte खोलें</string>
     <string name="open_tidybyte_to_refresh">रीफ़्रेश करने के लिए TidyByte खोलें</string>
     <string name="open_tidybyte_to_scan_your_library">अपनी लाइब्रेरी स्कैन करने के लिए TidyByte खोलें</string>
@@ -645,6 +646,7 @@
     <string name="quality_for_selected_items">चयनित आइटम की गुणवत्ता</string>
     <string name="quality_x">गुणवत्ता: %s</string>
     <string name="quality_x_keep_originals">क्वालिटी: %s · मूल रखें</string>
+    <string name="quick_actions">त्वरित कार्रवाइयाँ</string>
     <string name="re_encode_photos_to_save_space">जगह बचाने के लिए फ़ोटो फिर से एनकोड करें</string>
     <string name="reads_the_text_in_your_photos_on_this_device">इसी डिवाइस पर आपकी फ़ोटो का टेक्स्ट पढ़ता है</string>
     <string name="recent">हाल के</string>
@@ -883,6 +885,7 @@
     <string name="video_preview_playing">वीडियो प्रीव्यू चल रहा है</string>
     <string name="video_unavailable">वीडियो उपलब्ध नहीं</string>
     <string name="videos">वीडियो</string>
+    <string name="view_source_on_github">GitHub पर सोर्स कोड देखें</string>
     <string name="visual">दृश्य</string>
     <string name="visual_matches_are_not_selected_open_a_group_to_pick_or_tap">दिखने में मिलते-जुलते आइटम चयनित नहीं हैं. चुनने के लिए समूह खोलें, या सभी चुनें पर टैप करें.</string>
     <string name="we_couldn_t_sort_any_photos_into_categories">हम किसी भी फ़ोटो को श्रेणियों में क्रमबद्ध नहीं कर सके.</string>
@@ -987,7 +990,4 @@
     <string name="today">आज</string>
     <string name="used">इस्तेमाल हुआ</string>
     <string name="x_2">→ %s</string>
-    <string name="open_swipe_or_a_cleanup_tool">स्वाइप या सफ़ाई का कोई टूल खोलें।</string>
-    <string name="quick_actions">त्वरित कार्रवाइयाँ</string>
-    <string name="view_source_on_github">GitHub पर सोर्स कोड देखें</string>
 </resources>
