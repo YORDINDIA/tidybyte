@@ -267,9 +267,9 @@
   .platform-preview__actions b { display: grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: #ff453a; font-size: .85rem; }
   .platform-preview__actions b:last-child { background: #30d158; }
   .platform-preview__actions span { opacity: .75; }
-  .platform-preview--ios { background: linear-gradient(160deg,rgb(var(--cp-peach) / .8),rgb(var(--c-surface-card)) 60%); }
-  .platform-preview--android { background: linear-gradient(160deg,rgb(var(--cp-mint) / .8),rgb(var(--c-surface-card)) 60%); }
-  .platform-preview--mac { background: linear-gradient(160deg,rgb(var(--cp-sky) / .75),rgb(var(--c-surface-card)) 60%); }
+  .platform-preview--ios { background: linear-gradient(160deg,color-mix(in srgb, var(--cp-peach) 80%, transparent),rgb(var(--c-surface-card)) 60%); }
+  .platform-preview--android { background: linear-gradient(160deg,color-mix(in srgb, var(--cp-mint) 80%, transparent),rgb(var(--c-surface-card)) 60%); }
+  .platform-preview--mac { background: linear-gradient(160deg,color-mix(in srgb, var(--cp-sky) 75%, transparent),rgb(var(--c-surface-card)) 60%); }
   .platform-preview__android { width: 86%; aspect-ratio: 1.15; padding: 1rem .8rem; border: 3px solid #17251b; border-radius: 1.15rem; background: #eef7ec; box-shadow: 0 10px 20px rgb(18 18 20 / .14); }
   .platform-preview__android-bar { width: 34%; height: .28rem; margin: 0 auto 1.1rem; border-radius: 1rem; background: #17251b; opacity: .8; }
   .platform-preview__android-card { display: flex; align-items: center; gap: .55rem; padding: .65rem; border-radius: .7rem; background: white; box-shadow: 0 3px 8px rgb(18 18 20 / .08); color: #17251b; }
