@@ -13,6 +13,39 @@ SCRIPTS = Path(__file__).resolve().parent
 
 
 class CompilerTests(unittest.TestCase):
+    def test_requested_region_tables_keep_local_copy_and_full_coverage(self):
+        locales = {"en-AU", "en-CA", "en-GB", "fr-CA"}
+        catalogues = [
+            json.loads(subprocess.check_output([sys.executable, SCRIPTS / "render-catalog.py", target, "-"]))
+            for target in ("MacOSCleanerCore", "MacOSCleanerAppKit", "InfoPlist")
+        ]
+        for catalogue in catalogues:
+            for key, entry in catalogue["strings"].items():
+                for locale in locales:
+                    translated = entry["localizations"][locale]
+                    units = (
+                        translated["variations"]["plural"].values()
+                        if "variations" in translated else [translated]
+                    )
+                    for item in units:
+                        message = f"{locale}: {key}"
+                        self.assertEqual(item["stringUnit"]["state"], "translated", message)
+                        self.assertTrue(item["stringUnit"]["value"], message)
+        app = catalogues[1]["strings"]
+        def label(key, locale):
+            return app[key]["localizations"][locale]["stringUnit"]["value"]
+
+        self.assertEqual(label("Empty Trash", "en-AU"), "Empty Bin")
+        self.assertEqual(label("Empty Trash", "en-GB"), "Empty Bin")
+        self.assertEqual(label("Empty Trash", "en-CA"), "Empty Trash")
+        self.assertEqual(label("Colorblind-friendly chart colors", "en-CA"), "Colour-blind-friendly chart colours")
+        self.assertEqual(label("Upload", "fr-CA"), "Téléversement")
+        self.assertEqual(label("Cancel", "fr-CA"), label("Cancel", "fr"))
+        self.assertEqual(label("Permanently Remove", "fr-CA"), "Supprimer définitivement")
+        self.assertEqual(label("Sent to Recently Deleted", "fr-CA"), "Placé dans « Suppressions récentes »")
+        self.assertIn("Suppressions récentes", catalogues[2]["strings"]["NSPhotoLibraryUsageDescription"]
+                      ["localizations"]["fr-CA"]["stringUnit"]["value"])
+
     def test_literal_overrides_missing_languages_and_imports(self):
         with tempfile.TemporaryDirectory() as temp:
             scripts = Path(temp) / "macos/Scripts/localization"

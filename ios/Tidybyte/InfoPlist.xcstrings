@@ -220,6 +220,30 @@
             "state": "translated",
             "value": "TidyByte"
           }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte"
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte"
+          }
         }
       }
     },
@@ -442,6 +466,30 @@
             "state": "translated",
             "value": "ଫଟୋ ଓ ଭିଡିଓ ସଜାଇବା ଏବଂ ଅନାବଶ୍ୟକ ଆଇଟମ୍ ସଫା କରିବାରେ ସାହାଯ୍ୟ ପାଇଁ TidyByteକୁ ଆପଣଙ୍କ ଫଟୋ ଲାଇବ୍ରେରୀକୁ ଆକ୍ସେସ୍ ଆବଶ୍ୟକ।"
           }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte needs access to your photo library to help you organise and clean up photos and videos."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte needs access to your photo library to help you organize and clean up photos and videos."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte needs access to your photo library to help you organise and clean up photos and videos."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte a besoin d’accéder à votre photothèque pour vous aider à organiser et à faire le ménage dans vos photos et vidéos."
+          }
         }
       }
     },
@@ -663,6 +711,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "ସଙ୍କୋଚିତ ଭିଡିଓ ଏବଂ ରୂପାନ୍ତରିତ ଫଟୋ ସେଭ୍ କରିବା ପାଇଁ TidyByteକୁ ଲେଖିବାର ଅନୁମତି ଆବଶ୍ୟକ।"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte needs write access to save compressed videos and converted photos."
+          }
+        },
+        "en-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte needs write access to save compressed videos and converted photos."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte needs write access to save compressed videos and converted photos."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TidyByte a besoin de l’autorisation d’écriture pour enregistrer les vidéos compressées et les photos converties."
           }
         }
       }

@@ -13,18 +13,17 @@ final class AppLanguageTests: XCTestCase {
         XCTAssertEqual(AppLanguage.match(identifier: "ja"), .japanese)
     }
 
-    func testRegionSubtagIsIgnored() {
+    func testSupportedRegionalBundlesAndBaseFallbacks() {
         // A device set to German-in-Austria must get German, not the fallback.
         XCTAssertEqual(AppLanguage.match(identifier: "de-AT"), .german)
-        XCTAssertEqual(AppLanguage.match(identifier: "fr-CA"), .french)
-        XCTAssertEqual(AppLanguage.match(identifier: "en-GB"), .english)
+        XCTAssertEqual(AppLanguage.match(identifier: "fr-CA"), .frenchCanada)
+        XCTAssertEqual(AppLanguage.match(identifier: "en-GB"), .englishUnitedKingdom)
         // Underscore form is what `Locale.preferredLanguages` sometimes yields.
         XCTAssertEqual(AppLanguage.match(identifier: "en_US"), .english)
     }
 
     func testPortugueseVariantsAllResolveToTheShippedVariant() {
-        // `pt-BR` is the only Portuguese we ship; every other variant is far
-        // closer to it than to English.
+        // Preserve the existing unqualified Portuguese fallback.
         XCTAssertEqual(AppLanguage.match(identifier: "pt"), .portugueseBrazil)
         XCTAssertEqual(AppLanguage.match(identifier: "pt-PT"), .portugueseBrazil)
         XCTAssertEqual(AppLanguage.match(identifier: "pt-BR"), .portugueseBrazil)
@@ -67,6 +66,25 @@ final class AppLanguageTests: XCTestCase {
         XCTAssertEqual(AppLanguage.match(identifier: "zh-Hant-CN"), .chineseTraditional)
         XCTAssertEqual(AppLanguage.match(identifier: "zh-Hant-SG"), .chineseTraditional)
         XCTAssertEqual(AppLanguage.match(identifier: "zh_Hant_TW"), .chineseTraditional)
+    }
+
+    func testRegionalMatchingIgnoresExtensionsAndKeepsBaseFallbacks() {
+        XCTAssertEqual(AppLanguage.match(identifier: "en_Latn_AU"), .englishAustralia)
+        XCTAssertEqual(AppLanguage.match(identifier: "EN-ca-u-ca-gregory"), .englishCanada)
+        XCTAssertEqual(AppLanguage.match(identifier: "en-GB-x-au"), .englishUnitedKingdom)
+        XCTAssertEqual(AppLanguage.match(identifier: "en-x-ca"), .english)
+        XCTAssertEqual(AppLanguage.match(identifier: "fr-BE"), .french)
+        XCTAssertEqual(AppLanguage.match(identifier: "fr-x-ca"), .french)
+        XCTAssertEqual(AppLanguage.match(identifier: "pt-BR-x-pt"), .portugueseBrazil)
+    }
+
+    func testTextLocaleMaintainsTheSelectedRegionalSpelling() {
+        XCTAssertEqual(AppLanguage.englishUnitedKingdom.regionalTextLocale?.region?.identifier, "GB")
+        XCTAssertEqual(AppLanguage.englishAustralia.regionalTextLocale?.region?.identifier, "AU")
+        XCTAssertEqual(AppLanguage.frenchCanada.regionalTextLocale?.region?.identifier, "CA")
+        XCTAssertNil(AppLanguage.english.regionalTextLocale?.region)
+        XCTAssertNil(AppLanguage.french.regionalTextLocale?.region)
+        XCTAssertNil(AppLanguage.german.regionalTextLocale)
     }
 
     func testUnshippedLanguageDoesNotMatch() {

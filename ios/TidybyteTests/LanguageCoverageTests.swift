@@ -50,16 +50,33 @@ final class LanguageCoverageTests: XCTestCase {
 
     func testEveryShippedLanguageTranslatesTheSentinel() {
         for language in AppLanguage.concreteLanguages where language != .english {
-            let translated = L10n.string(sentinel, language: language)
+            // "Continue" is already correct in each regional English.
+            let key: String
+            switch language {
+            case .englishAustralia, .englishCanada, .englishUnitedKingdom:
+                key = "Favorite"
+            default:
+                key = sentinel
+            }
+            let translated = L10n.string(key, language: language)
             XCTAssertNotEqual(
                 translated,
-                sentinel,
-                "\(language.rawValue) does not translate \"\(sentinel)\", so the app falls back to English there"
+                key,
+                "\(language.rawValue) does not translate \"\(key)\", so the app falls back to English there"
             )
             XCTAssertFalse(
                 translated.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                 "\(language.rawValue) has an empty translation for \"\(sentinel)\""
             )
         }
+    }
+}
+
+
+// English regional variants should match English where no regional wording
+// differs. Bundle coverage and the spelling sentinel still exercise them.
+extension AppLanguage {
+    var isEnglishLocalization: Bool {
+        rawValue == "en" || rawValue.hasPrefix("en-")
     }
 }

@@ -409,6 +409,17 @@ private extension View {
     }
 }
 
+struct FormattingLocaleKey: EnvironmentKey {
+    static let defaultValue = Locale.current
+}
+
+extension EnvironmentValues {
+    var formattingLocale: Locale {
+        get { self[FormattingLocaleKey.self] }
+        set { self[FormattingLocaleKey.self] = newValue }
+    }
+}
+
 struct RootLanguageEnvironment: ViewModifier {
     let languageStore: LanguageStore
 
@@ -416,6 +427,7 @@ struct RootLanguageEnvironment: ViewModifier {
         content
             .environment(languageStore)
             .environment(\.locale, languageStore.locale)
+            .environment(\.formattingLocale, languageStore.formattingLocale)
             .environment(\.layoutDirection, languageStore.layoutDirection)
     }
 }

@@ -5,7 +5,7 @@
  * Run in CI: `node scripts/localization/check.mjs [--strict]`
  *
  * Four checks:
- *   1. Coverage — every key has an entry for every one of the 21 shipped languages.
+ *   1. Coverage — every key has an entry for every shipped locale.
  *   2. Placeholder parity — translated strings match English format specifiers.
  *   3. Plural categories — every plural entry has exact ICU CLDR categories.
  *   4. InfoPlist parity — every `*UsageDescription` in `Scripts/build-app.sh`
@@ -198,7 +198,7 @@ function checkInfoPlistCatalog(catalog, label) {
   const done = total - incomplete;
   const pct = total > 0 ? ((done / total) * 100).toFixed(0) : '100';
   console.log(`  coverage   ${String(done).padStart(4)}/${total}  ${pct.padStart(3)}%  ${incomplete === 0 ? 'ok' : 'needs work'}`);
-  // InfoPlist permission strings must always be translated in all 21 languages.
+  // InfoPlist permission strings must always be translated in all supported locales.
   if (incomplete > 0) {
     fail(`${label}: ${incomplete} untranslated value(s)`);
   }

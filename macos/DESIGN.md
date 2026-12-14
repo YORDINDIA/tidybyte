@@ -36,7 +36,7 @@ The toolbar keeps constant slots for the app's entire lifetime using `HideUnless
 - Semantic system colors and the user's accent color; categorical color (`CategoricalPalette` / `FolderPastel`) only for data. Risk always pairs a colored SF Symbol with text, never color alone.
 - Rounded rectangles with `Radius.card` (12 pt) and `Radius.cardCompact` (8 pt); no square strokes. Selection uses an accent border plus a check badge (Photos style).
 - Glass only on navigation-layer controls: the approved-changes bar (`StagedQueueBar`), the media tool action bar, and the Swipe action buttons, each in one `GlassEffectContainer`. No glass on rows, cards, forms, grid cells, sheets, or charts.
-- **Appearance & localization**: Follows System Settings for light/dark appearance (Monitor adds optional compact rows and a colorblind-safe chart palette in `Settings › Monitoring`). Ships **21 languages** (`en` + 20 languages) with an in-app live language switcher in `Settings › General` (`LanguageStore`) that updates SwiftUI views and `L10n` lookups immediately without relaunch, including automatic RTL layout mirroring (`\.layoutDirection`) for Arabic (`ar`) and Hebrew (`he`). System dialogs follow on next launch.
+- **Appearance & localization**: Follows System Settings for light/dark appearance (Monitor adds optional compact rows and a colorblind-safe chart palette in `Settings › Monitoring`). Ships **25 locales** with an in-app live language switcher in `Settings › General` (`LanguageStore`) that updates SwiftUI views and `L10n` lookups immediately without relaunch, including automatic RTL layout mirroring (`\.layoutDirection`) for Arabic (`ar`) and Hebrew (`he`). System dialogs follow on next launch.
 
 ## Keyboard and menus
 

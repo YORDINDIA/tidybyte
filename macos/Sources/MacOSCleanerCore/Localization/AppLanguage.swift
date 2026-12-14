@@ -33,6 +33,10 @@ public enum AppLanguage: String, CaseIterable, Identifiable, Codable, Sendable {
     case russian = "ru"
     case arabic = "ar"
     case hebrew = "he"
+    case englishAustralia = "en-AU"
+    case englishCanada = "en-CA"
+    case englishUK = "en-GB"
+    case frenchCanada = "fr-CA"
 
     public var id: String { rawValue }
 
@@ -73,6 +77,10 @@ public enum AppLanguage: String, CaseIterable, Identifiable, Codable, Sendable {
         case .russian: "Русский"
         case .arabic: "العربية"
         case .hebrew: "עברית"
+        case .englishAustralia: "English (Australia)"
+        case .englishCanada: "English (Canada)"
+        case .englishUK: "English (UK)"
+        case .frenchCanada: "Français (Canada)"
         }
     }
 
@@ -101,6 +109,10 @@ public enum AppLanguage: String, CaseIterable, Identifiable, Codable, Sendable {
         case .russian: "Russian"
         case .arabic: "Arabic"
         case .hebrew: "Hebrew"
+        case .englishAustralia: "English (Australia)"
+        case .englishCanada: "English (Canada)"
+        case .englishUK: "English (UK)"
+        case .frenchCanada: "French (Canada)"
         }
     }
 
@@ -125,8 +137,8 @@ public enum AppLanguage: String, CaseIterable, Identifiable, Codable, Sendable {
         return nil
     }
 
-    /// Maps a single BCP-47 identifier onto a shipped language, ignoring region
-    /// and script subtags that we do not differentiate on.
+    /// Maps a single BCP-47 identifier onto a shipped language. Regional
+    /// overrides take priority over the base language when one is shipped.
     public static func match(identifier: String) -> AppLanguage? {
         let tag = identifier.replacingOccurrences(of: "_", with: "-")
         let parts = tag.split(separator: "-").map(String.init)
@@ -135,9 +147,15 @@ public enum AppLanguage: String, CaseIterable, Identifiable, Codable, Sendable {
         if base == "zh" {
             return matchChinese(subtags: parts.dropFirst().map { $0.lowercased() })
         }
-        if base == "pt" {
-            return .portugueseBrazil
+        let subtags = parts.dropFirst()
+        // The BCP-47 extension sequence begins with a one-character singleton.
+        // Its subtags (e.g. en-x-gb) cannot select a region.
+        let region = subtags.prefix { $0.count > 1 }
+            .first { $0.count == 2 }?.uppercased()
+        if let region, let regional = AppLanguage(rawValue: "\(base)-\(region)") {
+            return regional
         }
+        if base == "pt" { return .portugueseBrazil }
         guard let matched = AppLanguage(rawValue: base), matched != .system else {
             return nil
         }
