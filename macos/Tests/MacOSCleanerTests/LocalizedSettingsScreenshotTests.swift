@@ -9,8 +9,15 @@ import XCTest
 final class LocalizedSettingsScreenshotTests: XCTestCase {
     func testCaptureRealLocalizedSettingsWhenRequested() throws {
         let environment = ProcessInfo.processInfo.environment
-        guard let path = environment["TIDYBYTE_MAC_LOCALE_SCREENSHOTS"], !path.isEmpty else {
-            throw XCTSkip("Screenshots are captured only when an artifact destination is supplied.")
+        let path: String
+        if let configured = environment["TIDYBYTE_MAC_LOCALE_SCREENSHOTS"], !configured.isEmpty {
+            path = configured
+        } else if environment["CI"] == "true" {
+            path = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+                .appendingPathComponent(".build/tidybyte-macos-locale-screenshots")
+                .path
+        } else {
+            throw XCTSkip("Screenshots are captured only in CI or with an artifact destination.")
         }
         let directory = URL(fileURLWithPath: path, isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
