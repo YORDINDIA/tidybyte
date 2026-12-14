@@ -373,28 +373,6 @@
     "te": "macOS",
     "zh-Hans": "macOS"
   },
-  "Scan My Mac": {
-    "ar": "Scan My Mac",
-    "bn": "Scan My Mac",
-    "de": "Scan My Mac",
-    "es": "Scan My Mac",
-    "fr": "Scan My Mac",
-    "gu": "Scan My Mac",
-    "he": "Scan My Mac",
-    "hi": "Scan My Mac",
-    "it": "Scan My Mac",
-    "ja": "Scan My Mac",
-    "kn": "Scan My Mac",
-    "ko": "Scan My Mac",
-    "ml": "Scan My Mac",
-    "mr": "Scan My Mac",
-    "pa": "Scan My Mac",
-    "pt-BR": "Scan My Mac",
-    "ru": "Scan My Mac",
-    "ta": "Scan My Mac",
-    "te": "Scan My Mac",
-    "zh-Hans": "Scan My Mac"
-  },
   "Scan caches, developer files, and duplicates, then approve every clean-up.": {
     "ar": "Scan caches, developer files, and duplicates, then approve every clean-up.",
     "bn": "Scan caches, developer files, and duplicates, then approve every clean-up.",
