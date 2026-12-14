@@ -37,4 +37,5 @@
     <string name="swipe_album_name_rule">Usa un nombre sin «/» y que no empiece por un punto.</string>
     <string name="swipe_album_chat_warning">Este archivo pertenece a %s. Después de moverlo, el chat puede mostrarlo como si faltara.</string>
     <string name="swipe_motion_keep_it_convert_off">Puedes conservarla. Convertir está desactivado hasta que se muestre.</string>
+    <string name="swipe_cant_undo_photo">Ya no puedes deshacer esa foto.</string>
 </resources>

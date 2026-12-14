@@ -260,10 +260,6 @@ enum SwipeDirection: Equatable {
 struct SwipeCardDeck: View {
     @Bindable var viewModel: SwipeSessionViewModel
     var albumSheetVisible = false
-    /// Surfaces the "marked for deletion — tap Undo" hint in the parent's toast.
-    /// Called with the id of the photo just marked for deletion, so the
-    /// toast's Undo can check it still undoes that photo.
-    var onUndoHint: (String) -> Void
     /// Called when a delete is refused because the photo never showed.
     var onDeleteBlocked: () -> Void = {}
 
@@ -571,7 +567,6 @@ struct SwipeCardDeck: View {
         } completion: {
             flights.finish(flying)
         }
-        if direction == .delete { onUndoHint(asset.id) }
     }
 
     private func snapBack() {

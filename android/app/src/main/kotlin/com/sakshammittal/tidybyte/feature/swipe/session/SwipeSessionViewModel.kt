@@ -83,10 +83,7 @@ data class SessionStats(val kept: Int = 0, val filed: Int = 0, val skipped: Int 
 
 /** A message for the session's snackbar. Plain classes, so the same text twice shows twice. */
 sealed interface SessionNotice {
-    /** The mark toast with Undo. [long]: the first marks explain that nothing is deleted yet. */
-    class Marked(val key: String, val long: Boolean) : SessionNotice
     data object CantUndo : SessionNotice
-    data object OutOfOrder : SessionNotice
     data object MoveBackCancelled : SessionNotice
     class UndoFailed(val reason: String) : SessionNotice
 
@@ -245,7 +242,6 @@ class SwipeSessionViewModel(
 
     /** A saved deck's marks from earlier sessions: Room holds them, so a long list leaves them out of saved state. */
     private val restoredMarks = HashSet<String>()
-    private var undoHints: Int? = null
     private var reasonKey: String? = null
     private var reasonJob: Job? = null
     private var foldersEpoch: Int? = null
@@ -349,19 +345,6 @@ class SwipeSessionViewModel(
                 }
             }
         }
-    }
-
-    /** The mark toast's Undo (`SwipeSessionView.swift:75-96`): only while that mark is pending and is the newest step. */
-    fun undoMark(key: String): Job? {
-        if (key !in pending || UndoStep(key, DeckDecision.Marked) !in history) {
-            notify(SessionNotice.CantUndo)
-            return null
-        }
-        if (history.last() != UndoStep(key, DeckDecision.Marked)) {
-            notify(SessionNotice.OutOfOrder)
-            return null
-        }
-        return undo()
     }
 
     /**
@@ -600,10 +583,8 @@ class SwipeSessionViewModel(
         handle[LATER] = false
         restoredMarks -= item.key
         savePending(pending - item.key + item.key)
-        val hints = undoHints ?: settings.value?.swipeUndoHintCount ?: 0
-        undoHints = hints + 1
-        notify(SessionNotice.Marked(item.key, long = hints < LONG_HINTS))
-        appScope.launch { preferences.set(PrefKeys.swipeUndoHintCount, hints + 1) }
+        // No snackbar: a delete swipe is the most common action, and a banner over the next card hid its badges
+        // (Favorite among them). Undo stays in the action row.
         // No swipe_record: a discarded mark must show again in Not Swiped Yet (PRD §2.5 step 1).
         return serial(appScope) {
             deck.record(deckKey, AssetFingerprint.of(item), DeckDecision.Marked, null, item.relativePath, sessionId, clock())
@@ -807,7 +788,6 @@ class SwipeSessionViewModel(
         const val MAX_RECENTS = 5
         const val MAX_HISTORY = 300
         const val MAX_SAVED_MARKS = 5_000
-        const val LONG_HINTS = 3
         const val REASON_DELAY_MS = 300L
     }
 }

@@ -57,7 +57,6 @@ object PrefKeys {
     val hapticsEnabled = booleanPreferencesKey("hapticsEnabled")
     /** Unset follows the system animator duration scale; a set value wins. */
     val reduceSwipeMotion = booleanPreferencesKey("reduceSwipeMotion")
-    val swipeUndoHintCount = intPreferencesKey("swipeUndoHintCount")
     /** `light` or `dark`. Unset = follow the system (iOS removes the key for "system"). */
     val appAppearancePreference = stringPreferencesKey("appAppearancePreference")
     /** Unset = this phone; `googlePhotos` = the Google Photos source (`google` flavor only). */
@@ -95,7 +94,6 @@ data class AppSettings(
     val hasSeenLimitedLibraryNotice: Boolean = false,
     val hapticsEnabled: Boolean = true,
     val reduceSwipeMotion: Boolean? = null,
-    val swipeUndoHintCount: Int = 0,
     val appAppearancePreference: String = "system",
     val mediaSource: String? = null,
 ) {
@@ -172,7 +170,6 @@ class Preferences(private val store: DataStore<StorePreferences>) {
             hasSeenLimitedLibraryNotice = p[PrefKeys.hasSeenLimitedLibraryNotice] ?: false,
             hapticsEnabled = p[PrefKeys.hapticsEnabled] ?: true,
             reduceSwipeMotion = p[PrefKeys.reduceSwipeMotion],
-            swipeUndoHintCount = p[PrefKeys.swipeUndoHintCount] ?: 0,
             appAppearancePreference = p[PrefKeys.appAppearancePreference]?.takeIf { it == "light" || it == "dark" } ?: "system",
             mediaSource = p[PrefKeys.mediaSource],
         )

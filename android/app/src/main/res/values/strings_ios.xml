@@ -505,7 +505,6 @@
     <string name="manage_apps_system_storage">Manage Apps &amp; System Storage</string>
     <string name="mark_as_deleted">Mark as Deleted</string>
     <string name="marked_for_deletion">Marked for deletion</string>
-    <string name="marked_for_deletion_nothing_is_deleted_until_you_confirm_at">Marked for deletion. Nothing is deleted until you confirm at the end.</string>
     <string name="marks_every_photo_in_this_group_for_deletion_except_the_one">Marks every photo in this group for deletion, except the one to keep</string>
     <string name="marks_this_photo_for_deletion_and_shows_the_next_one">Marks this photo for deletion and shows the next one</string>
     <string name="max_x">Max %s</string>
@@ -813,7 +812,6 @@
     <string name="tell_us_what_got_in_the_way">Tell us what got in the way.</string>
     <string name="text_photos">Text Photos</string>
     <string name="thanks_for_the_support">Thanks for the support</string>
-    <string name="that_photo_can_t_be_undone_anymore">That photo can\'t be undone anymore.</string>
     <string name="the_best_copy_of_each_group_will_be_kept">The best copy of each group will be kept.</string>
     <string name="the_best_photo_from_each_group_will_be_kept">The best photo from each group will be kept.</string>
     <string name="the_compressed_copy_is_missing_from_your_library">The compressed copy is missing from your library.</string>
@@ -862,7 +860,6 @@
     <string name="try_a_different_search_term">Try a different search term.</string>
     <string name="unable_to_load_quota">Unable to load quota.</string>
     <string name="undo">Undo</string>
-    <string name="undo_your_newer_actions_first_to_reach_that_photo">Undo your newer actions first to reach that photo.</string>
     <string name="unknown">Unknown</string>
     <string name="unknown_error">Unknown error</string>
     <string name="unmarks_every_photo_in_this_group">Unmarks every photo in this group</string>
