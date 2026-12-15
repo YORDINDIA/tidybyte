@@ -15,6 +15,7 @@ import com.sakshammittal.tidybyte.core.data.db.CompressionRecord
 import com.sakshammittal.tidybyte.core.data.db.TidyDatabase
 import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
 import com.sakshammittal.tidybyte.core.data.prefs.Preferences
+import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.fakes.mediaItem
 import com.sakshammittal.tidybyte.fakes.testPreferences
 import java.io.IOException
@@ -28,6 +29,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -69,6 +71,21 @@ class CleanupLedgerTest {
             originalSizeBytes = original, compressedSizeBytes = compressed, preset = "1080p", outcome = outcome,
             saveAttempted = true, deletesOriginal = true, compressedAt = nowMs,
         )
+
+    @Test
+    fun memoryFallbackReadsTheLastDiskTotalsWithoutOverwritingThem() = runTest {
+        prefs.set(PrefKeys.lifetimeFreedBytes, 4_321L)
+        prefs.set(PrefKeys.lifetimeItemCount, 7)
+        val fallback = RoomCleanupLedger(db.ledger(), db.compression(), prefs, readOnly = true)
+        fallback.recordDeletion(CleanupKind.Swipe, listOf(mediaItem(1, sizeBytes = 50)))
+        fallback.record(CleanupKind.Restored, 1, 100)
+        val totals = fallback.summary.first()
+        assertEquals(4_321L, totals.lifetimeFreedBytes)
+        assertEquals(7, totals.lifetimeItemCount)
+        assertEquals(4_321L to 7, cache())
+        assertNull(fallback.lastDeletion.value)
+        assertEquals(0, db.ledger().all().first().size)
+    }
 
     @Test
     fun recordWritesARowAndTheSummary() = runTest {
@@ -124,6 +141,71 @@ class CleanupLedgerTest {
         assertEquals(0, summary.lifetimeItemCount)
         assertEquals(0L, summary.monthFreedBytes)
         assertEquals(0L to 0, cache())
+    }
+
+    // CR-002 is pending. Exercise the proposed identity and debit rules only on this test's
+    // disposable Room connection. Production keeps the aggregate floor until the migration lands.
+    private suspend fun prepareCredits(vararg items: MediaItem) = withContext(Dispatchers.IO) {
+        val kind = CleanupKind.LargeFiles
+        ledger.recordDeletion(kind, items.asList(), atMs = nowMs, restoreItems = items.asList())
+        val sql = db.openHelper.writableDatabase
+        sql.execSQL(
+            """CREATE TABLE cleanup_credit (
+                activityId INTEGER NOT NULL, assetKey TEXT NOT NULL, volumeVersion TEXT NOT NULL,
+                trashGeneration INTEGER NOT NULL, kind TEXT NOT NULL, creditedBytes INTEGER NOT NULL,
+                creditedAt INTEGER NOT NULL, restoredAt INTEGER,
+                PRIMARY KEY (assetKey, volumeVersion, trashGeneration))""",
+        )
+        val activity = db.ledger().all().first().single()
+        for (item in items) {
+            sql.execSQL(
+                "INSERT INTO cleanup_credit VALUES (?, ?, ?, ?, ?, ?, ?, NULL)",
+                arrayOf<Any>(activity.id, item.key, "v1", item.generationModified, kind.name, item.sizeBytes, nowMs),
+            )
+        }
+    }
+
+    private suspend fun restoreCredits(vararg confirmed: MediaItem, version: String = "v1") = withContext(Dispatchers.IO) {
+        val sql = db.openHelper.writableDatabase
+        db.runInTransaction {
+            for (item in confirmed) {
+                val match = "assetKey = ? AND volumeVersion = ? AND trashGeneration = ? AND restoredAt IS NULL"
+                val values = arrayOf<Any>(nowMs + 1, item.key, version, item.generationModified)
+                sql.execSQL(
+                    """INSERT INTO cleanup_activity (kind, itemCount, freedBytes, recordedAt)
+                       SELECT 'Restored', -1, -creditedBytes, ? FROM cleanup_credit WHERE $match""",
+                    values,
+                )
+                sql.execSQL("UPDATE cleanup_credit SET restoredAt = ? WHERE $match", values)
+            }
+        }
+    }
+
+    @Test
+    fun creditContractRestoresOnlyConfirmedCreditsAtTheirOriginalSizeOnce() = runTest {
+        val first = mediaItem(1, sizeBytes = 400)
+        val unknown = mediaItem(2, sizeBytes = 0)
+        val kept = mediaItem(3, sizeBytes = 600)
+        prepareCredits(first, unknown, kept)
+        restoreCredits(first.copy(sizeBytes = 999), unknown, mediaItem(4, sizeBytes = 5_000))
+        restoreCredits(first)
+        val totals = ledger.summary.first()
+        assertEquals(1, totals.lifetimeItemCount)
+        assertEquals(600L, totals.lifetimeFreedBytes)
+        assertEquals(600L to 1, cache())
+    }
+
+    @Test
+    fun creditContractLeavesOtherCreditsIntactForUncreditedOrReusedKeys() = runTest {
+        val credited = mediaItem(1, sizeBytes = 320)
+        prepareCredits(credited)
+        restoreCredits(mediaItem(2, sizeBytes = 160), credited.copy(generationModified = 7))
+        restoreCredits(credited, version = "v2")
+        val totals = ledger.summary.first()
+        assertEquals(1, totals.lifetimeItemCount)
+        assertEquals(320L, totals.lifetimeFreedBytes)
+        assertEquals(1, db.ledger().all().first().size)
+        assertEquals(320L to 1, cache())
     }
 
     /** COMP-01 and SAFE-10: only a completed compression counts; a skipped (not smaller) or pending row adds nothing. */

@@ -140,6 +140,27 @@ class AlbumPickerTest {
     @Test @Config(fontScale = 2f) fun rendersLargeFont() = renders("font200", Appearance.Light)
 
     @Test
+    fun failedReadOffersRetryAndKeepWithoutAlbum() {
+        var retries = 0
+        var kept = 0
+        composeRule.setContent {
+            TidyTheme {
+                AlbumPickerContent(
+                    camera, null, emptyList(), null, false, onPick = { error("No folder was selected") },
+                    onKeepWithoutAlbum = { kept++ }, retryFolders = { retries++ },
+                )
+            }
+        }
+        composeRule.onNodeWithText(text(R.string.new_album)).assertDoesNotExist()
+        composeRule.onNodeWithText(text(R.string.try_again)).assertIsDisplayed().performClick()
+        composeRule.onNodeWithText(text(R.string.keep_without_album)).assertIsDisplayed().performClick()
+        composeRule.runOnIdle {
+            assertEquals(1, retries)
+            assertEquals(1, kept)
+        }
+    }
+
+    @Test
     fun recentsComeFirstThenEveryFolderWithItsPath() {
         val picks = mutableListOf<String>()
         show(recents = listOf("Pictures/Trips/", "Pictures/Old/"), picks = picks)

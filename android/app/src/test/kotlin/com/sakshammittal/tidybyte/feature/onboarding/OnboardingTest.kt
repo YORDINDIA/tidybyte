@@ -212,9 +212,23 @@ class OnboardingTest {
         access.current.value = AccessState(MediaAccess.Full, canManageMedia = false, canNotify = false)
         show()
         toLastPage()
+        text(R.string.settings_access_full).assertIsDisplayed()
+        text(R.string.platform_tidybyte_reads_your_library_to_find_duplicates_blurry_shots).assertDoesNotExist()
         composeRule.onAllNodes(hasText(context.getString(R.string.allow_access))).assertCountEquals(0)
         text(R.string.done).performClick()
         composeRule.waitUntil { done == 1 && onboarded }
+        assertTrue(registry.launched.isEmpty())
+    }
+
+    @Test
+    fun guideExplainsLimitedAccessWithoutPromisingAnotherPrompt() {
+        access.current.value = AccessState(MediaAccess.Partial, canManageMedia = false, canNotify = false)
+        show()
+        toLastPage()
+        text(R.string.limited_photo_access).assertIsDisplayed()
+        text(R.string.tidybyte_can_only_see_the_photos_you_picked_add_more_wheneve).assertIsDisplayed()
+        text(R.string.done).performClick()
+        composeRule.waitUntil { done == 1 }
         assertTrue(registry.launched.isEmpty())
     }
 

@@ -3,11 +3,14 @@ package com.sakshammittal.tidybyte.feature.cleanup.largefiles
 import android.app.Application
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -29,6 +32,7 @@ import com.sakshammittal.tidybyte.core.data.api.CleanupKind
 import com.sakshammittal.tidybyte.core.data.api.LedgerEvent
 import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
 import com.sakshammittal.tidybyte.core.data.prefs.Preferences
+import com.sakshammittal.tidybyte.core.designsystem.component.LocalMediaChangesEnabled
 import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.platform.Formatters
@@ -216,6 +220,19 @@ class LargeFilesTest {
     }
 
     @Test
+    fun readOnlyModeBlocksDeleteByButtonSwipeAndAccessibilityAction() {
+        show(canChangeMedia = false)
+        val item = composeRule.onNodeWithText(bigVideo.displayName)
+        item.performClick()
+        composeRule.onNodeWithText(deleteBar(1, bigVideo.sizeBytes)).assertIsNotEnabled()
+        val actions = item.fetchSemanticsNode().config.getOrNull(SemanticsActions.CustomActions).orEmpty()
+        assertTrue(actions.none { it.label == context.getString(R.string.delete_2) })
+        item.performTouchInput { swipeLeft() }
+        composeRule.onNodeWithText(context.resources.getQuantityString(R.plurals.delete_n_item, 1, 1)).assertDoesNotExist()
+        assertTrue(fixture.mutations.calls.isEmpty())
+    }
+
+    @Test
     fun swipeTowardTheStartAsksToDeleteTheFile() {
         show()
         composeRule.onNodeWithText(longVideo.displayName).performTouchInput { swipeLeft() }
@@ -243,8 +260,6 @@ class LargeFilesTest {
     @Test
     fun selectAllAndDeselectAll() {
         show()
-        fun deleteBar(count: Int, bytes: Long) =
-            context.resources.getQuantityString(R.plurals.designsystem_delete_n_size, count, count, Formatters.fileSize(context, bytes))
         composeRule.onNodeWithText(context.getString(R.string.select_all)).performClick()
         composeRule.onNodeWithText(deleteBar(4, 387_000_000)).assertIsDisplayed()
         composeRule.onNodeWithText(context.getString(R.string.deselect_all)).performClick()
@@ -340,12 +355,17 @@ class LargeFilesTest {
         return direction
     }
 
-    private fun show(appearance: Appearance = Appearance.System): LayoutDirection {
+    private fun deleteBar(count: Int, bytes: Long) =
+        context.resources.getQuantityString(R.plurals.designsystem_delete_n_size, count, count, Formatters.fileSize(context, bytes))
+
+    private fun show(appearance: Appearance = Appearance.System, canChangeMedia: Boolean = true): LayoutDirection {
         lateinit var direction: LayoutDirection
         composeRule.setContent {
             TidyTheme(appearance) {
                 direction = LocalLayoutDirection.current
-                LargeFilesScreen(fixture.media, fixture.flow, FakeThumbnailLoader(), preferences, fixture.appScope, onBack = {})
+                CompositionLocalProvider(LocalMediaChangesEnabled provides canChangeMedia) {
+                    LargeFilesScreen(fixture.media, fixture.flow, FakeThumbnailLoader(), preferences, fixture.appScope, onBack = {})
+                }
             }
         }
         composeRule.waitUntil(5_000) {

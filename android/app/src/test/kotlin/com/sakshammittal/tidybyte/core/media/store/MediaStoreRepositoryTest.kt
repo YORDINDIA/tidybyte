@@ -52,6 +52,31 @@ class MediaStoreRepositoryTest {
     fun tearDown() = db.close()
 
     @Test
+    fun failedAlbumAndCountReadsDoNotCacheAnEmptyLibrary() = runTest {
+        store.add(mediaItem(1, relativePath = "Pictures/Family/"))
+        store.nullCursor = true
+        assertTrue(runCatching { repo.count() }.exceptionOrNull() is IllegalStateException)
+        assertTrue(runCatching { repo.albums() }.exceptionOrNull() is IllegalStateException)
+        store.nullCursor = false
+        assertEquals(1, repo.count())
+        assertEquals("Family", repo.albums().single().name)
+    }
+
+    @Test
+    fun trashReadDistinguishesAnUnavailableProviderFromAnEmptyFolder() = runTest {
+        assertTrue(repo.trashed().isEmpty())
+        store.nullCursor = true
+        assertTrue(runCatching { repo.trashed() }.exceptionOrNull() is IllegalStateException)
+        store.nullCursor = false
+        store.insert(store.values(mediaItem(1), trashed = true).apply { put(MediaColumns.DATE_EXPIRES, 900L) })
+        store.insert(store.values(mediaItem(2), trashed = true).apply { put(MediaColumns.DATE_EXPIRES, 500L) })
+        store.add(mediaItem(3))
+        val trash = repo.trashed()
+        assertEquals(listOf(2L, 1L), trash.map { it.item.id })
+        assertEquals(listOf(500L, 900L), trash.map { it.expiresAtSec })
+    }
+
+    @Test
     fun cursorMapsEveryColumn() = runTest {
         val video = mediaItem(7, displayName = "clip.mp4", relativePath = "Movies/", mimeType = "video/mp4", isFavorite = true)
         store.add(video)

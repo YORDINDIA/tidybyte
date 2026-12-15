@@ -11,8 +11,8 @@
 #   3. :app:assembleStandardRelease and :app:bundleStandardRelease
 #   4. jarsigner -verify on the AAB, and the AAB signer certificate SHA-256 equals the SHA-256 of the keyAlias
 #      entry in the keystore.
-#   5. The release checks that CI runs on the APK: scripts/check-boundary.sh --apk (no INTERNET),
-#      scripts/check-r8-rules.sh, and scripts/check-manifest.sh --apk --deps (needs apkanalyzer).
+#   5. Run scripts/check-boundary.sh --apk <apk> and scripts/check-manifest.sh --apk <apk> --deps <file>.
+#      Run scripts/check-r8-rules.sh without arguments. It reads the standardRelease mapping and DEX files.
 #   6. Version code and version name from the APK manifest (versionCode and versionName come from
 #      app/build.gradle.kts, which this script does not edit).
 #
@@ -39,6 +39,7 @@ version_of() {
 }
 
 if [ "${1:-}" = --self-test ]; then
+  [ $# -eq 1 ] || die "--self-test takes no arguments"
   f=scripts/fixtures/release
   pass=0 fail=0
   ok() { if [ "$1" = "$2" ]; then pass=$((pass + 1)); else fail=$((fail + 1)); echo "self-test FAILED: $3 (got '$1', want '$2')"; fi; }
@@ -49,6 +50,8 @@ if [ "${1:-}" = --self-test ]; then
   echo "release: self-test OK ($pass cases)"
   exit 0
 fi
+
+[ $# -eq 0 ] || die "usage: scripts/release.sh [--self-test]"
 
 # 1. Keystore: presence, git-ignore and key names only.
 kp=keystore.properties

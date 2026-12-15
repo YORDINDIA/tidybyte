@@ -6,9 +6,9 @@ import android.content.ContentResolver
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
+import android.os.Bundle
 import android.provider.MediaStore
 import android.provider.MediaStore.MediaColumns
-import androidx.core.os.bundleOf
 import androidx.exifinterface.media.ExifInterface
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -132,11 +132,11 @@ class MediaWriterTest {
     private fun query(id: String?): List<Map<String, String?>> = app.contentResolver.query(
         MediaStore.Files.getContentUri("external_primary"),
         null,
-        bundleOf(
-            ContentResolver.QUERY_ARG_SQL_SELECTION to (if (id == null) null else "${MediaColumns._ID} = ?"),
-            ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS to listOfNotNull(id).toTypedArray(),
-            MediaStore.QUERY_ARG_MATCH_PENDING to MediaStore.MATCH_INCLUDE,
-        ),
+        Bundle().apply {
+            putString(ContentResolver.QUERY_ARG_SQL_SELECTION, if (id == null) null else "${MediaColumns._ID} = ?")
+            putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, listOfNotNull(id).toTypedArray())
+            putInt(MediaStore.QUERY_ARG_MATCH_PENDING, MediaStore.MATCH_INCLUDE)
+        },
         null,
     )!!.use { c -> buildList { while (c.moveToNext()) add(c.columnNames.associateWith { c.getString(c.getColumnIndexOrThrow(it)) }) } }
 

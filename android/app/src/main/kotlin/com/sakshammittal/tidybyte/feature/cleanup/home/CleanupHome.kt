@@ -2,7 +2,9 @@ package com.sakshammittal.tidybyte.feature.cleanup.home
 
 import android.util.Log
 import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -12,21 +14,28 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -40,6 +49,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -49,7 +59,15 @@ import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.app.navigation.Route
 import com.sakshammittal.tidybyte.core.data.api.ScanRepository
 import com.sakshammittal.tidybyte.core.data.prefs.AppSettings
+import com.sakshammittal.tidybyte.core.designsystem.component.Chevron
+import com.sakshammittal.tidybyte.core.designsystem.component.LibraryHeader
+import com.sakshammittal.tidybyte.core.designsystem.component.LibraryReadError
 import com.sakshammittal.tidybyte.core.designsystem.component.LimitedAccessBanner
+import com.sakshammittal.tidybyte.core.designsystem.component.LoadingState
+import com.sakshammittal.tidybyte.core.designsystem.component.SummaryPanel
+import com.sakshammittal.tidybyte.core.designsystem.component.TonalIcon
+import com.sakshammittal.tidybyte.core.designsystem.component.canvasColor
+import com.sakshammittal.tidybyte.core.designsystem.component.panelColor
 import com.sakshammittal.tidybyte.core.designsystem.iconRes
 import com.sakshammittal.tidybyte.core.designsystem.theme.LocalTidyColors
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
@@ -68,6 +86,7 @@ import java.text.NumberFormat
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -148,17 +167,32 @@ class CleanupHomeViewModel(media: MediaRepository, scans: ScanRepository, settin
      */
     private var last: Pair<Pair<Int, Pair<Long, Set<String>?>>, List<MediaItem>>? = null
 
-    private val library = combine(media.epoch, settings.map { it.largeFileThresholdBytes to it.chatAlbumIDs }.distinctUntilChanged(), ::Pair)
+    private val retries = MutableStateFlow(0)
+    private val failed = MutableStateFlow(false)
+    val readFailed: StateFlow<Boolean> = failed
+
+    fun retry() {
+        failed.value = false
+        retries.value++
+    }
+
+    private val library = combine(
+        media.epoch,
+        settings.map { it.largeFileThresholdBytes to it.chatAlbumIDs }.distinctUntilChanged(),
+        retries,
+    ) { epoch, options, _ -> epoch to options }
         .mapLatest { key ->
             val (bytes, chat) = key.second
             try {
                 val items = last?.takeIf { it.first == key }?.second ?: media.query(MediaQueries.all).also { last = key to it }
+                failed.value = false
                 Triple(items, bytes, chat)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 // The last counts stay; the next library change tries again.
                 Log.e(TAG, "Library query failed", e)
+                failed.value = true
                 null
             }
         }
@@ -187,13 +221,23 @@ fun CleanupHomeScreen(
 ) {
     val model = viewModel { CleanupHomeViewModel(media, scans, settings) }
     val home by model.home.collectAsStateWithLifecycle()
-    CleanupHomeContent(home, onOpen, partialAccess, onSelectMore)
+    val readFailed by model.readFailed.collectAsStateWithLifecycle()
+    CleanupHomeContent(home, onOpen, partialAccess, onSelectMore, readFailed, model::retry)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun CleanupHomeContent(home: CleanupHome?, onOpen: (Route.Tool) -> Unit, partialAccess: Boolean, onSelectMore: () -> Unit) {
-    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.cleanup)) }) }) { padding ->
+private fun CleanupHomeContent(
+    home: CleanupHome?,
+    onOpen: (Route.Tool) -> Unit,
+    partialAccess: Boolean,
+    onSelectMore: () -> Unit,
+    readFailed: Boolean = false,
+    onRetry: () -> Unit = {},
+) {
+    Scaffold(
+        containerColor = canvasColor,
+        topBar = { LibraryHeader(R.string.cleanup, maxWidth = 920.dp) },
+    ) { padding ->
         BoxWithConstraints(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             // One column at large text sizes, as iOS does at accessibility sizes.
             val columns = if (LocalDensity.current.fontScale >= 1.5f) 1 else (maxWidth / 180.dp).toInt().coerceIn(1, 3)
@@ -201,54 +245,90 @@ private fun CleanupHomeContent(home: CleanupHome?, onOpen: (Route.Tool) -> Unit,
                 Modifier
                     .widthIn(max = 920.dp)
                     .verticalScroll(rememberScrollState())
-                    .padding(Spacing.lg),
+                    .padding(horizontal = Spacing.lg).padding(bottom = Spacing.xxl),
                 verticalArrangement = Arrangement.spacedBy(Spacing.xl),
             ) {
                 // Limited access makes every tool look short of items, so it comes first (iOS `CleanupHomeView`).
                 if (partialAccess) LimitedAccessBanner(onSelectMore)
-                if (home != null && home.reclaimBytes > 0) ReclaimHero(home.reclaimBytes, home.reclaimItems)
+                if (readFailed) {
+                    LibraryReadError(onRetry)
+                } else if (home == null) {
+                    SummaryPanel { LoadingState(Modifier.height(160.dp)) }
+                } else if (home.reclaimBytes > 0) {
+                    ReclaimHero(home, onOpen)
+                }
                 ToolCategory.entries.forEach { category -> ToolGroup(category, home, columns, onOpen) }
             }
         }
     }
 }
 
-/** iOS `ReclaimableHeroCard`: the app-wide total, one element for TalkBack. */
+/** Keep the estimate, its explanation and the suggested tool individually accessible. */
 @Composable
-private fun ReclaimHero(bytes: Long, items: Int) {
-    val size = Formatters.fileSize(LocalContext.current, bytes)
-    val itemCount = pluralStringResource(R.plurals.n_item, items, items)
+private fun ReclaimHero(home: CleanupHome, onOpen: (Route.Tool) -> Unit) {
+    val size = Formatters.fileSize(LocalContext.current, home.reclaimBytes)
+    val itemCount = pluralStringResource(R.plurals.n_item, home.reclaimItems, home.reclaimItems)
     val label = stringResource(R.string.you_could_free_up_to_x_on_this_device_from_x, size, itemCount)
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        modifier = Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = label },
-    ) {
-        Column(Modifier.padding(Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            Text(
-                stringResource(R.string.you_could_free),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(stringResource(R.string.up_to_x, size), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.SemiBold)
-            Text(
-                stringResource(R.string.platform_on_this_device_from_x_screenshots_live_photos_large_videos_p, itemCount),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                stringResource(R.string.platform_live_photos_and_large_videos_count_at_about_half_their_size),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+    var showExplanation by rememberSaveable { mutableStateOf(false) }
+    SummaryPanel {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            Column(
+                Modifier.weight(1f).clearAndSetSemantics { contentDescription = label },
+                verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+            ) {
+                Text(
+                    stringResource(R.string.you_could_free),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    stringResource(R.string.up_to_x, size),
+                    style = MaterialTheme.typography.headlineLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(itemCount, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            IconButton(onClick = { showExplanation = true }) {
+                TonalIcon(R.drawable.ic_info, description = stringResource(R.string.cleanup_estimate_info))
+            }
         }
+        home.startHere?.let { suggested ->
+            Button(
+                onClick = { onOpen(Route.Tool(suggested)) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            ) {
+                Icon(painterResource(suggested.iconRes), null, Modifier.size(20.dp))
+                Text(
+                    stringResource(R.string.start_with_x, stringResource(suggested.titleRes)),
+                    modifier = Modifier.padding(start = Spacing.sm),
+                    style = MaterialTheme.typography.titleSmall,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+    if (showExplanation) {
+        AlertDialog(
+            onDismissRequest = { showExplanation = false },
+            title = { Text(stringResource(R.string.cleanup_estimate_info)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                    Text(stringResource(R.string.platform_on_this_device_from_x_screenshots_live_photos_large_videos_p, itemCount))
+                    Text(stringResource(R.string.platform_live_photos_and_large_videos_count_at_about_half_their_size))
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showExplanation = false }) { Text(stringResource(R.string.close)) }
+            },
+        )
     }
 }
 
 @Composable
 private fun ToolGroup(category: ToolCategory, home: CleanupHome?, columns: Int, onOpen: (Route.Tool) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-        Column(Modifier.semantics(mergeDescendants = true) { heading() }) {
-            Text(stringResource(category.titleRes), style = MaterialTheme.typography.titleLarge)
+        Column(Modifier.padding(horizontal = Spacing.xs).semantics(mergeDescendants = true) { heading() }) {
+            Text(stringResource(category.titleRes), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             Text(
                 stringResource(category.subtitleRes),
                 style = MaterialTheme.typography.bodyMedium,
@@ -273,39 +353,50 @@ private fun ToolGroup(category: ToolCategory, home: CleanupHome?, columns: Int, 
     }
 }
 
-/** A tool card: the bare glyph, the badge, the name and the line under it, and Start here on the top tool. */
 @Composable
 private fun ToolCard(tool: CleanupTool, badge: Badge?, startHere: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    val tint = when (tool) {
+        CleanupTool.Screenshots -> LocalTidyColors.current.screenshotTint
+        CleanupTool.Similar, CleanupTool.Blurry, CleanupTool.ChatMedia, CleanupTool.VideoCompression -> scheme.tertiary
+        CleanupTool.Bursts, CleanupTool.ScreenRecordings, CleanupTool.TextPhotos, CleanupTool.MotionPhotos -> scheme.secondary
+        else -> scheme.primary
+    }
     Card(
         onClick = onClick,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        shape = RoundedCornerShape(Spacing.xl),
+        colors = CardDefaults.cardColors(containerColor = panelColor),
+        border = if (startHere) BorderStroke(1.5.dp, scheme.primary.copy(alpha = 0.65f)) else null,
         modifier = modifier,
     ) {
-        Column(Modifier.fillMaxSize().padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    painterResource(tool.iconRes),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(28.dp),
-                )
-                Spacer(Modifier.weight(1f))
-                BadgeText(badge)
+        Column(Modifier.fillMaxSize().padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                TonalIcon(tool.iconRes, tint)
+                Box(Modifier.padding(start = Spacing.sm)) { BadgeText(badge) }
             }
-            Text(stringResource(tool.titleRes), style = MaterialTheme.typography.titleMedium)
-            Text(
-                stringResource(tool.descriptionRes),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            // The whole card opens the tool, so no chevron row: only Start here earns a line at the bottom.
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                Text(stringResource(tool.titleRes), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(
+                    stringResource(tool.descriptionRes),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = scheme.onSurfaceVariant,
+                )
+            }
             if (startHere) {
                 Spacer(Modifier.weight(1f))
-                Text(
-                    stringResource(R.string.start_here),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = LocalTidyColors.current.actionText,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(R.string.start_here),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = scheme.primary,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Chevron()
+                }
             }
         }
     }
@@ -318,7 +409,8 @@ private fun BadgeText(badge: Badge?) {
         null -> Unit
         is Badge.Count -> Text(
             NumberFormat.getIntegerInstance(LocalConfiguration.current.locales[0]).format(badge.count),
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
         )
         Badge.None -> Quiet(stringResource(R.string.none))
         Badge.NotScanned -> Quiet(stringResource(R.string.not_scanned))

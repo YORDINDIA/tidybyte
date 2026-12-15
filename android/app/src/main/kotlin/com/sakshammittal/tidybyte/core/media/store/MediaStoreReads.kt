@@ -2,10 +2,10 @@ package com.sakshammittal.tidybyte.core.media.store
 
 import android.content.ContentResolver
 import android.database.Cursor
+import android.os.Bundle
 import android.provider.MediaStore
 import android.provider.MediaStore.Files.FileColumns
 import android.provider.MediaStore.MediaColumns
-import androidx.core.os.bundleOf
 import com.sakshammittal.tidybyte.core.data.db.MAX_SQL_ARGS
 
 /** Every read: images and videos only. Trashed and pending rows are left out through the query args. */
@@ -22,12 +22,12 @@ internal fun ContentResolver.queryFiles(
 ): Cursor? = query(
     MediaStore.Files.getContentUri(volume),
     projection,
-    bundleOf(
-        ContentResolver.QUERY_ARG_SQL_SELECTION to selection,
-        ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS to args.toTypedArray(),
-        MediaStore.QUERY_ARG_MATCH_TRASHED to matchTrashed,
-        MediaStore.QUERY_ARG_MATCH_PENDING to MediaStore.MATCH_EXCLUDE,
-    ),
+    Bundle().apply {
+        putString(ContentResolver.QUERY_ARG_SQL_SELECTION, selection)
+        putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, args.toTypedArray())
+        putInt(MediaStore.QUERY_ARG_MATCH_TRASHED, matchTrashed)
+        putInt(MediaStore.QUERY_ARG_MATCH_PENDING, MediaStore.MATCH_EXCLUDE)
+    },
     null,
 )
 

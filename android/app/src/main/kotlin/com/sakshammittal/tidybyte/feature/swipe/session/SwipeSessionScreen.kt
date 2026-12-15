@@ -24,6 +24,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -34,6 +35,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -50,10 +52,11 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
@@ -64,7 +67,10 @@ import com.sakshammittal.tidybyte.core.data.db.DeckDao
 import com.sakshammittal.tidybyte.core.data.db.MoveDao
 import com.sakshammittal.tidybyte.core.data.prefs.Preferences
 import com.sakshammittal.tidybyte.core.designsystem.component.EmptyState
+import com.sakshammittal.tidybyte.core.designsystem.component.LocalMediaChangesEnabled
+import com.sakshammittal.tidybyte.core.designsystem.component.ReviewProgress
 import com.sakshammittal.tidybyte.core.designsystem.component.TidySnackbarHost
+import com.sakshammittal.tidybyte.core.designsystem.component.canvasColor
 import com.sakshammittal.tidybyte.core.designsystem.theme.LocalTidyColors
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.media.api.AccessRepository
@@ -75,11 +81,11 @@ import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
 import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
 import com.sakshammittal.tidybyte.core.media.delete.DeleteOutcome
-import com.sakshammittal.tidybyte.feature.swipe.deck.SwipeCardDeck
-import com.sakshammittal.tidybyte.feature.swipe.deck.reduceSwipeMotion
 import com.sakshammittal.tidybyte.feature.swipe.album.SessionAlbumPicker
 import com.sakshammittal.tidybyte.feature.swipe.completion.MarkedItemsReview
 import com.sakshammittal.tidybyte.feature.swipe.completion.SessionCompletion
+import com.sakshammittal.tidybyte.feature.swipe.deck.SwipeCardDeck
+import com.sakshammittal.tidybyte.feature.swipe.deck.reduceSwipeMotion
 import com.sakshammittal.tidybyte.feature.swipe.decks.WorstShotsScanner
 import kotlinx.coroutines.CoroutineScope
 
@@ -105,11 +111,12 @@ fun SwipeSessionScreen(
     gate: SessionGate? = null,
     onReplayParked: () -> Unit = {},
     onOpenCleanup: () -> Unit = onExit,
+    preparation: SwipeDeckPreparation? = null,
 ) {
     val vm = viewModel {
         SwipeSessionViewModel(
             createSavedStateHandle(), filter, deckKey, media, deck, moves, mutations, cleanupDelete, access, preferences, appScope,
-            customKeys = customKeys, reviewReason = reviewReason, worstShots = worstShots,
+            customKeys = customKeys, reviewReason = reviewReason, worstShots = worstShots, preparation = preparation,
         )
     }
     SwipeSession(vm, media, loader, onExit, modifier, gate, onReplayParked, onOpenCleanup)
@@ -256,7 +263,7 @@ internal fun SwipeSession(
                 onZoomHintShown = vm::zoomHintShown,
                 modifier = Modifier.fillMaxSize(),
                 reviewReason = vm.reason,
-                prefetch = cards.drop(3).take(10).map { it.item },
+                prefetch = cards.asSequence().drop(3).take(10).map { it.item }.toList(),
             )
         }
     }
@@ -315,6 +322,7 @@ internal fun SwipeSession(
             onPick = { path -> vm.pickAlbum(path) },
             onKeepWithoutAlbum = { vm.keepWithoutAlbum() },
             onDismiss = vm::dismissAlbum,
+            retryFolders = if (vm.albumReadFailed) vm::retryAlbumFolders else null,
         )
     }
 }
@@ -337,14 +345,32 @@ internal fun SessionScaffold(
 ) {
     Scaffold(
         modifier,
+        containerColor = canvasColor,
         topBar = {
-            TopAppBar(
-                title = { Text(if (total > 0) stringResource(R.string.n_of_n, minOf(position, total), total) else stringResource(R.string.swipe)) },
-                actions = {
-                    if (marked > 0 && onReview != null) TrashCount(marked, onReview)
-                    if (onExit != null) TextButton(onClick = onExit) { Text(stringResource(R.string.exit)) }
-                },
-            )
+            Column {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = canvasColor),
+                    title = {
+                        Text(
+                            if (total > 0) stringResource(R.string.n_of_n, minOf(position, total), total)
+                            else stringResource(R.string.swipe),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    },
+                    actions = {
+                        if (marked > 0 && onReview != null) TrashCount(marked, onReview)
+                        if (onExit != null) {
+                            FilledTonalButton(onClick = onExit, modifier = Modifier.padding(horizontal = Spacing.sm)) {
+                                Text(stringResource(R.string.exit))
+                            }
+                        }
+                    },
+                )
+                if (total > 0 && onExit != null) {
+                    ReviewProgress(position, total, Modifier.padding(horizontal = Spacing.lg))
+                }
+            }
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
@@ -392,7 +418,7 @@ private fun DeletionErrorBanner(count: Int, reason: String, onRetry: () -> Unit,
             )
             Row(Modifier.align(Alignment.End)) {
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
-                TextButton(onClick = onRetry) { Text(stringResource(R.string.try_again)) }
+                TextButton(onClick = onRetry, enabled = LocalMediaChangesEnabled.current) { Text(stringResource(R.string.try_again)) }
             }
         }
     }
@@ -470,7 +496,7 @@ internal fun ExitDialog(count: Int, saved: Boolean, onDelete: () -> Unit, onKeep
         text = { Text(stringResource(R.string.platform_deleted_items_go_to_recently_deleted_in_photos_where_you_can)) },
         confirmButton = {
             Column(horizontalAlignment = Alignment.End) {
-                TextButton(onClick = onDelete, colors = ButtonDefaults.textButtonColors(contentColor = LocalTidyColors.current.deleteText)) {
+                TextButton(onClick = onDelete, enabled = LocalMediaChangesEnabled.current, colors = ButtonDefaults.textButtonColors(contentColor = LocalTidyColors.current.deleteText)) {
                     Text(pluralStringResource(R.plurals.delete_n_item, count, count))
                 }
                 if (saved) TextButton(onClick = onKeepForLater) { Text(stringResource(R.string.keep_for_later)) }

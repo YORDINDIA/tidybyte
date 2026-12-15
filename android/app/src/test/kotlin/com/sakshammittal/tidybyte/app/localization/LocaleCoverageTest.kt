@@ -101,7 +101,7 @@ class LocaleCoverageTest {
         val iphoneWording = Regex("""iPhone|iPad|iCloud|Photos app|Live Photo|Apple|Siri|App Store""")
         val offenders = res.walkTopDown()
             .filter { it.isFile && it.name.startsWith("strings") && it.name.endsWith(".xml") && it.path.contains("/values") }
-            .flatMap { file -> iphoneWording.findAll(file.readText()).map { "${file.parentFile.name}/${file.name}: ${it.value}" } }
+            .flatMap { file -> iphoneWording.findAll(file.readText()).map { "${file.parentFile?.name}/${file.name}: ${it.value}" } }
             .toList()
         assertTrue("iPhone wording: $offenders", offenders.isEmpty())
     }

@@ -34,4 +34,5 @@
     <string name="swipe_album_chat_warning">આ ફાઇલ %s ની છે. ખસેડ્યા પછી ચેટ તેને ગુમ બતાવી શકે છે.</string>
     <string name="swipe_motion_keep_it_convert_off">તમે તેને રાખી શકો છો. તે દેખાય ત્યાં સુધી કન્વર્ટ બંધ છે.</string>
     <string name="swipe_cant_undo_photo">એ ફોટો હવે પૂર્વવત્ કરી શકાશે નહીં.</string>
+    <string name="swipe_review_by">ફિલ્ટર પસંદ કરો</string>
 </resources>

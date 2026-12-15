@@ -116,7 +116,7 @@ class StorageDashboardTest {
         // The query order decides the keys' order inside a bucket; the membership and the totals are the contract.
         assertEquals(expected.sortedKeys(), state.figures!!.stats.sortedKeys())
         assertEquals(storageDevice, state.device)
-        assertEquals(false, state.figures!!.sizeUnknown)
+        assertEquals(false, state.figures.sizeUnknown)
     }
 
     @Test

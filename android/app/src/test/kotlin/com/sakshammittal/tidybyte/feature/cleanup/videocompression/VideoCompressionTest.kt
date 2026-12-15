@@ -149,8 +149,8 @@ class VideoCompressionTest {
             if (t.shortSide == null) {
                 assertTrue(name, long <= t.preset.longEdge)
             } else {
-                assertTrue(name, t.shortSide!! < short && t.shortSide!! % 2 == 0)
-                assertTrue(name, t.shortSide!!.toLong() * long / short <= t.preset.longEdge)
+                assertTrue(name, t.shortSide < short && t.shortSide % 2 == 0)
+                assertTrue(name, t.shortSide.toLong() * long / short <= t.preset.longEdge)
             }
         }
     }

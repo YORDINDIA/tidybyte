@@ -3,7 +3,9 @@ package com.sakshammittal.tidybyte.feature.onboarding
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -25,6 +27,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -44,13 +47,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -59,7 +65,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
 import com.sakshammittal.tidybyte.core.data.prefs.Preferences
-import com.sakshammittal.tidybyte.core.designsystem.theme.LocalTidyColors
+import com.sakshammittal.tidybyte.core.designsystem.component.PhotoStack
+import com.sakshammittal.tidybyte.core.designsystem.component.canvasColor
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.media.api.AccessRepository
 import com.sakshammittal.tidybyte.core.media.api.MediaAccess
@@ -109,6 +116,7 @@ fun OnboardingScreen(
     }
     OnboardingContent(
         asks = asks,
+        media = media,
         waiting = waiting,
         onFinish = finish,
         onAllow = {
@@ -124,6 +132,7 @@ fun OnboardingScreen(
 @Composable
 internal fun OnboardingContent(
     asks: Boolean,
+    media: MediaAccess,
     waiting: Boolean,
     onFinish: () -> Unit,
     onAllow: () -> Unit,
@@ -133,15 +142,44 @@ internal fun OnboardingContent(
     val pager = rememberPagerState { PAGES }
     val scope = rememberCoroutineScope()
     val last = pager.currentPage == PAGES - 1
-    Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+    Surface(modifier.fillMaxSize(), color = canvasColor) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.sm, vertical = Spacing.xs), horizontalArrangement = Arrangement.End) {
+            Row(
+                Modifier.fillMaxWidth().padding(start = Spacing.xl, end = Spacing.sm, top = Spacing.xs),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+            ) {
+                Box(Modifier.size(36.dp).clip(RoundedCornerShape(11.dp))) {
+                    Image(painterResource(R.mipmap.ic_launcher_background), null, Modifier.fillMaxSize().scale(1.32f))
+                }
+                Text(
+                    stringResource(R.string.app_name),
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
                 TextButton(onClick = onFinish, enabled = !waiting) {
                     Text(stringResource(R.string.skip))
                 }
             }
             HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), userScrollEnabled = !waiting) { index ->
-                PageContent(pages[index], preview = if (index == 0) gesturePreview else null)
+                val page = pages[index]
+                val accessPage = index == PAGES - 1 && !asks
+                val content = if (!accessPage) page else when (media) {
+                    MediaAccess.Full -> page.copy(
+                        title = R.string.settings_access_full,
+                        body = R.string.tidybyte_can_review_your_library_on_this_device_nothing_is_u,
+                    )
+                    MediaAccess.Partial -> page.copy(
+                        title = R.string.limited_photo_access,
+                        body = R.string.tidybyte_can_only_see_the_photos_you_picked_add_more_wheneve,
+                    )
+                    MediaAccess.None -> page.copy(
+                        title = R.string.photo_access_is_off,
+                        body = R.string.platform_in_settings_tap_photos_and_choose_full_access,
+                    )
+                }
+                PageContent(content, preview = if (index == 0) gesturePreview else null)
             }
             Column(
                 Modifier.fillMaxWidth().padding(start = Spacing.xxl, end = Spacing.xxl, bottom = Spacing.xxl, top = Spacing.md),
@@ -163,13 +201,13 @@ internal fun OnboardingContent(
                         }
                     },
                     enabled = !waiting,
-                    modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth().heightIn(min = 48.dp),
+                    modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth().heightIn(min = 54.dp),
                 ) {
                     if (waiting) {
                         CircularProgressIndicator(Modifier.size(ButtonDefaults.IconSize), color = LocalContentColor.current, strokeWidth = 2.dp)
                         Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                     }
-                    Text(stringResource(label))
+                    Text(stringResource(label), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                 }
             }
         }
@@ -194,13 +232,28 @@ private fun PageContent(page: Page, preview: (@Composable () -> Unit)?) {
                 if (preview != null) {
                     preview()
                 } else {
-                    Icon(painterResource(page.icon), contentDescription = null, tint = LocalTidyColors.current.actionText, modifier = Modifier.size(72.dp))
+                    Box(Modifier.size(224.dp), contentAlignment = Alignment.Center) {
+                        PhotoStack(width = 192.dp)
+                        if (page.icon == R.drawable.ic_shield_lock) {
+                            Box(
+                                Modifier.align(Alignment.BottomCenter)
+                                    .background(MaterialTheme.colorScheme.primary, CircleShape)
+                                    .border(5.dp, canvasColor, CircleShape).padding(Spacing.lg),
+                            ) {
+                                Icon(
+                                    painterResource(page.icon), null, Modifier.size(46.dp),
+                                    tint = MaterialTheme.colorScheme.onPrimary,
+                                )
+                            }
+                        }
+                    }
                 }
             }) {
                 Column(Modifier.widthIn(max = 560.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
                     Text(
                         stringResource(page.title),
                         style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.semantics { heading() },
                     )
@@ -246,7 +299,7 @@ private fun PageDots(current: Int) {
     Row(Modifier.clearAndSetSemantics { contentDescription = label }, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         repeat(PAGES) { index ->
             val on = index == current
-            val width by animateDpAsState(if (on) 20.dp else 8.dp, label = "dot")
+            val width by animateDpAsState(if (on) 26.dp else 8.dp, label = "dot")
             Box(
                 Modifier
                     .height(8.dp)

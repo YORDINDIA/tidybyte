@@ -1,10 +1,12 @@
 package com.sakshammittal.tidybyte.feature.swipe.home
 
 import androidx.compose.material3.Text
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -19,6 +21,7 @@ import com.sakshammittal.tidybyte.core.data.db.TidyDatabase
 import com.sakshammittal.tidybyte.core.data.prefs.AppSettings
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.media.api.DeckDecision
+import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.api.SwipeDecision
 import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
 import com.sakshammittal.tidybyte.core.media.api.deckKey
@@ -80,6 +83,37 @@ class SwipeHomeTest {
     }
 
     private fun top(text: String) = composeRule.onNodeWithText(text).fetchSemanticsNode().positionInRoot.y
+
+    @Test
+    fun guideIsAvailableBeforeTheFirstReviewAndProgressUpdates() {
+        val counts = mutableStateOf<SwipeHomeCounts?>(null)
+        var opened = 0
+        composeRule.setContent {
+            TidyTheme {
+                SwipeHomeContent(
+                    counts.value, SwipeFilter.NotSwipedYet, onStart = { started += it },
+                    onPickDate = {}, onPickAlbum = {}, onOpenGuide = { opened++ },
+                )
+            }
+        }
+        composeRule.onNodeWithText("0 of 0 reviewed").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Swipe Guide").assertIsDisplayed().performClick()
+        assertEquals(1, opened)
+        assertEquals(emptyList<SwipeFilter>(), started)
+        composeRule.runOnIdle { counts.value = SwipeHomeCounts(6, 0, emptyMap()) }
+        composeRule.onNodeWithText("0 of 6 reviewed").assertIsDisplayed()
+        composeRule.runOnIdle { counts.value = SwipeHomeCounts(6, 6, emptyMap()) }
+        composeRule.onNodeWithText("6 of 6 reviewed").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h640dp-xhdpi", fontScale = 2f)
+    fun largePrintKeepsTheMainActionAndLastFilterReachable() {
+        show()
+        composeRule.onNodeWithText("Start with Not Swiped Yet").performScrollTo().assertIsDisplayed().performClick()
+        assertEquals(listOf<SwipeFilter>(SwipeFilter.NotSwipedYet), started)
+        composeRule.onNodeWithText("Specific Album").performScrollTo().assertIsDisplayed()
+    }
 
     @Test
     fun sectionsAndCardsAreInIosOrder() {
@@ -156,6 +190,31 @@ class SwipeHomeTest {
             listOf(LocalDate.of(2025, 12, 15), LocalDate.of(2023, 6, 15)),
             started.map { LocalDate.ofEpochDay((it as SwipeFilter.AllMediaBefore).epochDay) },
         )
+    }
+
+    @Test
+    fun swipeAndAlbumReadsCanRetryAfterTheLibraryBecomesAvailable() {
+        var countCalls = 0
+        var folderCalls = 0
+        val flaky = object : MediaRepository by media {
+            override suspend fun count() = if (countCalls++ == 0) error("Library unavailable") else media.count()
+            override suspend fun albums() = if (folderCalls++ == 0) error("Folders unavailable") else media.albums()
+        }
+        composeRule.setContent {
+            TidyTheme { SwipeHomeScreen(flaky, db.deck(), settings, FakeThumbnailLoader(), onStart = { started += it }) }
+        }
+        fun await(label: String) {
+            composeRule.waitUntil(5_000) { composeRule.onAllNodes(hasText(label)).fetchSemanticsNodes().isNotEmpty() }
+        }
+        await("Try Again")
+        composeRule.onNodeWithText("Try Again").performClick()
+        await("2 of 6 reviewed")
+        composeRule.onNodeWithText("Specific Album").performScrollTo().performClick()
+        await("Try Again")
+        composeRule.onNodeWithText("Try Again").assertIsDisplayed().performClick()
+        await("Trips")
+        composeRule.onNodeWithText("Trips").performClick()
+        assertEquals(listOf<SwipeFilter>(SwipeFilter.Album("Pictures/Trips/")), started)
     }
 
     @Test

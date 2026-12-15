@@ -15,7 +15,7 @@
     <string name="x_of_n_reviewed">%2$dలో %1$s సమీక్షించబడింది</string>
     <string name="x_total">%s మొత్తం</string>
     <string name="x_used">%s వాడబడింది</string>
-    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%s TidyByteతో, ప్రైవేట్గా పరికరంలోనే పనిచేసే ఫోటో క్లీన్అప్ యాప్. %s</string>
+    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s TidyByteతో, ప్రైవేట్గా పరికరంలోనే పనిచేసే ఫోటో క్లీన్అప్ యాప్. %2$s</string>
     <plurals name="x_n_items_cleaned">
         <item quantity="one">%1$s · %2$d అంశం శుభ్రం చేయబడింది</item>
         <item quantity="other">%1$s · %2$d అంశాలు శుభ్రం చేయబడ్డాయి</item>
@@ -105,9 +105,9 @@
         <item quantity="one">%d మెగాబైట్</item>
         <item quantity="other">%d మెగాబైట్లు</item>
     </plurals>
-    <string name="n_of_n">%1$dలో %2$d</string>
+    <string name="n_of_n">%2$dలో %1$d</string>
     <string name="n_of_n_items_couldn_t_be_prepared_to_share">%1$d అంశాలను (మొత్తం %2$d లో) షేర్ చేయడానికి సిద్ధం చేయలేకపోయాం.</string>
-    <string name="n_of_n_reviewed">%1$dలో %2$d సమీక్షించబడింది</string>
+    <string name="n_of_n_reviewed">%2$dలో %1$d సమీక్షించబడింది</string>
     <string name="n_percent">%d శాతం</string>
     <plurals name="n_photo_could_not_be_analyzed">
         <item quantity="one">%d ఫోటోను విశ్లేషించలేకపోయాం.</item>

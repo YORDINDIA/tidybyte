@@ -98,8 +98,8 @@ class VideoCompressionDeviceTest {
         // The seeded originals by name: a copy left by a killed run is in the folder too.
         val original = media.query(MediaQuery(kind = MediaKind.Video, folders = setOf(FOLDER))).firstOrNull { SEEDED.matches(it.displayName) }
         assumeTrue("Run `seed.py large` first", original != null)
-        original!!
-        val mime = videoMimeType(deviceEncoderTypes(original!!.width, original!!.height))
+        requireNotNull(original)
+        val mime = videoMimeType(deviceEncoderTypes(original.width, original.height))
         val transcoder = Media3Transcoder(Spike.ctx) { width, height -> deviceEncoderTypes(width, height) }
         val runner = CompressionRunner(
             Spike.ctx.cacheDir,
@@ -153,7 +153,7 @@ class VideoCompressionDeviceTest {
                 assertTrue("Same length", abs(video.getLong(MediaFormat.KEY_DURATION) / 1_000 - original.durationMs) < 1_000)
                 if (Build.VERSION.SDK_INT >= 35) {
                     assertNotNull("The worker ran in the foreground", line)
-                    assertTrue(line!!, typeBits(line!!) and CompressionWorker.SERVICE_TYPE != 0)
+                    assertTrue(line, typeBits(checkNotNull(line)) and CompressionWorker.SERVICE_TYPE != 0)
                 }
             } finally {
                 // The app's own copy, so no consent is needed. The seeded original stays.

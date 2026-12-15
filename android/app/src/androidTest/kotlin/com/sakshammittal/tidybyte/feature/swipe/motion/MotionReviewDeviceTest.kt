@@ -111,6 +111,8 @@ class MotionReviewDeviceTest {
             assertNotNull("the still is visible in MediaStore", found[replacementKey])
             assertTrue("the still has no motion", container.analysis.motionPhoto(found.getValue(replacementKey)) == null)
         }
+        await(label(R.string.original_kept_both_versions_in_your_library))
+        compose.onNode(label(R.string.platform_convert_all_live_photos)).assertDoesNotExist()
         screenshot("motion-03-after-conversion")
     }
 

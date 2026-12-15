@@ -1,5 +1,6 @@
 package com.sakshammittal.tidybyte.feature.swipe.deck
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsDisplayed
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.swipe
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.sakshammittal.tidybyte.core.designsystem.component.LocalMediaChangesEnabled
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.fakes.mediaItem
 import org.junit.Assert.assertEquals
@@ -58,6 +60,30 @@ class SwipeDeleteGateTest {
         composeRule.onNodeWithContentDescription("Keep").performClick()
         composeRule.waitForIdle()
         assertEquals(listOf(1L to DeckAction.Keep), harness.decisions)
+    }
+
+    @Test
+    fun readOnlyModeBlocksDeleteAndAlbumForTouchKeysAndTalkBack() {
+        composeRule.setContent {
+            CompositionLocalProvider(LocalMediaChangesEnabled provides false) {
+                TidyTheme { harness.Deck() }
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithContentDescription("Delete").assertIsNotEnabled()
+        composeRule.onNodeWithContentDescription("Add to Album").assertIsNotEnabled()
+        assertTrue("Delete" !in composeRule.actionLabels())
+        assertTrue("Add to Album" !in composeRule.actionLabels())
+        dragLeft()
+        composeRule.topCard().performTouchInput { swipe(center, center + Offset(0f, -height * 0.6f), durationMillis = 1500) }
+        composeRule.onNodeWithTag(DECK).performKeyInput {
+            pressKey(Key.DirectionUp)
+            pressKey(Key.DirectionLeft)
+        }
+        composeRule.waitForIdle()
+        assertTrue(harness.decisions.isEmpty())
+        composeRule.onNodeWithContentDescription("Skip").assertIsEnabled().performClick()
+        assertEquals(listOf(1L to DeckAction.Skip), harness.decisions)
     }
 
     @Test

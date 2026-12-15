@@ -28,6 +28,7 @@ audit=docs/RELEASE_AUDIT.md
 die() { echo "check-manifest: $*" >&2; exit 2; }
 
 if [ "${1:-}" = --self-test ]; then
+  [ $# -eq 1 ] || die "--self-test takes no arguments"
   f=scripts/fixtures/manifest
   pass=0 fail=0
   expect() { # $1 name, $2 expected exit, then the arguments
@@ -39,6 +40,11 @@ if [ "${1:-}" = --self-test ]; then
   expect "a compliant manifest passes" 0 --manifest "$f/good.xml" --deps "$f/deps-good.txt" --audit "$f/audit.md"
   expect "INTERNET, backup, exports and an unaudited permission fail" 1 --manifest "$f/bad.xml" --audit "$f/audit.md"
   expect "a billing library on the classpath fails" 1 --manifest "$f/good.xml" --deps "$f/deps-billing.txt" --audit "$f/audit.md"
+  for option in --apk --manifest --deps --audit; do
+    expect "$option requires a path" 2 "$option"
+    expect "$option rejects an empty path" 2 "$option" ""
+    expect "$option rejects the next flag as a path" 2 "$option" --self-test
+  done
   [ "$fail" -eq 0 ] || { echo "check-manifest: self-test FAILED ($fail of $((pass + fail)))"; exit 1; }
   echo "check-manifest: self-test OK ($pass cases)"
   exit 0
@@ -47,10 +53,16 @@ fi
 apk="" manifest="" deps=""
 while [ $# -gt 0 ]; do
   case "$1" in
-    --apk) apk=$2; shift 2 ;;
-    --manifest) manifest=$2; shift 2 ;;
-    --deps) deps=$2; shift 2 ;;
-    --audit) audit=$2; shift 2 ;;
+    --apk|--manifest|--deps|--audit)
+      [ $# -ge 2 ] && [ -n "$2" ] && [[ $2 != --* ]] || die "$1 needs a file path"
+      case "$1" in
+        --apk) apk=$2 ;;
+        --manifest) manifest=$2 ;;
+        --deps) deps=$2 ;;
+        --audit) audit=$2 ;;
+      esac
+      shift 2
+      ;;
     *) die "usage: scripts/check-manifest.sh --apk <apk> | --manifest <xml> [--deps <file>]" ;;
   esac
 done

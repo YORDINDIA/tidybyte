@@ -78,10 +78,12 @@ class CompressionRunner(
     private val visible: StateFlow<Boolean>,
     private val freeBytes: () -> Long,
     private val scope: CoroutineScope,
+    /** Compression needs a durable journal and is disabled when the app uses the database fallback. */
+    private val enabled: () -> Boolean = { true },
     /** Enqueues [CompressionWorker], which keeps the process in the foreground while the batch runs. */
     private val startWorker: () -> Unit,
 ) {
-    enum class Start { Started, NotVisible, Busy, NotEnoughSpace }
+    enum class Start { Started, NotVisible, Busy, NotEnoughSpace, DatabaseUnavailable }
 
     private val state = MutableStateFlow(CompressionProgress())
     val progress: StateFlow<CompressionProgress> = state.asStateFlow()
@@ -127,6 +129,7 @@ class CompressionRunner(
      * retry runs, or when free space is under 2 x the selected size (SAFE-18).
      */
     fun start(items: List<MediaItem>, encoder: Encoder, replaceOriginals: Boolean): Start {
+        if (!enabled()) return Start.DatabaseUnavailable
         if (!visible.value) return Start.NotVisible
         if (!busy.tryLock()) return Start.Busy
         if (freeBytes() < 2 * items.sumOf { maxOf(0L, it.sizeBytes) }) {
@@ -360,6 +363,7 @@ class CompressionRunner(
 
     /** Step 2 again for [rows], as its own small batch. */
     private fun retry(rows: List<CompressionRecord>, block: suspend () -> Unit): Start {
+        if (!enabled()) return Start.DatabaseUnavailable
         if (!visible.value) return Start.NotVisible
         if (!busy.tryLock()) return Start.Busy
         val type = rows.firstOrNull()?.mediaType ?: CompressionMediaType.Photo

@@ -25,6 +25,7 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.data.api.ScanRepository
+import com.sakshammittal.tidybyte.core.designsystem.component.LocalMediaChangesEnabled
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.media.api.AccessRepository
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
@@ -154,7 +155,7 @@ private fun Summary(vm: BurstsViewModel) {
             )
         }
         TextButton(onClick = vm::scan) { Text(stringResource(R.string.scan_again)) }
-        FilledTonalButton(onClick = vm::autoCleanAll, enabled = removable > 0, modifier = Modifier.heightIn(min = 48.dp)) {
+        FilledTonalButton(onClick = vm::autoCleanAll, enabled = removable > 0 && LocalMediaChangesEnabled.current, modifier = Modifier.heightIn(min = 48.dp)) {
             Text(stringResource(R.string.auto_clean))
         }
     }

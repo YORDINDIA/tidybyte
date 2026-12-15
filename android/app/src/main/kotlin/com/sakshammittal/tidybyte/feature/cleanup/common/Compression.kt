@@ -51,6 +51,8 @@ import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.data.db.CompressionMediaType
 import com.sakshammittal.tidybyte.core.data.db.CompressionOutcome
 import com.sakshammittal.tidybyte.core.data.db.CompressionRecord
+import com.sakshammittal.tidybyte.core.designsystem.component.LocalMediaChangesEnabled
+import com.sakshammittal.tidybyte.core.designsystem.component.panelColor
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
@@ -142,6 +144,8 @@ sealed interface CompressionMessage {
 
     data object NotVisible : CompressionMessage
 
+    data object DatabaseUnavailable : CompressionMessage
+
     /** COMP-11: one summary after a batch with failures. */
     data class Summary(val done: Int, val failed: Int) : CompressionMessage
 
@@ -154,6 +158,7 @@ sealed interface CompressionMessage {
             CompressionRunner.Start.NotEnoughSpace -> NotEnoughSpace
             CompressionRunner.Start.Busy -> Busy
             CompressionRunner.Start.NotVisible -> NotVisible
+            CompressionRunner.Start.DatabaseUnavailable -> DatabaseUnavailable
         }
     }
 }
@@ -314,15 +319,16 @@ fun CompressionRowLabel(row: CompressionRow?, modifier: Modifier = Modifier) {
 /** "Delete Originals" (PRD §3.3): off saves the copies and keeps the originals. */
 @Composable
 fun DeleteOriginalsSwitch(checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+    val enabled = LocalMediaChangesEnabled.current
     Row(
         modifier
             .heightIn(min = 48.dp)
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
         Text(stringResource(R.string.delete_originals), style = MaterialTheme.typography.bodyMedium)
-        Switch(checked = checked, onCheckedChange = null)
+        Switch(checked = checked, enabled = enabled, onCheckedChange = null)
     }
 }
 
@@ -340,7 +346,7 @@ fun CompressionBar(
     quality: @Composable () -> Unit,
 ) {
     if (progress?.running != true && selected.isEmpty()) return
-    Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+    Surface(color = panelColor) {
         val inset = Modifier
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
             .fillMaxWidth()
@@ -365,7 +371,7 @@ fun CompressionBar(
                     Text(sizeText(selected), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     quality()
                 }
-                Button(onClick = onCompress, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(action)) }
+                Button(onClick = onCompress, enabled = LocalMediaChangesEnabled.current, modifier = Modifier.heightIn(min = 52.dp)) { Text(stringResource(action)) }
             }
         }
     }
@@ -455,6 +461,8 @@ fun CompressionMessageDialog(message: CompressionMessage, @StringRes notEnoughSp
         CompressionMessage.NotEnoughSpace -> stringResource(R.string.not_enough_space) to stringResource(notEnoughSpace)
         CompressionMessage.Busy -> null to stringResource(R.string.cleanup_compression_busy)
         CompressionMessage.NotVisible -> null to stringResource(R.string.cleanup_compression_not_visible)
+        CompressionMessage.DatabaseUnavailable -> stringResource(R.string.something_went_wrong) to
+            stringResource(R.string.platform_the_on_device_database_for_your_cleanup_history_couldn_t_be)
         is CompressionMessage.Summary ->
             null to stringResource(R.string.compressed_n_of_n_n_failed, message.done, message.done + message.failed, message.failed)
         CompressionMessage.MeasureFailed -> stringResource(R.string.something_went_wrong) to stringResource(R.string.failed_to_re_encode_the_photo)

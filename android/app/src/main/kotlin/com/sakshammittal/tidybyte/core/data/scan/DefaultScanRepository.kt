@@ -12,6 +12,7 @@ import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -96,6 +97,8 @@ class DefaultScanRepository(
                 .mapValues { it.value.value }
         }.stateIn(appScope, SharingStarted.Eagerly, emptyMap())
 
+    // ATOMIC guarantees checkpoint cleanup even if cancellation arrives before the first dispatch.
+    @OptIn(DelicateCoroutinesApi::class)
     override fun <R, C> start(
         tool: CleanupTool,
         stamp: String,
@@ -107,7 +110,6 @@ class DefaultScanRepository(
         synchronized(lock) {
             val previous = runs[tool]
             previous?.job?.cancel()
-            // Atomic: a run cancelled before it starts still reaches execute, which drops or keeps its checkpoint.
             // Every read of run.job is under the lock, so none comes before this assignment.
             run.job = appScope.launch(start = CoroutineStart.ATOMIC) {
                 try {

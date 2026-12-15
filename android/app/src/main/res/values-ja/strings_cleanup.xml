@@ -22,6 +22,7 @@
     <string name="cleanup_motion_explainer">TidyByteは各モーションフォトの動画部分を除いた静止画の新しいコピーを保存し、元の写真は残します。</string>
     <string name="cleanup_motion_empty">ライブラリにモーションフォトはありません。</string>
     <string name="cleanup_motion_convert">変換</string>
-    <string name="cleanup_motion_saves_x">%1$s 節約</string>
+    <string name="cleanup_motion_video_size">ビデオ · %1$s</string>
     <string name="cleanup_motion_close">閉じる</string>
+    <string name="cleanup_estimate_info">空き容量の見積もり方法</string>
 </resources>

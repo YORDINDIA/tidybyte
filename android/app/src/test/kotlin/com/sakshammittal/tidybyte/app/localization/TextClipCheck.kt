@@ -103,7 +103,7 @@ private fun matches(template: String, text: String): Boolean {
     return Regex(pieces.joinToString(".*") { Regex.escape(it) }, RegexOption.DOT_MATCHES_ALL).matchEntire(text.trim()) != null
 }
 
-private fun layoutOf(node: SemanticsNode): TextLayoutResult? {
+internal fun layoutOf(node: SemanticsNode): TextLayoutResult? {
     val out = mutableListOf<TextLayoutResult>()
     node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(out)
     return out.firstOrNull()

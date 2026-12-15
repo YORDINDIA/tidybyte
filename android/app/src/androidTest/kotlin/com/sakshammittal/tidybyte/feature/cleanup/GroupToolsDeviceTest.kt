@@ -16,6 +16,7 @@ import com.sakshammittal.tidybyte.core.media.NoLibraryChanges
 import com.sakshammittal.tidybyte.core.media.access.AndroidAccessRepository
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
 import com.sakshammittal.tidybyte.core.media.api.MediaAccess
+import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaQueries
 import com.sakshammittal.tidybyte.core.media.api.MediaQuery
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
@@ -174,9 +175,11 @@ class GroupToolsDeviceTest {
         }
     }
 
-    /** The photos of the burst fixtures, as the Bursts tool queries them. */
-    private suspend fun burstFrames() = media.query(MediaQueries.photos.copy(pathPrefixes = setOf("DCIM/TBSeed/"))).also { items ->
-        val folders = items.map { it.relativePath }.toSet()
-        assumeTrue("seed.py burst sets missing", folders.containsAll(listOf("DCIM/TBSeed/BurstsPixel/", "DCIM/TBSeed/BurstsSamsung/", "DCIM/TBSeed/Rapid/")))
+    /** Only the burst sets. A converted Motion Photo can have multiple still copies from another test. */
+    private suspend fun burstFrames(): List<MediaItem> {
+        val folders = setOf("DCIM/TBSeed/BurstsPixel/", "DCIM/TBSeed/BurstsSamsung/", "DCIM/TBSeed/Rapid/")
+        val frames = media.query(MediaQueries.photos.copy(folders = folders))
+        assumeTrue("seed.py burst sets missing", frames.map { it.relativePath }.toSet() == folders)
+        return frames
     }
 }

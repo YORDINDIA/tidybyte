@@ -46,6 +46,19 @@ class CompressionRunnerTest {
     private fun copyOf(originalKey: String) = runBlocking { f.rows().single { it.originalKey == originalKey }.replacementKey!! }
 
     @Test
+    fun memoryFallbackCannotEncodeOrRetryACommit() = runBlocking {
+        val runner = f.runner(enabled = false)
+        val encoder = FakeEncoder()
+        val blocked = Start.DatabaseUnavailable
+        assertEquals(blocked, runner.start(listOf(f.photo(1)), encoder, replaceOriginals = true))
+        assertEquals(blocked, runner.trashOriginals(emptyList()))
+        assertEquals(blocked, runner.removeCopies(emptyList()))
+        assertEquals(0, f.workerStarts)
+        assertTrue(encoder.order.isEmpty())
+        assertTrue(f.rows().isEmpty())
+    }
+
+    @Test
     fun copiesLargestFirstThenTrashesEveryOriginalInOneConfirm() = runBlocking {
         // 2 and 3 tie on size: the key breaks the tie (COMP-12).
         val items = f.seed(f.photo(1, 500_000), f.photo(2, 900_000, favorite = true), f.photo(3, 900_000), f.photo(4, 700_000))

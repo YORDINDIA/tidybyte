@@ -11,6 +11,15 @@ import org.junit.Test
 /** The root gate rules without Compose (iOS `RootView.offerLimitedLibraryPickerIfNeeded`). */
 class AccessGateTest {
     @Test
+    fun anUnavailableCountDoesNotOpenOrConsumeThePhotoPicker() = runTest {
+        var attempt = 0
+        val gate = AccessGate({ if (++attempt == 1) error("No cursor") else 0 })
+        assertFalse(gate.shouldOfferPicker(MediaAccess.Partial, onboarded = true, requesting = false))
+        assertFalse(gate.offered)
+        assertTrue(gate.shouldOfferPicker(MediaAccess.Partial, onboarded = true, requesting = false))
+    }
+
+    @Test
     fun onlyNoAccessShowsThePermissionPage() {
         val gate = AccessGate({ 0 })
         assertTrue(gate.showsPermissionPage(MediaAccess.None))

@@ -6,7 +6,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -112,7 +112,7 @@ class MotionPhotoRenderTest {
         val vm = show()
         composeRule.setContent { TidyTheme(appearance) { MotionPhotoScreen(vm, thumbnails, onBack = {}, onOpenHistory = {}) } }
 
-        waitFor(string(R.string.cleanup_motion_saves_x, Formatters.fileSize(context, 3_200_000)))
+        waitFor(string(R.string.cleanup_motion_video_size, Formatters.fileSize(context, 3_200_000)))
         assertInside(name, string(R.string.cleanup_motion_convert), string(R.string.swipe_play_motion))
         save("motionphotos_${name}_list")
 

@@ -24,6 +24,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,12 +37,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.sakshammittal.tidybyte.R
+import com.sakshammittal.tidybyte.core.designsystem.component.LocalMediaChangesEnabled
 import com.sakshammittal.tidybyte.core.designsystem.component.MediaGrid
+import com.sakshammittal.tidybyte.core.designsystem.component.canvasColor
+import com.sakshammittal.tidybyte.core.designsystem.component.panelColor
 import com.sakshammittal.tidybyte.core.designsystem.theme.LocalTidyColors
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
@@ -82,9 +87,18 @@ internal fun MarkedItemsReviewContent(
     val all = items.mapTo(HashSet()) { it.key }
     val checked = all - unchecked
     Scaffold(
+        containerColor = canvasColor,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.review_marked_items), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = canvasColor),
+                title = {
+                    Text(
+                        stringResource(R.string.review_marked_items),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onCancel) { Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.cancel)) }
                 },
@@ -113,7 +127,7 @@ private fun ReviewBar(items: List<MediaItem>, checked: Set<String>, busy: Boolea
     val tidy = LocalTidyColors.current
     val bytes = items.filter { it.key in checked }.sumOf { it.sizeBytes }
     val size = Formatters.fileSize(LocalContext.current, bytes)
-    Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+    Surface(color = panelColor) {
         Column(
             Modifier
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
@@ -139,7 +153,7 @@ private fun ReviewBar(items: List<MediaItem>, checked: Set<String>, busy: Boolea
                     TextButton(onClick = onDone, enabled = !busy) { Text(stringResource(R.string.done)) }
                     Button(
                         onClick = onDelete,
-                        enabled = !busy,
+                        enabled = !busy && LocalMediaChangesEnabled.current,
                         colors = ButtonDefaults.buttonColors(containerColor = tidy.deleteFill, contentColor = tidy.onFill),
                         modifier = Modifier.heightIn(min = 48.dp),
                     ) {

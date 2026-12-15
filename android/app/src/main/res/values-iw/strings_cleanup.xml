@@ -28,6 +28,7 @@
     <string name="cleanup_motion_explainer">TidyByte שומר עותק חדש וסטטי של כל תמונה נעה, בלי הסרטון, ומשאיר את המקור.</string>
     <string name="cleanup_motion_empty">אין לך תמונות נעות בספרייה שלך.</string>
     <string name="cleanup_motion_convert">המר</string>
-    <string name="cleanup_motion_saves_x">חוסך %1$s</string>
+    <string name="cleanup_motion_video_size">סרטון · %1$s</string>
     <string name="cleanup_motion_close">סגור</string>
+    <string name="cleanup_estimate_info">איך מחושב החיסכון במקום</string>
 </resources>

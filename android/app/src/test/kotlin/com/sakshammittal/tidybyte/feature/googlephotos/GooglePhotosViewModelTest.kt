@@ -11,6 +11,7 @@ import com.sakshammittal.tidybyte.fakes.FakeGooglePhotosBackend
 import com.sakshammittal.tidybyte.feature.googlephotos.api.CloudItem
 import com.sakshammittal.tidybyte.feature.googlephotos.api.GooglePhotosError
 import com.sakshammittal.tidybyte.feature.googlephotos.api.StorageQuota
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flowOf
@@ -32,6 +33,7 @@ import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [30])
+@OptIn(ExperimentalCoroutinesApi::class)
 class GooglePhotosViewModelTest {
     private val dispatcher = StandardTestDispatcher()
 

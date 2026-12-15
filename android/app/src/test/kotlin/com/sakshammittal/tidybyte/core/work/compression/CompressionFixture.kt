@@ -91,9 +91,10 @@ class CompressionFixture {
         shadowOf(app).grantPermissions(Manifest.permission.ACCESS_MEDIA_LOCATION)
     }
 
-    fun runner(cacheDir: File = app.cacheDir) = CompressionRunner(
+    fun runner(cacheDir: File = app.cacheDir, enabled: Boolean = true) = CompressionRunner(
         cacheDir, journal, db.compression(), MediaWriter(app), repo,
         FingerprintAssetKeyGuard(db.fingerprints(), repo, access), mutations, access, visible, { freeBytes }, scope,
+        enabled = { enabled },
     ) { workerStarts++ }
 
     /** Adds [items] to the library with real JPEG bytes, and returns them as the repository reads them. */

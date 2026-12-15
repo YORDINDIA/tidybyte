@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.map
 
 /** What a tool screen shows (iOS `CleanupToolScaffold` states, PRD §3.0). */
 sealed interface ToolPhase {
-    /** The saved result is not read yet. Shows nothing, so a saved result never flashes the explainer. */
+    /** The saved result is not read yet. Show a progress indicator until the saved result is ready. */
     data object Loading : ToolPhase
 
     /** No result: the explainer and Start Scan. */

@@ -6,18 +6,19 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.isToggleable
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.R
+import com.sakshammittal.tidybyte.core.designsystem.component.LocalMediaChangesEnabled
 import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
@@ -49,16 +50,19 @@ class RecentlyDeletedRenderTest {
     }
     private val toggled = mutableListOf<String>()
     private var restores = 0
+    private var retries = 0
 
     private fun show(
         state: RecentlyDeletedState = loaded,
         appearance: Appearance = Appearance.System,
         rtl: Boolean = false,
         fontScale: Float = 1f,
+        canChangeMedia: Boolean = true,
     ) {
         composeRule.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(
+                LocalMediaChangesEnabled provides canChangeMedia,
                 LocalDensity provides Density(density.density, fontScale),
                 LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
             ) {
@@ -70,6 +74,7 @@ class RecentlyDeletedRenderTest {
                         onSelectAll = {},
                         onClearSelection = {},
                         onRestore = { restores++ },
+                        onRetry = { retries++ },
                         onBack = {},
                     )
                 }
@@ -128,6 +133,14 @@ class RecentlyDeletedRenderTest {
     }
 
     @Test
+    fun readOnlyModeShowsTheTrashButDisablesRestoreEvenWithASelection() {
+        show(state = loaded.copy(selected = setOf(one.key)), canChangeMedia = false)
+        composeRule.onNodeWithText(text(R.string.storage_recently_deleted_note)).assertIsDisplayed()
+        composeRule.onNodeWithText(text(R.string.cleanup_restore)).assertIsNotEnabled()
+        assertEquals(0, restores)
+    }
+
+    @Test
     fun restoreIsEnabledWithASelectionAndRestores() {
         show(state = loaded.copy(selected = setOf(one.key)))
         composeRule.onNodeWithText(text(R.string.cleanup_restore)).assertIsEnabled().performClick()
@@ -142,6 +155,16 @@ class RecentlyDeletedRenderTest {
         val label = context.getString(R.string.storage_size_unknown)
         composeRule.onNodeWithText(context.resources.getQuantityString(R.plurals.storage_trash_detail, 3, 3, label)).assertIsDisplayed()
         composeRule.onNodeWithText(label).assertExists()
+    }
+
+    @Test
+    fun failedReadOffersRetryInsteadOfAnEmptyTrashOrRestore() {
+        show(state = loaded.copy(loaded = false, readFailed = true, selected = setOf(one.key)))
+        composeRule.onNodeWithText(text(R.string.storage_trash_empty)).assertDoesNotExist()
+        composeRule.onNodeWithText(text(R.string.cleanup_restore)).assertDoesNotExist()
+        composeRule.onNodeWithText(text(R.string.try_again)).assertIsDisplayed().performClick()
+        assertEquals(1, retries)
+        assertEquals(0, restores)
     }
 
     @Test

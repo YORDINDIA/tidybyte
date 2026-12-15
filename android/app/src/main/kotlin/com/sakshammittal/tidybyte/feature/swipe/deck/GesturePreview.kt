@@ -9,6 +9,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,7 +17,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -28,7 +32,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
@@ -106,26 +112,35 @@ fun SwipeGesturePreview(reduced: Boolean, modifier: Modifier = Modifier) {
     val tidy = LocalTidyColors.current
     Layout(
         content = {
-            Surface(
-                shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                shadowElevation = 2.dp,
-                modifier = Modifier
-                    .graphicsLayer {
-                        val d = drag()
-                        translationX = d.x * DEMO_DRAWN
-                        translationY = d.y * DEMO_DRAWN
-                        rotationZ = tiltDegrees(d.x / density.density, reduced)
+            Box {
+                Image(
+                    painterResource(R.drawable.landscape),
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize().rotate(-7f).shadow(4.dp, RoundedCornerShape(30.dp))
+                        .background(Color.White).padding(7.dp).clip(RoundedCornerShape(24.dp)),
+                    contentScale = ContentScale.Crop,
+                )
+                Surface(
+                    shape = RoundedCornerShape(30.dp),
+                    color = Color.White,
+                    shadowElevation = 6.dp,
+                    modifier = Modifier
+                        .graphicsLayer {
+                            val d = drag()
+                            translationX = d.x * DEMO_DRAWN
+                            translationY = d.y * DEMO_DRAWN
+                            rotationZ = tiltDegrees(d.x / density.density, reduced)
+                        }
+                        .clearAndSetSemantics {},
+                ) {
+                    Box(Modifier.padding(7.dp).clip(RoundedCornerShape(24.dp))) {
+                        Image(painterResource(R.drawable.swipe_demo_photo), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                        Stamps(drag, drawn = { drag() * DEMO_DRAWN })
                     }
-                    .clearAndSetSemantics {},
-            ) {
-                Box {
-                    Image(painterResource(R.drawable.swipe_demo_photo), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                    Stamps(drag, drawn = { drag() * DEMO_DRAWN })
                 }
             }
             Row(
-                Modifier.fillMaxWidth().padding(top = Spacing.xl),
+                Modifier.fillMaxWidth().padding(top = Spacing.xxl),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                 verticalAlignment = Alignment.Top,
             ) {
@@ -186,9 +201,22 @@ private fun InfiniteTransition.demoAxis(stops: List<Float>): State<Float> = anim
 
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.LegendItem(@DrawableRes icon: Int, rotation: Float, label: String, color: Color, active: Boolean) {
-    val ink = if (active) color else MaterialTheme.colorScheme.onSurfaceVariant
-    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(painterResource(icon), contentDescription = null, tint = ink, modifier = Modifier.rotate(rotation))
-        Text(label, style = MaterialTheme.typography.labelLarge, color = ink, textAlign = TextAlign.Center)
+    Column(
+        Modifier.weight(1f),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+    ) {
+        Box(
+            Modifier.size(40.dp).background(color.copy(alpha = if (active) 0.22f else 0.09f), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(painterResource(icon), null, tint = color, modifier = Modifier.rotate(rotation))
+        }
+        Text(
+            label,
+            style = MaterialTheme.typography.labelLarge,
+            color = if (active) color else MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+        )
     }
 }

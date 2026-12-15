@@ -17,10 +17,11 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -28,6 +29,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import com.sakshammittal.tidybyte.R
+import com.sakshammittal.tidybyte.core.designsystem.component.SectionTitle
+import com.sakshammittal.tidybyte.core.designsystem.component.panelColor
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -55,10 +58,17 @@ internal fun DateCutoffSheet(today: LocalDate, onDismiss: () -> Unit, onStart: (
             }
         },
     )
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        ),
+        containerColor = panelColor,
+    ) {
         // Scrolls, so the note under the calendar is never clipped on a small phone or at large text sizes.
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            Text(stringResource(R.string.photos_before_a_date), style = MaterialTheme.typography.titleLarge)
+            SectionTitle(stringResource(R.string.photos_before_a_date))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 presets.forEach { (label, months) ->
                     val day = today.minusMonths(months)

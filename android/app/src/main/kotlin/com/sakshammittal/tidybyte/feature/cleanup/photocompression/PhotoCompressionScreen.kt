@@ -41,6 +41,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sakshammittal.tidybyte.R
+import com.sakshammittal.tidybyte.core.designsystem.component.LocalMediaChangesEnabled
 import com.sakshammittal.tidybyte.core.data.prefs.Preferences
 import com.sakshammittal.tidybyte.core.designsystem.component.EmptyState
 import com.sakshammittal.tidybyte.core.designsystem.component.MediaThumbnail
@@ -183,7 +184,7 @@ private fun ConfirmDialog(count: Int, deleteOriginals: Boolean, onConfirm: () ->
             },
         )
     },
-    confirmButton = { TextButton(onClick = onConfirm) { Text(pluralStringResource(R.plurals.compress_n_photos, count, count)) } },
+    confirmButton = { TextButton(onClick = onConfirm, enabled = LocalMediaChangesEnabled.current) { Text(pluralStringResource(R.plurals.compress_n_photos, count, count)) } },
     dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
 )
 

@@ -3,11 +3,17 @@ package com.sakshammittal.tidybyte.feature.cleanup.largefiles
 import android.content.ClipData
 import android.content.Intent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
@@ -15,16 +21,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -52,7 +58,9 @@ import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.data.prefs.AppSettings
 import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
 import com.sakshammittal.tidybyte.core.data.prefs.Preferences
+import com.sakshammittal.tidybyte.core.designsystem.component.LocalMediaChangesEnabled
 import com.sakshammittal.tidybyte.core.designsystem.component.MediaThumbnail
+import com.sakshammittal.tidybyte.core.designsystem.component.panelColor
 import com.sakshammittal.tidybyte.core.designsystem.theme.LocalTidyColors
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
@@ -75,6 +83,7 @@ import com.sakshammittal.tidybyte.feature.cleanup.common.SortMenu
 import com.sakshammittal.tidybyte.feature.cleanup.common.ThemePreviews
 import com.sakshammittal.tidybyte.feature.cleanup.common.ToolPhase
 import com.sakshammittal.tidybyte.feature.cleanup.common.sampleItem
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -82,7 +91,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 /** The slider of iOS `LargeFilesView` and of Settings (PRD §3.1): 5 to 500 MB in steps of 5. */
 private const val MIN_MB = 5f
@@ -224,19 +232,25 @@ private fun LargeFileResults(
 ) {
     val context = LocalContext.current
     // The slider moves at once; the setting is written when the drag ends.
-    var megabytes by remember(thresholdMb) { mutableFloatStateOf(thresholdMb.coerceIn(MIN_MB, MAX_MB)) }
+    val slider = remember(thresholdMb) {
+        SliderState(thresholdMb.coerceIn(MIN_MB, MAX_MB), 0, MIN_MB..MAX_MB)
+    }
+    val megabytes = slider.value
     // The same formatter as the rows, so the stated minimum matches how a file of that size reads (LF-05).
     val minSize = stringResource(R.string.min_size_x, Formatters.fileSize(context, (megabytes * 1_000_000).toLong()))
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(
+        Modifier.fillMaxSize().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 720.dp).fillMaxWidth(),
+        contentPadding = PaddingValues(bottom = Spacing.lg),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+    ) {
         item(key = "controls", contentType = "controls") {
             Column(Modifier.padding(horizontal = Spacing.lg)) {
-                Text(minSize, style = MaterialTheme.typography.labelLarge)
+                Text(minSize, style = MaterialTheme.typography.titleSmall)
                 Slider(
-                    value = megabytes,
+                    state = slider,
                     // 5 MB steps (PRD §3.1) without `steps`: 98 tick marks would turn the track into a row of dots.
-                    onValueChange = { megabytes = (it / STEP_MB).roundToInt() * STEP_MB },
-                    onValueChangeFinished = { onThreshold(megabytes) },
-                    valueRange = MIN_MB..MAX_MB,
+                    onValueChange = { slider.value = (it / STEP_MB).roundToInt() * STEP_MB },
+                    onValueChangeFinished = { onThreshold(slider.value) },
                     modifier = Modifier.semantics { stateDescription = minSize },
                 )
                 ItemHeader(
@@ -290,40 +304,60 @@ private fun LargeFileRow(item: MediaItem, thumbnails: ThumbnailLoader, selected:
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
     val tidy = LocalTidyColors.current
+    val canDelete = LocalMediaChangesEnabled.current
     val deleteLabel = stringResource(R.string.delete_2)
     val swipe = rememberSwipeToDismissBoxState()
     val scope = rememberCoroutineScope()
     SwipeToDismissBox(
         state = swipe,
+        modifier = Modifier.padding(horizontal = Spacing.lg).clip(RoundedCornerShape(Spacing.lg)),
         enableDismissFromStartToEnd = false,
+        enableDismissFromEndToStart = canDelete,
         onDismiss = {
             // The row stays until the confirm dialog is answered and the trash confirms it.
             scope.launch { swipe.reset() }
-            onDelete()
+            if (canDelete) onDelete()
         },
         backgroundContent = {
-            Box(Modifier.fillMaxSize().background(tidy.deleteFill).padding(horizontal = Spacing.xxl), contentAlignment = Alignment.CenterEnd) {
-                Icon(painterResource(R.drawable.ic_delete), contentDescription = null, tint = tidy.onFill)
+            if (swipe.dismissDirection == SwipeToDismissBoxValue.EndToStart) {
+                Box(
+                    Modifier.fillMaxSize().background(tidy.deleteFill).padding(horizontal = Spacing.xxl),
+                    contentAlignment = Alignment.CenterEnd,
+                ) {
+                    Icon(painterResource(R.drawable.ic_delete), contentDescription = null, tint = tidy.onFill)
+                }
             }
         },
     ) {
-        ListItem(
-            headlineContent = { Text(item.displayName, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-            supportingContent = {
+        Row(
+            Modifier.fillMaxWidth()
+                .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else panelColor)
+                .toggleable(value = selected, role = Role.Checkbox, onValueChange = { onToggle() })
+                .semantics {
+                    if (canDelete) customActions = listOf(CustomAccessibilityAction(deleteLabel) { onDelete(); true })
+                }
+                .padding(horizontal = Spacing.md, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+        ) {
+            MediaThumbnail(item, thumbnails, Modifier.size(48.dp).clip(RoundedCornerShape(Spacing.md)))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    item.displayName, style = MaterialTheme.typography.titleSmall,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis,
+                )
                 Text(
                     stringResource(
                         R.string.cleanup_size_and_date,
                         Formatters.fileSize(context, item.sizeBytes),
                         Formatters.mediumDate(item.dateMs, locale),
                     ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-            },
-            leadingContent = { MediaThumbnail(item, thumbnails, Modifier.size(56.dp).clip(RoundedCornerShape(8.dp))) },
-            trailingContent = { Checkbox(checked = selected, onCheckedChange = null) },
-            modifier = Modifier
-                .toggleable(value = selected, role = Role.Checkbox, onValueChange = { onToggle() })
-                .semantics { customActions = listOf(CustomAccessibilityAction(deleteLabel) { onDelete(); true }) },
-        )
+            }
+            Checkbox(checked = selected, onCheckedChange = null)
+        }
     }
 }
 

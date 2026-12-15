@@ -27,12 +27,22 @@ self_test=0
 
 die() { echo "check-r8-rules: $*" >&2; exit 2; }
 
+if [ "${1:-}" = --self-test ]; then
+  [ $# -eq 1 ] || die "--self-test takes no arguments"
+  self_test=1
+  shift
+fi
 while [ $# -gt 0 ]; do
   case "$1" in
-    --self-test) self_test=1; shift ;;
-    --rules) rules=$2; shift 2 ;;
-    --mapping) mapping=$2; shift 2 ;;
-    --dexdump) dexdump_text=$2; shift 2 ;;
+    --rules|--mapping|--dexdump)
+      [ $# -ge 2 ] && [ -n "$2" ] && [[ $2 != --* ]] || die "$1 needs a file path"
+      case "$1" in
+        --rules) rules=$2 ;;
+        --mapping) mapping=$2 ;;
+        --dexdump) dexdump_text=$2 ;;
+      esac
+      shift 2
+      ;;
     *) die "usage: scripts/check-r8-rules.sh [--self-test] | [--rules f] [--mapping f] [--dexdump f]" ;;
   esac
 done
@@ -49,6 +59,12 @@ if [ "$self_test" -eq 1 ]; then
   expect "every rule matches" 0 --rules "$fixtures/good/rules.pro" --mapping "$fixtures/good/mapping.txt" --dexdump "$fixtures/good/dexdump.txt"
   expect "a stale class name fails" 1 --rules "$fixtures/stale/rules.pro" --mapping "$fixtures/good/mapping.txt" --dexdump "$fixtures/good/dexdump.txt"
   expect "a registrar without a constructor fails" 1 --rules "$fixtures/good/rules.pro" --mapping "$fixtures/good/mapping.txt" --dexdump "$fixtures/noinit/dexdump.txt"
+  expect "self-test must run alone" 2 --rules "$rules" --self-test
+  for option in --rules --mapping --dexdump; do
+    expect "$option requires a path" 2 "$option"
+    expect "$option rejects an empty path" 2 "$option" ""
+    expect "$option rejects the next flag as a path" 2 "$option" --self-test
+  done
   [ "$fail" -eq 0 ] || { echo "check-r8-rules: self-test FAILED ($fail of $((pass + fail)))"; exit 1; }
   echo "check-r8-rules: self-test OK ($pass cases)"
   exit 0

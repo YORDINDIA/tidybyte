@@ -34,4 +34,5 @@
     <string name="swipe_album_chat_warning">এই ফাইলটি %s-এর। সরানোর পর চ্যাট এটিকে নেই দেখাতে পারে।</string>
     <string name="swipe_motion_keep_it_convert_off">আপনি এটি রাখতে পারেন। এটি না দেখা পর্যন্ত রূপান্তর বন্ধ থাকবে।</string>
     <string name="swipe_cant_undo_photo">ওই ফটোটি আর ফিরিয়ে আনা যাবে না.</string>
+    <string name="swipe_review_by">একটি ফিল্টার বেছে নিন</string>
 </resources>

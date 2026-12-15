@@ -5,7 +5,6 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
-import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
@@ -22,8 +21,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -48,11 +50,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sakshammittal.tidybyte.R
+import com.sakshammittal.tidybyte.core.designsystem.component.PhotoStack
+import com.sakshammittal.tidybyte.core.designsystem.component.SummaryPanel
 import com.sakshammittal.tidybyte.core.designsystem.component.ToolScaffold
 import com.sakshammittal.tidybyte.core.designsystem.component.ToolState
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
@@ -130,8 +137,8 @@ data class GooglePhotosActions(
 fun GooglePhotosContent(
     state: GooglePhotosState,
     onBack: () -> Unit,
-    actions: GooglePhotosActions = GooglePhotosActions(),
     modifier: Modifier = Modifier,
+    actions: GooglePhotosActions = GooglePhotosActions(),
 ) {
     // GooglePhotosBody picks its own state, so the scaffold only provides the app bar.
     ToolScaffold(
@@ -213,40 +220,43 @@ fun GooglePhotosBody(state: GooglePhotosState, actions: GooglePhotosActions, mod
 @Composable
 private fun SignedOut(state: GooglePhotosState, actions: GooglePhotosActions) {
     Column(
-        Modifier.fillMaxSize().padding(Spacing.xl),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.xl),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Icon(painterResource(R.drawable.ic_photo_library), contentDescription = null)
+        PhotoStack(width = 144.dp)
         Spacer(Modifier.height(Spacing.lg))
-        Text(stringResource(R.string.google_photos), style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.google_photos), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(Spacing.sm))
         Text(
             stringResource(R.string.sign_in_pick_the_photos_and_videos_to_check_and_tidybyte_fin),
             style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.widthIn(max = 480.dp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(Spacing.lg))
-        Button(onClick = actions.signIn) { Text(stringResource(R.string.sign_in_with_google)) }
+        Button(onClick = actions.signIn, modifier = Modifier.widthIn(max = 440.dp).fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.sign_in_with_google)) }
         Notice(state.notice, actions.retry)
     }
 }
 
 @Composable
 private fun PickStart(state: GooglePhotosState, actions: GooglePhotosActions) {
-    Column(Modifier.fillMaxSize().padding(Spacing.xl)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.xl)) {
         Quota(state, actions)
         Notice(state.notice, actions.retry)
         Spacer(Modifier.height(Spacing.lg))
         Text(stringResource(R.string.googlephotos_pick_intro), style = MaterialTheme.typography.bodyLarge)
         Spacer(Modifier.height(Spacing.lg))
-        Button(onClick = actions.pick) { Text(stringResource(R.string.pick_photos_to_scan)) }
+        Button(onClick = actions.pick, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.pick_photos_to_scan)) }
     }
 }
 
 @Composable
 private fun Scanning(state: GooglePhotosState, actions: GooglePhotosActions) {
     Column(
-        Modifier.fillMaxSize().padding(Spacing.xl),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.xl),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -351,9 +361,9 @@ private fun ItemRow(name: String, size: Long?, selected: Boolean, keep: Boolean,
 @Composable
 private fun Quota(state: GooglePhotosState, actions: GooglePhotosActions) {
     val context = LocalContext.current
-    Column(Modifier.fillMaxWidth().padding(vertical = Spacing.sm)) {
+    SummaryPanel {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(stringResource(R.string.google_account_storage), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.google_account_storage), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
             TextButton(onClick = actions.signOut) { Text(stringResource(R.string.sign_out)) }
         }
         val quota: StorageQuota? = state.quota
@@ -442,7 +452,7 @@ private fun ReviewSheet(state: GooglePhotosState, actions: GooglePhotosActions, 
  */
 internal fun openGooglePhotos(context: Context) {
     runCatching {
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GOOGLE_PHOTOS_WEB)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        context.startActivity(Intent(Intent.ACTION_VIEW, GOOGLE_PHOTOS_WEB.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 }
 

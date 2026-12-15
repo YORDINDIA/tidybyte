@@ -8,6 +8,7 @@ import androidx.work.WorkManager
 import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.WorkManagerTestInitHelper
 import java.io.IOException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -25,6 +26,7 @@ import org.junit.runner.RunWith
  * `access.refreshCalls`, which the writer bumps before its first suspension, and a finished one by `writes`.
  */
 @RunWith(AndroidJUnit4::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class SnapshotSchedulerTest {
     @get:Rule val tmp = TemporaryFolder()
     private val f by lazy { SnapshotFixture(tmp.root) }

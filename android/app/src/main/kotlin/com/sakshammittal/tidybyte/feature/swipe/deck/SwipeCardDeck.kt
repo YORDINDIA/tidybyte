@@ -84,9 +84,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.media3.common.MediaItem as PlayerItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import com.sakshammittal.tidybyte.R
+import com.sakshammittal.tidybyte.core.designsystem.component.LocalMediaChangesEnabled
 import com.sakshammittal.tidybyte.core.designsystem.motion.SwipeMotion
 import com.sakshammittal.tidybyte.core.designsystem.theme.LocalTidyColors
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
@@ -95,7 +97,6 @@ import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
 import com.sakshammittal.tidybyte.core.platform.Formatters
 import com.sakshammittal.tidybyte.core.platform.rememberHaptics
 import kotlinx.coroutines.launch
-import androidx.media3.common.MediaItem as PlayerItem
 
 /** A card that left the deck and is still animating out. A class, not data, so two flights of one card stay apart. */
 private class Flight(val card: DeckCard)
@@ -136,6 +137,8 @@ fun SwipeCardDeck(
     val haptics = rememberHaptics(hapticsEnabled)
     val window = LocalWindowInfo.current.containerSize
     val displayPx = maxOf(window.width, window.height)
+    val compactHeight = with(density) { window.height.toDp() < 480.dp }
+    val canChangeMedia = LocalMediaChangesEnabled.current
     val gateMessage = stringResource(R.string.delete_is_off_until_the_photo_loads)
     val hintMessage = stringResource(R.string.pinch_or_double_tap_a_photo_to_inspect_it)
 
@@ -214,6 +217,10 @@ fun SwipeCardDeck(
         val card = currentCards.firstOrNull() ?: return
         val key = card.item.key
         parked = null
+        if (!canChangeMedia && (action == DeckAction.Album || action == DeckAction.Delete)) {
+            snapBack(key)
+            return
+        }
         if (action == DeckAction.Delete && key !in shown) {
             haptics.blocked()
             snapBack(key)
@@ -268,7 +275,7 @@ fun SwipeCardDeck(
     val parkedCard = parked
     val parkedGone = parkedCard != null && cards.none { it.item.key == parkedCard.item.key }
     LaunchedEffect(parkedGone) {
-        if (parkedGone && parkedCard != null) {
+        if (parkedGone) {
             parked = null
             fly(parkedCard, DeckAction.Album, Offset.Zero)
         }
@@ -289,8 +296,10 @@ fun SwipeCardDeck(
 
     val cardPx = maxOf(cardSize.width, cardSize.height).toInt()
     val prefetchKeys = prefetch.map { it.key }
-    LaunchedEffect(prefetchKeys, cardPx) {
-        if (cardPx > 0) prefetch.forEach { loader.load(it, cardPx) }
+    // Reserve decoder capacity for the visible photo before warming the next ten.
+    val readyForPrefetch = topKey != null && (topKey in shown || topKey in failed)
+    LaunchedEffect(prefetchKeys, cardPx, readyForPrefetch) {
+        if (readyForPrefetch && cardPx > 0) prefetch.forEach { loader.load(it, cardPx) }
     }
 
     // Kept tidy so a long session does not hold an Animatable per reviewed card.
@@ -334,7 +343,7 @@ fun SwipeCardDeck(
                 .weight(1f)
                 .fillMaxWidth()
                 .onSizeChanged { deckSize = Size(it.width.toFloat(), it.height.toFloat()) }
-                .pointerInput(topKey, isRtl) {
+                .pointerInput(topKey, isRtl, canChangeMedia) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
                         val card = currentTop ?: return@awaitEachGesture
@@ -439,7 +448,12 @@ fun SwipeCardDeck(
             canUndo = canUndo,
             onAction = { commit(it) },
             onUndo = ::undo,
-            modifier = Modifier.padding(start = Spacing.lg, end = Spacing.lg, top = Spacing.md, bottom = Spacing.sm),
+            compactHeight = compactHeight,
+            modifier = Modifier.padding(
+                start = Spacing.lg, end = Spacing.lg,
+                top = if (compactHeight) Spacing.xs else Spacing.md,
+                bottom = if (compactHeight) Spacing.xs else Spacing.sm,
+            ),
         )
     }
 }
@@ -486,6 +500,7 @@ private fun CardSlot(
         label = "depth",
     )
     val shape = MaterialTheme.shapes.large
+    val canChangeMedia = LocalMediaChangesEnabled.current
     val isShown = item.key in shown
     val isFailed = item.key in failed
     // Only the top card speaks; TalkBack users decide through these actions. The cards below build no label.
@@ -510,9 +525,9 @@ private fun CardSlot(
             contentDescription = label
             customActions = buildList {
                 add(CustomAccessibilityAction(keep) { onAction(DeckAction.Keep); true })
-                add(CustomAccessibilityAction(delete) { onAction(DeckAction.Delete); true })
+                if (canChangeMedia) add(CustomAccessibilityAction(delete) { onAction(DeckAction.Delete); true })
                 add(CustomAccessibilityAction(skip) { onAction(DeckAction.Skip); true })
-                add(CustomAccessibilityAction(album) { onAction(DeckAction.Album); true })
+                if (canChangeMedia) add(CustomAccessibilityAction(album) { onAction(DeckAction.Album); true })
                 if (canUndo) add(CustomAccessibilityAction(undo) { onUndo(); true })
                 if (isFailed) add(CustomAccessibilityAction(retryLabel) { onRetry(); true })
                 if (item.isVideo && !isFailed) add(CustomAccessibilityAction(playVideo) { onPlay(); true })
@@ -562,6 +577,7 @@ private fun CardSlot(
 @Composable
 private fun ActionRow(
     hasCard: Boolean,
+    compactHeight: Boolean,
     deleteEnabled: Boolean,
     canUndo: Boolean,
     onAction: (DeckAction) -> Unit,
@@ -569,8 +585,9 @@ private fun ActionRow(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalTidyColors.current
-    // iOS drops the labels at accessibility text sizes; the circles carry the names then.
-    val showLabels = LocalDensity.current.fontScale < 1.5f
+    val canChangeMedia = LocalMediaChangesEnabled.current
+    // TalkBack names stay on the icons, even when the visible text would crowd out the photo.
+    val showLabels = !compactHeight && LocalDensity.current.fontScale < 1.5f
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val big = 60.dp
         val small = 48.dp
@@ -581,10 +598,10 @@ private fun ActionRow(
             verticalAlignment = Alignment.Top,
         ) {
             val labelWidth = small + gap
-            DeckButton(R.drawable.ic_delete_fill1, stringResource(R.string.delete_2), stringResource(R.string.swipe_click_delete), colors.deleteFill, big, labelWidth, showLabels, hasCard && deleteEnabled) { onAction(DeckAction.Delete) }
-            DeckButton(R.drawable.ic_fast_forward, stringResource(R.string.skip), stringResource(R.string.swipe_click_skip), colors.neutralFill, small, labelWidth, showLabels, hasCard) { onAction(DeckAction.Skip) }
-            DeckButton(R.drawable.ic_undo, stringResource(R.string.undo), stringResource(R.string.swipe_click_undo), colors.neutralFill, small, labelWidth, showLabels, canUndo, onClick = onUndo)
-            DeckButton(R.drawable.ic_create_new_folder, stringResource(R.string.album_2), stringResource(R.string.swipe_click_album), colors.actionFill, small, labelWidth, showLabels, hasCard, a11yName = stringResource(R.string.add_to_album)) { onAction(DeckAction.Album) }
+            DeckButton(R.drawable.ic_delete_fill1, stringResource(R.string.delete_2), stringResource(R.string.swipe_click_delete), colors.deleteFill, big, labelWidth, showLabels, hasCard && canChangeMedia && deleteEnabled) { onAction(DeckAction.Delete) }
+            DeckButton(R.drawable.ic_fast_forward, stringResource(R.string.skip), stringResource(R.string.swipe_click_skip), MaterialTheme.colorScheme.surfaceContainerHighest, small, labelWidth, showLabels, hasCard) { onAction(DeckAction.Skip) }
+            DeckButton(R.drawable.ic_undo, stringResource(R.string.undo), stringResource(R.string.swipe_click_undo), MaterialTheme.colorScheme.surfaceContainerHighest, small, labelWidth, showLabels, canUndo, onClick = onUndo)
+            DeckButton(R.drawable.ic_create_new_folder, stringResource(R.string.album_2), stringResource(R.string.swipe_click_album), colors.actionFill, small, labelWidth, showLabels, hasCard && canChangeMedia, a11yName = stringResource(R.string.add_to_album)) { onAction(DeckAction.Album) }
             DeckButton(R.drawable.ic_check, stringResource(R.string.keep_2), stringResource(R.string.swipe_click_keep), colors.keepFill, big, labelWidth, showLabels, hasCard) { onAction(DeckAction.Keep) }
         }
     }
@@ -613,16 +630,20 @@ private fun DeckButton(
         // Every circle sits in a 60 dp slot, so the circles share a center line and the labels a baseline.
         Box(Modifier.height(60.dp), contentAlignment = Alignment.Center) {
             Box(Modifier.size(size).clip(CircleShape).background(fill), contentAlignment = Alignment.Center) {
-                Icon(painterResource(icon), a11yName, Modifier.size(size * 0.45f), tint = LocalTidyColors.current.onFill)
+                val secondary = icon == R.drawable.ic_undo || icon == R.drawable.ic_fast_forward
+                Icon(
+                    painterResource(icon), a11yName, Modifier.size(size * 0.48f),
+                    tint = if (secondary) MaterialTheme.colorScheme.onSurface else LocalTidyColors.current.onFill,
+                )
             }
         }
         if (showLabel) {
             Text(
                 label,
-                style = MaterialTheme.typography.labelSmall,
-                color = LocalTidyColors.current.footnoteText,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
-                autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = MaterialTheme.typography.labelSmall.fontSize),
+                autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = MaterialTheme.typography.labelMedium.fontSize),
                 // The circle carries the name, so TalkBack does not read it twice.
                 modifier = Modifier.widthIn(max = maxOf(labelWidth, size)).clearAndSetSemantics { },
             )

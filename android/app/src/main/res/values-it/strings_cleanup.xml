@@ -28,6 +28,7 @@
     <string name="cleanup_motion_explainer">TidyByte salva una copia nuova e fissa di ogni foto in movimento, senza il video, e conserva l\'originale.</string>
     <string name="cleanup_motion_empty">Nella libreria non ci sono foto in movimento.</string>
     <string name="cleanup_motion_convert">Converti</string>
-    <string name="cleanup_motion_saves_x">Risparmia %1$s</string>
+    <string name="cleanup_motion_video_size">Video · %1$s</string>
     <string name="cleanup_motion_close">Chiudi</string>
+    <string name="cleanup_estimate_info">Come stimiamo lo spazio recuperabile</string>
 </resources>

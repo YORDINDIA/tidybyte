@@ -1,14 +1,17 @@
 package com.sakshammittal.tidybyte.feature.storage
 
 import android.content.res.Configuration
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,15 +24,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.designsystem.component.EmptyState
+import com.sakshammittal.tidybyte.core.designsystem.component.LibraryReadError
+import com.sakshammittal.tidybyte.core.designsystem.component.LoadingState
+import com.sakshammittal.tidybyte.core.designsystem.component.LocalMediaChangesEnabled
 import com.sakshammittal.tidybyte.core.designsystem.component.MediaGrid
 import com.sakshammittal.tidybyte.core.designsystem.component.ToolScaffold
 import com.sakshammittal.tidybyte.core.designsystem.component.ToolState
+import com.sakshammittal.tidybyte.core.designsystem.component.panelColor
 import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
@@ -60,6 +68,7 @@ fun RecentlyDeletedScreen(
         onSelectAll = viewModel::selectAll,
         onClearSelection = viewModel::clearSelection,
         onRestore = viewModel::restoreSelected,
+        onRetry = viewModel::retry,
         onBack = onBack,
     )
 }
@@ -74,9 +83,11 @@ fun RecentlyDeletedContent(
     onClearSelection: () -> Unit,
     onRestore: () -> Unit,
     onBack: () -> Unit,
+    onRetry: () -> Unit = {},
 ) {
     val title = stringResource(R.string.platform_recently_deleted)
     val toolState = when {
+        state.readFailed -> ToolState.Error
         !state.loaded -> ToolState.Scanning
         state.rows.isEmpty() -> ToolState.Empty
         else -> ToolState.Idle
@@ -86,15 +97,21 @@ fun RecentlyDeletedContent(
         state = toolState,
         onBack = onBack,
         bottomBar = {
-            if (state.rows.isNotEmpty()) {
+            if (toolState == ToolState.Idle) {
                 RestoreBar(state, onSelectAll, onClearSelection, onRestore)
+            }
+        },
+        scanning = { LoadingState() },
+        error = {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.lg)) {
+                LibraryReadError(onRetry)
             }
         },
         idle = {
             TrashGrid(state, thumbnails, onToggle)
         },
         empty = {
-            EmptyState(R.drawable.ic_delete, title, stringResource(R.string.storage_trash_empty), Modifier.fillMaxSize())
+            EmptyState(R.drawable.ic_delete, title, stringResource(R.string.storage_trash_empty), Modifier.fillMaxSize().verticalScroll(rememberScrollState()))
         },
     )
 }
@@ -116,10 +133,11 @@ private fun TrashGrid(state: RecentlyDeletedState, thumbnails: ThumbnailLoader, 
 @Composable
 private fun Header(state: RecentlyDeletedState) {
     val count = state.rows.size
-    Column(Modifier.padding(bottom = Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+    Column(Modifier.padding(bottom = Spacing.xs), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         Text(
             pluralStringResource(R.plurals.storage_trash_detail, count, count, totalText(state.totalBytes)),
             style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
         )
         Text(
             stringResource(R.string.storage_recently_deleted_note),
@@ -166,9 +184,10 @@ private fun RestoreBar(
     onRestore: () -> Unit,
 ) {
     val allSelected = state.selected.size == state.rows.size
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
+    FlowRow(
+        Modifier.fillMaxWidth().background(panelColor).padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.End),
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         if (allSelected) {
             TextButton(onClick = onClearSelection) { Text(stringResource(R.string.cleanup_deselect)) }
@@ -180,8 +199,7 @@ private fun RestoreBar(
             pluralStringResource(R.plurals.storage_trash_selected, state.selected.size, state.selected.size),
             style = MaterialTheme.typography.labelLarge,
         )
-        Spacer(Modifier.width(Spacing.md))
-        Button(onClick = onRestore, enabled = state.selected.isNotEmpty() && !state.restoring) {
+        Button(onClick = onRestore, enabled = LocalMediaChangesEnabled.current && state.selected.isNotEmpty() && !state.restoring) {
             Text(stringResource(R.string.cleanup_restore))
         }
     }

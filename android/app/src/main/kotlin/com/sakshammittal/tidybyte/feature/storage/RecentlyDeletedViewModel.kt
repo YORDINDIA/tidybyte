@@ -32,6 +32,7 @@ data class RecentlyDeletedState(
     val restoring: Boolean = false,
     /** Items the last Restore put back. Zero after a cancelled dialog. */
     val restored: Int = 0,
+    val readFailed: Boolean = false,
 ) {
     /** Null when a size is unknown, so the total shows "Size unknown" (SAFE-19). */
     val totalBytes: Long? get() = knownTotal(rows.map { it.item })
@@ -50,12 +51,15 @@ class RecentlyDeletedViewModel(
     private val nowSec: () -> Long = { System.currentTimeMillis() / 1000 },
 ) : ViewModel() {
     private val items = MutableStateFlow<List<TrashedItem>>(emptyList())
-    private val loaded = MutableStateFlow(false)
+    private enum class ReadState { Loading, Ready, Failed }
+
+    private val readState = MutableStateFlow(ReadState.Loading)
+    private val refresh = MutableStateFlow(0)
     private val restoring = MutableStateFlow(false)
     private val restored = MutableStateFlow(0)
     private val selected = MutableStateFlow(readSelection())
 
-    val state: StateFlow<RecentlyDeletedState> = combine(items, loaded, restoring, restored, selected) { list, done, busy, count, picked ->
+    val state: StateFlow<RecentlyDeletedState> = combine(items, readState, restoring, restored, selected) { list, read, busy, count, picked ->
         val now = nowSec()
         val rows = list.map { trashed ->
             TrashRow(trashed.item, trashed.expiresAtSec, trashed.expiresAtSec?.let { daysLeft(it, now) })
@@ -64,7 +68,8 @@ class RecentlyDeletedViewModel(
         RecentlyDeletedState(
             rows = rows,
             selected = picked.filter { it in keys }.toSet(),
-            loaded = done,
+            loaded = read == ReadState.Ready,
+            readFailed = read == ReadState.Failed,
             restoring = busy,
             restored = count,
         )
@@ -73,7 +78,15 @@ class RecentlyDeletedViewModel(
     init {
         if (handle.get<Any>(SELECTED_KEY) is List<*>) saveSelection(selected.value)
         // epoch is a StateFlow, so the first read starts at once. A trash or restore elsewhere reads again.
-        viewModelScope.launch { media.epoch.collectLatest { reload() } }
+        viewModelScope.launch {
+            combine(media.epoch, refresh) { _, _ -> Unit }.collectLatest { reload() }
+        }
+    }
+
+    fun retry() {
+        if (readState.value != ReadState.Failed) return
+        readState.value = ReadState.Loading
+        refresh.value++
     }
 
     fun toggle(key: String) {
@@ -92,7 +105,7 @@ class RecentlyDeletedViewModel(
     /** Un-trashes exactly the selected rows. A cancelled dialog restores nothing and keeps the selection; so does a failed chunk. */
     fun restoreSelected() {
         val chosen = items.value.map { it.item }.filter { it.key in selected.value }
-        if (chosen.isEmpty() || restoring.value) return
+        if (readState.value != ReadState.Ready || chosen.isEmpty() || restoring.value) return
         appScope.launch {
             restoring.value = true
             try {
@@ -107,7 +120,7 @@ class RecentlyDeletedViewModel(
                 Log.e(TAG, "Restore failed", e)
             } finally {
                 restoring.value = false
-                reload()
+                refresh.value++
             }
         }
     }
@@ -140,11 +153,12 @@ class RecentlyDeletedViewModel(
     private suspend fun reload() {
         try {
             items.value = media.trashed()
-            loaded.value = true
+            readState.value = ReadState.Ready
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            // The last list stays on screen.
+            // Keep the selection for retry. A failed query cannot confirm that the trash is empty.
+            readState.value = ReadState.Failed
             Log.e(TAG, "Trash read failed", e)
         }
     }

@@ -10,7 +10,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,20 +23,19 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -44,11 +45,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
@@ -61,7 +63,20 @@ import com.sakshammittal.tidybyte.core.data.api.CleanupLedger
 import com.sakshammittal.tidybyte.core.data.db.StorageDao
 import com.sakshammittal.tidybyte.core.data.db.StorageSnapshot
 import com.sakshammittal.tidybyte.core.data.prefs.Preferences
+import com.sakshammittal.tidybyte.core.designsystem.component.Chevron
+import com.sakshammittal.tidybyte.core.designsystem.component.DetailPanel
+import com.sakshammittal.tidybyte.core.designsystem.component.LibraryHeader
+import com.sakshammittal.tidybyte.core.designsystem.component.LibraryReadError
 import com.sakshammittal.tidybyte.core.designsystem.component.LimitedAccessBanner
+import com.sakshammittal.tidybyte.core.designsystem.component.LoadingState
+import com.sakshammittal.tidybyte.core.designsystem.component.NavigationRow
+import com.sakshammittal.tidybyte.core.designsystem.component.Panel
+import com.sakshammittal.tidybyte.core.designsystem.component.RowDivider
+import com.sakshammittal.tidybyte.core.designsystem.component.SectionTitle
+import com.sakshammittal.tidybyte.core.designsystem.component.SummaryPanel
+import com.sakshammittal.tidybyte.core.designsystem.component.TonalIcon
+import com.sakshammittal.tidybyte.core.designsystem.component.canvasColor
+import com.sakshammittal.tidybyte.core.designsystem.theme.LocalTidyColors
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.media.api.AccessRepository
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
@@ -101,7 +116,7 @@ fun StorageDashboard(
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.storage)) }) }) { padding ->
+    Scaffold(containerColor = canvasColor, topBar = { LibraryHeader(R.string.storage) }) { padding ->
         StorageDashboardContent(
             state = state,
             onRefresh = viewModel::refresh,
@@ -136,15 +151,25 @@ fun StorageDashboardContent(
     modifier: Modifier = Modifier,
 ) {
     PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = onRefresh, modifier = modifier.fillMaxSize()) {
+        if (state.loading) {
+            LoadingState()
+            return@PullToRefreshBox
+        }
         LazyColumn(
-            modifier = Modifier.testTag(DASHBOARD_LIST_TAG),
-            contentPadding = PaddingValues(vertical = Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.xxl),
+            modifier = Modifier.align(Alignment.TopCenter).widthIn(max = 640.dp).fillMaxSize().testTag(DASHBOARD_LIST_TAG),
+            contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, bottom = Spacing.xxl),
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
             if (state.partial) {
-                item { LimitedAccessBanner(onSelectMore, Modifier.padding(horizontal = Spacing.lg)) }
+                item { LimitedAccessBanner(onSelectMore) }
             }
-            item { DeviceSection(state, onOpenStorageSettings) }
+            item {
+                if (state.figures == null) {
+                    LibraryReadError(onRefresh, enabled = !state.refreshing)
+                } else {
+                    DeviceSection(state, onOpenStorageSettings)
+                }
+            }
             state.figures?.let { figures ->
                 item { LibrarySection(figures, onOpenTool) }
                 item { WinsSection(figures.stats.buckets, figures.unknownWins, onOpenTool, onOpenSwipe) }
@@ -175,13 +200,22 @@ private fun DeviceSection(state: StorageDashboardState, onOpenStorageSettings: (
     val split = state.figures?.takeIf { !state.partial }
     val media = split?.primaryMediaBytes ?: 0L
     val other = (device.usedBytes - media).coerceAtLeast(0L)
-    Column(Modifier.padding(horizontal = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        Text(stringResource(R.string.storage_used, Formatters.fileSize(LocalContext.current, device.usedBytes)), style = MaterialTheme.typography.titleLarge)
-        Text(
-            stringResource(R.string.storage_available, Formatters.fileSize(LocalContext.current, device.freeBytes)),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    SummaryPanel {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md), verticalAlignment = Alignment.CenterVertically) {
+            TonalIcon(R.drawable.ic_hard_drive, diameter = 48.dp)
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.storage_used, Formatters.fileSize(LocalContext.current, device.usedBytes)),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    stringResource(R.string.storage_available, Formatters.fileSize(LocalContext.current, device.freeBytes)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         if (device.totalBytes > 0 && device.usedBytes > device.totalBytes * 0.9) {
             Text(
                 stringResource(R.string.storage_almost_full),
@@ -191,29 +225,36 @@ private fun DeviceSection(state: StorageDashboardState, onOpenStorageSettings: (
         }
         val mediaColor = MaterialTheme.colorScheme.primary
         val otherColor = MaterialTheme.colorScheme.tertiary
-        val trackColor = MaterialTheme.colorScheme.surfaceVariant
+        val trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
         StorageBar(
             segments = if (split != null) {
                 listOf(media to mediaColor, other to otherColor, device.freeBytes to trackColor)
             } else {
                 listOf(device.usedBytes to mediaColor, device.freeBytes to trackColor)
             },
-            modifier = Modifier.fillMaxWidth().height(12.dp),
+            modifier = Modifier.fillMaxWidth().height(16.dp),
         )
         if (split != null) {
             // "Apps and other" is used minus media, so an unknown media size makes it unknown too (SAFE-19).
             val unknown = split.primaryMediaUnknown
-            LegendLine(stringResource(R.string.storage_legend_photos_and_videos), sizeText(media, unknown), mediaColor)
-            LegendLine(stringResource(R.string.storage_apps_and_other), sizeText(other, unknown), otherColor)
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                LegendLine(stringResource(R.string.storage_legend_photos_and_videos), sizeText(media, unknown), mediaColor)
+                LegendLine(stringResource(R.string.storage_apps_and_other), sizeText(other, unknown), otherColor)
+            }
         }
-        TextButton(onClick = onOpenStorageSettings) { Text(stringResource(R.string.storage_what_else)) }
+        OutlinedButton(
+            onClick = onOpenStorageSettings,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        ) {
+            Text(stringResource(R.string.storage_what_else), textAlign = TextAlign.Center)
+        }
     }
 }
 
 /** Segments from the start edge, in a rounded track. Flat ends. RTL fills from the right. */
 @Composable
 private fun StorageBar(segments: List<Pair<Long, Color>>, modifier: Modifier) {
-    Canvas(modifier.clip(RoundedCornerShape(6.dp))) {
+    Canvas(modifier.clip(CircleShape)) {
         val total = segments.sumOf { it.first }.toFloat()
         if (total <= 0f) return@Canvas
         val mirrored = layoutDirection == LayoutDirection.Rtl
@@ -233,7 +274,7 @@ private fun LegendLine(label: String, value: String, color: Color) {
         Box(Modifier.size(10.dp).clip(RoundedCornerShape(2.dp)).background(color))
         Spacer(Modifier.width(Spacing.sm))
         Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        Text(value, style = MaterialTheme.typography.bodyMedium)
+        Text(value, style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -246,28 +287,46 @@ private fun LibrarySection(figures: LibraryFigures, onOpenTool: (CleanupTool) ->
     val parts = listOf(
         LibraryPart(R.string.storage_legend_photos, stats.photoBytes, LibraryKind.Photo in unknown, scheme.primary, CleanupTool.PhotoCompression),
         LibraryPart(R.string.storage_legend_videos, stats.videoBytes, LibraryKind.Video in unknown, scheme.tertiary, CleanupTool.VideoCompression),
-        LibraryPart(R.string.storage_legend_screenshots, stats.screenshotBytes, LibraryKind.Screenshot in unknown, scheme.secondary, CleanupTool.Screenshots),
-        LibraryPart(R.string.storage_legend_motion, stats.motionPhotoBytes, LibraryKind.MotionPhoto in unknown, scheme.primaryContainer, CleanupTool.MotionPhotos),
+        LibraryPart(R.string.storage_legend_screenshots, stats.screenshotBytes, LibraryKind.Screenshot in unknown, LocalTidyColors.current.screenshotTint, CleanupTool.Screenshots),
+        LibraryPart(R.string.storage_legend_motion, stats.motionPhotoBytes, LibraryKind.MotionPhoto in unknown, scheme.inversePrimary, CleanupTool.MotionPhotos),
         LibraryPart(R.string.storage_legend_other, stats.otherBytes, LibraryKind.Other in unknown, scheme.outline, null),
     )
-    Column(Modifier.padding(horizontal = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-        Text(stringResource(R.string.storage_library_breakdown), style = MaterialTheme.typography.titleMedium)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            DonutChart(
-                segments = parts.map { it.bytes to it.color },
-                modifier = Modifier.size(144.dp),
-            ) {
-                Text(
-                    sizeText(stats.mediaBytes, figures.sizeUnknown),
-                    style = MaterialTheme.typography.titleSmall,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    modifier = Modifier.padding(Spacing.md),
-                )
-            }
-            Spacer(Modifier.width(Spacing.lg))
-            Column(Modifier.weight(1f)) {
-                parts.forEach { part -> LibraryLegendRow(part, onOpenTool) }
+    DetailPanel {
+        SectionTitle(stringResource(R.string.storage_library_breakdown))
+        val total = sizeText(stats.mediaBytes, figures.sizeUnknown)
+        val segments = parts.map { it.bytes to it.color }
+        val legend = @Composable {
+            parts.forEach { part -> LibraryLegendRow(part, onOpenTool) }
+        }
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val scale = LocalDensity.current.fontScale
+            if (maxWidth < 326.dp || scale >= 1.2f) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(bottom = Spacing.sm),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.lg),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        DonutChart(segments, Modifier.size(84.dp)) {}
+                        Text(total, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+                    }
+                    legend()
+                }
+            } else {
+                val diameter = (maxWidth * 0.34f).coerceAtMost(160.dp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    DonutChart(segments, Modifier.size(diameter)) {
+                        Text(
+                            total,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(Spacing.xl),
+                        )
+                    }
+                    Spacer(Modifier.width(Spacing.lg))
+                    Column(Modifier.weight(1f)) { legend() }
+                }
             }
         }
     }
@@ -286,11 +345,9 @@ private fun LibraryLegendRow(part: LibraryPart, onOpenTool: (CleanupTool) -> Uni
         Box(Modifier.size(10.dp).clip(RoundedCornerShape(2.dp)).background(part.color))
         Spacer(Modifier.width(Spacing.sm))
         Text(stringResource(part.label), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        Text(sizeText(part.bytes, part.sizeUnknown), style = MaterialTheme.typography.bodyMedium)
-        if (tool != null) {
-            Spacer(Modifier.width(Spacing.xs))
-            Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null)
-        }
+        Spacer(Modifier.width(Spacing.xs))
+        Text(sizeText(part.bytes, part.sizeUnknown), style = MaterialTheme.typography.labelLarge)
+        if (tool != null) Chevron() else Spacer(Modifier.width(20.dp))
     }
 }
 
@@ -306,31 +363,39 @@ private fun WinsSection(
     onOpenSwipe: (List<String>) -> Unit,
 ) {
     if (buckets.isEmpty()) return
-    Column(Modifier.padding(horizontal = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        Text(stringResource(R.string.storage_you_could_free), style = MaterialTheme.typography.titleMedium)
+    DetailPanel {
+        Text(stringResource(R.string.storage_you_could_free), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
             if (buckets.any { it.kind in unknownWins }) {
                 stringResource(R.string.storage_size_unknown)
             } else {
                 stringResource(R.string.storage_up_to, Formatters.fileSize(LocalContext.current, buckets.sumOf { it.bytes }))
             },
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
         )
-        buckets.sortedByDescending { it.bytes }.forEach { bucket ->
+        buckets.sortedByDescending { it.bytes }.forEachIndexed { index, bucket ->
+            if (index > 0) RowDivider(start = 0.dp)
             val win = winCopy(bucket, bucket.kind in unknownWins)
-            ListItem(
-                headlineContent = { Text(win.title) },
-                supportingContent = { Text(win.detail) },
-                trailingContent = {
-                    if (bucket.kind == ReclaimKind.SavedFromApps) {
-                        TextButton(onClick = { onOpenSwipe(bucket.keys) }) { Text(stringResource(R.string.storage_review_now)) }
-                    } else {
-                        win.tool?.let { tool ->
-                            TextButton(onClick = { onOpenTool(tool) }) { Text(stringResource(R.string.storage_review_now)) }
-                        }
-                    }
-                },
-            )
+            val review: () -> Unit = {
+                if (bucket.kind == ReclaimKind.SavedFromApps) onOpenSwipe(bucket.keys)
+                else win.tool?.let(onOpenTool)
+            }
+            FlowRow(
+                Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = review).heightIn(min = 52.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(win.title, style = MaterialTheme.typography.titleSmall)
+                    Text(win.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text(
+                    stringResource(R.string.storage_review_now),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
         }
     }
 }
@@ -383,12 +448,9 @@ private fun SavingsRow(state: StorageDashboardState, onOpenActivity: () -> Unit)
     } else {
         stringResource(R.string.storage_savings_empty)
     }
-    ListItem(
-        modifier = Modifier.clickable(onClick = onOpenActivity),
-        headlineContent = { Text(stringResource(R.string.storage_your_savings)) },
-        supportingContent = { Text(supporting) },
-        trailingContent = { Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null) },
-    )
+    Panel {
+        NavigationRow(R.drawable.ic_bar_chart, stringResource(R.string.storage_your_savings), onOpenActivity, supporting)
+    }
 }
 
 @Composable
@@ -399,12 +461,12 @@ private fun TrashRow(state: StorageDashboardState, onOpenRecentlyDeleted: () -> 
     } else {
         stringResource(R.string.storage_trash_empty)
     }
-    ListItem(
-        modifier = Modifier.clickable(onClick = onOpenRecentlyDeleted),
-        headlineContent = { Text(stringResource(R.string.platform_recently_deleted)) },
-        supportingContent = { Text(supporting) },
-        trailingContent = { Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null) },
-    )
+    Panel {
+        NavigationRow(
+            R.drawable.ic_delete, stringResource(R.string.platform_recently_deleted),
+            onOpenRecentlyDeleted, supporting, MaterialTheme.colorScheme.tertiary,
+        )
+    }
 }
 
 /** Where your storage goes, by year or by source. Each row opens its items as a Swipe deck. */
@@ -417,8 +479,8 @@ private fun WhereSection(
     onOpenSwipe: (List<String>) -> Unit,
 ) {
     val groups = if (mode == BreakdownMode.Year) figures.byYear else figures.bySource
-    Column(Modifier.padding(horizontal = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        Text(stringResource(R.string.storage_where_goes), style = MaterialTheme.typography.titleMedium)
+    DetailPanel {
+        SectionTitle(stringResource(R.string.storage_where_goes))
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             BreakdownMode.entries.forEachIndexed { index, option ->
                 SegmentedButton(
@@ -435,14 +497,17 @@ private fun WhereSection(
                 Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onOpenSwipe(group.keys) },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(groupLabel(group.key), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                Text(
-                    pluralStringResource(R.plurals.storage_items, group.count, group.count),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Column(Modifier.weight(1f)) {
+                    Text(groupLabel(group.key), style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        pluralStringResource(R.plurals.storage_items, group.count, group.count),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 Spacer(Modifier.width(Spacing.md))
-                Text(sizeText(group.bytes, group.sizeUnknown), style = MaterialTheme.typography.bodyMedium)
+                Text(sizeText(group.bytes, group.sizeUnknown), style = MaterialTheme.typography.labelLarge)
+                Chevron()
             }
         }
     }
@@ -460,8 +525,8 @@ private fun groupLabel(key: String): String = when (key) {
 /** The 30-day library size. Under two snapshots the chart is not drawn; the text says why. */
 @Composable
 private fun TrendSection(history: List<StorageSnapshot>) {
-    Column(Modifier.padding(horizontal = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        Text(stringResource(R.string.storage_trend), style = MaterialTheme.typography.titleMedium)
+    DetailPanel {
+        SectionTitle(stringResource(R.string.storage_trend))
         if (history.size < 2) {
             Text(
                 stringResource(R.string.storage_trend_empty),

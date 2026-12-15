@@ -34,4 +34,5 @@
     <string name="swipe_album_chat_warning">This file belongs to %s. After the move, the chat may show it as missing.</string>
     <string name="swipe_motion_keep_it_convert_off">You can keep it. Convert is off until it shows.</string>
     <string name="swipe_cant_undo_photo">That photo can\'t be undone anymore.</string>
+    <string name="swipe_review_by">Choose a filter</string>
 </resources>

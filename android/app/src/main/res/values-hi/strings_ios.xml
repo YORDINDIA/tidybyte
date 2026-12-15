@@ -15,7 +15,7 @@
     <string name="x_of_n_reviewed">%2$d में से %1$s की समीक्षा हो गई</string>
     <string name="x_total">%s कुल</string>
     <string name="x_used">%s का उपयोग</string>
-    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%s TidyByte के साथ, एक निजी, डिवाइस पर ही चलने वाला फ़ोटो क्लीनअप ऐप. %s</string>
+    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s TidyByte के साथ, एक निजी, डिवाइस पर ही चलने वाला फ़ोटो क्लीनअप ऐप. %2$s</string>
     <plurals name="x_n_items_cleaned">
         <item quantity="one">%1$s · %2$d आइटम साफ़ किया गया</item>
         <item quantity="other">%1$s · %2$d आइटम साफ़ किए गए</item>
@@ -105,9 +105,9 @@
         <item quantity="one">%d मेगाबाइट</item>
         <item quantity="other">%d मेगाबाइट</item>
     </plurals>
-    <string name="n_of_n">%1$d में से %2$d</string>
+    <string name="n_of_n">%2$d में से %1$d</string>
     <string name="n_of_n_items_couldn_t_be_prepared_to_share">%1$d आइटम साझा करने के लिए तैयार नहीं हो सके (कुल %2$d में से)।</string>
-    <string name="n_of_n_reviewed">%1$d में से %2$d की समीक्षा हो गई</string>
+    <string name="n_of_n_reviewed">%2$d में से %1$d की समीक्षा हो गई</string>
     <string name="n_percent">%d प्रतिशत</string>
     <plurals name="n_photo_could_not_be_analyzed">
         <item quantity="one">%d फ़ोटो का विश्लेषण नहीं हो सका।</item>

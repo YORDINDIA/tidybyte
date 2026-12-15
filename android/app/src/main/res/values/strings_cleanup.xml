@@ -30,6 +30,7 @@
     <string name="cleanup_motion_explainer">TidyByte saves a new, still copy of each motion photo without its video, and keeps the original.</string>
     <string name="cleanup_motion_empty">You don\'t have any motion photos in your library.</string>
     <string name="cleanup_motion_convert">Convert</string>
-    <string name="cleanup_motion_saves_x">Saves %1$s</string>
+    <string name="cleanup_motion_video_size">Video · %1$s</string>
     <string name="cleanup_motion_close">Close</string>
+    <string name="cleanup_estimate_info">How we estimate savings</string>
 </resources>

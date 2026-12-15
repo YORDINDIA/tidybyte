@@ -38,4 +38,5 @@
     <string name="swipe_album_chat_warning">Este arquivo pertence a %s. Depois de movê-lo, o chat pode mostrá-lo como ausente.</string>
     <string name="swipe_motion_keep_it_convert_off">Você pode mantê-la. Converter fica desativado até ela aparecer.</string>
     <string name="swipe_cant_undo_photo">Você não pode mais desfazer essa foto.</string>
+    <string name="swipe_review_by">Escolha um filtro</string>
 </resources>

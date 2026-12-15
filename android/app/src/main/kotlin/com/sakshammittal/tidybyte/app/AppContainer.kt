@@ -61,16 +61,24 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
- * Manual DI: one per process, created by `TidyApplication`. Every dependency is a lazy singleton, so creating
- * the container does no work. Mutations and scans run in [appScope], so a closed screen cannot cancel them.
+ * One per process. The first caller opens Room on a worker thread. Repositories are lazy so that an
+ * unavailable database can be retried without leaving a DAO bound to a closed database.
  */
-class AppContainer(private val app: Application) {
+class AppContainer(private val app: Application, val consent: ConsentLauncher = ConsentLauncher()) {
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    val db: TidyDatabase by lazy { TidyDatabase.build(app) }
+    private val databaseBootstrap = DatabaseBootstrap(app)
+    private val databaseStateFlow = MutableStateFlow(databaseBootstrap.open())
+    val databaseState: StateFlow<DatabaseState> = databaseStateFlow.asStateFlow()
+    val databaseAllowsDurableWrites: Boolean get() = databaseState.value.allowsDurableWrites
+    val db: TidyDatabase
+        get() = databaseBootstrap.database ?: error("Database is unavailable")
 
     val preferences: Preferences by lazy {
         Preferences(
@@ -83,7 +91,6 @@ class AppContainer(private val app: Application) {
 
     val savedScans: SavedScanStore by lazy { SavedScanStore(File(app.filesDir, "scans")) }
 
-    val consent = ConsentLauncher()
     val gate = SessionGate()
     val handoff = IdHandoff()
 
@@ -101,7 +108,8 @@ class AppContainer(private val app: Application) {
     }
     val thumbnails: ThumbnailLoader by lazy<ThumbnailLoader> { LruThumbnailLoader(app) }
     val mutations: MediaMutations by lazy<MediaMutations> {
-        MediaStoreMutations(app, access, consent::launch, db.moves(), keyGuard, media)
+        if (databaseAllowsDurableWrites) MediaStoreMutations(app, access, consent::launch, db.moves(), keyGuard, media)
+        else DatabaseReadOnlyMediaMutations
     }
     val moves by lazy { MovesState(db.moves(), db.deck(), mutations) }
     val cleanupDelete by lazy { CleanupDeleteFlow(media, access, mutations, ledger) }
@@ -109,7 +117,9 @@ class AppContainer(private val app: Application) {
     val analysis: AnalysisEngine by lazy<AnalysisEngine> { DefaultAnalysisEngine(app) }
     val reviewReasons: ReviewReasonAnalyzer by lazy { ReviewReasonAnalyzer(thumbnails, analysis, preferences.settings) }
     val scans: ScanRepository by lazy<ScanRepository> { DefaultScanRepository(appScope, savedScans, media, access) }
-    val ledger: CleanupLedger by lazy<CleanupLedger> { RoomCleanupLedger(db.ledger(), db.compression(), preferences) }
+    val ledger: CleanupLedger by lazy {
+        RoomCleanupLedger(db.ledger(), db.compression(), preferences, readOnly = !databaseAllowsDurableWrites)
+    }
     val journal: CompressionJournal by lazy { CompressionJournal(db.compression(), db.fingerprints(), media, access) }
     val widgetSnapshots: WidgetSnapshotStore by lazy { WidgetSnapshotStore(SavedScanStore(File(app.filesDir, "widget"))) }
 
@@ -128,12 +138,29 @@ class AppContainer(private val app: Application) {
             app.cacheDir, journal, db.compression(), MediaWriter(app), media, keyGuard, mutations, access, visible,
             { runCatching { app.getSystemService(StorageManager::class.java).getAllocatableBytes(StorageManager.UUID_DEFAULT) }.getOrDefault(0L) },
             appScope,
-        ) { CompressionWorker.enqueue(WorkManager.getInstance(app)) }
+            enabled = { databaseAllowsDurableWrites },
+            startWorker = { CompressionWorker.enqueue(WorkManager.getInstance(app)) },
+        )
     }
     val motionEncoder: Encoder by lazy { MotionPhotoEncoder.forContext(app) }
     /** Null in the standard build, in a build with no client ID, and without Play services (PRD §8 Gate). */
     val googlePhotos: GooglePhotosBackend? by lazy { createGooglePhotosBackend(app) }
     val reminders: ReminderScheduler by lazy { ReminderScheduler(WorkManager.getInstance(app)) }
+
+    private val retrying = AtomicBoolean(false)
+
+    fun retryDatabase() {
+        if (databaseState.value !is DatabaseState.Unavailable || !retrying.compareAndSet(false, true)) return
+        appScope.launch(Dispatchers.Main.immediate) {
+            try {
+                val state = withContext(Dispatchers.IO) { databaseBootstrap.open() }
+                databaseStateFlow.value = state
+                if (visible.value && state !is DatabaseState.Unavailable) onResume()
+            } finally {
+                retrying.set(false)
+            }
+        }
+    }
 
     private val journalSettled = AtomicBoolean(false)
     private val snapshotsStarted = AtomicBoolean(false)
@@ -146,11 +173,12 @@ class AppContainer(private val app: Application) {
      */
     fun onResume() {
         visible.value = true
+        if (databaseState.value is DatabaseState.Unavailable) return
         access.refresh()
         if (snapshotsStarted.compareAndSet(false, true)) snapshots.start()
         appScope.launch {
             media.sync()
-            if (access.state.value.media == MediaAccess.Full && journalSettled.compareAndSet(false, true)) {
+            if (databaseAllowsDurableWrites && access.state.value.media == MediaAccess.Full && journalSettled.compareAndSet(false, true)) {
                 try {
                     compression.reconcile()
                 } catch (e: Exception) {
@@ -165,6 +193,7 @@ class AppContainer(private val app: Application) {
     /** The app went to the background: save every running scan's newest checkpoint. */
     fun onStop() {
         visible.value = false
+        if (databaseState.value is DatabaseState.Unavailable) return
         appScope.launch { scans.flush() }
     }
 }

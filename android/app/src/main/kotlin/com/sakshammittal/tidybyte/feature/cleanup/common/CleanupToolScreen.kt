@@ -1,7 +1,5 @@
 package com.sakshammittal.tidybyte.feature.cleanup.common
 
-import androidx.compose.runtime.remember
-import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,10 +19,12 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -33,16 +33,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.designsystem.component.DeleteActionBar
 import com.sakshammittal.tidybyte.core.designsystem.component.EmptyState
 import com.sakshammittal.tidybyte.core.designsystem.component.LimitedAccessBanner
+import com.sakshammittal.tidybyte.core.designsystem.component.LoadingState
 import com.sakshammittal.tidybyte.core.designsystem.component.TidySnackbarHost
+import com.sakshammittal.tidybyte.core.designsystem.component.TonalIcon
 import com.sakshammittal.tidybyte.core.designsystem.component.ToolScaffold
 import com.sakshammittal.tidybyte.core.designsystem.component.ToolState
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
+import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import java.text.NumberFormat
 
@@ -110,13 +113,15 @@ fun CleanupToolScreen(
         },
         snackbarHost = { TidySnackbarHost(snackbar) },
         idle = {
-            if (phase == ToolPhase.Idle) {
+            if (phase == ToolPhase.Loading) {
+                LoadingState()
+            } else if (phase == ToolPhase.Idle) {
                 WithBanner(partialAccess, onSelectMore) {
                     Centered(Modifier.weight(1f)) {
                         EmptyState(icon, title, explainer) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
                                 idleOptions?.invoke()
-                                Button(onClick = onScan, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.start_scan)) }
+                                Button(onClick = onScan, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.start_scan)) }
                             }
                         }
                     }
@@ -127,20 +132,14 @@ fun CleanupToolScreen(
         empty = {
             WithBanner(partialAccess, onSelectMore) {
                 Centered(Modifier.weight(1f)) {
-                    EmptyState(R.drawable.ic_check_circle, stringResource(R.string.cleanup_nothing_found), emptyBody) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
-                            // "Nothing found" alone would hide items the scan could not check (no embedder, failed reads).
-                            if (skipped > 0) {
-                                Text(
-                                    pluralStringResource(R.plurals.cleanup_n_skipped, skipped, skipped),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    textAlign = TextAlign.Center,
-                                )
-                            }
-                            FilledTonalButton(onClick = onScan, modifier = Modifier.heightIn(min = 48.dp)) {
-                                Text(stringResource(R.string.scan_again))
-                            }
+                    // Do not claim the library is clean when the scan skipped files.
+                    EmptyState(
+                        icon = if (skipped > 0) R.drawable.ic_info else R.drawable.ic_check_circle,
+                        title = stringResource(R.string.cleanup_nothing_found),
+                        body = if (skipped > 0) pluralStringResource(R.plurals.cleanup_n_skipped, skipped, skipped) else emptyBody,
+                    ) {
+                        FilledTonalButton(onClick = onScan, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                            Text(stringResource(R.string.scan_again))
                         }
                     }
                 }
@@ -153,7 +152,7 @@ fun CleanupToolScreen(
                     stringResource(R.string.something_went_wrong),
                     (phase as? ToolPhase.Failed)?.error?.localizedMessage.orEmpty(),
                 ) {
-                    Button(onClick = onScan, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.try_again)) }
+                    Button(onClick = onScan, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.try_again)) }
                 }
             }
         },
@@ -226,15 +225,18 @@ private fun Scanning(progress: Float, onCancel: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            Text(stringResource(R.string.scanning), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+            TonalIcon(R.drawable.ic_search, diameter = 80.dp)
+            Text(stringResource(R.string.scanning), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
             LinearProgressIndicator(
                 progress = { progress.coerceIn(0f, 1f) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .semantics { progressBarRangeInfo = ProgressBarRangeInfo(progress.coerceIn(0f, 1f), 0f..1f) },
             )
-            Text(percent, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
-            TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) }
+            Text(percent, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+            OutlinedButton(onClick = onCancel, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.cancel))
+            }
         }
     }
 }

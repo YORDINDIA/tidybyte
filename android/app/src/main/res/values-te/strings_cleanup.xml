@@ -25,6 +25,7 @@
     <string name="cleanup_motion_explainer">TidyByte ప్రతి మోషన్ ఫోటోకు వీడియో లేకుండా కొత్త, స్థిరమైన కాపీని సేవ్ చేసి, అసలైనదాన్ని ఉంచుతుంది.</string>
     <string name="cleanup_motion_empty">మీ లైబ్రరీలో మోషన్ ఫోటోలు ఏవీ లేవు.</string>
     <string name="cleanup_motion_convert">మార్చండి</string>
-    <string name="cleanup_motion_saves_x">%1$s ఆదా చేస్తుంది</string>
+    <string name="cleanup_motion_video_size">వీడియో · %1$s</string>
     <string name="cleanup_motion_close">మూసివేయి</string>
+    <string name="cleanup_estimate_info">ఖాళీ అయ్యే స్థలాన్ని అంచనా వేసే విధానం</string>
 </resources>

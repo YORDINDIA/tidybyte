@@ -106,7 +106,8 @@ class ListToolsDeviceTest {
             allowConsent("w3b-restore")
             waitFor { trashed(doomed) == 0 }
         } finally {
-            val left = doomed.filter { trashed(listOf(it)) == 1 }
+            val keys = doomed.map { it.key }.toSet()
+            val left = runBlocking { container.media.trashed().map { it.item }.filter { it.key in keys } }
             if (left.isNotEmpty()) {
                 Spike.log("W3B restoring ${left.size} left in the trash")
                 Thread { allowConsent("w3b-cleanup") }.start()

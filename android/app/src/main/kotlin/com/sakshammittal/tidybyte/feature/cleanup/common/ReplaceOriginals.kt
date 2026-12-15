@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.sakshammittal.tidybyte.R
+import com.sakshammittal.tidybyte.core.designsystem.component.LocalMediaChangesEnabled
 import com.sakshammittal.tidybyte.core.data.db.CompressionOutcome
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.work.compression.CompressionProgress
@@ -60,9 +61,9 @@ fun OriginalsKeptDialog(count: Int, onTryAgain: () -> Unit, onRemoveCopies: () -
         onDismissRequest = onKeepBoth,
         title = { Text(pluralStringResource(R.plurals.cleanup_n_originals_kept, count, count)) },
         text = { Text(stringResource(R.string.your_new_copies_are_saved_nothing_was_lost_try_again_to_de_2)) },
-        confirmButton = { TextButton(onClick = onTryAgain) { Text(stringResource(R.string.try_again)) } },
+        confirmButton = { TextButton(onClick = onTryAgain, enabled = LocalMediaChangesEnabled.current) { Text(stringResource(R.string.try_again)) } },
         dismissButton = {
-            TextButton(onClick = onRemoveCopies) { Text(stringResource(R.string.remove_copies)) }
+            TextButton(onClick = onRemoveCopies, enabled = LocalMediaChangesEnabled.current) { Text(stringResource(R.string.remove_copies)) }
             TextButton(onClick = onKeepBoth) { Text(stringResource(R.string.keep_both)) }
         },
     )

@@ -15,7 +15,7 @@
     <string name="x_of_n_reviewed">%2$d 중 %1$s 검토됨</string>
     <string name="x_total">총 %s</string>
     <string name="x_used">%s 사용됨</string>
-    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%s: 기기에서만 사진을 정리하는 비공개 앱, TidyByte로. %s</string>
+    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s: 기기에서만 사진을 정리하는 비공개 앱, TidyByte로. %2$s</string>
     <plurals name="x_n_items_cleaned">
         <item quantity="other">%1$s · %2$d개 항목 정리됨</item>
     </plurals>

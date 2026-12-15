@@ -11,9 +11,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.activity.ComponentActivity
-import android.content.res.Configuration
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -135,7 +134,7 @@ private const val FONT = 1.3f
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [30], qualifiers = "w412dp-h915dp")
+@Config(sdk = [30], qualifiers = "w412dp-h915dp", fontScale = FONT)
 class FontScaleFitTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -143,7 +142,7 @@ class FontScaleFitTest {
     private val context = ApplicationProvider.getApplicationContext<android.content.Context>()
 
     private fun render(fontScale: Float, canManageMedia: Boolean = false) {
-        applyFontScale(fontScale)
+        check(composeRule.activity.resources.configuration.fontScale == fontScale)
         composeRule.setContent {
             CompositionLocalProvider(LocalDensity provides Density(context.resources.displayMetrics.density, fontScale)) {
                 TidyTheme(Appearance.Light) {
@@ -194,7 +193,7 @@ class FontScaleFitTest {
     fun germanAt13() { render(1.3f); assertFits() }
 
     @Test
-    @Config(qualifiers = "de")
+    @Config(qualifiers = "de", fontScale = 2f)
     fun germanAt2() { render(2f); assertFits() }
 
     @Test
@@ -202,7 +201,7 @@ class FontScaleFitTest {
     fun russianAt13() { render(1.3f); assertFits() }
 
     @Test
-    @Config(qualifiers = "ru")
+    @Config(qualifiers = "ru", fontScale = 2f)
     fun russianAt2() { render(2f); assertFits() }
 
     @Test
@@ -210,7 +209,7 @@ class FontScaleFitTest {
     fun arabicAt13() { render(1.3f); assertFits() }
 
     @Test
-    @Config(qualifiers = "ar")
+    @Config(qualifiers = "ar", fontScale = 2f)
     fun arabicAt2() { render(2f); assertFits() }
 
     @Test
@@ -218,7 +217,7 @@ class FontScaleFitTest {
     fun japaneseAt13() { render(1.3f); assertFits() }
 
     @Test
-    @Config(qualifiers = "ja")
+    @Config(qualifiers = "ja", fontScale = 2f)
     fun japaneseAt2() { render(2f); assertFits() }
 
     // ---- AND-47 length pass: clip checks at font scale 1.3 -------------------------------------------------------
@@ -619,7 +618,7 @@ class FontScaleFitTest {
                 preview = { _, _ -> error("no preview in renders") },
             )
             setAt13 { MotionPhotoScreen(vm, FakeThumbnailLoader(), onBack = {}, onOpenHistory = {}) }
-            waitForText(context.getString(R.string.cleanup_motion_saves_x, Formatters.fileSize(context, 3_200_000)))
+            waitForText(context.getString(R.string.cleanup_motion_video_size, Formatters.fileSize(context, 3_200_000)))
             val scan = ClipScan(FONT)
             scan.record(composeRule)
             composeRule.runOnIdle { vm.toggle(vm.visible.value!!.first()) }
@@ -628,7 +627,7 @@ class FontScaleFitTest {
             scan.record(composeRule)
             scan.assertFits(
                 mapOf(
-                    "cleanup_motion_saves_x" to s(R.string.cleanup_motion_saves_x),
+                    "cleanup_motion_video_size" to s(R.string.cleanup_motion_video_size),
                     "cleanup_motion_convert" to s(R.string.cleanup_motion_convert),
                     "swipe_play_motion" to s(R.string.swipe_play_motion),
                     "platform_convert_all_live_photos" to s(R.string.platform_convert_all_live_photos),
@@ -887,14 +886,8 @@ class FontScaleFitTest {
         composeRule.waitUntil(20_000) { composeRule.onAllNodes(hasText(value)).fetchSemanticsNodes().isNotEmpty() }
 
     /** Sets [content] at font scale 1.3 with the light theme. */
-    /** The activity configuration carries the scale too: dialogs and sheets take their density from it, not from LocalDensity. */
-    private fun applyFontScale(scale: Float) {
-        val resources = composeRule.activity.resources
-        resources.updateConfiguration(Configuration(resources.configuration).apply { fontScale = scale }, resources.displayMetrics)
-    }
-
     private fun setAt13(content: @Composable () -> Unit) {
-        applyFontScale(FONT)
+        check(composeRule.activity.resources.configuration.fontScale == FONT)
         composeRule.setContent {
             CompositionLocalProvider(LocalDensity provides Density(context.resources.displayMetrics.density, FONT)) {
                 TidyTheme(Appearance.Light) { content() }

@@ -25,6 +25,7 @@
     <string name="cleanup_motion_explainer">TidyByte ಪ್ರತಿ ಮೋಷನ್ ಫೋಟೋದ ವೀಡಿಯೊ ಇಲ್ಲದ ಹೊಸ, ನಿಶ್ಚಲ ಪ್ರತಿಯನ್ನು ಉಳಿಸಿ, ಮೂಲವನ್ನು ಇರಿಸುತ್ತದೆ.</string>
     <string name="cleanup_motion_empty">ನಿಮ್ಮ ಲೈಬ್ರರಿಯಲ್ಲಿ ಯಾವುದೇ ಮೋಷನ್ ಫೋಟೋಗಳಿಲ್ಲ.</string>
     <string name="cleanup_motion_convert">ಪರಿವರ್ತಿಸಿ</string>
-    <string name="cleanup_motion_saves_x">%1$s ಉಳಿಸುತ್ತದೆ</string>
+    <string name="cleanup_motion_video_size">ವೀಡಿಯೊ · %1$s</string>
     <string name="cleanup_motion_close">ಮುಚ್ಚಿ</string>
+    <string name="cleanup_estimate_info">ಎಷ್ಟು ಸ್ಥಳ ಉಳಿಯುತ್ತದೆ ಎಂಬ ಅಂದಾಜು</string>
 </resources>

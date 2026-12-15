@@ -121,6 +121,28 @@ class AlbumPickerSessionTest {
     }
 
     @Test
+    fun pickerCanRetryAnAlbumReadWithoutCommittingTheCard() = runTest {
+        val harness = session()
+        var reads = 0
+        val unavailable = object : MediaRepository by harness.media {
+            override suspend fun albums() = if (reads++ == 0) error("Provider unavailable") else harness.media.albums()
+        }
+        val vm = harness.session(media = unavailable).also { it.idle() }
+        val item = vm.top
+        vm.decide(item, DeckAction.Album)
+        testScheduler.advanceUntilIdle()
+        assertTrue(vm.albumReadFailed)
+        assertNull(vm.albumFolders)
+        vm.retryAlbumFolders()
+        testScheduler.advanceUntilIdle()
+        assertFalse(vm.albumReadFailed)
+        assertEquals(emptyList<String>(), vm.albumFolders)
+        assertEquals(item, vm.albumFor)
+        assertEquals(2, reads)
+        assertTrue(vm.sessionMoves.value.isEmpty())
+    }
+
+    @Test
     fun swipe06_undoWaitsWhileThePickerIsOpen() = runTest {
         val vm = session().started()
         vm.swipe(DeckAction.Keep)

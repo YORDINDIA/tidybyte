@@ -119,6 +119,14 @@ class AccessFlowTest {
     }
 
     @Test
+    @org.robolectric.annotation.Config(qualifiers = "w320dp-h480dp", fontScale = 2f)
+    fun accessButtonStaysOnScreenWithLargeTextAndShortHeight() {
+        show()
+        text(R.string.allow_access).assertIsDisplayed().performClick()
+        composeRule.runOnIdle { assertEquals(1, registry.permissionLaunches) }
+    }
+
+    @Test
     fun allowAccessShowsTheSystemDialogThenTheContent() {
         show()
         text(R.string.allow_access).performClick()
@@ -157,8 +165,7 @@ class AccessFlowTest {
         composeRule.waitUntil { composeRule.onAllNodes(hasText(R.string.open_settings)).fetchSemanticsNodes().isNotEmpty() }
         text(R.string.photo_access_is_off).assertIsDisplayed()
         registry.answer = null
-        // The page scrolls on a small screen: bring the button into view before the tap.
-        text(R.string.open_settings).performScrollTo().performClick()
+        text(R.string.open_settings).assertIsDisplayed().performClick()
         composeRule.runOnIdle {
             val intent = registry.launched.last() as Intent
             assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, intent.action)
@@ -322,7 +329,7 @@ class AccessFlowTest {
     fun permissionPageRendersInDark() {
         show(appearance = Appearance.Dark)
         text(R.string.tidybyte_needs_your_photos).assertIsDisplayed()
-        text(R.string.allow_access).performScrollTo().assertIsDisplayed()
+        text(R.string.allow_access).assertIsDisplayed()
     }
 
     private fun hasText(id: Int) = androidx.compose.ui.test.hasText(context.getString(id))

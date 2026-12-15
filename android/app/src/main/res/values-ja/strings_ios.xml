@@ -15,7 +15,7 @@
     <string name="x_of_n_reviewed">%2$d中%1$sを確認済み</string>
     <string name="x_total">合計 %s</string>
     <string name="x_used">%s使用中</string>
-    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%s：写真を端末内だけで整理できるプライベートなアプリ、TidyByteで。 %s</string>
+    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s：写真を端末内だけで整理できるプライベートなアプリ、TidyByteで。 %2$s</string>
     <plurals name="x_n_items_cleaned">
         <item quantity="other">%1$s · %2$d個の項目をクリーンアップ</item>
     </plurals>

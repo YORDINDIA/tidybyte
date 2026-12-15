@@ -15,7 +15,7 @@
     <string name="x_of_n_reviewed">已查看 %2$d 中的 %1$s</string>
     <string name="x_total">共 %s</string>
     <string name="x_used">已使用 %s</string>
-    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%s：TidyByte 是一款在设备本地运行的私密照片清理应用。%s</string>
+    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s：TidyByte 是一款在设备本地运行的私密照片清理应用。%2$s</string>
     <plurals name="x_n_items_cleaned">
         <item quantity="other">%1$s · 已清理 %2$d 个项目</item>
     </plurals>

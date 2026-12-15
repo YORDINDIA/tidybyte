@@ -15,7 +15,7 @@
     <string name="x_of_n_reviewed">%1$s von %2$d geprüft</string>
     <string name="x_total">%s gesamt</string>
     <string name="x_used">%s belegt</string>
-    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%s mit TidyByte: einer privaten App zum Aufräumen deiner Fotos, die auf dem Gerät arbeitet. %s</string>
+    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s mit TidyByte: einer privaten App zum Aufräumen deiner Fotos, die auf dem Gerät arbeitet. %2$s</string>
     <plurals name="x_n_items_cleaned">
         <item quantity="one">%1$s · %2$d Objekt bereinigt</item>
         <item quantity="other">%1$s · %2$d Objekte bereinigt</item>

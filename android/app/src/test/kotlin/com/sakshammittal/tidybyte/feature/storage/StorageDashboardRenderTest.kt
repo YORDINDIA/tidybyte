@@ -6,8 +6,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
@@ -20,12 +21,12 @@ import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
 import com.sakshammittal.tidybyte.core.media.api.TrashedItem
+import com.sakshammittal.tidybyte.core.platform.Formatters
 import com.sakshammittal.tidybyte.core.work.snapshot.LibraryStats
 import com.sakshammittal.tidybyte.core.work.snapshot.ReclaimBucket
 import com.sakshammittal.tidybyte.core.work.snapshot.ReclaimKind
 import com.sakshammittal.tidybyte.fakes.mediaItem
 import java.time.LocalDate
-import com.sakshammittal.tidybyte.core.platform.Formatters
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -61,6 +62,7 @@ class StorageDashboardRenderTest {
     private var trash = 0
     private val swiped = mutableListOf<List<String>>()
     private var settings = 0
+    private var refreshes = 0
     private val modes = mutableListOf<BreakdownMode>()
 
     private fun show(
@@ -78,7 +80,7 @@ class StorageDashboardRenderTest {
                 TidyTheme(appearance) {
                     StorageDashboardContent(
                         state = state,
-                        onRefresh = {},
+                        onRefresh = { refreshes++ },
                         onSetMode = { modes += it },
                         onOpenTool = { opened += it },
                         onOpenActivity = { activity++ },
@@ -105,6 +107,21 @@ class StorageDashboardRenderTest {
         composeRule.onNodeWithText(text(R.string.storage_you_could_free)).assertIsDisplayed()
         scrollToItem(5)
         composeRule.onNodeWithText(text(R.string.storage_where_goes)).assertIsDisplayed()
+    }
+
+    @Test
+    fun firstReadDoesNotFlashEmptyTotals() {
+        show(StorageDashboardState(loading = true))
+        composeRule.onNodeWithContentDescription(text(R.string.loading)).assertIsDisplayed()
+        composeRule.onNodeWithText(text(R.string.storage_savings_empty)).assertDoesNotExist()
+        composeRule.onNodeWithText(text(R.string.storage_trash_empty)).assertDoesNotExist()
+    }
+
+    @Test
+    fun displayRetryWhenTheFirstReadFails() {
+        show(StorageDashboardState())
+        composeRule.onNodeWithText(text(R.string.try_again)).assertIsDisplayed().performClick()
+        assertEquals(1, refreshes)
     }
 
     @Test

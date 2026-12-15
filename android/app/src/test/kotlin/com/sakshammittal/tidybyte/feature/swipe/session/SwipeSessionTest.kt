@@ -11,6 +11,8 @@ import com.sakshammittal.tidybyte.core.media.api.DeckDecision
 import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaMutations
+import com.sakshammittal.tidybyte.core.media.api.MediaQuery
+import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.api.MutationResult
 import com.sakshammittal.tidybyte.core.media.api.SwipeDecision
 import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
@@ -71,6 +73,40 @@ class SwipeSessionTest {
     private suspend fun SwipeSessionViewModel.undoNow() {
         undo()?.join()
         idle()
+    }
+
+    @Test
+    fun interruptedLibraryReadCanBeRetriedWithoutLosingTheNextCard() = runTest {
+        val harness = harness()
+        var fail = true
+        val transient = object : MediaRepository by harness.media {
+            override suspend fun queryForReconciliation(query: MediaQuery, requiredKeys: Collection<String>): List<MediaItem>? {
+                if (fail) throw SecurityException("Permission changed while reading")
+                return harness.media.queryForReconciliation(query, requiredKeys)
+            }
+        }
+        val vm = harness.session(media = transient)
+        vm.idle()
+        assertTrue(vm.analysisFailed)
+        assertFalse(vm.showCompletion)
+        fail = false
+        vm.load().join()
+        assertFalse(vm.analysisFailed)
+        assertEquals(keys, vm.upcoming!!.map { it.item.key })
+    }
+
+    @Test
+    fun aMissingCursorDoesNotReportAnEmptyOrCompletedDeck() = runTest {
+        val harness = harness()
+        val interrupted = object : MediaRepository by harness.media {
+            override suspend fun queryForReconciliation(query: MediaQuery, requiredKeys: Collection<String>): List<MediaItem>? = null
+        }
+        val vm = harness.session(media = interrupted)
+        vm.idle()
+        assertTrue(vm.analysisFailed)
+        assertNull(vm.upcoming)
+        assertFalse(vm.showCompletion)
+        assertEquals(emptyList<String>(), h.deck.swipedKeys())
     }
 
     // Decisions (PRD §2.5 step 1, §2.6)

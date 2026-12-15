@@ -187,6 +187,7 @@ class CleanupToolScreenTest {
         text(R.string.start_scan).performClick()
         waitFor(context.getString(R.string.cleanup_nothing_found))
         composeRule.onNodeWithText(context.resources.getQuantityString(R.plurals.cleanup_n_skipped, 249, 249)).assertIsDisplayed()
+        composeRule.onNodeWithText("No sample items.").assertDoesNotExist()
         text(R.string.scan_again).assertIsDisplayed()
     }
 

@@ -25,6 +25,7 @@
     <string name="cleanup_motion_explainer">TidyByte ਹਰ ਮੋਸ਼ਨ ਫ਼ੋਟੋ ਦੀ ਵੀਡੀਓ ਤੋਂ ਬਿਨਾਂ ਨਵੀਂ, ਸਥਿਰ ਕਾਪੀ ਸੰਭਾਲਦਾ ਹੈ ਅਤੇ ਅਸਲੀ ਰੱਖਦਾ ਹੈ।</string>
     <string name="cleanup_motion_empty">ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਕੋਈ ਮੋਸ਼ਨ ਫ਼ੋਟੋ ਨਹੀਂ ਹੈ।</string>
     <string name="cleanup_motion_convert">ਕਨਵਰਟ ਕਰੋ</string>
-    <string name="cleanup_motion_saves_x">%1$s ਬਚਾਉਂਦਾ ਹੈ</string>
+    <string name="cleanup_motion_video_size">ਵੀਡੀਓ · %1$s</string>
     <string name="cleanup_motion_close">ਬੰਦ ਕਰੋ</string>
+    <string name="cleanup_estimate_info">ਖਾਲੀ ਹੋਣ ਵਾਲੀ ਥਾਂ ਦਾ ਅੰਦਾਜ਼ਾ</string>
 </resources>

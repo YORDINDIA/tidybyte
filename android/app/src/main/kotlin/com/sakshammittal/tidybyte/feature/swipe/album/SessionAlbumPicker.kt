@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
@@ -24,9 +25,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +45,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.designsystem.component.EmptyState
+import com.sakshammittal.tidybyte.core.designsystem.component.LibraryReadError
+import com.sakshammittal.tidybyte.core.designsystem.component.SectionTitle
+import com.sakshammittal.tidybyte.core.designsystem.component.TonalIcon
+import com.sakshammittal.tidybyte.core.designsystem.component.panelColor
 import com.sakshammittal.tidybyte.core.designsystem.theme.LocalTidyColors
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
@@ -109,9 +115,17 @@ fun SessionAlbumPicker(
     onPick: (String) -> Unit,
     onKeepWithoutAlbum: () -> Unit,
     onDismiss: () -> Unit,
+    retryFolders: (() -> Unit)? = null,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        AlbumPickerContent(item, folders, recents, chatFolders, partialAccess, onPick, onKeepWithoutAlbum)
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        ),
+        containerColor = panelColor,
+    ) {
+        AlbumPickerContent(item, folders, recents, chatFolders, partialAccess, onPick, onKeepWithoutAlbum, retryFolders)
     }
 }
 
@@ -124,18 +138,26 @@ internal fun AlbumPickerContent(
     partialAccess: Boolean,
     onPick: (String) -> Unit,
     onKeepWithoutAlbum: () -> Unit,
+    retryFolders: (() -> Unit)? = null,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var naming by rememberSaveable { mutableStateOf(false) }
     var name by rememberSaveable { mutableStateOf("") }
     val chat = chatApp(item, chatFolders)
     Column(Modifier.padding(start = Spacing.lg, end = Spacing.lg, bottom = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-        Text(stringResource(R.string.add_to_album), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+        SectionTitle(stringResource(R.string.add_to_album))
         if (chat != null) {
             Text(stringResource(R.string.swipe_album_chat_warning, chat), style = MaterialTheme.typography.bodyMedium, color = LocalTidyColors.current.warningText)
         }
         if (partialAccess) {
             Text(stringResource(R.string.swipe_album_partial), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (retryFolders != null) {
+            LibraryReadError(onRetry = retryFolders)
+            OutlinedButton(onClick = onKeepWithoutAlbum, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.keep_without_album))
+            }
+            return@Column
         }
         if (naming) {
             NewAlbumField(
@@ -158,6 +180,7 @@ internal fun AlbumPickerContent(
             value = query,
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(Spacing.lg),
             placeholder = { Text(stringResource(R.string.search)) },
             leadingIcon = { Icon(painterResource(R.drawable.ic_search), null) },
             singleLine = true,
@@ -240,9 +263,9 @@ private fun FolderRow(path: String, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painterResource(R.drawable.ic_folder), contentDescription = null, tint = LocalTidyColors.current.actionText)
+        TonalIcon(R.drawable.ic_folder)
         Column(Modifier.weight(1f)) {
-            Text(folderName(path), style = MaterialTheme.typography.bodyLarge)
+            Text(folderName(path), style = MaterialTheme.typography.titleMedium)
             Text(path.trimEnd('/'), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }

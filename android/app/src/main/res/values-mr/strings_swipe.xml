@@ -34,4 +34,5 @@
     <string name="swipe_album_chat_warning">ही फाइल %s ची आहे. हलवल्यानंतर चॅट ती गहाळ दाखवू शकते.</string>
     <string name="swipe_motion_keep_it_convert_off">तुम्ही हे ठेवू शकता. हे दिसेपर्यंत रूपांतर बंद आहे.</string>
     <string name="swipe_cant_undo_photo">तो फोटो आता पूर्ववत करता येणार नाही.</string>
+    <string name="swipe_review_by">फिल्टर निवडा</string>
 </resources>

@@ -27,6 +27,9 @@ import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.designsystem.titleRes
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
+import com.sakshammittal.tidybyte.core.media.api.MediaItem
+import com.sakshammittal.tidybyte.core.media.api.MediaQuery
+import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.api.ToolCategory
 import com.sakshammittal.tidybyte.core.platform.Formatters
 import com.sakshammittal.tidybyte.core.work.snapshot.ReclaimBucketer
@@ -40,8 +43,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.builtins.serializer
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -222,6 +225,45 @@ class CleanupHomeTest {
         composeRule.waitUntil(5_000) {
             composeRule.onAllNodes(cardMatcher(CleanupTool.LargeFiles) and hasText("3")).fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    @Test
+    fun estimateDetailsDismissWithoutStartingAToolAndSuggestionOpensTheMatchingCard() {
+        show()
+        val help = context.getString(R.string.cleanup_estimate_info)
+        composeRule.onNode(hasContentDescription(help)).performClick()
+        composeRule.onNodeWithText(help).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.close)).performClick()
+        composeRule.onNodeWithText(help).assertDoesNotExist()
+        assertEquals(emptyList<Route.Tool>(), opened)
+        val suggested = CleanupTool.LargeFiles
+        val action = context.getString(R.string.start_with_x, context.getString(suggested.titleRes))
+        composeRule.onNodeWithText(action).performScrollTo().performClick()
+        composeRule.runOnIdle { assertEquals(listOf(Route.Tool(suggested)), opened) }
+    }
+
+    @Test
+    fun aFailedLibraryReadCanBeRetriedWithoutLeavingCleanup() {
+        var failRead = true
+        val failing = object : MediaRepository by media {
+            override suspend fun query(query: MediaQuery): List<MediaItem> {
+                if (failRead) error("test query failed")
+                return media.query(query)
+            }
+        }
+        composeRule.setContent {
+            TidyTheme {
+                CleanupHomeScreen(failing, scans, settings, onOpen = { opened += it })
+            }
+        }
+        val retry = context.getString(R.string.try_again)
+        composeRule.waitUntil(5_000) { composeRule.onAllNodes(hasText(retry)).fetchSemanticsNodes().isNotEmpty() }
+        failRead = false
+        composeRule.onNodeWithText(retry).performClick()
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodes(cardMatcher(CleanupTool.LargeFiles) and hasText("2")).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText(retry).assertDoesNotExist()
     }
 
     @Test
