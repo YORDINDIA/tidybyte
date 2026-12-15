@@ -577,7 +577,6 @@ struct SwipeCardDeck: View {
 
     private func undo() {
         guard canUndo else { return }
-        HapticHelper.impact(.light)
         Task { await viewModel.undo() }
     }
 

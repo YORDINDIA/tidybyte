@@ -4,6 +4,35 @@ import XCTest
 
 @MainActor
 final class SettingsAndBannerPropertyTests: XCTestCase {
+    func testAboutLinksToPublicRepositoryRoot() {
+        XCTAssertEqual(SettingsView.repositoryURL.absoluteString, "https://github.com/YORDINDIA/tidybyte")
+    }
+
+    func testAboutRepositoryLinkFitsDuoAndIPadRows() {
+        let frames = [CGSize(width: 466, height: 678), CGSize(width: 669, height: 951),
+                      CGSize(width: 744, height: 1024), CGSize(width: 1024, height: 744)]
+        for frame in frames {
+            for language in ["en", "de", "ar"] {
+                // Measure the complete label, including the icon, without allowing truncation.
+                let row = SettingsView.repositoryLink
+                    .fixedSize()
+                    .dynamicTypeSize(.large)
+                    .environment(\.locale, Locale(identifier: language))
+                    .environment(\.layoutDirection, language == "ar" ? .rightToLeft : .leftToRight)
+                    .environment(\.horizontalSizeClass, frame.width < 600 ? .compact : .regular)
+                let host = UIHostingController(rootView: row)
+                host.view.frame = CGRect(origin: .zero, size: frame)
+                let size = host.sizeThatFits(in: frame)
+                let context = "\(language) at \(frame)"
+                XCTAssertGreaterThan(size.width, 0, context)
+                XCTAssertGreaterThan(size.height, 0, context)
+                // Reserve 40 points on each side for the grouped form and row insets.
+                XCTAssertLessThanOrEqual(size.width, frame.width - 80, context)
+                XCTAssertLessThanOrEqual(size.height, 44, context)
+            }
+        }
+    }
+
     func testReminderPickerAndSchedulerAgreeAcrossStoredDaysAndCalendarChanges() throws {
         let suite = "ReminderWeekdayTests.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

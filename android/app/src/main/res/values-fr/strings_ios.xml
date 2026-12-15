@@ -638,6 +638,7 @@
     <string name="oldest">Plus anciens</string>
     <string name="open_google_photos">Ouvrir Google Photos</string>
     <string name="open_settings">Ouvrir Réglages</string>
+    <string name="open_swipe_or_a_cleanup_tool">Ouvrez Balayer ou un outil de nettoyage.</string>
     <string name="open_tidybyte_to_finish">Ouvrez TidyByte pour terminer</string>
     <string name="open_tidybyte_to_refresh">Ouvrez TidyByte pour actualiser</string>
     <string name="open_tidybyte_to_scan_your_library">Ouvrez TidyByte pour analyser votre photothèque</string>
@@ -693,6 +694,7 @@
     <string name="quality_for_selected_items">Qualité des éléments sélectionnés</string>
     <string name="quality_x">Qualité : %s</string>
     <string name="quality_x_keep_originals">Qualité : %s · conserver les originaux</string>
+    <string name="quick_actions">Actions rapides</string>
     <string name="re_encode_photos_to_save_space">Réencodez les photos pour libérer de l\'espace</string>
     <string name="reads_the_text_in_your_photos_on_this_device">Lit le texte de vos photos sur cet appareil</string>
     <string name="recent">Récent</string>
@@ -931,6 +933,7 @@
     <string name="video_preview_playing">Lecture de l\'aperçu vidéo</string>
     <string name="video_unavailable">Vidéo indisponible</string>
     <string name="videos">Vidéos</string>
+    <string name="view_source_on_github">Voir le code source sur GitHub</string>
     <string name="visual">Visuel</string>
     <string name="visual_matches_are_not_selected_open_a_group_to_pick_or_tap">Les correspondances visuelles ne sont pas sélectionnées. Ouvrez un groupe pour choisir, ou touchez Tout sélectionner.</string>
     <string name="we_couldn_t_sort_any_photos_into_categories">Aucune photo n\'a pu être classée dans une catégorie.</string>

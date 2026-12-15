@@ -589,6 +589,7 @@
     <string name="oldest">పాతవి</string>
     <string name="open_google_photos">Google Photos తెరువు</string>
     <string name="open_settings">సెట్టింగ్లు తెరువు</string>
+    <string name="open_swipe_or_a_cleanup_tool">స్వైప్ లేదా క్లీనప్ సాధనాన్ని తెరవండి.</string>
     <string name="open_tidybyte_to_finish">పూర్తి చేయడానికి TidyByte తెరవండి</string>
     <string name="open_tidybyte_to_refresh">రిఫ్రెష్ చేయడానికి TidyByte తెరవండి</string>
     <string name="open_tidybyte_to_scan_your_library">మీ లైబ్రరీని స్కాన్ చేయడానికి TidyByte తెరువు</string>
@@ -644,6 +645,7 @@
     <string name="quality_for_selected_items">ఎంచుకున్న అంశాల నాణ్యత</string>
     <string name="quality_x">నాణ్యత: %s</string>
     <string name="quality_x_keep_originals">నాణ్యత: %s · అసలైనవి ఉంచు</string>
+    <string name="quick_actions">త్వరిత చర్యలు</string>
     <string name="re_encode_photos_to_save_space">స్థలం ఆదా చేయడానికి ఫోటోలను మళ్లీ ఎన్కోడ్ చేయండి</string>
     <string name="reads_the_text_in_your_photos_on_this_device">ఈ పరికరంలోనే మీ ఫోటోలలోని టెక్స్ట్‌ను చదువుతుంది</string>
     <string name="recent">ఇటీవలి</string>
@@ -880,6 +882,7 @@
     <string name="video_preview_playing">వీడియో ప్రివ్యూ ప్లే అవుతోంది</string>
     <string name="video_unavailable">వీడియో అందుబాటులో లేదు</string>
     <string name="videos">వీడియోలు</string>
+    <string name="view_source_on_github">GitHubలో సోర్స్ కోడ్ చూడండి</string>
     <string name="visual">కనిపించే</string>
     <string name="visual_matches_are_not_selected_open_a_group_to_pick_or_tap">కనిపించే సమానమైనవి ఎంచుకోబడలేదు. ఎంచుకోవడానికి ఒక సమూహాన్ని తెరవండి, లేదా అన్నీ ఎంచుకోండి నొక్కండి.</string>
     <string name="we_couldn_t_sort_any_photos_into_categories">మేము ఏ ఫోటోలను వర్గాలుగా క్రమబద్ధీకరించలేకపోయాం.</string>

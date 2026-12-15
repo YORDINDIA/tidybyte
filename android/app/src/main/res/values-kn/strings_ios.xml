@@ -589,6 +589,7 @@
     <string name="oldest">ಹಳೆಯದು</string>
     <string name="open_google_photos">Google Photos ತೆರೆಯಿರಿ</string>
     <string name="open_settings">ಸೆಟ್ಟಿಂಗ್ಗಳನ್ನು ತೆರೆಯಿರಿ</string>
+    <string name="open_swipe_or_a_cleanup_tool">ಸ್ವೈಪ್ ಅಥವಾ ಸ್ವಚ್ಛಗೊಳಿಸುವ ಸಾಧನವನ್ನು ತೆರೆಯಿರಿ.</string>
     <string name="open_tidybyte_to_finish">ಮುಗಿಸಲು TidyByte ತೆರೆಯಿರಿ</string>
     <string name="open_tidybyte_to_refresh">ರಿಫ್ರೆಶ್ ಮಾಡಲು TidyByte ತೆರೆಯಿರಿ</string>
     <string name="open_tidybyte_to_scan_your_library">ನಿಮ್ಮ ಲೈಬ್ರರಿ ಸ್ಕ್ಯಾನ್ ಮಾಡಲು TidyByte ತೆರೆಯಿರಿ</string>
@@ -644,6 +645,7 @@
     <string name="quality_for_selected_items">ಆಯ್ಕೆಮಾಡಿದ ಐಟಂಗಳಿಗೆ ಗುಣಮಟ್ಟ</string>
     <string name="quality_x">ಗುಣಮಟ್ಟ: %s</string>
     <string name="quality_x_keep_originals">ಗುಣಮಟ್ಟ: %s · ಮೂಲಗಳನ್ನು ಇರಿಸಿ</string>
+    <string name="quick_actions">ತ್ವರಿತ ಕ್ರಿಯೆಗಳು</string>
     <string name="re_encode_photos_to_save_space">ಜಾಗ ಉಳಿಸಲು ಫೋಟೋಗಳನ್ನು ಮರು-ಎನ್ಕೋಡ್ ಮಾಡಿ</string>
     <string name="reads_the_text_in_your_photos_on_this_device">ಈ ಸಾಧನದಲ್ಲೇ ನಿಮ್ಮ ಫೋಟೋಗಳ ಪಠ್ಯವನ್ನು ಓದುತ್ತದೆ</string>
     <string name="recent">ಇತ್ತೀಚಿನ</string>
@@ -880,6 +882,7 @@
     <string name="video_preview_playing">ವೀಡಿಯೊ ಮುನ್ನೋಟ ಪ್ಲೇ ಆಗುತ್ತಿದೆ</string>
     <string name="video_unavailable">ವೀಡಿಯೊ ಲಭ್ಯವಿಲ್ಲ</string>
     <string name="videos">ವೀಡಿಯೊಗಳು</string>
+    <string name="view_source_on_github">GitHub ನಲ್ಲಿ ಮೂಲ ಕೋಡ್ ನೋಡಿ</string>
     <string name="visual">ದೃಶ್ಯ</string>
     <string name="visual_matches_are_not_selected_open_a_group_to_pick_or_tap">ಕಾಣುವಲ್ಲಿ ಹೋಲುವ ಫೋಟೋಗಳು ಆಯ್ಕೆಯಾಗಿಲ್ಲ. ಆಯ್ಕೆ ಮಾಡಲು ಗುಂಪು ತೆರೆಯಿರಿ, ಅಥವಾ ಎಲ್ಲವನ್ನೂ ಆಯ್ಕೆಮಾಡಿ ಟ್ಯಾಪ್ ಮಾಡಿ.</string>
     <string name="we_couldn_t_sort_any_photos_into_categories">ನಾವು ಯಾವುದೇ ಫೋಟೋಗಳನ್ನು ವರ್ಗಗಳಾಗಿ ವಿಂಗಡಿಸಲಾಗಲಿಲ್ಲ.</string>

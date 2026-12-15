@@ -589,6 +589,7 @@
     <string name="oldest">જૂના</string>
     <string name="open_google_photos">Google Photos ખોલો</string>
     <string name="open_settings">સેટિંગ્સ ખોલો</string>
+    <string name="open_swipe_or_a_cleanup_tool">સ્વાઇપ અથવા સફાઈનું સાધન ખોલો.</string>
     <string name="open_tidybyte_to_finish">પૂર્ણ કરવા TidyByte ખોલો</string>
     <string name="open_tidybyte_to_refresh">રિફ્રેશ કરવા TidyByte ખોલો</string>
     <string name="open_tidybyte_to_scan_your_library">તમારી લાઇબ્રેરી સ્કેન કરવા TidyByte ખોલો</string>
@@ -644,6 +645,7 @@
     <string name="quality_for_selected_items">પસંદ કરેલા આઇટમ માટે ગુણવત્તા</string>
     <string name="quality_x">ગુણવત્તા: %s</string>
     <string name="quality_x_keep_originals">ગુણવત્તા: %s · મૂળ રાખો</string>
+    <string name="quick_actions">ઝડપી ક્રિયાઓ</string>
     <string name="re_encode_photos_to_save_space">જગ્યા બચાવવા ફોટા ફરી એન્કોડ કરો</string>
     <string name="reads_the_text_in_your_photos_on_this_device">આ ડિવાઇસ પર જ તમારા ફોટાનું લખાણ વાંચે છે</string>
     <string name="recent">તાજેતરના</string>
@@ -880,6 +882,7 @@
     <string name="video_preview_playing">વિડિયો પૂર્વાવલોકન ચાલી રહ્યું છે</string>
     <string name="video_unavailable">વિડિયો ઉપલબ્ધ નથી</string>
     <string name="videos">વિડિયો</string>
+    <string name="view_source_on_github">GitHub પર સોર્સ કોડ જુઓ</string>
     <string name="visual">દ્રશ્ય</string>
     <string name="visual_matches_are_not_selected_open_a_group_to_pick_or_tap">દેખાવમાં સરખા ફોટા પસંદ કરેલા નથી. પસંદ કરવા જૂથ ખોલો, અથવા બધું પસંદ કરો ટૅપ કરો.</string>
     <string name="we_couldn_t_sort_any_photos_into_categories">અમે કોઈ ફોટાને શ્રેણીઓમાં ગોઠવી શક્યા નથી.</string>

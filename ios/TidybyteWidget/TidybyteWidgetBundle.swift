@@ -5,5 +5,6 @@ import SwiftUI
 struct TidybyteWidgetBundle: WidgetBundle {
     var body: some Widget {
         TidybyteStorageWidget()
+        QuickActionsWidget()
     }
 }

@@ -589,6 +589,7 @@
     <string name="oldest">সবচেয়ে পুরোনো</string>
     <string name="open_google_photos">Google Photos খুলুন</string>
     <string name="open_settings">সেটিংস খুলুন</string>
+    <string name="open_swipe_or_a_cleanup_tool">সোয়াইপ বা কোনো পরিষ্কারের টুল খুলুন।</string>
     <string name="open_tidybyte_to_finish">শেষ করতে TidyByte খুলুন</string>
     <string name="open_tidybyte_to_refresh">রিফ্রেশ করতে TidyByte খুলুন</string>
     <string name="open_tidybyte_to_scan_your_library">আপনার লাইব্রেরি স্ক্যান করতে TidyByte খুলুন</string>
@@ -644,6 +645,7 @@
     <string name="quality_for_selected_items">নির্বাচিত আইটেমের গুণমান</string>
     <string name="quality_x">গুণমান: %s</string>
     <string name="quality_x_keep_originals">গুণমান: %s · মূলগুলি রাখুন</string>
+    <string name="quick_actions">দ্রুত কাজ</string>
     <string name="re_encode_photos_to_save_space">জায়গা বাঁচাতে ফটো আবার এনকোড করুন</string>
     <string name="reads_the_text_in_your_photos_on_this_device">এই ডিভাইসেই আপনার ফটোর লেখা পড়ে</string>
     <string name="recent">সাম্প্রতিক</string>
@@ -880,6 +882,7 @@
     <string name="video_preview_playing">ভিডিও প্রিভিউ চলছে</string>
     <string name="video_unavailable">ভিডিও নেই</string>
     <string name="videos">ভিডিও</string>
+    <string name="view_source_on_github">GitHub-এ সোর্স কোড দেখুন</string>
     <string name="visual">দৃশ্যমান</string>
     <string name="visual_matches_are_not_selected_open_a_group_to_pick_or_tap">দেখতে একইরকম আইটেম নির্বাচিত নয়. বেছে নিতে একটি গ্রুপ খুলুন, বা সব নির্বাচন করুন-এ ট্যাপ করুন.</string>
     <string name="we_couldn_t_sort_any_photos_into_categories">আমরা কোনও ফটো শ্রেণিতে সাজাতে পারিনি.</string>

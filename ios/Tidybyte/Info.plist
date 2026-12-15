@@ -18,6 +18,41 @@
 	</array>
 	<key>UILaunchScreen</key>
 	<dict/>
+	<key>UIApplicationShortcutItems</key>
+	<array>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER).swipe</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Swipe</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>rectangle.portrait.on.rectangle.portrait.angled</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER).screenshots</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Screenshots</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>camera.viewfinder</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER).duplicates</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Duplicates</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>doc.on.doc</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER).largeFiles</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Large Files</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>externaldrive</string>
+		</dict>
+	</array>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

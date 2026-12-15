@@ -915,5 +915,8 @@
   "Select and delete once the scan finishes.": "select_and_delete_once_the_scan_finishes",
   "Slowed down to free up memory": "slowed_down_to_free_up_memory",
   "Slowed down to keep this device cool": "slowed_down_to_keep_this_device_cool",
-  "Slowed down to save battery": "slowed_down_to_save_battery"
+  "Slowed down to save battery": "slowed_down_to_save_battery",
+  "Open Swipe or a cleanup tool.": "open_swipe_or_a_cleanup_tool",
+  "Quick Actions": "quick_actions",
+  "View source on GitHub": "view_source_on_github"
 }

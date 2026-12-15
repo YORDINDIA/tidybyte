@@ -540,6 +540,7 @@
     <string name="oldest">古い順</string>
     <string name="open_google_photos">Google Photos を開く</string>
     <string name="open_settings">設定を開く</string>
+    <string name="open_swipe_or_a_cleanup_tool">「スワイプ」または整理ツールを開きます。</string>
     <string name="open_tidybyte_to_finish">TidyByteを開いて完了</string>
     <string name="open_tidybyte_to_refresh">TidyByteを開いて更新</string>
     <string name="open_tidybyte_to_scan_your_library">TidyByteを開いてライブラリをスキャン</string>
@@ -595,6 +596,7 @@
     <string name="quality_for_selected_items">選択した項目の画質</string>
     <string name="quality_x">画質: %s</string>
     <string name="quality_x_keep_originals">画質: %s · 元を保持</string>
+    <string name="quick_actions">クイックアクション</string>
     <string name="re_encode_photos_to_save_space">写真を再エンコードして容量を節約</string>
     <string name="reads_the_text_in_your_photos_on_this_device">このデバイス上で写真の文字を読み取ります</string>
     <string name="recent">最近</string>
@@ -829,6 +831,7 @@
     <string name="video_preview_playing">ビデオプレビュー再生中</string>
     <string name="video_unavailable">ビデオを利用できません</string>
     <string name="videos">ビデオ</string>
+    <string name="view_source_on_github">GitHubでソースコードを表示</string>
     <string name="visual">類似</string>
     <string name="visual_matches_are_not_selected_open_a_group_to_pick_or_tap">見た目の一致は選択されていません。グループを開いて選ぶか、「すべて選択」をタップしてください。</string>
     <string name="we_couldn_t_sort_any_photos_into_categories">写真をカテゴリに分類できませんでした。</string>

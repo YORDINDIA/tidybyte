@@ -668,16 +668,18 @@ final class SwipeSessionViewModel {
         advance()
     }
 
-    private func undoDeletion(_ asset: AssetSummary) {
+    private func undoDeletion(_ asset: AssetSummary) -> Bool {
         undoStack.removeLast()
         // A partial commit may already have deleted this card.
-        guard isPendingDeletion(asset.id) else { return }
+        guard isPendingDeletion(asset.id) else { return false }
         unmarkPendingDeletion(asset)
         currentIndex = max(0, currentIndex - 1)
         forget([asset.id], matching: .marked)
+        return true
     }
 
-    func undo() async {
+    /// Both the deck and the last-card button confirm only a completed undo.
+    func undo(onSuccess: @MainActor () -> Void = { HapticHelper.impact(.light) }) async {
         // The album picker is presented on top of the deck — rewinding the deck
         // underneath the sheet would desync the card the user is choosing an
         // album for (SWIPE-06).
@@ -690,7 +692,7 @@ final class SwipeSessionViewModel {
 
         switch entry.decision {
         case .deleted:
-            undoDeletion(entry.asset)
+            guard undoDeletion(entry.asset) else { return }
         case .addedToAlbum:
             guard let albumId = entry.albumId else { return }
             isPerformingMutation = true
@@ -704,6 +706,7 @@ final class SwipeSessionViewModel {
                 forget([entry.asset.id])
             } catch {
                 errorMessage = L10n.format("Failed to undo album change: %@", error.localizedDescription)
+                return
             }
         case .skipped:
             undoStack.removeLast()
@@ -718,6 +721,7 @@ final class SwipeSessionViewModel {
             deleteSwipeRecord(for: entry.asset.id)
             forget([entry.asset.id])
         }
+        onSuccess()
     }
 
     func commitDeletions() async {

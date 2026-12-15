@@ -30,7 +30,7 @@ enum DeepLink: Sendable, Equatable {
     }
 }
 
-/// Holds a deep link set by an App Intent until `RootView` can apply it.
+/// App Intents share one queue. Each window owns a separate queue for icon shortcuts.
 /// Observable so the view reacts whether the intent's `perform()` runs before
 /// the view appears (drained by `.task`) or after (caught by `.onChange`) — the
 /// ordering isn't guaranteed for `openAppWhenRun` intents.
@@ -38,7 +38,6 @@ enum DeepLink: Sendable, Equatable {
 @Observable
 final class PendingRoute {
     static let shared = PendingRoute()
-    private init() {}
 
     var link: DeepLink?
 

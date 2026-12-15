@@ -589,6 +589,7 @@
     <string name="oldest">மிகப் பழையது</string>
     <string name="open_google_photos">Google Photos-ஐத் திற</string>
     <string name="open_settings">அமைப்புகளைத் திற</string>
+    <string name="open_swipe_or_a_cleanup_tool">ஸ்வைப் அல்லது சுத்தம் செய்யும் கருவியைத் திறக்கவும்.</string>
     <string name="open_tidybyte_to_finish">முடிக்க TidyByte-ஐத் திற</string>
     <string name="open_tidybyte_to_refresh">புதுப்பிக்க TidyByte-ஐத் திற</string>
     <string name="open_tidybyte_to_scan_your_library">உங்கள் நூலகத்தை ஸ்கேன் செய்ய TidyByte-ஐத் திற</string>
@@ -644,6 +645,7 @@
     <string name="quality_for_selected_items">தேர்ந்தெடுத்த உருப்படிகளின் தரம்</string>
     <string name="quality_x">தரம்: %s</string>
     <string name="quality_x_keep_originals">தரம்: %s · மூலங்களை வைத்திரு</string>
+    <string name="quick_actions">விரைவுச் செயல்கள்</string>
     <string name="re_encode_photos_to_save_space">இடத்தைச் சேமிக்க புகைப்படங்களை மீண்டும் என்கோட் செய்</string>
     <string name="reads_the_text_in_your_photos_on_this_device">இந்தச் சாதனத்திலேயே உங்கள் புகைப்படங்களில் உள்ள உரையைப் படிக்கிறது</string>
     <string name="recent">சமீபத்தியவை</string>
@@ -880,6 +882,7 @@
     <string name="video_preview_playing">வீடியோ முன்னோட்டம் இயங்குகிறது</string>
     <string name="video_unavailable">வீடியோ கிடைக்கவில்லை</string>
     <string name="videos">வீடியோக்கள்</string>
+    <string name="view_source_on_github">GitHub இல் மூலக் குறியீட்டைப் பார்க்கவும்</string>
     <string name="visual">காட்சி</string>
     <string name="visual_matches_are_not_selected_open_a_group_to_pick_or_tap">காட்சி ஒத்தவை தேர்ந்தெடுக்கப்படவில்லை. தேர்ந்தெடுக்க ஒரு குழுவைத் திறக்கவும், அல்லது அனைத்தையும் தேர்ந்தெடு என்பதைத் தட்டவும்.</string>
     <string name="we_couldn_t_sort_any_photos_into_categories">எந்தப் புகைப்படத்தையும் வகைகளாக வரிசைப்படுத்த முடியவில்லை.</string>

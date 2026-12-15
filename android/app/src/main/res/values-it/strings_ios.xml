@@ -638,6 +638,7 @@
     <string name="oldest">Più vecchi</string>
     <string name="open_google_photos">Apri Google Photos</string>
     <string name="open_settings">Apri Impostazioni</string>
+    <string name="open_swipe_or_a_cleanup_tool">Apri Scorri o uno strumento di pulizia.</string>
     <string name="open_tidybyte_to_finish">Apri TidyByte per finire</string>
     <string name="open_tidybyte_to_refresh">Apri TidyByte per aggiornare</string>
     <string name="open_tidybyte_to_scan_your_library">Apri TidyByte per analizzare la libreria</string>
@@ -693,6 +694,7 @@
     <string name="quality_for_selected_items">Qualità per gli elementi selezionati</string>
     <string name="quality_x">Qualità: %s</string>
     <string name="quality_x_keep_originals">Qualità: %s · mantieni gli originali</string>
+    <string name="quick_actions">Azioni rapide</string>
     <string name="re_encode_photos_to_save_space">Ricodifica le foto per risparmiare spazio</string>
     <string name="reads_the_text_in_your_photos_on_this_device">Legge il testo delle tue foto su questo dispositivo</string>
     <string name="recent">Recenti</string>
@@ -931,6 +933,7 @@
     <string name="video_preview_playing">Anteprima video in riproduzione</string>
     <string name="video_unavailable">Video non disponibile</string>
     <string name="videos">Video</string>
+    <string name="view_source_on_github">Visualizza il codice sorgente su GitHub</string>
     <string name="visual">Visivi</string>
     <string name="visual_matches_are_not_selected_open_a_group_to_pick_or_tap">Le corrispondenze visive non sono selezionate. Apri un gruppo per scegliere o tocca Seleziona tutto.</string>
     <string name="we_couldn_t_sort_any_photos_into_categories">Non è stato possibile ordinare le foto in categorie.</string>

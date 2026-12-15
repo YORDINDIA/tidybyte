@@ -43,6 +43,7 @@ struct ReviewAccessibilityFixture: View {
                                              date: start.addingTimeInterval((alternate ? 13 : 12) * 3_600))
                     RecentCleanupRow(event: event, color: .blue)
                         .environment(\.locale, Locale(identifier: identifier))
+                        .environment(\.formattingLocale, Locale(identifier: identifier))
                         .dynamicTypeSize(alternate ? .accessibility1 : .large)
                 }
             case "stats":

@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct RootView: View {
+    @EnvironmentObject private var shortcutScene: ShortcutSceneDelegate
     @State private var appNavigation = AppNavigation()
     @State private var permissionHandler = PhotoPermissionHandler()
     @State private var libraryMonitor = LibraryChangeMonitor()
@@ -163,6 +164,11 @@ struct RootView: View {
             // Covers the threshold controls in both Settings and Large Files.
             Task {
                 await widgetCoordinator.refreshAfterLibraryChange(modelContext: modelContext)
+            }
+        }
+        .onChange(of: shortcutScene.pendingShortcut.link, initial: true) { _, _ in
+            if let link = shortcutScene.pendingShortcut.consume() {
+                appNavigation.handle(link)
             }
         }
         .onChange(of: PendingRoute.shared.link) { _, newLink in
