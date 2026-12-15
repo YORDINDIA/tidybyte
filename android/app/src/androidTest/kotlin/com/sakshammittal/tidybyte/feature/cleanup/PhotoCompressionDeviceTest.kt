@@ -8,6 +8,10 @@ import android.provider.MediaStore.MediaColumns
 import androidx.exifinterface.media.ExifInterface
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.sakshammittal.tidybyte.core.analysis.motion.FileChannelSource
+import com.sakshammittal.tidybyte.core.analysis.motion.MotionPhotoParser
+import com.sakshammittal.tidybyte.core.analysis.motion.MotionPhotoStrip
+import com.sakshammittal.tidybyte.core.analysis.motion.withMotionBytes
 import com.sakshammittal.tidybyte.core.data.db.CompressionOutcome
 import com.sakshammittal.tidybyte.core.data.db.TidyDatabase
 import com.sakshammittal.tidybyte.core.data.guard.FingerprintAssetKeyGuard
@@ -15,6 +19,7 @@ import com.sakshammittal.tidybyte.core.data.journal.CompressionJournal
 import com.sakshammittal.tidybyte.core.media.NoLibraryChanges
 import com.sakshammittal.tidybyte.core.media.access.AndroidAccessRepository
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
+import com.sakshammittal.tidybyte.core.media.api.MediaQueries
 import com.sakshammittal.tidybyte.core.media.api.MediaQuery
 import com.sakshammittal.tidybyte.core.media.api.MediaSort
 import com.sakshammittal.tidybyte.core.media.mutation.MediaStoreMutations
@@ -25,10 +30,15 @@ import com.sakshammittal.tidybyte.core.work.compression.CompressionRunner
 import com.sakshammittal.tidybyte.feature.cleanup.common.deviceEncoderTypes
 import com.sakshammittal.tidybyte.feature.cleanup.photocompression.PhotoBatchEncoder
 import com.sakshammittal.tidybyte.feature.cleanup.photocompression.PhotoCodec
+import com.sakshammittal.tidybyte.feature.cleanup.photocompression.PhotoCompressionPolicy
 import com.sakshammittal.tidybyte.feature.cleanup.photocompression.PhotoFormat
 import com.sakshammittal.tidybyte.feature.cleanup.photocompression.PhotoPreset
 import com.sakshammittal.tidybyte.spike.Spike
+import java.io.DataOutputStream
 import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import java.io.RandomAccessFile
 import kotlin.random.Random
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -41,6 +51,7 @@ import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -93,6 +104,78 @@ class PhotoCompressionDeviceTest {
 
     /** The test's own rows: it inserted the originals and the app inserted the copies, so no consent is needed. */
     private fun removeOwn(items: Collection<MediaItem>) = items.forEach { Spike.cr.delete(it.uri, null, null) }
+
+    private suspend fun seedPhoto(): MediaItem {
+        Spike.grantMediaRead()
+        val photos = media.query(MediaQueries.album("Pictures/TBSeed/Bulk/"))
+        assumeTrue("seed.py bulk set missing", photos.isNotEmpty())
+        return photos.first()
+    }
+
+    /** D6. Use the actual decoder and JPEG writer with a device capability list that has no HEIF encoder. */
+    @Test
+    fun noHeifEncoderProducesADecodableJpeg(): Unit = runBlocking {
+        val item = seedPhoto()
+        val format = PhotoFormat.choose(setOf("video/avc", "image/jpeg"))
+        val out = File.createTempFile("fallback", ".jpg", Spike.ctx.cacheDir)
+        try {
+            val mime = PhotoCodec(Spike.ctx, format).compress(item, PhotoPreset.Balanced, out)
+            assertEquals("image/jpeg", mime)
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(out.path, bounds)
+            assertEquals(mime, bounds.outMimeType)
+            assertTrue(bounds.outWidth > 0 && bounds.outHeight > 0)
+        } finally {
+            out.delete()
+        }
+    }
+
+    /** HEIC with an embedded MP4 must never be compressed into a still image, even with a generic filename. */
+    @Test
+    fun heicWithMotionVideoIsRejectedBeforeDecoding(): Unit = runBlocking {
+        val photo = seedPhoto()
+        val original = photo.copy(displayName = "renamed.heic", mimeType = "image/heic")
+        val input = File.createTempFile("motion", ".heic", Spike.ctx.cacheDir)
+        val out = File.createTempFile("still", ".jpg", Spike.ctx.cacheDir)
+        try {
+            // A normal HEIC starts with its own ftyp. Only the second ftyp, inside mpvd, is a movie.
+            if (PhotoFormat.choose(deviceEncoderTypes()) == PhotoFormat.Heic) {
+                val mime = PhotoCodec(Spike.ctx, PhotoFormat.Heic).compress(photo, PhotoPreset.Balanced, input)
+                assertEquals("image/heic", mime)
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeFile(input.path, bounds)
+                assertTrue("HEIC still is readable", bounds.outWidth > 0 && bounds.outHeight > 0)
+            } else {
+                // Preserve the byte check on a device without an encoder.
+                DataOutputStream(input.outputStream()).use { file ->
+                    file.writeInt(20)
+                    file.writeBytes("ftypheicmif1heic")
+                }
+            }
+            RandomAccessFile(input, "r").use {
+                assertTrue("a plain HEIC must be eligible", !PhotoCompressionPolicy.embedsMotion(FileChannelSource(it.channel)))
+            }
+            val motion = media.query(MediaQueries.album("DCIM/TBSeed/MotionPhotos/")).first(MediaQueries::isMotionPhoto)
+            Spike.ctx.withMotionBytes(motion) { source ->
+                val info = requireNotNull(MotionPhotoParser.parse(source))
+                DataOutputStream(FileOutputStream(input, true)).use { file ->
+                    file.writeInt(Math.toIntExact(8L + info.videoLength))
+                    file.writeBytes("mpvd")
+                    MotionPhotoStrip.writeVideo(source, info, file)
+                }
+            }
+            val codec = PhotoCodec(Spike.ctx, PhotoFormat.Jpeg) { _, inspect ->
+                RandomAccessFile(input, "r").use { inspect(FileChannelSource(it.channel)) }
+            }
+            val error = runCatching { codec.compress(original, PhotoPreset.Balanced, out) }.exceptionOrNull()
+            assertTrue(error is IOException)
+            assertEquals("A Motion Photo cannot be compressed as a still image", error?.message)
+            assertEquals(0L, out.length())
+        } finally {
+            out.delete()
+            input.delete()
+        }
+    }
 
     @Test
     fun balancedCopiesInTheSameFolderUprightWithTheirDates() = runBlocking {

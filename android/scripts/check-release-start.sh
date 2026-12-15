@@ -36,6 +36,7 @@ scan() {
 }
 
 if [ "${1:-}" = "--self-test" ]; then
+  [ $# -eq 1 ] || die "--self-test takes no arguments"
   fixtures=scripts/fixtures/release-start
   pass=0 fail=0
   expect() { # $1 name, $2 expected exit, $3 logcat file, $4 pid
@@ -55,6 +56,8 @@ fi
 # Internal mode for the self-test: scan a saved logcat file, no device.
 if [ "${1:-}" = "--logcat-file" ]; then
   [ $# -eq 4 ] || die "usage: --logcat-file <file> --pid <pid>"
+  [ -n "$2" ] && [[ $2 != --* ]] && [ -f "$2" ] || die "--logcat-file needs an existing file"
+  [[ $4 =~ ^[0-9]+$ ]] || die "--pid needs a numeric process ID"
   hits=$(scan "$2" "$4")
   if [ -n "$hits" ]; then printf '%s\n' "$hits" | sed 's/^/RELEASE START: /'; echo "check-release-start: FAILED"; exit 1; fi
   echo "check-release-start: OK"
@@ -63,7 +66,9 @@ fi
 
 [ $# -ge 1 ] && [ $# -le 2 ] || die "usage: scripts/check-release-start.sh <serial> [apk]"
 serial=$1
-apk=${2:-$default_apk}
+[ -n "$serial" ] && [[ $serial != --* ]] || die "a device serial is required"
+apk=${2-$default_apk}
+[ -n "$apk" ] && [[ $apk != --* ]] || die "an APK path is required"
 [ -f "$apk" ] || die "no APK at $apk (run: ./gradlew assembleStandardRelease)"
 case "$apk" in *release*.apk) ;; *) die "$apk is not a release APK" ;; esac
 

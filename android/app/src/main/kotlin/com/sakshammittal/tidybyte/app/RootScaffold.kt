@@ -1,25 +1,44 @@
 package com.sakshammittal.tidybyte.app
 
 import android.content.res.Resources
+import android.provider.MediaStore
 import androidx.activity.compose.LocalActivity
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -35,6 +54,7 @@ import com.sakshammittal.tidybyte.core.analysis.motion.MotionPreviews
 import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
 import com.sakshammittal.tidybyte.core.data.scan.DefaultScanRepository
 import com.sakshammittal.tidybyte.core.designsystem.component.LimitedAccessBanner
+import com.sakshammittal.tidybyte.core.designsystem.component.LocalMediaChangesEnabled
 import com.sakshammittal.tidybyte.core.designsystem.component.MovesWaitingBanner
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
@@ -83,6 +103,7 @@ import com.sakshammittal.tidybyte.feature.swipe.decks.WorstShotsScanner
 import com.sakshammittal.tidybyte.feature.swipe.home.SwipeHomeScreen
 import com.sakshammittal.tidybyte.feature.swipe.motion.MotionReviewScreen
 import com.sakshammittal.tidybyte.feature.swipe.motion.MotionReviewViewModel
+import com.sakshammittal.tidybyte.feature.swipe.session.SwipeDeckPreparation
 import com.sakshammittal.tidybyte.feature.swipe.session.SwipeSessionScreen
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
@@ -117,26 +138,83 @@ fun RootScaffold(
     access: AccessGateState? = null,
     googlePhotos: GooglePhotosViewModel? = rememberGooglePhotosViewModel(),
 ) {
+    val container = LocalAppContainer.current
     val state = navigator.state
-    ReviewMilestoneOnResume(LocalAppContainer.current.preferences)
-    NavigationSuiteScaffold(
-        navigationItems = {
-            Tab.entries.forEach { tab ->
-                NavigationSuiteItem(
-                    selected = state.selected == tab,
-                    onClick = { navigator.select(tab) },
-                    icon = { Icon(painterResource(tab.icon), contentDescription = null) },
-                    label = { Text(stringResource(tab.label)) },
-                )
-            }
-        },
-        modifier = modifier,
-    ) {
-        NavDisplay(
-            entries = state.toEntries { key -> NavEntry(key) { Destination(key as Route, navigator, access, googlePhotos) } },
-            onBack = navigator::pop,
-        )
+    val preparation = rememberSwipePreparation(container, access, state.currentStack.last() as Route)
+    ReviewMilestoneOnResume(container.preferences)
+    val adaptive = currentWindowAdaptiveInfoV2()
+    val window = LocalWindowInfo.current.containerSize
+    // A bottom bar and the five decision buttons compete for the photo in landscape.
+    // Keep Material's choice for tabletop folds and windows too short for all four tabs.
+    val landscapeRail = with(LocalDensity.current) {
+        !adaptive.windowPosture.isTabletop && window.width.toDp() >= 600.dp &&
+            window.height.toDp() >= 360.dp && window.height.toDp() < 480.dp && fontScale <= 1.3f
     }
+    Column(modifier.fillMaxSize()) {
+        val readOnly = !LocalMediaChangesEnabled.current
+        if (readOnly) DatabaseMemoryBanner()
+        // The banner already clears the status bar. The tabs and each page still need their side and bottom insets.
+        val content = if (readOnly) {
+            Modifier.consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
+        } else Modifier
+        NavigationSuiteScaffold(
+            navigationSuiteType = if (landscapeRail) NavigationSuiteType.WideNavigationRailCollapsed
+                else NavigationSuiteScaffoldDefaults.navigationSuiteType(adaptive),
+            navigationItems = {
+                Tab.entries.forEach { tab ->
+                    NavigationSuiteItem(
+                        selected = state.selected == tab,
+                        onClick = { navigator.select(tab) },
+                        icon = { Icon(painterResource(tab.icon), contentDescription = null) },
+                        label = {
+                            Text(
+                                stringResource(tab.label),
+                                fontWeight = if (state.selected == tab) FontWeight.Bold else FontWeight.Medium,
+                            )
+                        },
+                    )
+                }
+            },
+            modifier = content.weight(1f),
+        ) {
+            NavDisplay(
+                entries = state.toEntries { key -> NavEntry(key) { Destination(key as Route, navigator, access, googlePhotos, preparation) } },
+                onBack = navigator::pop,
+            )
+        }
+    }
+}
+
+// Avoid a speculative full-library read for small collections and partial photo access.
+private const val LARGE_SWIPE_LIBRARY = 10_000
+
+@Composable
+private fun rememberSwipePreparation(
+    container: AppContainer,
+    access: AccessGateState?,
+    route: Route,
+): SwipeDeckPreparation? {
+    if (access == null || access.access.media != MediaAccess.Full) return null
+    if (route != Route.Swipe && (route !is Route.SwipeSession ||
+            route.filter != SwipeFilter.NotSwipedYet && route.filter != SwipeFilter.AllMedia)) return null
+    val app = LocalContext.current.applicationContext
+    val scope = rememberCoroutineScope()
+    val preparation = remember(container) {
+        SwipeDeckPreparation(container.media, container.access) {
+            MediaStore.getExternalVolumeNames(app).associateWith { volume ->
+                checkNotNull(MediaStore.getVersion(app, volume)) to MediaStore.getGeneration(app, volume)
+            }
+        }
+    }
+    val epoch by container.media.epoch.collectAsStateWithLifecycle()
+    val visible by container.visible.collectAsStateWithLifecycle()
+    val large = (access.visible ?: 0) >= LARGE_SWIPE_LIBRARY
+    LaunchedEffect(route, visible, large, epoch) {
+        if (route == Route.Swipe && visible && large) preparation.start(scope)
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { preparation.clear() }
+    DisposableEffect(preparation) { onDispose { preparation.clear() } }
+    return preparation
 }
 
 /**
@@ -152,7 +230,13 @@ private fun rememberGooglePhotosViewModel(): GooglePhotosViewModel? {
 
 /** One screen per route. */
 @Composable
-private fun Destination(route: Route, navigator: Navigator, access: AccessGateState?, googlePhotos: GooglePhotosViewModel?) {
+private fun Destination(
+    route: Route,
+    navigator: Navigator,
+    access: AccessGateState?,
+    googlePhotos: GooglePhotosViewModel?,
+    preparation: SwipeDeckPreparation?,
+) {
     val back = navigator::pop
     when (route) {
         Route.Swipe -> Gated(access, emptyLibraryPages = true) {
@@ -165,6 +249,7 @@ private fun Destination(route: Route, navigator: Navigator, access: AccessGateSt
                 c.thumbnails,
                 onStart = { navigator.push(Route.SwipeSession(it, it.deckKey)) },
                 banners = { SwipeHomeBanners(c, access, snackbar) },
+                onOpenGuide = { navigator.push(Route.Onboarding) },
                 snackbar = snackbar,
             )
         }
@@ -202,6 +287,7 @@ private fun Destination(route: Route, navigator: Navigator, access: AccessGateSt
                     c.preferences, c.appScope, c.thumbnails, onExit = back, customKeys = c.handoff::take,
                     reviewReason = { c.reviewReasons.reason(it)?.text(app, it) },
                     worstShots = WorstShotsScanner.of(c.savedScans, c.analysis, c.thumbnails),
+                    preparation = preparation,
                     gate = c.gate,
                     onReplayParked = navigator::replayParked,
                     onOpenCleanup = { navigator.handle(DeepLink.CleanupHome) },
@@ -321,7 +407,7 @@ private fun ColumnScope.SwipeHomeBanners(c: AppContainer, access: AccessGateStat
     }
     val queued by c.moves.queuedCount.collectAsStateWithLifecycle(0)
     val failed by c.moves.failedCount.collectAsStateWithLifecycle(0)
-    val res = LocalContext.current.resources
+    val res = LocalResources.current
     val scope = rememberCoroutineScope()
     val move = { action: suspend () -> MutationResult ->
         scope.launch { moveNotice(res, c.appScope.async { action() }.await())?.let { snackbar.showSnackbar(it) } }

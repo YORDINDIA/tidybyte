@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -53,7 +54,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.sakshammittal.tidybyte.R
+import com.sakshammittal.tidybyte.core.designsystem.component.LocalMediaChangesEnabled
 import com.sakshammittal.tidybyte.core.designsystem.component.MediaThumbnail
+import com.sakshammittal.tidybyte.core.designsystem.component.panelColor
 import com.sakshammittal.tidybyte.core.designsystem.motion.SwipeMotion
 import com.sakshammittal.tidybyte.core.designsystem.theme.LocalTidyColors
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
@@ -110,6 +113,7 @@ fun SessionCompletion(
             Text(
                 stringResource(title),
                 style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.widthIn(max = 560.dp),
             )
@@ -122,7 +126,7 @@ fun SessionCompletion(
                 verticalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
                 if (cardsRemain) {
-                    FilledTonalButton(onClick = onResume, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    FilledTonalButton(onClick = onResume, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                         Icon(painterResource(R.drawable.ic_undo), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                         Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                         Text(stringResource(R.string.resume_session))
@@ -130,11 +134,11 @@ fun SessionCompletion(
                 }
                 // One filled button per screen: with marks waiting, the pending block's Delete is the primary action.
                 if (markedCount > 0) {
-                    OutlinedButton(onClick = onStartAnother, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    OutlinedButton(onClick = onStartAnother, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                         Text(stringResource(R.string.start_another_session))
                     }
                 } else {
-                    Button(onClick = onStartAnother, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Button(onClick = onStartAnother, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                         Text(stringResource(R.string.start_another_session))
                     }
                 }
@@ -213,15 +217,15 @@ private fun PendingBlock(
                 }
             }
             // A link under the strip, not a second button shape beside Delete.
-            TextButton(onClick = onReview, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp)) {
+            TextButton(onClick = onReview, enabled = !busy, modifier = Modifier.heightIn(min = 52.dp)) {
                 Text(reviewLabel)
             }
         }
         Button(
             onClick = onDelete,
-            enabled = !busy,
+            enabled = !busy && LocalMediaChangesEnabled.current,
             colors = ButtonDefaults.buttonColors(containerColor = tidy.deleteFill, contentColor = tidy.onFill),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
         ) {
             if (busy) {
                 CircularProgressIndicator(Modifier.size(ButtonDefaults.IconSize), color = LocalContentColor.current, strokeWidth = 2.dp)
@@ -267,8 +271,8 @@ private fun StatsCard(markedCount: Int, stats: SessionStats) {
     val tidy = LocalTidyColors.current
     val context = LocalContext.current
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = MaterialTheme.shapes.large,
+        color = panelColor,
+        shape = RoundedCornerShape(Spacing.xl),
         modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth(),
     ) {
         Column(Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {

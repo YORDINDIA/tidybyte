@@ -22,6 +22,7 @@ import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.platform.MediaAccessRequest
 import com.sakshammittal.tidybyte.core.platform.rememberMediaAccessRequest
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.launch
 
 /**
@@ -49,8 +50,17 @@ class AccessGate(private val visibleCount: suspend () -> Int, offered: Boolean =
         if (offered || media != MediaAccess.Partial || !onboarded || requesting) return false
         // Claimed before the read, so a second trigger during it cannot offer twice.
         offered = true
-        if (visibleCount() > 0) offered = false
-        return offered
+        try {
+            if (visibleCount() > 0) offered = false
+            return offered
+        } catch (e: CancellationException) {
+            offered = false
+            throw e
+        } catch (_: Exception) {
+            // A failed count cannot prove that the user has no selection.
+            offered = false
+            return false
+        }
     }
 }
 
@@ -108,7 +118,14 @@ fun rememberAccessGate(
         if (current.media == MediaAccess.None) {
             gateState.visible = null
         } else if (!request.requesting) {
-            gateState.visible = media.count()
+            gateState.visible = try {
+                media.count()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Keep the screen available. Swipe shows its own read error and retry action.
+                null
+            }
         }
     }
     return gateState

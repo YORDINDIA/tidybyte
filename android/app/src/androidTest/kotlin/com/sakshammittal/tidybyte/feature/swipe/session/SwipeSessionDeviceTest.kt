@@ -130,7 +130,10 @@ class SwipeSessionDeviceTest {
                 assertEquals(listOf(CleanupKind.Swipe to 5), db.ledger().all().first().map { it.kind to it.itemCount })
             } finally {
                 withContext(Dispatchers.Main) { vm.viewModelScope.cancel() }
-                engine(scenario, "restore").restore(seeds)
+                val notice = (vm.notice as? SessionNotice.Deleted)?.outcome?.notice
+                if (notice != null) vm.restore(notice).join()
+                val keys = seeds.map { it.key }
+                assertEquals("all swipe fixtures returned", keys.toSet(), media().items(keys).keys)
             }
         }
     }

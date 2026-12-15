@@ -18,12 +18,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -36,12 +39,16 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.designsystem.component.EmptyState
+import com.sakshammittal.tidybyte.core.designsystem.component.LibraryReadError
 import com.sakshammittal.tidybyte.core.designsystem.component.MediaThumbnail
+import com.sakshammittal.tidybyte.core.designsystem.component.SectionTitle
+import com.sakshammittal.tidybyte.core.designsystem.component.panelColor
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.media.api.Album
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
+import kotlinx.coroutines.CancellationException
 
 /** Folders that hold photos now, matched on name or path; a folder only queued moves target has count 0 and is left out. */
 internal fun List<Album>.matching(query: String): List<Album> =
@@ -52,18 +59,34 @@ internal fun List<Album>.matching(query: String): List<Album> =
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AlbumPickerSheet(media: MediaRepository, loader: ThumbnailLoader, onDismiss: () -> Unit, onPick: (String) -> Unit) {
-    val loaded by produceState<Pair<List<Album>, Map<String, MediaItem>>?>(null, media) {
-        val albums = media.albums().sortedBy { it.name.lowercase() }
-        value = albums to media.items(albums.mapNotNull { it.coverKey })
+    var attempt by remember(media) { mutableIntStateOf(0) }
+    val loaded by produceState<Result<Pair<List<Album>, Map<String, MediaItem>>>?>(null, media, attempt) {
+        value = null
+        value = try {
+            val albums = media.albums().sortedBy { it.name.lowercase() }
+            Result.success(albums to media.items(albums.mapNotNull { it.coverKey }))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
     }
     var query by rememberSaveable { mutableStateOf("") }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        ),
+        containerColor = panelColor,
+    ) {
         Column(Modifier.padding(start = Spacing.lg, end = Spacing.lg, bottom = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            Text(stringResource(R.string.select_album), style = MaterialTheme.typography.titleLarge)
+            SectionTitle(stringResource(R.string.select_album))
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(Spacing.lg),
                 placeholder = { Text(stringResource(R.string.search)) },
                 leadingIcon = { Icon(painterResource(R.drawable.ic_search), null) },
                 singleLine = true,
@@ -78,8 +101,9 @@ internal fun AlbumPickerSheet(media: MediaRepository, loader: ThumbnailLoader, o
                     CircularProgressIndicator(Modifier.size(24.dp))
                     Text(stringResource(R.string.loading_albums_2), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+                current.isFailure -> LibraryReadError(onRetry = { attempt++ })
                 else -> {
-                    val (albums, covers) = current
+                    val (albums, covers) = current.getOrThrow()
                     val shown = albums.matching(query)
                     if (shown.isEmpty()) {
                         val body = if (albums.matching("").isEmpty()) R.string.no_albums_with_photos_were_found else R.string.try_a_different_search_term
@@ -102,7 +126,7 @@ private fun AlbumRow(album: Album, cover: MediaItem?, loader: ThumbnailLoader, o
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val thumb = Modifier.size(56.dp).clip(RoundedCornerShape(8.dp))
+        val thumb = Modifier.size(56.dp).clip(RoundedCornerShape(Spacing.md))
         if (cover != null) {
             MediaThumbnail(cover, loader, thumb)
         } else {
@@ -111,7 +135,7 @@ private fun AlbumRow(album: Album, cover: MediaItem?, loader: ThumbnailLoader, o
             }
         }
         Column(Modifier.weight(1f)) {
-            Text(album.name, style = MaterialTheme.typography.bodyLarge)
+            Text(album.name, style = MaterialTheme.typography.titleMedium)
             Text(
                 pluralStringResource(R.plurals.n_items, album.count, album.count),
                 style = MaterialTheme.typography.bodySmall,

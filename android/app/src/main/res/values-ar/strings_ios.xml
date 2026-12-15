@@ -15,7 +15,7 @@
     <string name="x_of_n_reviewed">تمت مراجعة %1$s من %2$d</string>
     <string name="x_total">%s إجمالًا</string>
     <string name="x_used">%s مستخدم</string>
-    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%s باستخدام TidyByte: تطبيق خاص لتنظيف الصور على جهازك. %s</string>
+    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s باستخدام TidyByte: تطبيق خاص لتنظيف الصور على جهازك. %2$s</string>
     <plurals name="x_n_items_cleaned">
         <item quantity="zero">%1$s · تم تنظيف %2$d عناصر</item>
         <item quantity="one">%1$s · تم تنظيف %2$d عنصر</item>

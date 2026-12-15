@@ -8,12 +8,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -134,16 +134,17 @@ private fun caption(reason: BestReason): String =
 /** The time window, 1-60 s in whole seconds. It moves at once and saves the setting when the drag ends. */
 @Composable
 private fun WindowSlider(seconds: Double, onChange: (Double) -> Unit) {
-    var value by remember(seconds) { mutableFloatStateOf(seconds.toFloat()) }
-    val label = stringResource(R.string.time_window_n_s, value.roundToInt())
+    val slider = remember(seconds) {
+        SliderState(seconds.toFloat(), 0, SimilarViewModel.MIN_WINDOW.toFloat()..SimilarViewModel.MAX_WINDOW.toFloat())
+    }
+    val label = stringResource(R.string.time_window_n_s, slider.value.roundToInt())
     Column(Modifier.widthIn(max = 480.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         Text(label, style = MaterialTheme.typography.labelLarge)
         Slider(
-            value = value,
+            state = slider,
             // Whole seconds without `steps`: 58 tick marks would turn the track into a row of dots.
-            onValueChange = { value = it.roundToInt().toFloat() },
-            onValueChangeFinished = { onChange(value.toDouble()) },
-            valueRange = SimilarViewModel.MIN_WINDOW.toFloat()..SimilarViewModel.MAX_WINDOW.toFloat(),
+            onValueChange = { slider.value = it.roundToInt().toFloat() },
+            onValueChangeFinished = { onChange(slider.value.toDouble()) },
             modifier = Modifier.semantics { stateDescription = label },
         )
     }

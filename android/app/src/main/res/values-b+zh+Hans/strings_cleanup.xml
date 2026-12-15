@@ -22,6 +22,7 @@
     <string name="cleanup_motion_explainer">TidyByte 会保存每张动态照片的新静态副本（不含视频），并保留原件。</string>
     <string name="cleanup_motion_empty">图库中没有动态照片。</string>
     <string name="cleanup_motion_convert">转换</string>
-    <string name="cleanup_motion_saves_x">节省 %1$s</string>
+    <string name="cleanup_motion_video_size">视频 · %1$s</string>
     <string name="cleanup_motion_close">关闭</string>
+    <string name="cleanup_estimate_info">如何估算可节省的空间</string>
 </resources>

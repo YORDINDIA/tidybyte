@@ -31,6 +31,7 @@
     <string name="cleanup_motion_explainer">TidyByte сохраняет новую неподвижную копию каждого фото с движением без видео и оставляет оригинал.</string>
     <string name="cleanup_motion_empty">В медиатеке нет фото с движением.</string>
     <string name="cleanup_motion_convert">Преобразовать</string>
-    <string name="cleanup_motion_saves_x">Экономия %1$s</string>
+    <string name="cleanup_motion_video_size">Видео · %1$s</string>
     <string name="cleanup_motion_close">Закрыть</string>
+    <string name="cleanup_estimate_info">Как мы оцениваем экономию места</string>
 </resources>

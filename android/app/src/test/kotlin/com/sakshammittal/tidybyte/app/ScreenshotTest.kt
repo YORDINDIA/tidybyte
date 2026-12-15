@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -19,13 +20,15 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performScrollToIndex
-import androidx.compose.ui.test.hasScrollToIndexAction
-import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.app.navigation.DeepLink
@@ -82,7 +85,7 @@ class ScreenshotTest {
 
     private fun setShell() {
         composeRule.setContent {
-            androidx.compose.runtime.CompositionLocalProvider(com.sakshammittal.tidybyte.app.LocalAppContainer provides androidx.test.core.app.ApplicationProvider.getApplicationContext<com.sakshammittal.tidybyte.app.TidyApplication>().container) {
+            CompositionLocalProvider(LocalAppContainer provides ApplicationProvider.getApplicationContext<TidyApplication>().container) {
                 TidyTheme(appearance) { RootScaffold(rememberNavigator(SessionGate()).also { navigator = it }) }
             }
         }
@@ -110,7 +113,8 @@ class ScreenshotTest {
                 appearance = mode
                 navigator.handle(DeepLink.CleanupHome)
             }
-            composeRule.onNode(hasScrollToIndexAction()).performScrollToIndex(15)
+            val lastTool = ApplicationProvider.getApplicationContext<TidyApplication>().getString(R.string.photo_compression)
+            composeRule.onNodeWithText(lastTool).performScrollTo().assertIsDisplayed()
             save("cleanup_home_end_${suffix()}")
             composeRule.runOnIdle { navigator.handle(DeepLink.Tool(CleanupTool.VideoCompression)) }
             save("tool_placeholder_${suffix()}")

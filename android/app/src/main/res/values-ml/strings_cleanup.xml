@@ -25,6 +25,7 @@
     <string name="cleanup_motion_explainer">TidyByte ഓരോ മോഷൻ ഫോട്ടോയുടെയും വീഡിയോ ഇല്ലാത്ത, നിശ്ചലമായ പുതിയ പകർപ്പ് സേവ് ചെയ്ത് ഒറിജിനൽ സൂക്ഷിക്കുന്നു.</string>
     <string name="cleanup_motion_empty">നിങ്ങളുടെ ലൈബ്രറിയിൽ മോഷൻ ഫോട്ടോകളൊന്നുമില്ല.</string>
     <string name="cleanup_motion_convert">കൺവേർട്ട് ചെയ്യുക</string>
-    <string name="cleanup_motion_saves_x">%1$s ലാഭിക്കും</string>
+    <string name="cleanup_motion_video_size">വീഡിയോ · %1$s</string>
     <string name="cleanup_motion_close">അടയ്ക്കുക</string>
+    <string name="cleanup_estimate_info">ലഭിക്കുന്ന ഇടം കണക്കാക്കുന്ന വിധം</string>
 </resources>

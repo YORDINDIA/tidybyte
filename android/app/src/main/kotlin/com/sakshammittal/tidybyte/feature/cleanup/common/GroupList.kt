@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -42,7 +43,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.sakshammittal.tidybyte.R
+import com.sakshammittal.tidybyte.core.designsystem.component.LocalMediaChangesEnabled
 import com.sakshammittal.tidybyte.core.designsystem.component.MediaThumbnail
+import com.sakshammittal.tidybyte.core.designsystem.component.panelColor
 import com.sakshammittal.tidybyte.core.designsystem.theme.LocalTidyColors
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
@@ -96,7 +99,7 @@ private fun GroupCard(
     val count = group.items.size
     // An unknown size (0) makes the total unknown: the card then shows the count only (SAFE-19).
     val size = if (group.items.any { it.sizeBytes <= 0 }) null else Formatters.fileSize(context, group.items.sumOf { it.sizeBytes })
-    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large) {
+    Surface(color = panelColor, shape = RoundedCornerShape(Spacing.xl)) {
         Column(Modifier.padding(vertical = Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             FlowRow(
                 Modifier
@@ -135,6 +138,7 @@ private fun GroupCard(
                     // Outlined, not filled: a list of red filled buttons outshouts the bottom Delete bar.
                     OutlinedButton(
                         onClick = { onDeleteGroup(group) },
+                        enabled = LocalMediaChangesEnabled.current,
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = tidy.deleteText),
                         modifier = Modifier.heightIn(min = 48.dp),
                     ) { Text(pluralStringResource(R.plurals.delete_n, count - 1, count - 1)) }
@@ -160,7 +164,7 @@ private fun Thumb(item: MediaItem, isKeeper: Boolean, marked: Boolean, thumbnail
     Box(
         Modifier
             .size(96.dp)
-            .clip(MaterialTheme.shapes.small)
+            .clip(RoundedCornerShape(Spacing.md))
             .background(MaterialTheme.colorScheme.surfaceContainerHighest)
             .then(toggle)
             .semantics(mergeDescendants = true) {

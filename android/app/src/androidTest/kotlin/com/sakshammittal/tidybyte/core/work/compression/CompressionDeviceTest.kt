@@ -138,7 +138,11 @@ class CompressionDeviceTest {
             } finally {
                 // Put the fixture back: originals out of the trash, the copies into it.
                 val engine = engine(consent, calls)
-                engine.restore(originals)
+                // Trashing updates GENERATION_MODIFIED. Use current snapshots of these fixtures only.
+                val keys = originals.map { it.key }.toSet()
+                val inTrash = media.trashed().map { it.item }.filter { it.key in keys }
+                val restored = engine.restore(inTrash)
+                assertEquals(keys, restored.affected)
                 engine.trash(media.items(rows.mapNotNull { it.replacementKey }).values)
             }
         }

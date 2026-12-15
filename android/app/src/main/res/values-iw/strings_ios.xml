@@ -15,7 +15,7 @@
     <string name="x_of_n_reviewed">נסקרו %1$s מתוך %2$d</string>
     <string name="x_total">%s בסך הכול</string>
     <string name="x_used">%s בשימוש</string>
-    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%s עם TidyByte: אפליקציה פרטית לניקוי תמונות, על המכשיר. %s</string>
+    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s עם TidyByte: אפליקציה פרטית לניקוי תמונות, על המכשיר. %2$s</string>
     <plurals name="x_n_items_cleaned">
         <item quantity="one">%1$s · פריט %2$d נוקה</item>
         <item quantity="two">%1$s · %2$d פריטים נוקו</item>

@@ -15,7 +15,7 @@
     <string name="x_of_n_reviewed">%2$d-இல் %1$s பார்க்கப்பட்டது</string>
     <string name="x_total">%s மொத்தம்</string>
     <string name="x_used">%s பயன்படுத்தப்பட்டது</string>
-    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%s TidyByte உடன்: தனியுரிமை கொண்ட, சாதனத்திலேயே இயங்கும் புகைப்பட சுத்தம் செய்யும் ஆப். %s</string>
+    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s TidyByte உடன்: தனியுரிமை கொண்ட, சாதனத்திலேயே இயங்கும் புகைப்பட சுத்தம் செய்யும் ஆப். %2$s</string>
     <plurals name="x_n_items_cleaned">
         <item quantity="one">%1$s · %2$d உருப்படி சுத்தம் செய்யப்பட்டது</item>
         <item quantity="other">%1$s · %2$d உருப்படிகள் சுத்தம் செய்யப்பட்டன</item>
@@ -105,9 +105,9 @@
         <item quantity="one">%d மெகாபைட்</item>
         <item quantity="other">%d மெகாபைட்டுகள்</item>
     </plurals>
-    <string name="n_of_n">%1$d-இல் %2$d</string>
+    <string name="n_of_n">%2$d-இல் %1$d</string>
     <string name="n_of_n_items_couldn_t_be_prepared_to_share">%1$d உருப்படிகளை (மொத்தம் %2$d) பகிர தயார் செய்ய முடியவில்லை.</string>
-    <string name="n_of_n_reviewed">%1$d-இல் %2$d பார்க்கப்பட்டது</string>
+    <string name="n_of_n_reviewed">%2$d-இல் %1$d பார்க்கப்பட்டது</string>
     <string name="n_percent">%d சதவீதம்</string>
     <plurals name="n_photo_could_not_be_analyzed">
         <item quantity="one">%d புகைப்படத்தைப் பகுப்பாய்வு செய்ய முடியவில்லை.</item>

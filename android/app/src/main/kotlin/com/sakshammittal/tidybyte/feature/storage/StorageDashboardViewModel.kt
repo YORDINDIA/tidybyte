@@ -36,7 +36,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -92,6 +91,7 @@ data class StorageDashboardState(
     val lifetimeItemCount: Int = 0,
     val mode: BreakdownMode = BreakdownMode.Source,
     val refreshing: Boolean = false,
+    val loading: Boolean = false,
 )
 
 /**
@@ -128,7 +128,7 @@ class StorageDashboardViewModel(
 
     /**
      * One read per library change, access change, threshold change and refresh. It runs only while [state] has a
-     * subscriber, so a hidden tab reads nothing; the next visit reads once.
+     * subscriber. Wait for the first read before showing totals so loading never looks like an empty library.
      */
     private val reads = combine(media.epoch, partial, threshold, reloads) { _, _, t, r -> t to r }
         .mapLatest { (t, r) ->
@@ -139,7 +139,6 @@ class StorageDashboardViewModel(
                 refreshing.value = false
             }
         }
-        .onStart { emit(Unit) }
 
     /** A failed read keeps the last history on screen; combine keeps a finished flow's last value. */
     private val history = flow {
@@ -171,7 +170,7 @@ class StorageDashboardViewModel(
             mode = m,
             refreshing = l.refreshing,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StorageDashboardState())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StorageDashboardState(loading = true))
 
     fun setMode(mode: BreakdownMode) {
         handle[MODE_KEY] = mode

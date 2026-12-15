@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.performScrollToNode
@@ -141,7 +142,9 @@ class AppTourScreenshotTest {
 
     private fun save(name: String) {
         settle()
-        val bitmap = composeRule.onRoot().captureToImage().asAndroidBitmap()
+        val dialogs = composeRule.onAllNodes(isDialog())
+        val node = if (dialogs.fetchSemanticsNodes().isEmpty()) composeRule.onRoot() else dialogs.onFirst()
+        val bitmap = node.captureToImage().asAndroidBitmap()
         File(outDir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 

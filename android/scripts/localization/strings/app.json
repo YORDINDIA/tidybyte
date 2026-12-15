@@ -1,3 +1,26 @@
 {
-  "app_name": { "translatable": false, "en": "TidyByte" }
+  "app_name": { "translatable": false, "en": "TidyByte" },
+  "app_database_memory_warning": {
+    "en": "Read-only mode. TidyByte can’t save your history. Reopen the app to try again.",
+    "hi": "सिर्फ़ पढ़ने का मोड। TidyByte आपका इतिहास सेव नहीं कर सकता। फिर से कोशिश करने के लिए ऐप दोबारा खोलें।",
+    "bn": "শুধু পড়ার মোড। TidyByte আপনার ইতিহাস সংরক্ষণ করতে পারছে না। আবার চেষ্টা করতে অ্যাপটি আবার খুলুন।",
+    "ta": "படிக்க மட்டும். உங்கள் வரலாற்றை TidyByte ஆல் சேமிக்க முடியவில்லை. மீண்டும் முயல, செயலியை மீண்டும் திறக்கவும்.",
+    "te": "చదవడానికి మాత్రమే. TidyByte మీ చరిత్రను సేవ్ చేయలేదు. మళ్లీ ప్రయత్నించడానికి యాప్‌ను తిరిగి తెరవండి.",
+    "mr": "फक्त वाचण्यासाठी. TidyByte तुमचा इतिहास सेव्ह करू शकत नाही. पुन्हा प्रयत्न करण्यासाठी ॲप पुन्हा उघडा.",
+    "gu": "ફક્ત વાંચવા માટે. TidyByte તમારો ઇતિહાસ સાચવી શકતું નથી. ફરી પ્રયાસ કરવા માટે ઍપ ફરી ખોલો.",
+    "kn": "ಓದಲು ಮಾತ್ರ. ನಿಮ್ಮ ಇತಿಹಾಸವನ್ನು ಉಳಿಸಲು TidyByte ಗೆ ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲು ಆ್ಯಪ್ ಅನ್ನು ಪುನಃ ತೆರೆಯಿರಿ.",
+    "ml": "വായിക്കാൻ മാത്രം. TidyByte-ന് നിങ്ങളുടെ ചരിത്രം സംരക്ഷിക്കാനാകുന്നില്ല. വീണ്ടും ശ്രമിക്കാൻ ആപ്പ് വീണ്ടും തുറക്കുക.",
+    "pa": "ਸਿਰਫ਼ ਪੜ੍ਹਨ ਲਈ। TidyByte ਤੁਹਾਡਾ ਇਤਿਹਾਸ ਸੰਭਾਲ ਨਹੀਂ ਸਕਦਾ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰਨ ਲਈ ਐਪ ਦੁਬਾਰਾ ਖੋਲ੍ਹੋ।",
+    "es": "Solo lectura. TidyByte no puede guardar tu historial. Vuelve a abrir la app para reintentarlo.",
+    "fr": "Lecture seule. TidyByte ne peut pas enregistrer votre historique. Rouvrez l’application pour réessayer.",
+    "de": "Nur Lesezugriff. TidyByte kann den Verlauf nicht speichern. Öffne die App zum erneuten Versuch noch einmal.",
+    "pt-BR": "Somente leitura. O TidyByte não consegue salvar seu histórico. Reabra o app para tentar novamente.",
+    "it": "Sola lettura. TidyByte non può salvare la cronologia. Riapri l’app per riprovare.",
+    "ja": "読み取り専用です。履歴を保存できません。もう一度試すには、TidyByte を開き直してください。",
+    "ko": "읽기 전용 모드입니다. 기록을 저장할 수 없습니다. 다시 시도하려면 TidyByte를 다시 여세요.",
+    "zh-Hans": "只读模式。TidyByte 无法保存历史记录。请重新打开应用以重试。",
+    "ru": "Только чтение. TidyByte не может сохранить историю. Откройте приложение заново, чтобы повторить попытку.",
+    "ar": "وضع القراءة فقط. لا يمكن لـ TidyByte حفظ سجلّك. أعد فتح التطبيق للمحاولة مجددًا.",
+    "he": "מצב קריאה בלבד. אין אפשרות לשמור את ההיסטוריה ב־TidyByte. יש לפתוח שוב את האפליקציה כדי לנסות שוב."
+  }
 }

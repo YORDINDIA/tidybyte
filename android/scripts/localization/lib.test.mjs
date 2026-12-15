@@ -164,6 +164,13 @@ test('real build: plural categories, and --check detects drift on a temp copy', 
   assert.equal(run().status, 0);
   assert.equal(run('--check').status, 0);
 
+  // In these translations the phrase starts with the library total, followed by the reviewed count.
+  for (const locale of ['bn', 'hi', 'gu', 'mr', 'ta', 'te', 'ml', 'kn', 'pa']) {
+    const xml = readFileSync(join(res, 'values-' + locale, 'strings_ios.xml'), 'utf8');
+    assert.match(xml, /name="n_of_n_reviewed">%2\$d[^<]*%1\$d/, locale);
+    assert.match(xml, /name="n_of_n">%2\$d[^<]*%1\$d/, locale);
+  }
+
   // A real catalog plural, as the build wrote it.
   const quantities = (folder) => {
     const xml = readFileSync(join(res, folder, 'strings_ios.xml'), 'utf8');
@@ -218,6 +225,16 @@ test('en-overrides.json replaces English only; em dashes in English fail', withC
   assert.match(result.stderr, /en-overrides.json: "In iCloud\." is in ios-specific.json/);
   assert.match(result.stderr, /en-overrides.json: "Not a catalog key" is not in the catalog/);
   assert.match(result.stderr, /strings\/swipe.json: swipe_hint: em dash in English/);
+}));
+
+test('translation overrides reject multiple plain Android placeholders', withCopy(({ run, dir }) => {
+  const path = join(dir, 'translation-overrides.json');
+  const overrides = JSON.parse(readFileSync(path, 'utf8'));
+  overrides.de['%@ with TidyByte — a private, on-device photo cleanup app. %@'] = '%s mit %s';
+  writeFileSync(path, JSON.stringify(overrides));
+  const result = run('--check');
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /2 or more arguments must be positional/);
 }));
 
 test('iOS-only wording must be listed, and rewrites keep the iOS arguments', withCopy(({ run, dir }) => {

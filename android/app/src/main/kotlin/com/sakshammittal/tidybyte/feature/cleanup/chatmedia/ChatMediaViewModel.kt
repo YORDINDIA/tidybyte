@@ -16,7 +16,9 @@ import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
 import com.sakshammittal.tidybyte.feature.cleanup.common.ItemSort
 import com.sakshammittal.tidybyte.feature.cleanup.common.ItemToolViewModel
 import com.sakshammittal.tidybyte.feature.cleanup.common.MediaFilter
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -73,6 +75,9 @@ class ChatMediaViewModel(
     }.eagerly(null)
 
     private val albumList = MutableStateFlow<List<Album>?>(null)
+    private var albumJob: Job? = null
+    private val albumFailure = MutableStateFlow(false)
+    val albumReadFailed = albumFailure.asStateFlow()
 
     /** The folders the Albums dialog lists; null while they are read. */
     val albums: StateFlow<List<Album>?> = albumList.asStateFlow()
@@ -85,7 +90,7 @@ class ChatMediaViewModel(
             preferences.settings.map { it.chatAlbumIDs }.distinctUntilChanged().drop(1).collect { reload() }
         }
         // The dialog was open before a process death: list the folders again.
-        if (albumsDraft.value != null) viewModelScope.launch { albumList.value = readAlbums() }
+        if (albumsDraft.value != null) openAlbums()
     }
 
     fun setBucket(entry: String?) {
@@ -100,11 +105,23 @@ class ChatMediaViewModel(
 
     /** Opens the Albums dialog with every folder that holds chat media checked. */
     fun openAlbums() {
-        viewModelScope.launch {
-            val albums = readAlbums()
-            val entries = entries.value
-            albumList.value = albums
-            handle[DRAFT] = ArrayList(albums.filter { chatBucket(it.relativePath, chatBucketName(it.relativePath), entries) != null }.map { it.relativePath })
+        if (albumJob?.isActive == true) return
+        albumFailure.value = false
+        albumJob = viewModelScope.launch {
+            try {
+                val albums = media.albums().filterNot { it.pendingOnly }
+                albumList.value = albums
+                // A restored dialog already has the user's unchecked and checked folders.
+                if (albumsDraft.value == null) {
+                    val entries = entries.value
+                    val checked = albums.filter { chatBucket(it.relativePath, chatBucketName(it.relativePath), entries) != null }
+                    handle[DRAFT] = ArrayList(checked.map { it.relativePath })
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                albumFailure.value = true
+            }
         }
     }
 
@@ -114,20 +131,21 @@ class ChatMediaViewModel(
     }
 
     fun cancelAlbums() {
+        albumJob?.cancel()
+        albumFailure.value = false
         handle[DRAFT] = null
         albumList.value = null
     }
 
     /** Done: the checked folders become `chatAlbumIDs`; the list shows All albums. An empty set chooses no folder. */
     fun saveAlbums() {
+        if (albumList.value == null || albumFailure.value) return
         val draft = albumsDraft.value ?: return
         handle[DRAFT] = null
         albumList.value = null
         handle[BUCKET] = null
         viewModelScope.launch { preferences.set(PrefKeys.chatAlbumIDs, draft.toSet()) }
     }
-
-    private suspend fun readAlbums() = media.albums().filterNot { it.pendingOnly }
 
     private fun <T> Flow<T>.eagerly(initial: T) = stateIn(viewModelScope, SharingStarted.Eagerly, initial)
 

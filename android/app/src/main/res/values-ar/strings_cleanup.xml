@@ -37,6 +37,7 @@
     <string name="cleanup_motion_explainer">يحفظ TidyByte نسخة جديدة ثابتة من كل صورة متحركة بدون الفيديو، ويحتفظ بالأصل.</string>
     <string name="cleanup_motion_empty">لا توجد صور متحركة في مكتبتك.</string>
     <string name="cleanup_motion_convert">تحويل</string>
-    <string name="cleanup_motion_saves_x">توفير %1$s</string>
+    <string name="cleanup_motion_video_size">فيديو · %1$s</string>
     <string name="cleanup_motion_close">إغلاق</string>
+    <string name="cleanup_estimate_info">كيفية تقدير المساحة التي يمكن توفيرها</string>
 </resources>

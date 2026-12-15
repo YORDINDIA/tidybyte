@@ -186,6 +186,7 @@ for (const key of catalogKeys) {
         androidArgumentCount(value);
       } else if (translationOverrides[language]?.[key] !== undefined) {
         value = translationOverrides[language][key];
+        androidArgumentCount(value);
       } else {
         value = convertTranslation(english.value, forms.value);
       }

@@ -2,7 +2,6 @@ package com.sakshammittal.tidybyte.feature.cleanup.common
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,7 +18,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -46,13 +44,15 @@ import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import com.sakshammittal.tidybyte.R
+import com.sakshammittal.tidybyte.core.designsystem.component.LocalMediaChangesEnabled
 import com.sakshammittal.tidybyte.core.designsystem.component.MediaThumbnail
+import com.sakshammittal.tidybyte.core.designsystem.component.SelectionMark
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
 import com.sakshammittal.tidybyte.core.platform.Formatters
 
-private val TileShape = RoundedCornerShape(8.dp)
+private val TileShape = RoundedCornerShape(Spacing.md)
 
 /** The total size of [items], or "Size unknown" when any size is unknown (SAFE-19). */
 @Composable
@@ -78,8 +78,7 @@ fun ItemHeader(
     ) {
         Text(
             summary,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.weight(1f),
         )
         TextButton(onClick = if (allSelected) onDeselectAll else onSelectAll) {
@@ -142,6 +141,7 @@ private fun ItemTile(
     detail: (@Composable (MediaItem) -> Unit)?,
 ) {
     var menu by remember { mutableStateOf(false) }
+    val canDelete = LocalMediaChangesEnabled.current
     val deleteLabel = stringResource(R.string.delete_2)
     val name = stringResource(if (item.isVideo) R.string.video else R.string.photo)
     val primary = MaterialTheme.colorScheme.primary
@@ -149,8 +149,8 @@ private fun ItemTile(
         Modifier
             .combinedClickable(
                 role = Role.Checkbox,
-                onLongClickLabel = deleteLabel,
-                onLongClick = { menu = true },
+                onLongClickLabel = deleteLabel.takeIf { canDelete },
+                onLongClick = if (canDelete) ({ menu = true }) else null,
                 onClick = onToggle,
             )
             .semantics {
@@ -161,22 +161,9 @@ private fun ItemTile(
     ) {
         Box(Modifier.aspectRatio(1f).clip(TileShape)) {
             MediaThumbnail(item, loader, Modifier.fillMaxSize())
-            Box(Modifier.align(Alignment.TopEnd).padding(Spacing.xs).size(24.dp), contentAlignment = Alignment.Center) {
-                if (selected) {
-                    // Fills the check cut out of the symbol.
-                    Box(Modifier.size(14.dp).background(MaterialTheme.colorScheme.onPrimary, CircleShape))
-                    Icon(painterResource(R.drawable.ic_check_circle_fill1), contentDescription = null, tint = primary)
-                } else {
-                    Box(Modifier.size(22.dp).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.7f), CircleShape))
-                    Icon(
-                        painterResource(R.drawable.ic_radio_button_unchecked),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-            }
+            SelectionMark(selected, Modifier.align(Alignment.TopEnd))
             if (selected) Box(Modifier.matchParentSize().border(3.dp, primary, TileShape))
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            DropdownMenu(expanded = menu && canDelete, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(
                     text = { Text(deleteLabel) },
                     leadingIcon = { Icon(painterResource(R.drawable.ic_delete), contentDescription = null) },

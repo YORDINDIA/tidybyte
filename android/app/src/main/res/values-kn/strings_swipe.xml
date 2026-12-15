@@ -34,4 +34,5 @@
     <string name="swipe_album_chat_warning">ಈ ಫೈಲ್ %s ಗೆ ಸೇರಿದೆ. ಸ್ಥಳಾಂತರಿಸಿದ ನಂತರ ಚಾಟ್ ಅದನ್ನು ಕಾಣೆಯಾಗಿದೆ ಎಂದು ತೋರಿಸಬಹುದು.</string>
     <string name="swipe_motion_keep_it_convert_off">ನೀವು ಇದನ್ನು ಇರಿಸಿಕೊಳ್ಳಬಹುದು. ಇದು ಕಾಣುವವರೆಗೆ ಪರಿವರ್ತನೆ ಆಫ್ ಆಗಿದೆ.</string>
     <string name="swipe_cant_undo_photo">ಆ ಫೋಟೋವನ್ನು ಇನ್ನು ಹಿಂತಿರುಗಿಸಲಾಗುವುದಿಲ್ಲ.</string>
+    <string name="swipe_review_by">ಫಿಲ್ಟರ್ ಆಯ್ಕೆಮಾಡಿ</string>
 </resources>

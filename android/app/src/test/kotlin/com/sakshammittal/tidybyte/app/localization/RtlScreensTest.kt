@@ -2,6 +2,7 @@ package com.sakshammittal.tidybyte.app.localization
 
 import android.content.Context
 import android.text.format.Formatter
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
@@ -25,11 +26,15 @@ import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.data.prefs.AppSettings
 import com.sakshammittal.tidybyte.core.data.scan.DefaultScanRepository
 import com.sakshammittal.tidybyte.core.data.scan.SavedScanStore
+import com.sakshammittal.tidybyte.core.designsystem.component.LibraryHeader
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.designsystem.titleRes
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
 import com.sakshammittal.tidybyte.core.media.api.SwipeFilter
 import com.sakshammittal.tidybyte.core.work.snapshot.LibraryStats
+import com.sakshammittal.tidybyte.fakes.FakeAccessRepository
+import com.sakshammittal.tidybyte.fakes.FakeMediaRepository
+import com.sakshammittal.tidybyte.fakes.mediaItem
 import com.sakshammittal.tidybyte.feature.cleanup.home.CleanupHomeScreen
 import com.sakshammittal.tidybyte.feature.storage.DASHBOARD_LIST_TAG
 import com.sakshammittal.tidybyte.feature.storage.LibraryFigures
@@ -44,9 +49,6 @@ import com.sakshammittal.tidybyte.feature.swipe.deck.DeckHarness
 import com.sakshammittal.tidybyte.feature.swipe.deck.topCard
 import com.sakshammittal.tidybyte.feature.swipe.home.SwipeHomeContent
 import com.sakshammittal.tidybyte.feature.swipe.home.SwipeHomeCounts
-import com.sakshammittal.tidybyte.fakes.FakeAccessRepository
-import com.sakshammittal.tidybyte.fakes.FakeMediaRepository
-import com.sakshammittal.tidybyte.fakes.mediaItem
 import java.io.File
 import kotlin.math.abs
 import kotlinx.coroutines.CoroutineScope
@@ -62,6 +64,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * AND-47 (RTL pass): the swipe home, the swipe deck, the Cleanup home and the Storage dashboard in Arabic (`ar`) and
@@ -121,6 +124,23 @@ class RtlScreensTest {
     @Test
     @Config(qualifiers = "iw-w412dp-h915dp")
     fun and14SwipeHomeLaysOutRightToLeftInHebrew() = assertSwipeHomeInRtl()
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "ar-w412dp-h915dp")
+    fun arabicTabTitlesFitOnOneLineAtPhoneWidth() {
+        val titles = listOf(R.string.swipe, R.string.cleanup, R.string.storage, R.string.settings)
+        composeRule.setContent {
+            TidyTheme {
+                Column { titles.forEach { LibraryHeader(it) } }
+            }
+        }
+        for (title in titles) {
+            val label = context.getString(title)
+            val node = composeRule.onNodeWithText(label).fetchSemanticsNode()
+            assertEquals(label, 1, checkNotNull(layoutOf(node)).lineCount)
+        }
+    }
 
     private val harness = DeckHarness((1L..4L).map { mediaItem(it) })
 

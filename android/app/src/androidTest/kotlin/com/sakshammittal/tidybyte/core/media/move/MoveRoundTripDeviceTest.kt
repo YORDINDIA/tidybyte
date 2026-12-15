@@ -20,6 +20,8 @@ import com.sakshammittal.tidybyte.spike.Spike
 import com.sakshammittal.tidybyte.testing.markOnboarded
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,6 +33,38 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class MoveRoundTripDeviceTest {
+
+    /** SAFE-14. Simulate a reused MediaStore ID by queuing an older size for a real fixture. */
+    @Test
+    fun changedPhotoIsDroppedBeforeTheWriteRequest() = runBlocking {
+        Spike.grantMediaRead()
+        val db = Room.inMemoryDatabaseBuilder(Spike.ctx, TidyDatabase::class.java).build()
+        try {
+            val access = AndroidAccessRepository(Spike.ctx)
+            assumeTrue("needs full read access", access.state.value.media == MediaAccess.Full)
+            val media = MediaStoreRepository(Spike.ctx, db.moves(), NoLibraryChanges)
+            val items = media.query(MediaQueries.album("Pictures/TBSeed/Bulk/"))
+            assumeTrue("seed.py bulk set missing", items.isNotEmpty())
+            val item = items.first()
+            val stale = AssetFingerprint.of(item).copy(sizeBytes = item.sizeBytes + 1)
+            db.deck().record(null, stale, DeckDecision.Album, "Pictures/TBSeedMoved/", item.relativePath, "changed", 1)
+            val engine = MediaStoreMutations(
+                Spike.ctx, access, { error("A changed file must never reach consent") }, db.moves(),
+                FingerprintAssetKeyGuard(db.fingerprints(), media, access), media,
+            )
+
+            val result = engine.applyPendingMoves("changed")
+
+            assertNull(result.error)
+            assertTrue(result.requested.isEmpty())
+            assertTrue(result.affected.isEmpty())
+            assertEquals(setOf(item.key), result.dropped)
+            assertNull(db.moves().get(item.key))
+            assertEquals(item.relativePath, media.items(setOf(item.key)).getValue(item.key).relativePath)
+        } finally {
+            db.close()
+        }
+    }
 
     @Test
     fun move3ThenReverse3() = runBlocking {

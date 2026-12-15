@@ -23,6 +23,7 @@ fun DestructiveConfirmDialog(count: Int, onConfirm: () -> Unit, onDismiss: () ->
         confirmButton = {
             TextButton(
                 onClick = onConfirm,
+                enabled = LocalMediaChangesEnabled.current,
                 colors = ButtonDefaults.textButtonColors(contentColor = LocalTidyColors.current.deleteText),
             ) { Text(pluralStringResource(R.plurals.delete_n_item, count, count)) }
         },

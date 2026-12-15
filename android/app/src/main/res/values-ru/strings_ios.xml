@@ -15,7 +15,7 @@
     <string name="x_of_n_reviewed">Просмотрено %1$s из %2$d</string>
     <string name="x_total">Всего %s</string>
     <string name="x_used">Использовано %s</string>
-    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%s с TidyByte: приватным приложением для очистки фото, которое работает только на вашем устройстве. %s</string>
+    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s с TidyByte: приватным приложением для очистки фото, которое работает только на вашем устройстве. %2$s</string>
     <plurals name="x_n_items_cleaned">
         <item quantity="one">%1$s · очищен %2$d объект</item>
         <item quantity="few">%1$s · очищено %2$d объекта</item>

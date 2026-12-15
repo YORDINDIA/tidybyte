@@ -36,7 +36,7 @@ internal fun burstPick(covers: Set<String>): (MediaItem) -> Int = { if (it.key i
 class BurstScanner(private val dHash: suspend (MediaItem) -> Long?) {
     suspend fun scan(run: ScanRun<Unit>, items: List<MediaItem>): BurstResult {
         // `groups` takes a plain confirm, so hash the run frames first: the photos outside an OEM group, as `groups` does.
-        val named = BurstGrouping.groups(items) { false }.flatMapTo(HashSet()) { burst -> burst.frames.map { it.key } }
+        val named = BurstGrouping.namedGroups(items).flatMapTo(HashSet()) { burst -> burst.frames.map { it.key } }
         val frames = BurstGrouping.timeRuns(items.filter { !it.isVideo && it.key !in named }).flatten()
         val hashes = HashMap<String, Long?>()
         frames.forEachIndexed { i, frame ->

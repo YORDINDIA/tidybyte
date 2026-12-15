@@ -5,6 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.core.data.api.CleanupKind
 import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
 import com.sakshammittal.tidybyte.core.data.prefs.Preferences
+import com.sakshammittal.tidybyte.core.media.api.Album
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.api.MediaQueries.DEFAULT_CHAT_BUCKETS
@@ -169,6 +170,28 @@ class ChatBucketTest {
     }
 
     /** chatAlbumIDs unset = the PRD defaults; the files group by bucket in list order; Largest first. */
+    @Test
+    fun albumReadFailureKeepsTheOriginalSelectionUntilRetry() {
+        var fail = true
+        val provider = object : MediaRepository by media {
+            override suspend fun albums(): List<Album> {
+                if (fail) error("Could not read albums")
+                return media.albums()
+            }
+        }
+        val vm = ChatMediaViewModel(SavedStateHandle(), provider, flow, scope, preferences)
+        until { vm.visible.value != null }
+        vm.openAlbums()
+        until { vm.albumReadFailed.value }
+        assertNull(vm.albumsDraft.value)
+        vm.saveAlbums()
+        fail = false
+        vm.openAlbums()
+        until { vm.albumsDraft.value != null }
+        assertEquals(false, vm.albumReadFailed.value)
+        assertEquals(true, "Telegram/Telegram Images/" in vm.albumsDraft.value!!)
+    }
+
     @Test
     fun nullIsTheDefaultsAndFilesGroupByBucket() {
         val vm = viewModel()

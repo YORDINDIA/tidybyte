@@ -40,6 +40,7 @@ import androidx.media3.common.MediaItem as Media3MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.analysis.api.MotionPhotoInfo
+import com.sakshammittal.tidybyte.core.designsystem.component.LocalMediaChangesEnabled
 import com.sakshammittal.tidybyte.core.designsystem.component.MediaThumbnail
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
@@ -54,7 +55,6 @@ import com.sakshammittal.tidybyte.feature.cleanup.common.CompressionRow
 import com.sakshammittal.tidybyte.feature.cleanup.common.CompressionRowLabel
 import com.sakshammittal.tidybyte.feature.cleanup.common.DeleteOriginalsSwitch
 import com.sakshammittal.tidybyte.feature.cleanup.common.ItemToolScreen
-import com.sakshammittal.tidybyte.feature.cleanup.common.KeepReason
 import com.sakshammittal.tidybyte.feature.cleanup.common.ToolPhase
 import com.sakshammittal.tidybyte.feature.cleanup.common.replaceOriginalsExplainer
 import com.sakshammittal.tidybyte.feature.cleanup.common.KeepScreenOn
@@ -66,6 +66,7 @@ import com.sakshammittal.tidybyte.feature.cleanup.common.sampleItem
 import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+
 /** Motion Photos (AND-34, iOS `LivePhotosConverterView`): list, Convert, Convert All, one-player preview. */
 @Composable
 fun MotionPhotoScreen(
@@ -93,10 +94,7 @@ fun MotionPhotoScreen(
     val running = progress?.running == true
     if (running) KeepScreenOn()
     // The swipe review takes the photos not converted yet. Nothing is offered while a batch runs.
-    val reviewable = visibleItems.orEmpty().filter {
-        val row = rows[it.key]
-        row != CompressionRow.Completed && row != CompressionRow.KeptOriginal(KeepReason.BothVersions)
-    }
+    val reviewable = visibleItems.orEmpty().filterNot { rows[it.key].hasStill }
     ItemToolScreen(
         model = vm,
         tool = MotionPhotoViewModel.TOOL,
@@ -190,9 +188,9 @@ private fun MotionResults(
         if (showSwitch) {
             item { DeleteOriginalsSwitch(deleteOriginals, onDeleteOriginals, Modifier.padding(horizontal = Spacing.lg)) }
         }
-        if (visible.any { rows[it.key] != CompressionRow.Completed }) {
+        if (visible.any { !rows[it.key].hasStill }) {
             item {
-                TextButton(onClick = onConvertAll, enabled = !running, modifier = Modifier.padding(horizontal = Spacing.sm)) {
+                TextButton(onClick = onConvertAll, enabled = !running && LocalMediaChangesEnabled.current, modifier = Modifier.padding(horizontal = Spacing.sm)) {
                     Text(stringResource(R.string.platform_convert_all_live_photos))
                 }
             }
@@ -229,7 +227,7 @@ private fun MotionRow(
     val locale = LocalConfiguration.current.locales[0]
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     // A converted row stays listed for this session but cannot be selected again.
-    val converted = row == CompressionRow.Completed
+    val converted = row.hasStill
     Row(
         Modifier
             .fillMaxWidth()
@@ -250,10 +248,10 @@ private fun MotionRow(
                     style = MaterialTheme.typography.titleSmall,
                 )
             }
-            // The estimate is the exact video length from the metadata, not a guess.
-            if (info != null) {
+            // Keeping both versions takes extra space. Label the video bytes without claiming savings.
+            if (info != null && !converted) {
                 Text(
-                    stringResource(R.string.cleanup_motion_saves_x, Formatters.fileSize(context, info.videoLength)),
+                    stringResource(R.string.cleanup_motion_video_size, Formatters.fileSize(context, info.videoLength)),
                     style = MaterialTheme.typography.bodySmall,
                     color = muted,
                 )
@@ -262,7 +260,7 @@ private fun MotionRow(
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 // One batch at a time: no single Convert while one runs.
                 if (row == null && !running) {
-                    TextButton(onClick = onConvert) { Text(stringResource(R.string.cleanup_motion_convert)) }
+                    TextButton(onClick = onConvert, enabled = LocalMediaChangesEnabled.current) { Text(stringResource(R.string.cleanup_motion_convert)) }
                 }
                 TextButton(onClick = onPlay) { Text(stringResource(R.string.swipe_play_motion)) }
             }

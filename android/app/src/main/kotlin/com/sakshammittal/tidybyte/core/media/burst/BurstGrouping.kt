@@ -22,21 +22,36 @@ object BurstGrouping {
     /** The OEM group of [item] from its file name (rules 1 and 2), or null. */
     fun oemId(item: MediaItem): String? {
         if (item.isVideo) return null
-        pixel.find(item.displayName)?.let { return "burst:${item.relativePath}${it.groupValues[1]}" }
-        samsung.find(item.displayName)?.let { return "samsung:${item.relativePath}${it.groupValues[1]}" }
+        val name = item.displayName
+        if (name.length >= 13 && name.contains("BURST", ignoreCase = true)) {
+            pixel.find(name)?.let { return "burst:${item.relativePath}${it.groupValues[1]}" }
+        }
+        if (name.getOrNull(8) == '_' && name.getOrNull(15) == '_') {
+            samsung.find(name)?.let { return "samsung:${item.relativePath}${it.groupValues[1]}" }
+        }
         return null
     }
 
-    /**
-     * Every burst in [items]: OEM name groups of 2 or more frames, then the time runs of the other photos that
-     * [confirm] accepts (the dHash check of rule 3). Pass `{ false }` to get the OEM groups only.
-     */
+    /** Swipe needs only filename groups. Sort the matching frames, not every photo in the library. */
+    fun namedGroups(items: Collection<MediaItem>): List<Burst> {
+        val groups = mutableMapOf<String, MutableList<MediaItem>>()
+        for (item in items) {
+            val id = oemId(item) ?: continue
+            groups.getOrPut(id) { mutableListOf() } += item
+        }
+        return groups.mapNotNull { (id, frames) ->
+            if (frames.size < 2) return@mapNotNull null
+            frames.sortWith(captureOrder)
+            Burst(id, frames, frames.firstOrNull { it.displayName.contains("_COVER", ignoreCase = true) })
+        }.sortedWith(compareBy(captureOrder) { it.frames.first() })
+    }
+
+    /** Return the named bursts followed by confirmed time runs that use the remaining photos. */
     fun groups(items: Collection<MediaItem>, confirm: (List<MediaItem>) -> Boolean): List<Burst> {
-        val photos = items.filter { !it.isVideo }.sortedWith(captureOrder)
-        val oem = photos.groupBy(::oemId).mapNotNull { (id, frames) -> if (id != null && frames.size >= 2) id to frames else null }
-        val grouped = oem.flatMapTo(HashSet()) { (_, frames) -> frames.map { it.key } }
-        val named = oem.map { (id, frames) -> Burst(id, frames, frames.firstOrNull { it.displayName.contains("_COVER", ignoreCase = true) }) }
-        val runs = timeRuns(photos.filter { it.key !in grouped }).filter(confirm).map { Burst("run:${it.first().key}", it, null) }
+        val named = namedGroups(items)
+        val grouped = named.flatMapTo(HashSet()) { burst -> burst.frames.map { it.key } }
+        val photos = items.filter { !it.isVideo && it.key !in grouped }.sortedWith(captureOrder)
+        val runs = timeRuns(photos).filter(confirm).map { Burst("run:${it.first().key}", it, null) }
         return named + runs
     }
 
@@ -49,7 +64,7 @@ object BurstGrouping {
                 val previous = run?.last()
                 val joins = previous != null && photo.width == previous.width && photo.height == previous.height &&
                     photo.dateMs - previous.dateMs in 0..RUN_GAP_MS
-                if (joins) run!! += photo else runs += mutableListOf(photo)
+                if (joins) run += photo else runs += mutableListOf(photo)
             }
             runs.filter { it.size >= RUN_MIN }
         }

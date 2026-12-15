@@ -7,8 +7,8 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.AnimationVector2D
-import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.VectorConverter
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,6 +48,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -59,12 +59,11 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -82,8 +81,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -98,6 +97,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem as Media3MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -105,11 +105,11 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.compose.ContentFrame
 import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
-import com.sakshammittal.tidybyte.app.navigation.SessionGate
-import java.io.File
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sakshammittal.tidybyte.R
+import com.sakshammittal.tidybyte.app.navigation.SessionGate
+import com.sakshammittal.tidybyte.core.designsystem.component.LocalMediaChangesEnabled
 import com.sakshammittal.tidybyte.core.designsystem.component.MediaThumbnail
+import com.sakshammittal.tidybyte.core.designsystem.component.canvasColor
 import com.sakshammittal.tidybyte.core.designsystem.motion.SwipeMotion
 import com.sakshammittal.tidybyte.core.designsystem.theme.LocalTidyColors
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
@@ -127,6 +127,7 @@ import com.sakshammittal.tidybyte.feature.swipe.deck.stackOffset
 import com.sakshammittal.tidybyte.feature.swipe.deck.stackScale
 import com.sakshammittal.tidybyte.feature.swipe.deck.stampOpacities
 import com.sakshammittal.tidybyte.feature.swipe.deck.tiltDegrees
+import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -296,9 +297,11 @@ internal fun MotionReviewContent(
     onKeepForLater: () -> Unit = onExit,
 ) {
     Scaffold(
+        containerColor = canvasColor,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.platform_live_photos)) },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = canvasColor),
+                title = { Text(stringResource(R.string.platform_live_photos), fontWeight = FontWeight.SemiBold) },
                 navigationIcon = {
                     IconButton(onClick = onExit) { Icon(painterResource(R.drawable.ic_close), stringResource(R.string.close)) }
                 },
@@ -374,6 +377,7 @@ private fun MotionNotice.textRes(): Int = when (this) {
     is MotionNotice.NotStarted -> when (result) {
         CompressionRunner.Start.NotEnoughSpace -> R.string.there_isn_t_enough_free_space_to_compress_the_selected_photo
         CompressionRunner.Start.NotVisible -> R.string.cleanup_compression_not_visible
+        CompressionRunner.Start.DatabaseUnavailable -> R.string.platform_the_on_device_database_for_your_cleanup_history_couldn_t_be
         else -> R.string.cleanup_compression_busy
     }
 }
@@ -422,7 +426,8 @@ private fun DeckPanel(
     val flights = remember { mutableStateListOf<Flight>() }
     var cardSize by remember { mutableStateOf(Size.Zero) }
     val stackOffsetPx = with(density) { SwipeMotion.STACK_OFFSET.toPx() }
-    val canConvert = top != null && top.key in shown
+    val canChangeMedia = LocalMediaChangesEnabled.current
+    val canConvert = canChangeMedia && top != null && top.key in shown
 
     fun snapBack() {
         scope.launch { drag.animateTo(Offset.Zero, if (reduceMotion) snap() else SwipeMotion.snapBack()) }
@@ -431,7 +436,7 @@ private fun DeckPanel(
     fun commit(convert: Boolean, velocity: Offset = Offset.Zero) {
         val item = top ?: return
         val start = drag.value
-        if (!onDecide(convert)) {
+        if ((convert && !canChangeMedia) || !onDecide(convert)) {
             snapBack()
             return
         }
@@ -520,16 +525,15 @@ private fun DeckPanel(
                             .then(if (!isTop) Modifier else Modifier
                                 .clearAndSetSemantics {
                                     contentDescription = label.orEmpty()
-                                    customActions = listOf(
-                                        CustomAccessibilityAction(convertAction) { commit(true); true },
+                                    customActions = listOfNotNull(
+                                        if (canChangeMedia) CustomAccessibilityAction(convertAction) { commit(true); true } else null,
                                         CustomAccessibilityAction(keepAction) { commit(false); true },
-                                    ) + listOfNotNull(
                                         if (deck.canUndo) CustomAccessibilityAction(undoAction) { onUndo(); true } else null,
                                         onPlay?.let { play -> CustomAccessibilityAction(playAction) { play(); true } },
                                         photoRetry?.let { retry -> CustomAccessibilityAction(retryAction) { retry(); true } },
                                     )
                                 }
-                                .pointerInput(topKey, isRtl, reduceMotion) {
+                                .pointerInput(topKey, isRtl, reduceMotion, canChangeMedia) {
                                     awaitEachGesture {
                                         val down = awaitFirstDown(requireUnconsumed = false)
                                         val origin = drag.value
@@ -811,16 +815,16 @@ private fun ReviewGrid(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    DeleteOriginalsRow(deleteOriginals, enabled = !startingConversion, onChange = onDeleteOriginals)
+                    DeleteOriginalsRow(deleteOriginals, enabled = LocalMediaChangesEnabled.current && !startingConversion, onChange = onDeleteOriginals)
                 }
                 items(keys, key = { it }) { key ->
                     val item = byKey[key] ?: return@items
-                    ReviewRow(item, thumbnails, convert = deck.decisions[key] == true, enabled = !startingConversion) { onToggle(key) }
+                    ReviewRow(item, thumbnails, convert = deck.decisions[key] == true, enabled = LocalMediaChangesEnabled.current && !startingConversion) { onToggle(key) }
                 }
             }
         }
         Column(Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            Button(onClick = onConvertNow, enabled = marked > 0 && !startingConversion, modifier = Modifier.fillMaxWidth()) {
+            Button(onClick = onConvertNow, enabled = LocalMediaChangesEnabled.current && marked > 0 && !startingConversion, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.convert_now))
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {

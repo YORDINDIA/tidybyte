@@ -3,6 +3,7 @@ package com.sakshammittal.tidybyte.feature.googlephotos
 import com.sakshammittal.tidybyte.fakes.FakeGooglePhotosBackend
 import com.sakshammittal.tidybyte.feature.googlephotos.api.GooglePhotosError
 import com.sakshammittal.tidybyte.feature.googlephotos.api.PickerSession
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
@@ -13,6 +14,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Virtual time: the poll interval, the timeout, and the session delete on every way out (PRD §8 steps 3-4). */
+@OptIn(ExperimentalCoroutinesApi::class)
 class GooglePhotosPollTest {
     private val backend = FakeGooglePhotosBackend()
 

@@ -34,23 +34,38 @@ class MediaStoreRepository(
     private var cachedFolders: List<Album> = emptyList()
 
     override suspend fun query(query: MediaQuery): List<MediaItem> = withContext(Dispatchers.IO) {
-        val (selection, args) = prefilter(query)
-        volumes().flatMap { read(it, selection, args) }.filter(query::matches).sortedWith(query.sort.comparator)
+        readLibrary(query, volumes(), requireComplete = false).orEmpty()
     }
 
     override suspend fun queryForReconciliation(query: MediaQuery, requiredKeys: Collection<String>): List<MediaItem>? =
         withContext(Dispatchers.IO) {
             val mounted = volumes().toSet()
             if (!mounted.containsAll(reconciliationChunks(requiredKeys).map { it.first })) return@withContext null
-            val (selection, args) = prefilter(query)
-            val result = mutableListOf<MediaItem>()
-            for (volume in mounted) {
-                val cursor = context.contentResolver.queryFiles(volume, ITEM_COLUMNS, selection, args)
-                    ?: return@withContext null
-                cursor.use { result.addAll(it.toItems(volume)) }
-            }
-            result.filter(query::matches).sortedWith(query.sort.comparator).takeIf { volumes() == mounted }
+            readLibrary(query, mounted, requireComplete = true)?.takeIf { volumes() == mounted }
         }
+
+    /** Accumulate and sort in one buffer. A 25,000-row cursor must not create several copies of the list. */
+    private fun readLibrary(query: MediaQuery, mounted: Set<String>, requireComplete: Boolean): List<MediaItem>? {
+        val (selection, args) = prefilter(query)
+        val result = ArrayList<MediaItem>()
+        val includeAll = query == MediaQueries.all
+        for (volume in mounted) {
+            val cursor = context.contentResolver.queryFiles(volume, ITEM_COLUMNS, selection, args)
+            if (cursor == null) {
+                if (requireComplete) return null
+                continue
+            }
+            cursor.use {
+                if (includeAll) result.ensureCapacity(result.size + it.count)
+                while (it.moveToNext()) {
+                    val row = it.item(volume)
+                    if (includeAll || query.matches(row)) result.add(row)
+                }
+            }
+        }
+        result.sortWith(query.sort.comparator)
+        return result
+    }
 
     override suspend fun items(keys: Collection<String>): Map<String, MediaItem> = withContext(Dispatchers.IO) {
         readKeys(keys).flatMap { it.orEmpty() }.associateBy { it.key }
@@ -83,7 +98,8 @@ class MediaStoreRepository(
 
     override suspend fun count(): Int = withContext(Dispatchers.IO) {
         volumes().sumOf { volume ->
-            context.contentResolver.queryFiles(volume, arrayOf(MediaColumns._ID), MEDIA_SELECTION, MEDIA_ARGS)?.use { it.count } ?: 0
+            context.contentResolver.queryFiles(volume, arrayOf(MediaColumns._ID), MEDIA_SELECTION, MEDIA_ARGS)?.use { it.count }
+                ?: error("MediaStore did not return a count for $volume")
         }
     }
 
@@ -92,7 +108,10 @@ class MediaStoreRepository(
         val folders = if (cachedFolderEpoch == currentEpoch) {
             cachedFolders
         } else {
-            query(MediaQueries.all).groupBy { it.relativePath }
+            // Do not cache an empty album list when a volume did not answer.
+            val photos = queryForReconciliation(MediaQueries.all, emptyList())
+                ?: error("MediaStore could not read all album folders")
+            photos.groupBy { it.relativePath }
                 .map { (path, items) -> Album(path, albumName(path), items.size, items.first().key) }
                 .also {
                     cachedFolders = it
@@ -108,9 +127,6 @@ class MediaStoreRepository(
 
     private fun reconciliationChunks(keys: Collection<String>) =
         keyChunks(keys, keys.mapTo(mutableSetOf()) { it.substringBeforeLast(':') })
-
-    private fun read(volume: String, selection: String, args: List<String>): List<MediaItem> =
-        context.contentResolver.queryFiles(volume, ITEM_COLUMNS, selection, args)?.use { it.toItems(volume) }.orEmpty()
 
     private fun Cursor.toItems(volume: String): List<MediaItem> {
         val out = ArrayList<MediaItem>(count)
@@ -142,12 +158,12 @@ class MediaStoreRepository(
         val projection = ITEM_COLUMNS + MediaColumns.DATE_EXPIRES
         volumes().flatMap { volume ->
             context.contentResolver.queryFiles(volume, projection, MEDIA_SELECTION, MEDIA_ARGS, MediaStore.MATCH_ONLY)?.use { cursor ->
-                buildList {
+                buildList<TrashedItem> {
                     while (cursor.moveToNext()) {
                         add(TrashedItem(cursor.item(volume), if (cursor.isNull(EXPIRES_INDEX)) null else cursor.getLong(EXPIRES_INDEX)))
                     }
                 }
-            }.orEmpty()
+            } ?: error("MediaStore did not return the trash for $volume")
         }.sortedBy { it.expiresAtSec ?: Long.MAX_VALUE }
     }
 

@@ -23,9 +23,11 @@ import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.media.api.CleanupTool
 import com.sakshammittal.tidybyte.feature.storage.DASHBOARD_LIST_TAG
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
 class NavShellTest {
@@ -56,6 +58,19 @@ class NavShellTest {
         setShell()
         listOf(R.string.swipe, R.string.cleanup, R.string.storage, R.string.settings).forEach { tab(it).assertIsDisplayed() }
         tab(R.string.swipe).assertIsSelected()
+    }
+
+    @Test
+    @Config(qualifiers = "w915dp-h412dp-land-xhdpi")
+    fun landscapeLeavesRoomForThePhotoAndKeepsAllFourTabsReachable() {
+        setShell()
+        val bounds = listOf(R.string.swipe, R.string.cleanup, R.string.storage, R.string.settings).map {
+            tab(it).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        }
+        bounds.zipWithNext().forEach { (first, next) ->
+            assertTrue("tabs stack vertically beside the photo", first.bottom <= next.top)
+        }
+        tab(R.string.settings).performClick().assertIsSelected()
     }
 
     @Test

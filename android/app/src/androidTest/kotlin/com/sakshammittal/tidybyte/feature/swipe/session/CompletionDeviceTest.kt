@@ -138,8 +138,12 @@ class CompletionDeviceTest {
                 assertEquals(marked.map { it.id to 1 }.toSet(), rows.map { it.id to it.trashed }.toSet())
             } finally {
                 withContext(Dispatchers.Main) { vm.viewModelScope.cancel() }
-                engine.restore(marked)
+                val notice = (vm.notice as? SessionNotice.Deleted)?.outcome?.notice
+                if (notice != null) vm.restore(notice).join()
                 engine.reverseMoves(filed.map { it.key })
+                val keys = seeds.map { it.key }
+                assertEquals("the original five photos returned to their album", keys.toSet(),
+                    media.items(keys).values.filter { it.relativePath == "Pictures/TBSeed/Bulk/" }.map { it.key }.toSet())
             }
         }
     }

@@ -1,14 +1,14 @@
 package com.sakshammittal.tidybyte.feature.access
 
-import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
-import androidx.compose.ui.tooling.preview.Preview
 import android.content.res.Configuration
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,13 +16,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,14 +28,21 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.sakshammittal.tidybyte.R
+import com.sakshammittal.tidybyte.core.designsystem.component.Panel
+import com.sakshammittal.tidybyte.core.designsystem.component.PhotoStack
+import com.sakshammittal.tidybyte.core.designsystem.component.TonalIcon
+import com.sakshammittal.tidybyte.core.designsystem.component.canvasColor
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
+import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.platform.PermissionAsk
 import java.text.NumberFormat
 
@@ -54,7 +59,19 @@ fun PermissionPage(
     modifier: Modifier = Modifier,
 ) {
     val forever = ask == PermissionAsk.DeniedForever
-    CenteredPage(if (forever) R.drawable.ic_shield_lock else R.drawable.ic_photo_library, modifier) {
+    CenteredPage(
+        icon = if (forever) R.drawable.ic_shield_lock else R.drawable.ic_photo_library,
+        modifier = modifier,
+        primaryAction = {
+            Button(
+                onClick = if (forever) onOpenSettings else onAllow,
+                enabled = forever || !requesting,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            ) {
+                Text(stringResource(if (forever) R.string.open_settings else R.string.allow_access), textAlign = TextAlign.Center)
+            }
+        },
+    ) {
         Title(stringResource(if (forever) R.string.photo_access_is_off else R.string.tidybyte_needs_your_photos))
         Body(
             stringResource(
@@ -67,13 +84,6 @@ fun PermissionPage(
         )
         Capabilities()
         if (forever) Body(stringResource(R.string.platform_in_settings_tap_photos_and_choose_full_access))
-        if (forever) {
-            Button(onClick = onOpenSettings, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.open_settings)) }
-        } else {
-            Button(onClick = onAllow, enabled = !requesting, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.allow_access))
-            }
-        }
     }
 }
 
@@ -86,8 +96,8 @@ fun SelectPhotosPage(onSelect: () -> Unit, onOpenSettings: () -> Unit, onRetry: 
     CenteredPage(R.drawable.ic_photo_library, modifier) {
         Title(stringResource(R.string.no_photos_shared_yet))
         Body(stringResource(R.string.platform_tidybyte_has_permission_to_see_some_of_your_photos_but_none))
-        Button(onClick = onSelect, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.access_select_photos)) }
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        Button(onClick = onSelect, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.access_select_photos)) }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.CenterHorizontally)) {
             TextButton(onClick = onOpenSettings) { Text(stringResource(R.string.open_settings)) }
             TextButton(onClick = onRetry) { Text(stringResource(R.string.try_again)) }
         }
@@ -103,7 +113,7 @@ fun NoPhotosFoundPage(onOpenSettings: () -> Unit, onRetry: () -> Unit, modifier:
     CenteredPage(R.drawable.ic_photo_library, modifier) {
         Title(stringResource(R.string.no_photos_found))
         Body(stringResource(R.string.platform_tidybyte_has_full_photo_access_but_the_library_returned_no_p))
-        Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+        Panel {
             Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
                 listOf(
                     R.string.platform_open_the_photos_app_and_check_that_your_photos_are_still_the,
@@ -121,35 +131,45 @@ fun NoPhotosFoundPage(onOpenSettings: () -> Unit, onRetry: () -> Unit, modifier:
                 }
             }
         }
-        Button(onClick = onOpenSettings, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.open_settings)) }
+        Button(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.open_settings)) }
         TextButton(onClick = onRetry) { Text(stringResource(R.string.try_again)) }
     }
 }
 
-/** A bare glyph and centered copy that scrolls when the font is large, centered when it fits. */
+/** Let the explanation scroll on short screens. Keep the permission action within reach. */
 @Composable
-private fun CenteredPage(@DrawableRes icon: Int, modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
-    BoxWithConstraints(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-        val minHeight = maxHeight
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .heightIn(min = minHeight),
-            contentAlignment = Alignment.Center,
+private fun CenteredPage(
+    @DrawableRes icon: Int,
+    modifier: Modifier,
+    primaryAction: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    BoxWithConstraints(modifier.fillMaxSize().background(canvasColor).windowInsetsPadding(WindowInsets.safeDrawing)) {
+        val showArt = maxHeight >= 560.dp && LocalDensity.current.fontScale < 1.5f
+        Column(
+            Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
         ) {
             Column(
-                Modifier.widthIn(max = 560.dp).padding(horizontal = Spacing.xxl, vertical = Spacing.xxl),
+                Modifier.weight(1f, fill = false).widthIn(max = 560.dp).fillMaxWidth()
+                    .verticalScroll(rememberScrollState()).padding(Spacing.xxl),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(Spacing.lg),
             ) {
-                Icon(
-                    painterResource(icon),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(72.dp),
-                )
+                if (showArt) {
+                    if (icon == R.drawable.ic_photo_library) PhotoStack(width = 124.dp)
+                    else TonalIcon(icon, diameter = 96.dp)
+                }
                 content()
+            }
+            if (primaryAction != null) {
+                Box(
+                    Modifier.widthIn(max = 560.dp).fillMaxWidth()
+                        .padding(start = Spacing.xxl, end = Spacing.xxl, top = Spacing.sm, bottom = Spacing.lg),
+                ) {
+                    primaryAction()
+                }
             }
         }
     }
@@ -159,6 +179,7 @@ private fun CenteredPage(@DrawableRes icon: Int, modifier: Modifier, content: @C
 private fun Title(text: String) = Text(
     text,
     style = MaterialTheme.typography.headlineSmall,
+    fontWeight = FontWeight.Bold,
     textAlign = TextAlign.Center,
     modifier = Modifier.semantics { heading() },
 )
@@ -171,10 +192,10 @@ private fun Body(text: String) = Text(
     textAlign = TextAlign.Center,
 )
 
-/** What the access is for (iOS `capabilitiesCard`): four bare glyphs on one tonal surface. */
+/** What the access is for (iOS `capabilitiesCard`): one row per capability. */
 @Composable
 private fun Capabilities() {
-    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+    Panel {
         Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
             Capability(R.drawable.ic_content_copy, R.string.find_exact_and_near_duplicate_photos)
             Capability(R.drawable.ic_blur_on, R.string.spot_blurry_dark_and_overexposed_shots)
@@ -187,7 +208,7 @@ private fun Capabilities() {
 @Composable
 private fun Capability(@DrawableRes icon: Int, text: Int) {
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md), verticalAlignment = Alignment.CenterVertically) {
-        Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+        TonalIcon(icon, diameter = 34.dp)
         Text(stringResource(text), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
     }
 }

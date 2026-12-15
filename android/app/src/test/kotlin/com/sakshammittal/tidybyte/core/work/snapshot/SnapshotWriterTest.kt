@@ -8,6 +8,7 @@ import com.sakshammittal.tidybyte.fakes.mediaItem
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -21,6 +22,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class SnapshotWriterTest {
     @get:Rule val tmp = TemporaryFolder()
     private val f by lazy { SnapshotFixture(tmp.root) }

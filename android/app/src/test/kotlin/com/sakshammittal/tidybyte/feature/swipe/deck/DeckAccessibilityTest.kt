@@ -3,9 +3,11 @@ package com.sakshammittal.tidybyte.feature.swipe.deck
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
@@ -40,6 +42,19 @@ class DeckAccessibilityTest {
         composeRule.runAction("Undo")
         assertEquals(listOf(1L to DeckAction.Keep, 2L to DeckAction.Skip), harness.decisions)
         assertEquals(2L, harness.queue.first().id)
+    }
+
+    @Test
+    @Config(qualifiers = "w915dp-h412dp-land-xhdpi")
+    fun landscapeKeepsFiveActionsAndGivesMostOfTheHeightToThePhoto() {
+        val harness = DeckHarness(listOf(mediaItem(1)))
+        composeRule.setContent { TidyTheme { harness.Deck() } }
+        val deck = composeRule.onNodeWithTag(DECK).fetchSemanticsNode().boundsInRoot
+        val card = composeRule.topCard().fetchSemanticsNode().boundsInRoot
+        assertTrue("the photo should use at least three quarters of the deck", card.height >= deck.height * 0.75f)
+        listOf("Delete", "Skip", "Undo", "Add to Album", "Keep").forEach {
+            composeRule.onNodeWithContentDescription(it).assertIsDisplayed()
+        }
     }
 
     @Test

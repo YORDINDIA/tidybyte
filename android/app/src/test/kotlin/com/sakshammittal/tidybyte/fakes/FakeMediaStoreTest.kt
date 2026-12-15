@@ -1,9 +1,9 @@
 package com.sakshammittal.tidybyte.fakes
 
 import android.content.Context
+import android.os.Bundle
 import android.provider.MediaStore
 import android.provider.MediaStore.MediaColumns
-import androidx.core.os.bundleOf
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
@@ -18,7 +18,7 @@ class FakeMediaStoreTest {
     private fun ids(volume: String, matchTrashed: Int) = resolver.query(
         MediaStore.Files.getContentUri(volume),
         arrayOf(MediaColumns._ID),
-        bundleOf(MediaStore.QUERY_ARG_MATCH_TRASHED to matchTrashed),
+        Bundle().apply { putInt(MediaStore.QUERY_ARG_MATCH_TRASHED, matchTrashed) },
         null,
     )!!.use { c -> buildList { while (c.moveToNext()) add(c.getLong(0)) } }
 

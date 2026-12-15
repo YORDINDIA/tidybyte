@@ -15,8 +15,8 @@ import com.sakshammittal.tidybyte.core.work.compression.Encoder
 import com.sakshammittal.tidybyte.feature.cleanup.common.CompressionRow
 import com.sakshammittal.tidybyte.feature.cleanup.common.CompressionSession
 import com.sakshammittal.tidybyte.feature.cleanup.common.ItemSort
-import com.sakshammittal.tidybyte.feature.cleanup.common.KeepReason
 import com.sakshammittal.tidybyte.feature.cleanup.common.ItemToolViewModel
+import com.sakshammittal.tidybyte.feature.cleanup.common.KeepReason
 import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -31,6 +31,10 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+/** A still already exists in both cases. Removing the copy clears the Kept row and allows a new conversion. */
+internal val CompressionRow?.hasStill: Boolean
+    get() = this == CompressionRow.Completed || this is CompressionRow.KeptOriginal && reason == KeepReason.BothVersions
 
 /**
  * Motion Photos (AND-34, iOS `LivePhotosConverterViewModel`). The list is a name-rule query, and the parser confirms each
@@ -82,9 +86,9 @@ class MotionPhotoViewModel(
             val removed = HashSet<String>()
             rows.collect { current ->
                 complete(current.filterValues { it == CompressionRow.Completed }.keys)
-                val saved = current.filterValues { it == CompressionRow.Completed ||
-                    it == CompressionRow.KeptOriginal(KeepReason.BothVersions) }.keys - removed
+                val saved = current.filterValues { it.hasStill }.keys - removed
                 if (saved.isNotEmpty()) {
+                    deselectAll(items.value.orEmpty().filter { it.key in saved })
                     val converted = saved.intersect(compression.alreadyCompressed())
                     if (converted.isNotEmpty()) {
                         removed += converted
@@ -107,9 +111,14 @@ class MotionPhotoViewModel(
         handle[DELETE] = value
     }
 
+    override fun isKept(key: String) = super.isKept(key) || rows.value[key].hasStill
+
     /** Converts [selected]. An item the parser has not confirmed, or that is already converted, is left out. */
     fun convert(selected: List<MediaItem>) {
-        session.start(selected.filter { it.key in confirmed.value && !isKept(it.key) }, encoder, deleteOriginals.value)
+        val candidates = selected.filter { it.key in confirmed.value && !isKept(it.key) }
+        if (candidates.isEmpty()) return
+        val saved = rows.value.filterValues { it.hasStill }
+        session.start(candidates, encoder, deleteOriginals.value, settled = saved)
     }
 
     /** Convert All: every listed item. */

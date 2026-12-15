@@ -34,4 +34,5 @@
     <string name="swipe_album_chat_warning">இந்தக் கோப்பு %s-க்குச் சொந்தமானது. நகர்த்திய பின் அரட்டை இதை இல்லாததாகக் காட்டலாம்.</string>
     <string name="swipe_motion_keep_it_convert_off">இதை வைத்திருக்கலாம். இது தெரியும் வரை மாற்றுதல் முடக்கப்பட்டுள்ளது.</string>
     <string name="swipe_cant_undo_photo">அந்தப் புகைப்படத்தை இனி மீளச் செய்ய முடியாது.</string>
+    <string name="swipe_review_by">வடிகட்டியைத் தேர்ந்தெடுக்கவும்</string>
 </resources>

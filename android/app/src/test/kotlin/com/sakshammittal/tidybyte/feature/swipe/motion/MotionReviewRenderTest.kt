@@ -2,6 +2,7 @@ package com.sakshammittal.tidybyte.feature.swipe.motion
 
 import android.content.Context
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -12,6 +13,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
+import com.sakshammittal.tidybyte.core.designsystem.component.LocalMediaChangesEnabled
 import com.sakshammittal.tidybyte.core.designsystem.motion.SwipeMotion
 import com.sakshammittal.tidybyte.core.designsystem.theme.LocalTidyColors
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyColors
@@ -27,7 +29,7 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
@@ -93,32 +95,35 @@ class MotionReviewRenderTest {
         reviewKeys: List<String>,
         calls: Calls,
         items: Map<String, MediaItem> = this.items,
+        canChangeMedia: Boolean = true,
         onShown: (String, Boolean) -> Unit = { _, _ -> },
     ) {
         composeRule.setContent {
-            TidyTheme(appearance) {
-                MotionReviewContent(
-                    deck = deck,
-                    review = review,
-                    reviewKeys = reviewKeys,
-                    items = items,
-                    shown = shown,
-                    deleteOriginals = true,
-                    thumbnails = thumbnails,
-                    reduceMotion = true,
-                    snackbar = SnackbarHostState(),
-                    onExit = {},
-                    onDecide = { convert -> calls.decided += convert; calls.decideAccepts },
-                    onUndo = {},
-                    onShown = onShown,
-                    onOpenReview = { calls.opened++ },
-                    onResume = {},
-                    onToggle = { calls.toggled += it },
-                    onDeleteOriginals = {},
-                    onConvertNow = { calls.convertNow++ },
-                    onDiscard = {},
-                    onStartOver = { calls.startOver++ },
-                )
+            CompositionLocalProvider(LocalMediaChangesEnabled provides canChangeMedia) {
+                TidyTheme(appearance) {
+                    MotionReviewContent(
+                        deck = deck,
+                        review = review,
+                        reviewKeys = reviewKeys,
+                        items = items,
+                        shown = shown,
+                        deleteOriginals = true,
+                        thumbnails = thumbnails,
+                        reduceMotion = true,
+                        snackbar = SnackbarHostState(),
+                        onExit = {},
+                        onDecide = { convert -> calls.decided += convert; calls.decideAccepts },
+                        onUndo = {},
+                        onShown = onShown,
+                        onOpenReview = { calls.opened++ },
+                        onResume = {},
+                        onToggle = { calls.toggled += it },
+                        onDeleteOriginals = {},
+                        onConvertNow = { calls.convertNow++ },
+                        onDiscard = {},
+                        onStartOver = { calls.startOver++ },
+                    )
+                }
             }
         }
     }
@@ -233,6 +238,30 @@ class MotionReviewRenderTest {
         button(string(R.string.convert)).assertIsEnabled().performClick()
         button(string(R.string.keep_2)).assertIsEnabled().performClick()
         assertEquals(listOf(true, false), calls.decided)
+    }
+
+    @Test fun readOnlyModeAllowsKeepWithoutConversion() {
+        val calls = Calls()
+        content(
+            Appearance.Light, fresh, review = false, shown = setOf(keys[0]), reviewKeys = emptyList(),
+            calls = calls, canChangeMedia = false,
+        )
+        button(string(R.string.convert)).assertIsNotEnabled()
+        val actions = composeRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions))
+            .fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        assertTrue(actions.none { it.label == string(R.string.convert) })
+        button(string(R.string.keep_2)).assertIsEnabled().performClick()
+        assertEquals(listOf(false), calls.decided)
+    }
+
+    @Test fun readOnlyModeBlocksPreviouslyMarkedConversions() {
+        val calls = Calls()
+        content(
+            Appearance.Light, finished, review = true, shown = emptySet(), reviewKeys = listOf(keys[0], keys[2]),
+            calls = calls, canChangeMedia = false,
+        )
+        button(string(R.string.convert_now)).assertIsNotEnabled()
+        assertEquals(0, calls.convertNow)
     }
 
     @Test fun aRefusedConvertIsReportedBack() {

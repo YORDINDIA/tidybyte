@@ -25,6 +25,7 @@
     <string name="cleanup_motion_explainer">TidyByte প্রতিটি মোশন ফটোর একটি নতুন, স্থির কপি ভিডিও ছাড়া সংরক্ষণ করে এবং মূলটি রাখে।</string>
     <string name="cleanup_motion_empty">আপনার লাইব্রেরিতে কোনও মোশন ফটো নেই।</string>
     <string name="cleanup_motion_convert">রূপান্তর করুন</string>
-    <string name="cleanup_motion_saves_x">%1$s বাঁচায়</string>
+    <string name="cleanup_motion_video_size">ভিডিও · %1$s</string>
     <string name="cleanup_motion_close">বন্ধ করুন</string>
+    <string name="cleanup_estimate_info">কতটা জায়গা খালি হবে তার হিসাব</string>
 </resources>

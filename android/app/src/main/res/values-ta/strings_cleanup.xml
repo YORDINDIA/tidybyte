@@ -25,6 +25,7 @@
     <string name="cleanup_motion_explainer">TidyByte ஒவ்வொரு மோஷன் புகைப்படத்தின் வீடியோ இல்லாத புதிய, நிலையான நகலைச் சேமித்து, மூலத்தை வைத்திருக்கும்.</string>
     <string name="cleanup_motion_empty">உங்கள் நூலகத்தில் மோஷன் புகைப்படங்கள் எதுவும் இல்லை.</string>
     <string name="cleanup_motion_convert">மாற்று</string>
-    <string name="cleanup_motion_saves_x">%1$s சேமிக்கும்</string>
+    <string name="cleanup_motion_video_size">வீடியோ · %1$s</string>
     <string name="cleanup_motion_close">மூடு</string>
+    <string name="cleanup_estimate_info">இடச் சேமிப்பைக் கணக்கிடும் முறை</string>
 </resources>

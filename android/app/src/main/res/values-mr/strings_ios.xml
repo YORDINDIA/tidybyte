@@ -15,7 +15,7 @@
     <string name="x_of_n_reviewed">%1$s पैकी %2$d पुनरावलोकन केले</string>
     <string name="x_total">%s एकूण</string>
     <string name="x_used">%s वापरले</string>
-    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%s TidyByte सोबत: एक खाजगी, डिव्हाइसवर चालणारे फोटो क्लीनअप अ‍ॅप. %s</string>
+    <string name="x_with_tidybyte_a_private_on_device_photo_cleanup_app_x">%1$s TidyByte सोबत: एक खाजगी, डिव्हाइसवर चालणारे फोटो क्लीनअप अ‍ॅप. %2$s</string>
     <plurals name="x_n_items_cleaned">
         <item quantity="one">%1$s · %2$d आयटम स्वच्छ केला</item>
         <item quantity="other">%1$s · %2$d आयटम स्वच्छ केले</item>
@@ -105,9 +105,9 @@
         <item quantity="one">%d मेगाबाइट</item>
         <item quantity="other">%d मेगाबाइट</item>
     </plurals>
-    <string name="n_of_n">%1$d पैकी %2$d</string>
+    <string name="n_of_n">%2$d पैकी %1$d</string>
     <string name="n_of_n_items_couldn_t_be_prepared_to_share">%1$d आयटम (एकूण %2$d पैकी) शेअर करण्यासाठी तयार करता आले नाहीत.</string>
-    <string name="n_of_n_reviewed">%1$d पैकी %2$d पुनरावलोकन केले</string>
+    <string name="n_of_n_reviewed">%2$d पैकी %1$d पुनरावलोकन केले</string>
     <string name="n_percent">%d टक्के</string>
     <plurals name="n_photo_could_not_be_analyzed">
         <item quantity="one">%d फोटोचे विश्लेषण करता आले नाही.</item>
@@ -602,7 +602,7 @@
     <string name="other">इतर</string>
     <string name="out_of_focus_poorly_lit">फोकसबाहेर आणि कमी प्रकाशातील</string>
     <string name="overexposed">खूप तेजस्वी</string>
-    <string name="page_n_of_n">पृष्ठ %1$d पैकी %2$d</string>
+    <string name="page_n_of_n">पृष्ठ %1$d / %2$d</string>
     <string name="pause">थांबवा</string>
     <string name="paused">थांबवले आहे</string>
     <string name="paused_while_this_device_cools_down">डिव्हाइस थंड होईपर्यंत थांबवले आहे</string>

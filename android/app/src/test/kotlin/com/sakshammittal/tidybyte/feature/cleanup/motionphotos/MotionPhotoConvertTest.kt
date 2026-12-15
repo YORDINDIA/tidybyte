@@ -167,6 +167,28 @@ class MotionPhotoConvertTest {
         assertTrue(f.mutations.calls.isEmpty())
     }
 
+    @Test
+    fun convertAllSkipsPhotosWhoseStillWasKeptAndClearsTheirSelection() {
+        val (first, second) = runBlocking { f.seed(motion(1, "PXL_1.MP.jpg"), motion(2, "PXL_2.MP.jpg")) }
+        listOf(first, second).forEach { analysis.motionPhotos[it.key] = info(3_200_000) }
+        val runner = f.runner()
+        val vm = model(runner, optIn = false)
+        until { vm.visible.value?.size == 2 }
+        vm.toggle(first)
+        vm.convert(listOf(first))
+        runBlocking { f.settle(runner) }
+        until { vm.rows.value[first.key].hasStill && vm.selection.value.keys.isEmpty() }
+        vm.toggle(first)
+        assertTrue(vm.selection.value.keys.isEmpty())
+        vm.convertAll()
+        runBlocking { f.settle(runner) }
+        until { vm.rows.value[second.key].hasStill }
+        assertTrue(vm.rows.value[first.key].hasStill)
+        vm.convertAll()
+        assertEquals(listOf(first.key, second.key), encoder.calls)
+        assertTrue(f.mutations.calls.isEmpty())
+    }
+
     /** SAFE-08: a declined trash keeps the original and the row offers Retry, which asks for the consent again. */
     @Test
     fun aDeclinedTrashKeepsTheOriginalAndRetryTrashesIt() {

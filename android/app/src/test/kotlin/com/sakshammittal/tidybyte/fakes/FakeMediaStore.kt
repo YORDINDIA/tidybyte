@@ -57,7 +57,8 @@ class FakeMediaStore : ContentProvider() {
                 "${MediaColumns.WIDTH} INTEGER, ${MediaColumns.HEIGHT} INTEGER, ${MediaColumns.ORIENTATION} INTEGER, " +
                 "${MediaColumns.DURATION} INTEGER, ${MediaColumns.IS_FAVORITE} INTEGER, " +
                 "${MediaColumns.GENERATION_MODIFIED} INTEGER, ${MediaColumns.IS_PENDING} INTEGER DEFAULT 0, " +
-                "${MediaColumns.IS_TRASHED} INTEGER DEFAULT 0, PRIMARY KEY (${MediaColumns.VOLUME_NAME}, ${MediaColumns._ID}))",
+                "${MediaColumns.IS_TRASHED} INTEGER DEFAULT 0, ${MediaColumns.DATE_EXPIRES} INTEGER, " +
+                "PRIMARY KEY (${MediaColumns.VOLUME_NAME}, ${MediaColumns._ID}))",
         )
     }
 

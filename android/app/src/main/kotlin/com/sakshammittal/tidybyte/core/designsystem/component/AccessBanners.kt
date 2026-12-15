@@ -1,7 +1,5 @@
 package com.sakshammittal.tidybyte.core.designsystem.component
 
-import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
-import androidx.compose.ui.tooling.preview.Preview
 import android.content.res.Configuration
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
@@ -11,9 +9,8 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -21,15 +18,16 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.designsystem.theme.LocalTidyColors
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
+import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 
 /**
  * The partial-access notice (iOS `LimitedLibraryBanner`, PRD §1.4): first on Swipe home and on each tool. [firstTime]
@@ -95,28 +93,23 @@ fun MovesWaitingBanner(
         Actions {
             if (queued > 0) TextButton(onClick = onDiscard) { Text(stringResource(R.string.discard)) }
             if (failed > 0) {
-                FilledTonalButton(onClick = onRetry) { Text(stringResource(R.string.try_again)) }
+                FilledTonalButton(onClick = onRetry, enabled = LocalMediaChangesEnabled.current) { Text(stringResource(R.string.try_again)) }
             } else {
-                FilledTonalButton(onClick = onMoveNow) { Text(stringResource(R.string.access_move_now)) }
+                FilledTonalButton(onClick = onMoveNow, enabled = LocalMediaChangesEnabled.current) { Text(stringResource(R.string.access_move_now)) }
             }
         }
     }
 }
 
-/** A tonal surface with a bare leading glyph: no tile, no border, no shadow. */
+/** An inline notice with a distinct action area. */
 @Composable
 private fun Banner(@DrawableRes icon: Int, modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(Spacing.xl), color = panelColor) {
         Row(
             Modifier.padding(start = Spacing.lg, top = Spacing.lg, end = Spacing.lg, bottom = Spacing.sm),
             horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            Icon(
-                painterResource(icon),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(24.dp),
-            )
+            TonalIcon(icon, diameter = 36.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs), content = content)
         }
     }

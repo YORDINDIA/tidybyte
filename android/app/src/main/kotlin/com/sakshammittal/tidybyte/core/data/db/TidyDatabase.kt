@@ -35,5 +35,8 @@ abstract class TidyDatabase : RoomDatabase() {
     companion object {
         fun build(context: Context): TidyDatabase =
             Room.databaseBuilder(context, TidyDatabase::class.java, "tidybyte.db").build()
+
+        fun buildInMemory(context: Context): TidyDatabase =
+            Room.inMemoryDatabaseBuilder(context, TidyDatabase::class.java).build()
     }
 }

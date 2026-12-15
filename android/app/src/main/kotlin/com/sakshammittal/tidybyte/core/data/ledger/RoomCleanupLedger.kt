@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
@@ -36,6 +37,7 @@ class RoomCleanupLedger(
     private val prefs: Preferences,
     private val nowMs: () -> Long = System::currentTimeMillis,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
+    private val readOnly: Boolean = false,
 ) : CleanupLedger {
     // One cache writer at a time: the read-add-write of record and the reconcile of summary must not interleave.
     private val cacheLock = Mutex()
@@ -44,6 +46,7 @@ class RoomCleanupLedger(
     override val lastDeletion: StateFlow<DeletionNotice?> = notice.asStateFlow()
 
     override suspend fun record(kind: CleanupKind, itemCount: Int, freedBytes: Long, atMs: Long) {
+        if (readOnly) return
         require(itemCount >= 0 && freedBytes >= 0) { "Pass non-negative amounts" }
         val sign = if (kind == CleanupKind.Restored) -1 else 1
         val row = CleanupActivityRecord(kind = kind, itemCount = sign * itemCount, freedBytes = sign * freedBytes, recordedAt = atMs)
@@ -72,7 +75,7 @@ class RoomCleanupLedger(
         atMs: Long,
         restoreItems: List<MediaItem>,
     ) {
-        if (items.isEmpty()) return
+        if (readOnly || items.isEmpty()) return
         val deleted = DeletionNotice(kind, items.toList(), restoreItems.toList())
         // A StateFlow keeps the old instance when the new one is equal; clear first so dismiss(old) cannot hide this one.
         notice.value = null
@@ -84,7 +87,10 @@ class RoomCleanupLedger(
      * Each emission also re-saves the cached totals from the rows, as iOS `refreshCache` does, so the widget
      * picks up compression savings. When a read fails, the cache is kept and the summary carries it.
      */
-    override val summary: Flow<LedgerSummary> =
+    override val summary: Flow<LedgerSummary> = if (readOnly) {
+        // An empty fallback database says nothing about the totals on disk.
+        flow { emit(cachedSummary()) }
+    } else {
         combine(ledgerDao.all(), compressionDao.completed()) { rows, compressions ->
             val events = rows.map { LedgerEvent(it.kind, it.itemCount, it.freedBytes, it.recordedAt) } +
                 compressions.map { LedgerEvent(kindOf(it.mediaType), 1, it.savedBytes, it.compressedAt) }
@@ -93,13 +99,14 @@ class RoomCleanupLedger(
             .onEach { saveTotals(it) }
             .catch { error ->
                 if (error !is SQLiteException) throw error
-                emit(
-                    LedgerSummary(
-                        lifetimeFreedBytes = prefs.get(PrefKeys.lifetimeFreedBytes) ?: 0L,
-                        lifetimeItemCount = prefs.get(PrefKeys.lifetimeItemCount) ?: 0,
-                    ).floored(),
-                )
+                emit(cachedSummary())
             }
+    }
+
+    private suspend fun cachedSummary() = LedgerSummary(
+        lifetimeFreedBytes = prefs.get(PrefKeys.lifetimeFreedBytes) ?: 0L,
+        lifetimeItemCount = prefs.get(PrefKeys.lifetimeItemCount) ?: 0,
+    ).floored()
 
     override fun dismissDeletion(notice: DeletionNotice?) {
         this.notice.update { if (notice == null || it === notice) null else it }

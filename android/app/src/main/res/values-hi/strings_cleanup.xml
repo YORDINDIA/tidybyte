@@ -25,6 +25,7 @@
     <string name="cleanup_motion_explainer">TidyByte हर मोशन फ़ोटो की एक नई, स्थिर कॉपी बिना वीडियो के सहेजता है और मूल रखता है।</string>
     <string name="cleanup_motion_empty">आपकी लाइब्रेरी में कोई मोशन फ़ोटो नहीं है।</string>
     <string name="cleanup_motion_convert">कन्वर्ट करें</string>
-    <string name="cleanup_motion_saves_x">%1$s बचाता है</string>
+    <string name="cleanup_motion_video_size">वीडियो · %1$s</string>
     <string name="cleanup_motion_close">बंद करें</string>
+    <string name="cleanup_estimate_info">बचत का अनुमान कैसे लगाया जाता है</string>
 </resources>

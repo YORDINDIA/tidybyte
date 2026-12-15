@@ -5,6 +5,7 @@ import android.os.Parcel
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.core.data.api.CleanupKind
+import com.sakshammittal.tidybyte.core.media.api.MediaRepository
 import com.sakshammittal.tidybyte.core.media.api.TrashedItem
 import com.sakshammittal.tidybyte.core.media.delete.CleanupDeleteFlow
 import com.sakshammittal.tidybyte.fakes.FakeAccessRepository
@@ -52,7 +53,7 @@ class RecentlyDeletedTest {
     private fun viewModel(
         handle: SavedStateHandle = SavedStateHandle(),
         trash: List<TrashedItem> = trashed,
-        media: FakeMediaRepository = FakeMediaRepository(trash.map { it.item }).apply { trashed = trash },
+        media: MediaRepository = FakeMediaRepository(trash.map { it.item }).apply { trashed = trash },
     ): RecentlyDeletedViewModel {
         val flow = CleanupDeleteFlow(media, FakeAccessRepository(), mutations, ledger)
         val vm = RecentlyDeletedViewModel(
@@ -75,6 +76,33 @@ class RecentlyDeletedTest {
         }
         fail("State never matched: ${state.value}")
         error("unreachable")
+    }
+
+    @Test
+    fun aFailedTrashReadCanBeRetriedWithoutLosingSelection() {
+        val seed = FakeMediaRepository(trashed.map { it.item })
+        var failed = true
+        val media = object : MediaRepository by seed {
+            override suspend fun trashed(): List<TrashedItem> {
+                if (failed) error("MediaStore unavailable")
+                return this@RecentlyDeletedTest.trashed
+            }
+        }
+        val vm = viewModel(media = media)
+        vm.await { it.readFailed && !it.loaded }
+        failed = false
+        vm.retry()
+        vm.await { it.loaded && !it.readFailed && it.rows.size == 3 }
+        vm.toggle(one.key)
+        vm.await { one.key in it.selected }
+        failed = true
+        runBlocking { seed.emitChange() }
+        vm.await { it.readFailed }
+        vm.restoreSelected()
+        failed = false
+        vm.retry()
+        assertEquals(setOf(one.key), vm.await { it.loaded }.selected)
+        assertTrue(mutations.calls.isEmpty())
     }
 
     @Test

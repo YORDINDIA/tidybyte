@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.designsystem.theme.LocalTidyColors
@@ -40,20 +41,20 @@ fun DeleteActionBar(count: Int, bytes: Long?, onDelete: () -> Unit, modifier: Mo
     } else {
         pluralStringResource(R.plurals.designsystem_delete_n_size, count, count, Formatters.fileSize(LocalContext.current, bytes))
     }
-    Surface(modifier, color = MaterialTheme.colorScheme.surfaceContainer) {
+    Surface(modifier, color = panelColor) {
         Button(
             onClick = onDelete,
-            enabled = count > 0,
+            enabled = count > 0 && LocalMediaChangesEnabled.current,
             colors = ButtonDefaults.buttonColors(containerColor = tidy.deleteFill, contentColor = tidy.onFill),
             modifier = Modifier
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
-                .padding(horizontal = Spacing.lg, vertical = Spacing.md)
+                .padding(horizontal = Spacing.lg, vertical = Spacing.sm)
                 .fillMaxWidth()
-                .heightIn(min = 48.dp),
+                .heightIn(min = 52.dp),
         ) {
             Icon(painterResource(R.drawable.ic_delete), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
             Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-            Text(label)
+            Text(label, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
         }
     }
 }

@@ -34,4 +34,5 @@
     <string name="swipe_album_chat_warning">ഈ ഫയൽ %s-ന്റേതാണ്. നീക്കിയ ശേഷം ചാറ്റ് ഇത് കാണാതായതായി കാണിച്ചേക്കാം.</string>
     <string name="swipe_motion_keep_it_convert_off">നിങ്ങൾക്ക് ഇത് നിലനിർത്താം. ഇത് കാണുന്നതുവരെ കൺവേർട്ട് ഓഫാണ്.</string>
     <string name="swipe_cant_undo_photo">ആ ഫോട്ടോ ഇനി പഴയപടിയാക്കാനാകില്ല.</string>
+    <string name="swipe_review_by">ഫിൽട്ടർ തിരഞ്ഞെടുക്കുക</string>
 </resources>

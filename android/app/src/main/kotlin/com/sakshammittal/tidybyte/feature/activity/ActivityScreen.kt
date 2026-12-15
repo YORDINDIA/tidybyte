@@ -13,7 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,12 +22,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -35,13 +39,18 @@ import com.sakshammittal.tidybyte.core.data.api.CleanupKind
 import com.sakshammittal.tidybyte.core.data.api.CleanupLedger
 import com.sakshammittal.tidybyte.core.data.api.LedgerEvent
 import com.sakshammittal.tidybyte.core.data.api.LedgerSummary
-import com.sakshammittal.tidybyte.core.designsystem.titleRes
+import com.sakshammittal.tidybyte.core.designsystem.component.DetailPanel
 import com.sakshammittal.tidybyte.core.designsystem.component.EmptyState
+import com.sakshammittal.tidybyte.core.designsystem.component.LoadingState
+import com.sakshammittal.tidybyte.core.designsystem.component.RowDivider
+import com.sakshammittal.tidybyte.core.designsystem.component.SectionTitle
+import com.sakshammittal.tidybyte.core.designsystem.component.SummaryPanel
 import com.sakshammittal.tidybyte.core.designsystem.component.ToolScaffold
 import com.sakshammittal.tidybyte.core.designsystem.component.ToolState
 import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
 import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
+import com.sakshammittal.tidybyte.core.designsystem.titleRes
 import com.sakshammittal.tidybyte.core.platform.Formatters
 
 /** Activity and savings (AND-39). The ViewModel is made here from the ledger the caller passes. */
@@ -66,6 +75,7 @@ fun ActivityContent(state: ActivityState, onBack: () -> Unit) {
         title = title,
         state = toolState,
         onBack = onBack,
+        scanning = { LoadingState() },
         idle = { if (summary != null) Body(summary, state.stale) },
         empty = {
             EmptyState(R.drawable.ic_bar_chart, stringResource(R.string.activity_empty), stringResource(R.string.activity_empty_detail), Modifier.fillMaxSize())
@@ -76,9 +86,9 @@ fun ActivityContent(state: ActivityState, onBack: () -> Unit) {
 @Composable
 private fun Body(summary: LedgerSummary, stale: Boolean) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 640.dp).fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.lg),
-        verticalArrangement = Arrangement.spacedBy(Spacing.xxl),
+        verticalArrangement = Arrangement.spacedBy(Spacing.lg),
     ) {
         if (stale) {
             item {
@@ -101,8 +111,8 @@ private fun Hero(summary: LedgerSummary) {
     // shortcut: a restore of trash the app never credited debits the ledger below zero, so the figures clamp at
     // zero; debit only credited keys once the ledger can tell them apart (CR on core.data.api)
     val size = Formatters.fileSize(LocalContext.current, summary.lifetimeFreedBytes.coerceAtLeast(0))
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        Text(stringResource(R.string.activity_hero_freed, size), style = MaterialTheme.typography.displaySmall)
+    SummaryPanel {
+        Text(stringResource(R.string.activity_hero_freed, size), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
         Text(
             stringResource(R.string.activity_hero_detail),
             style = MaterialTheme.typography.bodyMedium,
@@ -116,7 +126,7 @@ private fun Hero(summary: LedgerSummary) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Spacer(Modifier.height(Spacing.sm))
+        RowDivider(start = 0.dp)
         Text(
             pluralStringResource(R.plurals.activity_items_all_time, summary.lifetimeItemCount, summary.lifetimeItemCount),
             style = MaterialTheme.typography.bodyLarge,
@@ -139,8 +149,8 @@ private fun DailyChart(summary: LedgerSummary) {
     val bar = MaterialTheme.colorScheme.primary
     val baseline = MaterialTheme.colorScheme.outlineVariant
     val days = summary.daily
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        Text(stringResource(R.string.activity_chart_title), style = MaterialTheme.typography.titleMedium)
+    DetailPanel {
+        SectionTitle(stringResource(R.string.activity_chart_title))
         Canvas(Modifier.fillMaxWidth().height(120.dp)) {
             val top = 4.dp.toPx()
             val height = size.height - top
@@ -150,9 +160,11 @@ private fun DailyChart(summary: LedgerSummary) {
             days.forEachIndexed { index, day ->
                 if (day.bytes <= 0) return@forEachIndexed
                 val barHeight = (day.bytes.toFloat() / max) * height
-                drawRect(
+                val column = if (layoutDirection == LayoutDirection.Rtl) days.lastIndex - index else index
+                drawRoundRect(
                     bar,
-                    topLeft = Offset(index * slot + (slot - barWidth) / 2, size.height - barHeight),
+                    cornerRadius = CornerRadius(barWidth / 3),
+                    topLeft = Offset(column * slot + (slot - barWidth) / 2, size.height - barHeight),
                     size = Size(barWidth, barHeight),
                 )
             }
@@ -177,8 +189,8 @@ private fun DailyChart(summary: LedgerSummary) {
 @Composable
 private fun ByKind(summary: LedgerSummary) {
     if (summary.byKind.isEmpty()) return
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        Text(stringResource(R.string.activity_by_kind), style = MaterialTheme.typography.titleMedium)
+    DetailPanel {
+        SectionTitle(stringResource(R.string.activity_by_kind))
         summary.byKind.forEach { total ->
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(kindLabel(total.kind), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
@@ -198,8 +210,8 @@ private fun ByKind(summary: LedgerSummary) {
 private fun RecentList(events: List<LedgerEvent>) {
     if (events.isEmpty()) return
     val context = LocalContext.current
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        Text(stringResource(R.string.activity_recent), style = MaterialTheme.typography.titleMedium)
+    DetailPanel {
+        SectionTitle(stringResource(R.string.activity_recent))
         events.forEach { event ->
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {

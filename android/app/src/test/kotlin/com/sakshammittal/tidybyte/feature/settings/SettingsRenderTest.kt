@@ -5,18 +5,21 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.datastore.preferences.core.Preferences
@@ -28,13 +31,13 @@ import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.media.api.AccessState
 import com.sakshammittal.tidybyte.core.media.api.MediaAccess
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
-import java.util.Locale
 
 /**
  * AND-40 renders: the Settings list in light, dark, RTL and font scale 2, the links, and the controls' targets. The
@@ -149,6 +152,18 @@ class SettingsRenderTest {
     fun rendersAtFontScale2() {
         show(fontScale = 2f)
         assertSectionsShow()
+    }
+
+    @Test
+    fun sliderUsesItsAccessibleNameAndCommitsTheNewTimeWindow() {
+        show()
+        val title = context.getString(R.string.similar_photo_time_window)
+        composeRule.onNodeWithTag(SETTINGS_LIST_TAG).performScrollToNode(hasContentDescription(title))
+        composeRule.onNode(hasContentDescription(title))
+            .performSemanticsAction(SemanticsActions.SetProgress) { it(14f) }
+        composeRule.runOnIdle {
+            assertEquals(14.0, actions.writes.single().second)
+        }
     }
 
     @Test

@@ -40,7 +40,7 @@ import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.media.api.MediaItem
 import com.sakshammittal.tidybyte.core.media.api.ThumbnailLoader
 
-private val CellShape = RoundedCornerShape(4.dp)
+private val CellShape = RoundedCornerShape(Spacing.md)
 
 /**
  * Square thumbnails, 110 dp or wider, keyed by asset key. A tap toggles selection: a primary ring and a
@@ -64,8 +64,8 @@ fun MediaGrid(
         modifier = modifier,
         state = state,
         contentPadding = contentPadding,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
         if (header != null) {
             item(span = { GridItemSpan(maxLineSpan) }, contentType = "header") { header() }
@@ -110,15 +110,26 @@ private fun MediaGridCell(item: MediaItem, loader: ThumbnailLoader, selected: Bo
                 modifier = Modifier.align(Alignment.TopStart).padding(Spacing.sm).size(16.dp),
             )
         }
-        Box(Modifier.align(Alignment.TopEnd).padding(Spacing.xs).size(24.dp), contentAlignment = Alignment.Center) {
-            if (selected) {
-                // Fills the check cut out of the symbol. onPrimary, not white: dark primary is a light blue.
-                Box(Modifier.size(14.dp).background(MaterialTheme.colorScheme.onPrimary, CircleShape))
-                Icon(painterResource(R.drawable.ic_check_circle_fill1), contentDescription = null, tint = primary)
-            } else {
-                Icon(painterResource(R.drawable.ic_radio_button_unchecked), contentDescription = null, tint = Color.White)
-            }
-        }
+        SelectionMark(selected, Modifier.align(Alignment.TopEnd))
         if (selected) Box(Modifier.matchParentSize().border(3.dp, primary, CellShape))
+    }
+}
+
+
+/** A fixed-contrast backing keeps the selection visible on both bright and dark thumbnails. */
+@Composable
+internal fun SelectionMark(selected: Boolean, modifier: Modifier = Modifier) {
+    Box(
+        modifier.padding(6.dp).size(24.dp)
+            .background(if (selected) MaterialTheme.colorScheme.primary else Color.Black.copy(alpha = 0.42f), CircleShape)
+            .border(1.5.dp, Color.White, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (selected) {
+            Icon(
+                painterResource(R.drawable.ic_check), null,
+                modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onPrimary,
+            )
+        }
     }
 }

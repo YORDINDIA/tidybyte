@@ -34,6 +34,7 @@ report() { # Prints each line of $1 as a broken rule.
 apk=""
 if [ $# -gt 0 ]; then
   { [ "$1" = --apk ] && [ $# -eq 2 ]; } || die "usage: scripts/check-boundary.sh [--apk <path>]"
+  [ -n "$2" ] && [[ $2 != --* ]] || die "--apk needs a file path"
   apk=$2
 fi
 

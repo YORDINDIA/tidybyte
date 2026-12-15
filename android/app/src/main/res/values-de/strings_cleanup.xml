@@ -25,6 +25,7 @@
     <string name="cleanup_motion_explainer">TidyByte speichert von jedem Bewegungsfoto eine neue Standbild-Kopie ohne Video und behält das Original.</string>
     <string name="cleanup_motion_empty">Du hast keine Bewegungsfotos in deiner Mediathek.</string>
     <string name="cleanup_motion_convert">Konvertieren</string>
-    <string name="cleanup_motion_saves_x">Spart %1$s</string>
+    <string name="cleanup_motion_video_size">Video · %1$s</string>
     <string name="cleanup_motion_close">Schließen</string>
+    <string name="cleanup_estimate_info">So berechnen wir die Ersparnis</string>
 </resources>

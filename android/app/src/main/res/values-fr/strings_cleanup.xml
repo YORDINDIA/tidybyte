@@ -28,6 +28,7 @@
     <string name="cleanup_motion_explainer">TidyByte enregistre une copie fixe de chaque photo animée, sans sa vidéo, et conserve l\'original.</string>
     <string name="cleanup_motion_empty">Vous n\'avez aucune photo animée dans votre bibliothèque.</string>
     <string name="cleanup_motion_convert">Convertir</string>
-    <string name="cleanup_motion_saves_x">Économise %1$s</string>
+    <string name="cleanup_motion_video_size">Vidéo · %1$s</string>
     <string name="cleanup_motion_close">Fermer</string>
+    <string name="cleanup_estimate_info">Calcul de l’espace récupérable</string>
 </resources>

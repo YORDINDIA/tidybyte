@@ -19,8 +19,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -30,7 +28,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -112,7 +109,20 @@ internal fun ChatMediaScreen(
             SortMenu(sort, ItemSort.options(includingVideos = filter != MediaFilter.Photos), { it.label }, vm::setSort)
         },
     ) { rows, _ -> ChatResults(vm, rows, thumbnails) }
-    draft?.let { checked -> AlbumsDialog(vm.albums.collectAsStateWithLifecycle().value, checked, vm::toggleAlbum, vm::cancelAlbums, vm::saveAlbums) }
+    val albumReadFailed by vm.albumReadFailed.collectAsStateWithLifecycle()
+    if (albumReadFailed) {
+        AlertDialog(
+            onDismissRequest = vm::cancelAlbums,
+            title = { Text(stringResource(R.string.chat_albums)) },
+            text = { Text(stringResource(R.string.something_went_wrong)) },
+            confirmButton = { TextButton(onClick = vm::openAlbums) { Text(stringResource(R.string.try_again)) } },
+            dismissButton = { TextButton(onClick = vm::cancelAlbums) { Text(stringResource(R.string.cancel)) } },
+        )
+    } else {
+        draft?.let { checked ->
+            AlbumsDialog(vm.albums.collectAsStateWithLifecycle().value, checked, vm::toggleAlbum, vm::cancelAlbums, vm::saveAlbums)
+        }
+    }
 }
 
 /** The bucket chips, then the grid under the notice, or No Matching Media with Albums. */
@@ -211,18 +221,24 @@ private fun AlbumsDialog(albums: List<Album>?, checked: List<String>, onToggle: 
                 LazyColumn {
                     items(albums, key = { it.relativePath }) { album ->
                         val on = album.relativePath in checked
-                        ListItem(
-                            headlineContent = { Text(stringResource(R.string.x_n, album.name, album.count)) },
-                            supportingContent = { Text(album.relativePath) },
-                            trailingContent = { Checkbox(checked = on, onCheckedChange = null) },
-                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                            modifier = Modifier.toggleable(value = on, role = Role.Checkbox, onValueChange = { onToggle(album.relativePath) }),
-                        )
+                        Row(
+                            Modifier.fillMaxWidth()
+                                .toggleable(value = on, role = Role.Checkbox, onValueChange = { onToggle(album.relativePath) })
+                                .padding(vertical = Spacing.md),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(stringResource(R.string.x_n, album.name, album.count), style = MaterialTheme.typography.titleSmall)
+                                Text(album.relativePath, style = MaterialTheme.typography.bodySmall)
+                            }
+                            Checkbox(checked = on, onCheckedChange = null)
+                        }
                     }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDone) { Text(stringResource(R.string.done)) } },
+        confirmButton = { TextButton(onClick = onDone, enabled = albums != null) { Text(stringResource(R.string.done)) } },
         dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } },
     )
 }
