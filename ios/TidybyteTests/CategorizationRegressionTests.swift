@@ -11,8 +11,26 @@ final class CategorizationRegressionTests: XCTestCase {
     func testExactMatch() {
         XCTAssertEqual(PhotoCategorizationService.bucket(forIdentifier: "food"), .food)
         XCTAssertEqual(PhotoCategorizationService.bucket(forIdentifier: "whiteboard"), .documents)
-        XCTAssertEqual(PhotoCategorizationService.bucket(forIdentifier: "sunset"), .nature)
+        XCTAssertEqual(PhotoCategorizationService.bucket(forIdentifier: "sunset_sunrise"), .nature)
         XCTAssertEqual(PhotoCategorizationService.bucket(forIdentifier: "dog"), .pets)
+    }
+
+    /// Keys that no Vision revision 2 identifier matches. They were dropped
+    /// or replaced, so they must not map to a bucket any more.
+    func testRetiredKeysNoLongerMatch() {
+        let retired = ["meal", "beverage", "dish", "snack", "produce", "cuisine", "pet", "puppy", "landscape",
+                       "field", "sea", "menu", "coast", "cloud", "sunset", "sunrise", "paper", "letter"]
+        for identifier in retired {
+            XCTAssertNil(PhotoCategorizationService.bucket(forIdentifier: identifier), identifier)
+        }
+    }
+
+    /// Live replacements for the retired keys map to the bucket the retired key was meant for.
+    func testReplacementKeysMapToTheirBuckets() {
+        XCTAssertEqual(PhotoCategorizationService.bucket(forIdentifier: "shore"), .nature)
+        XCTAssertEqual(PhotoCategorizationService.bucket(forIdentifier: "cloudy"), .nature)
+        XCTAssertEqual(PhotoCategorizationService.bucket(forIdentifier: "printed_page"), .documents)
+        XCTAssertEqual(PhotoCategorizationService.bucket(forIdentifier: "envelope"), .documents)
     }
 
     func testCaseDifferences() {
@@ -26,7 +44,6 @@ final class CategorizationRegressionTests: XCTestCase {
         XCTAssertEqual(PhotoCategorizationService.bucket(forIdentifier: "baked_goods"), .food)
         XCTAssertEqual(PhotoCategorizationService.bucket(forIdentifier: "baked goods"), .food)
         XCTAssertEqual(PhotoCategorizationService.bucket(forIdentifier: "  Baked Goods  "), .food)
-        XCTAssertEqual(PhotoCategorizationService.bucket(forIdentifier: "sea"), .nature)
         XCTAssertEqual(PhotoCategorizationService.bucket(forIdentifier: " ocean "), .nature)
     }
 
@@ -52,7 +69,7 @@ final class CategorizationRegressionTests: XCTestCase {
         XCTAssertEqual(PhotoCategorizationService.bucket(forIdentifier: "document"), .documents)
         XCTAssertEqual(PhotoCategorizationService.bucket(forIdentifier: "receipt"), .documents)
         XCTAssertEqual(PhotoCategorizationService.bucket(forIdentifier: "whiteboard"), .documents)
-        XCTAssertEqual(PhotoCategorizationService.bucket(forIdentifier: "menu"), .documents)
+        XCTAssertEqual(PhotoCategorizationService.bucket(forIdentifier: "printed_page"), .documents)
         XCTAssertEqual(PhotoCategorizationService.bucket(forIdentifier: "newspaper"), .documents)
     }
 

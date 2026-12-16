@@ -27,6 +27,16 @@
     "What should we fix?": "Que devrions-nous corriger?",
     "Your library looks clean!": "Votre photothèque semble propre!",
     "Your photo library is clean!": "Votre photothèque est propre!",
+    "Soccer": "Soccer",
+    "Trucks & Buses": "Camions et autobus",
+    "Delete Face Data?": "Supprimer les données de visages?",
+    "Turn Off People (Beta)?": "Désactiver Personnes (Bêta)?",
+    "Delete %@ TidyByte created? Photos stay in your library.": "Supprimer %@ créé(s) par TidyByte? Les photos restent dans votre photothèque.",
+    "Delete %@ TidyByte created? Photos stay in your library. Albums that now hold photos you added are kept.": "Supprimer %@ créé(s) par TidyByte? Les photos restent dans votre photothèque. Les albums qui contiennent maintenant les photos que vous avez ajoutées sont conservés.",
+    "Remove %@ from %@ and delete %@ TidyByte created? Photos stay in your library.": "Retirer %@ de %@ et supprimer %@ créé(s) par TidyByte? Les photos restent dans votre photothèque.",
+    "Remove %@ from %@ and delete %@ TidyByte created? Photos stay in your library. Albums that now hold photos you added are kept.": "Retirer %@ de %@ et supprimer %@ créé(s) par TidyByte? Les photos restent dans votre photothèque. Les albums qui contiennent maintenant les photos que vous avez ajoutées sont conservés.",
+    "Remove %@ from %@? Photos stay in your library.": "Retirer %@ de %@? Les photos restent dans votre photothèque.",
+    "Remove %@ from %@? Photos stay in your library. Albums that now hold photos you added are kept.": "Retirer %@ de %@? Les photos restent dans votre photothèque. Les albums qui contiennent maintenant les photos que vous avez ajoutées sont conservés.",
     "iOS will ask you to confirm. Deleted items go to Recently Deleted in Photos, where you can restore them for 30 days.": "iOS vous demandera de confirmer. Les éléments supprimés sont déplacés dans l’album Suppressions récentes de Photos, où vous pouvez les restaurer pendant 30 jours."
   },
   "plurals": {}

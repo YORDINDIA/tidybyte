@@ -10,7 +10,21 @@
     "Quality analyzed from a low-resolution copy": "Quality analysed from a low-resolution copy",
     "Review & Organize": "Review & Organise",
     "Screenshots and favorites are not included.": "Screenshots and favourites are not included.",
-    "Swipe to Organize": "Swipe to Organise"
+    "Swipe to Organize": "Swipe to Organise",
+    "%@ analyzed · %@ only in iCloud": "%@ analysed · %@ only in iCloud",
+    "Analyze Library": "Analyse Library",
+    "Analyzing your library": "Analysing your library",
+    "Could Not Analyze Library": "Could Not Analyse Library",
+    "Last analyzed %@ · %@": "Last analysed %@ · %@",
+    "Organize could not read its saved analysis.": "Organise could not read its saved analysis.",
+    "Organize could not save its analysis. Free up space, then try again.": "Organise could not save its analysis. Free up space, then try again.",
+    "Organize could not save its progress file. No albums were changed.": "Organise could not save its progress file. No albums were changed.",
+    "Organize could not undo the last run. Try again.": "Organise could not undo the last run. Try again.",
+    "Organize into Albums": "Organise into Albums",
+    "Organize is already writing albums.": "Organise is already writing albums.",
+    "Photos could not be analyzed on this device. Try again later.": "Photos could not be analysed on this device. Try again later.",
+    "Last analyzed %@": "Last analysed %@",
+    "Not analyzed yet": "Not analysed yet"
   },
   "plurals": {
     "%lld photo could not be analyzed.": {

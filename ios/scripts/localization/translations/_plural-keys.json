@@ -1,4 +1,8 @@
 {
+  "%@ · %lld excluded": {
+    "one": "%@ · %lld excluded",
+    "other": "%@ · %lld excluded"
+  },
   "%@ · %lld items cleaned": {
     "one": "%@ · %lld item cleaned",
     "other": "%@ · %lld items cleaned"
@@ -15,6 +19,18 @@
     "one": "%lld active day, 30 days",
     "other": "%lld active days, 30 days"
   },
+  "%lld albums": {
+    "one": "%lld album",
+    "other": "%lld albums"
+  },
+  "%lld albums created": {
+    "one": "%lld album created",
+    "other": "%lld albums created"
+  },
+  "%lld albums updated": {
+    "one": "%lld album updated",
+    "other": "%lld albums updated"
+  },
   "%lld compressions": {
     "one": "%lld compression",
     "other": "%lld compressions"
@@ -27,9 +43,25 @@
     "one": "%lld exact copy",
     "other": "%lld exact copies"
   },
+  "%lld existing albums": {
+    "one": "%lld existing album",
+    "other": "%lld existing albums"
+  },
   "%lld extras · %@ selected": {
     "one": "%lld extra · %@ selected",
     "other": "%lld extras · %@ selected"
+  },
+  "%lld faces": {
+    "one": "%lld face",
+    "other": "%lld faces"
+  },
+  "%lld faces confirmed": {
+    "one": "%lld face confirmed",
+    "other": "%lld faces confirmed"
+  },
+  "%lld faces found": {
+    "one": "%lld face found",
+    "other": "%lld faces found"
   },
   "%lld files · %@": {
     "one": "%lld file · %@",
@@ -79,6 +111,10 @@
     "one": "%lld megabyte",
     "other": "%lld megabytes"
   },
+  "%lld new photos since": {
+    "one": "%lld new photo since",
+    "other": "%lld new photos since"
+  },
   "%lld photo could not be scored from a local image.": {
     "one": "%lld photo could not be scored from a local image.",
     "other": "%lld photos could not be scored from a local image."
@@ -99,6 +135,10 @@
     "one": "%1$lld photo over %2$lld MB that can shrink",
     "other": "%1$lld photos over %2$lld MB that can shrink"
   },
+  "%lld photos scanned": {
+    "one": "%lld photo scanned",
+    "other": "%lld photos scanned"
+  },
   "%lld photos · %@": {
     "one": "%lld photo · %@",
     "other": "%lld photos · %@"
@@ -106,6 +146,10 @@
   "%lld pick cleared: below the %@ size limit.": {
     "one": "%lld pick cleared: below the %@ size limit.",
     "other": "%lld picks cleared: below the %@ size limit."
+  },
+  "%lld possible new photos of %@": {
+    "one": "%lld possible new photo of %@",
+    "other": "%lld possible new photos of %@"
   },
   "%lld removable": {
     "one": "%lld removable",
@@ -198,6 +242,14 @@
   "Lens analysis skipped %lld photo.": {
     "one": "Lens analysis skipped %lld photo.",
     "other": "Lens analysis skipped %lld photos."
+  },
+  "Person with %lld faces": {
+    "one": "Person with %lld face",
+    "other": "Person with %lld faces"
+  },
+  "Review %lld Albums": {
+    "one": "Review %lld Album",
+    "other": "Review %lld Albums"
   },
   "This will delete %lld duplicate items. %@": {
     "one": "This will delete %lld duplicate item. %@",

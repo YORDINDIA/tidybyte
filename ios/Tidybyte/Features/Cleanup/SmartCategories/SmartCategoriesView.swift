@@ -59,6 +59,12 @@ struct SmartCategoriesView: View {
     @State private var pendingSwipeReview = false
     @State private var cellToDelete: CategorizedPhoto?
     @State private var draftSearchText = ""
+    @State private var showAlbumSheet = false
+    /// The categorized photos when Create Albums opened, so the sheet stays on them.
+    @State private var albumPhotos: [CategorizedPhoto] = []
+    @State private var organizeService: any OrganizeServicing = OrganizeServiceFactory.make()
+    /// True when TidyByte has made albums for these categories. Picks the menu title.
+    @State private var hasTidyByteAlbums = false
 
     private let photoService = PhotoLibraryService.shared
 
@@ -115,6 +121,9 @@ struct SmartCategoriesView: View {
         .task {
             await viewModel.restoreSavedScan()
         }
+        .task {
+            hasTidyByteAlbums = await organizeService.hasAlbums(kind: .category)
+        }
         .task(id: libraryMonitor.generation) {
             await viewModel.pruneDeleted()
         }
@@ -152,6 +161,19 @@ struct SmartCategoriesView: View {
                                 options: SmartCategoriesViewModel.sortOptions,
                                 title: \.displayName
                             )
+                        }
+                        if albumMenuState != .hidden {
+                            Button {
+                                HapticHelper.impact(.light)
+                                albumPhotos = viewModel.categorizedPhotos
+                                showAlbumSheet = true
+                            } label: {
+                                if albumMenuState == .update {
+                                    Label("Update Albums…", systemImage: "rectangle.stack.badge.plus")
+                                } else {
+                                    Label("Create Albums…", systemImage: "rectangle.stack.badge.plus")
+                                }
+                            }
                         }
                         Button {
                             HapticHelper.impact(.light)
@@ -215,6 +237,17 @@ struct SmartCategoriesView: View {
                 photoService: photoService,
                 onDelete: previewDeleteHandler(),
                 accessory: previewAccessory()
+            )
+        }
+        .sheet(isPresented: $showAlbumSheet, onDismiss: {
+            Task { hasTidyByteAlbums = await organizeService.hasAlbums(kind: .category) }
+        }) {
+            SmartCategoryAlbumSheet(
+                photos: albumPhotos,
+                isPartial: viewModel.hasMore,
+                scannedCount: viewModel.scannedCount,
+                libraryTotal: viewModel.libraryTotal,
+                service: organizeService
             )
         }
     }
@@ -470,6 +503,27 @@ struct SmartCategoriesView: View {
                 )
             }
         }
+    }
+
+    enum AlbumMenuState: Equatable {
+        case hidden, create, update
+    }
+
+    /// Create Albums needs something to album and full library access. It is
+    /// hidden while the library is busy, so no dead control shows. It reads
+    /// Update Albums once TidyByte has made albums for these categories.
+    static func albumMenuState(hasCategories: Bool, canTrustLibrary: Bool, isBusy: Bool, hasAlbums: Bool) -> AlbumMenuState {
+        guard hasCategories, canTrustLibrary, !isBusy else { return .hidden }
+        return hasAlbums ? .update : .create
+    }
+
+    private var albumMenuState: AlbumMenuState {
+        Self.albumMenuState(
+            hasCategories: !viewModel.nonEmptyCategories.isEmpty,
+            canTrustLibrary: SavedScanStore.canTrustLibrary(),
+            isBusy: viewModel.isScanning || viewModel.isSearching || viewModel.isDeleting,
+            hasAlbums: hasTidyByteAlbums
+        )
     }
 
     static func scanAgain(draft: Binding<String>, start: () -> Void) {

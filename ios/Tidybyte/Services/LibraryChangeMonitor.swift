@@ -21,7 +21,14 @@ final class LibraryChangeMonitor {
     /// removal needed.
     private var memoryWarningObserver: NSObjectProtocol?
 
+    /// The monitor that `start()` registered. Organize writes reach it here, so
+    /// they need no change to the view that owns the monitor.
+    private(set) static weak var current: LibraryChangeMonitor?
+    /// True while an Organize write changes the library. Bumps are dropped, not queued.
+    private(set) var isSuppressed = false
+
     func start() async {
+        Self.current = self
         guard !isObserving else { return }
         isObserving = true
         await photoService.startObservingChanges { [weak self] in
@@ -58,6 +65,7 @@ final class LibraryChangeMonitor {
     /// PHPhotoLibrary posts one change per mutation, so a bulk delete of N
     /// assets can fire N times in quick succession — coalesce into one bump.
     func scheduleGenerationBump() {
+        guard !isSuppressed else { return }
         debounceTask?.cancel()
         debounceTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(500))
@@ -66,6 +74,21 @@ final class LibraryChangeMonitor {
             self.debounceTask = nil
             self.publishLibraryChange()
         }
+    }
+
+    /// Drops library-change bumps until `endSuppression()`. A bump already waiting
+    /// on the debounce would publish inside the write, so it is cancelled.
+    func beginSuppression() {
+        debounceTask?.cancel()
+        debounceTask = nil
+        isSuppressed = true
+    }
+
+    /// Ends suppression with one debounced bump. The debounce also absorbs the
+    /// change callbacks that PhotoKit delivers after the last write returns.
+    func endSuppression() {
+        isSuppressed = false
+        scheduleGenerationBump()
     }
 
     /// Publish a coalesced change once. Scans started on the previous generation
