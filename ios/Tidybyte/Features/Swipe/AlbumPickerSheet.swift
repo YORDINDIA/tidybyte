@@ -234,7 +234,7 @@ struct AlbumPickerSheet: View {
                         }
                     }
 
-                Text(album.title)
+                Text(verbatim: album.title)
                     .font(.caption)
                     .lineLimit(1)
                     .foregroundStyle(.primary)
@@ -270,7 +270,7 @@ struct AlbumPickerSheet: View {
                     }
 
                 VStack(spacing: 2) {
-                    Text(album.title)
+                    Text(verbatim: album.title)
                         .font(.caption)
                         .lineLimit(1)
                     Text("\(album.count)")

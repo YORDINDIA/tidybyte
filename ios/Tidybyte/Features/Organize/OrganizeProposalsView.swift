@@ -40,14 +40,8 @@ struct OrganizeProposalsView: View {
             }
     }
 
-    /// Localization keys. `localizedNavigationTitle` resolves them per language.
-    private var navigationTitleKey: String {
-        switch viewModel.phase {
-        case .loading, .failed, .review: "Review Albums"
-        case .writing: "Creating Albums"
-        case .result, .undone: "Create Albums"
-        }
-    }
+    /// One title for every phase of the flow, resolved per language.
+    private var navigationTitleKey: String { L10n.string("Create Albums") }
 
     @ViewBuilder
     private var content: some View {
