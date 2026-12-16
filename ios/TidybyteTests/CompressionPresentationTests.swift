@@ -19,7 +19,8 @@ final class CompressionPresentationTests: XCTestCase {
         let input: Input
 
         var body: some View {
-            history.environment(\.locale, input.locale)
+            // Same pair `RootLanguageEnvironment` sets; the view reads `formattingLocale`.
+            history.environment(\.locale, input.locale).environment(\.formattingLocale, input.locale)
         }
     }
 
