@@ -1,7 +1,17 @@
 {
   "source": "https://apps.apple.com/us/app/tidybyte-photo-cleaner/id6775769763",
-  "verifiedOn": "2026-12-09",
+  "verifiedOn": "2026-12-17",
   "releases": [
+    {
+      "version": "1.5.0",
+      "date": "2026-12-17",
+      "notes": "New: Organize into Albums. TidyByte suggests albums for your trips, events, pets and favorite subjects, and can add photos to albums you already have. You review each album before it is made, photos are added without copies, and you can undo a run. You can now trim videos from a swipe card, the full-screen preview, or the Video Compression list. Touch and hold the app icon to jump straight to Swipe, Screenshots, Duplicates, or Large Files. Everything still runs on your device: no account, no ads, no subscription."
+    },
+    {
+      "version": "1.4.4",
+      "date": "2026-12-15",
+      "notes": "Scans now keep working on very large photo libraries. Duplicates, Similar Photos, Blurry Photos, Smart Categories, and Text Photos resume where they left off after you leave the screen, edit photos, or relaunch the app, and every screen stays responsive while a scan runs. TidyByte now speaks 15 more languages, and swipe arrow keys and edited-photo thumbnails are fixed. Everything still runs on your device: no account, no ads, no subscription."
+    },
     {
       "version": "1.4.3",
       "date": "2026-12-03",

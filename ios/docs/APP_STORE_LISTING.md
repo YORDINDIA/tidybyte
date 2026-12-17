@@ -382,6 +382,7 @@ Length: 268 chars. Source: `scripts/localization/translations/_notes-1.1.0.mjs`.
 
 | Version | Build | Release notes source |
 |---|---|---|
+| 1.5.0 | 22 | `listings.json` `whatsNew` (from `_notes-1.5.0.mjs`). Organize into Albums (#96), video trimming (#97), Home Screen quick actions (#93). Build 21 was uploaded without the trim ledger fix and never submitted. |
 | 1.4.4 | 20 | `listings.json` `whatsNew` (from `_notes-1.4.4.mjs`). Scans resume on very large libraries, 15 new storefront languages, swipe arrow-key and edited-thumbnail fixes. Build 19 was rejected in review; build 20 also removes the Buy Me a Coffee link from Settings. |
 | 1.4.2 | 17 | §12 above. Scan progress survives leaving cleanup screens, with saved checkpoints, automatic resume, limited-access scope checks, and Start Over. |
 | 1.4.1 | 16 | §12 above. The Compare screen (Duplicates) and Review Group screen (Similar Photos) load a sharp photo at the card's pixel size; before, they showed PhotoKit's fast thumbnail, often a small degraded copy (#44). Select in each Duplicates group header marks every copy but the keeper (#45). |
