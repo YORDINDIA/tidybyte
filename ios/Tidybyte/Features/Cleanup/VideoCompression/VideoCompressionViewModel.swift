@@ -353,7 +353,8 @@ final class VideoCompressionViewModel {
 
     /// Deletes a single video (used by the per-row trash button and the
     /// in-preview Delete action).
-    func deleteVideo(id: String) async -> Bool {
+    /// `freedBytes` overrides the size counted as freed, for a trim that keeps a clip.
+    func deleteVideo(id: String, freedBytes: Int64? = nil) async -> Bool {
         guard !isDeleting, !isCompressing else { return !videos.contains(where: { $0.id == id }) }
         errorMessage = nil
         isDeleting = true
@@ -361,7 +362,7 @@ final class VideoCompressionViewModel {
         // Same shared pipeline as every other cleanup tool's delete: one ledger
         // row for what really left the library, and a partial failure reconciled
         // instead of silently swallowed.
-        let size = videos.first(where: { $0.id == id })?.asset.fileSize ?? 0
+        let size = freedBytes ?? videos.first(where: { $0.id == id })?.asset.fileSize ?? 0
         let outcome = await CleanupDeletion.delete(
             requestedIds: [id],
             kind: .videoCompression,

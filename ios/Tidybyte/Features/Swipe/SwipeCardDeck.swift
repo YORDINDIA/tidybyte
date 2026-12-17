@@ -262,6 +262,8 @@ struct SwipeCardDeck: View {
     var albumSheetVisible = false
     /// Called when a delete is refused because the photo never showed.
     var onDeleteBlocked: () -> Void = {}
+    /// Called after the trim editor saved a clip, with what it did.
+    var onTrimFinished: (TrimOutcome) -> Void = { _ in }
 
     /// One rendered card: `depth` 0 is the top card, nil a departing one.
     private struct DeckSlot: Identifiable {
@@ -284,6 +286,8 @@ struct SwipeCardDeck: View {
     /// Ids of cards whose image is on screen. Delete stays off for a card that
     /// never showed its photo (still loading, or the iCloud download failed).
     @State private var shownAssetIds: Set<String> = []
+    /// The video the trim editor is open for.
+    @State private var trimTarget: AssetSummary?
 
     private var canDeleteTopCard: Bool {
         guard let id = viewModel.currentAsset?.id else { return false }
@@ -370,6 +374,15 @@ struct SwipeCardDeck: View {
             // The view itself opts out of touch and accessibility hit testing.
             .frame(width: 1, height: 1)
         }
+        .fullScreenCover(item: $trimTarget) { asset in
+            VideoTrimEditorView(
+                asset: asset,
+                deleteOriginal: { trim in
+                    await viewModel.replaceCurrentWithTrimmedClip(trim, originalId: asset.id)
+                },
+                onFinish: finishTrim
+            )
+        }
         .onAppear {
             // Warm the Taptic Engine so the drag-start impact is not the one
             // that pays for spinning it up.
@@ -446,7 +459,9 @@ struct SwipeCardDeck: View {
                         onZoomChanged: isTop ? { isTopCardZoomed = $0 } : nil,
                         onSwipeDragChanged: handleDragChanged,
                         onSwipeDragEnded: handleDragEnded,
-                        onImageShown: { shownAssetIds.insert($0) }
+                        onImageShown: { shownAssetIds.insert($0) },
+                        onTrim: canTrim(asset, isTop: isTop) ? { trimTarget = asset } : nil,
+                        isCovered: trimTarget != nil
                     )
                     // Scoped so the stack shift animates on every path (swipe,
                     // skip, undo, album confirm) without touching the drag.
@@ -477,6 +492,9 @@ struct SwipeCardDeck: View {
                             }
                             if !shownAssetIds.contains(asset.id) {
                                 Button("Try Loading Again") { retryRequest += 1 }
+                            }
+                            if canTrim(asset, isTop: isTop) {
+                                Button("Trim Video") { trimTarget = asset }
                             }
                         }
                         if let playback = Self.playbackAction(isTop: isTop, mediaType: asset.mediaType,
@@ -567,6 +585,30 @@ struct SwipeCardDeck: View {
         } completion: {
             flights.finish(flying)
         }
+    }
+
+    // MARK: - Trim
+
+    private func canTrim(_ asset: AssetSummary, isTop: Bool) -> Bool {
+        isTop && asset.mediaType == .video && !decisionsDisabled
+    }
+
+    private func finishTrim(_ outcome: TrimOutcome) {
+        switch outcome {
+        case .replaced:
+            // The original left the deck in place, so `currentIndex` did not
+            // change and its observer will not reset the card state: do it here.
+            isTopCardZoomed = false
+            zoomToggleRequest = 0
+            playRequest = 0
+            retryRequest = 0
+            motion.isDragging = false
+            motion.offset = .zero
+        case .savedNew(let trim), .originalKept(let trim):
+            // The original stays on top for a keep or delete decision.
+            viewModel.recordSavedClip(clipId: trim.clipId)
+        }
+        onTrimFinished(outcome)
     }
 
     private func snapBack() {

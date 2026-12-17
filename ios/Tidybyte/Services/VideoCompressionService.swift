@@ -45,6 +45,18 @@ struct CompressionResult: Sendable {
     let skipped: Bool
 }
 
+/// A saved trim: the new clip and the sizes the caller reports as freed.
+struct TrimResult: Sendable {
+    let clipId: String
+    let clipSize: Int64
+    /// 0 when PhotoKit reports no size (iCloud-only original).
+    let originalSize: Int64
+    let reencoded: Bool
+
+    /// What deleting the original frees. Never negative.
+    var freedBytes: Int64 { max(0, originalSize - clipSize) }
+}
+
 /// Outcome counts for one compression batch, surfaced after the loop so the UI
 /// can present a single summary (rather than an alert popping per failed item
 /// mid-batch — COMP-11).
@@ -164,6 +176,144 @@ actor VideoCompressionService {
         exportSession.outputFileType = .mp4
         exportSession.shouldOptimizeForNetworkUse = true
 
+        try await run(exportSession, onProgress: onProgress)
+
+        let compressedSize = try exportedSize(at: tempURL)
+
+        // Respect batch cancellation: once the user cancels, stop before
+        // replacing anything so no half-finished swap happens (COMP-08).
+        guard !Task.isCancelled else {
+            throw CompressionError.cancelled
+        }
+
+        // If compression wouldn't actually save space, keep the original untouched.
+        guard compressedSize < originalSize else {
+            AppLog.compression.info("No savings compressing \(assetId, privacy: .public); keeping original")
+            return CompressionResult(
+                originalSize: originalSize,
+                compressedSize: originalSize,
+                replacementAssetIdentifier: nil,
+                skipped: true
+            )
+        }
+
+        // D1: tell the journal a library write is about to begin. This is the
+        // last moment the row can be written before a copy could exist without
+        // its id being recorded — reconcile needs it to tell a crash here apart
+        // from a crash during the export (which strands nothing).
+        let replacementId = try await saveCopy(
+            of: phAsset, fileURL: tempURL,
+            failureMessage: L10n.string("Failed to save compressed video to library."),
+            onSaveWillCommit: onSaveWillCommit
+        ) { id in
+            // D1: report the durable new copy to the journal immediately, with the
+            // real exported size so the journal never has to guess at 0.
+            await onReplacementSaved?(id, compressedSize)
+        }
+
+        // A cancel that landed after the save keeps the saved copy: the
+        // batch still offers it in the single delete-originals commit.
+
+        // The original is NOT deleted here. The batch deletes every original
+        // in one `OriginalsCommit.commit` call after all copies are saved, so
+        // the user sees one iOS prompt per batch instead of one per video.
+        return CompressionResult(
+            originalSize: originalSize,
+            compressedSize: compressedSize,
+            replacementAssetIdentifier: replacementId,
+            skipped: false
+        )
+    }
+
+    // MARK: - Trim Video
+
+    /// Loads the video once for the trim editor, which plays, thumbnails and
+    /// exports from the same `AVAsset`, so an iCloud video downloads once.
+    func loadVideo(assetId: String) async -> AssetLoad {
+        guard let phAsset = photoService.getPHAsset(for: assetId) else {
+            return .failed(L10n.string("Video not found."))
+        }
+        return await loadAVAsset(from: phAsset)
+    }
+
+    /// Saves `range` of the video as a new video next to the original. The
+    /// original is not touched: the caller deletes it for "Replace Original".
+    ///
+    /// Passthrough copies the samples without re-encoding, so the clip keeps
+    /// the original's quality. Passthrough cuts on sample boundaries, so the
+    /// clip can start up to one keyframe early (Photos does the same). Assets
+    /// that passthrough cannot write (slow-motion compositions) re-encode at
+    /// the highest quality instead.
+    func trimVideo(
+        assetId: String,
+        asset: UncheckedSendableBox<AVAsset>,
+        range: CMTimeRange,
+        onProgress: @escaping @MainActor @Sendable (Float) -> Void
+    ) async throws -> TrimResult {
+        guard let phAsset = photoService.getPHAsset(for: assetId) else {
+            throw CompressionError.assetNotFound
+        }
+        guard let export = await Self.trimExport(for: asset) else {
+            throw CompressionError.exportSessionCreationFailed
+        }
+        let avAsset = asset.value
+        let (preset, fileType) = export
+        guard let exportSession = AVAssetExportSession(asset: avAsset, presetName: preset),
+              exportSession.supportedFileTypes.contains(fileType) else {
+            throw CompressionError.exportSessionCreationFailed
+        }
+
+        let tempURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString)
+            .appendingPathExtension(fileType == .mov ? "mov" : "mp4")
+        defer { try? FileManager.default.removeItem(at: tempURL) }
+        exportSession.outputURL = tempURL
+        exportSession.outputFileType = fileType
+        exportSession.timeRange = range
+
+        try await run(exportSession, onProgress: onProgress)
+        let clipSize = try exportedSize(at: tempURL)
+        guard !Task.isCancelled else { throw CompressionError.cancelled }
+
+        let clipId = try await saveCopy(
+            of: phAsset, fileURL: tempURL,
+            failureMessage: L10n.string("Failed to save the clip to your library.")
+        )
+        return TrimResult(
+            clipId: clipId,
+            clipSize: clipSize,
+            originalSize: getFileSize(for: phAsset),
+            reencoded: preset != AVAssetExportPresetPassthrough
+        )
+    }
+
+    /// The preset and file type a trim uses: passthrough when the asset
+    /// allows it, else the highest-quality re-encode. `.mov` first: camera
+    /// originals (HEVC, multi-track) do not always fit in `.mp4`.
+    static func trimExport(for asset: UncheckedSendableBox<AVAsset>) async -> (preset: String, fileType: AVFileType)? {
+        for preset in [AVAssetExportPresetPassthrough, AVAssetExportPresetHighestQuality] {
+            for fileType in [AVFileType.mov, .mp4] {
+                if await AVAssetExportSession.compatibility(ofExportPreset: preset, with: asset.value, outputFileType: fileType) {
+                    return (preset, fileType)
+                }
+            }
+        }
+        return nil
+    }
+
+    /// Whether a trim of this asset must re-encode, for the editor's notice.
+    static func trimNeedsReencode(_ asset: UncheckedSendableBox<AVAsset>) async -> Bool {
+        await trimExport(for: asset)?.preset != AVAssetExportPresetPassthrough
+    }
+
+    // MARK: - Helpers
+
+    /// Runs an export, reporting progress, and maps a failed or cancelled
+    /// export to `CompressionError`. Shared by compression and trimming.
+    private func run(
+        _ exportSession: AVAssetExportSession,
+        onProgress: @escaping @MainActor @Sendable (Float) -> Void
+    ) async throws {
         // Poll progress on a background-priority task that is always cancelled on scope exit.
         // AVAssetExportSession isn't Sendable, but reading `.progress` while the export
         // runs is the documented, thread-safe polling pattern (pre-iOS 18). Box it so the
@@ -209,51 +359,41 @@ actor VideoCompressionService {
             }
             throw Self.exportFailure(for: error)
         }
+    }
 
-        // Verify the exported file exists and is non-empty before trusting it.
-        let compressedSize: Int64
+    /// Verifies the exported file exists and is non-empty before trusting it.
+    private func exportedSize(at url: URL) throws -> Int64 {
+        let size: Int64
         do {
-            let attrs = try FileManager.default.attributesOfItem(atPath: tempURL.path)
-            compressedSize = (attrs[.size] as? Int64) ?? 0
+            let attrs = try FileManager.default.attributesOfItem(atPath: url.path)
+            size = (attrs[.size] as? Int64) ?? 0
         } catch {
             throw CompressionError.fileSizeReadFailed
         }
-        guard compressedSize > 0 else {
+        guard size > 0 else {
             throw CompressionError.exportFailed(L10n.string("Exported file was empty."))
         }
+        return size
+    }
 
-        // Respect batch cancellation: once the user cancels, stop before
-        // replacing anything so no half-finished swap happens (COMP-08).
-        guard !Task.isCancelled else {
-            throw CompressionError.cancelled
-        }
+    /// Saves `fileURL` as a new video that keeps the original's date,
+    /// location, favorite and hidden state, then adds it to the original's
+    /// albums (best effort). Burst membership cannot be carried over — there
+    /// is no creation-request API for it (COMP-17). Returns the new asset id.
+    private func saveCopy(
+        of phAsset: PHAsset,
+        fileURL: URL,
+        failureMessage: String,
+        onSaveWillCommit: (@MainActor @Sendable () -> Void)? = nil,
+        onSaved: (@Sendable (String) async -> Void)? = nil
+    ) async throws -> String {
+        // Capture album membership so the copy joins the same albums.
+        let albumIdentifiers = await photoService.userAlbumIdentifiers(containing: phAsset.localIdentifier)
 
-        // If compression wouldn't actually save space, keep the original untouched.
-        guard compressedSize < originalSize else {
-            AppLog.compression.info("No savings compressing \(assetId, privacy: .public); keeping original")
-            return CompressionResult(
-                originalSize: originalSize,
-                compressedSize: originalSize,
-                replacementAssetIdentifier: nil,
-                skipped: true
-            )
-        }
-
-        // Capture album membership so the replacement joins the same albums.
-        let albumIdentifiers = await photoService.userAlbumIdentifiers(containing: assetId)
-
-        // Save the compressed video, preserving the original's
-        // date/location/favorite/hidden state. Burst membership cannot be
-        // carried over — there is no creation-request API for it (COMP-17).
-        //
-        // D1: tell the journal a library write is about to begin. This is the
-        // last moment the row can be written before a copy could exist without
-        // its id being recorded — reconcile needs it to tell a crash here apart
-        // from a crash during the export (which strands nothing).
         await onSaveWillCommit?()
         var placeholder: PHObjectPlaceholder?
         try await PHPhotoLibrary.shared().performChanges {
-            let request = PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: tempURL)
+            let request = PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: fileURL)
             request?.creationDate = phAsset.creationDate
             request?.location = phAsset.location
             request?.isFavorite = phAsset.isFavorite
@@ -261,37 +401,20 @@ actor VideoCompressionService {
             placeholder = request?.placeholderForCreatedAsset
         }
 
-        guard let replacementId = placeholder?.localIdentifier else {
-            throw CompressionError.exportFailed(L10n.string("Failed to save compressed video to library."))
+        guard let newId = placeholder?.localIdentifier else {
+            throw CompressionError.exportFailed(failureMessage)
         }
-        // D1: report the durable new copy to the journal immediately, with the
-        // real exported size so the journal never has to guess at 0.
-        await onReplacementSaved?(replacementId, compressedSize)
+        await onSaved?(newId)
 
-        // A cancel that lands after this point keeps the saved copy: the
-        // batch still offers it in the single delete-originals commit.
-
-        // Restore album membership on the replacement (best effort).
         for albumId in albumIdentifiers {
             do {
-                try await photoService.addToAlbum(assetIdentifiers: [replacementId], albumIdentifier: albumId)
+                try await photoService.addToAlbum(assetIdentifiers: [newId], albumIdentifier: albumId)
             } catch {
                 AppLog.photo.error("Failed to restore album \(albumId, privacy: .public): \(error.localizedDescription, privacy: .public)")
             }
         }
-
-        // The original is NOT deleted here. The batch deletes every original
-        // in one `OriginalsCommit.commit` call after all copies are saved, so
-        // the user sees one iOS prompt per batch instead of one per video.
-        return CompressionResult(
-            originalSize: originalSize,
-            compressedSize: compressedSize,
-            replacementAssetIdentifier: replacementId,
-            skipped: false
-        )
+        return newId
     }
-
-    // MARK: - Helpers
 
     /// What `loadAVAsset` reports. The cases are kept apart so the user sees
     /// why a load failed: a timeout, a PhotoKit error and a cancel need

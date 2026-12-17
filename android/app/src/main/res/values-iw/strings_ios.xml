@@ -10,6 +10,7 @@
     <string name="x_cleaned_up">נוקו %s</string>
     <string name="x_cleaned_up_in_the_last_30_days">נוקו %s ב-30 הימים האחרונים</string>
     <string name="x_marked_for_deletion_x">%1$s סומנו למחיקה · %2$s</string>
+    <string name="x_of_x">%1$s מתוך %2$s</string>
     <string name="x_of_x_used">%1$s מתוך %2$s בשימוש</string>
     <string name="x_of_n">%1$s מתוך %2$d</string>
     <string name="x_of_n_reviewed">נסקרו %1$s מתוך %2$d</string>
@@ -295,6 +296,7 @@
     <string name="cancel">ביטול</string>
     <string name="cancel_compression">ביטול הכיווץ</string>
     <string name="cancel_new_album">ביטול אלבום חדש</string>
+    <string name="cancel_saving">ביטול השמירה</string>
     <string name="cancelled">בוטל.</string>
     <string name="chat_media">מדיה של צ\'אטים</string>
     <string name="chat_albums">אלבומי צ\'אט</string>
@@ -311,6 +313,11 @@
     <string name="cleanup_tools_forget_their_last_scan_results_and_checked_ite">כלי הניקוי ישכחו את תוצאות הסריקה האחרונה ואת הפריטים המסומנים, ויסרקו שוב בפעם הבאה. אף תמונה לא תימחק.</string>
     <string name="clear">נקה</string>
     <string name="clear_saved_scans">נקה סריקות שמורות</string>
+    <string name="clip_end">סוף הקליפ</string>
+    <string name="clip_length">משך הקליפ</string>
+    <string name="clip_saved_to_your_library">הקליפ נשמר בספרייה שלך.</string>
+    <string name="clip_saved_the_original_is_still_in_your_library">הקליפ נשמר. המקורי עדיין נמצא בספרייה שלך.</string>
+    <string name="clip_start">תחילת הקליפ</string>
     <string name="close">סגור</string>
     <string name="close_preview">סגור תצוגה מקדימה</string>
     <string name="come_back_here_and_tap_try_again">חזור לכאן והקש על ״נסה שוב״.</string>
@@ -347,6 +354,7 @@
     <string name="could_not_clear_swipe_history_please_try_again">לא ניתן לנקות את היסטוריית ההחלקות. נסה שוב.</string>
     <string name="could_not_open_the_sign_in_page">לא ניתן לפתוח את עמוד הכניסה.</string>
     <string name="couldn_t_send_feedback">לא ניתן לשלוח משוב</string>
+    <string name="couldn_t_delete_the_original_x">לא ניתן למחוק את המקורי: %s</string>
     <string name="couldn_t_load_the_video_x">לא ניתן לטעון את הסרטון: %s</string>
     <string name="couldn_t_load_this_photo">לא ניתן היה לטעון את התמונה הזו.</string>
     <string name="couldn_t_load_this_video">לא ניתן היה לטעון את הסרטון הזה.</string>
@@ -461,6 +469,7 @@
     <string name="failed_to_read_file_size">קריאת גודל הקובץ נכשלה.</string>
     <string name="failed_to_save_compressed_photo_to_library">שמירת התמונה המכווצת לספרייה נכשלה.</string>
     <string name="failed_to_save_compressed_video_to_library">שמירת הסרטון המכווץ לספרייה נכשלה.</string>
+    <string name="failed_to_save_the_clip_to_your_library">שמירת הקליפ לספרייה שלך נכשלה.</string>
     <string name="failed_to_undo_album_change_x">ביטול שינוי האלבום נכשל: %s</string>
     <string name="favorite">מועדפים</string>
     <string name="feedback">משוב</string>
@@ -547,6 +556,7 @@
     <string name="loading_media">טוען מדיה</string>
     <string name="loading_photos">טוען תמונות...</string>
     <string name="loading_video">טוען סרטון</string>
+    <string name="loading_video_2">טוען סרטון…</string>
     <string name="local">מקומי</string>
     <string name="longest">הארוך ביותר</string>
     <string name="low">נמוך</string>
@@ -569,6 +579,7 @@
     <string name="nature">טבע</string>
     <string name="new_album">אלבום חדש</string>
     <string name="new_scan">סריקה חדשה</string>
+    <string name="new_clip_about_x">הקליפ החדש כ-%s</string>
     <string name="newest">החדש ביותר</string>
     <string name="next">הבא</string>
     <string name="no_albums">אין אלבומים</string>
@@ -678,7 +689,9 @@
     <string name="pick_items_in_google_photos_tap_done_then_come_back">בחר פריטים ב-Google Photos, הקש ״סיום״ ואז חזור לכאן.</string>
     <string name="pinch_or_double_tap_a_photo_to_inspect_it">צבוט או הקש פעמיים על תמונה כדי לבדוק אותה</string>
     <string name="play_video">נגן סרטון</string>
+    <string name="play_selection">נגן את הבחירה</string>
     <string name="play_video_2">נגן סרטון</string>
+    <string name="playhead">מיקום הניגון</string>
     <string name="preparing_x_x">מכין %1$s/%2$s…</string>
     <string name="preparing_n_n">מכין %1$d/%2$d…</string>
     <string name="preview">תצוגה מקדימה</string>
@@ -696,6 +709,7 @@
     <string name="quality_x_keep_originals">איכות: %s · שמור מקוריים</string>
     <string name="quick_actions">פעולות מהירות</string>
     <string name="re_encode_photos_to_save_space">קודד מחדש תמונות כדי לפנות מקום</string>
+    <string name="re_encoding_at_the_highest_quality">מקודד מחדש באיכות הגבוהה ביותר…</string>
     <string name="reads_the_text_in_your_photos_on_this_device">קורא את הטקסט בתמונות שלך במכשיר הזה</string>
     <string name="recent">אחרונים</string>
     <string name="recent_cleanups">ניקויים אחרונים</string>
@@ -710,6 +724,8 @@
     <string name="remove_copies">הסר עותקים</string>
     <string name="removed_changed_or_unavailable_photos_scan_again_to_include">תמונות ששונו או שאינן זמינות הוסרו. סרוק שוב כדי לכלול תמונות חדשות או ערוכות.</string>
     <string name="removes_this_photo_from_the_delete_list">מסיר תמונה זו מרשימת המחיקה</string>
+    <string name="removing_the_original">מוחק את המקורי…</string>
+    <string name="replace_original">החלף את המקורי</string>
     <string name="replacement_saved_to_library">ההחלפה נשמרה בספרייה</string>
     <string name="report_a_bug">דיווח על באג</string>
     <string name="request_a_feature">בקשת תכונה</string>
@@ -742,11 +758,15 @@
     <string name="review_whether_you_still_need_this_screenshot">בדוק אם אתה עדיין צריך את צילום המסך הזה.</string>
     <string name="review_with_swipe">סקירה בהחלקה</string>
     <string name="runs_both_exact_and_visual_matching">מבצע התאמה מדויקת וחזותית יחד.</string>
+    <string name="save">שמור</string>
+    <string name="save_trimmed_video">שמור סרטון חתוך</string>
+    <string name="save_as_new_clip">שמור כקליפ חדש</string>
     <string name="save_failed_x">השמירה נכשלה: %s</string>
     <string name="save_x_by_converting">חסוך ~%s בהמרה</string>
     <string name="saved_x">נחסכו %s</string>
     <string name="saved_from_apps">נשמרו מאפליקציות</string>
     <string name="saved_scans_cleared">הסריקות השמורות נוקו</string>
+    <string name="saving_clip">שומר קליפ…</string>
     <string name="saving_copy_n_of_n">שומר עותק %1$d מתוך %2$d</string>
     <string name="scan_again">סרוק שוב</string>
     <string name="scan_more">סרוק עוד</string>
@@ -865,6 +885,7 @@
     <string name="thanks_for_the_support">תודה על התמיכה</string>
     <string name="the_best_copy_of_each_group_will_be_kept">העותק הטוב ביותר מכל קבוצה יישמר.</string>
     <string name="the_best_photo_from_each_group_will_be_kept">התמונה הטובה בכל קבוצה תישמר.</string>
+    <string name="the_clip_is_saved_next_to_the_original">הקליפ נשמר לצד המקורי.</string>
     <string name="the_compressed_copy_is_missing_from_your_library">העותק המכווץ חסר מהספרייה שלך.</string>
     <string name="the_converted_still_is_missing_from_your_library">התמונה הסטטית המומרת חסרה מהספרייה שלך.</string>
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">לא ניתן לשלוח את ההודעה. נסה שוב או כתוב לנו לכתובת %s.</string>
@@ -881,6 +902,7 @@
     <string name="this_photo_has_very_low_brightness">הבהירות של התמונה הזו נמוכה מאוד.</string>
     <string name="this_photo_may_be_out_of_focus">ייתכן שהתמונה הזו לא מפוקסת.</string>
     <string name="this_photo_received_a_low_visual_quality_score">התמונה הזו קיבלה ציון נמוך באיכות חזותית.</string>
+    <string name="this_video_re_encodes_when_saved_so_the_clip_can_look_slight">הסרטון מקודד מחדש בעת השמירה, ולכן הקליפ עשוי להיראות שונה מעט.</string>
     <string name="this_will_delete_x_x">פעולה זו תמחק %1$s. %2$s</string>
     <plurals name="this_will_delete_n_duplicate_items_x">
         <item quantity="one">פעולה זו תמחק %1$d פריט כפול. %2$s</item>
@@ -906,6 +928,9 @@
     <string name="total_x">סה״כ: %s</string>
     <string name="total_x_est_savings_x">סה\"כ: %1$s · חיסכון משוער ~%2$s</string>
     <string name="track_everything_you_clean_up_over_time">עקוב אחר כל מה שניקית לאורך זמן</string>
+    <string name="trim">חתוך</string>
+    <string name="trim_video">חתוך סרטון</string>
+    <string name="trimmed_freed_x">נחתך. פונו %s.</string>
     <string name="try_again">נסה שוב</string>
     <string name="try_another_filter">נסה מסנן אחר</string>
     <string name="try_loading_again">נסה לטעון שוב</string>
@@ -1029,6 +1054,7 @@
     <string name="items">פריטים</string>
     <string name="items_all_time">פריטים, מכל הזמנים</string>
     <string name="media_2">מדיה</string>
+    <string name="of_x">מתוך %s</string>
     <plurals name="removed_n_duplicate">
         <item quantity="one">הוסר %d כפול</item>
         <item quantity="two">הוסרו %d כפולים</item>

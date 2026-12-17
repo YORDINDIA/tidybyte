@@ -10,6 +10,7 @@
     <string name="x_cleaned_up">%s శుభ్రం చేయబడింది</string>
     <string name="x_cleaned_up_in_the_last_30_days">గత 30 రోజుల్లో %s శుభ్రం చేయబడింది</string>
     <string name="x_marked_for_deletion_x">%1$s తొలగించడానికి గుర్తించబడింది · %2$s</string>
+    <string name="x_of_x">%1$s, మొత్తం %2$s</string>
     <string name="x_of_x_used">%1$s / %2$s వాడబడింది</string>
     <string name="x_of_n">%2$dలో %1$s</string>
     <string name="x_of_n_reviewed">%2$dలో %1$s సమీక్షించబడింది</string>
@@ -255,6 +256,7 @@
     <string name="cancel">రద్దు చేయి</string>
     <string name="cancel_compression">కుదింపును రద్దు చేయి</string>
     <string name="cancel_new_album">కొత్త ఆల్బమ్ను రద్దు చేయి</string>
+    <string name="cancel_saving">సేవ్ చేయడాన్ని రద్దు చేయి</string>
     <string name="cancelled">రద్దు చేయబడింది.</string>
     <string name="chat_media">చాట్ మీడియా</string>
     <string name="chat_albums">చాట్ ఆల్బమ్లు</string>
@@ -271,6 +273,11 @@
     <string name="cleanup_tools_forget_their_last_scan_results_and_checked_ite">క్లీన్‌అప్ సాధనాలు చివరి స్కాన్ ఫలితాలను, ఎంచుకున్న అంశాలను మర్చిపోయి, తర్వాతిసారి మళ్లీ స్కాన్ చేస్తాయి. ఏ ఫోటో తొలగించబడదు.</string>
     <string name="clear">క్లియర్ చేయి</string>
     <string name="clear_saved_scans">సేవ్ చేసిన స్కాన్‌లను క్లియర్ చేయి</string>
+    <string name="clip_end">క్లిప్ ముగింపు</string>
+    <string name="clip_length">క్లిప్ నిడివి</string>
+    <string name="clip_saved_to_your_library">మీ లైబ్రరీలో క్లిప్ సేవ్ అయింది.</string>
+    <string name="clip_saved_the_original_is_still_in_your_library">క్లిప్ సేవ్ అయింది. అసలైనది ఇంకా మీ లైబ్రరీలోనే ఉంది.</string>
+    <string name="clip_start">క్లిప్ ప్రారంభం</string>
     <string name="close">మూసివేయి</string>
     <string name="close_preview">ప్రివ్యూను మూసివేయి</string>
     <string name="come_back_here_and_tap_try_again">ఇక్కడికి తిరిగి వచ్చి “మళ్లీ ప్రయత్నించండి” నొక్కండి.</string>
@@ -305,6 +312,7 @@
     <string name="could_not_clear_swipe_history_please_try_again">స్వైప్ చరిత్రను క్లియర్ చేయలేకపోయాం. మళ్లీ ప్రయత్నించండి.</string>
     <string name="could_not_open_the_sign_in_page">సైన్-ఇన్ పేజీని తెరవలేకపోయాం.</string>
     <string name="couldn_t_send_feedback">అభిప్రాయం పంపలేకపోయాం</string>
+    <string name="couldn_t_delete_the_original_x">అసలైనదాన్ని తొలగించడం సాధ్యం కాలేదు: %s</string>
     <string name="couldn_t_load_the_video_x">వీడియోను లోడ్ చేయలేకపోయాం: %s</string>
     <string name="couldn_t_load_this_photo">ఈ ఫోటోను లోడ్ చేయలేకపోయాం.</string>
     <string name="couldn_t_load_this_video">ఈ వీడియోను లోడ్ చేయలేకపోయాం.</string>
@@ -412,6 +420,7 @@
     <string name="failed_to_read_file_size">ఫైల్ పరిమాణాన్ని చదవలేకపోయాం.</string>
     <string name="failed_to_save_compressed_photo_to_library">కుదించిన ఫోటోను లైబ్రరీలో సేవ్ చేయడం విఫలమైంది.</string>
     <string name="failed_to_save_compressed_video_to_library">కుదించిన వీడియోను లైబ్రరీలో సేవ్ చేయడం విఫలమైంది.</string>
+    <string name="failed_to_save_the_clip_to_your_library">క్లిప్‌ను మీ లైబ్రరీలో సేవ్ చేయడం విఫలమైంది.</string>
     <string name="failed_to_undo_album_change_x">ఆల్బమ్ మార్పును వెనక్కి తీసుకోలేకపోయాం: %s</string>
     <string name="favorite">ఇష్టమైనవి</string>
     <string name="feedback">అభిప్రాయం</string>
@@ -498,6 +507,7 @@
     <string name="loading_media">మీడియా లోడ్ అవుతోంది</string>
     <string name="loading_photos">ఫోటోలు లోడ్ అవుతున్నాయి...</string>
     <string name="loading_video">వీడియో లోడ్ అవుతోంది</string>
+    <string name="loading_video_2">వీడియో లోడ్ అవుతోంది…</string>
     <string name="local">లోకల్</string>
     <string name="longest">అతి పొడవైనవి</string>
     <string name="low">తక్కువ</string>
@@ -520,6 +530,7 @@
     <string name="nature">ప్రకృతి</string>
     <string name="new_album">కొత్త ఆల్బమ్</string>
     <string name="new_scan">కొత్త స్కాన్</string>
+    <string name="new_clip_about_x">కొత్త క్లిప్ సుమారు %s</string>
     <string name="newest">కొత్తవి</string>
     <string name="next">తరువాత</string>
     <string name="no_albums">ఆల్బమ్లు లేవు</string>
@@ -629,7 +640,9 @@
     <string name="pick_items_in_google_photos_tap_done_then_come_back">Google Photosలో అంశాలను ఎంచుకుని, పూర్తయింది నొక్కి, తర్వాత తిరిగి రండి.</string>
     <string name="pinch_or_double_tap_a_photo_to_inspect_it">ఫోటోను పరిశీలించడానికి పిన్చ్ చేయండి లేదా రెండుసార్లు నొక్కండి</string>
     <string name="play_video">వీడియో ప్లే చేయి</string>
+    <string name="play_selection">ఎంచుకున్న భాగాన్ని ప్లే చేయి</string>
     <string name="play_video_2">వీడియో ప్లే చేయి</string>
+    <string name="playhead">ప్లేబ్యాక్ స్థానం</string>
     <string name="preparing_x_x">%1$s/%2$s సిద్ధం చేస్తోంది…</string>
     <string name="preparing_n_n">%1$d/%2$d సిద్ధం చేస్తోంది…</string>
     <string name="preview">ప్రివ్యూ</string>
@@ -647,6 +660,7 @@
     <string name="quality_x_keep_originals">నాణ్యత: %s · అసలైనవి ఉంచు</string>
     <string name="quick_actions">త్వరిత చర్యలు</string>
     <string name="re_encode_photos_to_save_space">స్థలం ఆదా చేయడానికి ఫోటోలను మళ్లీ ఎన్కోడ్ చేయండి</string>
+    <string name="re_encoding_at_the_highest_quality">అత్యధిక నాణ్యతతో మళ్లీ ఎన్కోడ్ అవుతోంది…</string>
     <string name="reads_the_text_in_your_photos_on_this_device">ఈ పరికరంలోనే మీ ఫోటోలలోని టెక్స్ట్‌ను చదువుతుంది</string>
     <string name="recent">ఇటీవలి</string>
     <string name="recent_cleanups">ఇటీవలి క్లీన్అప్లు</string>
@@ -661,6 +675,8 @@
     <string name="remove_copies">కాపీలను తీసివేయి</string>
     <string name="removed_changed_or_unavailable_photos_scan_again_to_include">మారిన లేదా అందుబాటులో లేని ఫోటోలు తీసివేయబడ్డాయి. కొత్త లేదా సవరించిన ఫోటోలను చేర్చడానికి మళ్లీ స్కాన్ చేయండి.</string>
     <string name="removes_this_photo_from_the_delete_list">ఈ ఫోటోను తొలగింపు జాబితా నుండి తీసివేస్తుంది</string>
+    <string name="removing_the_original">అసలైనదాన్ని తొలగిస్తోంది…</string>
+    <string name="replace_original">అసలైనదాన్ని మార్చు</string>
     <string name="replacement_saved_to_library">ప్రత్యామ్నాయం లైబ్రరీలో సేవ్ అయింది</string>
     <string name="report_a_bug">బగ్ను నివేదించండి</string>
     <string name="request_a_feature">ఫీచర్ను అభ్యర్థించండి</string>
@@ -693,11 +709,15 @@
     <string name="review_whether_you_still_need_this_screenshot">ఈ స్క్రీన్షాట్ ఇంకా అవసరమో లేదో సమీక్షించండి.</string>
     <string name="review_with_swipe">స్వైప్తో సమీక్షించండి</string>
     <string name="runs_both_exact_and_visual_matching">ఖచ్చితమైన మరియు విజువల్ సరిపోలిక రెండింటినీ నడుపుతుంది.</string>
+    <string name="save">సేవ్ చేయి</string>
+    <string name="save_trimmed_video">ట్రిమ్ చేసిన వీడియోను సేవ్ చేయి</string>
+    <string name="save_as_new_clip">కొత్త క్లిప్‌గా సేవ్ చేయి</string>
     <string name="save_failed_x">సేవ్ విఫలమైంది: %s</string>
     <string name="save_x_by_converting">మార్చడం ద్వారా ~%s ఆదా చేయండి</string>
     <string name="saved_x">%s సేవ్ అయింది</string>
     <string name="saved_from_apps">యాప్ల నుండి సేవ్ చేసినవి</string>
     <string name="saved_scans_cleared">సేవ్ చేసిన స్కాన్‌లు క్లియర్ చేయబడ్డాయి</string>
+    <string name="saving_clip">క్లిప్ సేవ్ అవుతోంది…</string>
     <string name="saving_copy_n_of_n">%1$d/%2$d కాపీ సేవ్ అవుతోంది</string>
     <string name="scan_again">మళ్లీ స్కాన్ చేయండి</string>
     <string name="scan_more">మరిన్ని స్కాన్ చేయండి</string>
@@ -816,6 +836,7 @@
     <string name="thanks_for_the_support">మద్దతుకు ధన్యవాదాలు</string>
     <string name="the_best_copy_of_each_group_will_be_kept">ప్రతి గ్రూప్‌లోని ఉత్తమ కాపీ ఉంచబడుతుంది.</string>
     <string name="the_best_photo_from_each_group_will_be_kept">ప్రతి సమూహం నుండి ఉత్తమ ఫోటో ఉంచబడుతుంది.</string>
+    <string name="the_clip_is_saved_next_to_the_original">క్లిప్ అసలైనదానికి పక్కన సేవ్ అవుతుంది.</string>
     <string name="the_compressed_copy_is_missing_from_your_library">కుదించిన కాపీ మీ లైబ్రరీలో లేదు.</string>
     <string name="the_converted_still_is_missing_from_your_library">మార్చిన స్థిర చిత్రం మీ లైబ్రరీలో లేదు.</string>
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">సందేశం పంపలేకపోయాం. మళ్లీ ప్రయత్నించండి లేదా %sకు మాకు ఇమెయిల్ చేయండి.</string>
@@ -832,6 +853,7 @@
     <string name="this_photo_has_very_low_brightness">ఈ ఫోటో చాలా తక్కువ వెలుతురు కలిగి ఉంది.</string>
     <string name="this_photo_may_be_out_of_focus">ఈ ఫోటో ఫోకస్ లేకుండా ఉండవచ్చు.</string>
     <string name="this_photo_received_a_low_visual_quality_score">ఈ ఫోటోకు తక్కువ దృశ్య నాణ్యత స్కోరు లభించింది.</string>
+    <string name="this_video_re_encodes_when_saved_so_the_clip_can_look_slight">సేవ్ చేసేటప్పుడు ఈ వీడియో మళ్లీ ఎన్కోడ్ అవుతుంది, కాబట్టి క్లిప్ కొంచెం భిన్నంగా కనిపించవచ్చు.</string>
     <string name="this_will_delete_x_x">ఇది %1$sను తొలగిస్తుంది. %2$s</string>
     <plurals name="this_will_delete_n_duplicate_items_x">
         <item quantity="one">ఇది %1$d నకిలీ అంశాన్ని తొలగిస్తుంది. %2$s</item>
@@ -856,6 +878,9 @@
     <string name="total_x">మొత్తం: %s</string>
     <string name="total_x_est_savings_x">మొత్తం: %1$s · అంచనా పొదుపు ~%2$s</string>
     <string name="track_everything_you_clean_up_over_time">కాలక్రమేణా మీ క్లీన్అప్లన్నీ ట్రాక్ చేయండి</string>
+    <string name="trim">ట్రిమ్ చేయి</string>
+    <string name="trim_video">వీడియోను ట్రిమ్ చేయి</string>
+    <string name="trimmed_freed_x">ట్రిమ్ అయింది. %s విడుదల చేయబడింది.</string>
     <string name="try_again">మళ్లీ ప్రయత్నించండి</string>
     <string name="try_another_filter">వేరే ఫిల్టర్ ప్రయత్నించండి</string>
     <string name="try_loading_again">మళ్లీ లోడ్ చేయండి</string>
@@ -968,6 +993,7 @@
     <string name="items">అంశాలు</string>
     <string name="items_all_time">అంశాలు, మొత్తం కాలం</string>
     <string name="media_2">మీడియా</string>
+    <string name="of_x">మొత్తం %s</string>
     <plurals name="removed_n_duplicate">
         <item quantity="one">%d నకిలీ తీసివేయబడింది</item>
         <item quantity="other">%d నకిలీలు తీసివేయబడ్డాయి</item>

@@ -5,6 +5,8 @@ struct VideoCompressionView: View {
     @State private var viewModel = VideoCompressionViewModel()
     @State private var showCompressConfirm = false
     @State private var previewStart: VideoItem?
+    /// The video the trim editor is open for.
+    @State private var trimTarget: AssetSummary?
     @State private var rowToDelete: VideoItem?
     @Environment(\.modelContext) private var modelContext
     @State private var isCelebrating = false
@@ -197,13 +199,27 @@ struct VideoCompressionView: View {
                         id: id,
                         photoService: photoService,
                         onPreview: { previewStart = $0 },
-                        onDelete: { rowToDelete = $0 }
+                        onDelete: { rowToDelete = $0 },
+                        onTrim: { trimTarget = $0.asset }
                     )
                     .fadeSlideIn(delay: VideoListLayout.staggerDelay(forRow: viewModel.sortedPosition(of: id) ?? 0))
                 }
             }
             .listStyle(.plain)
             .pullToRefresh { await viewModel.refresh(modelContext: modelContext) }
+            // On the list, not beside the preview cover: two presentations on
+            // one view can block each other.
+            .fullScreenCover(item: $trimTarget) { original in
+                VideoTrimEditorView(
+                    asset: original,
+                    // Count only original minus clip as freed: the clip stays in the library.
+                    deleteOriginal: { trim in await viewModel.deleteVideo(id: original.id, freedBytes: trim.freedBytes) },
+                    onFinish: { _ in
+                        // The new clip joins the list; a replaced original leaves it.
+                        Task { await viewModel.refresh(modelContext: modelContext) }
+                    }
+                )
+            }
 
             if !viewModel.selectedIds.isEmpty {
                 bottomBar
@@ -306,6 +322,7 @@ private struct VideoCompressionRow: View {
     let photoService: PhotoLibraryService
     let onPreview: (VideoItem) -> Void
     let onDelete: (VideoItem) -> Void
+    let onTrim: (VideoItem) -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -366,6 +383,19 @@ private struct VideoCompressionRow: View {
                 }
 
                 if !viewModel.isCompressing {
+                    Button {
+                        HapticHelper.impact(.light)
+                        onTrim(video)
+                    } label: {
+                        Image(systemName: "scissors")
+                            .font(.body)
+                            .foregroundStyle(Color.actionText)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Trim Video")
+
                     Button(role: .destructive) {
                         onDelete(video)
                     } label: {

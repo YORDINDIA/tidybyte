@@ -10,6 +10,7 @@
     <string name="x_cleaned_up">已清理 %s</string>
     <string name="x_cleaned_up_in_the_last_30_days">过去 30 天已清理 %s</string>
     <string name="x_marked_for_deletion_x">%1$s 已标记为删除 · %2$s</string>
+    <string name="x_of_x">%1$s，共 %2$s</string>
     <string name="x_of_x_used">已使用 %1$s，共 %2$s</string>
     <string name="x_of_n">%2$d 中的 %1$s</string>
     <string name="x_of_n_reviewed">已查看 %2$d 中的 %1$s</string>
@@ -215,6 +216,7 @@
     <string name="cancel">取消</string>
     <string name="cancel_compression">取消压缩</string>
     <string name="cancel_new_album">取消新建相簿</string>
+    <string name="cancel_saving">取消保存</string>
     <string name="cancelled">已取消。</string>
     <string name="chat_media">聊天媒体</string>
     <string name="chat_albums">聊天相簿</string>
@@ -231,6 +233,11 @@
     <string name="cleanup_tools_forget_their_last_scan_results_and_checked_ite">清理工具会忘记上次扫描的结果和已勾选的项目，下次重新扫描。不会删除任何照片。</string>
     <string name="clear">清除</string>
     <string name="clear_saved_scans">清除已保存的扫描</string>
+    <string name="clip_end">片段结束</string>
+    <string name="clip_length">片段时长</string>
+    <string name="clip_saved_to_your_library">片段已保存到图库。</string>
+    <string name="clip_saved_the_original_is_still_in_your_library">片段已保存。原始视频仍在你的图库中。</string>
+    <string name="clip_start">片段开始</string>
     <string name="close">关闭</string>
     <string name="close_preview">关闭预览</string>
     <string name="come_back_here_and_tap_try_again">返回这里并轻点“重试”。</string>
@@ -263,6 +270,7 @@
     <string name="could_not_clear_swipe_history_please_try_again">无法清除滑动记录。请重试。</string>
     <string name="could_not_open_the_sign_in_page">无法打开登录页面。</string>
     <string name="couldn_t_send_feedback">无法发送反馈</string>
+    <string name="couldn_t_delete_the_original_x">无法删除原始视频：%s</string>
     <string name="couldn_t_load_the_video_x">无法加载视频：%s</string>
     <string name="couldn_t_load_this_photo">无法载入这张照片。</string>
     <string name="couldn_t_load_this_video">无法载入这个视频。</string>
@@ -363,6 +371,7 @@
     <string name="failed_to_read_file_size">无法读取文件大小。</string>
     <string name="failed_to_save_compressed_photo_to_library">无法将压缩后的照片存储到图库。</string>
     <string name="failed_to_save_compressed_video_to_library">无法将压缩后的视频存储到图库。</string>
+    <string name="failed_to_save_the_clip_to_your_library">无法将片段保存到图库。</string>
     <string name="failed_to_undo_album_change_x">无法撤销相簿更改：%s</string>
     <string name="favorite">收藏</string>
     <string name="feedback">反馈</string>
@@ -449,6 +458,7 @@
     <string name="loading_media">正在载入媒体</string>
     <string name="loading_photos">正在载入照片...</string>
     <string name="loading_video">正在载入视频</string>
+    <string name="loading_video_2">正在载入视频…</string>
     <string name="local">本地</string>
     <string name="longest">最长</string>
     <string name="low">低</string>
@@ -471,6 +481,7 @@
     <string name="nature">自然</string>
     <string name="new_album">新建相簿</string>
     <string name="new_scan">重新扫描</string>
+    <string name="new_clip_about_x">新片段约 %s</string>
     <string name="newest">最新</string>
     <string name="next">下一张</string>
     <string name="no_albums">没有相簿</string>
@@ -580,7 +591,9 @@
     <string name="pick_items_in_google_photos_tap_done_then_come_back">在 Google Photos 中选择项目，轻点“完成”，然后返回。</string>
     <string name="pinch_or_double_tap_a_photo_to_inspect_it">捏合或轻点两下照片可放大查看</string>
     <string name="play_video">播放视频</string>
+    <string name="play_selection">播放所选部分</string>
     <string name="play_video_2">播放视频</string>
+    <string name="playhead">播放头</string>
     <string name="preparing_x_x">正在准备 %1$s/%2$s…</string>
     <string name="preparing_n_n">正在准备 %1$d/%2$d…</string>
     <string name="preview">预览</string>
@@ -598,6 +611,7 @@
     <string name="quality_x_keep_originals">质量：%s · 保留原件</string>
     <string name="quick_actions">快速操作</string>
     <string name="re_encode_photos_to_save_space">重新编码照片以节省空间</string>
+    <string name="re_encoding_at_the_highest_quality">正在以最高质量重新编码…</string>
     <string name="reads_the_text_in_your_photos_on_this_device">在此设备上读取照片中的文字</string>
     <string name="recent">最近</string>
     <string name="recent_cleanups">最近清理</string>
@@ -612,6 +626,8 @@
     <string name="remove_copies">移除副本</string>
     <string name="removed_changed_or_unavailable_photos_scan_again_to_include">已移除更改过或无法使用的照片。重新扫描可包含新增或编辑过的照片。</string>
     <string name="removes_this_photo_from_the_delete_list">将此照片从删除列表中移除</string>
+    <string name="removing_the_original">正在移除原始视频…</string>
+    <string name="replace_original">替换原始视频</string>
     <string name="replacement_saved_to_library">替换文件已保存到图库</string>
     <string name="report_a_bug">报告问题</string>
     <string name="request_a_feature">请求新功能</string>
@@ -644,11 +660,15 @@
     <string name="review_whether_you_still_need_this_screenshot">查看你是否还需要这张截屏。</string>
     <string name="review_with_swipe">滑动查看</string>
     <string name="runs_both_exact_and_visual_matching">同时执行精确匹配与视觉相似匹配。</string>
+    <string name="save">保存</string>
+    <string name="save_trimmed_video">保存修剪后的视频</string>
+    <string name="save_as_new_clip">另存为新片段</string>
     <string name="save_failed_x">保存失败：%s</string>
     <string name="save_x_by_converting">转换可节省约 %s</string>
     <string name="saved_x">已节省 %s</string>
     <string name="saved_from_apps">从 App 保存的</string>
     <string name="saved_scans_cleared">已清除保存的扫描</string>
+    <string name="saving_clip">正在保存片段…</string>
     <string name="saving_copy_n_of_n">正在保存副本 %1$d/%2$d</string>
     <string name="scan_again">再次扫描</string>
     <string name="scan_more">扫描更多</string>
@@ -767,6 +787,7 @@
     <string name="thanks_for_the_support">感谢你的支持</string>
     <string name="the_best_copy_of_each_group_will_be_kept">每组中最佳的副本将被保留。</string>
     <string name="the_best_photo_from_each_group_will_be_kept">每组中最好的照片将被保留。</string>
+    <string name="the_clip_is_saved_next_to_the_original">片段会保存在原始视频旁边。</string>
     <string name="the_compressed_copy_is_missing_from_your_library">你的图库中找不到压缩后的副本。</string>
     <string name="the_converted_still_is_missing_from_your_library">你的图库中找不到转换后的静帧图像。</string>
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">消息无法发送。请重试，或发送邮件至 %s。</string>
@@ -783,6 +804,7 @@
     <string name="this_photo_has_very_low_brightness">这张照片的亮度非常低。</string>
     <string name="this_photo_may_be_out_of_focus">这张照片可能未对焦。</string>
     <string name="this_photo_received_a_low_visual_quality_score">这张照片的视觉质量评分较低。</string>
+    <string name="this_video_re_encodes_when_saved_so_the_clip_can_look_slight">此视频在保存时会重新编码，因此片段的外观可能略有不同。</string>
     <string name="this_will_delete_x_x">这将删除 %1$s。%2$s</string>
     <plurals name="this_will_delete_n_duplicate_items_x">
         <item quantity="other">这将删除 %1$d 个重复项目。%2$s</item>
@@ -806,6 +828,9 @@
     <string name="total_x">总计：%s</string>
     <string name="total_x_est_savings_x">总计：%1$s · 预计节省约 %2$s</string>
     <string name="track_everything_you_clean_up_over_time">记录你随时间清理的所有内容</string>
+    <string name="trim">修剪</string>
+    <string name="trim_video">修剪视频</string>
+    <string name="trimmed_freed_x">已修剪。释放了 %s。</string>
     <string name="try_again">重试</string>
     <string name="try_another_filter">尝试其他筛选</string>
     <string name="try_loading_again">重新载入</string>
@@ -907,6 +932,7 @@
     <string name="items">个项目</string>
     <string name="items_all_time">项目，累计</string>
     <string name="media_2">媒体</string>
+    <string name="of_x">共 %s</string>
     <plurals name="removed_n_duplicate">
         <item quantity="other">删除了 %d 个重复项目</item>
     </plurals>

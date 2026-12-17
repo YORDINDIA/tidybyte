@@ -10,6 +10,7 @@
     <string name="x_cleaned_up">%s સાફ કર્યું</string>
     <string name="x_cleaned_up_in_the_last_30_days">છેલ્લા 30 દિવસમાં %s સાફ કર્યું</string>
     <string name="x_marked_for_deletion_x">%1$s કાઢી નાખવા માટે ચિહ્નિત · %2$s</string>
+    <string name="x_of_x">%1$s, કુલ %2$s</string>
     <string name="x_of_x_used">%1$s માંથી %2$s વપરાયું</string>
     <string name="x_of_n">%1$s માંથી %2$d</string>
     <string name="x_of_n_reviewed">%1$s માંથી %2$d સમીક્ષા કરેલા</string>
@@ -255,6 +256,7 @@
     <string name="cancel">રદ કરો</string>
     <string name="cancel_compression">કોમ્પ્રેશન રદ કરો</string>
     <string name="cancel_new_album">નવું આલ્બમ રદ કરો</string>
+    <string name="cancel_saving">સાચવવાનું રદ કરો</string>
     <string name="cancelled">રદ કર્યું.</string>
     <string name="chat_media">ચેટ મીડિયા</string>
     <string name="chat_albums">ચેટ આલ્બમ</string>
@@ -271,6 +273,11 @@
     <string name="cleanup_tools_forget_their_last_scan_results_and_checked_ite">ક્લીનઅપ ટૂલ્સ છેલ્લા સ્કેનના પરિણામો અને પસંદ કરેલી આઇટમો ભૂલી જશે, અને આગલી વખતે ફરી સ્કેન કરશે. કોઈ ફોટો ડિલીટ નહીં થાય.</string>
     <string name="clear">સાફ કરો</string>
     <string name="clear_saved_scans">સાચવેલા સ્કેન સાફ કરો</string>
+    <string name="clip_end">ક્લિપનો અંત</string>
+    <string name="clip_length">ક્લિપની લંબાઈ</string>
+    <string name="clip_saved_to_your_library">ક્લિપ તમારી લાઇબ્રેરીમાં સાચવવામાં આવી.</string>
+    <string name="clip_saved_the_original_is_still_in_your_library">ક્લિપ સાચવવામાં આવી. મૂળ હજુ પણ તમારી લાઇબ્રેરીમાં છે.</string>
+    <string name="clip_start">ક્લિપની શરૂઆત</string>
     <string name="close">બંધ કરો</string>
     <string name="close_preview">પૂર્વાવલોકન બંધ કરો</string>
     <string name="come_back_here_and_tap_try_again">અહીં પાછા આવીને “ફરી પ્રયાસ કરો” પર ટૅપ કરો.</string>
@@ -305,6 +312,7 @@
     <string name="could_not_clear_swipe_history_please_try_again">સ્વાઇપ ઇતિહાસ સાફ કરી શકાયો નથી. ફરી પ્રયાસ કરો.</string>
     <string name="could_not_open_the_sign_in_page">સાઇન-ઇન પેજ ખોલી શકાયું નથી.</string>
     <string name="couldn_t_send_feedback">પ્રતિસાદ મોકલી શકાયો નથી</string>
+    <string name="couldn_t_delete_the_original_x">મૂળ કાઢી શકાયું નહીં: %s</string>
     <string name="couldn_t_load_the_video_x">વિડિયો લોડ કરી શકાયો નથી: %s</string>
     <string name="couldn_t_load_this_photo">આ ફોટો લોડ કરી શકાયો નથી.</string>
     <string name="couldn_t_load_this_video">આ વિડિયો લોડ કરી શકાયો નથી.</string>
@@ -412,6 +420,7 @@
     <string name="failed_to_read_file_size">ફાઇલની સાઇઝ વાંચી શકાઈ નથી.</string>
     <string name="failed_to_save_compressed_photo_to_library">કોમ્પ્રેસ કરેલો ફોટો લાઇબ્રેરીમાં સાચવી શકાયો નથી.</string>
     <string name="failed_to_save_compressed_video_to_library">કોમ્પ્રેસ કરેલો વિડિયો લાઇબ્રેરીમાં સાચવી શકાયો નથી.</string>
+    <string name="failed_to_save_the_clip_to_your_library">ક્લિપ તમારી લાઇબ્રેરીમાં સાચવી શકાઈ નથી.</string>
     <string name="failed_to_undo_album_change_x">આલ્બમ ફેરફાર પૂર્વવત્ કરી શકાયો નથી: %s</string>
     <string name="favorite">પસંદ</string>
     <string name="feedback">પ્રતિસાદ</string>
@@ -498,6 +507,7 @@
     <string name="loading_media">મીડિયા લોડ થઈ રહ્યું છે</string>
     <string name="loading_photos">ફોટા લોડ થઈ રહ્યા છે...</string>
     <string name="loading_video">વિડિયો લોડ થઈ રહ્યો છે</string>
+    <string name="loading_video_2">વિડિયો લોડ થઈ રહ્યો છે…</string>
     <string name="local">સ્થાનિક</string>
     <string name="longest">સૌથી લાંબા</string>
     <string name="low">ઓછી</string>
@@ -520,6 +530,7 @@
     <string name="nature">પ્રકૃતિ</string>
     <string name="new_album">નવું આલ્બમ</string>
     <string name="new_scan">નવું સ્કેન</string>
+    <string name="new_clip_about_x">નવી ક્લિપ લગભગ %s</string>
     <string name="newest">નવા</string>
     <string name="next">આગળ</string>
     <string name="no_albums">કોઈ આલ્બમ નથી</string>
@@ -629,7 +640,9 @@
     <string name="pick_items_in_google_photos_tap_done_then_come_back">Google Photos માં આઇટમ પસંદ કરો, “થઈ ગયું” પર ટૅપ કરો, પછી પાછા આવો.</string>
     <string name="pinch_or_double_tap_a_photo_to_inspect_it">ફોટો નજીકથી જોવા પિંચ કરો અથવા બે વાર ટૅપ કરો</string>
     <string name="play_video">વિડિયો ચલાવો</string>
+    <string name="play_selection">પસંદ કરેલો ભાગ ચલાવો</string>
     <string name="play_video_2">વિડિયો ચલાવો</string>
+    <string name="playhead">પ્લેબેક સ્થિતિ</string>
     <string name="preparing_x_x">%1$s/%2$s તૈયાર થઈ રહ્યું છે…</string>
     <string name="preparing_n_n">%1$d/%2$d તૈયાર થઈ રહ્યું છે…</string>
     <string name="preview">પૂર્વાવલોકન</string>
@@ -647,6 +660,7 @@
     <string name="quality_x_keep_originals">ગુણવત્તા: %s · મૂળ રાખો</string>
     <string name="quick_actions">ઝડપી ક્રિયાઓ</string>
     <string name="re_encode_photos_to_save_space">જગ્યા બચાવવા ફોટા ફરી એન્કોડ કરો</string>
+    <string name="re_encoding_at_the_highest_quality">ઉચ્ચતમ ગુણવત્તામાં ફરીથી એન્કોડ કરવામાં આવી રહી છે…</string>
     <string name="reads_the_text_in_your_photos_on_this_device">આ ડિવાઇસ પર જ તમારા ફોટાનું લખાણ વાંચે છે</string>
     <string name="recent">તાજેતરના</string>
     <string name="recent_cleanups">તાજેતરના ક્લીનઅપ</string>
@@ -661,6 +675,8 @@
     <string name="remove_copies">કૉપી દૂર કરો</string>
     <string name="removed_changed_or_unavailable_photos_scan_again_to_include">બદલાયેલા કે ઉપલબ્ધ ન હોય તેવા ફોટા દૂર કર્યા. નવા કે એડિટ કરેલા ફોટા સામેલ કરવા ફરી સ્કેન કરો.</string>
     <string name="removes_this_photo_from_the_delete_list">આ ફોટો કાઢી નાખવાની યાદીમાંથી દૂર કરે છે</string>
+    <string name="removing_the_original">મૂળ કાઢી નાખવામાં આવી રહ્યું છે…</string>
+    <string name="replace_original">મૂળને બદલો</string>
     <string name="replacement_saved_to_library">રિપ્લેસમેન્ટ લાઇબ્રેરીમાં સાચવ્યું</string>
     <string name="report_a_bug">બગની જાણ કરો</string>
     <string name="request_a_feature">સુવિધાની વિનંતી કરો</string>
@@ -693,11 +709,15 @@
     <string name="review_whether_you_still_need_this_screenshot">આ સ્ક્રીનશોટ હજી જોઈએ છે કે નહીં તે તપાસો.</string>
     <string name="review_with_swipe">સ્વાઇપ સાથે સમીક્ષા કરો</string>
     <string name="runs_both_exact_and_visual_matching">સચોટ અને વિઝ્યુઅલ બંને મેચિંગ ચલાવે છે.</string>
+    <string name="save">સાચવો</string>
+    <string name="save_trimmed_video">ટ્રીમ કરેલો વિડિયો સાચવો</string>
+    <string name="save_as_new_clip">નવી ક્લિપ તરીકે સાચવો</string>
     <string name="save_failed_x">સાચવી શકાયું નથી: %s</string>
     <string name="save_x_by_converting">કન્વર્ટ કરીને ~%s બચાવો</string>
     <string name="saved_x">%s બચાવ્યું</string>
     <string name="saved_from_apps">એપ્સમાંથી સાચવેલા</string>
     <string name="saved_scans_cleared">સાચવેલા સ્કેન સાફ કર્યા</string>
+    <string name="saving_clip">ક્લિપ સાચવવામાં આવી રહી છે…</string>
     <string name="saving_copy_n_of_n">%1$d માંથી %2$d કૉપી સાચવી રહ્યાં છીએ</string>
     <string name="scan_again">ફરી સ્કેન કરો</string>
     <string name="scan_more">વધુ સ્કેન કરો</string>
@@ -816,6 +836,7 @@
     <string name="thanks_for_the_support">ટેકા બદલ આભાર</string>
     <string name="the_best_copy_of_each_group_will_be_kept">દરેક જૂથની શ્રેષ્ઠ નકલ રાખવામાં આવશે.</string>
     <string name="the_best_photo_from_each_group_will_be_kept">દરેક જૂથમાંથી શ્રેષ્ઠ ફોટો રાખવામાં આવશે.</string>
+    <string name="the_clip_is_saved_next_to_the_original">ક્લિપ મૂળની બાજુમાં સાચવવામાં આવે છે.</string>
     <string name="the_compressed_copy_is_missing_from_your_library">કોમ્પ્રેસ કરેલી કૉપી તમારી લાઇબ્રેરીમાં નથી.</string>
     <string name="the_converted_still_is_missing_from_your_library">કન્વર્ટ કરેલું સ્ટિલ તમારી લાઇબ્રેરીમાં નથી.</string>
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">સંદેશ મોકલી શકાયો નથી. ફરી પ્રયાસ કરો અથવા %s પર ઇમેઇલ કરો.</string>
@@ -832,6 +853,7 @@
     <string name="this_photo_has_very_low_brightness">આ ફોટાની ચમક બહુ ઓછી છે.</string>
     <string name="this_photo_may_be_out_of_focus">આ ફોટો ફોકસ બહાર હોઈ શકે છે.</string>
     <string name="this_photo_received_a_low_visual_quality_score">આ ફોટાને દૃશ્ય-ગુણવત્તાનો ઓછો સ્કોર મળ્યો.</string>
+    <string name="this_video_re_encodes_when_saved_so_the_clip_can_look_slight">સાચવતી વખતે આ વિડિયો ફરીથી એન્કોડ થાય છે, તેથી ક્લિપ થોડી અલગ દેખાઈ શકે છે.</string>
     <string name="this_will_delete_x_x">આનાથી %1$s કાઢી નાખવામાં આવશે. %2$s</string>
     <plurals name="this_will_delete_n_duplicate_items_x">
         <item quantity="one">આનાથી %1$d ડુપ્લિકેટ આઇટમ કાઢી નાખવામાં આવશે. %2$s</item>
@@ -856,6 +878,9 @@
     <string name="total_x">કુલ: %s</string>
     <string name="total_x_est_savings_x">કુલ: %1$s · અંદાજિત બચત ~%2$s</string>
     <string name="track_everything_you_clean_up_over_time">સમય સાથે તમે સાફ કરેલું બધું ટ્રૅક કરો</string>
+    <string name="trim">ટ્રીમ કરો</string>
+    <string name="trim_video">વિડિયો ટ્રીમ કરો</string>
+    <string name="trimmed_freed_x">ટ્રીમ થયું. %s ખાલી કર્યું.</string>
     <string name="try_again">ફરી પ્રયાસ કરો</string>
     <string name="try_another_filter">બીજું ફિલ્ટર અજમાવો</string>
     <string name="try_loading_again">ફરી લોડ કરવાનો પ્રયાસ કરો</string>
@@ -968,6 +993,7 @@
     <string name="items">આઇટમ</string>
     <string name="items_all_time">આઇટમ, અત્યાર સુધી</string>
     <string name="media_2">મીડિયા</string>
+    <string name="of_x">કુલ %s</string>
     <plurals name="removed_n_duplicate">
         <item quantity="one">%d ડુપ્લિકેટ દૂર કર્યું</item>
         <item quantity="other">%d ડુપ્લિકેટ દૂર કર્યા</item>

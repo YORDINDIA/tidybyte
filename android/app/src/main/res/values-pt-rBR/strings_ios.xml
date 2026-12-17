@@ -10,6 +10,7 @@
     <string name="x_cleaned_up">%s liberados</string>
     <string name="x_cleaned_up_in_the_last_30_days">%s liberados nos últimos 30 dias</string>
     <string name="x_marked_for_deletion_x">%1$s marcado para exclusão · %2$s</string>
+    <string name="x_of_x">%1$s de %2$s</string>
     <string name="x_of_x_used">%1$s de %2$s usados</string>
     <string name="x_of_n">%1$s de %2$d</string>
     <string name="x_of_n_reviewed">%1$s de %2$d revisados</string>
@@ -295,6 +296,7 @@
     <string name="cancel">Cancelar</string>
     <string name="cancel_compression">Cancelar compressão</string>
     <string name="cancel_new_album">Cancelar novo álbum</string>
+    <string name="cancel_saving">Cancelar salvamento</string>
     <string name="cancelled">Cancelado.</string>
     <string name="chat_media">Mídia de chat</string>
     <string name="chat_albums">Álbuns de chat</string>
@@ -311,6 +313,11 @@
     <string name="cleanup_tools_forget_their_last_scan_results_and_checked_ite">As ferramentas de limpeza esquecem os resultados da última varredura e os itens marcados, e fazem uma nova varredura na próxima vez. Nenhuma foto é apagada.</string>
     <string name="clear">Limpar</string>
     <string name="clear_saved_scans">Limpar varreduras salvas</string>
+    <string name="clip_end">Fim do clipe</string>
+    <string name="clip_length">Duração do clipe</string>
+    <string name="clip_saved_to_your_library">Clipe salvo na biblioteca.</string>
+    <string name="clip_saved_the_original_is_still_in_your_library">Clipe salvo. O original ainda está na biblioteca.</string>
+    <string name="clip_start">Início do clipe</string>
     <string name="close">Fechar</string>
     <string name="close_preview">Fechar visualização</string>
     <string name="come_back_here_and_tap_try_again">Volte aqui e toque em “Tentar novamente”.</string>
@@ -347,6 +354,7 @@
     <string name="could_not_clear_swipe_history_please_try_again">Não foi possível limpar o histórico de deslizes. Tente novamente.</string>
     <string name="could_not_open_the_sign_in_page">Não foi possível abrir a página de login.</string>
     <string name="couldn_t_send_feedback">Não foi possível enviar o feedback</string>
+    <string name="couldn_t_delete_the_original_x">Não foi possível apagar o original: %s</string>
     <string name="couldn_t_load_the_video_x">Não foi possível carregar o vídeo: %s</string>
     <string name="couldn_t_load_this_photo">Não foi possível carregar esta foto.</string>
     <string name="couldn_t_load_this_video">Não foi possível carregar este vídeo.</string>
@@ -461,6 +469,7 @@
     <string name="failed_to_read_file_size">Falha ao ler o tamanho do arquivo.</string>
     <string name="failed_to_save_compressed_photo_to_library">Falha ao salvar a foto comprimida na biblioteca.</string>
     <string name="failed_to_save_compressed_video_to_library">Falha ao salvar o vídeo comprimido na biblioteca.</string>
+    <string name="failed_to_save_the_clip_to_your_library">Falha ao salvar o clipe na biblioteca.</string>
     <string name="failed_to_undo_album_change_x">Não foi possível desfazer a alteração do álbum: %s</string>
     <string name="favorite">Favorito</string>
     <string name="feedback">Feedback</string>
@@ -547,6 +556,7 @@
     <string name="loading_media">Carregando mídia</string>
     <string name="loading_photos">Carregando fotos...</string>
     <string name="loading_video">Carregando vídeo</string>
+    <string name="loading_video_2">Carregando vídeo…</string>
     <string name="local">Local</string>
     <string name="longest">Mais longos</string>
     <string name="low">Baixa</string>
@@ -569,6 +579,7 @@
     <string name="nature">Natureza</string>
     <string name="new_album">Novo álbum</string>
     <string name="new_scan">Nova varredura</string>
+    <string name="new_clip_about_x">Novo clipe de cerca de %s</string>
     <string name="newest">Mais recentes</string>
     <string name="next">Próxima</string>
     <string name="no_albums">Nenhum álbum</string>
@@ -678,7 +689,9 @@
     <string name="pick_items_in_google_photos_tap_done_then_come_back">Escolha itens no Google Photos, toque em Concluído e volte.</string>
     <string name="pinch_or_double_tap_a_photo_to_inspect_it">Faça o gesto de pinça ou toque duas vezes em uma foto para inspecioná-la</string>
     <string name="play_video">Reproduzir vídeo</string>
+    <string name="play_selection">Reproduzir seleção</string>
     <string name="play_video_2">Reproduzir vídeo</string>
+    <string name="playhead">Cabeçote de reprodução</string>
     <string name="preparing_x_x">Preparando %1$s/%2$s…</string>
     <string name="preparing_n_n">Preparando %1$d/%2$d…</string>
     <string name="preview">Visualizar</string>
@@ -696,6 +709,7 @@
     <string name="quality_x_keep_originals">Qualidade: %s · manter originais</string>
     <string name="quick_actions">Ações rápidas</string>
     <string name="re_encode_photos_to_save_space">Recodifique fotos para liberar espaço</string>
+    <string name="re_encoding_at_the_highest_quality">Recodificando na mais alta qualidade…</string>
     <string name="reads_the_text_in_your_photos_on_this_device">Lê o texto das suas fotos neste dispositivo</string>
     <string name="recent">Recentes</string>
     <string name="recent_cleanups">Limpezas recentes</string>
@@ -710,6 +724,8 @@
     <string name="remove_copies">Remover cópias</string>
     <string name="removed_changed_or_unavailable_photos_scan_again_to_include">As fotos alteradas ou indisponíveis foram removidas. Analise de novo para incluir fotos novas ou editadas.</string>
     <string name="removes_this_photo_from_the_delete_list">Remove esta foto da lista de exclusão</string>
+    <string name="removing_the_original">Removendo o original…</string>
+    <string name="replace_original">Substituir original</string>
     <string name="replacement_saved_to_library">Substituto salvo na biblioteca</string>
     <string name="report_a_bug">Relatar um problema</string>
     <string name="request_a_feature">Sugerir um recurso</string>
@@ -742,11 +758,15 @@
     <string name="review_whether_you_still_need_this_screenshot">Veja se você ainda precisa desta captura de tela.</string>
     <string name="review_with_swipe">Revisar com deslizes</string>
     <string name="runs_both_exact_and_visual_matching">Executa correspondência exata e visual.</string>
+    <string name="save">Salvar</string>
+    <string name="save_trimmed_video">Salvar vídeo cortado</string>
+    <string name="save_as_new_clip">Salvar como novo clipe</string>
     <string name="save_failed_x">Falha ao salvar: %s</string>
     <string name="save_x_by_converting">Economize ~%s convertendo</string>
     <string name="saved_x">%s liberados</string>
     <string name="saved_from_apps">Salvas de apps</string>
     <string name="saved_scans_cleared">Varreduras salvas apagadas</string>
+    <string name="saving_clip">Salvando clipe…</string>
     <string name="saving_copy_n_of_n">Salvando cópia %1$d de %2$d</string>
     <string name="scan_again">Analisar novamente</string>
     <string name="scan_more">Verificar mais</string>
@@ -865,6 +885,7 @@
     <string name="thanks_for_the_support">Obrigado pelo apoio</string>
     <string name="the_best_copy_of_each_group_will_be_kept">A melhor cópia de cada grupo será mantida.</string>
     <string name="the_best_photo_from_each_group_will_be_kept">A melhor foto de cada grupo será mantida.</string>
+    <string name="the_clip_is_saved_next_to_the_original">O clipe é salvo ao lado do original.</string>
     <string name="the_compressed_copy_is_missing_from_your_library">A cópia comprimida não está na sua biblioteca.</string>
     <string name="the_converted_still_is_missing_from_your_library">A foto estática convertida não está na sua biblioteca.</string>
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">Não foi possível enviar a mensagem. Tente novamente ou envie um e-mail para %s.</string>
@@ -881,6 +902,7 @@
     <string name="this_photo_has_very_low_brightness">Esta foto tem brilho muito baixo.</string>
     <string name="this_photo_may_be_out_of_focus">Esta foto pode estar fora de foco.</string>
     <string name="this_photo_received_a_low_visual_quality_score">Esta foto recebeu uma pontuação baixa de qualidade visual.</string>
+    <string name="this_video_re_encodes_when_saved_so_the_clip_can_look_slight">Este vídeo é recodificado ao salvar, então o clipe pode ficar um pouco diferente.</string>
     <string name="this_will_delete_x_x">Isso apagará %1$s. %2$s</string>
     <plurals name="this_will_delete_n_duplicate_items_x">
         <item quantity="one">Isso apagará %1$d item duplicado. %2$s</item>
@@ -906,6 +928,9 @@
     <string name="total_x">Total: %s</string>
     <string name="total_x_est_savings_x">Total: %1$s · economia est. ~%2$s</string>
     <string name="track_everything_you_clean_up_over_time">Acompanhe tudo o que você limpa ao longo do tempo</string>
+    <string name="trim">Cortar</string>
+    <string name="trim_video">Cortar vídeo</string>
+    <string name="trimmed_freed_x">Cortado. %s liberados.</string>
     <string name="try_again">Tentar novamente</string>
     <string name="try_another_filter">Tentar outro filtro</string>
     <string name="try_loading_again">Tentar carregar novamente</string>
@@ -1029,6 +1054,7 @@
     <string name="items">itens</string>
     <string name="items_all_time">itens, no total</string>
     <string name="media_2">mídia</string>
+    <string name="of_x">de %s</string>
     <plurals name="removed_n_duplicate">
         <item quantity="one">remover %d duplicata</item>
         <item quantity="many">remover %d duplicatas</item>

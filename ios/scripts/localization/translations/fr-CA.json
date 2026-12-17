@@ -37,7 +37,10 @@
     "Remove %@ from %@ and delete %@ TidyByte created? Photos stay in your library. Albums that now hold photos you added are kept.": "Retirer %@ de %@ et supprimer %@ créé(s) par TidyByte? Les photos restent dans votre photothèque. Les albums qui contiennent maintenant les photos que vous avez ajoutées sont conservés.",
     "Remove %@ from %@? Photos stay in your library.": "Retirer %@ de %@? Les photos restent dans votre photothèque.",
     "Remove %@ from %@? Photos stay in your library. Albums that now hold photos you added are kept.": "Retirer %@ de %@? Les photos restent dans votre photothèque. Les albums qui contiennent maintenant les photos que vous avez ajoutées sont conservés.",
-    "iOS will ask you to confirm. Deleted items go to Recently Deleted in Photos, where you can restore them for 30 days.": "iOS vous demandera de confirmer. Les éléments supprimés sont déplacés dans l’album Suppressions récentes de Photos, où vous pouvez les restaurer pendant 30 jours."
+    "iOS will ask you to confirm. Deleted items go to Recently Deleted in Photos, where you can restore them for 30 days.": "iOS vous demandera de confirmer. Les éléments supprimés sont déplacés dans l’album Suppressions récentes de Photos, où vous pouvez les restaurer pendant 30 jours.",
+    "Replace Original moves the original to Recently Deleted for 30 days.": "« Remplacer l’original » déplace l’original dans l’album Suppressions récentes pendant 30 jours.",
+    "Trimmed. The original is in Recently Deleted.": "Vidéo raccourcie. L’original est dans l’album Suppressions récentes.",
+    "Couldn't delete the original: %@": "Impossible de supprimer l’original: %@"
   },
   "plurals": {}
 }

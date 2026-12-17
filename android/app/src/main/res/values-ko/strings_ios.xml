@@ -10,6 +10,7 @@
     <string name="x_cleaned_up">%s 정리됨</string>
     <string name="x_cleaned_up_in_the_last_30_days">최근 30일 동안 %s 정리됨</string>
     <string name="x_marked_for_deletion_x">%1$s 삭제 표시됨 · %2$s</string>
+    <string name="x_of_x">%1$s, 총 %2$s</string>
     <string name="x_of_x_used">%1$s 중 %2$s 사용됨</string>
     <string name="x_of_n">%2$d 중 %1$s</string>
     <string name="x_of_n_reviewed">%2$d 중 %1$s 검토됨</string>
@@ -215,6 +216,7 @@
     <string name="cancel">취소</string>
     <string name="cancel_compression">압축 취소</string>
     <string name="cancel_new_album">새 앨범 취소</string>
+    <string name="cancel_saving">저장 취소</string>
     <string name="cancelled">취소됨.</string>
     <string name="chat_media">채팅 미디어</string>
     <string name="chat_albums">채팅 앨범</string>
@@ -231,6 +233,11 @@
     <string name="cleanup_tools_forget_their_last_scan_results_and_checked_ite">정리 도구가 마지막 스캔 결과와 선택한 항목을 잊고 다음에 다시 스캔합니다. 사진은 삭제되지 않습니다.</string>
     <string name="clear">지우기</string>
     <string name="clear_saved_scans">저장된 스캔 지우기</string>
+    <string name="clip_end">클립 끝</string>
+    <string name="clip_length">클립 길이</string>
+    <string name="clip_saved_to_your_library">클립을 보관함에 저장했습니다.</string>
+    <string name="clip_saved_the_original_is_still_in_your_library">클립을 저장했습니다. 원본은 여전히 보관함에 있습니다.</string>
+    <string name="clip_start">클립 시작</string>
     <string name="close">닫기</string>
     <string name="close_preview">미리보기 닫기</string>
     <string name="come_back_here_and_tap_try_again">여기로 돌아와 ‘다시 시도’를 탭하세요.</string>
@@ -263,6 +270,7 @@
     <string name="could_not_clear_swipe_history_please_try_again">스와이프 기록을 지우지 못했습니다. 다시 시도해 주세요.</string>
     <string name="could_not_open_the_sign_in_page">로그인 페이지를 열지 못했습니다.</string>
     <string name="couldn_t_send_feedback">피드백을 보내지 못했습니다</string>
+    <string name="couldn_t_delete_the_original_x">원본을 삭제하지 못했습니다: %s</string>
     <string name="couldn_t_load_the_video_x">동영상을 불러올 수 없습니다: %s</string>
     <string name="couldn_t_load_this_photo">이 사진을 불러오지 못했습니다.</string>
     <string name="couldn_t_load_this_video">이 동영상을 불러오지 못했습니다.</string>
@@ -363,6 +371,7 @@
     <string name="failed_to_read_file_size">파일 크기를 읽지 못했습니다.</string>
     <string name="failed_to_save_compressed_photo_to_library">압축한 사진을 사진 보관함에 저장하지 못했습니다.</string>
     <string name="failed_to_save_compressed_video_to_library">압축한 동영상을 사진 보관함에 저장하지 못했습니다.</string>
+    <string name="failed_to_save_the_clip_to_your_library">클립을 보관함에 저장하지 못했습니다.</string>
     <string name="failed_to_undo_album_change_x">앨범 변경을 실행 취소하지 못했습니다: %s</string>
     <string name="favorite">즐겨찾기</string>
     <string name="feedback">피드백</string>
@@ -449,6 +458,7 @@
     <string name="loading_media">미디어 불러오는 중</string>
     <string name="loading_photos">사진 불러오는 중...</string>
     <string name="loading_video">동영상 불러오는 중</string>
+    <string name="loading_video_2">동영상 불러오는 중…</string>
     <string name="local">로컬</string>
     <string name="longest">길이순</string>
     <string name="low">낮음</string>
@@ -471,6 +481,7 @@
     <string name="nature">자연</string>
     <string name="new_album">새 앨범</string>
     <string name="new_scan">새 스캔</string>
+    <string name="new_clip_about_x">새 클립 약 %s</string>
     <string name="newest">최신순</string>
     <string name="next">다음</string>
     <string name="no_albums">앨범 없음</string>
@@ -580,7 +591,9 @@
     <string name="pick_items_in_google_photos_tap_done_then_come_back">Google Photos에서 항목을 선택하고 ‘완료’를 탭한 다음 여기로 돌아오세요.</string>
     <string name="pinch_or_double_tap_a_photo_to_inspect_it">사진을 핀치하거나 두 번 탭하면 자세히 볼 수 있습니다</string>
     <string name="play_video">동영상 재생</string>
+    <string name="play_selection">선택 영역 재생</string>
     <string name="play_video_2">동영상 재생</string>
+    <string name="playhead">재생 위치</string>
     <string name="preparing_x_x">%1$s/%2$s 준비 중…</string>
     <string name="preparing_n_n">%1$d/%2$d 준비 중…</string>
     <string name="preview">미리보기</string>
@@ -598,6 +611,7 @@
     <string name="quality_x_keep_originals">화질: %s · 원본 유지</string>
     <string name="quick_actions">빠른 동작</string>
     <string name="re_encode_photos_to_save_space">사진을 다시 인코딩해 공간 절약</string>
+    <string name="re_encoding_at_the_highest_quality">최고 화질로 다시 인코딩하는 중…</string>
     <string name="reads_the_text_in_your_photos_on_this_device">이 기기에서 사진 속 텍스트를 읽습니다</string>
     <string name="recent">최근</string>
     <string name="recent_cleanups">최근 정리</string>
@@ -612,6 +626,8 @@
     <string name="remove_copies">복사본 제거</string>
     <string name="removed_changed_or_unavailable_photos_scan_again_to_include">변경되었거나 사용할 수 없는 사진을 제외했습니다. 다시 스캔하면 새로 추가되거나 편집된 사진도 포함됩니다.</string>
     <string name="removes_this_photo_from_the_delete_list">이 사진을 삭제 목록에서 제거합니다</string>
+    <string name="removing_the_original">원본 삭제 중…</string>
+    <string name="replace_original">원본 대체</string>
     <string name="replacement_saved_to_library">대체 파일을 보관함에 저장했습니다</string>
     <string name="report_a_bug">버그 신고</string>
     <string name="request_a_feature">기능 요청</string>
@@ -644,11 +660,15 @@
     <string name="review_whether_you_still_need_this_screenshot">이 스크린샷이 아직 필요한지 검토하세요.</string>
     <string name="review_with_swipe">스와이프로 검토</string>
     <string name="runs_both_exact_and_visual_matching">정확한 일치와 시각적 유사 비교를 모두 실행합니다.</string>
+    <string name="save">저장</string>
+    <string name="save_trimmed_video">자른 동영상 저장</string>
+    <string name="save_as_new_clip">새 클립으로 저장</string>
     <string name="save_failed_x">저장 실패: %s</string>
     <string name="save_x_by_converting">변환하여 약 %s 절약</string>
     <string name="saved_x">%s 확보됨</string>
     <string name="saved_from_apps">앱에서 저장함</string>
     <string name="saved_scans_cleared">저장된 스캔을 지웠습니다</string>
+    <string name="saving_clip">클립 저장 중…</string>
     <string name="saving_copy_n_of_n">복사본 %1$d/%2$d 저장 중</string>
     <string name="scan_again">다시 스캔</string>
     <string name="scan_more">더 검사하기</string>
@@ -767,6 +787,7 @@
     <string name="thanks_for_the_support">응원해 주셔서 감사합니다</string>
     <string name="the_best_copy_of_each_group_will_be_kept">각 그룹에서 가장 좋은 복사본은 유지됩니다.</string>
     <string name="the_best_photo_from_each_group_will_be_kept">각 그룹에서 가장 좋은 사진이 남겨집니다.</string>
+    <string name="the_clip_is_saved_next_to_the_original">클립은 원본 옆에 저장됩니다.</string>
     <string name="the_compressed_copy_is_missing_from_your_library">압축된 복사본이 사진 보관함에 없습니다.</string>
     <string name="the_converted_still_is_missing_from_your_library">변환된 정지 이미지가 사진 보관함에 없습니다.</string>
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">메시지를 보내지 못했습니다. 다시 시도하거나 %s으로 이메일을 보내 주세요.</string>
@@ -783,6 +804,7 @@
     <string name="this_photo_has_very_low_brightness">이 사진은 밝기가 매우 낮습니다.</string>
     <string name="this_photo_may_be_out_of_focus">이 사진은 초점이 맞지 않았을 수 있습니다.</string>
     <string name="this_photo_received_a_low_visual_quality_score">이 사진은 시각적 품질 점수가 낮습니다.</string>
+    <string name="this_video_re_encodes_when_saved_so_the_clip_can_look_slight">이 동영상은 저장할 때 다시 인코딩되므로 클립이 조금 다르게 보일 수 있습니다.</string>
     <string name="this_will_delete_x_x">%1$s을(를) 삭제합니다. %2$s</string>
     <plurals name="this_will_delete_n_duplicate_items_x">
         <item quantity="other">%1$d개 중복 항목을 삭제합니다. %2$s</item>
@@ -806,6 +828,9 @@
     <string name="total_x">합계: %s</string>
     <string name="total_x_est_savings_x">합계: %1$s · 예상 절약 ~%2$s</string>
     <string name="track_everything_you_clean_up_over_time">정리한 내용을 시간순으로 기록합니다</string>
+    <string name="trim">자르기</string>
+    <string name="trim_video">동영상 자르기</string>
+    <string name="trimmed_freed_x">잘랐습니다. %s 확보됨.</string>
     <string name="try_again">다시 시도</string>
     <string name="try_another_filter">다른 필터 사용</string>
     <string name="try_loading_again">다시 불러오기</string>
@@ -907,6 +932,7 @@
     <string name="items">항목</string>
     <string name="items_all_time">항목, 전체 기간</string>
     <string name="media_2">미디어</string>
+    <string name="of_x">총 %s</string>
     <plurals name="removed_n_duplicate">
         <item quantity="other">%d개의 중복 항목을 삭제했습니다</item>
     </plurals>

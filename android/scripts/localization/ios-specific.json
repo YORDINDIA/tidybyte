@@ -2165,5 +2165,23 @@
     "ios": "Update Albums…",
     "drop": true,
     "status": "draft"
+  },
+  {
+    "name": "downloading_from_icloud",
+    "ios": "Downloading from iCloud…",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "replace_original_moves_the_original_to_recently_deleted_for",
+    "ios": "Replace Original moves the original to Recently Deleted for 30 days.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "trimmed_the_original_is_in_recently_deleted",
+    "ios": "Trimmed. The original is in Recently Deleted.",
+    "drop": true,
+    "status": "draft"
   }
 ]
