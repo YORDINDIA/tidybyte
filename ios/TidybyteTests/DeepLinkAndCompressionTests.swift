@@ -34,6 +34,13 @@ final class DeepLinkAndCompressionTests: XCTestCase {
         )
     }
 
+    func testDeepLinkOrganizeAlbums() {
+        XCTAssertEqual(
+            DeepLink.from(url: URL(string: "tidybyte://cleanup/organizeAlbums")!),
+            .cleanupTool(.organizeAlbums)
+        )
+    }
+
     func testDeepLinkUnknownToolFallsBackToCleanupHome() {
         XCTAssertEqual(
             DeepLink.from(url: URL(string: "tidybyte://cleanup/bogusTool")!),

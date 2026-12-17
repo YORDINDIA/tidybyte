@@ -266,7 +266,7 @@ test('dropped iOS-only records are not generated into any strings_*.xml', () => 
       .filter((file) => /^strings_.*\.xml$/.test(file))
       .map((file) => readFileSync(join(res, folder, file), 'utf8')))
     .join('\n');
-  assert.equal(records.length, 36);
+  assert.equal(records.length, 254);
   for (const record of records) {
     const name = names[record.ios];
     assert.ok(name, `no generated name for ${JSON.stringify(record.ios)}`);

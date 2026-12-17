@@ -108,7 +108,7 @@ actor LocalPhotoIntelligence {
     func isAvailable() -> Bool {
         guard #available(iOS 26, *) else { return false }
         let model = SystemLanguageModel.default
-        return model.availability == .available && model.supportsLocale()
+        return model.availability == .available && model.supportsLocale(Locale(identifier: AppLanguage.effective().rawValue))
     }
 
     func reviewReason(asset: AssetSummary, image: CGImage?) async -> String? {

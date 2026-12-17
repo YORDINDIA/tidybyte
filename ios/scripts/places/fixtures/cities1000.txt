@@ -1,0 +1,14 @@
+2988507	Paris	Paris		48.85341	2.3488	P	PPLC	FR		11				2138551			Europe/Paris	2024-01-01
+2988508	Paris 1er Arrondissement	Paris 1er Arrondissement		48.8625	2.3361	P	PPLX	FR		11				0			Europe/Paris	2024-01-01
+2988509	Hameau Ferme	Hameau Ferme		48.9	2.4	P	PPLH	FR		11				0			Europe/Paris	2024-01-01
+2988510	Ruinas Abandonadas	Ruinas Abandonadas		48.95	2.5	P	PPLQ	FR		11				0			Europe/Paris	2024-01-01
+2988511	Torre Destruida	Torre Destruida		49	2.6	P	PPLW	FR		11				0			Europe/Paris	2024-01-01
+2988512				10	10	P	PPL	GH						100			Africa/Abidjan	2024-01-01
+2988513	Dupe Town	Dupe Town		5	5	P	PPL	GH						1200			Africa/Abidjan	2024-01-01
+2988514	Dupe Town	Dupe Town		6	6	P	PPL	GH						900			Africa/Abidjan	2024-01-01
+2988515	Edge Near	Edge Near		0.44957	0	P	PPL	GH						1000			Africa/Abidjan	2024-01-01
+2988516	Edge Far	Edge Far		10.45163	10	P	PPL	GH						1000			Africa/Abidjan	2024-01-01
+2988517	Zero Pop	Zero Pop		20	20.01914	P	PPL	GH						0			Africa/Abidjan	2024-01-01
+2988518	Small Pop	Small Pop		20	20.02871	P	PPL	GH						400			Africa/Abidjan	2024-01-01
+2988519	Date Line	Date Line		0	179.99	P	PPL	FJ						1000			Pacific/Fiji	2024-01-01
+2988520	Polar Post	Polar Post		89.6	0	P	PPL	SJ						0			Arctic/Longyearbyen	2024-01-01

@@ -1,0 +1,5 @@
+#ISO	ISO3	ISO-Numeric	fips	Country	Capital	Area	Population	Continent	Edge
+FR	FR	0	FR	France		0	0	EU	.fr
+GH	GH	0	GH	Ghana		0	0	AF	.gh
+FJ	FJ	0	FJ	Fiji		0	0	OC	.fj
+SJ	SJ	0	SJ	Svalbard		0	0	EU	.sj

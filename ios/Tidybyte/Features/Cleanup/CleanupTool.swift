@@ -55,6 +55,7 @@ enum CleanupTool: String, CaseIterable, Identifiable, Hashable, Sendable {
     case livePhotos
     case videoCompression
     case photoCompression
+    case organizeAlbums
 
     var id: String { rawValue }
 
@@ -62,7 +63,7 @@ enum CleanupTool: String, CaseIterable, Identifiable, Hashable, Sendable {
         switch self {
         case .duplicates, .similar, .blurry, .largeFiles, .bursts, .screenRecordings:
             .freeUpSpace
-        case .screenshots, .textPhotos, .smartCategories, .chatMedia:
+        case .screenshots, .textPhotos, .smartCategories, .chatMedia, .organizeAlbums:
             .organize
         case .livePhotos, .videoCompression, .photoCompression:
             .shrink
@@ -89,6 +90,7 @@ enum CleanupTool: String, CaseIterable, Identifiable, Hashable, Sendable {
         case .livePhotos: L10n.key("Live Photos")
         case .videoCompression: L10n.key("Video Compression")
         case .photoCompression: L10n.key("Photo Compression")
+        case .organizeAlbums: L10n.key("Organize into Albums")
         }
     }
 
@@ -109,6 +111,7 @@ enum CleanupTool: String, CaseIterable, Identifiable, Hashable, Sendable {
         case .livePhotos: L10n.string("Convert to stills & save space")
         case .videoCompression: L10n.string("Compress videos to save space")
         case .photoCompression: L10n.string("Re-encode photos to save space")
+        case .organizeAlbums: L10n.string("Group photos into albums by place, event and subject")
         }
     }
 
@@ -127,6 +130,7 @@ enum CleanupTool: String, CaseIterable, Identifiable, Hashable, Sendable {
         case .livePhotos: "livephoto"
         case .videoCompression: "video.badge.waveform"
         case .photoCompression: "photo.badge.arrow.down"
+        case .organizeAlbums: "rectangle.stack.badge.plus"
         }
     }
 
@@ -145,6 +149,7 @@ enum CleanupTool: String, CaseIterable, Identifiable, Hashable, Sendable {
         case .livePhotos: .green
         case .videoCompression: .indigo
         case .photoCompression: .mint
+        case .organizeAlbums: .cyan
         }
     }
 }
@@ -177,6 +182,8 @@ func cleanupDestinationView(for tool: CleanupTool) -> some View {
         VideoCompressionView()
     case .photoCompression:
         PhotoCompressionView()
+    case .organizeAlbums:
+        OrganizeAlbumsView()
     }
 }
 

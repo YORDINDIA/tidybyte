@@ -805,5 +805,1365 @@
     "ios": "the still image of each Live Photo as a new photo",
     "android": "the still image of each motion photo as a new photo",
     "status": "final"
+  },
+  {
+    "name": "x_x_x",
+    "ios": "%@ & %@, %@",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "x_added",
+    "ios": "%@ added",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "x_analyzed_x_only_in_icloud",
+    "ios": "%@ analyzed · %@ only in iCloud",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "x_x_3",
+    "ios": "%@, %@",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "n_albums",
+    "ios": "%lld albums",
+    "iosForms": {
+      "one": "%lld album",
+      "other": "%lld albums"
+    },
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "n_albums_created",
+    "ios": "%lld albums created",
+    "iosForms": {
+      "one": "%lld album created",
+      "other": "%lld albums created"
+    },
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "n_albums_updated",
+    "ios": "%lld albums updated",
+    "iosForms": {
+      "one": "%lld album updated",
+      "other": "%lld albums updated"
+    },
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "n_existing_albums",
+    "ios": "%lld existing albums",
+    "iosForms": {
+      "one": "%lld existing album",
+      "other": "%lld existing albums"
+    },
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "n_new_photos_since",
+    "ios": "%lld new photos since",
+    "iosForms": {
+      "one": "%lld new photo since",
+      "other": "%lld new photos since"
+    },
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "s_1_album",
+    "ios": "1 album",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "s_1_album_created",
+    "ios": "1 album created",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "s_1_album_updated",
+    "ios": "1 album updated",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "s_1_existing_album",
+    "ios": "1 existing album",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "s_1_new_photo_since",
+    "ios": "1 new photo since",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "s_1_photo",
+    "ios": "1 photo",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "activities",
+    "ios": "Activities",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "add_x_to_x",
+    "ios": "Add %@ to %@",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "add_photos",
+    "ios": "Add Photos",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "add_to_x_n",
+    "ios": "Add to “%@” · +%lld",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "added_to_existing_albums",
+    "ios": "Added to existing albums",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "already_in_x",
+    "ios": "Already in “%@”",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "american_football",
+    "ios": "American Football",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "analysis_found_no_trips_events_or_groups_in_this_library_yet",
+    "ios": "Analysis found no trips, events or groups in this library yet.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "analyze_library",
+    "ios": "Analyze Library",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "analyzing_your_library",
+    "ios": "Analyzing your library",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "another_scan_is_running_wait_for_it_to_finish_then_try_again",
+    "ios": "Another scan is running. Wait for it to finish, then try again.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "apple_photos_already_has_screenshots_and_selfies_albums",
+    "ios": "Apple Photos already has Screenshots and Selfies albums.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "art_museums",
+    "ios": "Art & Museums",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "back",
+    "ios": "Back",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "ball_sports",
+    "ios": "Ball Sports",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "baseball_softball",
+    "ios": "Baseball & Softball",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "basketball",
+    "ios": "Basketball",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "beaches_coast",
+    "ios": "Beaches & Coast",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "birds",
+    "ios": "Birds",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "birthday",
+    "ios": "Birthday",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "boats",
+    "ios": "Boats",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "buildings_cityscapes",
+    "ios": "Buildings & Cityscapes",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "camping_fishing",
+    "ios": "Camping & Fishing",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "cars",
+    "ios": "Cars",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "categories",
+    "ios": "Categories",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "celebrations",
+    "ios": "Celebrations",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "change",
+    "ios": "Change",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "choose_album",
+    "ios": "Choose Album",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "christmas",
+    "ios": "Christmas",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "code_screenshots",
+    "ios": "Code Screenshots",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "combat_sports",
+    "ios": "Combat Sports",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "concert",
+    "ios": "Concert",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "concerts_shows",
+    "ios": "Concerts & Shows",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "conferences",
+    "ios": "Conferences",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "could_not_analyze_library",
+    "ios": "Could Not Analyze Library",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "could_not_find_albums",
+    "ios": "Could Not Find Albums",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "could_not_create",
+    "ios": "Could not create",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "covers_n_of_n_photos_scanned",
+    "ios": "Covers %lld of %lld photos scanned.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "crafts",
+    "ios": "Crafts",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "create_x_and_add_x_to_x",
+    "ios": "Create %@ and add %@ to %@",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "create_x_with_x",
+    "ios": "Create %@ with %@",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "create_albums",
+    "ios": "Create Albums",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "create_albums_2",
+    "ios": "Create Albums…",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "creating_albums",
+    "ios": "Creating albums…",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "cycling",
+    "ios": "Cycling",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "dance_yoga",
+    "ios": "Dance & Yoga",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "deserts_caves_volcanoes",
+    "ios": "Deserts, Caves & Volcanoes",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "desserts",
+    "ios": "Desserts",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "drinks",
+    "ios": "Drinks",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "equestrian",
+    "ios": "Equestrian",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "events",
+    "ios": "Events",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "fairs_parades",
+    "ios": "Fairs & Parades",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "farm_animals",
+    "ios": "Farm Animals",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "fashion",
+    "ios": "Fashion",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "finding_albums",
+    "ios": "Finding albums…",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "finds_trips_events_pets_activities_things_and_screenshot_gro",
+    "ios": "Finds trips, events, pets, activities, things and screenshot groups, and files them into albums. Analysis stays on this iPhone.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "fireworks",
+    "ios": "Fireworks",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "flowers",
+    "ios": "Flowers",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "gadgets",
+    "ios": "Gadgets",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "game_day",
+    "ios": "Game Day",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "games_puzzles",
+    "ios": "Games & Puzzles",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "golf",
+    "ios": "Golf",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "graduation",
+    "ios": "Graduation",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "group_photos_into_albums_by_place_event_and_subject",
+    "ios": "Group photos into albums by place, event and subject",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "gym_fitness",
+    "ios": "Gym & Fitness",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "hiking_climbing",
+    "ios": "Hiking & Climbing",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "holidays",
+    "ios": "Holidays",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "home_interiors",
+    "ios": "Home Interiors",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "insects",
+    "ios": "Insects",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "lakes_rivers",
+    "ios": "Lakes & Rivers",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "last_analyzed_x_x",
+    "ios": "Last analyzed %@ · %@",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "less_certain",
+    "ios": "Less certain",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "monuments_architecture",
+    "ios": "Monuments & Architecture",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "motorbikes",
+    "ios": "Motorbikes",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "motorsport",
+    "ios": "Motorsport",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "mountains_snow",
+    "ios": "Mountains & Snow",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "musical_instruments",
+    "ios": "Musical Instruments",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "new_album_2",
+    "ios": "New album",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "new_albums",
+    "ios": "New albums",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "new_results_are_ready_show_them_to_discard_your_edits",
+    "ios": "New results are ready. Show them to discard your edits.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "no_albums_to_create",
+    "ios": "No Albums to Create",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "no_albums_selected",
+    "ios": "No albums selected.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "no_albums_to_suggest",
+    "ios": "No albums to suggest",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "no_changes_were_made",
+    "ios": "No changes were made.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "no_new_photos_since",
+    "ios": "No new photos since",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "not_selected",
+    "ios": "Not selected",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "organize_could_not_read_its_saved_analysis",
+    "ios": "Organize could not read its saved analysis.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "organize_could_not_save_its_analysis_free_up_space_then_try",
+    "ios": "Organize could not save its analysis. Free up space, then try again.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "organize_could_not_save_its_progress_file_no_albums_were_cha",
+    "ios": "Organize could not save its progress file. No albums were changed.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "organize_could_not_undo_the_last_run_try_again",
+    "ios": "Organize could not undo the last run. Try again.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "organize_into_albums",
+    "ios": "Organize into Albums",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "organize_is_already_writing_albums",
+    "ios": "Organize is already writing albums.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "parade",
+    "ios": "Parade",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "parks_forests",
+    "ios": "Parks & Forests",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "people",
+    "ios": "People",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "photos_are_added_by_reference_nothing_is_copied_or_deleted_y",
+    "ios": "Photos are added by reference. Nothing is copied or deleted. You can undo this afterwards.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "photos_could_not_be_analyzed_on_this_device_try_again_later",
+    "ios": "Photos could not be analyzed on this device. Try again later.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "photos_that_are_only_in_icloud_are_skipped_until_you_downloa",
+    "ios": "Photos that are only in iCloud are skipped until you download them.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "place_names_geonames_geonames_org_licensed_under_cc_by_4_0_t",
+    "ios": "Place names: GeoNames (geonames.org), licensed under CC BY 4.0. The app filters and converts this data.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "planes",
+    "ios": "Planes",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "plants_gardens",
+    "ios": "Plants & Gardens",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "put_new_albums_in_a_tidybyte_folder",
+    "ios": "Put new albums in a “TidyByte” folder",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "racquet_sports",
+    "ios": "Racquet Sports",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "reads_your_photos_on_this_iphone_and_proposes_albums",
+    "ios": "Reads your photos on this iPhone and proposes albums",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "receipts",
+    "ios": "Receipts",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "reptiles_amphibians",
+    "ios": "Reptiles & Amphibians",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "retry_failed",
+    "ios": "Retry Failed",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "review_n_albums",
+    "ios": "Review %lld Albums",
+    "iosForms": {
+      "one": "Review %lld Album",
+      "other": "Review %lld Albums"
+    },
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "review_1_album",
+    "ios": "Review 1 Album",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "sea_life",
+    "ios": "Sea Life",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "selected",
+    "ios": "Selected",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "shopping_screenshots",
+    "ios": "Shopping Screenshots",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "show_results",
+    "ios": "Show Results",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "show_all_2",
+    "ios": "Show all",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "show_photos",
+    "ios": "Show photos",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "signs_billboards",
+    "ios": "Signs & Billboards",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "skateboarding_skating",
+    "ios": "Skateboarding & Skating",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "skies_sunsets",
+    "ios": "Skies & Sunsets",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "sky",
+    "ios": "Sky",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "soccer",
+    "ios": "Soccer",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "stop_after_this_album",
+    "ios": "Stop After This Album",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "team_sports",
+    "ios": "Team Sports",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "that_album_is_no_longer_in_your_library",
+    "ios": "That album is no longer in your library.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "the_selected_categories_have_no_photos_to_add",
+    "ios": "The selected categories have no photos to add.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "things",
+    "ios": "Things",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "tickets_ids",
+    "ios": "Tickets & IDs",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "toys",
+    "ios": "Toys",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "trains",
+    "ios": "Trains",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "trip_x",
+    "ios": "Trip, %@",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "trips",
+    "ios": "Trips",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "trucks_buses",
+    "ios": "Trucks & Buses",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "undo_this_run",
+    "ios": "Undo This Run",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "update",
+    "ios": "Update",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "water_sports",
+    "ios": "Water Sports",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "wedding",
+    "ios": "Wedding",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "weddings",
+    "ios": "Weddings",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "whiteboards_chalkboards",
+    "ios": "Whiteboards & Chalkboards",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "wild_animals",
+    "ios": "Wild Animals",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "winter_sports",
+    "ios": "Winter Sports",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "n_faces",
+    "ios": "%lld faces",
+    "iosForms": {
+      "one": "%lld face",
+      "other": "%lld faces"
+    },
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "n_faces_confirmed",
+    "ios": "%lld faces confirmed",
+    "iosForms": {
+      "one": "%lld face confirmed",
+      "other": "%lld faces confirmed"
+    },
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "n_faces_found",
+    "ios": "%lld faces found",
+    "iosForms": {
+      "one": "%lld face found",
+      "other": "%lld faces found"
+    },
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "n_photos_scanned",
+    "ios": "%lld photos scanned",
+    "iosForms": {
+      "one": "%lld photo scanned",
+      "other": "%lld photos scanned"
+    },
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "s_1_face_confirmed",
+    "ios": "1 face confirmed",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "all_face_data_is_deleted_from_this_iphone_photos_and_albums",
+    "ios": "All face data is deleted from this iPhone. Photos and albums are not deleted.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "all_face_groups_and_people_are_deleted_from_this_iphone_phot",
+    "ios": "All face groups and people are deleted from this iPhone. Photos and albums are not deleted.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "choose_a_face",
+    "ios": "Choose a Face",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "confirm_matches",
+    "ios": "Confirm Matches",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "create_album",
+    "ios": "Create Album",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "delete_face_data",
+    "ios": "Delete Face Data",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "delete_face_data_2",
+    "ios": "Delete Face Data?",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "face",
+    "ios": "Face",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "face_analysis_runs_on_this_iphone_only_no_face_data_is_sent",
+    "ios": "Face analysis runs on this iPhone only. No face data is sent to a server or synced.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "faces_could_not_be_ranked_try_again",
+    "ios": "Faces could not be ranked. Try again.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "finding_faces_in_your_photos",
+    "ios": "Finding faces in your photos",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "marked_wrong",
+    "ios": "Marked wrong",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "match",
+    "ios": "Match",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "name",
+    "ios": "Name",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "no_more_likely_matches",
+    "ios": "No more likely matches",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "no_photos_scanned_yet",
+    "ios": "No photos scanned yet.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "not_enough_clear_matches_for_this_person",
+    "ios": "Not enough clear matches for this person.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "not_scanned_yet",
+    "ios": "Not scanned yet.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "off",
+    "ios": "Off",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "people_beta",
+    "ios": "People (Beta)",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "people_beta_groups_photos_of_the_same_person",
+    "ios": "People (Beta) groups photos of the same person.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "people_you_photograph_often",
+    "ios": "People you photograph often",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "photos_only_in_icloud_were_not_scanned_n",
+    "ios": "Photos only in iCloud were not scanned: %lld",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "pick_any_face_you_confirm_which_photos_belong_to_that_person",
+    "ios": "Pick any face. You confirm which photos belong to that person.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "scan_new_photos",
+    "ios": "Scan New Photos",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "scan_photos_for_faces",
+    "ios": "Scan Photos for Faces",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "scan_stopped_the_photos_already_scanned_are_kept",
+    "ios": "Scan stopped. The photos already scanned are kept.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "tap_each_face_that_is_not_this_person_faces_you_do_not_tap_a",
+    "ios": "Tap each face that is not this person. Faces you do not tap are added.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "the_scan_could_not_finish_try_again",
+    "ios": "The scan could not finish. Try again.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "turn_off_people_beta",
+    "ios": "Turn Off People (Beta)?",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "turn_off_and_delete",
+    "ios": "Turn Off and Delete",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "turn_on_people_beta",
+    "ios": "Turn On People (Beta)",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "you_can_turn_off_people_beta_and_delete_all_face_data_at_any",
+    "ios": "You can turn off People (Beta) and delete all face data at any time in Settings.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "you_choose_which_photos_belong_to_each_person_results_can_be",
+    "ios": "You choose which photos belong to each person. Results can be wrong.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "x_photos_access_was_declined_so_the_run_stopped",
+    "ios": "%@ Photos access was declined, so the run stopped.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "x_the_run_stopped_after_the_current_album",
+    "ios": "%@ The run stopped after the current album.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "x_n_excluded",
+    "ios": "%@ · %lld excluded",
+    "iosForms": {
+      "one": "%@ · %lld excluded",
+      "other": "%@ · %lld excluded"
+    },
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "x_n_of_n",
+    "ios": "%@ · %lld of %lld",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "x_3",
+    "ios": "%@.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "n_of_n_faces_will_be_added",
+    "ios": "%lld of %lld faces will be added",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "n_possible_new_photos_of_x",
+    "ios": "%lld possible new photos of %@",
+    "iosForms": {
+      "one": "%lld possible new photo of %@",
+      "other": "%lld possible new photos of %@"
+    },
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "another_album_in_this_review_already_uses_this_album",
+    "ios": "Another album in this review already uses this album.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "delete_x_tidybyte_created_photos_stay_in_your_library",
+    "ios": "Delete %@ TidyByte created? Photos stay in your library.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "delete_x_tidybyte_created_photos_stay_in_your_library_albums",
+    "ios": "Delete %@ TidyByte created? Photos stay in your library. Albums that now hold photos you added are kept.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "last_analyzed_x",
+    "ios": "Last analyzed %@",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "not_analyzed_yet",
+    "ios": "Not analyzed yet",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "nothing_to_undo_photos_stay_in_your_library",
+    "ios": "Nothing to undo. Photos stay in your library.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "nothing_to_undo_photos_stay_in_your_library_albums_that_now",
+    "ios": "Nothing to undo. Photos stay in your library. Albums that now hold photos you added are kept.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "person_with_n_faces",
+    "ios": "Person with %lld faces",
+    "iosForms": {
+      "one": "Person with %lld face",
+      "other": "Person with %lld faces"
+    },
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "remove_x_from_x_and_delete_x_tidybyte_created_photos_stay_in",
+    "ios": "Remove %@ from %@ and delete %@ TidyByte created? Photos stay in your library.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "remove_x_from_x_and_delete_x_tidybyte_created_photos_stay_2",
+    "ios": "Remove %@ from %@ and delete %@ TidyByte created? Photos stay in your library. Albums that now hold photos you added are kept.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "remove_x_from_x_photos_stay_in_your_library",
+    "ios": "Remove %@ from %@? Photos stay in your library.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "remove_x_from_x_photos_stay_in_your_library_albums_that_now",
+    "ios": "Remove %@ from %@? Photos stay in your library. Albums that now hold photos you added are kept.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "removed_x_deleted_x_photos_stay_in_your_library",
+    "ios": "Removed %@. Deleted %@. Photos stay in your library.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "removed_x_deleted_x_photos_stay_in_your_library_albums_that",
+    "ios": "Removed %@. Deleted %@. Photos stay in your library. Albums that now hold photos you added are kept.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "removed_x_photos_stay_in_your_library",
+    "ios": "Removed %@. Photos stay in your library.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "removed_x_photos_stay_in_your_library_albums_that_now_hold_p",
+    "ios": "Removed %@. Photos stay in your library. Albums that now hold photos you added are kept.",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "retry",
+    "ios": "Retry",
+    "drop": true,
+    "status": "draft"
+  },
+  {
+    "name": "update_albums",
+    "ios": "Update Albums…",
+    "drop": true,
+    "status": "draft"
   }
 ]

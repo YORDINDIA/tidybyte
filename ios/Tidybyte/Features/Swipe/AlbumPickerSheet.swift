@@ -12,6 +12,12 @@ struct AlbumPickerSheet: View {
     var fetchAlbums: @MainActor (PhotoLibraryService) async -> (albums: [AlbumInfo], emptyReason: AlbumListEmptyReason?) = {
         await AlbumSheetLoader.load(photoService: $0, editableOnly: true)
     }
+    var title = "Add to Album"
+    /// The bottom button's title. Nil hides the bottom bar.
+    var skipTitle: LocalizedStringKey? = "Keep Without Album"
+    /// Set, "New Album" reports the choice and dismisses, instead of creating
+    /// the album inline.
+    var onNewAlbum: (() -> Void)? = nil
 
     @State private var albumState = AlbumSheetState()
     @State private var showNewAlbumField = false
@@ -63,7 +69,12 @@ struct AlbumPickerSheet: View {
                                 newAlbumSection
                             } else {
                                 Button {
-                                    showNewAlbumField = true
+                                    if let onNewAlbum {
+                                        onNewAlbum()
+                                        dismiss()
+                                    } else {
+                                        showNewAlbumField = true
+                                    }
                                 } label: {
                                     Label("New Album", systemImage: "plus.rectangle.on.folder")
                                         .font(.headline)
@@ -125,17 +136,19 @@ struct AlbumPickerSheet: View {
                 }
             }
             .safeAreaInset(edge: .bottom) {
-                ActionBarView {
-                    Button {
-                        onSkip()
-                        dismiss()
-                    } label: {
-                        SecondaryActionLabel(title: "Keep Without Album")
+                if let skipTitle {
+                    ActionBarView {
+                        Button {
+                            onSkip()
+                            dismiss()
+                        } label: {
+                            SecondaryActionLabel(title: skipTitle)
+                        }
+                        .disabled(albumState.edit != nil)
                     }
-                    .disabled(albumState.edit != nil)
                 }
             }
-            .localizedNavigationTitle("Add to Album")
+            .localizedNavigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 // Cancel puts the card back on the deck (the sheet's onDismiss
@@ -221,7 +234,7 @@ struct AlbumPickerSheet: View {
                         }
                     }
 
-                Text(album.title)
+                Text(verbatim: album.title)
                     .font(.caption)
                     .lineLimit(1)
                     .foregroundStyle(.primary)
@@ -257,7 +270,7 @@ struct AlbumPickerSheet: View {
                     }
 
                 VStack(spacing: 2) {
-                    Text(album.title)
+                    Text(verbatim: album.title)
                         .font(.caption)
                         .lineLimit(1)
                     Text("\(album.count)")

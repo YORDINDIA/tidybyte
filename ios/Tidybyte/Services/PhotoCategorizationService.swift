@@ -181,24 +181,23 @@ actor PhotoCategorizationService {
     /// Maps Vision's scene/object taxonomy identifiers onto coarse user-facing
     /// buckets. Kept data-driven so it can be tuned without touching the scan
     /// loop. Keys are stored normalized (lowercased, underscores).
+    /// Keys must be live Vision revision 2 identifiers. A key that is not one never matches.
     private static let taxonomyToBucket: [String: PhotoCategory] = [
         // Food & drink
-        "food": .food, "fruit": .food, "vegetable": .food, "meal": .food,
-        "drink": .food, "beverage": .food, "dessert": .food, "baked_goods": .food,
-        "dish": .food, "snack": .food, "produce": .food, "cuisine": .food,
+        "food": .food, "fruit": .food, "vegetable": .food,
+        "drink": .food, "dessert": .food, "baked_goods": .food,
         // Pets & animals
-        "dog": .pets, "cat": .pets, "pet": .pets, "animal": .pets,
-        "puppy": .pets, "kitten": .pets, "bird": .pets, "rabbit": .pets,
+        "dog": .pets, "cat": .pets, "animal": .pets,
+        "kitten": .pets, "bird": .pets, "rabbit": .pets,
         // Nature & landscapes
         "plant": .nature, "flower": .nature, "tree": .nature, "foliage": .nature,
-        "mountain": .nature, "hill": .nature, "beach": .nature, "coast": .nature,
-        "sky": .nature, "cloud": .nature, "sunset": .nature, "sunrise": .nature,
-        "landscape": .nature, "field": .nature, "forest": .nature, "lake": .nature,
-        "river": .nature, "ocean": .nature, "sea": .nature, "waterfall": .nature,
+        "mountain": .nature, "hill": .nature, "beach": .nature, "shore": .nature,
+        "sky": .nature, "cloudy": .nature, "sunset_sunrise": .nature, "forest": .nature, "lake": .nature,
+        "river": .nature, "ocean": .nature, "waterfall": .nature,
         "snow": .nature, "garden": .nature, "park": .nature,
         // Documents
-        "document": .documents, "receipt": .documents, "paper": .documents,
-        "letter": .documents, "menu": .documents, "whiteboard": .documents,
+        "document": .documents, "receipt": .documents, "printed_page": .documents,
+        "envelope": .documents, "whiteboard": .documents,
         "book": .documents, "newspaper": .documents
     ]
 

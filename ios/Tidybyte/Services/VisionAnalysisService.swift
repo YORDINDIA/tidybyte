@@ -385,6 +385,10 @@ actor VisionAnalysisService {
         let handler = VNImageRequestHandler(cgImage: image, options: [:])
 
         let classify = VNClassifyImageRequest()
+        // Pin revision 2 where the OS offers it, so the labels match the Organize taxonomy on every OS.
+        if VNClassifyImageRequest.supportedRevisions.contains(VNClassifyImageRequestRevision2) {
+            classify.revision = VNClassifyImageRequestRevision2
+        }
         let text = VNRecognizeTextRequest()
         text.recognitionLevel = .fast
         text.usesLanguageCorrection = false

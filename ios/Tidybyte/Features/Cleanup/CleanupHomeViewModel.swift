@@ -4,10 +4,12 @@ struct CleanupToolInfo: Identifiable {
     let tool: CleanupTool
     var count: Int?
     var isLoading: Bool = true
+    /// Organize only: its last-analysis line. It replaces the description on the card.
+    var status: String?
 
     var id: CleanupTool { tool }
     var name: String { tool.name }
-    var description: String { tool.description }
+    var description: String { status ?? tool.description }
     var icon: String { tool.icon }
     var color: Color { tool.color }
     var category: CleanupToolCategory { tool.category }
@@ -208,8 +210,12 @@ final class CleanupHomeViewModel {
         for tool in [CleanupTool.chatMedia, .screenRecordings] {
             if let count = ScanResults.counts[tool] { updateTool(tool, count: count) }
         }
-        for tool in [CleanupTool.duplicates, .similar, .blurry, .smartCategories, .textPhotos] {
+        for tool in [CleanupTool.duplicates, .similar, .blurry, .smartCategories, .textPhotos, .organizeAlbums] {
             updateTool(tool, count: ScanResults.counts[tool], isLoading: false)
+        }
+        if let index = tools.firstIndex(where: { $0.tool == .organizeAlbums }) {
+            tools[index].status = OrganizeAlbumsText.cardStatus(
+                lastAnalyzedAt: OrganizeAlbumsViewModel.storedLastAnalyzedAt())
         }
     }
 

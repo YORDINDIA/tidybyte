@@ -63,6 +63,7 @@ enum AppPreferences {
         static let hapticsEnabled = "hapticsEnabled"
         /// Optional Bool: unset follows iOS Reduce Motion, set wins over it.
         static let reduceSwipeMotion = "reduceSwipeMotion"
+        static let peopleBetaEnabled = "peopleBetaEnabled"
     }
 
     static func defaultSwipeFilter(in defaults: UserDefaults = .standard) -> DefaultSwipeFilterPreference {
@@ -185,6 +186,17 @@ enum AppPreferences {
 
     static func saveHapticsEnabled(_ enabled: Bool, in defaults: UserDefaults = .standard) {
         defaults.set(enabled, forKey: Key.hapticsEnabled)
+    }
+
+    // MARK: - People (Beta)
+
+    /// Off until the user turns it on after the consent screen. No face analysis runs before that.
+    static func peopleBetaEnabled(in defaults: UserDefaults = .standard) -> Bool {
+        defaults.bool(forKey: Key.peopleBetaEnabled)
+    }
+
+    static func savePeopleBetaEnabled(_ enabled: Bool, in defaults: UserDefaults = .standard) {
+        defaults.set(enabled, forKey: Key.peopleBetaEnabled)
     }
 
     // MARK: - First Run

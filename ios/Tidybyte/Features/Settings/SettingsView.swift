@@ -55,6 +55,10 @@ struct SettingsView: View {
 
     @State private var showResetConfirm = false
     @State private var showClearScansConfirm = false
+    @AppStorage(AppPreferences.Key.peopleBetaEnabled) private var peopleEnabled = false
+    @State private var showPeopleConsent = false
+    @State private var showTurnOffPeopleConfirm = false
+    @State private var showDeleteFaceDataConfirm = false
     @State private var toast: ToastMessage?
     @State private var showResetErrorAlert = false
     @State private var swipedRecordCount = 0
@@ -446,6 +450,16 @@ struct SettingsView: View {
                 }
             }
 
+            // MARK: - People (Beta)
+            Section {
+                Toggle("People (Beta)", isOn: peopleBinding)
+                Button("Delete Face Data", role: .destructive) {
+                    showDeleteFaceDataConfirm = true
+                }
+            } footer: {
+                Text("Face analysis runs on this iPhone only. No face data is sent to a server or synced.")
+            }
+
             // MARK: - Data
             Section("Data") {
                 Button(role: .destructive) {
@@ -534,6 +548,9 @@ struct SettingsView: View {
                     Text("TidyByte is built only with Apple frameworks. It includes no third-party code.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
+                    Text("Place names: GeoNames (geonames.org), licensed under CC BY 4.0. The app filters and converts this data.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
             }
 
@@ -591,6 +608,22 @@ struct SettingsView: View {
         } message: {
             Text("Cleanup tools forget their last scan results and checked items, and scan again next time. No photo is deleted.")
         }
+        .alert("Turn Off People (Beta)?", isPresented: $showTurnOffPeopleConfirm) {
+            Button("Cancel", role: .cancel) { }
+            Button("Turn Off and Delete", role: .destructive) {
+                turnOffPeople()
+            }
+        } message: {
+            Text("All face data is deleted from this iPhone. Photos and albums are not deleted.")
+        }
+        .alert("Delete Face Data?", isPresented: $showDeleteFaceDataConfirm) {
+            Button("Cancel", role: .cancel) { }
+            Button("Delete", role: .destructive) {
+                Task { await PeopleServiceFactory.shared.deleteAllFaceData() }
+            }
+        } message: {
+            Text("All face groups and people are deleted from this iPhone. Photos and albums are not deleted.")
+        }
         .alert("Notifications Disabled", isPresented: $showNotificationDeniedAlert) {
             Button("Open Settings") { openSystemSettings() }
             Button("Cancel", role: .cancel) { }
@@ -619,6 +652,38 @@ struct SettingsView: View {
                 // nor queued — surface it instead of dismissing silently.
                 showMailSendFailedAlert = (result == .failed)
             }
+        }
+        .sheet(isPresented: $showPeopleConsent) {
+            NavigationStack {
+                PeopleConsentView {
+                    AppPreferences.savePeopleBetaEnabled(true)
+                    peopleEnabled = true
+                    showPeopleConsent = false
+                }
+            }
+        }
+    }
+
+    /// Turning on opens the consent screen. Turning off asks first, because it deletes all face data.
+    private var peopleBinding: Binding<Bool> {
+        Binding(
+            get: { peopleEnabled },
+            set: { isOn in
+                if isOn {
+                    showPeopleConsent = true
+                } else {
+                    showTurnOffPeopleConfirm = true
+                }
+            }
+        )
+    }
+
+    /// The flag goes off first, so no scan can start while the data is deleted. The delete also stops a running scan.
+    private func turnOffPeople() {
+        AppPreferences.savePeopleBetaEnabled(false)
+        peopleEnabled = false
+        Task {
+            await PeopleServiceFactory.shared.deleteAllFaceData()
         }
     }
 

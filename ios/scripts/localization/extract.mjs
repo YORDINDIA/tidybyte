@@ -1174,6 +1174,32 @@ const INTENTIONAL_LITERALS = new Set([
   // library resource cache (RootView). System diagnostics only, never the UI.
   'TidyByte library cache',
 
+  // Organize into Albums log messages. Logger output only, never shown to a
+  // user; the UI shows the localized OrganizeError text instead.
+  'Organize could not settle a journal step',
+  'Organize place index is missing. Trips and events are skipped.',
+  'Organize place index could not be read. Trips and events are skipped.',
+  'Organize could not save reconciled journal steps',
+  'Organize could not save a dismissed group',
+  'Organize could not clear the undone run from its journal',
+  'Organize could not save the registry',
+  'Organize could not place albums in their folder',
+  'People face index did not match its file and was cleared',
+  'People could not save a person',
+  // `PlaceIndexError.corrupt` reasons for the bundled places file. Logged when
+  // the file fails validation; Organize then skips trips and events silently.
+  'tables overlap name pool',
+  'table overrun',
+  'table string overrun',
+  'table count overrun',
+  // Shopping-screenshot matcher (`ScreenshotTopic.shoppingPhrases`): compared
+  // against lowercased OCR text, never rendered. Translating it stops the match.
+  'free shipping',
+  // `@Guide` description for the on-device title model (`AlbumTitleModel`).
+  // A model instruction, not copy; the generated title is validated and the
+  // user can edit it.
+  'The album title only. Plain text, at most 40 characters, no emoji, no quotation marks.',
+
   // An `NSPredicate` format string. The `%@` is substituted with a set of asset
   // identifiers and `localIdentifier` is a PhotoKit key path, so both halves are
   // code rather than copy. Translating it would produce a predicate that matches

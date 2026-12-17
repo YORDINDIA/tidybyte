@@ -1074,6 +1074,194 @@ actor PhotoLibraryService {
         return id
     }
 
+    // MARK: - Organize albums (Services/Organize)
+
+    /// Albums that take new photos: regular and imported user albums the user can
+    /// edit. Smart, shared, synced and My Photo Stream albums are left out.
+    func organizeTargetAlbums() -> [OrganizeTargetAlbum] {
+        var collections: [PHAssetCollection] = []
+        for subtype in [PHAssetCollectionSubtype.albumRegular, .albumImported] {
+            PHAssetCollection.fetchAssetCollections(with: .album, subtype: subtype, options: nil)
+                .enumerateObjects { collection, _, _ in
+                    // Shared albums notify their subscribers, so they are never a target.
+                    if collection.assetCollectionSubtype != .albumCloudShared, collection.canPerform(.addContent) {
+                        collections.append(collection)
+                    }
+                }
+        }
+        return collections.map { collection in
+            OrganizeTargetAlbum(id: collection.localIdentifier,
+                                title: collection.localizedTitle ?? L10n.string("Untitled"),
+                                memberIds: albumMemberIds(collection))
+        }
+    }
+
+    /// Titles of every user album, shared ones included, for collision checks.
+    func organizeAlbumTitles() -> [String] {
+        var titles: [String] = []
+        PHAssetCollection.fetchAssetCollections(with: .album, subtype: .any, options: nil)
+            .enumerateObjects { collection, _, _ in
+                if let title = collection.localizedTitle { titles.append(title) }
+            }
+        return titles
+    }
+
+    /// Every asset, newest first, for the Organize listing. The fetch is the
+    /// whole-library change baseline, as the library-wide passes make it.
+    func organizeLibraryFetch() -> UncheckedSendableBox<PHFetchResult<PHAsset>> {
+        let options = allAssetsFetchOptions()
+        options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
+        let result = PHAsset.fetchAssets(with: options)
+        retainChangeBaseline(result, isFullLibrary: true)
+        return UncheckedSendableBox(result)
+    }
+
+    /// Member ids of one album, hidden photos included, or nil when it no longer exists.
+    /// Undo and write checks use it: a hidden member left out here would be deleted with its album.
+    func organizeMemberIds(albumId: String) -> Set<String>? {
+        guard let album = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [albumId], options: nil).firstObject else {
+            return nil
+        }
+        return albumMemberIds(album, includeHidden: true)
+    }
+
+    /// Child collection ids of a folder, or nil when the folder no longer exists.
+    func organizeChildIds(folderId: String) -> Set<String>? {
+        guard let folder = PHCollectionList.fetchCollectionLists(withLocalIdentifiers: [folderId], options: nil).firstObject else {
+            return nil
+        }
+        var ids = Set<String>()
+        PHCollection.fetchCollections(in: folder, options: nil).enumerateObjects { collection, _, _ in
+            ids.insert(collection.localIdentifier)
+        }
+        return ids
+    }
+
+    /// `id` when that folder still exists, else a top-level folder titled `title`.
+    func organizeFindFolder(id: String?, title: String) -> String? {
+        if let id, PHCollectionList.fetchCollectionLists(withLocalIdentifiers: [id], options: nil).firstObject != nil {
+            return id
+        }
+        var found: String?
+        PHCollectionList.fetchTopLevelUserCollections(with: nil).enumerateObjects { collection, _, stop in
+            guard let list = collection as? PHCollectionList, list.collectionListType == .folder,
+                  list.localizedTitle == title else { return }
+            found = list.localIdentifier
+            stop.pointee = true
+        }
+        return found
+    }
+
+    /// Creates `titles` as albums, in a folder when `folderTitle` is set: the folder
+    /// `existingFolderId` if it still exists, else a new one. Folder and albums go in
+    /// one change. If that fails for any reason but a decline, the albums go in one
+    /// change and are nested in a second. Nesting that fails after the albums exist
+    /// is logged, not thrown, so the caller still gets the ids to journal.
+    func createOrganizeAlbums(titles: [String], folderTitle: String?, existingFolderId: String?) async throws -> OrganizeAlbumCreation {
+        var creation: OrganizeAlbumCreation
+        do {
+            creation = try await createOrganizeAlbumsInOneChange(titles: titles, folderTitle: folderTitle,
+                                                                 existingFolderId: existingFolderId, nested: true)
+        } catch {
+            if error is CancellationError || PhotoServiceError.isUserDeclined(error) { throw error }
+            creation = try await createOrganizeAlbumsInOneChange(titles: titles, folderTitle: folderTitle,
+                                                                 existingFolderId: existingFolderId, nested: false)
+        }
+        if let folderId = creation.folderId {
+            await nestAlbumsIfMissing(folderId: folderId, albumIds: creation.albumIds)
+        }
+        return creation
+    }
+
+    private func createOrganizeAlbumsInOneChange(titles: [String], folderTitle: String?,
+                                                 existingFolderId: String?, nested: Bool) async throws -> OrganizeAlbumCreation {
+        var folderPlaceholder: PHObjectPlaceholder?
+        var reusedFolderId: String?
+        var albumPlaceholders: [PHObjectPlaceholder] = []
+        try await PHPhotoLibrary.shared().performChanges {
+            var folderRequest: PHCollectionListChangeRequest?
+            if let folderTitle {
+                if let existingFolderId,
+                   let folder = PHCollectionList.fetchCollectionLists(withLocalIdentifiers: [existingFolderId], options: nil).firstObject {
+                    folderRequest = PHCollectionListChangeRequest(for: folder)
+                    reusedFolderId = existingFolderId
+                } else {
+                    let request = PHCollectionListChangeRequest.creationRequestForCollectionList(withTitle: folderTitle)
+                    folderPlaceholder = request.placeholderForCreatedCollectionList
+                    folderRequest = request
+                }
+            }
+            for title in titles {
+                let request = PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle: title)
+                albumPlaceholders.append(request.placeholderForCreatedAssetCollection)
+            }
+            if nested, let folderRequest, !albumPlaceholders.isEmpty {
+                folderRequest.addChildCollections(albumPlaceholders as NSArray)
+            }
+        }
+        let albumIds = albumPlaceholders.map(\.localIdentifier)
+        guard albumIds.count == titles.count else { throw PhotoServiceError.albumCreationFailed }
+        return OrganizeAlbumCreation(folderId: folderPlaceholder?.localIdentifier ?? reusedFolderId,
+                                     createdFolder: folderPlaceholder != nil,
+                                     albumIds: albumIds)
+    }
+
+    /// Nests albums that a create change left out of their folder. Failures are logged.
+    private func nestAlbumsIfMissing(folderId: String, albumIds: [String]) async {
+        let children = organizeChildIds(folderId: folderId) ?? []
+        let missing = albumIds.filter { !children.contains($0) }
+        guard !missing.isEmpty else { return }
+        do {
+            try await PHPhotoLibrary.shared().performChanges {
+                guard let folder = PHCollectionList.fetchCollectionLists(withLocalIdentifiers: [folderId], options: nil).firstObject,
+                      let request = PHCollectionListChangeRequest(for: folder) else { return }
+                var albums: [PHAssetCollection] = []
+                PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: missing, options: nil)
+                    .enumerateObjects { collection, _, _ in albums.append(collection) }
+                request.addChildCollections(albums as NSArray)
+            }
+        } catch {
+            AppLog.photo.error("Organize could not place albums in their folder")
+        }
+    }
+
+    /// Deletes albums in one change. Photos stay in the library.
+    func deleteOrganizeAlbums(_ albumIds: [String]) async throws {
+        var albums: [PHAssetCollection] = []
+        PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: albumIds, options: nil)
+            .enumerateObjects { collection, _, _ in albums.append(collection) }
+        guard !albums.isEmpty else { return }
+        try await PHPhotoLibrary.shared().performChanges {
+            PHAssetCollectionChangeRequest.deleteAssetCollections(albums as NSArray)
+        }
+    }
+
+    /// Deletes a folder only when it has no children. PhotoKit deletes what is inside
+    /// a folder too, so the check runs inside the same change as the delete.
+    /// Returns true when the folder was deleted.
+    func deleteOrganizeFolderIfEmpty(_ folderId: String) async throws -> Bool {
+        guard let folder = PHCollectionList.fetchCollectionLists(withLocalIdentifiers: [folderId], options: nil).firstObject else {
+            return false
+        }
+        var deleted = false
+        try await PHPhotoLibrary.shared().performChanges {
+            guard PHCollection.fetchCollections(in: folder, options: nil).count == 0 else { return }
+            PHCollectionListChangeRequest.deleteCollectionLists([folder] as NSArray)
+            deleted = true
+        }
+        return deleted
+    }
+
+    nonisolated private func albumMemberIds(_ collection: PHAssetCollection, includeHidden: Bool = false) -> Set<String> {
+        let options = allAssetsFetchOptions()
+        options.includeHiddenAssets = includeHidden
+        var ids = Set<String>()
+        PHAsset.fetchAssets(in: collection, options: options).enumerateObjects { asset, _, _ in
+            ids.insert(asset.localIdentifier)
+        }
+        return ids
+    }
+
     // MARK: - Asset Data
 
     /// Streams an asset's primary resource through a SHA-256 hasher in chunks and
@@ -2161,5 +2349,21 @@ final class PhotoLibraryChangeObserverHelper: NSObject, PHPhotoLibraryChangeObse
 
     func photoLibraryDidChange(_ changeInstance: PHChange) {
         onChange(LibraryChangeBox(change: changeInstance))
+    }
+}
+
+// MARK: - Organize detail summaries
+
+extension PhotoLibraryService {
+    /// Summaries for `ids` from PHAsset properties only, like `fetchDeckListing`. Size,
+    /// filename and iCloud state keep their unknown values, so no `PHAssetResource` read
+    /// happens per asset. Ids no longer in the library are absent.
+    nonisolated func fetchPropertySummaries(for ids: [String]) -> [String: AssetSummary] {
+        guard !ids.isEmpty else { return [:] }
+        var summaries: [String: AssetSummary] = [:]
+        PHAsset.fetchAssets(withLocalIdentifiers: ids, options: allAssetsFetchOptions()).enumerateObjects { asset, _, _ in
+            summaries[asset.localIdentifier] = Self.makeSummary(from: asset, resources: .unread)
+        }
+        return summaries
     }
 }
