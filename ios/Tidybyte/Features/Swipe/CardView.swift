@@ -109,6 +109,11 @@ struct CardView: View {
     /// blocks Delete until then, so the user never deletes a photo they did
     /// not see.
     var onImageShown: ((String) -> Void)? = nil
+    /// Opens the trim editor for this video. Shown on the top video card only.
+    var onTrim: (() -> Void)? = nil
+    /// True while the trim editor covers the deck. A full-screen cover does
+    /// not make this card disappear, so playback is stopped here instead.
+    var isCovered = false
 
     @State private var image: UIImage?
     /// The image request returned nothing (an iCloud download failed or
@@ -269,11 +274,29 @@ struct CardView: View {
                     HStack(alignment: .bottom) {
                         VStack(alignment: .leading, spacing: Spacing.xs) {
                             if asset.mediaType == .video {
-                                HStack(spacing: Spacing.xs) {
-                                    Image(systemName: "video.fill")
-                                        .font(.caption)
-                                    Text(asset.formattedDuration)
-                                        .font(.caption.monospacedDigit())
+                                HStack(spacing: Spacing.lg) {
+                                    HStack(spacing: Spacing.xs) {
+                                        Image(systemName: "video.fill")
+                                            .font(.caption)
+                                        Text(asset.formattedDuration)
+                                            .font(.caption.monospacedDigit())
+                                    }
+                                    if isTopCard, let onTrim {
+                                        Button {
+                                            HapticHelper.impact(.light)
+                                            onTrim()
+                                        } label: {
+                                            HStack(spacing: Spacing.xs) {
+                                                Image(systemName: "scissors")
+                                                Text("Trim")
+                                            }
+                                            .font(.caption.weight(.semibold))
+                                                // 44 pt touch area without growing the row.
+                                                .contentShape(Rectangle().inset(by: -14))
+                                        }
+                                        .buttonStyle(.plain)
+                                        .accessibilityLabel("Trim Video")
+                                    }
                                 }
                                 .foregroundStyle(.white)
                             }
@@ -354,6 +377,9 @@ struct CardView: View {
             imageLoadTask = nil
             stopPlayback()
             resetZoom()
+        }
+        .onChange(of: isCovered) { _, covered in
+            if covered { stopPlayback() }
         }
         .onChange(of: isTopCard) { _, newValue in
             // The card stopped leading the deck (swiped or advanced) — tear

@@ -73,6 +73,8 @@ struct SwipeSessionView: View {
                 // (Favorite among them). Undo stays in the action bar.
                 SwipeCardDeck(viewModel: viewModel, albumSheetVisible: albumSheetVisible, onDeleteBlocked: {
                     toast = ToastMessage(text: L10n.string("Delete is off until the photo loads."), systemImage: "hourglass", style: .warning)
+                }, onTrimFinished: { outcome in
+                    toast = .success(text: outcome.message, systemImage: "scissors")
                 })
             }
         }

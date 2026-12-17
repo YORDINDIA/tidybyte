@@ -10,6 +10,7 @@
     <string name="x_cleaned_up">%s ಸ್ವಚ್ಛಗೊಳಿಸಲಾಗಿದೆ</string>
     <string name="x_cleaned_up_in_the_last_30_days">ಕಳೆದ 30 ದಿನಗಳಲ್ಲಿ %s ಸ್ವಚ್ಛಗೊಳಿಸಲಾಗಿದೆ</string>
     <string name="x_marked_for_deletion_x">%1$s ಅಳಿಸಲು ಗುರುತಿಸಲಾಗಿದೆ · %2$s</string>
+    <string name="x_of_x">%1$s, ಒಟ್ಟು %2$s</string>
     <string name="x_of_x_used">%1$s ರಲ್ಲಿ %2$s ಬಳಸಲಾಗಿದೆ</string>
     <string name="x_of_n">%1$s ರಲ್ಲಿ %2$d</string>
     <string name="x_of_n_reviewed">%1$s ರಲ್ಲಿ %2$d ಪರಿಶೀಲಿಸಲಾಗಿದೆ</string>
@@ -255,6 +256,7 @@
     <string name="cancel">ರದ್ದುಮಾಡಿ</string>
     <string name="cancel_compression">ಸಂಕೋಚನ ರದ್ದುಮಾಡಿ</string>
     <string name="cancel_new_album">ಹೊಸ ಆಲ್ಬಮ್ ರದ್ದುಮಾಡಿ</string>
+    <string name="cancel_saving">ಉಳಿಸುವುದನ್ನು ರದ್ದುಮಾಡಿ</string>
     <string name="cancelled">ರದ್ದುಮಾಡಲಾಗಿದೆ.</string>
     <string name="chat_media">ಚಾಟ್ ಮೀಡಿಯಾ</string>
     <string name="chat_albums">ಚಾಟ್ ಆಲ್ಬಮ್ಗಳು</string>
@@ -271,6 +273,11 @@
     <string name="cleanup_tools_forget_their_last_scan_results_and_checked_ite">ಕ್ಲೀನ್‌ಅಪ್ ಪರಿಕರಗಳು ಕೊನೆಯ ಸ್ಕ್ಯಾನ್ ಫಲಿತಾಂಶಗಳು ಮತ್ತು ಆಯ್ಕೆ ಮಾಡಿದ ಐಟಂಗಳನ್ನು ಮರೆಯುತ್ತವೆ, ಮತ್ತು ಮುಂದಿನ ಬಾರಿ ಮತ್ತೆ ಸ್ಕ್ಯಾನ್ ಮಾಡುತ್ತವೆ. ಯಾವುದೇ ಫೋಟೋ ಅಳಿಸಲಾಗುವುದಿಲ್ಲ.</string>
     <string name="clear">ತೆರವುಗೊಳಿಸಿ</string>
     <string name="clear_saved_scans">ಉಳಿಸಿದ ಸ್ಕ್ಯಾನ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ</string>
+    <string name="clip_end">ಕ್ಲಿಪ್ ಅಂತ್ಯ</string>
+    <string name="clip_length">ಕ್ಲಿಪ್‌ನ ಅವಧಿ</string>
+    <string name="clip_saved_to_your_library">ಕ್ಲಿಪ್ ನಿಮ್ಮ ಲೈಬ್ರರಿಯಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ.</string>
+    <string name="clip_saved_the_original_is_still_in_your_library">ಕ್ಲಿಪ್ ಉಳಿಸಲಾಗಿದೆ. ಮೂಲ ಇನ್ನೂ ನಿಮ್ಮ ಲೈಬ್ರರಿಯಲ್ಲಿದೆ.</string>
+    <string name="clip_start">ಕ್ಲಿಪ್ ಆರಂಭ</string>
     <string name="close">ಮುಚ್ಚಿ</string>
     <string name="close_preview">ಮುನ್ನೋಟ ಮುಚ್ಚಿ</string>
     <string name="come_back_here_and_tap_try_again">ಇಲ್ಲಿಗೆ ಮರಳಿ ಬಂದು “ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ” ಟ್ಯಾಪ್ ಮಾಡಿ.</string>
@@ -305,6 +312,7 @@
     <string name="could_not_clear_swipe_history_please_try_again">ಸ್ವೈಪ್ ಇತಿಹಾಸವನ್ನು ತೆರವುಗೊಳಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="could_not_open_the_sign_in_page">ಸೈನ್ ಇನ್ ಪುಟ ತೆರೆಯಲಾಗಲಿಲ್ಲ.</string>
     <string name="couldn_t_send_feedback">ಪ್ರತಿಕ್ರಿಯೆ ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ</string>
+    <string name="couldn_t_delete_the_original_x">ಮೂಲವನ್ನು ಅಳಿಸಲಾಗಲಿಲ್ಲ: %s</string>
     <string name="couldn_t_load_the_video_x">ವೀಡಿಯೊ ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ: %s</string>
     <string name="couldn_t_load_this_photo">ಈ ಫೋಟೋ ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.</string>
     <string name="couldn_t_load_this_video">ಈ ವೀಡಿಯೊ ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.</string>
@@ -412,6 +420,7 @@
     <string name="failed_to_read_file_size">ಫೈಲ್ ಗಾತ್ರ ಓದಲಾಗಲಿಲ್ಲ.</string>
     <string name="failed_to_save_compressed_photo_to_library">ಸಂಕುಚಿಸಿದ ಫೋಟೋವನ್ನು ಲೈಬ್ರರಿಯಲ್ಲಿ ಉಳಿಸಲಾಗಲಿಲ್ಲ.</string>
     <string name="failed_to_save_compressed_video_to_library">ಸಂಕುಚಿಸಿದ ವೀಡಿಯೊವನ್ನು ಲೈಬ್ರರಿಯಲ್ಲಿ ಉಳಿಸಲಾಗಲಿಲ್ಲ.</string>
+    <string name="failed_to_save_the_clip_to_your_library">ಕ್ಲಿಪ್ ಅನ್ನು ನಿಮ್ಮ ಲೈಬ್ರರಿಯಲ್ಲಿ ಉಳಿಸಲಾಗಲಿಲ್ಲ.</string>
     <string name="failed_to_undo_album_change_x">ಆಲ್ಬಮ್ ಬದಲಾವಣೆಯನ್ನು ಹಿಂತಿರುಗಿಸಲಾಗಲಿಲ್ಲ: %s</string>
     <string name="favorite">ಮೆಚ್ಚಿನ</string>
     <string name="feedback">ಪ್ರತಿಕ್ರಿಯೆ</string>
@@ -498,6 +507,7 @@
     <string name="loading_media">ಮೀಡಿಯಾ ಲೋಡ್ ಆಗುತ್ತಿದೆ</string>
     <string name="loading_photos">ಫೋಟೋಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...</string>
     <string name="loading_video">ವೀಡಿಯೊ ಲೋಡ್ ಆಗುತ್ತಿದೆ</string>
+    <string name="loading_video_2">ವೀಡಿಯೊ ಲೋಡ್ ಆಗುತ್ತಿದೆ…</string>
     <string name="local">ಸ್ಥಳೀಯ</string>
     <string name="longest">ಅತಿ ಉದ್ದವಾದವು</string>
     <string name="low">ಕಡಿಮೆ</string>
@@ -520,6 +530,7 @@
     <string name="nature">ಪ್ರಕೃತಿ</string>
     <string name="new_album">ಹೊಸ ಆಲ್ಬಮ್</string>
     <string name="new_scan">ಹೊಸ ಸ್ಕ್ಯಾನ್</string>
+    <string name="new_clip_about_x">ಹೊಸ ಕ್ಲಿಪ್ ಅಂದಾಜು %s</string>
     <string name="newest">ಹೊಸದು</string>
     <string name="next">ಮುಂದೆ</string>
     <string name="no_albums">ಆಲ್ಬಮ್ಗಳಿಲ್ಲ</string>
@@ -629,7 +640,9 @@
     <string name="pick_items_in_google_photos_tap_done_then_come_back">Google Photos ನಲ್ಲಿ ಐಟಂಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ, “ಮುಗಿದಿದೆ” ಟ್ಯಾಪ್ ಮಾಡಿ, ನಂತರ ಇಲ್ಲಿಗೆ ಮರಳಿ ಬನ್ನಿ.</string>
     <string name="pinch_or_double_tap_a_photo_to_inspect_it">ಫೋಟೋವನ್ನು ಪರಿಶೀಲಿಸಲು ಪಿಂಚ್ ಮಾಡಿ ಅಥವಾ ಎರಡು ಬಾರಿ ಟ್ಯಾಪ್ ಮಾಡಿ</string>
     <string name="play_video">ವೀಡಿಯೊ ಪ್ಲೇ ಮಾಡಿ</string>
+    <string name="play_selection">ಆಯ್ದ ಭಾಗವನ್ನು ಪ್ಲೇ ಮಾಡಿ</string>
     <string name="play_video_2">ವೀಡಿಯೊ ಪ್ಲೇ ಮಾಡಿ</string>
+    <string name="playhead">ಪ್ಲೇಬ್ಯಾಕ್ ಸ್ಥಾನ</string>
     <string name="preparing_x_x">%1$s/%2$s ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ…</string>
     <string name="preparing_n_n">%1$d/%2$d ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ…</string>
     <string name="preview">ಮುನ್ನೋಟ</string>
@@ -647,6 +660,7 @@
     <string name="quality_x_keep_originals">ಗುಣಮಟ್ಟ: %s · ಮೂಲಗಳನ್ನು ಇರಿಸಿ</string>
     <string name="quick_actions">ತ್ವರಿತ ಕ್ರಿಯೆಗಳು</string>
     <string name="re_encode_photos_to_save_space">ಜಾಗ ಉಳಿಸಲು ಫೋಟೋಗಳನ್ನು ಮರು-ಎನ್ಕೋಡ್ ಮಾಡಿ</string>
+    <string name="re_encoding_at_the_highest_quality">ಅತ್ಯುತ್ತಮ ಗುಣಮಟ್ಟದಲ್ಲಿ ಮರು-ಎನ್ಕೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…</string>
     <string name="reads_the_text_in_your_photos_on_this_device">ಈ ಸಾಧನದಲ್ಲೇ ನಿಮ್ಮ ಫೋಟೋಗಳ ಪಠ್ಯವನ್ನು ಓದುತ್ತದೆ</string>
     <string name="recent">ಇತ್ತೀಚಿನ</string>
     <string name="recent_cleanups">ಇತ್ತೀಚಿನ ಕ್ಲೀನ್ಅಪ್ಗಳು</string>
@@ -661,6 +675,8 @@
     <string name="remove_copies">ಪ್ರತಿಗಳನ್ನು ತೆಗೆದುಹಾಕಿ</string>
     <string name="removed_changed_or_unavailable_photos_scan_again_to_include">ಬದಲಾದ ಅಥವಾ ಲಭ್ಯವಿಲ್ಲದ ಫೋಟೋಗಳನ್ನು ತೆಗೆದುಹಾಕಲಾಗಿದೆ. ಹೊಸ ಅಥವಾ ಸಂಪಾದಿಸಿದ ಫೋಟೋಗಳನ್ನು ಸೇರಿಸಲು ಮತ್ತೆ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ.</string>
     <string name="removes_this_photo_from_the_delete_list">ಈ ಫೋಟೋವನ್ನು ಅಳಿಸುವ ಪಟ್ಟಿಯಿಂದ ತೆಗೆದುಹಾಕುತ್ತದೆ</string>
+    <string name="removing_the_original">ಮೂಲವನ್ನು ತೆಗೆದುಹಾಕಲಾಗುತ್ತಿದೆ…</string>
+    <string name="replace_original">ಮೂಲವನ್ನು ಬದಲಿಸಿ</string>
     <string name="replacement_saved_to_library">ಬದಲಿ ಪ್ರತಿಯನ್ನು ಲೈಬ್ರರಿಯಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ</string>
     <string name="report_a_bug">ದೋಷ ವರದಿ ಮಾಡಿ</string>
     <string name="request_a_feature">ವೈಶಿಷ್ಟ್ಯವನ್ನು ವಿನಂತಿಸಿ</string>
@@ -693,11 +709,15 @@
     <string name="review_whether_you_still_need_this_screenshot">ಈ ಸ್ಕ್ರೀನ್ಶಾಟ್ ಇನ್ನೂ ಬೇಕೇ ಎಂದು ಪರಿಶೀಲಿಸಿ.</string>
     <string name="review_with_swipe">ಸ್ವೈಪ್ನೊಂದಿಗೆ ಪರಿಶೀಲಿಸಿ</string>
     <string name="runs_both_exact_and_visual_matching">ನಿಖರ ಮತ್ತು ದೃಶ್ಯ ಹೋಲಿಕೆ ಎರಡನ್ನೂ ನಡೆಸುತ್ತದೆ.</string>
+    <string name="save">ಉಳಿಸಿ</string>
+    <string name="save_trimmed_video">ಟ್ರಿಮ್ ಮಾಡಿದ ವೀಡಿಯೊವನ್ನು ಉಳಿಸಿ</string>
+    <string name="save_as_new_clip">ಹೊಸ ಕ್ಲಿಪ್ ಆಗಿ ಉಳಿಸಿ</string>
     <string name="save_failed_x">ಉಳಿಸಲಾಗಲಿಲ್ಲ: %s</string>
     <string name="save_x_by_converting">ಪರಿವರ್ತಿಸಿ ~%s ಉಳಿಸಿ</string>
     <string name="saved_x">%s ಉಳಿಸಲಾಗಿದೆ</string>
     <string name="saved_from_apps">ಆ್ಯಪ್ಗಳಿಂದ ಉಳಿಸಲಾಗಿದೆ</string>
     <string name="saved_scans_cleared">ಉಳಿಸಿದ ಸ್ಕ್ಯಾನ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಲಾಗಿದೆ</string>
+    <string name="saving_clip">ಕ್ಲಿಪ್ ಉಳಿಸಲಾಗುತ್ತಿದೆ…</string>
     <string name="saving_copy_n_of_n">%1$d / %2$d ಪ್ರತಿ ಉಳಿಸಲಾಗುತ್ತಿದೆ</string>
     <string name="scan_again">ಮತ್ತೆ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ</string>
     <string name="scan_more">ಇನ್ನಷ್ಟು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ</string>
@@ -816,6 +836,7 @@
     <string name="thanks_for_the_support">ಬೆಂಬಲಕ್ಕೆ ಧನ್ಯವಾದಗಳು</string>
     <string name="the_best_copy_of_each_group_will_be_kept">ಪ್ರತಿ ಗುಂಪಿನ ಅತ್ಯುತ್ತಮ ಪ್ರತಿಯನ್ನು ಉಳಿಸಲಾಗುತ್ತದೆ.</string>
     <string name="the_best_photo_from_each_group_will_be_kept">ಪ್ರತಿ ಗುಂಪಿನಿಂದ ಅತ್ಯುತ್ತಮ ಫೋಟೋವನ್ನು ಇರಿಸಲಾಗುತ್ತದೆ.</string>
+    <string name="the_clip_is_saved_next_to_the_original">ಕ್ಲಿಪ್ ಅನ್ನು ಮೂಲದ ಪಕ್ಕದಲ್ಲಿ ಉಳಿಸಲಾಗುತ್ತದೆ.</string>
     <string name="the_compressed_copy_is_missing_from_your_library">ಸಂಕುಚಿಸಿದ ಪ್ರತಿ ನಿಮ್ಮ ಲೈಬ್ರರಿಯಲ್ಲಿಲ್ಲ.</string>
     <string name="the_converted_still_is_missing_from_your_library">ಪರಿವರ್ತಿಸಿದ ಸ್ಟಿಲ್ ನಿಮ್ಮ ಲೈಬ್ರರಿಯಲ್ಲಿಲ್ಲ.</string>
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">ಸಂದೇಶ ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ %s ಗೆ ಇಮೇಲ್ ಮಾಡಿ.</string>
@@ -832,6 +853,7 @@
     <string name="this_photo_has_very_low_brightness">ಈ ಫೋಟೋ ಬಹಳ ಕಡಿಮೆ ಪ್ರಕಾಶಮಾನತೆ ಹೊಂದಿದೆ.</string>
     <string name="this_photo_may_be_out_of_focus">ಈ ಫೋಟೋ ಫೋಕಸ್ನಲ್ಲಿಲ್ಲದಿರಬಹುದು.</string>
     <string name="this_photo_received_a_low_visual_quality_score">ಈ ಫೋಟೋಗೆ ಕಡಿಮೆ ದೃಶ್ಯ-ಗುಣಮಟ್ಟದ ಸ್ಕೋರ್ ಸಿಕ್ಕಿದೆ.</string>
+    <string name="this_video_re_encodes_when_saved_so_the_clip_can_look_slight">ಉಳಿಸುವಾಗ ಈ ವೀಡಿಯೊ ಮರು-ಎನ್ಕೋಡ್ ಆಗುತ್ತದೆ, ಆದ್ದರಿಂದ ಕ್ಲಿಪ್ ಸ್ವಲ್ಪ ಬೇರೆಯಾಗಿ ಕಾಣಿಸಬಹುದು.</string>
     <string name="this_will_delete_x_x">ಇದು %1$s ಅನ್ನು ಅಳಿಸುತ್ತದೆ. %2$s</string>
     <plurals name="this_will_delete_n_duplicate_items_x">
         <item quantity="one">ಇದು %1$d ನಕಲಿ ಐಟಂ ಅಳಿಸುತ್ತದೆ. %2$s</item>
@@ -856,6 +878,9 @@
     <string name="total_x">ಒಟ್ಟು: %s</string>
     <string name="total_x_est_savings_x">ಒಟ್ಟು: %1$s · ಅಂದಾಜು ಉಳಿತಾಯ ~%2$s</string>
     <string name="track_everything_you_clean_up_over_time">ಕಾಲಾನಂತರದಲ್ಲಿ ನೀವು ಸ್ವಚ್ಛಗೊಳಿಸಿದ ಎಲ್ಲವನ್ನೂ ಟ್ರ್ಯಾಕ್ ಮಾಡಿ</string>
+    <string name="trim">ಟ್ರಿಮ್ ಮಾಡಿ</string>
+    <string name="trim_video">ವೀಡಿಯೊ ಟ್ರಿಮ್ ಮಾಡಿ</string>
+    <string name="trimmed_freed_x">ಟ್ರಿಮ್ ಆಯಿತು. %s ಖಾಲಿ ಮಾಡಲಾಗಿದೆ.</string>
     <string name="try_again">ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ</string>
     <string name="try_another_filter">ಇನ್ನೊಂದು ಫಿಲ್ಟರ್ ಪ್ರಯತ್ನಿಸಿ</string>
     <string name="try_loading_again">ಮತ್ತೆ ಲೋಡ್ ಮಾಡಲು ಪ್ರಯತ್ನಿಸಿ</string>
@@ -968,6 +993,7 @@
     <string name="items">ಐಟಂಗಳು</string>
     <string name="items_all_time">ಐಟಂಗಳು, ಒಟ್ಟು ಅವಧಿ</string>
     <string name="media_2">ಮೀಡಿಯಾ</string>
+    <string name="of_x">ಒಟ್ಟು %s</string>
     <plurals name="removed_n_duplicate">
         <item quantity="one">%d ನಕಲಿ ತೆಗೆದುಹಾಕಲಾಗಿದೆ</item>
         <item quantity="other">%d ನಕಲಿಗಳನ್ನು ತೆಗೆದುಹಾಕಲಾಗಿದೆ</item>

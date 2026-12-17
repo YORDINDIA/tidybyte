@@ -10,6 +10,7 @@
     <string name="x_cleaned_up">تم تنظيف %s</string>
     <string name="x_cleaned_up_in_the_last_30_days">تم تنظيف %s خلال آخر 30 يومًا</string>
     <string name="x_marked_for_deletion_x">%1$s محددة للحذف · %2$s</string>
+    <string name="x_of_x">%1$s من %2$s</string>
     <string name="x_of_x_used">تم استخدام %1$s من %2$s</string>
     <string name="x_of_n">%1$s من %2$d</string>
     <string name="x_of_n_reviewed">تمت مراجعة %1$s من %2$d</string>
@@ -415,6 +416,7 @@
     <string name="cancel">إلغاء</string>
     <string name="cancel_compression">إلغاء الضغط</string>
     <string name="cancel_new_album">إلغاء الألبوم الجديد</string>
+    <string name="cancel_saving">إلغاء الحفظ</string>
     <string name="cancelled">تم الإلغاء.</string>
     <string name="chat_media">وسائط الدردشة</string>
     <string name="chat_albums">ألبومات الدردشة</string>
@@ -431,6 +433,11 @@
     <string name="cleanup_tools_forget_their_last_scan_results_and_checked_ite">تنسى أدوات التنظيف نتائج آخر فحص والعناصر المحددة، وتفحص من جديد في المرة القادمة. لا تُحذف أي صورة.</string>
     <string name="clear">مسح</string>
     <string name="clear_saved_scans">مسح عمليات الفحص المحفوظة</string>
+    <string name="clip_end">نهاية المقطع</string>
+    <string name="clip_length">مدة المقطع</string>
+    <string name="clip_saved_to_your_library">تم حفظ المقطع في مكتبتك.</string>
+    <string name="clip_saved_the_original_is_still_in_your_library">تم حفظ المقطع. ما زال الأصل في مكتبتك.</string>
+    <string name="clip_start">بداية المقطع</string>
     <string name="close">إغلاق</string>
     <string name="close_preview">إغلاق المعاينة</string>
     <string name="come_back_here_and_tap_try_again">عُد إلى هنا واضغط «المحاولة مرة أخرى».</string>
@@ -473,6 +480,7 @@
     <string name="could_not_clear_swipe_history_please_try_again">تعذر مسح سجل السحب. حاول مرة أخرى.</string>
     <string name="could_not_open_the_sign_in_page">تعذّر فتح صفحة تسجيل الدخول.</string>
     <string name="couldn_t_send_feedback">تعذر إرسال الملاحظات</string>
+    <string name="couldn_t_delete_the_original_x">تعذّر حذف الأصل: %s</string>
     <string name="couldn_t_load_the_video_x">تعذّر تحميل الفيديو: %s</string>
     <string name="couldn_t_load_this_photo">تعذر تحميل هذه الصورة.</string>
     <string name="couldn_t_load_this_video">تعذر تحميل هذا الفيديو.</string>
@@ -608,6 +616,7 @@
     <string name="failed_to_read_file_size">تعذر قراءة حجم الملف.</string>
     <string name="failed_to_save_compressed_photo_to_library">تعذر حفظ الصورة المضغوطة في المكتبة.</string>
     <string name="failed_to_save_compressed_video_to_library">تعذر حفظ الفيديو المضغوط في المكتبة.</string>
+    <string name="failed_to_save_the_clip_to_your_library">تعذّر حفظ المقطع في مكتبتك.</string>
     <string name="failed_to_undo_album_change_x">تعذر التراجع عن تغيير الألبوم: %s</string>
     <string name="favorite">المفضلة</string>
     <string name="feedback">الملاحظات</string>
@@ -694,6 +703,7 @@
     <string name="loading_media">جارٍ تحميل الوسائط</string>
     <string name="loading_photos">جارٍ تحميل الصور...</string>
     <string name="loading_video">جارٍ تحميل الفيديو</string>
+    <string name="loading_video_2">جارٍ تحميل الفيديو…</string>
     <string name="local">محلي</string>
     <string name="longest">الأطول</string>
     <string name="low">منخفض</string>
@@ -716,6 +726,7 @@
     <string name="nature">الطبيعة</string>
     <string name="new_album">ألبوم جديد</string>
     <string name="new_scan">فحص جديد</string>
+    <string name="new_clip_about_x">المقطع الجديد يبلغ نحو %s</string>
     <string name="newest">الأحدث</string>
     <string name="next">التالي</string>
     <string name="no_albums">لا توجد ألبومات</string>
@@ -825,7 +836,9 @@
     <string name="pick_items_in_google_photos_tap_done_then_come_back">اختر العناصر في Google Photos، واضغط «تم»، ثم عُد.</string>
     <string name="pinch_or_double_tap_a_photo_to_inspect_it">اضغط بإصبعين أو انقر نقرًا مزدوجًا على أي صورة لفحصها</string>
     <string name="play_video">تشغيل الفيديو</string>
+    <string name="play_selection">تشغيل التحديد</string>
     <string name="play_video_2">تشغيل الفيديو</string>
+    <string name="playhead">مؤشر التشغيل</string>
     <string name="preparing_x_x">جارٍ تجهيز %1$s/%2$s…</string>
     <string name="preparing_n_n">جارٍ تجهيز %1$d/%2$d…</string>
     <string name="preview">معاينة</string>
@@ -843,6 +856,7 @@
     <string name="quality_x_keep_originals">الجودة: %s · الاحتفاظ بالأصول</string>
     <string name="quick_actions">إجراءات سريعة</string>
     <string name="re_encode_photos_to_save_space">أعد ترميز الصور لتوفير المساحة</string>
+    <string name="re_encoding_at_the_highest_quality">جارٍ إعادة الترميز بأعلى جودة…</string>
     <string name="reads_the_text_in_your_photos_on_this_device">يقرأ النص في صورك على هذا الجهاز</string>
     <string name="recent">الأحدث</string>
     <string name="recent_cleanups">عمليات التنظيف الأخيرة</string>
@@ -857,6 +871,8 @@
     <string name="remove_copies">إزالة النسخ</string>
     <string name="removed_changed_or_unavailable_photos_scan_again_to_include">تمت إزالة الصور المتغيرة أو غير المتاحة. أعد الفحص لتضمين الصور الجديدة أو المعدّلة.</string>
     <string name="removes_this_photo_from_the_delete_list">يزيل هذه الصورة من قائمة الحذف</string>
+    <string name="removing_the_original">جارٍ حذف الأصل…</string>
+    <string name="replace_original">استبدال الأصل</string>
     <string name="replacement_saved_to_library">تم حفظ البديل في المكتبة</string>
     <string name="report_a_bug">الإبلاغ عن خطأ</string>
     <string name="request_a_feature">طلب ميزة</string>
@@ -889,11 +905,15 @@
     <string name="review_whether_you_still_need_this_screenshot">راجع ما إذا كنت لا تزال تحتاج إلى لقطة الشاشة هذه.</string>
     <string name="review_with_swipe">المراجعة بالسحب</string>
     <string name="runs_both_exact_and_visual_matching">يجري المطابقة الدقيقة والبصرية معًا.</string>
+    <string name="save">حفظ</string>
+    <string name="save_trimmed_video">حفظ الفيديو المقصوص</string>
+    <string name="save_as_new_clip">حفظ كمقطع جديد</string>
     <string name="save_failed_x">فشل الحفظ: %s</string>
     <string name="save_x_by_converting">وفّر ~%s بالتحويل</string>
     <string name="saved_x">تم توفير %s</string>
     <string name="saved_from_apps">محفوظة من التطبيقات</string>
     <string name="saved_scans_cleared">تم مسح عمليات الفحص المحفوظة</string>
+    <string name="saving_clip">جارٍ حفظ المقطع…</string>
     <string name="saving_copy_n_of_n">حفظ النسخة %1$d من %2$d</string>
     <string name="scan_again">إعادة الفحص</string>
     <string name="scan_more">فحص المزيد</string>
@@ -1012,6 +1032,7 @@
     <string name="thanks_for_the_support">شكرًا لدعمك</string>
     <string name="the_best_copy_of_each_group_will_be_kept">سيُحتفظ بأفضل نسخة من كل مجموعة.</string>
     <string name="the_best_photo_from_each_group_will_be_kept">سيتم الاحتفاظ بأفضل صورة من كل مجموعة.</string>
+    <string name="the_clip_is_saved_next_to_the_original">يُحفظ المقطع بجانب الأصل.</string>
     <string name="the_compressed_copy_is_missing_from_your_library">النسخة المضغوطة مفقودة من مكتبتك.</string>
     <string name="the_converted_still_is_missing_from_your_library">الصورة الثابتة المحوَّلة مفقودة من مكتبتك.</string>
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">تعذر إرسال الرسالة. حاول مرة أخرى أو راسلنا على %s.</string>
@@ -1028,6 +1049,7 @@
     <string name="this_photo_has_very_low_brightness">سطوع هذه الصورة منخفض جدًا.</string>
     <string name="this_photo_may_be_out_of_focus">قد تكون هذه الصورة غير واضحة التركيز.</string>
     <string name="this_photo_received_a_low_visual_quality_score">حصلت هذه الصورة على تقييم منخفض للجودة البصرية.</string>
+    <string name="this_video_re_encodes_when_saved_so_the_clip_can_look_slight">يُعاد ترميز هذا الفيديو عند الحفظ، لذلك قد يبدو المقطع مختلفًا قليلًا.</string>
     <string name="this_will_delete_x_x">سيحذف هذا %1$s. %2$s</string>
     <plurals name="this_will_delete_n_duplicate_items_x">
         <item quantity="zero">سيحذف هذا %1$d عناصر مكررة. %2$s</item>
@@ -1056,6 +1078,9 @@
     <string name="total_x">الإجمالي: %s</string>
     <string name="total_x_est_savings_x">الإجمالي: %1$s · التوفير التقديري ~%2$s</string>
     <string name="track_everything_you_clean_up_over_time">تتبّع كل ما تنظفه بمرور الوقت</string>
+    <string name="trim">قص</string>
+    <string name="trim_video">قص الفيديو</string>
+    <string name="trimmed_freed_x">تم القص. تم تحرير %s.</string>
     <string name="try_again">المحاولة مرة أخرى</string>
     <string name="try_another_filter">جرّب عامل تصفية آخر</string>
     <string name="try_loading_again">إعادة محاولة التحميل</string>
@@ -1212,6 +1237,7 @@
     <string name="items">عناصر</string>
     <string name="items_all_time">عناصر، منذ البداية</string>
     <string name="media_2">الوسائط</string>
+    <string name="of_x">من %s</string>
     <plurals name="removed_n_duplicate">
         <item quantity="zero">تمت إزالة %d مكررات</item>
         <item quantity="one">تمت إزالة %d مكرر</item>

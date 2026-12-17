@@ -10,6 +10,7 @@
     <string name="x_cleaned_up">Очищено %s</string>
     <string name="x_cleaned_up_in_the_last_30_days">Очищено %s за последние 30 дней</string>
     <string name="x_marked_for_deletion_x">%1$s помечено для удаления · %2$s</string>
+    <string name="x_of_x">%1$s из %2$s</string>
     <string name="x_of_x_used">%1$s из %2$s использовано</string>
     <string name="x_of_n">%1$s из %2$d</string>
     <string name="x_of_n_reviewed">Просмотрено %1$s из %2$d</string>
@@ -335,6 +336,7 @@
     <string name="cancel">Отмена</string>
     <string name="cancel_compression">Отменить сжатие</string>
     <string name="cancel_new_album">Отменить создание альбома</string>
+    <string name="cancel_saving">Отменить сохранение</string>
     <string name="cancelled">Отменено.</string>
     <string name="chat_media">Медиафайлы чатов</string>
     <string name="chat_albums">Альбомы чатов</string>
@@ -351,6 +353,11 @@
     <string name="cleanup_tools_forget_their_last_scan_results_and_checked_ite">Инструменты очистки забудут результаты последнего сканирования и отмеченные объекты и в следующий раз просканируют снова. Ни одно фото не удаляется.</string>
     <string name="clear">Очистить</string>
     <string name="clear_saved_scans">Очистить сохранённые сканирования</string>
+    <string name="clip_end">Конец клипа</string>
+    <string name="clip_length">Длительность клипа</string>
+    <string name="clip_saved_to_your_library">Клип сохранен в медиатеке.</string>
+    <string name="clip_saved_the_original_is_still_in_your_library">Клип сохранен. Оригинал по-прежнему в медиатеке.</string>
+    <string name="clip_start">Начало клипа</string>
     <string name="close">Закрыть</string>
     <string name="close_preview">Закрыть просмотр</string>
     <string name="come_back_here_and_tap_try_again">Вернитесь сюда и нажмите «Повторить».</string>
@@ -389,6 +396,7 @@
     <string name="could_not_clear_swipe_history_please_try_again">Не удалось очистить историю свайпов. Повторите попытку.</string>
     <string name="could_not_open_the_sign_in_page">Не удалось открыть страницу входа.</string>
     <string name="couldn_t_send_feedback">Не удалось отправить отзыв</string>
+    <string name="couldn_t_delete_the_original_x">Не удалось удалить оригинал: %s</string>
     <string name="couldn_t_load_the_video_x">Не удалось загрузить видео: %s</string>
     <string name="couldn_t_load_this_photo">Не удалось загрузить это фото.</string>
     <string name="couldn_t_load_this_video">Не удалось загрузить это видео.</string>
@@ -510,6 +518,7 @@
     <string name="failed_to_read_file_size">Не удалось прочитать размер файла.</string>
     <string name="failed_to_save_compressed_photo_to_library">Не удалось сохранить сжатое фото в медиатеку.</string>
     <string name="failed_to_save_compressed_video_to_library">Не удалось сохранить сжатое видео в медиатеку.</string>
+    <string name="failed_to_save_the_clip_to_your_library">Не удалось сохранить клип в медиатеку.</string>
     <string name="failed_to_undo_album_change_x">Не удалось отменить изменение альбома: %s</string>
     <string name="favorite">Избранное</string>
     <string name="feedback">Отзыв</string>
@@ -596,6 +605,7 @@
     <string name="loading_media">Загрузка медиафайлов</string>
     <string name="loading_photos">Загрузка фото...</string>
     <string name="loading_video">Загрузка видео</string>
+    <string name="loading_video_2">Загрузка видео…</string>
     <string name="local">Локально</string>
     <string name="longest">Сначала длинные</string>
     <string name="low">Низкая</string>
@@ -618,6 +628,7 @@
     <string name="nature">Природа</string>
     <string name="new_album">Новый альбом</string>
     <string name="new_scan">Новое сканирование</string>
+    <string name="new_clip_about_x">Новый клип, около %s</string>
     <string name="newest">Сначала новые</string>
     <string name="next">Далее</string>
     <string name="no_albums">Нет альбомов</string>
@@ -727,7 +738,9 @@
     <string name="pick_items_in_google_photos_tap_done_then_come_back">Выберите объекты в Google Photos, нажмите «Готово» и вернитесь.</string>
     <string name="pinch_or_double_tap_a_photo_to_inspect_it">Сведите пальцы или дважды коснитесь фото, чтобы рассмотреть его</string>
     <string name="play_video">Воспроизвести видео</string>
+    <string name="play_selection">Воспроизвести выбранное</string>
     <string name="play_video_2">Воспроизвести видео</string>
+    <string name="playhead">Индикатор воспроизведения</string>
     <string name="preparing_x_x">Подготовка %1$s/%2$s…</string>
     <string name="preparing_n_n">Подготовка %1$d/%2$d…</string>
     <string name="preview">Просмотр</string>
@@ -745,6 +758,7 @@
     <string name="quality_x_keep_originals">Качество: %s · оригиналы сохраняются</string>
     <string name="quick_actions">Быстрые действия</string>
     <string name="re_encode_photos_to_save_space">Перекодируйте фото, чтобы освободить место</string>
+    <string name="re_encoding_at_the_highest_quality">Перекодирование в наилучшем качестве…</string>
     <string name="reads_the_text_in_your_photos_on_this_device">Читает текст на ваших фото на этом устройстве</string>
     <string name="recent">Недавние</string>
     <string name="recent_cleanups">Недавние очистки</string>
@@ -759,6 +773,8 @@
     <string name="remove_copies">Удалить копии</string>
     <string name="removed_changed_or_unavailable_photos_scan_again_to_include">Измененные или недоступные фото убраны. Повторите сканирование, чтобы включить новые и отредактированные фото.</string>
     <string name="removes_this_photo_from_the_delete_list">Убирает это фото из списка на удаление</string>
+    <string name="removing_the_original">Удаление оригинала…</string>
+    <string name="replace_original">Заменить оригинал</string>
     <string name="replacement_saved_to_library">Замена сохранена в медиатеку</string>
     <string name="report_a_bug">Сообщить об ошибке</string>
     <string name="request_a_feature">Предложить функцию</string>
@@ -791,11 +807,15 @@
     <string name="review_whether_you_still_need_this_screenshot">Проверьте, нужен ли вам еще этот скриншот.</string>
     <string name="review_with_swipe">Просмотр свайпами</string>
     <string name="runs_both_exact_and_visual_matching">Выполняет как точный, так и визуальный поиск.</string>
+    <string name="save">Сохранить</string>
+    <string name="save_trimmed_video">Сохранить обрезанное видео</string>
+    <string name="save_as_new_clip">Сохранить как новый клип</string>
     <string name="save_failed_x">Не удалось сохранить: %s</string>
     <string name="save_x_by_converting">Сэкономить ~%s при конвертации</string>
     <string name="saved_x">Сэкономлено %s</string>
     <string name="saved_from_apps">Сохранено из приложений</string>
     <string name="saved_scans_cleared">Сохранённые сканирования очищены</string>
+    <string name="saving_clip">Сохранение клипа…</string>
     <string name="saving_copy_n_of_n">Сохранение копии %1$d из %2$d</string>
     <string name="scan_again">Сканировать снова</string>
     <string name="scan_more">Сканировать ещё</string>
@@ -914,6 +934,7 @@
     <string name="thanks_for_the_support">Спасибо за поддержку</string>
     <string name="the_best_copy_of_each_group_will_be_kept">Лучшая копия из каждой группы будет сохранена.</string>
     <string name="the_best_photo_from_each_group_will_be_kept">Лучшее фото из каждой группы будет сохранено.</string>
+    <string name="the_clip_is_saved_next_to_the_original">Клип сохраняется рядом с оригиналом.</string>
     <string name="the_compressed_copy_is_missing_from_your_library">Сжатой копии нет в вашей медиатеке.</string>
     <string name="the_converted_still_is_missing_from_your_library">Преобразованного статичного фото нет в вашей медиатеке.</string>
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">Не удалось отправить сообщение. Повторите попытку или напишите нам на %s.</string>
@@ -930,6 +951,7 @@
     <string name="this_photo_has_very_low_brightness">У этого фото очень низкая яркость.</string>
     <string name="this_photo_may_be_out_of_focus">Это фото может быть не в фокусе.</string>
     <string name="this_photo_received_a_low_visual_quality_score">Это фото получило низкую оценку визуального качества.</string>
+    <string name="this_video_re_encodes_when_saved_so_the_clip_can_look_slight">При сохранении это видео будет перекодировано, поэтому клип может выглядеть немного иначе.</string>
     <string name="this_will_delete_x_x">Это удалит %1$s. %2$s</string>
     <plurals name="this_will_delete_n_duplicate_items_x">
         <item quantity="one">Это удалит %1$d дубликат. %2$s</item>
@@ -956,6 +978,9 @@
     <string name="total_x">Всего: %s</string>
     <string name="total_x_est_savings_x">Всего: %1$s · прим. экономия ~%2$s</string>
     <string name="track_everything_you_clean_up_over_time">Отслеживайте всю очистку с течением времени</string>
+    <string name="trim">Обрезать</string>
+    <string name="trim_video">Обрезать видео</string>
+    <string name="trimmed_freed_x">Обрезано. Освобождено %s.</string>
     <string name="try_again">Повторить</string>
     <string name="try_another_filter">Попробовать другой фильтр</string>
     <string name="try_loading_again">Повторить загрузку</string>
@@ -1090,6 +1115,7 @@
     <string name="items">объектов</string>
     <string name="items_all_time">объектов, за все время</string>
     <string name="media_2">медиафайл</string>
+    <string name="of_x">из %s</string>
     <plurals name="removed_n_duplicate">
         <item quantity="one">Удален %d дубликат</item>
         <item quantity="few">Удалено %d дубликата</item>

@@ -10,6 +10,7 @@
     <string name="x_cleaned_up">%s cleaned up</string>
     <string name="x_cleaned_up_in_the_last_30_days">%s cleaned up in the last 30 days</string>
     <string name="x_marked_for_deletion_x">%1$s marked for deletion · %2$s</string>
+    <string name="x_of_x">%1$s of %2$s</string>
     <string name="x_of_x_used">%1$s of %2$s used</string>
     <string name="x_of_n">%1$s of %2$d</string>
     <string name="x_of_n_reviewed">%1$s of %2$d reviewed</string>
@@ -255,6 +256,7 @@
     <string name="cancel">Cancel</string>
     <string name="cancel_compression">Cancel compression</string>
     <string name="cancel_new_album">Cancel new album</string>
+    <string name="cancel_saving">Cancel saving</string>
     <string name="cancelled">Cancelled.</string>
     <string name="chat_media">Chat Media</string>
     <string name="chat_albums">Chat albums</string>
@@ -271,6 +273,11 @@
     <string name="cleanup_tools_forget_their_last_scan_results_and_checked_ite">Cleanup tools forget their last scan results and checked items, and scan again next time. No photo is deleted.</string>
     <string name="clear">Clear</string>
     <string name="clear_saved_scans">Clear Saved Scans</string>
+    <string name="clip_end">Clip end</string>
+    <string name="clip_length">Clip length</string>
+    <string name="clip_saved_to_your_library">Clip saved to your library.</string>
+    <string name="clip_saved_the_original_is_still_in_your_library">Clip saved. The original is still in your library.</string>
+    <string name="clip_start">Clip start</string>
     <string name="close">Close</string>
     <string name="close_preview">Close preview</string>
     <string name="come_back_here_and_tap_try_again">Come back here and tap Try Again.</string>
@@ -305,6 +312,7 @@
     <string name="could_not_clear_swipe_history_please_try_again">Could not clear swipe history. Please try again.</string>
     <string name="could_not_open_the_sign_in_page">Could not open the sign-in page.</string>
     <string name="couldn_t_send_feedback">Couldn\'t Send Feedback</string>
+    <string name="couldn_t_delete_the_original_x">Couldn\'t delete the original: %s</string>
     <string name="couldn_t_load_the_video_x">Couldn\'t load the video: %s</string>
     <string name="couldn_t_load_this_photo">Couldn\'t load this photo.</string>
     <string name="couldn_t_load_this_video">Couldn\'t load this video.</string>
@@ -412,6 +420,7 @@
     <string name="failed_to_read_file_size">Failed to read file size.</string>
     <string name="failed_to_save_compressed_photo_to_library">Failed to save compressed photo to library.</string>
     <string name="failed_to_save_compressed_video_to_library">Failed to save compressed video to library.</string>
+    <string name="failed_to_save_the_clip_to_your_library">Failed to save the clip to your library.</string>
     <string name="failed_to_undo_album_change_x">Failed to undo album change: %s</string>
     <string name="favorite">Favorite</string>
     <string name="feedback">Feedback</string>
@@ -498,6 +507,7 @@
     <string name="loading_media">Loading media</string>
     <string name="loading_photos">Loading photos...</string>
     <string name="loading_video">Loading video</string>
+    <string name="loading_video_2">Loading video…</string>
     <string name="local">Local</string>
     <string name="longest">Longest</string>
     <string name="low">Low</string>
@@ -520,6 +530,7 @@
     <string name="nature">Nature</string>
     <string name="new_album">New Album</string>
     <string name="new_scan">New Scan</string>
+    <string name="new_clip_about_x">New clip about %s</string>
     <string name="newest">Newest</string>
     <string name="next">Next</string>
     <string name="no_albums">No Albums</string>
@@ -629,7 +640,9 @@
     <string name="pick_items_in_google_photos_tap_done_then_come_back">Pick items in Google Photos, tap Done, then come back.</string>
     <string name="pinch_or_double_tap_a_photo_to_inspect_it">Pinch or double-tap a photo to inspect it</string>
     <string name="play_video">Play Video</string>
+    <string name="play_selection">Play selection</string>
     <string name="play_video_2">Play video</string>
+    <string name="playhead">Playhead</string>
     <string name="preparing_x_x">Preparing %1$s/%2$s…</string>
     <string name="preparing_n_n">Preparing %1$d/%2$d…</string>
     <string name="preview">Preview</string>
@@ -647,6 +660,7 @@
     <string name="quality_x_keep_originals">Quality: %s · keep originals</string>
     <string name="quick_actions">Quick Actions</string>
     <string name="re_encode_photos_to_save_space">Re-encode photos to save space</string>
+    <string name="re_encoding_at_the_highest_quality">Re-encoding at the highest quality…</string>
     <string name="reads_the_text_in_your_photos_on_this_device">Reads the text in your photos on this device</string>
     <string name="recent">Recent</string>
     <string name="recent_cleanups">Recent Cleanups</string>
@@ -661,6 +675,8 @@
     <string name="remove_copies">Remove Copies</string>
     <string name="removed_changed_or_unavailable_photos_scan_again_to_include">Removed changed or unavailable photos. Scan again to include new or edited photos.</string>
     <string name="removes_this_photo_from_the_delete_list">Removes this photo from the delete list</string>
+    <string name="removing_the_original">Removing the original…</string>
+    <string name="replace_original">Replace Original</string>
     <string name="replacement_saved_to_library">Replacement saved to library</string>
     <string name="report_a_bug">Report a Bug</string>
     <string name="request_a_feature">Request a Feature</string>
@@ -693,11 +709,15 @@
     <string name="review_whether_you_still_need_this_screenshot">Review whether you still need this screenshot.</string>
     <string name="review_with_swipe">Review with Swipe</string>
     <string name="runs_both_exact_and_visual_matching">Runs both exact and visual matching.</string>
+    <string name="save">Save</string>
+    <string name="save_trimmed_video">Save Trimmed Video</string>
+    <string name="save_as_new_clip">Save as New Clip</string>
     <string name="save_failed_x">Save failed: %s</string>
     <string name="save_x_by_converting">Save ~%s by converting</string>
     <string name="saved_x">Saved %s</string>
     <string name="saved_from_apps">Saved from Apps</string>
     <string name="saved_scans_cleared">Saved scans cleared</string>
+    <string name="saving_clip">Saving clip…</string>
     <string name="saving_copy_n_of_n">Saving copy %1$d of %2$d</string>
     <string name="scan_again">Scan Again</string>
     <string name="scan_more">Scan More</string>
@@ -816,6 +836,7 @@
     <string name="thanks_for_the_support">Thanks for the support</string>
     <string name="the_best_copy_of_each_group_will_be_kept">The best copy of each group will be kept.</string>
     <string name="the_best_photo_from_each_group_will_be_kept">The best photo from each group will be kept.</string>
+    <string name="the_clip_is_saved_next_to_the_original">The clip is saved next to the original.</string>
     <string name="the_compressed_copy_is_missing_from_your_library">The compressed copy is missing from your library.</string>
     <string name="the_converted_still_is_missing_from_your_library">The converted still is missing from your library.</string>
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">The message couldn\'t be sent. Please try again or email us at %s.</string>
@@ -832,6 +853,7 @@
     <string name="this_photo_has_very_low_brightness">This photo has very low brightness.</string>
     <string name="this_photo_may_be_out_of_focus">This photo may be out of focus.</string>
     <string name="this_photo_received_a_low_visual_quality_score">This photo received a low quality score.</string>
+    <string name="this_video_re_encodes_when_saved_so_the_clip_can_look_slight">This video re-encodes when saved, so the clip can look slightly different.</string>
     <string name="this_will_delete_x_x">This will delete %1$s. %2$s</string>
     <plurals name="this_will_delete_n_duplicate_items_x">
         <item quantity="one">This will delete %1$d duplicate item. %2$s</item>
@@ -856,6 +878,9 @@
     <string name="total_x">Total: %s</string>
     <string name="total_x_est_savings_x">Total: %1$s · est. savings ~%2$s</string>
     <string name="track_everything_you_clean_up_over_time">Track everything you clean up over time</string>
+    <string name="trim">Trim</string>
+    <string name="trim_video">Trim Video</string>
+    <string name="trimmed_freed_x">Trimmed. Freed %s.</string>
     <string name="try_again">Try Again</string>
     <string name="try_another_filter">Try Another Filter</string>
     <string name="try_loading_again">Try Loading Again</string>
@@ -968,6 +993,7 @@
     <string name="items">items</string>
     <string name="items_all_time">items, all time</string>
     <string name="media_2">media</string>
+    <string name="of_x">of %s</string>
     <plurals name="removed_n_duplicate">
         <item quantity="one">removed %d duplicate</item>
         <item quantity="other">removed %d duplicates</item>

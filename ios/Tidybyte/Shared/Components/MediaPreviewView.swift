@@ -60,6 +60,9 @@ struct MediaPreviewView: View {
     @State private var showDeleteConfirm = false
     @State private var isDeleting = false
     @State private var showChrome = true
+    /// The video the trim editor is open for.
+    @State private var trimTarget: AssetSummary?
+    @State private var toast: ToastMessage?
 
     /// The live paged list: the provider closure when given (re-read every
     /// render so deletes elsewhere re-render the pager), else the static array.
@@ -180,6 +183,20 @@ struct MediaPreviewView: View {
             onRemoveCopies: { onRemoveCopies?() },
             onKeepBoth: onKeepBoth
         )
+        .fullScreenCover(item: $trimTarget) { original in
+            VideoTrimEditorView(
+                asset: original,
+                // Replace deletes through the caller's own Delete, so its list,
+                // stats and ledger update as for any delete. shortcut: the ledger
+                // then counts the whole original, not original minus clip; pass
+                // the freed size through `onDelete` if that matters.
+                deleteOriginal: onDelete.map { delete in { _ in await delete(original) } },
+                onFinish: { outcome in
+                    toast = .success(text: outcome.message, systemImage: "scissors")
+                }
+            )
+        }
+        .toast($toast)
         .onChange(of: assets) { _, newAssets in
             if newAssets.isEmpty {
                 dismiss()
@@ -234,7 +251,8 @@ struct MediaPreviewView: View {
             VideoPlayerPageView(
                 assetId: asset.id,
                 photoService: photoService,
-                isActive: index == currentIndex
+                // Stops under the trim editor, which plays its own copy.
+                isActive: index == currentIndex && trimTarget == nil
             )
         } else if asset.isLivePhoto {
             // COMP-14: pass page activity so the player tears down (nils its
@@ -256,7 +274,7 @@ struct MediaPreviewView: View {
             if let item {
                 metadataCard(for: item)
             }
-            actionBar(hasCurrentItem: item != nil)
+            actionBar(item: item)
         }
         .padding(.horizontal, Spacing.lg)
         .padding(.bottom, Spacing.lg)
@@ -299,7 +317,8 @@ struct MediaPreviewView: View {
         .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: CornerRadius.large))
     }
 
-    private func actionBar(hasCurrentItem: Bool) -> some View {
+    private func actionBar(item: AssetSummary?) -> some View {
+        let hasCurrentItem = item != nil
         // Buttons stack at accessibility sizes so each label keeps its full width.
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(spacing: Spacing.sm))
@@ -332,6 +351,25 @@ struct MediaPreviewView: View {
                         .foregroundStyle(.white)
                 }
                 .scaleOnPress()
+            }
+
+            // Only screens that can delete offer Trim: Replace Original needs
+            // their Delete to take the original out of their list.
+            if onDelete != nil, let item, item.mediaType == .video {
+                Button {
+                    HapticHelper.impact(.light)
+                    trimTarget = item
+                } label: {
+                    Label("Trim", systemImage: "scissors")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, Spacing.md)
+                        .background(.white.opacity(0.12), in: RoundedRectangle(cornerRadius: CornerRadius.medium))
+                        .foregroundStyle(.white)
+                }
+                .scaleOnPress()
+                .disabled(isDeleting)
+                .accessibilityLabel("Trim Video")
             }
 
             if onDelete != nil {

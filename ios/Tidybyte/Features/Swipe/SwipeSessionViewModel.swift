@@ -188,6 +188,9 @@ final class SwipeSessionViewModel {
     var loadDetails: @Sendable ([String]) -> [String: AssetSummary]
     @ObservationIgnored var startImageCache: @MainActor ([String], CGSize) async -> Void
     @ObservationIgnored var stopImageCache: @MainActor ([String], CGSize) async -> Void
+    /// Deletes a trimmed video's original and returns the ids PhotoKit
+    /// confirmed deleted. Reads PhotoKit; replaced in tests.
+    @ObservationIgnored var deleteTrimmedOriginal: @MainActor (String) async throws -> Set<String>
     let filter: SwipeFilter
     /// The saved deck this session reads and writes. Nil: memory only.
     let deckKey: String?
@@ -218,6 +221,7 @@ final class SwipeSessionViewModel {
         self.loadDetails = { [photoService] ids in photoService.fetchSummaries(for: ids) }
         self.startImageCache = { ids, target in await photoService.startCaching(assetIds: ids, targetSize: target) }
         self.stopImageCache = { ids, target in await photoService.stopCaching(assetIds: ids, targetSize: target) }
+        self.deleteTrimmedOriginal = { id in try await photoService.deleteAssets(identifiers: [id]).deletedIds }
     }
 
     func loadAssetsIfNeeded() async {
@@ -724,6 +728,59 @@ final class SwipeSessionViewModel {
         onSuccess()
     }
 
+    // MARK: - Trim
+
+    /// Replace Original from the trim editor: the clip is already saved, so
+    /// delete the original now (one iOS prompt) and take it out of the deck.
+    /// Returns false when the original stays (Don't Allow, or a failure).
+    ///
+    /// The card is removed, not advanced past: Undo steps `currentIndex` back
+    /// by one, and an advance would leave the deleted original under it.
+    func replaceCurrentWithTrimmedClip(_ trim: TrimResult, originalId: String) async -> Bool {
+        guard currentAsset?.id == originalId, !isPerformingMutation, !isDeletingBatch else { return false }
+        isPerformingMutation = true
+        defer { isPerformingMutation = false }
+        let deleted: Bool
+        do {
+            deleted = try await deleteTrimmedOriginal(originalId).contains(originalId)
+        } catch {
+            if case PhotoServiceError.userDeclined = error { return false }
+            errorMessage = L10n.format("Couldn't delete the original: %@", error.localizedDescription)
+            return false
+        }
+        guard deleted, let index = assets.firstIndex(where: { $0.id == originalId }) else { return false }
+
+        // Exact tallies, like a committed batch: the original is gone, and
+        // what it freed is its size minus the clip that replaces it.
+        committedDeletionCount += 1
+        committedDeletionBytes += trim.freedBytes
+        sessionStats.deletedCount = committedDeletionCount + pendingDeletionIds.count
+        sessionStats.deletedBytes = committedDeletionBytes + pendingDeletionBytes
+        CleanupLedger.shared.record(kind: .swipe, itemCount: 1, freedBytes: trim.freedBytes)
+
+        assets.remove(at: index)
+        if index < detailedEnd { detailedEnd -= 1 }
+        if deckKey != nil {
+            SwipeDeckStore.removeEverywhere(assetIds: [originalId], context: modelContext)
+        }
+        recordSavedClip(clipId: trim.clipId)
+
+        if currentIndex >= assets.count {
+            showCompletion = true
+        } else {
+            detailVisibleCards()
+            prefetchUpcoming(includingCurrent: true)
+            detailUpcoming()
+        }
+        return true
+    }
+
+    /// The clip is a video the user made on purpose: mark it kept so Not
+    /// Swiped Yet does not offer it for review later.
+    func recordSavedClip(clipId: String) {
+        upsertSwipeRecord(assetId: clipId, decision: .kept)
+    }
+
     func commitDeletions() async {
         // A saved deck's marks can change in another deck while this one waits:
         // a keep there clears the mark here. Delete only what is still marked.
@@ -968,7 +1025,10 @@ final class SwipeSessionViewModel {
     }
 
     private func upsertSwipeRecord(asset: AssetSummary, decision: SwipeDecision, albumId: String? = nil) {
-        let assetId = asset.id
+        upsertSwipeRecord(assetId: asset.id, decision: decision, albumId: albumId)
+    }
+
+    private func upsertSwipeRecord(assetId: String, decision: SwipeDecision, albumId: String? = nil) {
         let existingRecords = fetchSwipeRecords(matching: assetId)
 
         let record = existingRecords.first ?? SwipeRecord(

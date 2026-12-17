@@ -10,6 +10,7 @@
     <string name="x_cleaned_up">%sをクリーンアップしました</string>
     <string name="x_cleaned_up_in_the_last_30_days">過去30日間で%sをクリーンアップしました</string>
     <string name="x_marked_for_deletion_x">%1$s 削除対象 · %2$s</string>
+    <string name="x_of_x">%1$s、全体 %2$s</string>
     <string name="x_of_x_used">%1$s / %2$s 使用中</string>
     <string name="x_of_n">%2$d中%1$s</string>
     <string name="x_of_n_reviewed">%2$d中%1$sを確認済み</string>
@@ -215,6 +216,7 @@
     <string name="cancel">キャンセル</string>
     <string name="cancel_compression">圧縮をキャンセル</string>
     <string name="cancel_new_album">新しいアルバムをキャンセル</string>
+    <string name="cancel_saving">保存をキャンセル</string>
     <string name="cancelled">キャンセルしました。</string>
     <string name="chat_media">チャットのメディア</string>
     <string name="chat_albums">チャットのアルバム</string>
@@ -231,6 +233,11 @@
     <string name="cleanup_tools_forget_their_last_scan_results_and_checked_ite">クリーンアップツールは前回のスキャン結果と選択した項目を消去し、次回もう一度スキャンします。写真は削除されません。</string>
     <string name="clear">消去</string>
     <string name="clear_saved_scans">保存したスキャンを消去</string>
+    <string name="clip_end">クリップの終点</string>
+    <string name="clip_length">クリップの長さ</string>
+    <string name="clip_saved_to_your_library">クリップをライブラリに保存しました。</string>
+    <string name="clip_saved_the_original_is_still_in_your_library">クリップを保存しました。元の項目はライブラリに残っています。</string>
+    <string name="clip_start">クリップの開始点</string>
     <string name="close">閉じる</string>
     <string name="close_preview">プレビューを閉じる</string>
     <string name="come_back_here_and_tap_try_again">ここに戻って「再試行」をタップしてください。</string>
@@ -263,6 +270,7 @@
     <string name="could_not_clear_swipe_history_please_try_again">スワイプ履歴を消去できませんでした。もう一度お試しください。</string>
     <string name="could_not_open_the_sign_in_page">サインインページを開けませんでした。</string>
     <string name="couldn_t_send_feedback">フィードバックを送信できませんでした</string>
+    <string name="couldn_t_delete_the_original_x">元の項目を削除できませんでした: %s</string>
     <string name="couldn_t_load_the_video_x">動画を読み込めませんでした: %s</string>
     <string name="couldn_t_load_this_photo">この写真を読み込めませんでした。</string>
     <string name="couldn_t_load_this_video">このビデオを読み込めませんでした。</string>
@@ -363,6 +371,7 @@
     <string name="failed_to_read_file_size">ファイルサイズを読み取れませんでした。</string>
     <string name="failed_to_save_compressed_photo_to_library">圧縮した写真をライブラリに保存できませんでした。</string>
     <string name="failed_to_save_compressed_video_to_library">圧縮したビデオをライブラリに保存できませんでした。</string>
+    <string name="failed_to_save_the_clip_to_your_library">クリップをライブラリに保存できませんでした。</string>
     <string name="failed_to_undo_album_change_x">アルバムの変更を取り消せませんでした: %s</string>
     <string name="favorite">お気に入り</string>
     <string name="feedback">フィードバック</string>
@@ -449,6 +458,7 @@
     <string name="loading_media">メディアを読み込み中</string>
     <string name="loading_photos">写真を読み込み中...</string>
     <string name="loading_video">ビデオを読み込み中</string>
+    <string name="loading_video_2">ビデオを読み込み中…</string>
     <string name="local">ローカル</string>
     <string name="longest">長い順</string>
     <string name="low">低</string>
@@ -471,6 +481,7 @@
     <string name="nature">自然</string>
     <string name="new_album">新規アルバム</string>
     <string name="new_scan">新規スキャン</string>
+    <string name="new_clip_about_x">新しいクリップは約 %s</string>
     <string name="newest">新しい順</string>
     <string name="next">次へ</string>
     <string name="no_albums">アルバムはありません</string>
@@ -580,7 +591,9 @@
     <string name="pick_items_in_google_photos_tap_done_then_come_back">Google Photos で項目を選び、「完了」をタップしてからここに戻ってください。</string>
     <string name="pinch_or_double_tap_a_photo_to_inspect_it">写真をピンチまたはダブルタップすると、拡大して確認できます</string>
     <string name="play_video">ビデオを再生</string>
+    <string name="play_selection">選択範囲を再生</string>
     <string name="play_video_2">ビデオを再生</string>
+    <string name="playhead">再生位置</string>
     <string name="preparing_x_x">%1$s/%2$s を準備中…</string>
     <string name="preparing_n_n">%1$d/%2$d を準備中…</string>
     <string name="preview">プレビュー</string>
@@ -598,6 +611,7 @@
     <string name="quality_x_keep_originals">画質: %s · 元を保持</string>
     <string name="quick_actions">クイックアクション</string>
     <string name="re_encode_photos_to_save_space">写真を再エンコードして容量を節約</string>
+    <string name="re_encoding_at_the_highest_quality">最高画質で再エンコード中…</string>
     <string name="reads_the_text_in_your_photos_on_this_device">このデバイス上で写真の文字を読み取ります</string>
     <string name="recent">最近</string>
     <string name="recent_cleanups">最近のクリーンアップ</string>
@@ -612,6 +626,8 @@
     <string name="remove_copies">コピーを削除</string>
     <string name="removed_changed_or_unavailable_photos_scan_again_to_include">変更または利用できない写真を除外しました。再スキャンすると、新規または編集済みの写真も含まれます。</string>
     <string name="removes_this_photo_from_the_delete_list">この写真を削除リストから外します</string>
+    <string name="removing_the_original">元の項目を削除中…</string>
+    <string name="replace_original">元の項目を置き換え</string>
     <string name="replacement_saved_to_library">代替ファイルをライブラリに保存しました</string>
     <string name="report_a_bug">不具合を報告</string>
     <string name="request_a_feature">機能をリクエスト</string>
@@ -644,11 +660,15 @@
     <string name="review_whether_you_still_need_this_screenshot">このスクリーンショットがまだ必要か確認してください。</string>
     <string name="review_with_swipe">スワイプで確認</string>
     <string name="runs_both_exact_and_visual_matching">完全一致と視覚的な類似検索の両方を実行します。</string>
+    <string name="save">保存</string>
+    <string name="save_trimmed_video">トリムしたビデオを保存</string>
+    <string name="save_as_new_clip">新しいクリップとして保存</string>
     <string name="save_failed_x">保存に失敗しました: %s</string>
     <string name="save_x_by_converting">変換して約%s節約</string>
     <string name="saved_x">%sを節約しました</string>
     <string name="saved_from_apps">アプリから保存</string>
     <string name="saved_scans_cleared">保存したスキャンを消去しました</string>
+    <string name="saving_clip">クリップを保存中…</string>
     <string name="saving_copy_n_of_n">コピー %1$d/%2$d を保存中</string>
     <string name="scan_again">もう一度スキャン</string>
     <string name="scan_more">さらにスキャン</string>
@@ -767,6 +787,7 @@
     <string name="thanks_for_the_support">ご支援ありがとうございます</string>
     <string name="the_best_copy_of_each_group_will_be_kept">各グループのベストなコピーは残されます。</string>
     <string name="the_best_photo_from_each_group_will_be_kept">各グループで最も良い写真が残されます。</string>
+    <string name="the_clip_is_saved_next_to_the_original">クリップは元の項目の横に保存されます。</string>
     <string name="the_compressed_copy_is_missing_from_your_library">圧縮したコピーがライブラリに見つかりません。</string>
     <string name="the_converted_still_is_missing_from_your_library">変換した静止画がライブラリに見つかりません。</string>
     <string name="the_message_couldn_t_be_sent_please_try_again_or_email_us_at">メッセージを送信できませんでした。もう一度お試しいただくか、%s までメールでご連絡ください。</string>
@@ -783,6 +804,7 @@
     <string name="this_photo_has_very_low_brightness">この写真は明るさが非常に低いです。</string>
     <string name="this_photo_may_be_out_of_focus">この写真はピントが合っていない可能性があります。</string>
     <string name="this_photo_received_a_low_visual_quality_score">この写真の画質評価が低くなっています。</string>
+    <string name="this_video_re_encodes_when_saved_so_the_clip_can_look_slight">このビデオは保存時に再エンコードされるため、クリップの見た目がわずかに変わることがあります。</string>
     <string name="this_will_delete_x_x">%1$sを削除します。%2$s</string>
     <plurals name="this_will_delete_n_duplicate_items_x">
         <item quantity="other">%1$d個の重複項目を削除します。%2$s</item>
@@ -806,6 +828,9 @@
     <string name="total_x">合計: %s</string>
     <string name="total_x_est_savings_x">合計: %1$s · 推定節約 ~%2$s</string>
     <string name="track_everything_you_clean_up_over_time">クリーンアップした内容を記録します</string>
+    <string name="trim">トリム</string>
+    <string name="trim_video">ビデオをトリム</string>
+    <string name="trimmed_freed_x">トリムしました。%sの空き容量を確保しました。</string>
     <string name="try_again">再試行</string>
     <string name="try_another_filter">別のフィルタを試す</string>
     <string name="try_loading_again">再度読み込む</string>
@@ -907,6 +932,7 @@
     <string name="items">項目</string>
     <string name="items_all_time">項目、全期間</string>
     <string name="media_2">メディア</string>
+    <string name="of_x">全体 %s</string>
     <plurals name="removed_n_duplicate">
         <item quantity="other">%d個の重複を削除しました</item>
     </plurals>
