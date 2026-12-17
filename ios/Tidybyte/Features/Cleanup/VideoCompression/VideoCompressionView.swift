@@ -212,9 +212,8 @@ struct VideoCompressionView: View {
             .fullScreenCover(item: $trimTarget) { original in
                 VideoTrimEditorView(
                     asset: original,
-                    // shortcut: the ledger counts the whole original, not original
-                    // minus clip; pass the freed size into `deleteVideo` if that matters.
-                    deleteOriginal: { _ in await viewModel.deleteVideo(id: original.id) },
+                    // Count only original minus clip as freed: the clip stays in the library.
+                    deleteOriginal: { trim in await viewModel.deleteVideo(id: original.id, freedBytes: trim.freedBytes) },
                     onFinish: { _ in
                         // The new clip joins the list; a replaced original leaves it.
                         Task { await viewModel.refresh(modelContext: modelContext) }
