@@ -62,10 +62,19 @@ final class SwipeSessionViewModel {
     var showAlbumPicker: Bool = false
     var pendingKeepAsset: AssetSummary?
     var errorMessage: String?
+    struct DeletionFailure {
+        let error: Error
+        var ids: Set<String>
+
+        var message: String {
+            SwipeSessionViewModel.deletionFailureMessage(count: ids.count, error: error)
+        }
+    }
+
     /// Separate from `errorMessage` so the completion screen's delete-confirmation
     /// alert doesn't collide with the still-mounted SwipeSessionView error alert
     /// (two `.alert(isPresented:)` bound to the same flag fight over presentation).
-    var deletionFailure: (message: String, ids: Set<String>)?
+    var deletionFailure: DeletionFailure?
     var allPhotosAlreadySwiped: Bool = false
     var isPerformingMutation = false
     var pendingDeletionIds: [String] = []
@@ -512,10 +521,14 @@ final class SwipeSessionViewModel {
         guard !removedIds.isEmpty else { return }
         forget(removedIds, matching: .marked)
         pendingDeletionIds.removeAll { removedIds.contains($0) }
-        if let failure = deletionFailure, !failure.ids.isDisjoint(with: removedIds) {
-            deletionFailure = nil
-        }
+        removeFromRetry(removedIds)
         undoStack.removeAll { $0.decision == .deleted && removedIds.contains($0.asset.id) }
+    }
+
+    private func removeFromRetry(_ ids: Set<String>) {
+        guard var failure = deletionFailure, !failure.ids.isDisjoint(with: ids) else { return }
+        failure.ids.subtract(ids)
+        deletionFailure = failure.ids.isEmpty ? nil : failure
     }
 
     func unmarkPendingDeletion(id: String) {
@@ -528,7 +541,7 @@ final class SwipeSessionViewModel {
         guard let removedSize = pendingDeletionSizeById.removeValue(forKey: asset.id) else { return }
         pendingDeletionAssetById.removeValue(forKey: asset.id)
         pendingDeletionIds.removeAll { $0 == asset.id }
-        if deletionFailure?.ids.contains(asset.id) == true { deletionFailure = nil }
+        removeFromRetry([asset.id])
         sessionStats.deletedCount = max(0, sessionStats.deletedCount - 1)
         sessionStats.deletedBytes = max(0, sessionStats.deletedBytes - removedSize)
     }
@@ -881,7 +894,7 @@ final class SwipeSessionViewModel {
     private func recordDeletionFailure(_ error: Error, requested: Set<String>) {
         let remaining = requested.intersection(pendingDeletionIds)
         guard !remaining.isEmpty else { return }
-        deletionFailure = (Self.deletionFailureMessage(count: remaining.count, error: error), remaining)
+        deletionFailure = DeletionFailure(error: error, ids: remaining)
     }
 
     /// One place for the failure copy, so the two catch paths above cannot

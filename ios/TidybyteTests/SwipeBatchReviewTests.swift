@@ -71,23 +71,25 @@ final class SwipeBatchReviewTests: XCTestCase {
         XCTAssertEqual(vm.committedDeletionBytes, 0)
     }
 
-    func testUndoInvalidatesFailedBatchEvenIfThePhotoIsMarkedAgain() async throws {
+    func testUndoRemovesOnlyUndonePhotoFromRetryEvenIfMarkedAgain() async throws {
         let vm = try makeViewModel()
         vm.swipeLeft()
         vm.swipeLeft()
-        vm.deletionFailure = ("Retry", ["asset-0", "asset-1"])
+        let error = CocoaError(.fileWriteNoPermission)
+        vm.deletionFailure = .init(error: error, ids: ["asset-0", "asset-1"])
         await vm.undo()
         XCTAssertEqual(vm.pendingDeletionIds, ["asset-0"])
-        XCTAssertNil(vm.deletionFailure)
+        XCTAssertEqual(vm.deletionFailure?.ids, ["asset-0"])
+        XCTAssertEqual(vm.deletionFailure?.message, SwipeSessionViewModel.deletionFailureMessage(count: 1, error: error))
         vm.swipeLeft()
-        XCTAssertNil(vm.deletionFailure)
+        XCTAssertEqual(vm.deletionFailure?.ids, ["asset-0"])
     }
 
     func testKeepingAnItemInvalidatesItsStaleRetry() throws {
         let vm = try makeViewModel()
         vm.swipeLeft()
         vm.swipeLeft()
-        vm.deletionFailure = ("Retry", ["asset-0"])
+        vm.deletionFailure = .init(error: CocoaError(.fileWriteNoPermission), ids: ["asset-0", "asset-1"])
         vm.unmarkPendingDeletion(id: "asset-1")
         XCTAssertEqual(vm.deletionFailure?.ids, ["asset-0"])
         vm.unmarkPendingDeletion(id: "asset-0")

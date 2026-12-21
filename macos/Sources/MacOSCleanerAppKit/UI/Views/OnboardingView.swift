@@ -32,9 +32,10 @@ struct OnboardingView: View {
         .onAppear { model.cleanup.refreshPhotoAuthorizationState() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             model.cleanup.refreshPhotoAuthorizationState()
-            if step == 3, model.cleanup.scope.includesPhotos, model.cleanup.photoAuthorizationState == .denied {
-                step = 2
-            }
+        }
+        // The saved scope can arrive after the sheet first appears.
+        .onChange(of: step == 3 && needsPhotosPermission, initial: true) { _, needsPermission in
+            if needsPermission { step = 2 }
         }
         .task(id: step) { await waitForFullDiskAccess() }
     }
@@ -111,7 +112,7 @@ struct OnboardingView: View {
                     step = 3
                 }
                 if model.cleanup.photoAuthorizationState == .denied {
-                    Button(String(localized: "Open Photos Settings…")) { PermissionLinks.openPhotos() }
+                    Button(L10n.string("Open Photos Settings…", language: override)) { PermissionLinks.openPhotos() }
                         .buttonStyle(.borderedProminent)
                 } else {
                     Button(L10n.string("Allow Photos Access", language: override)) {
@@ -133,18 +134,22 @@ struct OnboardingView: View {
             .disabled(isAuthorizingPhotos)
             .controlSize(.large)
             if model.cleanup.photoAuthorizationState == .denied {
-                Text(String(localized: "Allow Photos access in System Settings to scan your library."))
+                Text(L10n.string("Allow Photos access in System Settings to scan your library.", language: override))
                     .font(.callout).foregroundStyle(.secondary)
             }
         }
+    }
+
+    private var needsPhotosPermission: Bool {
+        model.cleanup.scope.includesPhotos && model.cleanup.photoAuthorizationState == .denied
     }
 
     private var firstScanTitle: String {
         let language = model.languageStore.activeOverride
         if DistributionChannel.supportsAdvanced { return L10n.string("Scan My Mac", language: language) }
         let scope = model.cleanup.scope
-        if scope.roots.isEmpty && !scope.includesPhotos { return String(localized: "Choose What to Scan…") }
-        return String(localized: "Scan")
+        if scope.roots.isEmpty && !scope.includesPhotos { return L10n.string("Choose What to Scan…", language: language) }
+        return L10n.string("Scan", language: language)
     }
 
     private func ready(override: AppLanguage?) -> some View {
@@ -156,14 +161,19 @@ struct OnboardingView: View {
             Text(L10n.string("You're all set", language: override)).font(.title.bold())
             if model.cleanup.scope.includesPhotos {
                 if model.cleanup.photoAuthorizationState == .limited {
-                    LimitedPhotosAccessBanner(onOpenSettings: { PermissionLinks.openPhotos() })
+                    LimitedPhotosAccessBanner(language: override, onOpenSettings: { PermissionLinks.openPhotos() })
                 } else {
-                    Label(String(localized: "Include System Photos Library"), systemImage: "photo.on.rectangle")
+                    Label(L10n.string("Include System Photos Library", language: override), systemImage: "photo.on.rectangle")
                 }
             }
             Toggle(L10n.string("Show free space in the menu bar", language: override), isOn: $showsMenuBarExtra)
                 .toggleStyle(.switch)
             Button(firstScanTitle) {
+                model.cleanup.refreshPhotoAuthorizationState()
+                guard !needsPhotosPermission else {
+                    step = 2
+                    return
+                }
                 model.completeOnboardingExplicitly()
                 step = Self.doneStep
                 model.scanAll()

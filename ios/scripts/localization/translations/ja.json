@@ -562,7 +562,7 @@
     "Review low-scoring photos, lowest first": "評価の低い写真を、低い順に確認します",
     "Review media in chat albums": "チャットのアルバムのメディアを確認",
     "Review now": "今すぐ確認",
-    "Review one photo at a time. Swipe left to mark it for deletion, right to keep it, or up to choose an album. Nothing is deleted until you confirm.": "左にスワイプすると削除候補に追加、右でキープ、上でアルバムを選択できます。確定するまで削除されません。",
+    "Review one photo at a time. Swipe left to mark it for deletion, right to keep it, or up to choose an album. Nothing is deleted until you confirm.": "写真を1枚ずつ確認します。左にスワイプすると削除候補に追加、右にスワイプするとキープ、上にスワイプするとアルバムを選択できます。確定するまで削除されません。",
     "Review photos and videos taken on or before a date": "指定した日付以前に撮影した写真とビデオを確認します",
     "Review photos from a specific album": "特定のアルバムの写真を確認します",
     "Review progress": "確認の進捗",

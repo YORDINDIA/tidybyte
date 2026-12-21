@@ -700,7 +700,7 @@
     <string name="review_low_scoring_photos_lowest_first">कमी गुण मिळालेले फोटो तपासा, सर्वात कमी गुणांचे आधी</string>
     <string name="review_media_in_chat_albums">चॅट अल्बममधील मीडियाचे पुनरावलोकन करा</string>
     <string name="review_now">आता पुनरावलोकन करा</string>
-    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">हटवण्यासाठी खूण करण्यासाठी डावीकडे, ठेवण्यासाठी उजवीकडे किंवा अल्बम निवडण्यासाठी वर स्वाइप करा. तुमच्या पुष्टीशिवाय काहीही हटवले जाणार नाही.</string>
+    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">एका वेळी एक फोटो पहा. हटवण्यासाठी चिन्हांकित करण्यासाठी डावीकडे, ठेवण्यासाठी उजवीकडे किंवा अल्बम निवडण्यासाठी वर स्वाइप करा. तुमच्या पुष्टीशिवाय काहीही हटवले जाणार नाही.</string>
     <string name="review_photos_and_videos_taken_on_or_before_a_date">एका तारखेला किंवा त्यापूर्वी काढलेले फोटो आणि व्हिडिओ तपासा</string>
     <string name="review_photos_from_a_specific_album">विशिष्ट अल्बममधील फोटो तपासा</string>
     <string name="review_progress">पुनरावलोकन प्रगती</string>

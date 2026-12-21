@@ -129,7 +129,11 @@ struct OnboardingView: View {
             .foregroundStyle(.secondary)
             .frame(minWidth: 44, minHeight: 44)
             .contentShape(Rectangle())
-            .accessibilityHint("Skips the introduction and asks for photo access later")
+            .accessibilityHint(
+                permission.presentation.action == .requestPermission
+                    ? Text("Skips the introduction and asks for photo access later")
+                    : Text(verbatim: "")
+            )
         }
         .padding(.horizontal, Spacing.lg)
         .padding(.top, Spacing.md)
@@ -191,8 +195,8 @@ struct OnboardingView: View {
     private var gesturePreviewCard: some View {
         let arrows = Self.gesturePreviewArrows(isRightToLeft: layoutDirection == .rightToLeft)
         return HStack(spacing: Spacing.sm) {
-            gesturePill(icon: arrows.delete, label: "Delete", color: .destructiveFill)
-            gesturePill(icon: "arrow.up", label: "Add to Album", color: .actionFill)
+            gesturePill(icon: arrows.delete, label: "Marked for deletion", color: .destructiveFill)
+            gesturePill(icon: "arrow.up", label: "Choose Album", color: .actionFill)
             gesturePill(icon: arrows.keep, label: "Keep", color: .successFill)
         }
         .glassCard(padding: Spacing.md)
@@ -212,7 +216,7 @@ struct OnboardingView: View {
                 .font(.caption.bold())
                 .foregroundStyle(.primary)
                 .multilineTextAlignment(.center)
-                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity)
     }

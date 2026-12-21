@@ -160,19 +160,20 @@ struct MediaWorkspace: View {
 }
 
 struct LimitedPhotosAccessBanner: View {
+    var language: AppLanguage? = nil
     let onOpenSettings: () -> Void
 
     var body: some View {
         HStack(alignment: .center, spacing: Spacing.elementNormal) {
             Label {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(String(localized: "Limited Photos Access")).font(.headline)
+                    Text(L10n.string("Limited Photos Access", language: language)).font(.headline)
                     Text(
-                        String(
-                            localized: """
+                        L10n.string(
+                            """
                                 Tidybyte only sees the photos you allowed. Update your selection or \
                                 grant Full Access in System Settings.
-                                """
+                                """, language: language
                         )
                     )
                     .font(.caption)
@@ -183,7 +184,7 @@ struct LimitedPhotosAccessBanner: View {
                     .foregroundStyle(SemanticScale.warning)
             }
             Spacer()
-            Button(String(localized: "Select More Photos…"), action: onOpenSettings)
+            Button(L10n.string("Select More Photos…", language: language), action: onOpenSettings)
         }
     }
 }
@@ -322,7 +323,6 @@ struct CleanupScopeView: View {
                 mode == .fullMac
                 ? ReviewScope.presetFolders.map { ReviewSafety.userHome.appendingPathComponent($0) } : []
             scope.exportedChatFolder = nil
-            if mode == .folder { scope.includesPhotos = false }
         }
         .onChange(of: scope.includesPhotos) { _, enabled in
             if enabled && model.photoAuthorizationState == .denied {
@@ -391,22 +391,19 @@ struct CleanupScopeView: View {
                 )
                 .foregroundStyle(.secondary)
             }
-            // A Photos-only first scan can leave the saved scope in Folder Mode.
-            if scope.mode == .fullMac || model.scope.includesPhotos {
-                Toggle(String(localized: "Include System Photos Library"), isOn: $scope.includesPhotos)
-                if scope.includesPhotos && model.photoAuthorizationState == .limited {
-                    LimitedPhotosAccessBanner(onOpenSettings: { PermissionLinks.openPhotos() })
-                }
-                Text(
-                    String(
-                        localized: """
-                            Photos access uses Apple's library API. Library packages are never \
-                            scanned as folders.
-                            """
-                    )
-                )
-                .font(.caption)
+            Toggle(String(localized: "Include System Photos Library"), isOn: $scope.includesPhotos)
+            if scope.includesPhotos && model.photoAuthorizationState == .limited {
+                LimitedPhotosAccessBanner(onOpenSettings: { PermissionLinks.openPhotos() })
             }
+            Text(
+                String(
+                    localized: """
+                        Photos access uses Apple's library API. Library packages are never \
+                        scanned as folders.
+                        """
+                )
+            )
+            .font(.caption)
         }.formStyle(.grouped)
     }
 

@@ -700,7 +700,7 @@
     <string name="review_low_scoring_photos_lowest_first">குறைந்த மதிப்பெண் பெற்ற புகைப்படங்களைப் பாருங்கள், மிகக் குறைவானவை முதலில்</string>
     <string name="review_media_in_chat_albums">அரட்டை ஆல்பங்களில் மீடியாவை மதிப்பாய்வு செய்</string>
     <string name="review_now">இப்போது மதிப்பாய்வு செய்</string>
-    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">நீக்கக் குறிக்க இடதுபுறம், வைத்திருக்க வலதுபுறம் அல்லது ஆல்பத்தைத் தேர்வுசெய்ய மேலே ஸ்வைப் செய்யவும். நீங்கள் உறுதிப்படுத்தும் வரை எதுவும் நீக்கப்படாது.</string>
+    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">ஒரு நேரத்தில் ஒரு புகைப்படத்தைப் பாருங்கள். நீக்கக் குறிக்க இடதுபுறம், வைத்திருக்க வலதுபுறம் அல்லது ஆல்பத்தைத் தேர்வுசெய்ய மேலே ஸ்வைப் செய்யவும். நீங்கள் உறுதிப்படுத்தும் வரை எதுவும் நீக்கப்படாது.</string>
     <string name="review_photos_and_videos_taken_on_or_before_a_date">ஒரு தேதியில் அல்லது அதற்கு முன் எடுத்த புகைப்படங்களையும் வீடியோக்களையும் பாருங்கள்</string>
     <string name="review_photos_from_a_specific_album">குறிப்பிட்ட ஆல்பத்தின் புகைப்படங்களைப் பாருங்கள்</string>
     <string name="review_progress">மதிப்பாய்வு முன்னேற்றம்</string>

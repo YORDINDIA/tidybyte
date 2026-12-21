@@ -190,8 +190,9 @@ class AccessFlowTest {
 
     @Test
     fun blockedLaunchFallsBackToSettingsWithoutRecordingARefusal() {
+        val tester = StateRestorationTester(composeRule)
         registry.blocked = true
-        show()
+        show(tester = tester)
         text(R.string.allow_access).performClick()
         text(R.string.open_settings).assertIsEnabled().performClick()
         composeRule.runOnIdle {
@@ -199,6 +200,8 @@ class AccessFlowTest {
             assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, intent.action)
         }
         assertEquals(null, runBlocking { preferences.get(PrefKeys.hasRequestedMediaAccess) })
+        tester.emulateSavedInstanceStateRestore()
+        text(R.string.open_settings).assertIsEnabled()
         registry.blocked = false
         media.library = emptyList()
         setAccess(MediaAccess.Partial)
