@@ -700,7 +700,7 @@
     <string name="review_low_scoring_photos_lowest_first">Review low-scoring photos, lowest first</string>
     <string name="review_media_in_chat_albums">Review media in chat albums</string>
     <string name="review_now">Review now</string>
-    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album. You can undo any mistake.</string>
+    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">Review one photo at a time. Swipe left to mark it for deletion, right to keep it, or up to choose an album. Nothing is deleted until you confirm.</string>
     <string name="review_photos_and_videos_taken_on_or_before_a_date">Review photos and videos taken on or before a date</string>
     <string name="review_photos_from_a_specific_album">Review photos from a specific album</string>
     <string name="review_progress">Review progress</string>

@@ -107,7 +107,7 @@ struct MediaWorkspace: View {
     }
 
     @ViewBuilder private var photoPermissionBanners: some View {
-        if model.photoAuthorizationState == .limited {
+        if model.scope.includesPhotos && model.photoAuthorizationState == .limited {
             Section {
                 LimitedPhotosAccessBanner(onOpenSettings: { PermissionLinks.openPhotos() })
             }
@@ -160,19 +160,20 @@ struct MediaWorkspace: View {
 }
 
 struct LimitedPhotosAccessBanner: View {
+    var language: AppLanguage?
     let onOpenSettings: () -> Void
 
     var body: some View {
         HStack(alignment: .center, spacing: Spacing.elementNormal) {
             Label {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(String(localized: "Limited Photos Access")).font(.headline)
+                    Text(L10n.string("Limited Photos Access", language: language)).font(.headline)
                     Text(
-                        String(
-                            localized: """
+                        L10n.string(
+                            """
                                 Tidybyte only sees the photos you allowed. Update your selection or \
                                 grant Full Access in System Settings.
-                                """
+                                """, language: language
                         )
                     )
                     .font(.caption)
@@ -183,7 +184,7 @@ struct LimitedPhotosAccessBanner: View {
                     .foregroundStyle(SemanticScale.warning)
             }
             Spacer()
-            Button(String(localized: "Select More Photos…"), action: onOpenSettings)
+            Button(L10n.string("Select More Photos…", language: language), action: onOpenSettings)
         }
     }
 }
@@ -290,6 +291,8 @@ struct CleanupScopeView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var showsPicker = false
     @State private var requestedRoot: URL?
+    @State private var folderError: String?
+    @State private var isGranting = false
     @State private var scope: ReviewScope
     @State private var showsPhotosDeniedAlert = false
 
@@ -300,18 +303,13 @@ struct CleanupScopeView: View {
 
     var body: some View {
         VStack {
-            scopeForm
-            HStack {
-                Button(String(localized: "Cancel")) { dismiss() }.keyboardShortcut(.cancelAction)
-                Spacer()
-                Button(String(localized: "Scan")) {
-                    model.scope = scope
-                    model.scan()
-                    dismiss()
-                }
-                .buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
-                .disabled(model.isBusy || (scope.roots.isEmpty && !scope.includesPhotos))
-            }.padding(Spacing.cardPadding)
+            scopeForm.disabled(isGranting)
+            if let folderError {
+                Label(folderError, systemImage: "exclamationmark.triangle")
+                    .foregroundStyle(SemanticScale.warning)
+                    .padding(.horizontal, Spacing.cardPadding)
+            }
+            scopeActions
         }
         .frame(minWidth: 560, minHeight: 480)
         .presentationSizing(.form)
@@ -320,11 +318,11 @@ struct CleanupScopeView: View {
             model.refreshPhotoAuthorizationState()
         }
         .onChange(of: scope.mode) { _, mode in
+            folderError = nil
             scope.roots =
                 mode == .fullMac
                 ? ReviewScope.presetFolders.map { ReviewSafety.userHome.appendingPathComponent($0) } : []
             scope.exportedChatFolder = nil
-            if mode == .folder { scope.includesPhotos = false }
         }
         .onChange(of: scope.includesPhotos) { _, enabled in
             if enabled && model.photoAuthorizationState == .denied {
@@ -347,6 +345,24 @@ struct CleanupScopeView: View {
         .fileImporter(isPresented: $showsPicker, allowedContentTypes: [.folder]) { handleFolderImport($0) }
     }
 
+    private var scopeActions: some View {
+        HStack {
+            Button(String(localized: "Cancel")) { dismiss() }.keyboardShortcut(.cancelAction)
+            Spacer()
+            Button(String(localized: "Scan")) {
+                if scope.includesPhotos && model.photoAuthorizationState == .denied {
+                    showsPhotosDeniedAlert = true
+                    return
+                }
+                model.scope = scope
+                model.scan()
+                dismiss()
+            }
+            .buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
+            .disabled(isGranting || model.isBusy || (scope.roots.isEmpty && !scope.includesPhotos))
+        }.padding(Spacing.cardPadding)
+    }
+
     private var scopeForm: some View {
         Form {
             Picker(String(localized: "Mode"), selection: $scope.mode) {
@@ -365,29 +381,29 @@ struct CleanupScopeView: View {
                 ForEach(ReviewScope.presetFolders, id: \.self) { name in
                     presetFolderRow(name)
                 }
-                Toggle(String(localized: "Include System Photos Library"), isOn: $scope.includesPhotos)
-                if scope.includesPhotos && model.photoAuthorizationState == .limited {
-                    LimitedPhotosAccessBanner(onOpenSettings: { PermissionLinks.openPhotos() })
-                }
                 Text(
                     String(
                         localized: """
-                            Photos access uses Apple's library API. Library packages are never \
-                            scanned as folders.
+                            Full Mac Mode covers these personal folders. It does not scan system \
+                            or application folders. Folder access can be changed in System Settings.
                             """
                     )
                 )
-                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+            Toggle(String(localized: "Include System Photos Library"), isOn: $scope.includesPhotos)
+            if scope.includesPhotos && model.photoAuthorizationState == .limited {
+                LimitedPhotosAccessBanner(onOpenSettings: { PermissionLinks.openPhotos() })
             }
             Text(
                 String(
                     localized: """
-                        Full Mac Mode covers these personal folders. It does not scan system \
-                        or application folders. Folder access can be changed in System Settings.
+                        Photos access uses Apple's library API. Library packages are never \
+                        scanned as folders.
                         """
                 )
             )
-            .foregroundStyle(.secondary)
+            .font(.caption)
         }.formStyle(.grouped)
     }
 
@@ -413,10 +429,13 @@ struct CleanupScopeView: View {
         switch result {
         case .success(let url):
             if let requestedRoot, requestedRoot.standardizedFileURL != url.standardizedFileURL {
-                model.error = String(
+                folderError = String(
                     localized: "Choose the \(requestedRoot.lastPathComponent) folder to grant access.")
             } else {
+                folderError = nil
+                isGranting = true
                 Task {
+                    defer { isGranting = false }
                     do {
                         try await model.access.grant(url)
                         if scope.mode == .folder {
@@ -425,11 +444,12 @@ struct CleanupScopeView: View {
                         } else if !scope.roots.contains(url) {
                             scope.roots.append(url)
                         }
-                    } catch { model.error = error.localizedDescription }
+                    } catch { folderError = error.localizedDescription }
                 }
             }
         case .failure(let error):
-            model.error = error.localizedDescription
+            guard (error as? CocoaError)?.code != .userCancelled else { return }
+            folderError = error.localizedDescription
         }
     }
 }

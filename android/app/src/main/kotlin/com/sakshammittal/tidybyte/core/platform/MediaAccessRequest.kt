@@ -22,6 +22,7 @@ import androidx.core.app.ActivityCompat
 import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
 import com.sakshammittal.tidybyte.core.data.prefs.Preferences
 import com.sakshammittal.tidybyte.core.media.api.AccessRepository
+import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import kotlinx.coroutines.launch
 
 /** Why the app has no library access (PRD §1.4). Read it only while access is `None`. */
@@ -94,7 +95,14 @@ fun rememberMediaAccessRequest(access: AccessRepository, preferences: Preference
     // Refusals with no rationale before or after. One is Back or Cancel; a second one means the dialog no longer
     // shows, so the page must offer Open Settings, never a dead Allow Access.
     var silentRefusals by rememberSaveable { mutableIntStateOf(0) }
-    request.askNow = { PermissionAsk.of(preferences.get(PrefKeys.hasRequestedMediaAccess) == true, rationale()) }
+    // A launcher failure is distinct from a refusal. Keep the Settings route
+    // across recreation and resumes until access changes or a request succeeds.
+    var launchBlocked by rememberSaveable { mutableStateOf(false) }
+    request.askNow = {
+        val asked = preferences.get(PrefKeys.hasRequestedMediaAccess) == true
+        if (access.state.value.media != MediaAccess.None) launchBlocked = false
+        if (launchBlocked) PermissionAsk.DeniedForever else PermissionAsk.of(asked, rationale())
+    }
     val permissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         request.requesting = false
         access.refresh()
@@ -113,8 +121,18 @@ fun rememberMediaAccessRequest(access: AccessRepository, preferences: Preference
     val settings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { access.refresh() }
     val packageUri = Uri.fromParts("package", context.packageName, null)
     request.launchPermissions = {
-        rationaleBefore = rationale()
-        permissions.launch(access.mediaPermissions.toTypedArray())
+        try {
+            rationaleBefore = rationale()
+            permissions.launch(access.mediaPermissions.toTypedArray())
+            launchBlocked = false
+        } catch (_: SecurityException) {
+            // A blocked launch never delivers a result. Release the waiting UI
+            // and offer Settings without recording a refusal from the user.
+            launchBlocked = true
+            request.requesting = false
+            request.ask = PermissionAsk.DeniedForever
+            access.refresh()
+        }
     }
     request.launchSettings = { settings.launch(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri)) }
     LaunchedEffect(request) { request.refreshAsk() }

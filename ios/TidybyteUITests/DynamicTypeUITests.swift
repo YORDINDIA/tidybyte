@@ -103,7 +103,9 @@ final class DynamicTypeUITests: XCTestCase {
         continueButton.tap()
 
         XCTAssertTrue(
-            app.staticTexts["Nothing Leaves Your Device"].waitForExistence(timeout: timeout),
+            app.staticTexts.matching(NSPredicate(
+                format: "label IN %@", ["Nothing Leaves Your Device", "All processing happens on your device."] as NSArray
+            )).firstMatch.waitForExistence(timeout: timeout),
             "page two should be showing"
         )
         app.buttons["Continue"].tap()

@@ -749,7 +749,7 @@
     <string name="review_low_scoring_photos_lowest_first">Revise as fotos com a pontuação mais baixa, das menores primeiro</string>
     <string name="review_media_in_chat_albums">Revise mídias em álbuns de chat</string>
     <string name="review_now">Revisar agora</string>
-    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">Revise uma foto por vez. Deslize para a esquerda para apagar, para a direita para manter, ou para cima para arquivá-la em um álbum, e desfaça qualquer engano.</string>
+    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">Revise uma foto por vez. Deslize para a esquerda para marcar a foto para exclusão, para a direita para mantê-la ou para cima para escolher um álbum. Nada é apagado até você confirmar.</string>
     <string name="review_photos_and_videos_taken_on_or_before_a_date">Revise as fotos e os vídeos tirados em uma data ou antes</string>
     <string name="review_photos_from_a_specific_album">Revise as fotos de um álbum específico</string>
     <string name="review_progress">Progresso da revisão</string>

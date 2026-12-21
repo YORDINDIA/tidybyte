@@ -171,7 +171,7 @@ test('batch summaries place completed and total counts in the order their langua
 });
 
 test('right-to-left onboarding describes the same physical delete and keep directions as the swipe deck', () => {
-  const key = 'Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.';
+  const key = 'Review one photo at a time. Swipe left to mark it for deletion, right to keep it, or up to choose an album. Nothing is deleted until you confirm.';
   const instructions = {
     ar: /يمينًا لتحديدها للحذف.*يسارًا للاحتفاظ/,
     he: /ימינה כדי לסמן למחיקה.*שמאלה כדי לשמור/,

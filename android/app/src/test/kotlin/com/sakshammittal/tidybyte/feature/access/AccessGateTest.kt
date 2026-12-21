@@ -2,6 +2,9 @@ package com.sakshammittal.tidybyte.feature.access
 
 import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.platform.PermissionAsk
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -45,6 +48,20 @@ class AccessGateTest {
         assertFalse(gate.shouldOfferPicker(MediaAccess.Partial, onboarded = true, requesting = false))
         assertFalse(gate.offered)
         visible = 0
+        assertTrue(gate.shouldOfferPicker(MediaAccess.Partial, onboarded = true, requesting = false))
+    }
+
+    @Test
+    fun interruptedCountDoesNotConsumeThePickerOffer() = runTest {
+        val started = CompletableDeferred<Unit>()
+        val count = CompletableDeferred<Int>()
+        val gate = AccessGate({ started.complete(Unit); count.await() })
+        val first = launch { gate.shouldOfferPicker(MediaAccess.Partial, onboarded = true, requesting = false) }
+        started.await()
+        assertFalse(gate.offered)
+        assertFalse(gate.shouldOfferPicker(MediaAccess.Partial, onboarded = true, requesting = false))
+        first.cancelAndJoin()
+        count.complete(0)
         assertTrue(gate.shouldOfferPicker(MediaAccess.Partial, onboarded = true, requesting = false))
     }
 

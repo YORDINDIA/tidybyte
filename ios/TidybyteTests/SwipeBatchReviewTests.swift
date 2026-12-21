@@ -57,6 +57,45 @@ final class SwipeBatchReviewTests: XCTestCase {
         XCTAssertEqual(vm.pendingDeletionBytes, 4_000_000)
     }
 
+    func testReviewSelectionExcludesUnavailableAndUnmarkedPhotos() async throws {
+        let vm = try makeViewModel()
+        vm.swipeLeft()
+        vm.swipeLeft()
+        let visible = [vm.assets[1], vm.assets[2]]
+        XCTAssertEqual(vm.reviewedDeletionIDs(in: visible), ["asset-1"])
+        vm.unmarkPendingDeletion(id: "asset-1")
+        XCTAssertTrue(vm.reviewedDeletionIDs(in: visible).isEmpty)
+        await vm.commitDeletions(only: vm.reviewedDeletionIDs(in: visible))
+        XCTAssertEqual(vm.pendingDeletionIds, ["asset-0"])
+        XCTAssertEqual(vm.committedDeletionCount, 0)
+        XCTAssertEqual(vm.committedDeletionBytes, 0)
+    }
+
+    func testUndoRemovesOnlyUndonePhotoFromRetryEvenIfMarkedAgain() async throws {
+        let vm = try makeViewModel()
+        vm.swipeLeft()
+        vm.swipeLeft()
+        let error = CocoaError(.fileWriteNoPermission)
+        vm.deletionFailure = .init(error: error, ids: ["asset-0", "asset-1"])
+        await vm.undo()
+        XCTAssertEqual(vm.pendingDeletionIds, ["asset-0"])
+        XCTAssertEqual(vm.deletionFailure?.ids, ["asset-0"])
+        XCTAssertEqual(vm.deletionFailure?.message, SwipeSessionViewModel.deletionFailureMessage(count: 1, error: error))
+        vm.swipeLeft()
+        XCTAssertEqual(vm.deletionFailure?.ids, ["asset-0"])
+    }
+
+    func testKeepingAnItemInvalidatesItsStaleRetry() throws {
+        let vm = try makeViewModel()
+        vm.swipeLeft()
+        vm.swipeLeft()
+        vm.deletionFailure = .init(error: CocoaError(.fileWriteNoPermission), ids: ["asset-0", "asset-1"])
+        vm.unmarkPendingDeletion(id: "asset-1")
+        XCTAssertEqual(vm.deletionFailure?.ids, ["asset-0"])
+        vm.unmarkPendingDeletion(id: "asset-0")
+        XCTAssertNil(vm.deletionFailure)
+    }
+
     func testApplyDeletionReviewKeepsSelectedAndRemovesUncheckedFromUndo() throws {
         let vm = try makeViewModel()
         vm.swipeLeft() // asset-0: 1 MB

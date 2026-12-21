@@ -572,6 +572,7 @@ struct SettingsView: View {
         }
         .fullScreenCover(isPresented: $showOnboardingGuide) {
             OnboardingView(
+                permission: permissionHandler.permissionState,
                 onFinish: { showOnboardingGuide = false },
                 onRequestAccess: {
                     await Self.requestGuideAccess(

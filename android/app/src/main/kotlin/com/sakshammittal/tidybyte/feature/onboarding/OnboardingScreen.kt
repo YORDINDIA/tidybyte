@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sakshammittal.tidybyte.BuildConfig
 import com.sakshammittal.tidybyte.R
 import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
 import com.sakshammittal.tidybyte.core.data.prefs.Preferences
@@ -71,6 +72,7 @@ import com.sakshammittal.tidybyte.core.designsystem.theme.Spacing
 import com.sakshammittal.tidybyte.core.media.api.AccessRepository
 import com.sakshammittal.tidybyte.core.media.api.MediaAccess
 import com.sakshammittal.tidybyte.core.platform.MediaAccessRequest
+import com.sakshammittal.tidybyte.core.platform.PermissionAsk
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -78,11 +80,25 @@ private const val PAGES = 3
 
 private data class Page(@StringRes val title: Int, @StringRes val body: Int, @DrawableRes val icon: Int)
 
-private val pages = listOf(
-    Page(R.string.swipe_through_your_library, R.string.review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee, R.drawable.ic_gesture),
-    Page(R.string.nothing_leaves_your_device, R.string.tidybyte_has_no_account_and_no_servers_every_scan_comparison, R.drawable.ic_shield_lock),
-    Page(R.string.access_to_your_photos, R.string.platform_tidybyte_reads_your_library_to_find_duplicates_blurry_shots, R.drawable.ic_photo_library),
+private val swipePage = Page(
+    R.string.swipe_through_your_library,
+    R.string.review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee,
+    R.drawable.ic_gesture,
 )
+
+private val privacyPage = if (BuildConfig.FLAVOR == "google") {
+    Page(R.string.all_processing_happens_on_your_device, R.string.settings_privacy_google, R.drawable.ic_shield_lock)
+} else {
+    Page(R.string.nothing_leaves_your_device, R.string.tidybyte_has_no_account_and_no_servers_every_scan_comparison, R.drawable.ic_shield_lock)
+}
+
+private enum class AccessPage(@StringRes val title: Int, @StringRes val body: Int, @StringRes val button: Int = R.string.done) {
+    Full(R.string.settings_access_full, R.string.tidybyte_can_review_your_library_on_this_device_nothing_is_u),
+    Partial(R.string.limited_photo_access, R.string.tidybyte_can_only_see_the_photos_you_picked_add_more_wheneve),
+    Unavailable(R.string.photo_access_is_off, R.string.platform_in_settings_tap_photos_and_choose_full_access),
+    Settings(R.string.photo_access_is_off, R.string.platform_ios_is_blocking_tidybyte_from_your_library_and_it_will_not_a, R.string.open_settings),
+    Request(R.string.access_to_your_photos, R.string.platform_tidybyte_reads_your_library_to_find_duplicates_blurry_shots, R.string.allow_access),
+}
 
 /**
  * The first run and the Settings "Swipe Guide" (PRD §6.4, `OnboardingView.swift`): three pages, Skip, and on the
@@ -101,7 +117,13 @@ fun OnboardingScreen(
     modifier: Modifier = Modifier,
 ) {
     val media = access.state.collectAsStateWithLifecycle().value.media
-    val asks = request != null && media == MediaAccess.None
+    val accessPage = when {
+        media == MediaAccess.Full -> AccessPage.Full
+        media == MediaAccess.Partial -> AccessPage.Partial
+        request == null -> AccessPage.Unavailable
+        request.ask == PermissionAsk.DeniedForever -> AccessPage.Settings
+        else -> AccessPage.Request
+    }
     var waiting by rememberSaveable { mutableStateOf(false) }
     val finish: () -> Unit = {
         appScope.launch { preferences.set(PrefKeys.hasCompletedOnboarding, true) }
@@ -115,8 +137,8 @@ fun OnboardingScreen(
         }
     }
     OnboardingContent(
-        asks = asks,
-        media = media,
+        accessPage = accessPage,
+        onSettings = { request?.openSettings() },
         waiting = waiting,
         onFinish = finish,
         onAllow = {
@@ -128,11 +150,10 @@ fun OnboardingScreen(
     )
 }
 
-/** The pages and the buttons. [asks]: the last button requests access. [waiting]: the system dialog is open. */
 @Composable
-internal fun OnboardingContent(
-    asks: Boolean,
-    media: MediaAccess,
+private fun OnboardingContent(
+    accessPage: AccessPage,
+    onSettings: () -> Unit,
     waiting: Boolean,
     onFinish: () -> Unit,
     onAllow: () -> Unit,
@@ -163,23 +184,12 @@ internal fun OnboardingContent(
                 }
             }
             HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), userScrollEnabled = !waiting) { index ->
-                val page = pages[index]
-                val accessPage = index == PAGES - 1 && !asks
-                val content = if (!accessPage) page else when (media) {
-                    MediaAccess.Full -> page.copy(
-                        title = R.string.settings_access_full,
-                        body = R.string.tidybyte_can_review_your_library_on_this_device_nothing_is_u,
-                    )
-                    MediaAccess.Partial -> page.copy(
-                        title = R.string.limited_photo_access,
-                        body = R.string.tidybyte_can_only_see_the_photos_you_picked_add_more_wheneve,
-                    )
-                    MediaAccess.None -> page.copy(
-                        title = R.string.photo_access_is_off,
-                        body = R.string.platform_in_settings_tap_photos_and_choose_full_access,
-                    )
+                val page = when (index) {
+                    0 -> swipePage
+                    1 -> privacyPage
+                    else -> Page(accessPage.title, accessPage.body, R.drawable.ic_photo_library)
                 }
-                PageContent(content, preview = if (index == 0) gesturePreview else null)
+                PageContent(page, preview = if (index == 0) gesturePreview else null)
             }
             Column(
                 Modifier.fillMaxWidth().padding(start = Spacing.xxl, end = Spacing.xxl, bottom = Spacing.xxl, top = Spacing.md),
@@ -187,20 +197,17 @@ internal fun OnboardingContent(
                 verticalArrangement = Arrangement.spacedBy(Spacing.lg),
             ) {
                 PageDots(pager.currentPage)
-                val label = when {
-                    !last -> R.string.s_continue
-                    asks -> R.string.allow_access
-                    else -> R.string.done
-                }
+                val label = if (last) accessPage.button else R.string.s_continue
                 Button(
                     onClick = {
                         when {
                             !last -> scope.launch { pager.animateScrollToPage(pager.currentPage + 1) }
-                            asks -> onAllow()
+                            accessPage == AccessPage.Request -> onAllow()
+                            accessPage == AccessPage.Settings -> onSettings()
                             else -> onFinish()
                         }
                     },
-                    enabled = !waiting,
+                    enabled = !waiting && !pager.isScrollInProgress,
                     modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth().heightIn(min = 54.dp),
                 ) {
                     if (waiting) {
@@ -214,7 +221,7 @@ internal fun OnboardingContent(
     }
 }
 
-/** Centered when it fits. The demo takes the height the text leaves; below [MIN_PREVIEW] the demo keeps that height and the text scrolls. */
+/** Centered when it fits. The demo takes the height the text leaves; below the preview minimum the demo keeps that height and the text scrolls. */
 @Composable
 private fun PageContent(page: Page, preview: (@Composable () -> Unit)?) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -269,22 +276,16 @@ private fun PageContent(page: Page, preview: (@Composable () -> Unit)?) {
     }
 }
 
-/** The smallest height the demo may take. Below it the demo keeps this height and the page text scrolls. */
-// shortcut: fixed floor, not measured per device; a phone with system bars or a larger body text scrolls the text. Upgrade: measure the card floor on device.
-private val MIN_PREVIEW = 240.dp
-
-/**
- * Stacks [top] over [text]. The text is measured first, so [top] gets the height that is left, but never less than
- * [MIN_PREVIEW].
- */
+/** Reserve space for the gesture legend at larger font scales. The page scrolls if the text needs more room. */
 @Composable
 private fun PageLayout(available: Dp, top: @Composable () -> Unit, text: @Composable () -> Unit) {
     Layout(content = { top(); text() }, modifier = Modifier.fillMaxWidth()) { measurables, constraints ->
         val gap = Spacing.xxl.roundToPx()
         val body = measurables[1].measure(Constraints(maxWidth = constraints.maxWidth))
         val room = available.roundToPx() - body.height - gap
+        val minimum = 160.dp + 80.dp * (fontScale - 1f).coerceIn(0f, 1f)
         val head = measurables[0].measure(
-            Constraints(maxWidth = constraints.maxWidth, maxHeight = maxOf(room, MIN_PREVIEW.roundToPx())),
+            Constraints(maxWidth = constraints.maxWidth, maxHeight = maxOf(room, minimum.roundToPx())),
         )
         layout(constraints.maxWidth, head.height + gap + body.height) {
             head.placeRelative((constraints.maxWidth - head.width) / 2, 0)

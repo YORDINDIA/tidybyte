@@ -60,6 +60,18 @@ final class CleanupFreshnessSafetyTests: XCTestCase {
         model.cancel()
     }
 
+    func testScopeChangeAndManualScanSupersedeDebouncedRequests() async throws {
+        let changed = CleanupModel(store: try SQLiteStore.inMemory())
+        changed.freshnessDidChange()
+        changed.scope.mode = .fullMac
+        let manual = CleanupModel(store: try SQLiteStore.inMemory())
+        manual.freshnessDidChange()
+        manual.scan()
+        try await Task.sleep(for: .milliseconds(2300))
+        XCTAssertEqual(changed.scanRequestCount, 0)
+        XCTAssertEqual(manual.scanRequestCount, 1)
+    }
+
     /// O-03: a second scan request while a scan is already running must not
     /// pop the scope sheet mid-flow — it coalesces with a notice.
     func testScanWhileBusyShowsNoticeInsteadOfScopeSheet() throws {

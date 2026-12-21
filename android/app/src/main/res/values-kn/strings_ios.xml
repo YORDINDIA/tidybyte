@@ -700,7 +700,7 @@
     <string name="review_low_scoring_photos_lowest_first">ಕಡಿಮೆ ಸ್ಕೋರ್ನ ಫೋಟೋಗಳನ್ನು ಪರಿಶೀಲಿಸಿ, ಅತ್ಯಂತ ಕಡಿಮೆ ಇರುವವು ಮೊದಲು</string>
     <string name="review_media_in_chat_albums">ಚಾಟ್ ಆಲ್ಬಮ್ಗಳಲ್ಲಿನ ಮೀಡಿಯಾವನ್ನು ಪರಿಶೀಲಿಸಿ</string>
     <string name="review_now">ಈಗಲೇ ಪರಿಶೀಲಿಸಿ</string>
-    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">ಒಂದು ಬಾರಿಗೆ ಒಂದು ಫೋಟೋವನ್ನು ಪರಿಶೀಲಿಸಿ. ಅಳಿಸಲು ಎಡಕ್ಕೆ, ಇರಿಸಲು ಬಲಕ್ಕೆ, ಅಥವಾ ಆಲ್ಬಮ್ಗೆ ಸೇರಿಸಲು ಮೇಲಕ್ಕೆ ಸ್ವೈಪ್ ಮಾಡಿ. ತಪ್ಪುಗಳನ್ನು ಹಿಂತಿರುಗಿಸಬಹುದು.</string>
+    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">ಒಂದು ಬಾರಿಗೆ ಒಂದು ಫೋಟೋವನ್ನು ಪರಿಶೀಲಿಸಿ. ಅಳಿಸಲು ಗುರುತಿಸಲು ಎಡಕ್ಕೆ, ಉಳಿಸಿಕೊಳ್ಳಲು ಬಲಕ್ಕೆ ಅಥವಾ ಆಲ್ಬಮ್ ಆಯ್ಕೆ ಮಾಡಲು ಮೇಲಕ್ಕೆ ಸ್ವೈಪ್ ಮಾಡಿ. ನೀವು ದೃಢೀಕರಿಸುವವರೆಗೆ ಏನೂ ಅಳಿಸಲಾಗುವುದಿಲ್ಲ.</string>
     <string name="review_photos_and_videos_taken_on_or_before_a_date">ಒಂದು ದಿನಾಂಕದಂದು ಅಥವಾ ಅದಕ್ಕೂ ಮೊದಲು ತೆಗೆದ ಫೋಟೋಗಳನ್ನು ಮತ್ತು ವೀಡಿಯೊಗಳನ್ನು ಪರಿಶೀಲಿಸಿ</string>
     <string name="review_photos_from_a_specific_album">ನಿರ್ದಿಷ್ಟ ಆಲ್ಬಮ್ನಿಂದ ಫೋಟೋಗಳನ್ನು ಪರಿಶೀಲಿಸಿ</string>
     <string name="review_progress">ಪರಿಶೀಲನೆ ಪ್ರಗತಿ</string>

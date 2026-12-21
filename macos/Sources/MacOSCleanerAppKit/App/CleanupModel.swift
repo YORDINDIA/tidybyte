@@ -15,6 +15,7 @@ final class CleanupModel {
     var scope = ReviewScope() {
         didSet {
             if scope != oldValue {
+                rescanEpoch += 1
                 result?.isFresh = false
                 selection = []
                 explicitlySelectedIDs = []
@@ -162,6 +163,7 @@ final class CleanupModel {
     }
 
     func scan() {
+        rescanEpoch += 1
         scanRequestCount += 1
         guard !isBusy else {
             notice = String(localized: "A media scan is already running.", comment: "Duplicate scan request while busy")
@@ -172,6 +174,8 @@ final class CleanupModel {
             return
         }
         isBusy = true
+        photosAccessDenied = false
+        progress = CleanupProgress("", completed: 0, total: 0)
         error = nil
         notice = nil
         result?.isFresh = false

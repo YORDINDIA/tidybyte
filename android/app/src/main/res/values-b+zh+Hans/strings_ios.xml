@@ -651,7 +651,7 @@
     <string name="review_low_scoring_photos_lowest_first">查看评分最低的照片，从最低的开始</string>
     <string name="review_media_in_chat_albums">查看聊天相簿中的媒体</string>
     <string name="review_now">立即查看</string>
-    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">一次查看一张照片。向左滑动删除，向右滑动保留，向上滑动归入相簿，误操作也可以撤销。</string>
+    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">一次查看一张照片。向左滑动标记要删除的照片，向右滑动保留，向上滑动选取相簿。确认后才会删除。</string>
     <string name="review_photos_and_videos_taken_on_or_before_a_date">查看在某日期当天或之前拍摄的照片和视频</string>
     <string name="review_photos_from_a_specific_album">查看特定相簿中的照片</string>
     <string name="review_progress">查看进度</string>

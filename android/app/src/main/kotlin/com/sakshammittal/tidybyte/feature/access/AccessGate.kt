@@ -34,6 +34,8 @@ class AccessGate(private val visibleCount: suspend () -> Int, offered: Boolean =
     var offered = offered
         private set
 
+    private var checking = false
+
     fun showsPermissionPage(media: MediaAccess) = media == MediaAccess.None
 
     /** Partial access that shows nothing (iOS `limitedNoSelection`, PRD §2.12). [visible] null = not counted yet. */
@@ -47,19 +49,19 @@ class AccessGate(private val visibleCount: suspend () -> Int, offered: Boolean =
      * is done, and never while a request is open. A partial library with photos hands the offer back, as iOS does.
      */
     suspend fun shouldOfferPicker(media: MediaAccess, onboarded: Boolean, requesting: Boolean): Boolean {
-        if (offered || media != MediaAccess.Partial || !onboarded || requesting) return false
-        // Claimed before the read, so a second trigger during it cannot offer twice.
-        offered = true
+        if (checking || offered || media != MediaAccess.Partial || !onboarded || requesting) return false
+        // Rotation can save state during the count. Only persist an actual offer.
+        checking = true
         try {
-            if (visibleCount() > 0) offered = false
+            offered = visibleCount() == 0
             return offered
         } catch (e: CancellationException) {
-            offered = false
             throw e
         } catch (_: Exception) {
             // A failed count cannot prove that the user has no selection.
-            offered = false
             return false
+        } finally {
+            checking = false
         }
     }
 }
@@ -120,6 +122,9 @@ fun rememberAccessGate(
         } else if (!request.requesting) {
             gateState.visible = try {
                 media.count()
+            } catch (_: SecurityException) {
+                access.refresh()
+                null
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {

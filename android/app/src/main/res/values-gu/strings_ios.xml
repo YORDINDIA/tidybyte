@@ -700,7 +700,7 @@
     <string name="review_low_scoring_photos_lowest_first">ઓછા સ્કોરવાળા ફોટાની સમીક્ષા કરો, સૌથી ઓછા પહેલા</string>
     <string name="review_media_in_chat_albums">ચેટ આલ્બમમાંના મીડિયાની સમીક્ષા કરો</string>
     <string name="review_now">હમણાં સમીક્ષા કરો</string>
-    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">એક સમયે એક ફોટો જુઓ. કાઢી નાખવા માટે ડાબે, રાખવા માટે જમણે અથવા આલ્બમમાં મૂકવા માટે ઉપર સ્વાઇપ કરો, અને ભૂલથી કંઈ કરી નાખ્યું હોય તો પાછું લાવો.</string>
+    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">એક સમયે એક ફોટો જુઓ. કાઢી નાખવા માટે ચિહ્નિત કરવા ડાબે, રાખવા જમણે અથવા આલ્બમ પસંદ કરવા ઉપર સ્વાઇપ કરો. તમે પુષ્ટિ ન કરો ત્યાં સુધી કંઈ કાઢી નાખવામાં આવશે નહીં.</string>
     <string name="review_photos_and_videos_taken_on_or_before_a_date">એક તારીખે કે તે પહેલાં લીધેલા ફોટા અને વિડિયોની સમીક્ષા કરો</string>
     <string name="review_photos_from_a_specific_album">ચોક્કસ આલ્બમના ફોટાની સમીક્ષા કરો</string>
     <string name="review_progress">સમીક્ષા પ્રગતિ</string>
