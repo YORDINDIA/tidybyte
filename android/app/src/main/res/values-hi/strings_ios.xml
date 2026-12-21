@@ -700,7 +700,7 @@
     <string name="review_low_scoring_photos_lowest_first">कम स्कोर वाली फ़ोटो देखें, सबसे कम पहले</string>
     <string name="review_media_in_chat_albums">चैट एल्बम में मीडिया की समीक्षा करें</string>
     <string name="review_now">अभी समीक्षा करें</string>
-    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">एक बार में एक फ़ोटो देखें. हटाने के लिए बाईं ओर स्वाइप करें, रखने के लिए दाईं ओर, या किसी एल्बम में डालने के लिए ऊपर की ओर, और गलती से किए गए किसी भी बदलाव को पूर्ववत करें.</string>
+    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">फ़ोटो को हटाने के लिए चिह्नित करने के लिए बाएँ, रखने के लिए दाएँ या एल्बम चुनने के लिए ऊपर स्वाइप करें। आपकी पुष्टि के बिना कुछ भी नहीं हटेगा।</string>
     <string name="review_photos_and_videos_taken_on_or_before_a_date">किसी तारीख़ को या उससे पहले ली गई फ़ोटो और वीडियो देखें</string>
     <string name="review_photos_from_a_specific_album">किसी ख़ास एल्बम की फ़ोटो देखें</string>
     <string name="review_progress">समीक्षा की प्रगति</string>

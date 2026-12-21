@@ -38,7 +38,9 @@ struct SessionCompletionView: View {
         .toolbar(.hidden, for: .tabBar)
         .happyPathCelebration(isPresented: $isCelebrating, statLine: celebrationStatLine)
         .task(id: viewModel.pendingDeletionIds) {
-            deletionReviewAssets = await viewModel.fetchPendingDeletionAssets()
+            let summaries = await viewModel.fetchPendingDeletionAssets()
+            guard !Task.isCancelled else { return }
+            deletionReviewAssets = summaries
         }
         .sheet(isPresented: $showDeletionReview) {
             BatchDeletionReviewSheet(
@@ -92,9 +94,9 @@ struct SessionCompletionView: View {
                 SessionStatRow(icon: "checkmark", color: Color.success, label: "Kept", value: Self.items(stats.keptCount))
                 SessionStatRow(icon: "folder", color: .blue, label: "Added to albums", value: Self.items(stats.organizedCount))
                 SessionStatRow(icon: "forward.fill", color: .gray, label: "Skipped", value: Self.items(stats.skippedCount))
-                if viewModel.deletionCommitted, stats.deletedBytes > 0 {
+                if viewModel.committedDeletionBytes > 0 {
                     SessionStatRow(icon: "internaldrive", color: Color.success, label: "Moved to Recently Deleted",
-                            value: stats.deletedBytes.formattedFileSize)
+                            value: viewModel.committedDeletionBytes.formattedFileSize)
                 }
             }
             .glassCard()
@@ -131,7 +133,7 @@ struct SessionCompletionView: View {
                 // both the sharer and the person receiving it. `celebrationStatLine`
                 // also covers "reviewed N items", which is the right line for
                 // the prompt but the wrong one for a store link.
-                if viewModel.deletionCommitted, stats.deletedCount > 0 {
+                if viewModel.committedDeletionCount > 0 {
                     ShareLink(item: AppStoreLinks.shareMessage(statLine: celebrationStatLine)) {
                         Label("Share TidyByte", systemImage: "square.and.arrow.up")
                             .font(.subheadline.weight(.semibold))
@@ -156,8 +158,8 @@ struct SessionCompletionView: View {
                 recordSessionSuccess()
             }
         }
-        .onChange(of: viewModel.deletionCommitted) { _, committed in
-            if committed {
+        .onChange(of: isFinished) { _, finished in
+            if finished {
                 recordSessionSuccess()
             }
         }
@@ -199,20 +201,20 @@ struct SessionCompletionView: View {
         // replaces: a failed commit leaves the pending set intact, so
         // re-running the commit is the correct recovery.
         .safeAreaInset(edge: .top, spacing: 0) {
-            if let message = viewModel.deletionErrorMessage {
+            if let failure = viewModel.deletionFailure {
                 ToolErrorBanner(
                     // Already localized at the source: the view model builds it
                     // with `L10n.format` and appends the system's
                     // `localizedDescription`. It is final text, so it renders
                     // verbatim: a lookup would miss, and `Text` would apply
                     // Markdown to a file name inside the system's sentence.
-                    message: .runtimeText(message),
+                    message: .runtimeText(failure.message),
                     title: .key("Deletion Error"),
                     onRetry: {
-                        viewModel.deletionErrorMessage = nil
-                        Task { await viewModel.commitDeletions() }
+                        viewModel.deletionFailure = nil
+                        Task { await viewModel.commitDeletions(only: failure.ids) }
                     },
-                    onDismiss: { viewModel.deletionErrorMessage = nil }
+                    onDismiss: { viewModel.deletionFailure = nil }
                 )
                 .padding(.horizontal, Spacing.lg)
                 .padding(.vertical, Spacing.sm)
@@ -227,7 +229,7 @@ struct SessionCompletionView: View {
     /// with zero interactions is not a happy path.
     private func recordSessionSuccess() {
         guard !recordedSessionSuccess else { return }
-        guard stats.deletedCount > 0 || stats.keptCount > 0 || stats.organizedCount > 0 else { return }
+        guard viewModel.committedDeletionCount > 0 || stats.keptCount > 0 || stats.organizedCount > 0 else { return }
         recordedSessionSuccess = true
         if HappyPathReporter.recordSessionSuccess(isFinished: isFinished) {
             isCelebrating = true
@@ -235,12 +237,12 @@ struct SessionCompletionView: View {
     }
 
     private var celebrationStatLine: String? {
-        if viewModel.deletionCommitted, stats.deletedCount > 0 {
+        if viewModel.committedDeletionCount > 0 {
             return L10n.format(
                 "cleared %lld item (%@)",
                 fallback: "cleared %lld items (%@)",
-                stats.deletedCount,
-                stats.deletedBytes.formattedFileSize
+                viewModel.committedDeletionCount,
+                viewModel.committedDeletionBytes.formattedFileSize
             )
         }
         let reviewed = stats.keptCount + stats.organizedCount + stats.skippedCount
@@ -327,6 +329,7 @@ struct SessionCompletionView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Review Marked Items")
+                .disabled(viewModel.isDeletingBatch)
 
                 Button {
                     showDeletionReview = true
@@ -382,8 +385,9 @@ struct SessionCompletionView: View {
     private var deletionStatRow: some View {
         if viewModel.hasPendingDeletions {
             SessionStatRow(icon: "trash", color: .orange, label: "Marked for deletion", value: Self.items(pendingCount))
-        } else {
-            SessionStatRow(icon: "trash", color: Color.destructive, label: "Deleted", value: Self.items(stats.deletedCount))
+        }
+        if !viewModel.hasPendingDeletions || viewModel.committedDeletionCount > 0 {
+            SessionStatRow(icon: "trash", color: Color.destructive, label: "Deleted", value: Self.items(viewModel.committedDeletionCount))
         }
     }
 }
@@ -450,7 +454,7 @@ private struct BatchDeletionReviewSheet: View {
     init(viewModel: SwipeSessionViewModel, assets: [AssetSummary]) {
         self.viewModel = viewModel
         self.assets = assets
-        _markedForDeletion = State(initialValue: Set(viewModel.pendingDeletionIds))
+        _markedForDeletion = State(initialValue: viewModel.reviewedDeletionIDs(in: assets))
     }
 
     private var selectedBytes: Int64 {
@@ -513,9 +517,13 @@ private struct BatchDeletionReviewSheet: View {
                         }
                         .font(.subheadline.weight(.semibold))
                         Button(role: .destructive) {
-                            applySelection()
+                            let selection = markedForDeletion.intersection(viewModel.reviewedDeletionIDs(in: assets))
                             dismiss()
-                            Task { await viewModel.commitDeletions() }
+                            Task {
+                                guard !viewModel.isDeletingBatch else { return }
+                                applySelection()
+                                await viewModel.commitDeletions(only: selection)
+                            }
                         } label: {
                             Text(L10n.format("Delete %lld item", fallback: "Delete %lld items", markedForDeletion.count))
                                 .font(.headline)
@@ -546,9 +554,6 @@ private struct BatchDeletionReviewSheet: View {
                     startIndex: assets.firstIndex { $0.id == asset.id } ?? 0,
                     photoService: viewModel.photoService
                 )
-            }
-            .onAppear {
-                markedForDeletion = Set(viewModel.pendingDeletionIds)
             }
         }
     }

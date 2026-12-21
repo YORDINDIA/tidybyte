@@ -1,6 +1,5 @@
 {
   "ar": {
-    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "راجع صورة واحدة في كل مرة. اسحب يمينًا للحذف، أو يسارًا للاحتفاظ، أو لأعلى لوضعها في ألبوم. يمكنك التراجع عن أي خطأ.",
     "%@ with TidyByte — a private, on-device photo cleanup app. %@": "%1$s باستخدام TidyByte: تطبيق خاص لتنظيف الصور على جهازك. %2$s",
     "Can't reach the size limit — kept original": "تعذّر الوصول إلى حد الحجم، تم الاحتفاظ بالأصل",
     "Copy saved (%@) — original kept": "تم حفظ النسخة (%s)، تم الاحتفاظ بالأصل",
@@ -10,7 +9,6 @@
     "Still adding — please wait a moment and try again.": "جارٍ الإضافة، انتظر لحظة وحاول مرة أخرى."
   },
   "he": {
-    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "סקור תמונה אחת בכל פעם. החלק ימינה כדי למחוק, שמאלה כדי לשמור, או למעלה כדי לשייך אותה לאלבום. אפשר לבטל כל טעות.",
     "%@ with TidyByte — a private, on-device photo cleanup app. %@": "%1$s עם TidyByte: אפליקציה פרטית לניקוי תמונות, על המכשיר. %2$s",
     "Can't reach the size limit — kept original": "לא ניתן להגיע למגבלת הגודל, נשמר המקורי",
     "Copy saved (%@) — original kept": "העותק נשמר (%s), נשמר המקורי",
@@ -26,7 +24,6 @@
     "Detected by file name heuristics — may include some camera photos": "Detectadas por heurística del nombre de archivo: pueden incluir algunas fotos de cámara",
     "No savings — kept original": "Sin ahorro: se conservó el original",
     "Original kept — both versions in your library": "Original conservado: ambas versiones están en tu fototeca",
-    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "Revisa una foto a la vez. Desliza a la izquierda para eliminarla, a la derecha para conservarla o hacia arriba para guardarla en un álbum, y deshaz cualquier error.",
     "Still adding — please wait a moment and try again.": "Aún añadiendo. Espera un momento e inténtalo de nuevo."
   },
   "fr": {
@@ -36,7 +33,6 @@
     "Detected by file name heuristics — may include some camera photos": "Détectées par heuristique sur le nom du fichier : peuvent inclure des photos prises avec l'appareil photo",
     "No savings — kept original": "Aucune économie : original conservé",
     "Original kept — both versions in your library": "Original conservé : les deux versions sont dans votre photothèque",
-    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "Examinez une photo à la fois. Balayez vers la gauche pour supprimer, vers la droite pour garder, ou vers le haut pour la ranger dans un album, et annulez en cas d'erreur.",
     "Still adding — please wait a moment and try again.": "Ajout en cours. Patientez un instant et réessayez."
   },
   "de": {
@@ -46,7 +42,6 @@
     "Detected by file name heuristics — may include some camera photos": "Anhand von Dateinamen-Heuristiken erkannt: kann einige Kamerafotos enthalten",
     "No savings — kept original": "Keine Einsparung: Original behalten",
     "Original kept — both versions in your library": "Original behalten: beide Versionen sind in deiner Mediathek",
-    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "Prüfe ein Foto nach dem anderen. Wische nach links, um zu löschen, nach rechts, um zu behalten, oder nach oben, um es in ein Album abzulegen, und mache Fehler rückgängig.",
     "Still adding — please wait a moment and try again.": "Wird noch hinzugefügt. Warte einen Moment und versuche es erneut."
   },
   "pt-BR": {
@@ -56,7 +51,6 @@
     "Detected by file name heuristics — may include some camera photos": "Detectadas por heurística de nome de arquivo: podem incluir algumas fotos da câmera",
     "No savings — kept original": "Sem economia: original mantido",
     "Original kept — both versions in your library": "Original mantido: as duas versões estão na sua biblioteca",
-    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "Revise uma foto por vez. Deslize para a esquerda para apagar, para a direita para manter, ou para cima para arquivá-la em um álbum, e desfaça qualquer engano.",
     "Still adding — please wait a moment and try again.": "Ainda adicionando. Aguarde um momento e tente novamente."
   },
   "it": {
@@ -66,7 +60,6 @@
     "Detected by file name heuristics — may include some camera photos": "Rilevate tramite euristica sul nome del file: possono includere foto della fotocamera",
     "No savings — kept original": "Nessun risparmio: originale conservato",
     "Original kept — both versions in your library": "Originale conservato: entrambe le versioni sono nella tua libreria",
-    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "Esamina una foto alla volta. Scorri a sinistra per eliminarla, a destra per tenerla o verso l'alto per archiviarla in un album, e annulla qualsiasi errore.",
     "Still adding — please wait a moment and try again.": "Aggiunta in corso. Attendi un momento e riprova."
   },
   "ja": {
@@ -94,7 +87,6 @@
     "Detected by file name heuristics — may include some camera photos": "通过文件名推测检测：可能包含一些相机拍摄的照片",
     "No savings — kept original": "无节省：已保留原件",
     "Original kept — both versions in your library": "原件已保留：两个版本都在你的图库中",
-    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "一次查看一张照片。向左滑动删除，向右滑动保留，向上滑动归入相簿，误操作也可以撤销。",
     "Still adding — please wait a moment and try again.": "仍在添加中。请稍等片刻后重试。"
   },
   "ru": {
@@ -104,7 +96,6 @@
     "Detected by file name heuristics — may include some camera photos": "Определено по имени файла: может включать фото с камеры",
     "No savings — kept original": "Без экономии: оригинал сохранен",
     "Original kept — both versions in your library": "Оригинал сохранен: обе версии в вашей медиатеке",
-    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "Просматривайте фото по одному. Смахните влево, чтобы удалить, вправо, чтобы оставить, или вверх, чтобы поместить в альбом, а любую ошибку можно отменить.",
     "Sign in, pick the photos and videos to check, and TidyByte finds duplicates, blurry shots, screenshots, and large videos. TidyByte connects to Google only after you sign in here, and reads only the items you pick. Nothing goes to a TidyByte server.": "Войдите, выберите фото и видео для проверки, и TidyByte найдет дубликаты, размытые снимки, скриншоты и большие видео. TidyByte подключается к Google только после входа здесь и читает только выбранные вами объекты. Ничего не отправляется на сервер TidyByte.",
     "Still adding — please wait a moment and try again.": "Еще добавляется. Подождите немного и повторите попытку.",
     "Time window: photos taken this close together count as similar. Higher blur sensitivity flags more photos. Broad sorting puts more photos in categories, with more mistakes.": "Временное окно: снимки, сделанные с таким интервалом, считаются похожими. Чем выше чувствительность к размытию, тем больше фото отмечается. Широкая сортировка относит больше фото к категориям, но и ошибок больше."
@@ -116,7 +107,6 @@
     "Detected by file name heuristics — may include some camera photos": "फ़ाइल नाम के अनुमान से पहचाना गया, इसमें कुछ कैमरा फ़ोटो भी शामिल हो सकती हैं",
     "No savings — kept original": "कोई बचत नहीं, मूल रखा गया",
     "Original kept — both versions in your library": "मूल रखा गया, आपकी लाइब्रेरी में दोनों वर्शन हैं",
-    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "एक बार में एक फ़ोटो देखें. हटाने के लिए बाईं ओर स्वाइप करें, रखने के लिए दाईं ओर, या किसी एल्बम में डालने के लिए ऊपर की ओर, और गलती से किए गए किसी भी बदलाव को पूर्ववत करें.",
     "Still adding — please wait a moment and try again.": "अभी जोड़ा जा रहा है, कृपया एक पल रुकें और फिर से प्रयास करें.",
     "%lld of %lld": "%2$d में से %1$d",
     "%lld of %lld reviewed": "%2$d में से %1$d की समीक्षा हो गई"
@@ -128,7 +118,6 @@
     "Detected by file name heuristics — may include some camera photos": "ফাইলের নাম বিশ্লেষণ করে শনাক্ত, কিছু ক্যামেরার ফটোও থাকতে পারে",
     "No savings — kept original": "কোনও সঞ্চয় নেই, মূল রাখা হয়েছে",
     "Original kept — both versions in your library": "মূল রাখা হয়েছে, দুইটি ভার্সনই আপনার লাইব্রেরিতে আছে",
-    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "একবারে একটি ফটো দেখুন. মুছতে বাঁদিকে সোয়াইপ করুন, রাখতে ডানদিকে, বা কোনও অ্যালবামে রাখতে উপরে, আর ভুলে কিছু হলে আনডু করতে পারবেন.",
     "Still adding — please wait a moment and try again.": "এখনও যোগ করা হচ্ছে, একটু অপেক্ষা করে আবার চেষ্টা করুন.",
     "%lld of %lld": "%2$d-এর মধ্যে %1$d",
     "%lld of %lld reviewed": "%2$d-এর মধ্যে %1$d দেখা হয়েছে"
@@ -140,7 +129,6 @@
     "Detected by file name heuristics — may include some camera photos": "கோப்புப் பெயரின் ஊகத்தால் கண்டறியப்பட்டது, சில கேமரா புகைப்படங்களும் இருக்கலாம்",
     "No savings — kept original": "சேமிப்பு இல்லை, மூலம் வைக்கப்பட்டது",
     "Original kept — both versions in your library": "மூலம் வைக்கப்பட்டது, இரண்டு பதிப்புகளும் உங்கள் நூலகத்தில் உள்ளன",
-    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "ஒரு நேரத்தில் ஒரு புகைப்படத்தைப் பாருங்கள். நீக்க இடது பக்கம், வைத்திருக்க வலது பக்கம், ஆல்பத்தில் சேர்க்க மேல் பக்கம் ஸ்வைப் செய்யுங்கள். தவறுதலாகச் செய்த எதையும் மீளச் செய்யுங்கள்.",
     "Still adding — please wait a moment and try again.": "இன்னும் சேர்க்கிறது, சிறிது நேரம் காத்திருந்து மீண்டும் முயற்சிக்கவும்.",
     "%lld of %lld": "%2$d-இல் %1$d",
     "%lld of %lld reviewed": "%2$d-இல் %1$d பார்க்கப்பட்டது"
@@ -152,7 +140,6 @@
     "Detected by file name heuristics — may include some camera photos": "ఫైల్ పేరు ఆధారంగా అంచనా వేయబడింది, కొన్ని కెమెరా ఫోటోలు ఉండవచ్చు",
     "No savings — kept original": "పొదుపు లేదు, అసలైనది ఉంచబడింది",
     "Original kept — both versions in your library": "అసలైనది ఉంచబడింది, రెండు వెర్షన్లు మీ లైబ్రరీలో ఉన్నాయి",
-    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "ఒకసారి ఒక ఫోటోను సమీక్షించండి. తొలగించడానికి ఎడమవైపు, ఉంచడానికి కుడివైపు, లేదా ఆల్బమ్లో చేర్చడానికి పైకి స్వైప్ చేయండి. పొరపాట్లను అన్డూ చేయవచ్చు.",
     "Still adding — please wait a moment and try again.": "ఇంకా జోడిస్తోంది, కొద్దిసేపు ఆగి మళ్లీ ప్రయత్నించండి.",
     "%lld of %lld": "%2$dలో %1$d",
     "%lld of %lld reviewed": "%2$dలో %1$d సమీక్షించబడింది"
@@ -164,7 +151,6 @@
     "Detected by file name heuristics — may include some camera photos": "फाइल नावाच्या अंदाजावरून ओळखले, त्यात काही कॅमेरा फोटो असू शकतात",
     "No savings — kept original": "बचत नाही, मूळ ठेवले",
     "Original kept — both versions in your library": "मूळ ठेवले, दोन्ही आवृत्त्या तुमच्या लायब्ररीत आहेत",
-    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "एका वेळी एक फोटो पहा. हटवण्यासाठी डावीकडे, ठेवण्यासाठी उजवीकडे किंवा अल्बममध्ये ठेवण्यासाठी वर स्वाइप करा, आणि चुकून केलेले काहीही पूर्ववत करा.",
     "Still adding — please wait a moment and try again.": "अजून जोडत आहे, कृपया थोडा वेळ थांबा आणि पुन्हा प्रयत्न करा.",
     "%lld of %lld": "%2$d पैकी %1$d",
     "%lld of %lld reviewed": "%2$d पैकी %1$d पुनरावलोकन केले",
@@ -177,7 +163,6 @@
     "Detected by file name heuristics — may include some camera photos": "ફાઇલ નામના અંદાજ પરથી ઓળખાયું, તેમાં થોડા કૅમેરા ફોટા હોઈ શકે છે",
     "No savings — kept original": "બચત નથી, મૂળ રાખ્યું",
     "Original kept — both versions in your library": "મૂળ રાખ્યું, બંને આવૃત્તિ તમારી લાઇબ્રેરીમાં છે",
-    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "એક સમયે એક ફોટો જુઓ. કાઢી નાખવા માટે ડાબે, રાખવા માટે જમણે અથવા આલ્બમમાં મૂકવા માટે ઉપર સ્વાઇપ કરો, અને ભૂલથી કંઈ કરી નાખ્યું હોય તો પાછું લાવો.",
     "Still adding — please wait a moment and try again.": "હજી ઉમેરી રહ્યાં છીએ, થોડી વાર રાહ જુઓ અને ફરી પ્રયાસ કરો.",
     "%lld of %lld": "%2$d માંથી %1$d",
     "%lld of %lld reviewed": "%2$d માંથી %1$d સમીક્ષા કરેલા",
@@ -190,7 +175,6 @@
     "Detected by file name heuristics — may include some camera photos": "ಫೈಲ್ ಹೆಸರಿನ ಅಂದಾಜಿನಿಂದ ಪತ್ತೆಯಾಗಿದೆ, ಇದರಲ್ಲಿ ಕೆಲವು ಕ್ಯಾಮೆರಾ ಫೋಟೋಗಳು ಇರಬಹುದು",
     "No savings — kept original": "ಉಳಿತಾಯ ಇಲ್ಲ, ಮೂಲ ಇರಿಸಲಾಗಿದೆ",
     "Original kept — both versions in your library": "ಮೂಲ ಇರಿಸಲಾಗಿದೆ, ಎರಡೂ ಆವೃತ್ತಿಗಳು ನಿಮ್ಮ ಲೈಬ್ರರಿಯಲ್ಲಿವೆ",
-    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "ಒಂದು ಬಾರಿಗೆ ಒಂದು ಫೋಟೋವನ್ನು ಪರಿಶೀಲಿಸಿ. ಅಳಿಸಲು ಎಡಕ್ಕೆ, ಇರಿಸಲು ಬಲಕ್ಕೆ, ಅಥವಾ ಆಲ್ಬಮ್ಗೆ ಸೇರಿಸಲು ಮೇಲಕ್ಕೆ ಸ್ವೈಪ್ ಮಾಡಿ. ತಪ್ಪುಗಳನ್ನು ಹಿಂತಿರುಗಿಸಬಹುದು.",
     "Still adding — please wait a moment and try again.": "ಇನ್ನೂ ಸೇರಿಸುತ್ತಿದೆ, ಸ್ವಲ್ಪ ಕಾಯಿರಿ ಮತ್ತು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
     "%lld of %lld": "%2$d ರಲ್ಲಿ %1$d",
     "%lld of %lld reviewed": "%2$d ರಲ್ಲಿ %1$d ಪರಿಶೀಲಿಸಲಾಗಿದೆ",
@@ -203,7 +187,6 @@
     "Detected by file name heuristics — may include some camera photos": "ഫയൽ പേരിന്റെ ഊഹത്തിൽ നിന്ന് കണ്ടെത്തിയത്, ഇതിൽ ചില ക്യാമറ ഫോട്ടോകൾ ഉണ്ടാകാം",
     "No savings — kept original": "ലാഭമില്ല, ഒറിജിനൽ നിലനിർത്തി",
     "Original kept — both versions in your library": "ഒറിജിനൽ നിലനിർത്തി, രണ്ട് പതിപ്പുകളും നിങ്ങളുടെ ലൈബ്രറിയിലുണ്ട്",
-    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "ഒരു സമയത്ത് ഒരു ഫോട്ടോ പരിശോധിക്കുക. ഇല്ലാതാക്കാൻ ഇടത്തോട്ട്, നിലനിർത്താൻ വലത്തോട്ട്, അല്ലെങ്കിൽ ആൽബത്തിൽ ചേർക്കാൻ മുകളിലോട്ട് സ്വൈപ്പ് ചെയ്യുക. തെറ്റുകൾ പഴയപടിയാക്കാം.",
     "Still adding — please wait a moment and try again.": "ഇപ്പോഴും ചേർക്കുന്നു, ഒരു നിമിഷം കാത്തിരുന്ന് വീണ്ടും ശ്രമിക്കുക.",
     "%lld of %lld": "%2$d-ൽ %1$d",
     "%lld of %lld reviewed": "%2$d-ൽ %1$d പരിശോധിച്ചു",
@@ -216,7 +199,6 @@
     "Detected by file name heuristics — may include some camera photos": "ਫ਼ਾਈਲ ਨਾਮ ਦੇ ਅੰਦਾਜ਼ੇ ਤੋਂ ਪਛਾਣਿਆ, ਇਸ ਵਿੱਚ ਕੁਝ ਕੈਮਰਾ ਫ਼ੋਟੋਆਂ ਹੋ ਸਕਦੀਆਂ ਹਨ",
     "No savings — kept original": "ਕੋਈ ਬਚਤ ਨਹੀਂ, ਅਸਲੀ ਰੱਖੀ",
     "Original kept — both versions in your library": "ਅਸਲੀ ਰੱਖੀ, ਦੋਵੇਂ ਰੂਪ ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਹਨ",
-    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "ਇੱਕ ਵਾਰ ਵਿੱਚ ਇੱਕ ਫ਼ੋਟੋ ਵੇਖੋ. ਮਿਟਾਉਣ ਲਈ ਖੱਬੇ, ਰੱਖਣ ਲਈ ਸੱਜੇ ਜਾਂ ਐਲਬਮ ਵਿੱਚ ਪਾਉਣ ਲਈ ਉੱਪਰ ਸਵਾਈਪ ਕਰੋ, ਅਤੇ ਗਲਤੀ ਨਾਲ ਕੀਤਾ ਕੁਝ ਵੀ ਵਾਪਸ ਲਵੋ.",
     "Still adding — please wait a moment and try again.": "ਹਾਲੇ ਸ਼ਾਮਲ ਕਰ ਰਹੇ ਹਾਂ, ਕਿਰਪਾ ਕਰਕੇ ਥੋੜ੍ਹੀ ਦੇਰ ਉਡੀਕੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ.",
     "%lld of %lld": "%2$d ਵਿੱਚੋਂ %1$d",
     "%lld of %lld reviewed": "%2$d ਵਿੱਚੋਂ %1$d ਦੀ ਸਮੀਖਿਆ ਹੋਈ",

@@ -749,7 +749,7 @@
     <string name="review_low_scoring_photos_lowest_first">Esamina le foto con il punteggio più basso, partendo dalle peggiori</string>
     <string name="review_media_in_chat_albums">Esamina i contenuti negli album chat</string>
     <string name="review_now">Esamina ora</string>
-    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">Esamina una foto alla volta. Scorri a sinistra per eliminarla, a destra per tenerla o verso l\'alto per archiviarla in un album, e annulla qualsiasi errore.</string>
+    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">Scorri a sinistra per segnare la foto da eliminare, a destra per tenerla o in alto per scegliere un album. Nulla viene eliminato finché non confermi.</string>
     <string name="review_photos_and_videos_taken_on_or_before_a_date">Esamina foto e video scattati a una data o prima</string>
     <string name="review_photos_from_a_specific_album">Esamina le foto di un album specifico</string>
     <string name="review_progress">Avanzamento esame</string>

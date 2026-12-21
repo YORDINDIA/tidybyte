@@ -51,7 +51,6 @@ enum AppDestination: String, CaseIterable, Identifiable {
         "monitor": "Monitor",
         "systemJunk": "System Junk",
         "developer": "Developer",
-        "largeFiles": "Large & Old Files",
         "duplicates": "Duplicates",
         "screenshots": "Screenshots",
         "media": "Photos & Media",
@@ -59,6 +58,7 @@ enum AppDestination: String, CaseIterable, Identifiable {
     ]
 
     private func scanDestinationTitle(language: AppLanguage?) -> String? {
+        if self == .largeFiles { return L10n.string("Large & Old Files", language: language) }
         if let tool = SlaneTool(rawValue: rawValue) {
             return L10n.string(tool.titleKey, language: language)
         }

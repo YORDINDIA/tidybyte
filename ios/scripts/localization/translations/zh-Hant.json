@@ -562,7 +562,7 @@
     "Review low-scoring photos, lowest first": "檢視評分最低的照片，從最低的開始",
     "Review media in chat albums": "檢視聊天相簿中的媒體",
     "Review now": "立即檢視",
-    "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "一次檢視一張照片。向左滑動可標記為刪除，向右滑動可保留，向上滑動可加入相簿。不小心滑錯時也能復原。",
+    "Review one photo at a time. Swipe left to mark it for deletion, right to keep it, or up to choose an album. Nothing is deleted until you confirm.": "向左滑動標記要刪除的照片，向右滑動保留，向上滑動選擇相簿。確認後才會刪除。",
     "Review photos and videos taken on or before a date": "檢視在某日期當天或之前拍攝的照片和影片",
     "Review photos from a specific album": "檢視特定相簿中的照片",
     "Review progress": "檢視進度",

@@ -62,6 +62,16 @@ final class RecoveryResultsTests: XCTestCase {
         }
     }
 
+    func testSwipeGuideReflectsExistingAccessInsteadOfPromisingAnotherPrompt() {
+        for state in [PhotoPermissionState.authorized, .limited, .denied, .restricted] {
+            let page = OnboardingView.accessPage(for: state)
+            XCTAssertEqual(page.title, state.presentation.title)
+            XCTAssertEqual(page.message, state.presentation.message)
+            XCTAssertNotEqual(state.presentation.action, .requestPermission)
+        }
+        XCTAssertEqual(OnboardingView.accessPage(for: .notDetermined).title, L10n.string("Access to Your Photos"))
+    }
+
     func testSwipeGuidePublishesTheAnsweredPermissionAndItsSettingsLabel() async {
         let states: [(PHAuthorizationStatus, String)] = [(.notDetermined, "Not Asked Yet"), (.limited, "Limited Access"),
                                                          (.authorized, "Full Access"), (.denied, "Denied"), (.restricted, "Restricted")]

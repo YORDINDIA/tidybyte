@@ -65,7 +65,7 @@ final class SwipeSessionViewModel {
     /// Separate from `errorMessage` so the completion screen's delete-confirmation
     /// alert doesn't collide with the still-mounted SwipeSessionView error alert
     /// (two `.alert(isPresented:)` bound to the same flag fight over presentation).
-    var deletionErrorMessage: String?
+    var deletionFailure: (message: String, ids: Set<String>)?
     var allPhotosAlreadySwiped: Bool = false
     var isPerformingMutation = false
     var pendingDeletionIds: [String] = []
@@ -82,8 +82,8 @@ final class SwipeSessionViewModel {
     /// deleted, across all commit attempts. `sessionStats` stays optimistic
     /// while a batch is pending; these replace it at commit/discard time so a
     /// partial failure can neither double-count nor wipe earlier successes.
-    private var committedDeletionCount = 0
-    private var committedDeletionBytes: Int64 = 0
+    private(set) var committedDeletionCount = 0
+    private(set) var committedDeletionBytes: Int64 = 0
 
     /// True when deletions are awaiting commit. Gates exits from the session and
     /// completion flow so pending deletions are never dropped silently (SWIPE-02).
@@ -492,6 +492,12 @@ final class SwipeSessionViewModel {
         return pendingDeletionAssets
     }
 
+    /// The review sheet can have fewer summaries than pending marks when access changes.
+    /// Only visible, still-marked items can be selected for this confirmation.
+    func reviewedDeletionIDs(in summaries: [AssetSummary]) -> Set<String> {
+        Set(pendingDeletionIds).intersection(summaries.map(\.id))
+    }
+
     /// Removes the given IDs from the pending deletion batch without marking them as skipped.
     func applyDeletionReview(keeping keptIds: Set<String>) {
         guard !keptIds.isEmpty else { return }
@@ -506,6 +512,9 @@ final class SwipeSessionViewModel {
         guard !removedIds.isEmpty else { return }
         forget(removedIds, matching: .marked)
         pendingDeletionIds.removeAll { removedIds.contains($0) }
+        if let failure = deletionFailure, !failure.ids.isDisjoint(with: removedIds) {
+            deletionFailure = nil
+        }
         undoStack.removeAll { $0.decision == .deleted && removedIds.contains($0.asset.id) }
     }
 
@@ -781,15 +790,18 @@ final class SwipeSessionViewModel {
         upsertSwipeRecord(assetId: clipId, decision: .kept)
     }
 
-    func commitDeletions() async {
+    func commitDeletions(only reviewed: Set<String>? = nil) async {
+        guard !isDeletingBatch else { return }
         // A saved deck's marks can change in another deck while this one waits:
         // a keep there clears the mark here. Delete only what is still marked.
         if let deckKey {
             let stillMarked = SwipeDeckStore.markedIds(deckKey: deckKey, context: modelContext)
             applyDeletionReview(keeping: Set(pendingDeletionIds).subtracting(stillMarked))
         }
-        guard !pendingDeletionIds.isEmpty, !isDeletingBatch else { return }
+        let batch = reviewed.map { selected in pendingDeletionIds.filter(selected.contains) } ?? pendingDeletionIds
+        guard !batch.isEmpty else { return }
         isDeletingBatch = true
+        deletionFailure = nil
         // Sizes come from the in-memory session assets (no re-fetch): only ids
         // the library confirms as deleted are counted, so assets that vanished
         // externally before commit can't overstate "Storage Freed" (SWIPE-08).
@@ -799,9 +811,9 @@ final class SwipeSessionViewModel {
         let sizeById = pendingDeletionSizeById
         // Ids this batch sends. A swipe made while the request is in flight
         // joins `pendingDeletionIds` and must survive the success path.
-        let requestedIds = Set(pendingDeletionIds)
+        let requestedIds = Set(batch)
         do {
-            let result = try await photoService.deleteAssets(identifiers: pendingDeletionIds)
+            let result = try await photoService.deleteAssets(identifiers: batch)
             let confirmedIds = result.deletedIds
             let freedBytes = confirmedIds.reduce(Int64(0)) { sum, id in sum + (sizeById[id] ?? 0) }
             committedDeletionCount += confirmedIds.count
@@ -813,10 +825,6 @@ final class SwipeSessionViewModel {
                 pendingDeletionSizeById.removeValue(forKey: id)
                 pendingDeletionAssetById.removeValue(forKey: id)
             }
-            // Replace the optimistic per-swipe tally with the exact one. Swipes
-            // still pending after the commit stay in the tally.
-            sessionStats.deletedCount = committedDeletionCount + pendingDeletionIds.count
-            sessionStats.deletedBytes = committedDeletionBytes + pendingDeletionBytes
             HapticHelper.notification(.success)
         } catch is CancellationError {
             // A cancel is not a failure: nothing was deleted, so stay quiet
@@ -830,9 +838,7 @@ final class SwipeSessionViewModel {
                 let succeededIds = result.removedIds
                 // Bytes from the pre-delete size map — a post-delete fetch of
                 // these ids is empty (they are gone), which is what inflated
-                // pendingDeletionBytes before (B6). sessionStats stays as-is:
-                // swipeLeft already counted every pending id optimistically,
-                // so succeeded ids are covered; a retry or discard resolves.
+                // pendingDeletionBytes before (B6).
                 // Like the success path, only pre-delete-existing ids count —
                 // externally-vanished ids clear from pending but add no bytes.
                 let confirmedSucceeded = result.deletedIds
@@ -845,26 +851,36 @@ final class SwipeSessionViewModel {
                     pendingDeletionSizeById.removeValue(forKey: id)
                     pendingDeletionAssetById.removeValue(forKey: id)
                 }
-                deletionCommitted = pendingDeletionIds.isEmpty
+                deletionCommitted = requestedIds.isDisjoint(with: pendingDeletionIds)
                 // The per-item retry may have cleared the batch entirely —
                 // that's success, not an error.
-                handled = pendingDeletionIds.isEmpty
+                handled = deletionCommitted
                 if handled { HapticHelper.notification(.success) }
             }
             // "Don't Allow" is the user's choice, not a failure: the pending
             // list stays so they can confirm again.
             if !handled, case .userDeclined = error { handled = true }
             if !handled {
-                deletionErrorMessage = Self.deletionFailureMessage(count: pendingDeletionIds.count, error: error)
+                recordDeletionFailure(error, requested: requestedIds)
             }
         } catch {
-            deletionErrorMessage = Self.deletionFailureMessage(count: pendingDeletionIds.count, error: error)
+            recordDeletionFailure(error, requested: requestedIds)
         }
+        // A partial result may also contain items already absent from Photos.
+        sessionStats.deletedCount = committedDeletionCount + pendingDeletionIds.count
+        sessionStats.deletedBytes = committedDeletionBytes + pendingDeletionBytes
         // Deleted photos leave every saved deck; the rest stay marked.
         if deckKey != nil {
             SwipeDeckStore.removeEverywhere(assetIds: requestedIds.subtracting(pendingDeletionIds), context: modelContext)
         }
         isDeletingBatch = false
+    }
+
+    /// Retrying a reviewed batch must never include unreviewed or newly marked items.
+    private func recordDeletionFailure(_ error: Error, requested: Set<String>) {
+        let remaining = requested.intersection(pendingDeletionIds)
+        guard !remaining.isEmpty else { return }
+        deletionFailure = (Self.deletionFailureMessage(count: remaining.count, error: error), remaining)
     }
 
     /// One place for the failure copy, so the two catch paths above cannot
@@ -880,6 +896,7 @@ final class SwipeSessionViewModel {
     }
 
     func discardPendingDeletions() {
+        deletionFailure = nil
         // Pending deletions have no swipe records, only the saved deck's marks,
         // which go with them. Deletions the library already confirmed stay in
         // the stats; only the optimistic pending tally goes.

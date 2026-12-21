@@ -12,17 +12,19 @@ extension CleanupModel {
     func startMonitoring() {
         freshnessEpoch += 1
         let epoch = freshnessEpoch
+        let monitoredScope = scope
         let roots = scope.roots
         let includesPhotos = scope.includesPhotos
         let changed: @Sendable () -> Void = { [weak self] in
             Task { @MainActor [weak self] in
-                self?.freshnessDidChange()
+                guard let self, self.freshnessEpoch == epoch, self.scope == monitoredScope else { return }
+                self.freshnessDidChange()
             }
         }
         Task.detached(priority: .utility) {
             let monitor = CleanupFreshnessMonitor(roots: roots, includesPhotos: includesPhotos, changed: changed)
             await MainActor.run {
-                guard epoch == self.freshnessEpoch else {
+                guard epoch == self.freshnessEpoch, self.scope == monitoredScope else {
                     monitor.stop()
                     return
                 }

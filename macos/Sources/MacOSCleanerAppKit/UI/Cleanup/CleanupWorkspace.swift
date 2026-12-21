@@ -107,7 +107,7 @@ struct MediaWorkspace: View {
     }
 
     @ViewBuilder private var photoPermissionBanners: some View {
-        if model.photoAuthorizationState == .limited {
+        if model.scope.includesPhotos && model.photoAuthorizationState == .limited {
             Section {
                 LimitedPhotosAccessBanner(onOpenSettings: { PermissionLinks.openPhotos() })
             }
@@ -290,6 +290,8 @@ struct CleanupScopeView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var showsPicker = false
     @State private var requestedRoot: URL?
+    @State private var folderError: String?
+    @State private var isGranting = false
     @State private var scope: ReviewScope
     @State private var showsPhotosDeniedAlert = false
 
@@ -300,18 +302,13 @@ struct CleanupScopeView: View {
 
     var body: some View {
         VStack {
-            scopeForm
-            HStack {
-                Button(String(localized: "Cancel")) { dismiss() }.keyboardShortcut(.cancelAction)
-                Spacer()
-                Button(String(localized: "Scan")) {
-                    model.scope = scope
-                    model.scan()
-                    dismiss()
-                }
-                .buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
-                .disabled(model.isBusy || (scope.roots.isEmpty && !scope.includesPhotos))
-            }.padding(Spacing.cardPadding)
+            scopeForm.disabled(isGranting)
+            if let folderError {
+                Label(folderError, systemImage: "exclamationmark.triangle")
+                    .foregroundStyle(SemanticScale.warning)
+                    .padding(.horizontal, Spacing.cardPadding)
+            }
+            scopeActions
         }
         .frame(minWidth: 560, minHeight: 480)
         .presentationSizing(.form)
@@ -320,6 +317,7 @@ struct CleanupScopeView: View {
             model.refreshPhotoAuthorizationState()
         }
         .onChange(of: scope.mode) { _, mode in
+            folderError = nil
             scope.roots =
                 mode == .fullMac
                 ? ReviewScope.presetFolders.map { ReviewSafety.userHome.appendingPathComponent($0) } : []
@@ -347,6 +345,24 @@ struct CleanupScopeView: View {
         .fileImporter(isPresented: $showsPicker, allowedContentTypes: [.folder]) { handleFolderImport($0) }
     }
 
+    private var scopeActions: some View {
+        HStack {
+            Button(String(localized: "Cancel")) { dismiss() }.keyboardShortcut(.cancelAction)
+            Spacer()
+            Button(String(localized: "Scan")) {
+                if scope.includesPhotos && model.photoAuthorizationState == .denied {
+                    showsPhotosDeniedAlert = true
+                    return
+                }
+                model.scope = scope
+                model.scan()
+                dismiss()
+            }
+            .buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
+            .disabled(isGranting || model.isBusy || (scope.roots.isEmpty && !scope.includesPhotos))
+        }.padding(Spacing.cardPadding)
+    }
+
     private var scopeForm: some View {
         Form {
             Picker(String(localized: "Mode"), selection: $scope.mode) {
@@ -365,6 +381,18 @@ struct CleanupScopeView: View {
                 ForEach(ReviewScope.presetFolders, id: \.self) { name in
                     presetFolderRow(name)
                 }
+                Text(
+                    String(
+                        localized: """
+                            Full Mac Mode covers these personal folders. It does not scan system \
+                            or application folders. Folder access can be changed in System Settings.
+                            """
+                    )
+                )
+                .foregroundStyle(.secondary)
+            }
+            // A Photos-only first scan can leave the saved scope in Folder Mode.
+            if scope.mode == .fullMac || model.scope.includesPhotos {
                 Toggle(String(localized: "Include System Photos Library"), isOn: $scope.includesPhotos)
                 if scope.includesPhotos && model.photoAuthorizationState == .limited {
                     LimitedPhotosAccessBanner(onOpenSettings: { PermissionLinks.openPhotos() })
@@ -379,15 +407,6 @@ struct CleanupScopeView: View {
                 )
                 .font(.caption)
             }
-            Text(
-                String(
-                    localized: """
-                        Full Mac Mode covers these personal folders. It does not scan system \
-                        or application folders. Folder access can be changed in System Settings.
-                        """
-                )
-            )
-            .foregroundStyle(.secondary)
         }.formStyle(.grouped)
     }
 
@@ -413,10 +432,13 @@ struct CleanupScopeView: View {
         switch result {
         case .success(let url):
             if let requestedRoot, requestedRoot.standardizedFileURL != url.standardizedFileURL {
-                model.error = String(
+                folderError = String(
                     localized: "Choose the \(requestedRoot.lastPathComponent) folder to grant access.")
             } else {
+                folderError = nil
+                isGranting = true
                 Task {
+                    defer { isGranting = false }
                     do {
                         try await model.access.grant(url)
                         if scope.mode == .folder {
@@ -425,11 +447,12 @@ struct CleanupScopeView: View {
                         } else if !scope.roots.contains(url) {
                             scope.roots.append(url)
                         }
-                    } catch { model.error = error.localizedDescription }
+                    } catch { folderError = error.localizedDescription }
                 }
             }
         case .failure(let error):
-            model.error = error.localizedDescription
+            guard (error as? CocoaError)?.code != .userCancelled else { return }
+            folderError = error.localizedDescription
         }
     }
 }

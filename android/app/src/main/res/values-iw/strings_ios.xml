@@ -749,7 +749,7 @@
     <string name="review_low_scoring_photos_lowest_first">סקור תמונות עם ציון נמוך, מהנמוך לגבוה</string>
     <string name="review_media_in_chat_albums">סקור מדיה באלבומי צ\'אט</string>
     <string name="review_now">סקור כעת</string>
-    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">סקור תמונה אחת בכל פעם. החלק ימינה כדי למחוק, שמאלה כדי לשמור, או למעלה כדי לשייך אותה לאלבום. אפשר לבטל כל טעות.</string>
+    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">החליקו ימינה כדי לסמן למחיקה, שמאלה כדי לשמור או למעלה כדי לבחור אלבום. שום דבר לא יימחק עד שתאשרו.</string>
     <string name="review_photos_and_videos_taken_on_or_before_a_date">סקור תמונות וסרטונים שצולמו בתאריך מסוים או לפניו</string>
     <string name="review_photos_from_a_specific_album">סקור תמונות מאלבום מסוים</string>
     <string name="review_progress">התקדמות הסקירה</string>

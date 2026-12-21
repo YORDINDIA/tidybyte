@@ -611,7 +611,7 @@
   "Review low-scoring photos, lowest first": "review_low_scoring_photos_lowest_first",
   "Review media in chat albums": "review_media_in_chat_albums",
   "Review now": "review_now",
-  "Review one photo at a time. Swipe left to delete, right to keep, or up to file it into an album — and undo anything by mistake.": "review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee",
+  "Review one photo at a time. Swipe left to mark it for deletion, right to keep it, or up to choose an album. Nothing is deleted until you confirm.": "review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee",
   "Review photos and videos taken on or before a date": "review_photos_and_videos_taken_on_or_before_a_date",
   "Review photos from a specific album": "review_photos_from_a_specific_album",
   "Review progress": "review_progress",

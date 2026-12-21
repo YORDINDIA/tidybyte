@@ -700,7 +700,7 @@
     <string name="review_low_scoring_photos_lowest_first">తక్కువ స్కోరు ఫోటోలను సమీక్షించండి, అత్యంత తక్కువవి ముందుగా</string>
     <string name="review_media_in_chat_albums">చాట్ ఆల్బమ్లలో మీడియాను సమీక్షించండి</string>
     <string name="review_now">ఇప్పుడే సమీక్షించండి</string>
-    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">ఒకసారి ఒక ఫోటోను సమీక్షించండి. తొలగించడానికి ఎడమవైపు, ఉంచడానికి కుడివైపు, లేదా ఆల్బమ్లో చేర్చడానికి పైకి స్వైప్ చేయండి. పొరపాట్లను అన్డూ చేయవచ్చు.</string>
+    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">తొలగించడానికి గుర్తు పెట్టాలంటే ఎడమకు, ఉంచాలంటే కుడికి లేదా ఆల్బమ్ ఎంచుకోవాలంటే పైకి స్వైప్ చేయండి. మీరు నిర్ధారించే వరకు ఏదీ తొలగించబడదు.</string>
     <string name="review_photos_and_videos_taken_on_or_before_a_date">ఒక తేదీన లేదా అంతకు ముందు తీసిన ఫోటోలు మరియు వీడియోలను సమీక్షించండి</string>
     <string name="review_photos_from_a_specific_album">నిర్దిష్ట ఆల్బమ్ నుండి ఫోటోలను సమీక్షించండి</string>
     <string name="review_progress">సమీక్ష పురోగతి</string>

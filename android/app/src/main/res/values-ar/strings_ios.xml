@@ -896,7 +896,7 @@
     <string name="review_low_scoring_photos_lowest_first">راجع الصور ذات التقييم المنخفض، الأدنى أولًا</string>
     <string name="review_media_in_chat_albums">مراجعة الوسائط في ألبومات الدردشة</string>
     <string name="review_now">المراجعة الآن</string>
-    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">راجع صورة واحدة في كل مرة. اسحب يمينًا للحذف، أو يسارًا للاحتفاظ، أو لأعلى لوضعها في ألبوم. يمكنك التراجع عن أي خطأ.</string>
+    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">اسحب يمينًا لتحديدها للحذف، أو يسارًا للاحتفاظ بها، أو لأعلى لاختيار ألبوم. لن تُحذف أي صورة قبل تأكيدك.</string>
     <string name="review_photos_and_videos_taken_on_or_before_a_date">راجع الصور والفيديوهات الملتقطة في تاريخ معيّن أو قبله</string>
     <string name="review_photos_from_a_specific_album">راجع الصور من ألبوم محدد</string>
     <string name="review_progress">تقدم المراجعة</string>

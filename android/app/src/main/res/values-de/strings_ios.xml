@@ -700,7 +700,7 @@
     <string name="review_low_scoring_photos_lowest_first">Prüfe Fotos mit niedriger Bewertung, die schlechtesten zuerst</string>
     <string name="review_media_in_chat_albums">Medien in Chat-Alben prüfen</string>
     <string name="review_now">Jetzt prüfen</string>
-    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">Prüfe ein Foto nach dem anderen. Wische nach links, um zu löschen, nach rechts, um zu behalten, oder nach oben, um es in ein Album abzulegen, und mache Fehler rückgängig.</string>
+    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">Wische nach links, um ein Foto zum Löschen zu markieren, nach rechts, um es zu behalten, oder nach oben, um ein Album auszuwählen. Erst wenn du bestätigst, wird etwas gelöscht.</string>
     <string name="review_photos_and_videos_taken_on_or_before_a_date">Prüfe Fotos und Videos, die an oder vor einem Datum aufgenommen wurden</string>
     <string name="review_photos_from_a_specific_album">Prüfe Fotos aus einem bestimmten Album</string>
     <string name="review_progress">Prüfungsfortschritt</string>

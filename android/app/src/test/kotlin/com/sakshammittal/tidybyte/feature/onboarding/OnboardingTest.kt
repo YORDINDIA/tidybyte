@@ -1,6 +1,8 @@
 package com.sakshammittal.tidybyte.feature.onboarding
 
 import android.content.Context
+import android.content.Intent
+import android.provider.Settings
 import android.graphics.Bitmap
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.ActivityResultRegistry
@@ -34,6 +36,7 @@ import androidx.core.app.ActivityOptionsCompat
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.sakshammittal.tidybyte.R
+import com.sakshammittal.tidybyte.core.data.prefs.PrefKeys
 import com.sakshammittal.tidybyte.core.designsystem.theme.Appearance
 import com.sakshammittal.tidybyte.core.designsystem.theme.TidyTheme
 import com.sakshammittal.tidybyte.core.media.api.AccessState
@@ -221,7 +224,23 @@ class OnboardingTest {
     }
 
     @Test
-    fun guideExplainsLimitedAccessWithoutPromisingAnotherPrompt() {
+    fun permanentDenialOpensAppSettingsInsteadOfRequestingAgain() {
+        val saved = scope.launch { preferences.set(PrefKeys.hasRequestedMediaAccess, true) }
+        composeRule.waitUntil { saved.isCompleted }
+        show()
+        toLastPage()
+        composeRule.waitUntil { composeRule.onAllNodes(hasText(context.getString(R.string.open_settings))).fetchSemanticsNodes().isNotEmpty() }
+        text(R.string.open_settings).performClick()
+        composeRule.runOnIdle {
+            val intent = registry.launched.single() as Intent
+            assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, intent.action)
+            assertEquals(context.packageName, intent.data?.schemeSpecificPart)
+            assertEquals(0, done)
+        }
+    }
+
+    @Test
+    fun partialAccessExplainsTheSelectionWithoutRequestingMore() {
         access.current.value = AccessState(MediaAccess.Partial, canManageMedia = false, canNotify = false)
         show()
         toLastPage()

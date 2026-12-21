@@ -117,6 +117,7 @@ struct RootView: View {
         baseContent
         .fullScreenCover(isPresented: onboardingBinding) {
             OnboardingView(
+                permission: .notDetermined,
                 onFinish: { hasCompletedOnboarding = true },
                 onRequestAccess: { await permissionHandler.requestPermission() }
             )

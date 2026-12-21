@@ -700,7 +700,7 @@
     <string name="review_low_scoring_photos_lowest_first">কম স্কোরের ফটো দেখুন, সবচেয়ে কম আগে</string>
     <string name="review_media_in_chat_albums">চ্যাট অ্যালবামের মিডিয়া পর্যালোচনা করুন</string>
     <string name="review_now">এখনই পর্যালোচনা করুন</string>
-    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">একবারে একটি ফটো দেখুন. মুছতে বাঁদিকে সোয়াইপ করুন, রাখতে ডানদিকে, বা কোনও অ্যালবামে রাখতে উপরে, আর ভুলে কিছু হলে আনডু করতে পারবেন.</string>
+    <string name="review_one_photo_at_a_time_swipe_left_to_delete_right_to_kee">মুছতে চিহ্নিত করতে বাঁয়ে, রাখতে ডানে বা অ্যালবাম বেছে নিতে উপরে সোয়াইপ করুন। আপনি নিশ্চিত না করা পর্যন্ত কিছুই মুছবে না।</string>
     <string name="review_photos_and_videos_taken_on_or_before_a_date">একটি তারিখে বা তার আগে তোলা ফটো ও ভিডিও দেখুন</string>
     <string name="review_photos_from_a_specific_album">একটি নির্দিষ্ট অ্যালবামের ফটো দেখুন</string>
     <string name="review_progress">পর্যালোচনার অগ্রগতি</string>
