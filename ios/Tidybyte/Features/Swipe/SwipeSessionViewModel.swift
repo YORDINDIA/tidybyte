@@ -528,6 +528,7 @@ final class SwipeSessionViewModel {
         guard let removedSize = pendingDeletionSizeById.removeValue(forKey: asset.id) else { return }
         pendingDeletionAssetById.removeValue(forKey: asset.id)
         pendingDeletionIds.removeAll { $0 == asset.id }
+        if deletionFailure?.ids.contains(asset.id) == true { deletionFailure = nil }
         sessionStats.deletedCount = max(0, sessionStats.deletedCount - 1)
         sessionStats.deletedBytes = max(0, sessionStats.deletedBytes - removedSize)
     }

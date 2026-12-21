@@ -71,6 +71,18 @@ final class SwipeBatchReviewTests: XCTestCase {
         XCTAssertEqual(vm.committedDeletionBytes, 0)
     }
 
+    func testUndoInvalidatesFailedBatchEvenIfThePhotoIsMarkedAgain() async throws {
+        let vm = try makeViewModel()
+        vm.swipeLeft()
+        vm.swipeLeft()
+        vm.deletionFailure = ("Retry", ["asset-0", "asset-1"])
+        await vm.undo()
+        XCTAssertEqual(vm.pendingDeletionIds, ["asset-0"])
+        XCTAssertNil(vm.deletionFailure)
+        vm.swipeLeft()
+        XCTAssertNil(vm.deletionFailure)
+    }
+
     func testKeepingAnItemInvalidatesItsStaleRetry() throws {
         let vm = try makeViewModel()
         vm.swipeLeft()

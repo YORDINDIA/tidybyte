@@ -70,9 +70,11 @@ class AccessFlowTest {
     class TestRegistry : ActivityResultRegistry() {
         val launched = mutableListOf<Any?>()
         var answer: Any? = null
+        var blocked = false
         private var lastCode = -1
 
         override fun <I, O> onLaunch(requestCode: Int, contract: ActivityResultContract<I, O>, input: I, options: ActivityOptionsCompat?) {
+            if (blocked && input is Array<*>) throw SecurityException("Permission dialog blocked")
             launched += input
             lastCode = requestCode
             answer?.let { dispatchResult(requestCode, it) }
@@ -184,6 +186,23 @@ class AccessFlowTest {
         composeRule.waitForIdle()
         text(R.string.allow_access).assertIsDisplayed()
         text(R.string.tidybyte_needs_your_photos).assertIsDisplayed()
+    }
+
+    @Test
+    fun blockedLaunchFallsBackToSettingsWithoutRecordingARefusal() {
+        registry.blocked = true
+        show()
+        text(R.string.allow_access).performClick()
+        text(R.string.open_settings).assertIsEnabled().performClick()
+        composeRule.runOnIdle {
+            val intent = registry.launched.single() as Intent
+            assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, intent.action)
+        }
+        assertEquals(null, runBlocking { preferences.get(PrefKeys.hasRequestedMediaAccess) })
+        registry.blocked = false
+        media.library = emptyList()
+        setAccess(MediaAccess.Partial)
+        composeRule.waitUntil { registry.permissionLaunches == 1 }
     }
 
     /** An interrupted request (empty result) is no answer: the page must not jump to Open Settings. */

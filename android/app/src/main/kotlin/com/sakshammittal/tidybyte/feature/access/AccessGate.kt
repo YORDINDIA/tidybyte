@@ -113,12 +113,7 @@ fun rememberAccessGate(
     val current by state
     val epoch by media.epoch.collectAsStateWithLifecycle()
     LaunchedEffect(current.media, onboarded, request.requesting) {
-        try {
-            if (gate.shouldOfferPicker(current.media, onboarded, request.requesting)) request.request()
-        } catch (_: SecurityException) {
-            // Permission can be revoked between the resume check and the MediaStore read.
-            access.refresh()
-        }
+        if (gate.shouldOfferPicker(current.media, onboarded, request.requesting)) request.request()
     }
     // A picker result keeps the state Partial, so the end of each request (requesting = false) also recounts.
     LaunchedEffect(current.media, epoch, request.requesting, resumes, gateState.recounts) {

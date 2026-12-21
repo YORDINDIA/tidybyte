@@ -113,8 +113,16 @@ fun rememberMediaAccessRequest(access: AccessRepository, preferences: Preference
     val settings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { access.refresh() }
     val packageUri = Uri.fromParts("package", context.packageName, null)
     request.launchPermissions = {
-        rationaleBefore = rationale()
-        permissions.launch(access.mediaPermissions.toTypedArray())
+        try {
+            rationaleBefore = rationale()
+            permissions.launch(access.mediaPermissions.toTypedArray())
+        } catch (_: SecurityException) {
+            // A blocked launch never delivers a result. Release the waiting UI
+            // and offer Settings without recording a refusal from the user.
+            request.requesting = false
+            request.ask = PermissionAsk.DeniedForever
+            access.refresh()
+        }
     }
     request.launchSettings = { settings.launch(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri)) }
     LaunchedEffect(request) { request.refreshAsk() }
