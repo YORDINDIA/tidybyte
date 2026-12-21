@@ -160,7 +160,7 @@ struct MediaWorkspace: View {
 }
 
 struct LimitedPhotosAccessBanner: View {
-    var language: AppLanguage? = nil
+    var language: AppLanguage?
     let onOpenSettings: () -> Void
 
     var body: some View {
