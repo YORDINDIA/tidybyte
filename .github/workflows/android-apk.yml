@@ -69,6 +69,6 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: tidybyte-android-apk
-          path: android/artifacts/tidybyte-standard-release.apk
+          path: artifacts/tidybyte-standard-release.apk
           if-no-files-found: error
           retention-days: 30
