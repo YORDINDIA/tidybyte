@@ -6,7 +6,7 @@ import XCTest
 final class CleanupToolSearchUITests: XCTestCase {
     private let timeout: TimeInterval = 20
 
-    private func launchCleanup() -> XCUIApplication {
+    private func launchCleanup(contentSize: String = "UICTContentSizeCategoryL") -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.resetAuthorizationStatus(for: .photos)
@@ -22,7 +22,7 @@ final class CleanupToolSearchUITests: XCTestCase {
         // force the local library even on builds with the Google source.
         app.launchArguments = [
             "-uitest-reset-onboarding", "-hasCompletedOnboarding", "YES",
-            "-mediaSource", "iPhone", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryL"
+            "-mediaSource", "iPhone", "-UIPreferredContentSizeCategoryName", contentSize
         ] + DynamicTypeUITests.englishLaunchArguments
         app.launch()
 
@@ -41,6 +41,24 @@ final class CleanupToolSearchUITests: XCTestCase {
         XCTAssertTrue(cleanup.waitForExistence(timeout: timeout))
         cleanup.tap()
         return app
+    }
+
+    func testCategoryMatchExplainsItsSourceAtLargestTextSize() {
+        let app = launchCleanup(contentSize: "UICTContentSizeCategoryAccessibilityXXXL")
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: timeout))
+        field.tap()
+        // Dismiss the keyboard before probing the result's hit target.
+        field.typeText("tickets keeping\n")
+        let result = app.descendants(matching: .any).matching(NSPredicate(
+            format: "identifier == %@ AND label CONTAINS %@",
+            "cleanup.textPhotos", "Decide what's worth keeping"
+        )).firstMatch
+        XCTAssertTrue(result.waitForExistence(timeout: timeout))
+        XCTAssertTrue(result.wait(for: \.isHittable, toEqual: true, timeout: timeout))
+        XCTAssertGreaterThanOrEqual(result.frame.minX, app.frame.minX - 1)
+        XCTAssertLessThanOrEqual(result.frame.maxX, app.frame.maxX + 1)
+        XCTAssertGreaterThanOrEqual(result.frame.height, 44)
     }
 
     func testFilterByDescriptionRecoverFromNoMatchesAndOpenTool() {
