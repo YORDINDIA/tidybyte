@@ -123,6 +123,7 @@ final class StorageDashboardViewModel {
     var iCloudOnlyCount: Int = 0
     var iCloudOnlySize: Int64 = 0
     var localCount: Int = 0
+    var hasUnmeasuredLocalMedia = false
 
     /// Reclaimable wins — disjoint buckets sorted largest-first.
     var wins: [ReclaimWin] = []
@@ -179,7 +180,7 @@ final class StorageDashboardViewModel {
 
     /// Hidden photos under limited access cannot be attributed to apps.
     func canEstimateOtherStorage(hasFullAccess: Bool) -> Bool {
-        hasFullAccess && deviceStorage.totalCapacity > 0 && appsAndOtherSize > 0
+        hasFullAccess && !hasUnmeasuredLocalMedia && deviceStorage.totalCapacity > 0 && appsAndOtherSize > 0
             && (localCount == 0 || onDeviceMediaSize > 0)
     }
 
@@ -235,6 +236,7 @@ final class StorageDashboardViewModel {
         iCloudOnlyCount = totals.iCloudOnlyCount
         iCloudOnlySize = totals.iCloudOnlySize
         localCount = assets.count - totals.iCloudOnlyCount
+        hasUnmeasuredLocalMedia = totals.hasUnmeasuredLocalMedia
         wins = Self.makeWins(buckets: totals.buckets)
         byYear = totals.byYear
         bySource = totals.bySource
@@ -421,6 +423,7 @@ final class StorageDashboardViewModel {
 struct StorageLibraryTotals: Sendable {
     let cameraFormats: [CameraFormatInsight]
     let stats: MediaLibraryStats
+    let hasUnmeasuredLocalMedia: Bool
     let iCloudOnlyCount: Int
     let iCloudOnlySize: Int64
     let buckets: [ReclaimBucketer.Bucket]
@@ -430,9 +433,21 @@ struct StorageLibraryTotals: Sendable {
     init(assets: [AssetSummary], largeFileThresholdBytes: Int64) {
         cameraFormats = CameraFormatInsight.build(from: assets)
         stats = MediaLibraryStats.build(from: assets, largeFileThresholdBytes: largeFileThresholdBytes)
-        let iCloudOnly = assets.filter { !$0.isLocallyAvailable }
-        iCloudOnlyCount = iCloudOnly.count
-        iCloudOnlySize = iCloudOnly.reduce(0) { $0 + $1.fileSize }
+        // One pass over the fetched summaries, with no additional Photos reads.
+        var cloudCount = 0
+        var cloudBytes: Int64 = 0
+        var missingLocalSize = false
+        for asset in assets {
+            if !asset.isLocallyAvailable {
+                cloudCount += 1
+                cloudBytes += asset.fileSize
+            } else if asset.fileSize == 0 {
+                missingLocalSize = true
+            }
+        }
+        iCloudOnlyCount = cloudCount
+        iCloudOnlySize = cloudBytes
+        hasUnmeasuredLocalMedia = missingLocalSize
         buckets = ReclaimBucketer.buckets(from: assets, largeFileThresholdBytes: largeFileThresholdBytes)
         (byYear, bySource) = StorageDashboardViewModel.breakdowns(from: assets)
     }

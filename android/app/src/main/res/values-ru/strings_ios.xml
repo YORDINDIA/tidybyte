@@ -741,7 +741,7 @@
     <string name="play_selection">Воспроизвести выбранное</string>
     <string name="play_video_2">Воспроизвести видео</string>
     <string name="playhead">Индикатор воспроизведения</string>
-    <string name="practice_swiping">Попробуйте смахнуть</string>
+    <string name="practice_swiping">Потренируйтесь смахивать</string>
     <string name="preparing_x_x">Подготовка %1$s/%2$s…</string>
     <string name="preparing_n_n">Подготовка %1$d/%2$d…</string>
     <string name="preview">Просмотр</string>

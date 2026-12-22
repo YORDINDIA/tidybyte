@@ -55,9 +55,12 @@ struct CleanupHomeView: View {
             text: $query,
             isPresented: $searching,
             placement: .navigationBarDrawer(displayMode: .always),
-            prompt: Text(verbatim: L10n.string("Search cleanup tools"))
+            prompt: Text("Search cleanup tools")
         )
         .autocorrectionDisabled()
+        .onChange(of: searching) { _, presented in
+            if !presented { query = "" }
+        }
         .onChange(of: locale) { _, _ in endSearch() }
         .pullToRefresh {
             await viewModel.refreshCounts(excludingCompressedCopies: savedReplacementIds())

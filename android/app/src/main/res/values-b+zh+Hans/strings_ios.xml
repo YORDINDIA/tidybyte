@@ -594,7 +594,7 @@
     <string name="play_selection">播放所选部分</string>
     <string name="play_video_2">播放视频</string>
     <string name="playhead">播放头</string>
-    <string name="practice_swiping">练习轻扫</string>
+    <string name="practice_swiping">练习滑动</string>
     <string name="preparing_x_x">正在准备 %1$s/%2$s…</string>
     <string name="preparing_n_n">正在准备 %1$d/%2$d…</string>
     <string name="preview">预览</string>

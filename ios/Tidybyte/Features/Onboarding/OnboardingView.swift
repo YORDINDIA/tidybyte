@@ -195,7 +195,7 @@ struct OnboardingView: View {
 
             if page.showsGestures {
                 VStack(spacing: Spacing.sm) {
-                    Text(L10n.string("Practice swiping"))
+                    Text("Practice swiping")
                         .font(.headline)
                         .accessibilityAddTraits(.isHeader)
                     SwipePracticeView()

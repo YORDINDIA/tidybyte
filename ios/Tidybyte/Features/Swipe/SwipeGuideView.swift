@@ -9,13 +9,15 @@ struct SwipeGuideView: View {
         NavigationStack {
             List {
                 Section("Swipe to Organize") {
+                    // Arabic, Hebrew and Urdu translations reverse the physical
+                    // directions to match the app language's layout direction.
                     Text("Review one photo at a time. Swipe left to mark it for deletion, right to keep it, or up to choose an album. Nothing is deleted until you confirm.")
                         .fixedSize(horizontal: false, vertical: true)
                     DisclosureGroup {
                         SwipePracticeView()
                             .padding(.vertical, Spacing.sm)
                     } label: {
-                        Label(L10n.string("Practice swiping"), systemImage: "hand.draw")
+                        Label("Practice swiping", systemImage: "hand.draw")
                             .foregroundStyle(Color.actionText)
                     }
                     step("Keep", icon: "checkmark", fill: .successFill,

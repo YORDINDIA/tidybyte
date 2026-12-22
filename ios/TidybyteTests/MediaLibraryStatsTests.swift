@@ -39,6 +39,17 @@ final class MediaLibraryStatsTests: XCTestCase {
 
     private let threshold = Int64(10_000_000) // 10 MB
 
+    func testMixedLocalSizesPreventAttributingUnknownBytesToApps() {
+        let measured = asset(id: "known", size: 300)
+        let unknown = asset(id: "unknown", size: 0)
+        let partial = StorageLibraryTotals(assets: [measured, unknown], largeFileThresholdBytes: threshold)
+        XCTAssertTrue(partial.hasUnmeasuredLocalMedia)
+        XCTAssertEqual(partial.stats.totalBytes, 300)
+        XCTAssertEqual(partial.iCloudOnlyCount, 0)
+        let complete = StorageLibraryTotals(assets: [measured], largeFileThresholdBytes: threshold)
+        XCTAssertFalse(complete.hasUnmeasuredLocalMedia)
+    }
+
     // MARK: - Bucket disjointness (APP-04 invariant)
 
     func testBucketsAreDisjointByAsset() {

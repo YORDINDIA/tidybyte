@@ -19,6 +19,9 @@ final class StorageReviewTests: XCTestCase {
         dashboard.localCount = 2
         XCTAssertFalse(dashboard.canEstimateOtherStorage(hasFullAccess: false))
         XCTAssertTrue(dashboard.canEstimateOtherStorage(hasFullAccess: true))
+        dashboard.hasUnmeasuredLocalMedia = true
+        XCTAssertFalse(dashboard.canEstimateOtherStorage(hasFullAccess: true))
+        dashboard.hasUnmeasuredLocalMedia = false
         dashboard.categories = [.init(id: "photos", name: "Photos", bytes: 0, count: 2, color: .blue)]
         XCTAssertFalse(dashboard.canEstimateOtherStorage(hasFullAccess: true))
     }
