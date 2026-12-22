@@ -6,6 +6,11 @@ struct SwipeHomeView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(AppNavigation.self) private var appNavigation
     @State private var selectedRoute: SwipeSessionRoute?
+    @State private var showSwipeGuide = false
+    // A navigation push can be lost between the sheet binding clearing and
+    // UIKit finishing dismissal. Only consume queued filters after onDismiss.
+    @State private var guideVisible = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showAlbumSelection = false
     @State private var pendingAlbumFilter: SwipeFilter?
     @State private var showDateSelection = false
@@ -28,6 +33,12 @@ struct SwipeHomeView: View {
     var body: some View {
         mainContent
         .localizedNavigationTitle("Swipe")
+        .sheet(isPresented: $showSwipeGuide, onDismiss: {
+            guideVisible = false
+            consumePendingFilter()
+        }) {
+            SwipeGuideView().onAppear { guideVisible = true }
+        }
         .navigationDestination(item: $selectedRoute) { route in
             SwipeSessionHostView(
                 route: route,
@@ -36,6 +47,7 @@ struct SwipeHomeView: View {
             )
         }
         .onChange(of: appNavigation.swipeDismissRequestID) { _, _ in
+            showSwipeGuide = false
             // APP-07: a live session with uncommitted deletions must run its
             // review instead of being torn down here. Nil-ing the route removes
             // the navigationDestination that hosts the session (and anything it
@@ -182,60 +194,60 @@ struct SwipeHomeView: View {
     // MARK: - Hero Header
 
     private var heroHeader: some View {
-        VStack(spacing: Spacing.md) {
-            ZStack {
-                // Stacked card icons
-                ZStack {
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(.blue.opacity(0.3))
-                        .frame(width: 40, height: 52)
-                        .rotationEffect(.degrees(-12))
-                        .offset(x: -8)
-
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(.blue.opacity(0.5))
-                        .frame(width: 40, height: 52)
-
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(.blue.opacity(0.8))
-                        .frame(width: 40, height: 52)
-                        .rotationEffect(.degrees(12))
-                        .offset(x: 8)
-                }
-            }
-
-            VStack(spacing: Spacing.xs) {
-                Text("Swipe to Organize")
-                    .font(.title.bold())
-
-                Text("Choose a filter to start reviewing your photos")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-
-                if libraryTotalCount > 0, swipedRecordCount > 0 {
+        let markedCount = marked(defaultFilterPreference.swipeFilter)
+        return VStack(alignment: .leading, spacing: Spacing.md) {
+            if libraryTotalCount > 0, swipedRecordCount > 0 {
+                ProgressView(value: Double(swipedRecordCount), total: Double(libraryTotalCount)) {
                     Text("\(swipedRecordCount) of \(libraryTotalCount) reviewed")
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                        .padding(.top, 2)
+                        .font(.subheadline.weight(.semibold).monospacedDigit())
                 }
+                .tint(Color.actionText)
             }
 
             Button {
                 HapticHelper.impact(.light)
                 startSwipeSession(with: defaultFilterPreference.swipeFilter)
             } label: {
-                Label("Start with \(defaultFilterPreference.title)", systemImage: "play.fill")
-                    .font(.subheadline.bold())
-                    .padding(.horizontal, Spacing.xl)
-                    .padding(.vertical, Spacing.sm + 2)
-                    .background(Color.actionFill)
-                    .foregroundStyle(.white)
-                    .clipShape(Capsule())
+                if markedCount > 0 {
+                    VStack(spacing: Spacing.xs) {
+                        Text(defaultFilterPreference.title).font(.headline)
+                        Label(L10n.format("%lld item marked for deletion", fallback: "%lld items marked for deletion", markedCount),
+                              systemImage: "trash")
+                            .font(.subheadline)
+                        PrimaryActionLabel(title: "Resume Session", icon: "play.fill")
+                            .padding(.top, Spacing.sm)
+                    }
+                    .glassCard()
+                } else {
+                    Label("Start with \(defaultFilterPreference.title)", systemImage: "play.fill")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal, Spacing.lg)
+                        .padding(.vertical, Spacing.md + 2)
+                        .frame(minHeight: 48)
+                        .foregroundStyle(.white)
+                        .background(Color.actionFill, in: RoundedRectangle(cornerRadius: CornerRadius.medium))
+                }
             }
             .scaleOnPress()
+            .multilineTextAlignment(.center)
+
+            Button {
+                showSwipeGuide = true
+            } label: {
+                Label("Swipe Guide", systemImage: "questionmark.circle")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .foregroundStyle(Color.actionText)
+
+            Text("Choose a filter to start reviewing your photos")
+                .font(.subheadline)
+                .foregroundStyle(Color.footnoteText)
+                .accessibilityAddTraits(.isHeader)
         }
-        .padding(.top, Spacing.lg)
+        .padding(.horizontal, Spacing.lg)
     }
 
     // MARK: - Filter Card
@@ -266,37 +278,22 @@ struct SwipeHomeView: View {
                 showAlbumSelection = true
             }
         } label: {
-            HStack(spacing: Spacing.lg) {
-                // Bare glyph in the filter's color: no tile behind it.
-                // Fixed-width slot, so every title starts on the same line.
-                Image(systemName: icon)
-                    .font(.title2)
-                    .foregroundStyle(color)
-                    .scaledSquare(40)
+            HStack(spacing: Spacing.md) {
+                // At accessibility sizes give the full leading edge to the
+                // title and description instead of reserving a 60pt icon slot.
+                if !dynamicTypeSize.isAccessibilitySize {
+                    Image(systemName: icon)
+                        .font(.title2)
+                        .foregroundStyle(color)
+                        .scaledSquare(36)
+                        .accessibilityHidden(true)
+                }
 
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    HStack(spacing: Spacing.sm) {
-                        Text(title)
-                            .font(.headline)
-                            .foregroundStyle(.primary)
-                        if isDefault {
-                            Text("Default")
-                                .font(.caption2.bold())
-                                .foregroundStyle(Color.actionText)
-                                .padding(.horizontal, Spacing.xs + 2)
-                                .padding(.vertical, 2)
-                                .background(Color.actionText.opacity(0.12), in: Capsule())
-                        }
-                        if let tag {
-                            Text(tag)
-                                .font(.caption2.bold())
-                                .foregroundStyle(.secondary)
-                        }
-                    }
+                    filterHeading(title, isDefault: isDefault, tag: tag, count: count)
                     Text(description)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.leading)
+                        .font(.subheadline)
+                        .foregroundStyle(Color.footnoteText)
                     if marked > 0 {
                         // Kept for later: nothing is deleted until the user confirms.
                         Label(
@@ -307,18 +304,14 @@ struct SwipeHomeView: View {
                         .foregroundStyle(.primary)
                     }
                 }
-
-                Spacer()
-
-                if let count {
-                    Text(verbatim: "\(count)")
-                        .font(.subheadline.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
 
                 Image(systemName: "chevron.forward")
                     .font(.caption.bold())
                     .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
             }
             .glassCard()
         }
@@ -326,6 +319,47 @@ struct SwipeHomeView: View {
         // Reads as one control: the icon, the "Default" pill, the title, and the
         // description would otherwise become four separate VoiceOver stops.
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private func filterHeading(
+        _ title: LocalizedStringKey, isDefault: Bool, tag: LocalizedStringKey?, count: Int?
+    ) -> some View {
+        let name = Text(title).font(.headline).foregroundStyle(.primary)
+        // Try inline metadata only when the entire translated line fits.
+        // The fallback lets even a long default title and count wrap freely.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Spacing.sm) {
+                name
+                filterMetadata(isDefault: isDefault, tag: tag, count: count)
+            }
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                name
+                filterMetadata(isDefault: isDefault, tag: tag, count: count)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func filterMetadata(isDefault: Bool, tag: LocalizedStringKey?, count: Int?) -> some View {
+        if isDefault {
+            Text("Default")
+                .font(.caption2.bold())
+                .foregroundStyle(Color.actionText)
+                .padding(.horizontal, Spacing.sm)
+                .padding(.vertical, 2)
+                .background(Color.actionText.opacity(0.12), in: RoundedRectangle(cornerRadius: CornerRadius.small))
+        }
+        if let tag {
+            Text(tag)
+                .font(.caption.bold())
+                .foregroundStyle(Color.footnoteText)
+        }
+        if let count {
+            Text(verbatim: L10n.format("%lld items", count))
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(Color.footnoteText)
+        }
     }
 
     private func marked(_ filter: SwipeFilter) -> Int {
@@ -392,6 +426,11 @@ struct SwipeHomeView: View {
     /// Now a gated session keeps the filter parked until its review resolves;
     /// SwipeHomeView.onAppear picks it up once the route is gone.
     private func consumePendingFilter() {
+        guard appNavigation.pendingSwipeFilter != nil else { return }
+        if showSwipeGuide || guideVisible {
+            showSwipeGuide = false
+            return
+        }
         if let session = appNavigation.activeSwipeSession, session.needsDeletionDecision {
             session.requestDeletionReview()
             return

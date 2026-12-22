@@ -692,6 +692,7 @@
     <string name="play_selection">נגן את הבחירה</string>
     <string name="play_video_2">נגן סרטון</string>
     <string name="playhead">מיקום הניגון</string>
+    <string name="practice_swiping">תרגול החלקה</string>
     <string name="preparing_x_x">מכין %1$s/%2$s…</string>
     <string name="preparing_n_n">מכין %1$d/%2$d…</string>
     <string name="preview">תצוגה מקדימה</string>
@@ -787,6 +788,7 @@
     <string name="screenshots_and_favorites_are_not_included">צילומי מסך ומועדפים לא נכללים.</string>
     <string name="screenshots_and_large_files_add_up_take_a_few_minutes_to_rev">צילומי מסך וקבצים גדולים מצטברים. הקדש כמה דקות כדי לסקור אותם.</string>
     <string name="search">חיפוש</string>
+    <string name="search_cleanup_tools">חיפוש כלי ניקוי</string>
     <string name="search_scanned_photos">חפש בתמונות שנסרקו</string>
     <string name="search_supports_visible_content_only_such_as_dogs_on_a_beach">החיפוש תומך בתוכן גלוי בלבד, כמו כלבים על חוף. תאריכים, מקומות, שמות וטקסט אינם נכללים באינדקס.</string>
     <string name="searching_labels_across_all_scanned_categories">מחפש תוויות בכל הקטגוריות שנסרקו.</string>

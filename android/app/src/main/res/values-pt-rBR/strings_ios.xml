@@ -692,6 +692,7 @@
     <string name="play_selection">Reproduzir seleção</string>
     <string name="play_video_2">Reproduzir vídeo</string>
     <string name="playhead">Cabeçote de reprodução</string>
+    <string name="practice_swiping">Pratique deslizar</string>
     <string name="preparing_x_x">Preparando %1$s/%2$s…</string>
     <string name="preparing_n_n">Preparando %1$d/%2$d…</string>
     <string name="preview">Visualizar</string>
@@ -787,6 +788,7 @@
     <string name="screenshots_and_favorites_are_not_included">Capturas de tela e favoritos não são incluídos.</string>
     <string name="screenshots_and_large_files_add_up_take_a_few_minutes_to_rev">Capturas de tela e arquivos grandes se acumulam. Reserve alguns minutos para revisá-los.</string>
     <string name="search">Buscar</string>
+    <string name="search_cleanup_tools">Buscar ferramentas de limpeza</string>
     <string name="search_scanned_photos">Buscar fotos analisadas</string>
     <string name="search_supports_visible_content_only_such_as_dogs_on_a_beach">A busca abrange apenas conteúdo visível, como cachorros em uma praia. Datas, lugares, nomes e texto não são indexados.</string>
     <string name="searching_labels_across_all_scanned_categories">Buscando rótulos em todas as categorias analisadas.</string>

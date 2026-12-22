@@ -643,6 +643,7 @@
     <string name="play_selection">चयनित हिस्सा चलाएँ</string>
     <string name="play_video_2">वीडियो चलाएँ</string>
     <string name="playhead">प्लेबैक स्थिति</string>
+    <string name="practice_swiping">स्वाइप करने का अभ्यास करें</string>
     <string name="preparing_x_x">%1$s/%2$s तैयार हो रहा है…</string>
     <string name="preparing_n_n">%1$d/%2$d तैयार हो रहा है…</string>
     <string name="preview">प्रीव्यू</string>
@@ -738,6 +739,7 @@
     <string name="screenshots_and_favorites_are_not_included">स्क्रीनशॉट और पसंदीदा शामिल नहीं हैं।</string>
     <string name="screenshots_and_large_files_add_up_take_a_few_minutes_to_rev">स्क्रीनशॉट और बड़ी फ़ाइलें जुड़ती जाती हैं. इनकी समीक्षा में कुछ मिनट लगाएँ.</string>
     <string name="search">खोजें</string>
+    <string name="search_cleanup_tools">क्लीनअप टूल खोजें</string>
     <string name="search_scanned_photos">स्कैन की गई फ़ोटो खोजें</string>
     <string name="search_supports_visible_content_only_such_as_dogs_on_a_beach">खोज केवल दिखने वाली सामग्री का समर्थन करती है, जैसे समुद्र तट पर कुत्ते. तारीख़ें, जगहें, नाम और टेक्स्ट इंडेक्स नहीं होते.</string>
     <string name="searching_labels_across_all_scanned_categories">सभी स्कैन की गई श्रेणियों में लेबल खोजे जा रहे हैं.</string>

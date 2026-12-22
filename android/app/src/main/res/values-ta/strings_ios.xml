@@ -643,6 +643,7 @@
     <string name="play_selection">தேர்ந்தெடுத்த பகுதியை இயக்கு</string>
     <string name="play_video_2">வீடியோவை இயக்கு</string>
     <string name="playhead">இயக்க நிலை</string>
+    <string name="practice_swiping">ஸ்வைப் செய்யப் பழகுங்கள்</string>
     <string name="preparing_x_x">%1$s/%2$s தயார் செய்யப்படுகிறது…</string>
     <string name="preparing_n_n">%1$d/%2$d தயார் செய்யப்படுகிறது…</string>
     <string name="preview">முன்னோட்டம்</string>
@@ -738,6 +739,7 @@
     <string name="screenshots_and_favorites_are_not_included">ஸ்கிரீன்ஷாட்களும் பிடித்தவையும் சேர்க்கப்படவில்லை.</string>
     <string name="screenshots_and_large_files_add_up_take_a_few_minutes_to_rev">ஸ்கிரீன்ஷாட்களும் பெரிய கோப்புகளும் கூடிக்கொண்டே போகும். அவற்றைப் பார்க்க சில நிமிடங்கள் செலவிடுங்கள்.</string>
     <string name="search">தேடு</string>
+    <string name="search_cleanup_tools">சுத்தம் செய்யும் கருவிகளைத் தேடுங்கள்</string>
     <string name="search_scanned_photos">ஸ்கேன் செய்த புகைப்படங்களைத் தேடு</string>
     <string name="search_supports_visible_content_only_such_as_dogs_on_a_beach">தேடல் கண்ணுக்குத் தெரியும் உள்ளடக்கத்திற்கு மட்டுமே, உதாரணமாக கடற்கரையில் நாய்கள். தேதிகள், இடங்கள், பெயர்கள், எழுத்து ஆகியவை குறியிடப்படுவதில்லை.</string>
     <string name="searching_labels_across_all_scanned_categories">ஸ்கேன் செய்யப்பட்ட அனைத்து வகைகளிலும் லேபிள்கள் தேடப்படுகின்றன.</string>

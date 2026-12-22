@@ -643,6 +643,7 @@
     <string name="play_selection">Auswahl abspielen</string>
     <string name="play_video_2">Video abspielen</string>
     <string name="playhead">Abspielposition</string>
+    <string name="practice_swiping">Wischen üben</string>
     <string name="preparing_x_x">%1$s/%2$s wird vorbereitet…</string>
     <string name="preparing_n_n">%1$d/%2$d wird vorbereitet…</string>
     <string name="preview">Vorschau</string>
@@ -738,6 +739,7 @@
     <string name="screenshots_and_favorites_are_not_included">Screenshots und Favoriten sind nicht enthalten.</string>
     <string name="screenshots_and_large_files_add_up_take_a_few_minutes_to_rev">Screenshots und große Dateien summieren sich. Nimm dir ein paar Minuten, um sie zu prüfen.</string>
     <string name="search">Suchen</string>
+    <string name="search_cleanup_tools">Bereinigungstools suchen</string>
     <string name="search_scanned_photos">Gescannte Fotos durchsuchen</string>
     <string name="search_supports_visible_content_only_such_as_dogs_on_a_beach">Die Suche unterstützt nur sichtbare Inhalte, etwa Hunde am Strand. Datumsangaben, Orte, Namen und Text werden nicht erfasst.</string>
     <string name="searching_labels_across_all_scanned_categories">Labels werden in allen gescannten Kategorien durchsucht.</string>

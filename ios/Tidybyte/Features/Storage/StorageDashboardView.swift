@@ -24,8 +24,11 @@ struct StorageDashboardView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(AppNavigation.self) private var appNavigation
     @Environment(LibraryChangeMonitor.self) private var libraryMonitor
+    @Environment(PhotoPermissionHandler.self) private var permissionHandler
+    @Environment(\.locale) private var locale
 
     @State private var breakdownMode: BreakdownMode = .byYear
+    @State private var yearOrder: StorageYearOrder = .mostRecent
 
     var body: some View {
         ScrollView {
@@ -35,38 +38,21 @@ struct StorageDashboardView: View {
                 VStack(spacing: Spacing.xl) {
                     LimitedLibraryBanner(note: "Library figures below cover only the photos you selected; device totals cover the whole device.")
 
-                    storageBreakdownSection
-                        .fadeSlideIn(delay: 0.0)
-
+                    deviceStorageSection
                     if !viewModel.wins.isEmpty {
                         reclaimHeroSection
-                            .fadeSlideIn(delay: 0.05)
                     }
-
                     savingsSection
-                        .fadeSlideIn(delay: 0.08)
-
-                    deviceStorageSection
-                        .fadeSlideIn(delay: 0.1)
-
+                    storageBreakdownSection
+                    whereStorageGoesSection
+                    iCloudSection
                     appsAndOtherStorageSection
-                        .fadeSlideIn(delay: 0.15)
-
                     recentlyDeletedSection
-                        .fadeSlideIn(delay: 0.2)
 
                     if !viewModel.cameraFormats.isEmpty {
                         cameraFormatSection
                     }
-
-                    whereStorageGoesSection
-                        .fadeSlideIn(delay: 0.25)
-
-                    iCloudSection
-                        .fadeSlideIn(delay: 0.3)
-
                     trendSection
-                        .fadeSlideIn(delay: 0.35)
                 }
                 .padding(Spacing.lg)
                 .readableWidth()
@@ -106,348 +92,67 @@ struct StorageDashboardView: View {
 
     private var dashboardSkeleton: some View {
         VStack(spacing: Spacing.xl) {
-            storageBreakdownSkeleton
-                .fadeSlideIn(delay: 0.0)
+            ProgressView("Analyzing your library")
+                .padding(.vertical, Spacing.md)
 
-            reclaimHeroSkeleton
-                .fadeSlideIn(delay: 0.05)
-
-            deviceStorageSkeleton
-                .fadeSlideIn(delay: 0.1)
-
-            appsAndOtherStorageSkeleton
-                .fadeSlideIn(delay: 0.15)
-
-            recentlyDeletedSkeleton
-                .fadeSlideIn(delay: 0.2)
+            // A small loading state keeps the scan legible even on a cold
+            // launch without building a second copy of the entire dashboard.
+            GlassCard {
+                VStack(alignment: .leading, spacing: Spacing.md) {
+                    SkeletonBar(width: 130, height: 16)
+                    SkeletonBar(height: 12)
+                    SkeletonBar(width: 180, height: 12)
+                }
+            }
+            .accessibilityHidden(true)
 
             GlassCard {
                 VStack(alignment: .leading, spacing: Spacing.md) {
                     SkeletonBar(width: 140, height: 20)
-                    ForEach(0..<2, id: \.self) { _ in
-                        VStack(alignment: .leading, spacing: Spacing.xs) {
-                            SkeletonBar(width: 160, height: 16)
-                            SkeletonBar(width: 90, height: 12)
-                        }
-                    }
-                    ForEach(0..<3, id: \.self) { _ in SkeletonBar(height: 30) }
+                    SkeletonBar(height: 68)
+                    ForEach(0..<3, id: \.self) { _ in SkeletonActionRow() }
                 }
             }
-            .fadeSlideIn(delay: 0.225)
-
-            whereStorageGoesSkeleton
-                .fadeSlideIn(delay: 0.25)
-
-            iCloudSkeleton
-                .fadeSlideIn(delay: 0.3)
-
-            trendSkeleton
-                .fadeSlideIn(delay: 0.35)
-
-            savingsSkeleton
-                .fadeSlideIn(delay: 0.4)
+            .accessibilityHidden(true)
         }
         .padding(Spacing.lg)
         .readableWidth()
-    }
-
-    private var savingsSkeleton: some View {
-        GlassCard {
-            VStack(spacing: Spacing.md) {
-                SkeletonBar(width: 140, height: 20)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                SkeletonBar(height: 16)
-            }
-        }
-    }
-
-    /// Mirrors `recentlyDeletedSection`'s single-row card so the skeleton and the
-    /// loaded body stay the same height when `wins` is non-empty.
-    private var recentlyDeletedSkeleton: some View {
-        GlassCard {
-            HStack(spacing: Spacing.md) {
-                SkeletonCircle(size: 28)
-
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    SkeletonBar(width: 170, height: 12)
-                    SkeletonBar(width: 180, height: 10)
-                }
-
-                Spacer()
-
-                SkeletonBar(width: 10, height: 14, cornerRadius: 2)
-            }
-            .padding(.vertical, Spacing.xs)
-        }
-    }
-
-    private var reclaimHeroSkeleton: some View {
-        GlassCard {
-            VStack(spacing: Spacing.lg) {
-                SkeletonBar(width: 140, height: 20)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                SkeletonBar(height: 16)
-
-                VStack(spacing: Spacing.sm) {
-                    ForEach(0..<3, id: \.self) { _ in
-                        HStack(spacing: Spacing.sm) {
-                            SkeletonCircle(size: 10)
-                            SkeletonBar(height: 12)
-                            Spacer()
-                        }
-                    }
-                }
-
-                SkeletonBar(width: 100, height: 16)
-                    .frame(maxWidth: .infinity)
-            }
-        }
-    }
-
-    private var whereStorageGoesSkeleton: some View {
-        GlassCard {
-            VStack(spacing: Spacing.md) {
-                SkeletonBar(width: 140, height: 16)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                SkeletonBar(width: 120, height: 10)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.bottom, Spacing.sm)
-
-                VStack(spacing: 0) {
-                    ForEach(0..<3, id: \.self) { index in
-                        SkeletonActionRow()
-                        if index < 2 {
-                            Divider()
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private var storageBreakdownSkeleton: some View {
-        GlassCard {
-            VStack(spacing: Spacing.lg) {
-                SkeletonBar(width: 160, height: 16)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                HStack(alignment: .center, spacing: Spacing.lg) {
-                    ZStack {
-                        SkeletonCircle(size: 180)
-                        VStack(spacing: Spacing.xs) {
-                            SkeletonBar(width: 70, height: 16)
-                            SkeletonBar(width: 40, height: 10)
-                        }
-                    }
-                    .frame(width: 180, height: 180)
-
-                    VStack(alignment: .leading, spacing: Spacing.sm) {
-                        ForEach(0..<5, id: \.self) { _ in
-                            HStack(spacing: Spacing.sm) {
-                                SkeletonCircle(size: 10)
-                                SkeletonBar(height: 12)
-                                Spacer()
-                                SkeletonBar(width: 50, height: 12)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private var deviceStorageSkeleton: some View {
-        GlassCard {
-            VStack(spacing: Spacing.md) {
-                SkeletonBar(width: 130, height: 16)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                SkeletonBar(height: 16)
-
-                HStack {
-                    SkeletonBar(width: 80, height: 10)
-                    Spacer()
-                    SkeletonBar(width: 90, height: 10)
-                }
-            }
-        }
-    }
-
-    private var appsAndOtherStorageSkeleton: some View {
-        GlassCard {
-            VStack(spacing: Spacing.md) {
-                SkeletonBar(width: 160, height: 16)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                SkeletonBar(height: 16)
-
-                VStack(spacing: Spacing.sm) {
-                    ForEach(0..<2, id: \.self) { _ in
-                        HStack(spacing: Spacing.sm) {
-                            SkeletonCircle(size: 10)
-                            SkeletonBar(height: 12)
-                            Spacer()
-                            SkeletonBar(width: 50, height: 12)
-                        }
-                    }
-                }
-
-                SkeletonActionRow()
-            }
-        }
-    }
-
-    private var iCloudSkeleton: some View {
-        GlassCard {
-            VStack(spacing: Spacing.md) {
-                HStack(spacing: Spacing.sm) {
-                    SkeletonCircle(size: 24)
-                    SkeletonBar(width: 120, height: 16)
-                    Spacer()
-                }
-
-                HStack {
-                    SkeletonStatBlock(alignment: .leading)
-
-                    Spacer()
-
-                    Rectangle()
-                        .fill(Color.cardBorder)
-                        .frame(width: 1, height: 50)
-
-                    Spacer()
-
-                    SkeletonStatBlock(alignment: .trailing)
-                }
-            }
-        }
-    }
-
-    private var trendSkeleton: some View {
-        GlassCard {
-            VStack(spacing: Spacing.md) {
-                SkeletonBar(width: 180, height: 16)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                SkeletonBar(height: 150, cornerRadius: CornerRadius.small)
-
-                HStack(spacing: Spacing.xs) {
-                    SkeletonBar(width: 14, height: 14, cornerRadius: 2)
-                    SkeletonBar(width: 160, height: 10)
-                }
-            }
-        }
     }
 
     // MARK: - Reclaimable Hero
 
     private var reclaimHeroSection: some View {
         GlassCard {
-            VStack(spacing: Spacing.lg) {
-                HStack {
-                    Text("You Could Free")
+            VStack(alignment: .leading, spacing: Spacing.md) {
+                if viewModel.totalReclaimable > 0 {
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        Text("You Could Free")
+                            .font(.headline)
+                            .accessibilityAddTraits(.isHeader)
+                        Text("Up to \(viewModel.totalReclaimable.formattedFileSize)")
+                            .font(.title.bold().monospacedDigit())
+                        Text("On this iPhone. Live Photos and large videos count at about half their size.")
+                            .font(.footnote)
+                            .foregroundStyle(Color.footnoteText)
+                    }
+                } else {
+                    Text("Review")
                         .font(.headline)
-                    Spacer()
+                        .accessibilityAddTraits(.isHeader)
                 }
 
-                VStack(spacing: Spacing.xs) {
-                    Text("Up to \(viewModel.totalReclaimable.formattedFileSize)")
-                        .font(.title3.bold())
-                    Text("On this iPhone. Live Photos and large videos count at about half their size.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                }
-
-                // Segmented wins bar — each segment is tappable. Segment widths are
-                // sized off a budget that subtracts inter-segment spacing, so the HStack
-                // fills the GeometryReader width exactly instead of overflowing by
-                // (n−1)×spacing and clipping the last segment.
-                let total = viewModel.totalReclaimable
-                let segmentSpacing: CGFloat = 2
-                if total > 0 {
-                    GeometryReader { geometry in
-                        let gapBudget = segmentSpacing * CGFloat(max(0, viewModel.wins.count - 1))
-                        let usable = max(0, geometry.size.width - gapBudget)
-                        HStack(spacing: segmentSpacing) {
-                            ForEach(viewModel.wins) { win in
-                                Button {
-                                    handle(win.action)
-                                } label: {
-                                    RoundedRectangle(cornerRadius: CornerRadius.small)
-                                        .fill(win.color)
-                                        .frame(maxWidth: usable * CGFloat(win.bytes) / CGFloat(total))
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
-                    }
-                    .frame(height: 24)
-                    // The legend rows below repeat every segment with a name.
-                    .accessibilityHidden(true)
-                }
-
-                // Legend rows — each win is tappable.
-                VStack(spacing: Spacing.sm) {
-                    ForEach(viewModel.wins) { win in
-                        Button {
-                            handle(win.action)
-                        } label: {
-                            if dynamicTypeSize.isAccessibilitySize {
-                                VStack(alignment: .leading, spacing: Spacing.xs) {
-                                    HStack(spacing: Spacing.sm) {
-                                        Circle()
-                                            .fill(win.color)
-                                            .frame(width: 10, height: 10)
-                                        Spacer()
-                                    }
-                                    Text(LocalizedStringKey(win.title))
-                                        .font(.subheadline)
-                                        .foregroundStyle(.primary)
-                                    Text(win.detail)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                            } else {
-                                HStack(spacing: Spacing.sm) {
-                                    Circle()
-                                        .fill(win.color)
-                                        .frame(width: 10, height: 10)
-                                    // A key, not a rendered `String`, so the label
-                                    // follows a language switch. See `RootView`.
-                                    Text(LocalizedStringKey(win.title))
-                                        .font(.subheadline)
-                                        .foregroundStyle(.primary)
-                                    Spacer()
-                                    Text(win.detail)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                            }
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-
-                // Primary CTA — routes to the biggest win.
-                if let firstWin = viewModel.wins.first {
+                // The destination, size estimate and action are one target.
+                // Every alternative gets the same full-row hit area.
+                ForEach(viewModel.wins) { win in
+                    let primary = win.id == viewModel.wins.first?.id
                     Button {
-                        handle(firstWin.action)
+                        handle(win.action)
                     } label: {
-                        HStack(spacing: Spacing.sm) {
-                            Image(systemName: "play.fill")
-                            Text("Review now")
-                                .font(.subheadline.bold())
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, Spacing.md)
-                        .background(Color.cardSurface)
-                        .foregroundStyle(.primary)
-                        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
+                        StorageReviewLabel(win: win, primary: primary)
+                            .id(locale)
                     }
-                    .scaleOnPress()
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("storage.review.\(win.id)")
                 }
             }
         }
@@ -552,53 +257,80 @@ struct StorageDashboardView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 if viewModel.categories.isEmpty {
-                    EmptyStateView(icon: "photo.on.rectangle", title: "No Media", message: "Your library is empty.", iconColor: .blue)
-                        .frame(height: 200)
-                } else {
-                    ZStack {
-                        Chart(viewModel.categories) { category in
-                            SectorMark(
-                                angle: .value("Size", category.bytes),
-                                innerRadius: .ratio(0.6),
-                                angularInset: 2
-                            )
-                            .foregroundStyle(category.color)
-                            .cornerRadius(CornerRadius.small)
-                        }
-                        .frame(height: 200)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("Library breakdown")
-                        .accessibilityValue(viewModel.categories
-                            .map { "\($0.name) \($0.bytes.formattedFileSize)" }
-                            .joined(separator: ", "))
-
-                        // Center label
-                        // The frame is wider than the donut hole (about 120 pt). The text
-                        // scales down to fit, and at AX5 it was checked on screen to stay
-                        // inside the ring.
-                        VStack(spacing: Spacing.xs) {
-                            Text(viewModel.totalLibrarySize.formattedFileSize)
-                                .font(.title3.bold())
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.4)
-                            Text(L10n.format("%lld item", fallback: "%lld items", viewModel.totalItemCount))
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.6)
-                        }
-                        .frame(width: 130)
+                    if permissionHandler.permissionState == .limited {
+                        Text("No Photos Shared Yet").font(.subheadline)
+                    } else {
+                        EmptyStateView(icon: "photo.on.rectangle", title: "No Media", message: "Your library is empty.", iconColor: .blue)
                     }
-
-                    // Tappable legend
-                    VStack(spacing: Spacing.sm) {
-                        ForEach(viewModel.categories) { category in
-                            tappableLegendRow(category: category)
+                } else if viewModel.totalLibrarySize == 0 || dynamicTypeSize.isAccessibilitySize {
+                    // Large text and unknown totals need room outside a donut.
+                    libraryTotal
+                    libraryLegend
+                } else {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: Spacing.xl) {
+                            libraryDonut
+                            libraryLegend.frame(minWidth: 320)
+                        }
+                        VStack(spacing: Spacing.lg) {
+                            libraryDonut
+                            libraryLegend
                         }
                     }
                 }
             }
         }
+    }
+
+    private var libraryTotal: some View {
+        VStack(spacing: Spacing.xs) {
+            Text(sizeDescription(viewModel.totalLibrarySize))
+                .font(.title3.bold())
+            Text(L10n.format("%lld item", fallback: "%lld items", viewModel.totalItemCount))
+                .font(.caption)
+                .foregroundStyle(Color.footnoteText)
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var libraryDonut: some View {
+        ZStack {
+            Chart(viewModel.categories.filter { $0.bytes > 0 }) { category in
+                SectorMark(
+                    angle: .value("Size", category.bytes),
+                    innerRadius: .ratio(0.72),
+                    angularInset: 2
+                )
+                .foregroundStyle(category.color)
+                .cornerRadius(CornerRadius.small)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Library breakdown")
+            .accessibilityValue(viewModel.categories
+                .map { "\(L10n.string($0.name)) \(sizeDescription($0.bytes))" }
+                .joined(separator: ", "))
+
+            libraryTotal
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .frame(width: 118)
+        }
+        .frame(width: 192, height: 192)
+    }
+
+    private var libraryLegend: some View {
+        VStack(spacing: Spacing.sm) {
+            ForEach(viewModel.categories) { category in
+                tappableLegendRow(category: category)
+            }
+        }
+    }
+
+    /// Used only for populated categories, where zero means no readable sizes.
+    private func sizeDescription(_ bytes: Int64) -> String {
+        bytes > 0 ? bytes.formattedFileSize : L10n.string("Sizes unavailable")
     }
 
     /// The tool a legend row opens, if any.
@@ -637,50 +369,28 @@ struct StorageDashboardView: View {
             .foregroundStyle(.tertiary)
             .opacity(isTappable ? 1 : 0)
             .accessibilityHidden(true)
-        return Group {
-            if dynamicTypeSize.isAccessibilitySize {
-                // Accessibility sizes: the name and the values go full width
-                // below the fixed controls, so they never wrap per word.
+        return HStack(spacing: Spacing.sm) {
+            Circle()
+                .fill(category.color)
+                .frame(width: 10, height: 10)
+                .accessibilityHidden(true)
+            adaptiveRow {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    HStack(spacing: Spacing.sm) {
-                        Circle()
-                            .fill(category.color)
-                            .frame(width: 10, height: 10)
-                        Spacer()
-                        if showsSlot { chevron }
-                    }
-                    // A key, not a rendered `String`, so the label follows a
-                    // language switch. See `RootView`.
                     Text(LocalizedStringKey(category.name))
-                        .font(.subheadline)
-                    HStack(spacing: Spacing.sm) {
-                        Text("\(category.count)")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                        Text(category.bytes.formattedFileSize)
-                            .font(.subheadline.monospacedDigit().bold())
-                    }
+                        .font(.subheadline.bold())
+                    Text(L10n.format("%lld item", fallback: "%lld items", category.count))
+                        .font(.caption)
+                        .foregroundStyle(Color.footnoteText)
                 }
-            } else {
-                HStack(spacing: Spacing.sm) {
-                    Circle()
-                        .fill(category.color)
-                        .frame(width: 10, height: 10)
-                    // A key, not a rendered `String`, so the label follows a language
-                    // switch. See `RootView`.
-                    Text(LocalizedStringKey(category.name))
-                        .font(.subheadline)
-                    Spacer()
-                    Text("\(category.count)")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                    Text(category.bytes.formattedFileSize)
-                        .font(.subheadline.monospacedDigit().bold())
-                    if showsSlot { chevron }
-                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Text(sizeDescription(category.bytes))
+                    .font(.subheadline.monospacedDigit().bold())
             }
+            if showsSlot { chevron }
         }
         .frame(minHeight: 44)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: - Device Storage
@@ -690,45 +400,51 @@ struct StorageDashboardView: View {
     @ViewBuilder
     private var deviceStorageSection: some View {
         if viewModel.deviceStorage.totalCapacity > 0 {
-        let usedRatio = CGFloat(viewModel.deviceStorage.usedCapacity) / CGFloat(viewModel.deviceStorage.totalCapacity)
-        let isAlmostFull = usedRatio > 0.9
-        GlassCard {
-            VStack(spacing: Spacing.md) {
-                HStack {
-                    Text("Device Storage")
-                        .font(.headline)
-                    Spacer()
-                    // Text, not only a red bar, so the warning does not rely
-                    // on color.
-                    if isAlmostFull {
-                        Label("Almost full", systemImage: "exclamationmark.triangle.fill")
-                            .font(.caption.bold())
-                            .foregroundStyle(Color.destructive)
+            let storage = viewModel.deviceStorage
+            let usedRatio = ratio(storage.usedCapacity, of: storage.totalCapacity)
+            let isAlmostFull = usedRatio > 0.9
+            GlassCard {
+                VStack(alignment: .leading, spacing: Spacing.md) {
+                    adaptiveRow {
+                        Text("Device Storage")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .accessibilityAddTraits(.isHeader)
+                        if isAlmostFull {
+                            Label("Almost full", systemImage: "exclamationmark.triangle.fill")
+                                .font(.footnote.bold())
+                                .foregroundStyle(Color.destructiveText)
+                        }
                     }
-                }
-
-                GeometryReader { geometry in
-                    ZStack(alignment: .leading) {
-                        RoundedRectangle(cornerRadius: CornerRadius.small)
-                            .fill(Color.cardSurface)
-                        RoundedRectangle(cornerRadius: CornerRadius.small)
-                            .fill(isAlmostFull ? Color.destructive : Color.accentColor)
-                            .frame(width: geometry.size.width * usedRatio)
+                    GeometryReader { geometry in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(Color.controlSurface)
+                            Capsule()
+                                .fill(isAlmostFull ? Color.destructive : Color.accentColor)
+                                .frame(width: geometry.size.width * usedRatio)
+                        }
                     }
-                }
-                .frame(height: 16)
+                    .frame(height: 12)
+                    .accessibilityHidden(true)
 
-                HStack {
-                    Text("\(viewModel.deviceStorage.usedCapacity.formattedFileSize) used")
-                        .font(.caption)
-                    Spacer()
-                    Text("\(viewModel.deviceStorage.availableCapacity.formattedFileSize) available")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    adaptiveRow {
+                        Text("\(storage.usedCapacity.formattedFileSize) used")
+                            .font(.subheadline)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .foregroundStyle(Color.footnoteText)
+                        Text("\(storage.availableCapacity.formattedFileSize) available")
+                            .font(.subheadline.bold())
+                    }
                 }
             }
         }
-        }
+    }
+
+    /// Give values their own line at accessibility text sizes.
+    private var adaptiveRow: AnyLayout {
+        dynamicTypeSize >= .xxLarge
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
+            : AnyLayout(HStackLayout(spacing: Spacing.sm))
     }
 
     // MARK: - Apps, System & Other
@@ -743,10 +459,10 @@ struct StorageDashboardView: View {
                 let total = viewModel.deviceStorage.totalCapacity
                 // Hide the bar + legend when capacity couldn't be read or the estimate is empty,
                 // so the card never renders misleading zeros — it still offers the Settings shortcut.
-                if total > 0 && viewModel.appsAndOtherSize > 0 {
+                if viewModel.canEstimateOtherStorage(hasFullAccess: permissionHandler.permissionState == .authorized) {
                     // Segmented bar splitting device capacity into media | apps-system-other | free.
                     GeometryReader { geometry in
-                        let width = geometry.size.width
+                        let width = max(0, geometry.size.width - 4)
                         let mediaWidth = width * ratio(viewModel.onDeviceMediaSize, of: total)
                         let otherWidth = width * ratio(viewModel.appsAndOtherSize, of: total)
 
@@ -809,15 +525,20 @@ struct StorageDashboardView: View {
             Circle()
                 .fill(style)
                 .frame(width: 10, height: 10)
-            Text(title)
-                .font(.subheadline)
-            Text(note)
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
-            Spacer()
-            Text(bytes.formattedFileSize)
-                .font(.subheadline.monospacedDigit().bold())
+            adaptiveRow {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Text(title)
+                        .font(.subheadline)
+                    Text(note)
+                        .font(.caption)
+                        .foregroundStyle(Color.footnoteText)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Text(bytes.formattedFileSize)
+                    .font(.subheadline.monospacedDigit().bold())
+            }
         }
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: - Where Your Storage Goes
@@ -829,19 +550,19 @@ struct StorageDashboardView: View {
                     .font(.headline)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                Picker(selection: $breakdownMode) {
+                let modePicker = Picker("Where Your Storage Goes", selection: $breakdownMode) {
                     ForEach(BreakdownMode.allCases, id: \.self) { mode in
-                        // A key, not a rendered `String`, so the segment label
-                        // follows a language switch. See `RootView`.
-                        Text(LocalizedStringKey(mode.displayName)).tag(mode)
+                        Text(mode.displayName).tag(mode)
                     }
-                } label: {
-                    Text("Where Your Storage Goes")
                 }
                 .labelsHidden()
-                .pickerStyle(.segmented)
+                if dynamicTypeSize >= .xxLarge {
+                    modePicker.pickerStyle(.menu).frame(minHeight: 44)
+                } else {
+                    modePicker.pickerStyle(.segmented)
+                }
 
-                let buckets = breakdownMode == .byYear ? viewModel.byYear : viewModel.bySource
+                let buckets = breakdownMode == .byYear ? yearOrder.apply(to: viewModel.byYear) : viewModel.bySource
 
                 if buckets.isEmpty {
                     VStack(spacing: Spacing.sm) {
@@ -852,9 +573,28 @@ struct StorageDashboardView: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
-                    .frame(height: 80)
+                    .frame(minHeight: 80)
                     .frame(maxWidth: .infinity)
                 } else {
+                    adaptiveRow {
+                        Label("Review with Swipe", systemImage: "hand.draw")
+                            .font(.footnote.bold())
+                            .foregroundStyle(Color.footnoteText)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        if breakdownMode == .byYear && buckets.count > 1 {
+                            Picker("Sort", selection: $yearOrder) {
+                                Text("Most recent").tag(StorageYearOrder.mostRecent)
+                                Text("Largest First").tag(StorageYearOrder.largestFirst)
+                            }
+                            .pickerStyle(.menu)
+                            .labelsHidden()
+                            .font(.subheadline)
+                            .tint(Color.actionText)
+                            .frame(minHeight: 44)
+                            .accessibilityIdentifier("storage.yearOrder")
+                        }
+                    }
+
                     VStack(spacing: 0) {
                         let maxBytes = max(1, buckets.map(\.bytes).max() ?? 1)
                         ForEach(Array(buckets.enumerated()), id: \.element.id) { index, bucket in
@@ -864,6 +604,8 @@ struct StorageDashboardView: View {
                                 breakdownRow(label: bucket.label, count: bucket.count, bytes: bucket.bytes, maxBytes: maxBytes)
                             }
                             .buttonStyle(.plain)
+                            .accessibilityHint("Review with Swipe")
+                            .accessibilityIdentifier("storage.bucket.\(bucket.id)")
 
                             if index < buckets.count - 1 {
                                 Divider()
@@ -877,47 +619,24 @@ struct StorageDashboardView: View {
 
     private func breakdownRow(label: String, count: Int, bytes: Int64, maxBytes: Int64) -> some View {
         let ratio = min(1, max(0, CGFloat(bytes) / CGFloat(max(1, maxBytes))))
-        let chevron = Image(systemName: "chevron.forward")
-            .font(.caption.bold())
-            .foregroundStyle(.tertiary)
         return VStack(alignment: .leading, spacing: Spacing.xs) {
-            if dynamicTypeSize.isAccessibilitySize {
-                // Accessibility sizes: the label and the size go full width
-                // below the fixed chevron, so they never wrap per word.
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    HStack {
-                        Spacer()
-                        chevron
-                    }
-                    Text(label)
-                        .font(.subheadline.bold())
-                        .foregroundStyle(.primary)
-                    Text(L10n.format("%lld item", fallback: "%lld items", count))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Text(bytes.formattedFileSize)
-                        .font(.subheadline.monospacedDigit().bold())
-                        .foregroundStyle(.primary)
-                }
-            } else {
-                HStack(spacing: Spacing.md) {
+            HStack(spacing: Spacing.sm) {
+                adaptiveRow {
                     VStack(alignment: .leading, spacing: Spacing.xs) {
                         Text(label)
                             .font(.subheadline.bold())
-                            .foregroundStyle(.primary)
                         Text(L10n.format("%lld item", fallback: "%lld items", count))
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.footnoteText)
                     }
-
-                    Spacer()
-
-                    Text(bytes.formattedFileSize)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(sizeDescription(bytes))
                         .font(.subheadline.monospacedDigit().bold())
-                        .foregroundStyle(.primary)
-
-                    chevron
                 }
+                Image(systemName: "chevron.forward")
+                    .font(.caption.bold())
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
             }
 
             GeometryReader { geo in
@@ -926,12 +645,13 @@ struct StorageDashboardView: View {
                         .fill(Color.cardSurface)
                     Capsule()
                         .fill(Color.accentColor.opacity(0.65))
-                        .frame(width: max(4, geo.size.width * ratio))
+                        .frame(width: bytes > 0 ? max(4, geo.size.width * ratio) : 0)
                 }
             }
             .frame(height: 4)
         }
-        .padding(.vertical, Spacing.xs)
+        .padding(.vertical, Spacing.sm)
+        .contentShape(Rectangle())
     }
 
     // MARK: - iCloud
@@ -948,39 +668,32 @@ struct StorageDashboardView: View {
                     Spacer()
                 }
 
-                HStack {
-                    VStack(alignment: .leading, spacing: Spacing.xs) {
-                        Text("Local")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        Text("\(viewModel.localCount)")
-                            .font(.title3.bold())
-                        Text(viewModel.onDeviceMediaSize.formattedFileSize)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                adaptiveRow {
+                    cloudStat(L10n.string("Local"), count: viewModel.localCount, bytes: viewModel.onDeviceMediaSize)
+                    if dynamicTypeSize >= .xxLarge {
+                        Divider().padding(.vertical, Spacing.sm)
+                    } else {
+                        Divider().frame(height: 50)
                     }
-
-                    Spacer()
-
-                    Rectangle()
-                        .fill(Color.cardBorder)
-                        .frame(width: 1, height: 50)
-
-                    Spacer()
-
-                    VStack(alignment: .trailing, spacing: Spacing.xs) {
-                        Text("iCloud Only")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        Text("\(viewModel.iCloudOnlyCount)")
-                            .font(.title3.bold())
-                        Text(viewModel.iCloudOnlyCount == 0 ? "—" : viewModel.iCloudOnlySize.formattedFileSize)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
+                    cloudStat(L10n.string("iCloud Only"), count: viewModel.iCloudOnlyCount, bytes: viewModel.iCloudOnlySize)
                 }
             }
         }
+    }
+
+    private func cloudStat(_ label: String, count: Int, bytes: Int64) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(label)
+                .font(.caption)
+                .foregroundStyle(Color.footnoteText)
+            Text("\(count)")
+                .font(.title3.bold())
+            Text(count == 0 ? "—" : sizeDescription(bytes))
+                .font(.caption)
+                .foregroundStyle(Color.footnoteText)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: - Trend
@@ -1117,5 +830,58 @@ struct StorageDashboardView: View {
     /// Central dispatcher for all Storage‑initiated actions.
     private func handle(_ action: StorageAction) {
         action.open(in: appNavigation)
+    }
+}
+
+struct StorageReviewLabel: View {
+    let win: ReclaimWin
+    let primary: Bool
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        HStack(spacing: Spacing.md) {
+            if !dynamicTypeSize.isAccessibilitySize {
+                Image(systemName: win.symbol)
+                    .font(.title3)
+                    .frame(width: 36, height: 36)
+                    .background(primary ? Color.white.opacity(0.16) : win.color.opacity(0.16),
+                                in: RoundedRectangle(cornerRadius: CornerRadius.medium))
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                if primary {
+                    Text("Review now")
+                        .font(.caption.bold())
+                }
+                Text(win.title)
+                    .font(.subheadline.bold())
+                Text(win.detail)
+                    .font(.footnote)
+                    .foregroundStyle(primary ? Color.white : Color.footnoteText)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Image(systemName: "chevron.forward")
+                .font(.caption.bold())
+                .accessibilityHidden(true)
+        }
+        .multilineTextAlignment(.leading)
+        .foregroundStyle(primary ? Color.white : Color.primary)
+        .frame(minHeight: 48)
+        .padding(primary ? Spacing.md : 0)
+        .background(primary ? Color.actionFill : Color.clear,
+                    in: RoundedRectangle(cornerRadius: CornerRadius.medium))
+        .contentShape(Rectangle())
+    }
+}
+
+private extension ReclaimWin {
+    var symbol: String {
+        switch id {
+        case "screenshots": "rectangle.dashed"
+        case "livePhotos": "livephoto"
+        case "largeVideos": "video"
+        case "savedFromApps": "square.and.arrow.down"
+        default: "doc"
+        }
     }
 }

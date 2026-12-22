@@ -73,6 +73,49 @@ final class DynamicTypeUITests: XCTestCase {
         XCTAssertTrue(continueButton.isHittable)
     }
 
+    func testPracticeChangesOnlyTheSampleAndBackReopensTheLesson() {
+        let app = launchAtOnboarding(contentSize: nil)
+        let next = app.buttons["onboardingPrimaryButton"]
+        XCTAssertTrue(next.waitForExistence(timeout: timeout))
+        for action in ["delete", "album", "keep"] {
+            let choice = app.buttons["practice.\(action)"]
+            XCTAssertTrue(choice.waitForExistence(timeout: timeout))
+            if !choice.isHittable {
+                // Start outside the draggable sample.
+                let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.06, dy: 0.68))
+                edge.press(forDuration: 0.1, thenDragTo: edge.withOffset(CGVector(dx: 0, dy: -190)))
+            }
+            choice.tap()
+            XCTAssertTrue(choice.isSelected)
+            XCTAssertEqual(next.label, "Continue")
+        }
+
+        next.tap()
+        let back = app.buttons["onboardingBack"]
+        XCTAssertTrue(back.waitForExistence(timeout: timeout))
+        back.tap()
+        let keep = app.buttons["practice.keep"]
+        XCTAssertTrue(keep.waitForExistence(timeout: timeout))
+        XCTAssertFalse(keep.isSelected)
+    }
+
+    func testPracticeDragUsesTheSampleWithoutPaging() {
+        let app = launchAtOnboarding(contentSize: nil)
+        let photo = app.descendants(matching: .any).matching(identifier: "practice.photo").firstMatch
+        XCTAssertTrue(photo.waitForExistence(timeout: timeout))
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Interactive swipe lesson"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+        let start = photo.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.5))
+        start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 130, dy: 0)))
+        XCTAssertTrue(app.buttons["practice.keep"].isSelected)
+        let center = photo.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+        center.press(forDuration: 0.1, thenDragTo: center.withOffset(CGVector(dx: 0, dy: -80)))
+        XCTAssertTrue(app.buttons["practice.album"].isSelected)
+        XCTAssertFalse(app.buttons["onboardingBack"].exists)
+    }
+
     // MARK: - Accessibility sizes
 
     /// The headline regression: at the largest text size the first page's copy

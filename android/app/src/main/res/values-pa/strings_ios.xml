@@ -643,6 +643,7 @@
     <string name="play_selection">ਚੁਣਿਆ ਹਿੱਸਾ ਚਲਾਓ</string>
     <string name="play_video_2">ਵੀਡੀਓ ਚਲਾਓ</string>
     <string name="playhead">ਪਲੇਬੈਕ ਸਥਿਤੀ</string>
+    <string name="practice_swiping">ਸਵਾਈਪ ਕਰਨ ਦਾ ਅਭਿਆਸ ਕਰੋ</string>
     <string name="preparing_x_x">%1$s/%2$s ਤਿਆਰ ਹੋ ਰਿਹਾ ਹੈ…</string>
     <string name="preparing_n_n">%1$d/%2$d ਤਿਆਰ ਹੋ ਰਿਹਾ ਹੈ…</string>
     <string name="preview">ਝਲਕ</string>
@@ -738,6 +739,7 @@
     <string name="screenshots_and_favorites_are_not_included">ਸਕਰੀਨਸ਼ਾਟ ਅਤੇ ਪਸੰਦੀਦਾ ਸ਼ਾਮਲ ਨਹੀਂ ਹਨ।</string>
     <string name="screenshots_and_large_files_add_up_take_a_few_minutes_to_rev">ਸਕਰੀਨਸ਼ਾਟ ਅਤੇ ਵੱਡੀਆਂ ਫ਼ਾਈਲਾਂ ਜੁੜਦੀਆਂ ਜਾਂਦੀਆਂ ਹਨ. ਇਨ੍ਹਾਂ ਦੀ ਸਮੀਖਿਆ ਲਈ ਕੁਝ ਮਿੰਟ ਕੱਢੋ.</string>
     <string name="search">ਖੋਜੋ</string>
+    <string name="search_cleanup_tools">ਸਫ਼ਾਈ ਦੇ ਟੂਲ ਖੋਜੋ</string>
     <string name="search_scanned_photos">ਸਕੈਨ ਕੀਤੀਆਂ ਫ਼ੋਟੋਆਂ ਖੋਜੋ</string>
     <string name="search_supports_visible_content_only_such_as_dogs_on_a_beach">ਖੋਜ ਸਿਰਫ਼ ਦਿਖਣ ਵਾਲੀ ਸਮੱਗਰੀ ਲਈ ਹੈ, ਜਿਵੇਂ ਸਮੁੰਦਰ ਕੰਢੇ ਕੁੱਤੇ. ਤਾਰੀਖਾਂ, ਥਾਵਾਂ, ਨਾਮ ਅਤੇ ਲਿਖਤ ਸੂਚੀਬੱਧ ਨਹੀਂ ਹੁੰਦੇ.</string>
     <string name="searching_labels_across_all_scanned_categories">ਸਾਰੀਆਂ ਸਕੈਨ ਕੀਤੀਆਂ ਸ਼੍ਰੇਣੀਆਂ ਵਿੱਚ ਲੇਬਲ ਖੋਜ ਚੱਲ ਰਹੀ ਹੈ.</string>
