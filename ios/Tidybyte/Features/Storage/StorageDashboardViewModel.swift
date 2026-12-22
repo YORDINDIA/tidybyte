@@ -36,21 +36,50 @@ enum StorageAction: Sendable {
 /// A reclaimable bucket: estimated bytes that could be freed, plus where to tap to do it.
 struct ReclaimWin: Identifiable, Sendable {
     let id: String
-    let title: String
-    let detail: String
     let bytes: Int64               // estimated reclaimable — drives sort and primary action
     let count: Int
     let color: Color
     let action: StorageAction
+
+    // Resolve localized copy when drawn. A language change should never
+    // require another library scan just to rebuild the review labels.
+    var title: String {
+        switch id {
+        case "screenshots": L10n.format("%lld screenshot", fallback: "%lld screenshots", count)
+        case "livePhotos": L10n.format("%lld Live Photos", count)
+        case "largeVideos": L10n.format("%lld videos over %lld MB", count, ReclaimBucketer.largeVideoByteThreshold / 1_000_000)
+        case "savedFromApps": L10n.format("%lld saved from apps", count)
+        default: L10n.format("%lld large file", fallback: "%lld large files", count)
+        }
+    }
+
+    var detail: String {
+        guard bytes > 0 else { return L10n.string("Sizes unavailable") }
+        return switch id {
+        case "screenshots": L10n.format("Free up %@", bytes.formattedFileSize)
+        case "livePhotos": L10n.format("Save ~%@ by converting", bytes.formattedFileSize)
+        case "largeVideos": L10n.format("Compress to save ~%@", bytes.formattedFileSize)
+        default: L10n.format("%@ total", bytes.formattedFileSize)
+        }
+    }
 }
 
 /// A bucket for by‑year / by‑source breakdowns, carrying asset IDs for deep‑linking.
 struct StorageBreakdownBucket: Identifiable, Sendable {
     let id: String                 // e.g. "year.2019" or "savedFromApp"
-    let label: String
+    private let labelKey: String
+    var label: String { id.hasPrefix("year.") && id != "year.0" ? labelKey : L10n.string(labelKey) }
     let bytes: Int64
     let count: Int
     let assetIds: [String]
+
+    init(id: String, label: String, bytes: Int64, count: Int, assetIds: [String]) {
+        self.id = id
+        self.labelKey = label
+        self.bytes = bytes
+        self.count = count
+        self.assetIds = assetIds
+    }
 
     var swipeAction: StorageAction { .reviewBucket(id, assetIds: assetIds) }
 }
@@ -71,6 +100,13 @@ enum StorageYearOrder: Hashable, Sendable {
 struct DeviceStorageInfo: Sendable {
     var totalCapacity: Int64 = 0
     var availableCapacity: Int64 = 0
+    /// Use a consistent pair from one read. A missing available value
+    /// cannot be interpreted as a full disk.
+    static func measured(total: Int?, available: Int64?) -> Self {
+        guard let total, total > 0, let available, available >= 0 else { return Self() }
+        return Self(totalCapacity: Int64(total), availableCapacity: min(Int64(total), available))
+    }
+
     // Clamped: available-for-important-usage can momentarily exceed total due to
     // purgeable-space accounting, which would otherwise render a negative "used".
     var usedCapacity: Int64 { max(0, totalCapacity - availableCapacity) }
@@ -140,6 +176,12 @@ final class StorageDashboardViewModel {
     /// Estimated device storage TidyByte cannot itemize: apps, the OS, caches, mail, messages, etc.
     /// Clamped to ≥ 0 — purgeable-space accounting can briefly make media exceed measured "used".
     var appsAndOtherSize: Int64 { max(0, deviceStorage.usedCapacity - onDeviceMediaSize) }
+
+    /// Hidden photos under limited access cannot be attributed to apps.
+    func canEstimateOtherStorage(hasFullAccess: Bool) -> Bool {
+        hasFullAccess && deviceStorage.totalCapacity > 0 && appsAndOtherSize > 0
+            && (localCount == 0 || onDeviceMediaSize > 0)
+    }
 
     /// Generation-aware entry point driven by `.task(id: monitor.generation)`:
     /// loads on first call, refreshes when the library generation advances, and
@@ -215,11 +257,11 @@ final class StorageDashboardViewModel {
     /// PhotoKit; the widget/scan use the same `MediaLibraryStats` builder).
     nonisolated static func makeCategories(from stats: MediaLibraryStats) -> [StorageCategory] {
         [
-            StorageCategory(id: "photos", name: L10n.string("Photos"), bytes: stats.photoBytes, count: stats.photoCount, color: .blue),
-            StorageCategory(id: "videos", name: L10n.string("Videos"), bytes: stats.videoBytes, count: stats.videoCount, color: .purple),
-            StorageCategory(id: "screenshots", name: L10n.string("Screenshots"), bytes: stats.screenshotBytes, count: stats.screenshotCount, color: .yellow),
-            StorageCategory(id: "livePhotos", name: L10n.string("Live Photos"), bytes: stats.livePhotoBytes, count: stats.livePhotoCount, color: .teal),
-            StorageCategory(id: "other", name: L10n.string("Other"), bytes: stats.otherBytes, count: stats.otherCount, color: .gray),
+            StorageCategory(id: "photos", name: L10n.key("Photos"), bytes: stats.photoBytes, count: stats.photoCount, color: .blue),
+            StorageCategory(id: "videos", name: L10n.key("Videos"), bytes: stats.videoBytes, count: stats.videoCount, color: .purple),
+            StorageCategory(id: "screenshots", name: L10n.key("Screenshots"), bytes: stats.screenshotBytes, count: stats.screenshotCount, color: .yellow),
+            StorageCategory(id: "livePhotos", name: L10n.key("Live Photos"), bytes: stats.livePhotoBytes, count: stats.livePhotoCount, color: .teal),
+            StorageCategory(id: "other", name: L10n.key("Other"), bytes: stats.otherBytes, count: stats.otherCount, color: .gray),
         ].filter { $0.count > 0 }
     }
 
@@ -232,32 +274,22 @@ final class StorageDashboardViewModel {
     /// rather than crashing.
     nonisolated static func makeWins(buckets: [ReclaimBucketer.Bucket]) -> [ReclaimWin] {
         buckets.compactMap { bucket -> ReclaimWin? in
-            let (title, detail, color, action): (String, String, Color, StorageAction)
+            let (color, action): (Color, StorageAction)
             switch bucket.key {
             case "screenshots":
-                title = L10n.format("%lld screenshot", fallback: "%lld screenshots", bucket.count)
-                detail = L10n.format("Free up %@", bucket.bytes.formattedFileSize)
                 color = .yellow
                 action = .cleanup(.screenshots)
             case "livePhotos":
-                title = L10n.format("%lld Live Photos", bucket.count)
-                detail = L10n.format("Save ~%@ by converting", bucket.bytes.formattedFileSize)
                 color = .green
                 action = .cleanup(.livePhotos)
             case "largeVideos":
-                title = L10n.format("%lld videos over %lld MB", bucket.count, ReclaimBucketer.largeVideoByteThreshold / 1_000_000)
-                detail = L10n.format("Compress to save ~%@", bucket.bytes.formattedFileSize)
                 color = .indigo
                 action = .cleanup(.videoCompression)
             case "savedFromApps":
-                title = L10n.format("%lld saved from apps", bucket.count)
-                detail = L10n.format("%@ total", bucket.bytes.formattedFileSize)
                 color = .orange
                 // The same deck as the Saved from Apps row of the breakdown.
                 action = .reviewBucket(AssetOrigin.savedFromApp.rawValue, assetIds: bucket.ids)
             case "largeFiles":
-                title = L10n.format("%lld large file", fallback: "%lld large files", bucket.count)
-                detail = L10n.format("%@ total", bucket.bytes.formattedFileSize)
                 color = .purple
                 action = .cleanup(.largeFiles)
             default:
@@ -265,8 +297,6 @@ final class StorageDashboardViewModel {
             }
             return ReclaimWin(
                 id: bucket.key,
-                title: title,
-                detail: bucket.bytes > 0 ? detail : L10n.string("Sizes unavailable"),
                 bytes: bucket.bytes,
                 count: bucket.count,
                 color: color,
@@ -327,7 +357,7 @@ final class StorageDashboardViewModel {
             if rhs.key == 0 { return true }
             return lhs.key > rhs.key
         }.map { year, value in
-            let label = year == 0 ? L10n.string("Unknown") : "\(year)"
+            let label = year == 0 ? L10n.key("Unknown") : "\(year)"
             return StorageBreakdownBucket(
                 // Stable across languages (the label is not), and distinct from
                 // the source buckets' ids: it also names the bucket's swipe deck.
@@ -343,13 +373,13 @@ final class StorageDashboardViewModel {
             let label: String
             switch origin {
             case .camera:
-                label = L10n.string("Camera")
+                label = L10n.key("Camera")
             case .savedFromApp:
-                label = L10n.string("Saved from Apps")
+                label = L10n.key("Saved from Apps")
             case .screenshot:
-                label = L10n.string("Screenshots")
+                label = L10n.key("Screenshots")
             case .unknown:
-                label = L10n.string("Unknown")
+                label = L10n.key("Unknown")
             }
             return StorageBreakdownBucket(
                 id: origin.rawValue,
@@ -369,13 +399,10 @@ final class StorageDashboardViewModel {
                 .volumeTotalCapacityKey,
                 .volumeAvailableCapacityForImportantUsageKey
             ])
-            if let total = values.volumeTotalCapacity {
-                deviceStorage.totalCapacity = Int64(total)
-            }
-            if let available = values.volumeAvailableCapacityForImportantUsage {
-                deviceStorage.availableCapacity = available
-            }
+            deviceStorage = .measured(total: values.volumeTotalCapacity,
+                                      available: values.volumeAvailableCapacityForImportantUsage)
         } catch {
+            deviceStorage = DeviceStorageInfo()
             AppLog.app.error("Failed to read device storage: \(error.localizedDescription, privacy: .public)")
         }
     }

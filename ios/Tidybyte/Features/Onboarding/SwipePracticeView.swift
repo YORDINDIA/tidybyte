@@ -7,11 +7,23 @@ struct SwipePracticeView: View {
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     @Environment(\.reduceSwipeMotion) private var reduceSwipeMotion
     @Environment(\.dynamicTypeSize) private var typeSize
-    @GestureState private var drag: CGSize = .zero
+    private struct PracticeDrag {
+        let offset: CGSize
+        let direction: SwipeDirection?
+    }
+
+    @GestureState private var drag: PracticeDrag?
     @State private var result: SwipeDirection?
 
     private var reduceMotion: Bool { systemReduceMotion || reduceSwipeMotion }
     private var isRTL: Bool { layoutDirection == .rightToLeft }
+
+    // During a drag, show exactly what releasing at this point would do.
+    // A short drag outside the threshold hides the previous stamp.
+    private var highlighted: SwipeDirection? {
+        if let drag { return drag.direction }
+        return result
+    }
 
     var body: some View {
         let arrows = OnboardingView.gesturePreviewArrows(isRightToLeft: isRTL)
@@ -21,7 +33,7 @@ struct SwipePracticeView: View {
 
         VStack(spacing: Spacing.md) {
             sample
-                .frame(maxWidth: 224)
+                .frame(maxWidth: 240)
                 .frame(height: 132)
                 .padding(.vertical, Spacing.sm)
                 .accessibilityElement(children: .ignore)
@@ -52,6 +64,7 @@ struct SwipePracticeView: View {
 
     private var sample: some View {
         GeometryReader { proxy in
+            let offset = reduceMotion ? CGSize.zero : drag?.offset ?? .zero
             ZStack {
                 RoundedRectangle(cornerRadius: CornerRadius.large)
                     .fill(Color.indigo.opacity(0.22))
@@ -59,28 +72,36 @@ struct SwipePracticeView: View {
                 PracticeLandscape()
                     .clipShape(RoundedRectangle(cornerRadius: CornerRadius.large))
                     .overlay {
-                        if let result, drag == .zero {
-                            stamp(result)
+                        if let highlighted {
+                            stamp(highlighted)
                         }
                     }
-                    .rotationEffect(.degrees(reduceMotion ? 0 : Double(drag.width / 14)))
-                    .offset(x: reduceMotion ? 0 : drag.width / 4, y: reduceMotion ? 0 : drag.height / 4)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: CornerRadius.large)
+                            .strokeBorder(.white.opacity(0.65), lineWidth: 2)
+                    }
+                    .rotationEffect(.degrees(Double(offset.width / 14)))
+                    .offset(x: offset.width / 4, y: offset.height / 4)
             }
             .contentShape(Rectangle())
             .highPriorityGesture(DragGesture(minimumDistance: 8, coordinateSpace: .global)
-                .updating($drag) { value, state, _ in state = value.translation }
+                .updating($drag) { value, state, _ in
+                    state = PracticeDrag(offset: value.translation, direction: direction(for: value, in: proxy.size))
+                }
                 .onEnded { value in
-                    if let direction = SwipeDirection.resolve(
-                        translation: value.translation,
-                        predicted: value.predictedEndTranslation,
-                        cardWidth: proxy.size.width,
-                        cardHeight: proxy.size.height,
-                        isRightToLeft: isRTL
-                    ) {
-                        practice(direction)
-                    }
+                    if let choice = direction(for: value, in: proxy.size) { practice(choice) }
                 })
         }
+    }
+
+    private func direction(for value: DragGesture.Value, in size: CGSize) -> SwipeDirection? {
+        SwipeDirection.resolve(
+            translation: value.translation,
+            predicted: value.predictedEndTranslation,
+            cardWidth: size.width,
+            cardHeight: size.height,
+            isRightToLeft: isRTL
+        )
     }
 
     @ViewBuilder
@@ -120,13 +141,14 @@ struct SwipePracticeView: View {
                     .accessibilityHidden(true)
                 Text(title)
                     .font(.caption.bold())
+                    .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .center)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, minHeight: 44, alignment: typeSize.isAccessibilitySize ? .leading : .center)
             .padding(.vertical, Spacing.sm)
-            .background(result == direction ? color.opacity(0.12) : .clear, in: RoundedRectangle(cornerRadius: CornerRadius.medium))
+            .background(highlighted == direction ? color.opacity(0.12) : .clear, in: RoundedRectangle(cornerRadius: CornerRadius.medium))
             .overlay {
-                if result == direction {
+                if highlighted == direction {
                     RoundedRectangle(cornerRadius: CornerRadius.medium).strokeBorder(color, lineWidth: 2)
                 }
             }
@@ -154,7 +176,9 @@ private struct PracticeLandscape: View {
                 Gradient(colors: [Color(red: 0.24, green: 0.39, blue: 0.87), .pink, .orange]),
                 startPoint: .zero, endPoint: CGPoint(x: 0, y: h)
             ))
-            context.fill(Path(ellipseIn: CGRect(x: w * 0.61, y: h * 0.23, width: 46, height: 46)), with: .color(.yellow))
+            let sun = CGRect(x: w * 0.61, y: h * 0.19, width: 46, height: 46)
+            context.fill(Path(ellipseIn: sun.insetBy(dx: -9, dy: -9)), with: .color(.white.opacity(0.15)))
+            context.fill(Path(ellipseIn: sun), with: .color(Color(red: 1, green: 0.91, blue: 0.59)))
             for layer in 0..<3 {
                 let y = h * (0.54 + CGFloat(layer) * 0.14)
                 var hill = Path()

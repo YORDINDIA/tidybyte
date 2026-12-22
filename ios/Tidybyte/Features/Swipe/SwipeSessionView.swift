@@ -209,6 +209,7 @@ struct SwipeSessionView: View {
         .sheet(isPresented: $viewModel.showAlbumPicker, onDismiss: {
             viewModel.cancelPendingKeep()
             albumSheetVisible = false
+            handleReviewRequest()
         }) {
             AlbumPickerSheet(
                 photoService: viewModel.photoService,
@@ -255,7 +256,7 @@ struct SwipeSessionView: View {
                 flashZoomHint()
             }
         }
-        .onChange(of: viewModel.deletionReviewRequested) { _, requested in
+        .onChange(of: viewModel.deletionReviewRequested, initial: true) { _, requested in
             // A deep link asked for a new session while this one held uncommitted
             // deletions — push the review instead of tearing down silently (A1).
             if requested { handleReviewRequest() }
@@ -294,8 +295,16 @@ struct SwipeSessionView: View {
             showSwipeGuide = false
             return
         }
-        viewModel.clearDeletionReviewRequest()
-        Task { await viewModel.endSession() }
+        // Let an album choice or an in-flight add finish. The picker's
+        // dismissal callback retries the parked review after cancelling or
+        // applying that choice, when the navigation stack is available again.
+        guard !viewModel.showAlbumPicker, !albumSheetVisible else { return }
+        // Keep repeated requests coalesced while endSession releases its cache.
+        Task { @MainActor in
+            guard viewModel.deletionReviewRequested else { return }
+            if !viewModel.showCompletion { await viewModel.endSession() }
+            viewModel.clearDeletionReviewRequest()
+        }
     }
 
     // MARK: - Progress Bar

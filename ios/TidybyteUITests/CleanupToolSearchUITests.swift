@@ -61,6 +61,7 @@ final class CleanupToolSearchUITests: XCTestCase {
 
         field.typeText("xyzzy")
         XCTAssertTrue(reset.waitForExistence(timeout: timeout))
+        XCTAssertTrue(elements.matching(identifier: "cleanup.noMatches").firstMatch.exists)
         XCTAssertTrue(textPhotos.waitForNonExistence(timeout: timeout))
         // A short screen can put Show All behind the keyboard.
         if !reset.isHittable { field.typeText("\n") }

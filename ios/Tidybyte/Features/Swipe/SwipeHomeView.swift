@@ -7,6 +7,9 @@ struct SwipeHomeView: View {
     @Environment(AppNavigation.self) private var appNavigation
     @State private var selectedRoute: SwipeSessionRoute?
     @State private var showSwipeGuide = false
+    // A navigation push can be lost between the sheet binding clearing and
+    // UIKit finishing dismissal. Only consume queued filters after onDismiss.
+    @State private var guideVisible = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showAlbumSelection = false
     @State private var pendingAlbumFilter: SwipeFilter?
@@ -31,8 +34,11 @@ struct SwipeHomeView: View {
         mainContent
         .localizedNavigationTitle("Swipe")
         .sheet(isPresented: $showSwipeGuide, onDismiss: {
-            if appNavigation.pendingSwipeFilter != nil { consumePendingFilter() }
-        }) { SwipeGuideView() }
+            guideVisible = false
+            consumePendingFilter()
+        }) {
+            SwipeGuideView().onAppear { guideVisible = true }
+        }
         .navigationDestination(item: $selectedRoute) { route in
             SwipeSessionHostView(
                 route: route,
@@ -53,11 +59,7 @@ struct SwipeHomeView: View {
             selectedRoute = nil
         }
         .onChange(of: appNavigation.pendingSwipeFilter) { _, _ in
-            if showSwipeGuide {
-                showSwipeGuide = false
-            } else {
-                consumePendingFilter()
-            }
+            consumePendingFilter()
         }
         .modifier(SwipeHomeRefresh(selectedRoute: selectedRoute, consumePendingFilter: consumePendingFilter,
                                    refreshHomeCounts: refreshHomeCounts))
@@ -276,43 +278,22 @@ struct SwipeHomeView: View {
                 showAlbumSelection = true
             }
         } label: {
-            HStack(spacing: Spacing.lg) {
-                // Bare glyph in the filter's color: no tile behind it.
-                // Fixed-width slot, so every title starts on the same line.
-                Image(systemName: icon)
-                    .font(.title2)
-                    .foregroundStyle(color)
-                    .scaledSquare(40)
+            HStack(spacing: Spacing.md) {
+                // At accessibility sizes give the full leading edge to the
+                // title and description instead of reserving a 60pt icon slot.
+                if !dynamicTypeSize.isAccessibilitySize {
+                    Image(systemName: icon)
+                        .font(.title2)
+                        .foregroundStyle(color)
+                        .scaledSquare(36)
+                        .accessibilityHidden(true)
+                }
 
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    let heading = dynamicTypeSize.isAccessibilitySize
-                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
-                        : AnyLayout(HStackLayout(spacing: Spacing.sm))
-                    heading {
-                        Text(title)
-                            .font(.headline)
-                            .foregroundStyle(.primary)
-                        if isDefault {
-                            Text("Default")
-                                .font(.caption2.bold())
-                                .foregroundStyle(Color.actionText)
-                                .padding(.horizontal, Spacing.xs + 2)
-                                .padding(.vertical, 2)
-                                .background(Color.actionText.opacity(0.12), in: Capsule())
-                        }
-                        if let tag {
-                            Text(tag)
-                                .font(.caption2.bold())
-                                .foregroundStyle(.secondary)
-                        }
-                    }
+                    filterHeading(title, isDefault: isDefault, tag: tag, count: count)
                     Text(description)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.leading)
-                    if let count, dynamicTypeSize.isAccessibilitySize {
-                        Text(verbatim: "\(count)").font(.subheadline.monospacedDigit())
-                    }
+                        .font(.subheadline)
+                        .foregroundStyle(Color.footnoteText)
                     if marked > 0 {
                         // Kept for later: nothing is deleted until the user confirms.
                         Label(
@@ -323,20 +304,14 @@ struct SwipeHomeView: View {
                         .foregroundStyle(.primary)
                     }
                 }
-
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-
-                if let count, !dynamicTypeSize.isAccessibilitySize {
-                    Text(verbatim: "\(count)")
-                        .font(.subheadline.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                }
+                .frame(maxWidth: .infinity, alignment: .leading)
 
                 Image(systemName: "chevron.forward")
                     .font(.caption.bold())
                     .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
             }
             .glassCard()
         }
@@ -344,6 +319,47 @@ struct SwipeHomeView: View {
         // Reads as one control: the icon, the "Default" pill, the title, and the
         // description would otherwise become four separate VoiceOver stops.
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private func filterHeading(
+        _ title: LocalizedStringKey, isDefault: Bool, tag: LocalizedStringKey?, count: Int?
+    ) -> some View {
+        let name = Text(title).font(.headline).foregroundStyle(.primary)
+        // Try inline metadata only when the entire translated line fits.
+        // The fallback lets even a long default title and count wrap freely.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Spacing.sm) {
+                name
+                filterMetadata(isDefault: isDefault, tag: tag, count: count)
+            }
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                name
+                filterMetadata(isDefault: isDefault, tag: tag, count: count)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func filterMetadata(isDefault: Bool, tag: LocalizedStringKey?, count: Int?) -> some View {
+        if isDefault {
+            Text("Default")
+                .font(.caption2.bold())
+                .foregroundStyle(Color.actionText)
+                .padding(.horizontal, Spacing.sm)
+                .padding(.vertical, 2)
+                .background(Color.actionText.opacity(0.12), in: RoundedRectangle(cornerRadius: CornerRadius.small))
+        }
+        if let tag {
+            Text(tag)
+                .font(.caption.bold())
+                .foregroundStyle(Color.footnoteText)
+        }
+        if let count {
+            Text(verbatim: L10n.format("%lld items", count))
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(Color.footnoteText)
+        }
     }
 
     private func marked(_ filter: SwipeFilter) -> Int {
@@ -410,6 +426,11 @@ struct SwipeHomeView: View {
     /// Now a gated session keeps the filter parked until its review resolves;
     /// SwipeHomeView.onAppear picks it up once the route is gone.
     private func consumePendingFilter() {
+        guard appNavigation.pendingSwipeFilter != nil else { return }
+        if showSwipeGuide || guideVisible {
+            showSwipeGuide = false
+            return
+        }
         if let session = appNavigation.activeSwipeSession, session.needsDeletionDecision {
             session.requestDeletionReview()
             return

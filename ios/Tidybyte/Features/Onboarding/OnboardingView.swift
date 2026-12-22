@@ -149,7 +149,8 @@ struct OnboardingView: View {
             )
         }
         .padding(.horizontal, Spacing.lg)
-        .padding(.top, Spacing.md)
+        .padding(.top, Spacing.xs)
+        .readableWidth(560)
     }
 
     // MARK: - Page
@@ -167,9 +168,7 @@ struct OnboardingView: View {
     }
 
     private func pageContent(_ page: OnboardingPage) -> some View {
-        VStack(spacing: Spacing.xl) {
-            Spacer()
-
+        VStack(spacing: Spacing.lg) {
             if !page.showsGestures {
                 Image(systemName: page.systemImage)
                     .scaledGlyph(ScaledSize.stateGlyph, weight: .light)
@@ -181,7 +180,7 @@ struct OnboardingView: View {
 
             VStack(spacing: Spacing.md) {
                 Text(page.title)
-                    .font(.title.bold())
+                    .font(.system(.title, design: .rounded, weight: .bold))
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityFocused($headingFocused)
                     .multilineTextAlignment(.center)
@@ -203,10 +202,8 @@ struct OnboardingView: View {
                 }
                 .glassCard(padding: Spacing.md)
             }
-
-            Spacer()
-            Spacer()
         }
+        .padding(.vertical, Spacing.md)
         .padding(.horizontal, Spacing.lg)
         .readableWidth(560)
     }
@@ -219,7 +216,7 @@ struct OnboardingView: View {
     // MARK: - Footer
 
     private var footer: some View {
-        VStack(spacing: Spacing.lg) {
+        VStack(spacing: Spacing.md) {
             HStack(spacing: Spacing.sm) {
                 ForEach(pages.indices, id: \.self) { index in
                     Capsule()
@@ -233,6 +230,7 @@ struct OnboardingView: View {
             Button(action: advance) {
                 PrimaryActionLabel(
                     title: buttonTitle,
+                    icon: isLastPage ? nil : "arrow.forward",
                     isLoading: isRequestingAccess
                 )
             }
@@ -244,7 +242,7 @@ struct OnboardingView: View {
             .accessibilityHint(buttonHint)
         }
         .padding(.horizontal, Spacing.xxl)
-        .padding(.bottom, Spacing.xxl)
+        .padding(.vertical, Spacing.md)
         .readableWidth(560)
     }
 

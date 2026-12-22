@@ -57,6 +57,7 @@ struct CleanupHomeView: View {
             placement: .navigationBarDrawer(displayMode: .always),
             prompt: Text(verbatim: L10n.string("Search cleanup tools"))
         )
+        .autocorrectionDisabled()
         .onChange(of: locale) { _, _ in endSearch() }
         .pullToRefresh {
             await viewModel.refreshCounts(excludingCompressedCopies: savedReplacementIds())
@@ -102,21 +103,27 @@ struct CleanupHomeView: View {
     }
 
     @ViewBuilder
-    private func searchResults(_ results: [CleanupTool]) -> some View {
+    private func searchResults(_ results: [CleanupToolSearch.Match]) -> some View {
         if results.isEmpty {
             VStack(spacing: Spacing.md) {
-                ContentUnavailableView.search(text: query)
-                Button("Show All", action: endSearch)
-                    .buttonStyle(.bordered)
-                    .tint(Color.actionText)
-                    .accessibilityIdentifier("cleanup.showAll")
+                // The query is still in the field. Repeating a long paste here
+                // can put the recovery button below the keyboard.
+                Label("Try a different search term.", systemImage: "magnifyingglass")
+                    .font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("cleanup.noMatches")
+                Button(action: endSearch) {
+                    PrimaryActionLabel(title: "Show All")
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("cleanup.showAll")
             }
-            .frame(maxWidth: .infinity)
+            .readableWidth(440)
         } else {
             VStack(spacing: Spacing.md) {
-                ForEach(results) { tool in
-                    if let info = viewModel.info(for: tool) {
-                        toolButton(info, isResult: true)
+                ForEach(results) { match in
+                    if let info = viewModel.info(for: match.tool) {
+                        toolButton(info, match: match)
                     }
                 }
             }
@@ -142,7 +149,7 @@ struct CleanupHomeView: View {
             LazyVGrid(columns: columns, spacing: Spacing.md) {
                 ForEach(Array(category.tools.enumerated()), id: \.element) { index, tool in
                     if let info = viewModel.info(for: tool) {
-                        toolButton(info, isResult: false)
+                        toolButton(info)
                             .fadeSlideIn(delay: Double(index) * 0.04)
                     }
                 }
@@ -152,7 +159,8 @@ struct CleanupHomeView: View {
 
     // MARK: - Card
 
-    private func toolButton(_ info: CleanupToolInfo, isResult: Bool) -> some View {
+    private func toolButton(_ info: CleanupToolInfo, match: CleanupToolSearch.Match? = nil) -> some View {
+        let isResult = match != nil
         let recommended = !isResult && info.tool == startHereTool
         // The last scan status can replace a tool's explanation in the grid.
         // Search always shows the description that was indexed.
@@ -163,19 +171,8 @@ struct CleanupHomeView: View {
             endSearch()
             appNavigation.showCleanup(tool: info.tool)
         } label: {
-            if isResult && !dynamicTypeSize.isAccessibilitySize {
-                HStack(spacing: Spacing.md) {
-                    toolIcon(item)
-                    VStack(alignment: .leading, spacing: Spacing.xs) {
-                        toolDetails(item)
-                        badgeView(for: item)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    Image(systemName: "chevron.forward")
-                        .font(.caption.bold())
-                        .foregroundStyle(.tertiary)
-                }
-                .glassCard()
+            if isResult {
+                searchResultRow(item, context: match?.context)
             } else {
                 cleanupToolCard(item, isStartHere: recommended)
             }
@@ -183,10 +180,43 @@ struct CleanupHomeView: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
-        .accessibilityLabel(accessibilityName(item, isStartHere: recommended))
-        .accessibilityValue(accessibilityCount(item))
+        .accessibilityLabel(accessibilityName(item, isStartHere: recommended, context: match?.context))
+        .accessibilityValue(countLabel(item))
         .accessibilityIdentifier("cleanup.\(item.tool.rawValue)")
         .scaleOnPress()
+    }
+
+    private func searchResultRow(_ item: CleanupToolInfo, context: String?) -> some View {
+        HStack(spacing: Spacing.md) {
+            // At the largest text sizes preserve horizontal space for the
+            // matching description, including in long translations.
+            if !dynamicTypeSize.isAccessibilitySize {
+                toolIcon(item)
+            }
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                toolDetails(item)
+                if let context {
+                    Text(verbatim: context)
+                        .font(.caption)
+                        .foregroundStyle(Color.actionText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if item.isLoading {
+                    badgeView(for: item)
+                } else {
+                    Text(verbatim: countLabel(item))
+                        .font(.caption.bold())
+                        .foregroundStyle(Color.footnoteText)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Image(systemName: "chevron.forward")
+                .font(.caption.bold())
+                .foregroundStyle(Color.footnoteText)
+        }
+        .multilineTextAlignment(.leading)
+        .glassCard()
+        .contentShape(Rectangle())
     }
 
     private func toolIcon(_ tool: CleanupToolInfo) -> some View {
@@ -214,21 +244,21 @@ struct CleanupHomeView: View {
     /// The marker is a separate key rather than a prefix glued onto the name, so
     /// a language can place it wherever it belongs. `info.name` and
     /// `info.description` are already resolved through `L10n`.
-    private func accessibilityName(_ info: CleanupToolInfo, isStartHere: Bool) -> String {
+    private func accessibilityName(_ info: CleanupToolInfo, isStartHere: Bool, context: String?) -> String {
         let marker = isStartHere ? L10n.string("Start here. ") : ""
-        return "\(marker)\(info.name), \(info.description)"
+        return marker + [info.name, info.description, context].compactMap { $0 }.joined(separator: ", ")
     }
 
-    /// The VoiceOver value for a tool card.
+    /// Shared by VoiceOver and the visible status on search results.
     ///
     /// Built as a `String` on purpose: `accessibilityValue` accepts a
     /// `LocalizedStringKey` too, but a ternary whose branches mix a literal with
     /// an already-computed `String` resolves to the `StringProtocol` overload and
     /// renders verbatim — so the three states are resolved through `L10n` here.
-    private func accessibilityCount(_ info: CleanupToolInfo) -> String {
+    private func countLabel(_ info: CleanupToolInfo) -> String {
         if info.isLoading { return L10n.string("Loading") }
         guard let count = info.count else { return L10n.string("Not scanned") }
-        return L10n.format("%lld items", count)
+        return L10n.format("%lld item", fallback: "%lld items", count)
     }
 
     private func cleanupToolCard(_ tool: CleanupToolInfo, isStartHere: Bool) -> some View {
@@ -245,7 +275,7 @@ struct CleanupHomeView: View {
 
             HStack(alignment: .center, spacing: Spacing.sm) {
                 if isStartHere {
-                    Label("Start here", systemImage: "arrow.right.circle.fill")
+                    Label("Start here", systemImage: "arrow.forward.circle.fill")
                         .font(.caption2.bold())
                         .foregroundStyle(Color.actionText)
                 }

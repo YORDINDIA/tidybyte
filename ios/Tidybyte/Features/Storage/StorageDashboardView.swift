@@ -24,6 +24,8 @@ struct StorageDashboardView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(AppNavigation.self) private var appNavigation
     @Environment(LibraryChangeMonitor.self) private var libraryMonitor
+    @Environment(PhotoPermissionHandler.self) private var permissionHandler
+    @Environment(\.locale) private var locale
 
     @State private var breakdownMode: BreakdownMode = .byYear
     @State private var yearOrder: StorageYearOrder = .mostRecent
@@ -147,6 +149,7 @@ struct StorageDashboardView: View {
                         handle(win.action)
                     } label: {
                         StorageReviewLabel(win: win, primary: primary)
+                            .id(locale)
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("storage.review.\(win.id)")
@@ -254,7 +257,11 @@ struct StorageDashboardView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 if viewModel.categories.isEmpty {
-                    EmptyStateView(icon: "photo.on.rectangle", title: "No Media", message: "Your library is empty.", iconColor: .blue)
+                    if permissionHandler.permissionState == .limited {
+                        Text("No Photos Shared Yet").font(.subheadline)
+                    } else {
+                        EmptyStateView(icon: "photo.on.rectangle", title: "No Media", message: "Your library is empty.", iconColor: .blue)
+                    }
                 } else if viewModel.totalLibrarySize == 0 || dynamicTypeSize.isAccessibilitySize {
                     // Large text and unknown totals need room outside a donut.
                     libraryTotal
@@ -302,7 +309,7 @@ struct StorageDashboardView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Library breakdown")
             .accessibilityValue(viewModel.categories
-                .map { "\($0.name) \(sizeDescription($0.bytes))" }
+                .map { "\(L10n.string($0.name)) \(sizeDescription($0.bytes))" }
                 .joined(separator: ", "))
 
             libraryTotal
@@ -369,7 +376,7 @@ struct StorageDashboardView: View {
                 .accessibilityHidden(true)
             adaptiveRow {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text(category.name)
+                    Text(LocalizedStringKey(category.name))
                         .font(.subheadline.bold())
                     Text(L10n.format("%lld item", fallback: "%lld items", category.count))
                         .font(.caption)
@@ -435,7 +442,7 @@ struct StorageDashboardView: View {
 
     /// Give values their own line at accessibility text sizes.
     private var adaptiveRow: AnyLayout {
-        dynamicTypeSize.isAccessibilitySize
+        dynamicTypeSize >= .xxLarge
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
             : AnyLayout(HStackLayout(spacing: Spacing.sm))
     }
@@ -452,7 +459,7 @@ struct StorageDashboardView: View {
                 let total = viewModel.deviceStorage.totalCapacity
                 // Hide the bar + legend when capacity couldn't be read or the estimate is empty,
                 // so the card never renders misleading zeros — it still offers the Settings shortcut.
-                if total > 0 && viewModel.appsAndOtherSize > 0 && (viewModel.localCount == 0 || viewModel.onDeviceMediaSize > 0) {
+                if viewModel.canEstimateOtherStorage(hasFullAccess: permissionHandler.permissionState == .authorized) {
                     // Segmented bar splitting device capacity into media | apps-system-other | free.
                     GeometryReader { geometry in
                         let width = max(0, geometry.size.width - 4)
@@ -549,8 +556,8 @@ struct StorageDashboardView: View {
                     }
                 }
                 .labelsHidden()
-                if dynamicTypeSize.isAccessibilitySize {
-                    modePicker.pickerStyle(.menu)
+                if dynamicTypeSize >= .xxLarge {
+                    modePicker.pickerStyle(.menu).frame(minHeight: 44)
                 } else {
                     modePicker.pickerStyle(.segmented)
                 }
@@ -580,6 +587,7 @@ struct StorageDashboardView: View {
                                 Text("Largest First").tag(StorageYearOrder.largestFirst)
                             }
                             .pickerStyle(.menu)
+                            .labelsHidden()
                             .font(.subheadline)
                             .tint(Color.actionText)
                             .frame(minHeight: 44)
@@ -662,7 +670,7 @@ struct StorageDashboardView: View {
 
                 adaptiveRow {
                     cloudStat(L10n.string("Local"), count: viewModel.localCount, bytes: viewModel.onDeviceMediaSize)
-                    if dynamicTypeSize.isAccessibilitySize {
+                    if dynamicTypeSize >= .xxLarge {
                         Divider().padding(.vertical, Spacing.sm)
                     } else {
                         Divider().frame(height: 50)

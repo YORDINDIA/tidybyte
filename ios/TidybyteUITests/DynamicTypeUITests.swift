@@ -103,6 +103,10 @@ final class DynamicTypeUITests: XCTestCase {
         let app = launchAtOnboarding(contentSize: nil)
         let photo = app.descendants(matching: .any).matching(identifier: "practice.photo").firstMatch
         XCTAssertTrue(photo.waitForExistence(timeout: timeout))
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Interactive swipe lesson"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
         let start = photo.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.5))
         start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 130, dy: 0)))
         XCTAssertTrue(app.buttons["practice.keep"].isSelected)

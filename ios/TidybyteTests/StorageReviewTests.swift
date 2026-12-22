@@ -4,6 +4,42 @@ import XCTest
 
 @MainActor
 final class StorageReviewTests: XCTestCase {
+    func testDeviceCardRequiresOneCompleteCapacityReading() {
+        XCTAssertEqual(DeviceStorageInfo.measured(total: 100, available: nil).totalCapacity, 0)
+        XCTAssertEqual(DeviceStorageInfo.measured(total: nil, available: 50).totalCapacity, 0)
+        XCTAssertEqual(DeviceStorageInfo.measured(total: 100, available: -1).totalCapacity, 0)
+        XCTAssertEqual(DeviceStorageInfo.measured(total: 100, available: 0).usedCapacity, 100)
+        XCTAssertEqual(DeviceStorageInfo.measured(total: 100, available: 150).availableCapacity, 100)
+    }
+
+    func testLimitedAccessDoesNotCountHiddenMediaAsAppStorage() {
+        let dashboard = StorageDashboardViewModel()
+        dashboard.deviceStorage = .measured(total: 1000, available: 200)
+        dashboard.categories = [.init(id: "photos", name: "Photos", bytes: 100, count: 2, color: .blue)]
+        dashboard.localCount = 2
+        XCTAssertFalse(dashboard.canEstimateOtherStorage(hasFullAccess: false))
+        XCTAssertTrue(dashboard.canEstimateOtherStorage(hasFullAccess: true))
+        dashboard.categories = [.init(id: "photos", name: "Photos", bytes: 0, count: 2, color: .blue)]
+        XCTAssertFalse(dashboard.canEstimateOtherStorage(hasFullAccess: true))
+    }
+
+    func testLoadedReviewLabelsFollowLanguageWithoutReloadingTheLibrary() throws {
+        let original = LanguagePreferenceStore.stored()
+        defer { LanguagePreferenceStore.save(original) }
+        LanguagePreferenceStore.save(.english)
+        let bucket = StorageBreakdownBucket(id: "year.0", label: "Unknown", bytes: 0, count: 1, assetIds: ["a"])
+        let win = try XCTUnwrap(StorageDashboardViewModel.makeWins(buckets: [
+            .init(key: "screenshots", count: 1, bytes: 0, ids: ["a"])
+        ]).first)
+        let title = win.title
+        let detail = win.detail
+        let label = bucket.label
+        LanguagePreferenceStore.save(.german)
+        XCTAssertNotEqual(win.title, title)
+        XCTAssertNotEqual(win.detail, detail)
+        XCTAssertNotEqual(bucket.label, label)
+    }
+
     func testLargestYearOrderKeepsTiesChronologicalAndPreservesDecks() {
         func year(_ year: Int, bytes: Int64) -> StorageBreakdownBucket {
             StorageBreakdownBucket(id: "year.\(year)", label: "\(year)", bytes: bytes,

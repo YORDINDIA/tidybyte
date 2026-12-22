@@ -3,11 +3,15 @@ import XCTest
 
 @MainActor
 final class CleanupToolSearchTests: XCTestCase {
-    private func search(_ query: String) -> [CleanupTool]? {
+    private func matches(_ query: String) -> [CleanupToolSearch.Match]? {
         let previous = LanguagePreferenceStore.stored()
         defer { LanguagePreferenceStore.save(previous) }
         LanguagePreferenceStore.save(.english)
         return CleanupToolSearch.results(for: query, locale: L10n.formattingLocale(for: .english))
+    }
+
+    private func search(_ query: String) -> [CleanupTool]? {
+        matches(query)?.map(\.tool)
     }
 
     func testEmptyQueryRestoresBrowseWhileUnmatchedQueryShowsRecovery() {
@@ -31,6 +35,16 @@ final class CleanupToolSearchTests: XCTestCase {
 
     func testSearchingForAnIntentFindsItsEntireSection() {
         XCTAssertEqual(search("without deleting"), CleanupToolCategory.shrink.tools)
+        XCTAssertEqual(search("use less room"), CleanupToolCategory.shrink.tools)
+        XCTAssertEqual(search("worth keeping"), CleanupToolCategory.organize.tools)
+        XCTAssertEqual(search("tickets keeping"), [.textPhotos])
+    }
+
+    func testCategoryMatchesExplainTheResultWithoutRepeatingDirectMatches() {
+        XCTAssertEqual(matches("tickets keeping")?.first?.context, "Decide what's worth keeping")
+        XCTAssertEqual(matches("without deleting")?.first?.context, "Reclaim Without Deleting")
+        XCTAssertNil(matches("tickets")?.first?.context)
+        XCTAssertNil(matches("duplicates")?.first?.context)
     }
 
     func testEveryLocalizedNameFindsItsToolAfterSwitchingLanguage() {
@@ -42,7 +56,7 @@ final class CleanupToolSearchTests: XCTestCase {
             for tool in CleanupTool.allCases {
                 let name = L10n.string(tool.nameKey, language: language)
                 let results = CleanupToolSearch.results(for: name, locale: locale)
-                XCTAssertTrue(results?.contains(tool) == true,
+                XCTAssertTrue(results?.contains(where: { $0.tool == tool }) == true,
                               "Missing \(tool) for \(language): \(name)")
             }
         }
