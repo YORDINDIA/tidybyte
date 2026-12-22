@@ -361,11 +361,11 @@ struct CardView: View {
                 reflowZoom(to: newSize)
             }
         }
-        .onChange(of: renderTarget) { _, newTarget in
-            // The deck resized and republished its render target: the image on
-            // screen was decoded for the old rect, so fetch the new one now
-            // rather than leaving it soft until the card leaves the deck.
-            reloadImageIfTargetMoved(to: newTarget)
+        // Follow the same pixel target as deck prefetch, even when several
+        // layout changes land in one frame. The initial load owns a blank card.
+        .task(id: renderTarget) { [renderTarget] in
+            guard !Task.isCancelled else { return }
+            reloadImageIfTargetMoved(to: renderTarget)
         }
         .onDisappear {
             // The card left the deck — tear down playback so the player item
