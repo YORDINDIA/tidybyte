@@ -151,6 +151,9 @@ struct CardView: View {
     /// swap) and a live resize can work from the current rect rather than a
     /// captured one.
     @State private var cardFrame: CGSize = .zero
+    /// A fetch suspended in PhotoKit retains an older CardView value. Share
+    /// the newest measured target with its completion through mounted state.
+    @State private var latestMeasuredTarget: CGSize?
     /// The render target the image on screen was decoded at. `.zero` until the
     /// first load lands; compared against the deck's live target so a resize
     /// re-requests the decode instead of leaving the visible photo soft until
@@ -364,7 +367,8 @@ struct CardView: View {
         // Follow the same pixel target as deck prefetch, even when several
         // layout changes land in one frame. The initial load owns a blank card.
         .task(id: renderTarget) { [renderTarget] in
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, renderTarget != .zero else { return }
+            latestMeasuredTarget = renderTarget
             reloadImageIfTargetMoved(to: renderTarget)
         }
         .onDisappear {
@@ -690,7 +694,7 @@ struct CardView: View {
     /// the deck-target preference, the frame fallback, and the floor that keeps
     /// a first-layout request from being degenerate.
     private func pixelTarget(for frame: CGSize) -> CGSize {
-        CardImageRequest.size(deckTarget: renderTarget, frame: frame, displayScale: displayScale)
+        CardImageRequest.size(deckTarget: latestMeasuredTarget ?? renderTarget, frame: frame, displayScale: displayScale)
     }
 
     /// A live resize (fold/unfold, Split View, Stage Manager) invalidates the
