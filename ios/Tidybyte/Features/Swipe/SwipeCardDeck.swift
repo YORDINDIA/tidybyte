@@ -360,10 +360,12 @@ struct SwipeCardDeck: View {
                     .padding(.bottom, Spacing.sm)
             }
         }
-        .onChange(of: renderTarget, initial: true) { _, target in
-            // Cards read the same pixel target, regardless of whether geometry,
-            // display density, or both changed. A zero size is ignored by the model.
-            viewModel.updateRenderTarget(target)
+        // A resize and display-scale change can arrive within one frame.
+        // SwiftUI throttles repeated onChange callbacks in that frame, which
+        // can leave prefetch pinned to the previous display's pixel size.
+        .task(id: renderTarget) { [renderTarget] in
+            guard !Task.isCancelled else { return }
+            viewModel.updateRenderTarget(renderTarget)
         }
         .background {
             SwipeArrowCommands(active: !viewModel.showAlbumPicker && !albumSheetVisible, canHandle: { keyboardDecision(for: $0) != nil }) { input in
