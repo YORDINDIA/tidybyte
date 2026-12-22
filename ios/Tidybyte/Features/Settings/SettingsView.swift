@@ -290,6 +290,12 @@ struct SettingsView: View {
 
             // MARK: - Swipe Settings
             Section {
+                Button {
+                    showOnboardingGuide = true
+                } label: {
+                    Label("Swipe Guide", systemImage: "hand.draw")
+                }
+                .accessibilityIdentifier("settings.swipeGuide")
                 Picker("Default Filter", selection: $defaultSwipeFilter) {
                     ForEach(DefaultSwipeFilterPreference.allCases, id: \.self) { filter in
                         Text(LocalizedStringKey(filter.title)).tag(filter.rawValue)
@@ -478,12 +484,6 @@ struct SettingsView: View {
 
                 Button("Clear Saved Scans", role: .destructive) {
                     showClearScansConfirm = true
-                }
-
-                Button {
-                    showOnboardingGuide = true
-                } label: {
-                    Label("Swipe Guide", systemImage: "hand.draw")
                 }
             }
 

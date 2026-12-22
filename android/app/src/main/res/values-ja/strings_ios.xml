@@ -594,6 +594,7 @@
     <string name="play_selection">選択範囲を再生</string>
     <string name="play_video_2">ビデオを再生</string>
     <string name="playhead">再生位置</string>
+    <string name="practice_swiping">スワイプを練習</string>
     <string name="preparing_x_x">%1$s/%2$s を準備中…</string>
     <string name="preparing_n_n">%1$d/%2$d を準備中…</string>
     <string name="preview">プレビュー</string>
@@ -689,6 +690,7 @@
     <string name="screenshots_and_favorites_are_not_included">スクリーンショットとお気に入りは含まれません。</string>
     <string name="screenshots_and_large_files_add_up_take_a_few_minutes_to_rev">スクリーンショットと大きいファイルはたまります。数分で確認してみましょう。</string>
     <string name="search">検索</string>
+    <string name="search_cleanup_tools">整理ツールを検索</string>
     <string name="search_scanned_photos">スキャン済みの写真を検索</string>
     <string name="search_supports_visible_content_only_such_as_dogs_on_a_beach">検索できるのは、ビーチにいる犬のように、写真に写っている内容だけです。日付、場所、名前、文字は索引に含まれません。</string>
     <string name="searching_labels_across_all_scanned_categories">スキャン済みのすべてのカテゴリでラベルを検索しています。</string>

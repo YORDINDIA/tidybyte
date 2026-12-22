@@ -20,6 +20,9 @@ struct SwipeSessionView: View {
     /// for access rather than hand the user off to Settings.
     @State private var showPermissionPrimer = false
     @AppStorage(AppPreferences.Key.hasSeenZoomHint) private var hasSeenZoomHint = false
+    @State private var showSwipeGuide = false
+    // Keep the arrow key responder inactive until UIKit finishes dismissing.
+    @State private var guideVisible = false
     @State private var confirmStartOver = false
     /// The presentation binding can reset before UIKit finishes dismissing.
     @State private var albumSheetVisible = false
@@ -76,6 +79,7 @@ struct SwipeSessionView: View {
                 }, onTrimFinished: { outcome in
                     toast = .success(text: outcome.message, systemImage: "scissors")
                 })
+                .disabled(showSwipeGuide || guideVisible)
             }
         }
         .task(id: ReviewReasonTaskID(asset: viewModel.currentAsset, generation: libraryMonitor.generation, completion: viewModel.showCompletion)) {
@@ -114,18 +118,24 @@ struct SwipeSessionView: View {
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .tabBar)
         .toolbar {
-            // The count sits under the title, clear of the toast area.
             ToolbarItem(placement: .principal) {
-                VStack(spacing: 0) {
-                    Text("Swipe Session")
-                        .font(.headline)
-                    if !viewModel.assets.isEmpty {
-                        Text("\(min(viewModel.currentIndex + 1, viewModel.assets.count)) of \(viewModel.assets.count)")
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(.secondary)
+                // Preserve progress when the guide and pending count need
+                // the room normally occupied by the session title.
+                if viewModel.assets.isEmpty {
+                    Text("Swipe Session").font(.headline)
+                } else {
+                    let count = Text("\(min(viewModel.currentIndex + 1, viewModel.assets.count)) of \(viewModel.assets.count)")
+                    ViewThatFits {
+                        VStack(spacing: 0) {
+                            Text("Swipe Session").font(.headline)
+                            count.font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                        }
+                        count.font(.subheadline.monospacedDigit())
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
                     }
+                    .accessibilityElement(children: .combine)
                 }
-                .accessibilityElement(children: .combine)
             }
             ToolbarItem(placement: .topBarLeading) {
                 Button {
@@ -142,9 +152,13 @@ struct SwipeSessionView: View {
                         dismiss()
                     }
                 } label: {
-                    HStack(spacing: Spacing.xs) {
+                    if viewModel.hasPendingDeletions {
                         Image(systemName: "chevron.backward")
-                        Text("Exit")
+                    } else {
+                        HStack(spacing: Spacing.xs) {
+                            Image(systemName: "chevron.backward")
+                            Text("Exit")
+                        }
                     }
                 }
                 .accessibilityLabel("Exit")
@@ -152,7 +166,17 @@ struct SwipeSessionView: View {
                     ? "Ends the session and reviews pending deletions"
                     : "Returns to the swipe home")
             }
-            if !viewModel.pendingDeletionIds.isEmpty {
+            if !isBootstrapping, viewModel.hasMoreCards {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showSwipeGuide = true
+                    } label: {
+                        Label("Swipe Guide", systemImage: "questionmark.circle")
+                    }
+                    .accessibilityIdentifier("swipe-session-guide")
+                }
+            }
+            if viewModel.hasPendingDeletions {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         HapticHelper.impact(.light)
@@ -174,6 +198,13 @@ struct SwipeSessionView: View {
                     .accessibilityValue(L10n.format("%lld item", fallback: "%lld items", viewModel.pendingDeletionIds.count))
                 }
             }
+        }
+        .sheet(isPresented: $showSwipeGuide, onDismiss: {
+            guideVisible = false
+            handleReviewRequest()
+        }) {
+            SwipeGuideView()
+                .onAppear { guideVisible = true }
         }
         .sheet(isPresented: $viewModel.showAlbumPicker, onDismiss: {
             viewModel.cancelPendingKeep()
@@ -227,16 +258,15 @@ struct SwipeSessionView: View {
         .onChange(of: viewModel.deletionReviewRequested) { _, requested in
             // A deep link asked for a new session while this one held uncommitted
             // deletions — push the review instead of tearing down silently (A1).
-            guard requested else { return }
-            viewModel.clearDeletionReviewRequest()
-            Task { await viewModel.endSession() }
+            if requested { handleReviewRequest() }
         }
         .onChange(of: appNavigation.swipeDismissRequestID) { _, _ in
             // External dismissal (deep link / tab switch): never drop pending
             // deletions silently — route through the completion review first
             // (APP-07).
+            showSwipeGuide = false
             if viewModel.needsDeletionDecision {
-                Task { await viewModel.endSession() }
+                viewModel.requestDeletionReview()
             } else {
                 Task { await viewModel.stopAllCaching() }
                 dismiss()
@@ -255,6 +285,17 @@ struct SwipeSessionView: View {
             Task { await viewModel.stopAllCaching() }
             appNavigation.applyDeferredLinkIfPossible()
         }
+    }
+
+    private func handleReviewRequest() {
+        guard viewModel.deletionReviewRequested else { return }
+        // Keep the request parked until UIKit can push the completion screen.
+        if showSwipeGuide || guideVisible {
+            showSwipeGuide = false
+            return
+        }
+        viewModel.clearDeletionReviewRequest()
+        Task { await viewModel.endSession() }
     }
 
     // MARK: - Progress Bar
@@ -281,7 +322,26 @@ struct SwipeSessionView: View {
 
     private var emptyState: some View {
         VStack(spacing: Spacing.xl) {
-            if viewModel.allPhotosAlreadySwiped {
+            if viewModel.shouldOfferMarkedReview(hasAccess: viewModel.isPhotoLibraryAccessible) {
+                // A resumed deck can have no cards left but still need a decision.
+                // Do not suggest starting over before surfacing its saved marks.
+                Image(systemName: "trash")
+                    .scaledGlyph(ScaledSize.stateGlyph)
+                    .foregroundStyle(Color.destructiveText)
+                Text(L10n.format("%lld item marked for deletion", fallback: "%lld items marked for deletion",
+                                 viewModel.pendingDeletionIds.count))
+                    .font(.title2.bold())
+                    .multilineTextAlignment(.center)
+                Button {
+                    Task { await viewModel.endSession() }
+                } label: {
+                    PrimaryActionLabel(title: "Review Marked Items")
+                }
+                .disabled(viewModel.isDeletingBatch)
+                .scaleOnPress()
+                if viewModel.canStartOver { startOverButton }
+                undoButton
+            } else if viewModel.allPhotosAlreadySwiped {
                 Image(systemName: "checkmark.seal")
                     .scaledGlyph(ScaledSize.stateGlyph)
                     .foregroundStyle(.green)
@@ -376,19 +436,7 @@ struct SwipeSessionView: View {
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, Spacing.xxl)
 
-                Button {
-                    confirmStartOver = true
-                } label: {
-                    emptyStateButtonLabel("Start Over")
-                }
-                .scaleOnPress()
-                .confirmationDialog("Start this deck over?", isPresented: $confirmStartOver, titleVisibility: .visible) {
-                    Button("Start Over") {
-                        Task { await viewModel.startOver() }
-                    }
-                } message: {
-                    Text("Photos you kept, skipped or added to albums here show again. Photos marked for deletion stay marked.")
-                }
+                startOverButton
                 undoButton
             } else {
                 Image(systemName: "checkmark.circle")
@@ -414,6 +462,26 @@ struct SwipeSessionView: View {
             }
         }
         .padding()
+    }
+
+    private var startOverButton: some View {
+        Button {
+            confirmStartOver = true
+        } label: {
+            if viewModel.hasPendingDeletions {
+                Text("Start Over").font(.headline).frame(minHeight: 44)
+            } else {
+                emptyStateButtonLabel("Start Over")
+            }
+        }
+        .scaleOnPress()
+        .confirmationDialog("Start this deck over?", isPresented: $confirmStartOver, titleVisibility: .visible) {
+            Button("Start Over") {
+                Task { await viewModel.startOver() }
+            }
+        } message: {
+            Text("Photos you kept, skipped or added to albums here show again. Photos marked for deletion stay marked.")
+        }
     }
 
     /// The deck's button row is gone once the last card is decided, so the
@@ -474,5 +542,14 @@ struct SwipeProgressAnimation: ViewModifier {
 
     func body(content: Content) -> some View {
         content.animation(.reduceMotionAware(.smooth, reduceMotion: reduceMotion), value: index)
+    }
+}
+
+extension SwipeSessionViewModel {
+    /// Keep access recovery ahead of saved marks, and marks ahead of a
+    /// generic "finished" screen when a user reopens a completed deck.
+    func shouldOfferMarkedReview(hasAccess: Bool) -> Bool {
+        hasAccess && emptyReason == nil && hasPendingDeletions && !hasMoreCards
+            && !isLoading && !showCompletion
     }
 }

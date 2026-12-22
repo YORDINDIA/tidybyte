@@ -594,6 +594,7 @@
     <string name="play_selection">선택 영역 재생</string>
     <string name="play_video_2">동영상 재생</string>
     <string name="playhead">재생 위치</string>
+    <string name="practice_swiping">스와이프 연습</string>
     <string name="preparing_x_x">%1$s/%2$s 준비 중…</string>
     <string name="preparing_n_n">%1$d/%2$d 준비 중…</string>
     <string name="preview">미리보기</string>
@@ -689,6 +690,7 @@
     <string name="screenshots_and_favorites_are_not_included">스크린샷과 즐겨찾기는 포함되지 않습니다.</string>
     <string name="screenshots_and_large_files_add_up_take_a_few_minutes_to_rev">스크린샷과 대용량 파일은 쌓이기 마련입니다. 몇 분만 투자해 검토해 보세요.</string>
     <string name="search">검색</string>
+    <string name="search_cleanup_tools">정리 도구 검색</string>
     <string name="search_scanned_photos">스캔한 사진 검색</string>
     <string name="search_supports_visible_content_only_such_as_dogs_on_a_beach">검색은 해변의 강아지처럼 사진에 보이는 내용만 지원합니다. 날짜, 장소, 이름, 텍스트는 색인되지 않습니다.</string>
     <string name="searching_labels_across_all_scanned_categories">스캔한 모든 카테고리에서 라벨을 검색하는 중입니다.</string>

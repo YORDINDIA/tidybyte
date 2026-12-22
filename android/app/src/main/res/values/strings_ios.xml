@@ -643,6 +643,7 @@
     <string name="play_selection">Play selection</string>
     <string name="play_video_2">Play video</string>
     <string name="playhead">Playhead</string>
+    <string name="practice_swiping">Practice swiping</string>
     <string name="preparing_x_x">Preparing %1$s/%2$s…</string>
     <string name="preparing_n_n">Preparing %1$d/%2$d…</string>
     <string name="preview">Preview</string>
@@ -738,6 +739,7 @@
     <string name="screenshots_and_favorites_are_not_included">Screenshots and favorites are not included.</string>
     <string name="screenshots_and_large_files_add_up_take_a_few_minutes_to_rev">Screenshots and large files add up. Take a few minutes to review them.</string>
     <string name="search">Search</string>
+    <string name="search_cleanup_tools">Search cleanup tools</string>
     <string name="search_scanned_photos">Search scanned photos</string>
     <string name="search_supports_visible_content_only_such_as_dogs_on_a_beach">Search supports visible content only, such as dogs on a beach. Dates, places, names, and text are not indexed.</string>
     <string name="searching_labels_across_all_scanned_categories">Searching labels across all scanned categories.</string>

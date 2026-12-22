@@ -643,6 +643,7 @@
     <string name="play_selection">തിരഞ്ഞെടുത്ത ഭാഗം പ്ലേ ചെയ്യുക</string>
     <string name="play_video_2">വീഡിയോ പ്ലേ ചെയ്യുക</string>
     <string name="playhead">പ്ലേബാക്ക് സ്ഥാനം</string>
+    <string name="practice_swiping">സ്വൈപ്പ് ചെയ്യാൻ പരിശീലിക്കുക</string>
     <string name="preparing_x_x">%1$s/%2$s തയ്യാറാക്കുന്നു…</string>
     <string name="preparing_n_n">%1$d/%2$d തയ്യാറാക്കുന്നു…</string>
     <string name="preview">പ്രിവ്യൂ</string>
@@ -738,6 +739,7 @@
     <string name="screenshots_and_favorites_are_not_included">സ്ക്രീൻഷോട്ടുകളും പ്രിയപ്പെട്ടവയും ഉൾപ്പെടുത്തിയിട്ടില്ല.</string>
     <string name="screenshots_and_large_files_add_up_take_a_few_minutes_to_rev">സ്ക്രീൻഷോട്ടുകളും വലിയ ഫയലുകളും കൂടിച്ചേരുന്നു. അവ പരിശോധിക്കാൻ കുറച്ച് മിനിറ്റ് എടുക്കുക.</string>
     <string name="search">തിരയുക</string>
+    <string name="search_cleanup_tools">ക്ലീനപ്പ് ടൂളുകൾ തിരയുക</string>
     <string name="search_scanned_photos">സ്കാൻ ചെയ്ത ഫോട്ടോകൾ തിരയുക</string>
     <string name="search_supports_visible_content_only_such_as_dogs_on_a_beach">കാണുന്ന ഉള്ളടക്കത്തിന് മാത്രമേ തിരയൽ പിന്തുണയ്ക്കൂ, ഉദാഹരണത്തിന് കടൽത്തീരത്ത് നായ്ക്കൾ. തീയതികൾ, സ്ഥലങ്ങൾ, പേരുകൾ, പാഠം എന്നിവ സൂചികയിലാക്കുന്നില്ല.</string>
     <string name="searching_labels_across_all_scanned_categories">സ്കാൻ ചെയ്ത എല്ലാ വിഭാഗങ്ങളിലും ലേബലുകൾ തിരയുന്നു.</string>

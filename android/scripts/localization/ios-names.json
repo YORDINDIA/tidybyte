@@ -1165,5 +1165,7 @@
   "Trim Video": "trim_video",
   "Trimmed. Freed %@.": "trimmed_freed_x",
   "Trimmed. The original is in Recently Deleted.": "trimmed_the_original_is_in_recently_deleted",
-  "of %@": "of_x"
+  "of %@": "of_x",
+  "Practice swiping": "practice_swiping",
+  "Search cleanup tools": "search_cleanup_tools"
 }

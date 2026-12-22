@@ -28,7 +28,7 @@ struct OnboardingView: View {
     @State private var pageIndex = 0
     @State private var isRequestingAccess = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.layoutDirection) private var layoutDirection
+    @AccessibilityFocusState private var headingFocused: Bool
 
     /// Computed, not a `static let`.
     ///
@@ -91,7 +91,7 @@ struct OnboardingView: View {
         }
     }
 
-    /// Reduce Motion keeps the page change but drops the slide.
+    /// Skip the crossfade when Reduce Motion is enabled.
     private var pageAnimation: Animation? {
         reduceMotion ? nil : .easeInOut(duration: 0.25)
     }
@@ -100,15 +100,13 @@ struct OnboardingView: View {
         VStack(spacing: 0) {
             skipBar
 
-            TabView(selection: $pageIndex) {
-                ForEach(Array(pages.enumerated()), id: \.offset) { index, page in
-                    pageView(page)
-                        .tag(index)
-                }
-            }
-            .disabled(isRequestingAccess)
-            .tabViewStyle(.page(indexDisplayMode: .never))
-            .animation(pageAnimation, value: pageIndex)
+            // Reserve horizontal drags for the practice photo. Paging here
+            // could silently advance the lesson instead of showing a result.
+            pageView(pages[pageIndex])
+                .id(pageIndex)
+                .transition(.opacity)
+                .disabled(isRequestingAccess)
+                .onChange(of: pageIndex) { _, _ in headingFocused = true }
 
             footer
         }
@@ -119,16 +117,31 @@ struct OnboardingView: View {
 
     private var skipBar: some View {
         HStack {
+            if pageIndex > 0 {
+                Button {
+                    guard pageIndex > 0 else { return }
+                    withAnimation(pageAnimation) { pageIndex -= 1 }
+                } label: {
+                    Label("Back", systemImage: "chevron.backward")
+                        .labelStyle(.iconOnly)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityIdentifier("onboardingBack")
+                .disabled(isRequestingAccess)
+            }
             Spacer()
-            Button("Skip") {
+            Button {
                 HapticHelper.impact(.light)
                 onFinish()
+            } label: {
+                Text("Skip")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(Color.footnoteText)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
             }
             .disabled(isRequestingAccess)
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
-            .frame(minWidth: 44, minHeight: 44)
-            .contentShape(Rectangle())
             .accessibilityHint(
                 permission.presentation.action == .requestPermission
                     ? Text("Skips the introduction and asks for photo access later")
@@ -157,12 +170,12 @@ struct OnboardingView: View {
         VStack(spacing: Spacing.xl) {
             Spacer()
 
-            if page.showsGestures {
-                gesturePreviewCard
-            } else {
+            if !page.showsGestures {
                 Image(systemName: page.systemImage)
                     .scaledGlyph(ScaledSize.stateGlyph, weight: .light)
                     .foregroundStyle(page.tint)
+                    .padding(Spacing.xxl)
+                    .background(page.tint.opacity(0.10), in: Circle())
                     .accessibilityHidden(true)
             }
 
@@ -170,55 +183,37 @@ struct OnboardingView: View {
                 Text(page.title)
                     .font(.title.bold())
                     .accessibilityAddTraits(.isHeader)
+                    .accessibilityFocused($headingFocused)
                     .multilineTextAlignment(.center)
 
                 Text(page.message)
                     .font(.body)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.footnoteText)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.horizontal, Spacing.xl)
+            .padding(.horizontal, Spacing.sm)
+
+            if page.showsGestures {
+                VStack(spacing: Spacing.sm) {
+                    Text(L10n.string("Practice swiping"))
+                        .font(.headline)
+                        .accessibilityAddTraits(.isHeader)
+                    SwipePracticeView()
+                }
+                .glassCard(padding: Spacing.md)
+            }
 
             Spacer()
             Spacer()
         }
         .padding(.horizontal, Spacing.lg)
-        .readableWidth()
+        .readableWidth(560)
     }
 
     /// These arrows name physical directions, matching SwipeDirection.resolve.
     static func gesturePreviewArrows(isRightToLeft: Bool) -> (delete: String, keep: String) {
         isRightToLeft ? ("arrow.right", "arrow.left") : ("arrow.left", "arrow.right")
-    }
-
-    private var gesturePreviewCard: some View {
-        let arrows = Self.gesturePreviewArrows(isRightToLeft: layoutDirection == .rightToLeft)
-        return HStack(spacing: Spacing.sm) {
-            gesturePill(icon: arrows.delete, label: "Marked for deletion", color: .destructiveFill)
-            gesturePill(icon: "arrow.up", label: "Choose Album", color: .actionFill)
-            gesturePill(icon: arrows.keep, label: "Keep", color: .successFill)
-        }
-        .glassCard(padding: Spacing.md)
-        .accessibilityHidden(true)
-    }
-
-    private func gesturePill(icon: String, label: LocalizedStringKey, color: Color) -> some View {
-        VStack(spacing: Spacing.xs) {
-            Image(systemName: icon)
-                // The symbol already represents the physical direction.
-                .environment(\.layoutDirection, .leftToRight)
-                .font(.headline.bold())
-                .foregroundStyle(.white)
-                .scaledSquare(36)
-                .background(color, in: Circle())
-            Text(label)
-                .font(.caption.bold())
-                .foregroundStyle(.primary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity)
     }
 
     // MARK: - Footer

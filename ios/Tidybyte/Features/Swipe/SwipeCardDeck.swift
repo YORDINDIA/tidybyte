@@ -296,6 +296,7 @@ struct SwipeCardDeck: View {
     /// Settings > Reduce Swipe Motion (follows iOS Reduce Motion until set).
     @Environment(\.reduceSwipeMotion) private var reduceSwipeMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .body) private var primaryDiameter = ScaledSize.actionButton
     /// Mirrors the swipe deck's horizontal axis for Arabic and Hebrew. See
     /// `SwipeDirection.resolve` — without this, "swipe to keep" would delete.
     @Environment(\.layoutDirection) private var layoutDirection
@@ -344,21 +345,20 @@ struct SwipeCardDeck: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            // Card stack — capped to a phone-like width and centered so a single
-            // card doesn't span the full width of an iPad. The cap is a no-op on
-            // iPhone (screen is narrower than 560pt), preserving the 16pt inset.
-            cardStack
-                .readableWidth(560)
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
+        GeometryReader { proxy in
+            // Derive button sizes during layout. Sizing from deckSize would
+            // change the image render target just after the first prefetch.
+            VStack(spacing: 0) {
+                cardStack
+                    .readableWidth(560)
+                    .padding(.horizontal, Spacing.lg)
+                    .padding(.top, Spacing.sm)
 
-            // Action buttons. The side inset keeps the outer circles off the
-            // screen edges when large text grows the five circles.
-            actionBar
-                .padding(.horizontal, Spacing.lg)
-                .padding(.top, 12)
-                .padding(.bottom, 8)
+                actionBar(width: proxy.size.width - 2 * Spacing.lg)
+                    .padding(.horizontal, Spacing.lg)
+                    .padding(.top, Spacing.md)
+                    .padding(.bottom, Spacing.sm)
+            }
         }
         .onChange(of: renderTarget, initial: true) { _, target in
             // Cards read the same pixel target, regardless of whether geometry,
@@ -647,34 +647,21 @@ struct SwipeCardDeck: View {
 
     // MARK: - Action Bar
 
-    private var actionBar: some View {
-        // The five controls are fixed-diameter circles, so at accessibility text
-        // sizes their scaled diameters can exceed the screen width. `ViewThatFits`
-        // picks the roomiest spacing that still fits rather than letting the row
-        // clip the outer buttons — which is what a fixed 32pt spacing did once the
-        // buttons grew.
-        ViewThatFits(in: .horizontal) {
-            actionBarRow(spacing: 32)
-            actionBarRow(spacing: Spacing.lg)
-            actionBarRow(spacing: Spacing.md)
-            actionBarRow(spacing: Spacing.xs)
-        }
-    }
-
     /// Off when no card is left or a change is running. Undo has its own state.
     private var decisionsDisabled: Bool {
         !viewModel.hasMoreCards || viewModel.isPerformingMutation
     }
 
-    private func actionBarRow(spacing: CGFloat) -> some View {
-        HStack(spacing: spacing) {
+    private func actionBar(width: CGFloat) -> some View {
+        let metrics = SwipeActionMetrics(width: width, preferredDiameter: primaryDiameter)
+        return HStack(spacing: metrics.spacing) {
             Button {
                 commit(.delete)
             } label: {
                 actionButtonLabel(
                     systemImage: "xmark",
                     title: "Delete",
-                    size: ScaledSize.actionButton,
+                    size: metrics.primary,
                     font: .title2.bold(),
                     background: Color.destructiveFill
                 )
@@ -690,9 +677,9 @@ struct SwipeCardDeck: View {
                 actionButtonLabel(
                     systemImage: "forward.fill",
                     title: "Skip",
-                    size: ScaledSize.secondaryActionButton,
+                    size: metrics.secondary,
                     font: .title3,
-                    background: Color(.systemGray)
+                    background: Color.neutralFill
                 )
             }
             .disabled(decisionsDisabled)
@@ -706,7 +693,7 @@ struct SwipeCardDeck: View {
                 actionButtonLabel(
                     systemImage: "arrow.uturn.backward",
                     title: "Undo",
-                    size: ScaledSize.secondaryActionButton,
+                    size: metrics.secondary,
                     font: .title3,
                     background: Color.neutralFill
                 )
@@ -724,7 +711,7 @@ struct SwipeCardDeck: View {
                 actionButtonLabel(
                     systemImage: "folder.badge.plus",
                     title: "Album",
-                    size: ScaledSize.secondaryActionButton,
+                    size: metrics.secondary,
                     font: .title3,
                     background: Color.actionFill
                 )
@@ -739,7 +726,7 @@ struct SwipeCardDeck: View {
                 actionButtonLabel(
                     systemImage: "checkmark",
                     title: "Keep",
-                    size: ScaledSize.actionButton,
+                    size: metrics.primary,
                     font: .title2.bold(),
                     background: Color.successFill
                 )
@@ -761,17 +748,40 @@ struct SwipeCardDeck: View {
             Image(systemName: systemImage)
                 .font(font)
                 .foregroundStyle(.white)
-                .scaledSquare(size)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .frame(width: size, height: size)
                 .background(background)
                 .clipShape(Circle())
             if !dynamicTypeSize.isAccessibilitySize {
                 Text(title)
                     .font(.caption2.weight(.medium))
                     .foregroundStyle(Color.footnoteText)
-                    .lineLimit(1)
+                    .lineLimit(2)
                     .minimumScaleFactor(0.8)
+                    .multilineTextAlignment(.center)
             }
         }
+        .frame(width: size)
+        .contentShape(Rectangle())
+    }
+}
+
+/// Fit the controls themselves before distributing spare space. At accessibility
+/// sizes the five circles alone can exceed the screen even at zero spacing.
+struct SwipeActionMetrics {
+    let primary: CGFloat
+    let secondary: CGFloat
+    let spacing: CGFloat
+
+    init(width: CGFloat, preferredDiameter: CGFloat) {
+        let minimumGap = Spacing.xs
+        let ratio = ScaledSize.secondaryActionButton / ScaledSize.actionButton
+        let usable = width - 4 * minimumGap
+        let limit = min(usable / (2 + 3 * ratio), (usable - 3 * 44) / 2)
+        let preferred = min(preferredDiameter, ScaledSize.actionButton * ScaledSize.maxScale)
+        primary = max(44, min(preferred, limit).rounded(.down))
+        secondary = max(44, (primary * ratio).rounded(.down))
+        spacing = min(Spacing.xxxl, max(minimumGap, (width - 2 * primary - 3 * secondary) / 4))
     }
 }
 

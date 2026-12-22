@@ -6,6 +6,8 @@ struct SwipeHomeView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(AppNavigation.self) private var appNavigation
     @State private var selectedRoute: SwipeSessionRoute?
+    @State private var showSwipeGuide = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showAlbumSelection = false
     @State private var pendingAlbumFilter: SwipeFilter?
     @State private var showDateSelection = false
@@ -28,6 +30,9 @@ struct SwipeHomeView: View {
     var body: some View {
         mainContent
         .localizedNavigationTitle("Swipe")
+        .sheet(isPresented: $showSwipeGuide, onDismiss: {
+            if appNavigation.pendingSwipeFilter != nil { consumePendingFilter() }
+        }) { SwipeGuideView() }
         .navigationDestination(item: $selectedRoute) { route in
             SwipeSessionHostView(
                 route: route,
@@ -36,6 +41,7 @@ struct SwipeHomeView: View {
             )
         }
         .onChange(of: appNavigation.swipeDismissRequestID) { _, _ in
+            showSwipeGuide = false
             // APP-07: a live session with uncommitted deletions must run its
             // review instead of being torn down here. Nil-ing the route removes
             // the navigationDestination that hosts the session (and anything it
@@ -47,7 +53,11 @@ struct SwipeHomeView: View {
             selectedRoute = nil
         }
         .onChange(of: appNavigation.pendingSwipeFilter) { _, _ in
-            consumePendingFilter()
+            if showSwipeGuide {
+                showSwipeGuide = false
+            } else {
+                consumePendingFilter()
+            }
         }
         .modifier(SwipeHomeRefresh(selectedRoute: selectedRoute, consumePendingFilter: consumePendingFilter,
                                    refreshHomeCounts: refreshHomeCounts))
@@ -182,60 +192,60 @@ struct SwipeHomeView: View {
     // MARK: - Hero Header
 
     private var heroHeader: some View {
-        VStack(spacing: Spacing.md) {
-            ZStack {
-                // Stacked card icons
-                ZStack {
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(.blue.opacity(0.3))
-                        .frame(width: 40, height: 52)
-                        .rotationEffect(.degrees(-12))
-                        .offset(x: -8)
-
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(.blue.opacity(0.5))
-                        .frame(width: 40, height: 52)
-
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(.blue.opacity(0.8))
-                        .frame(width: 40, height: 52)
-                        .rotationEffect(.degrees(12))
-                        .offset(x: 8)
-                }
-            }
-
-            VStack(spacing: Spacing.xs) {
-                Text("Swipe to Organize")
-                    .font(.title.bold())
-
-                Text("Choose a filter to start reviewing your photos")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-
-                if libraryTotalCount > 0, swipedRecordCount > 0 {
+        let markedCount = marked(defaultFilterPreference.swipeFilter)
+        return VStack(alignment: .leading, spacing: Spacing.md) {
+            if libraryTotalCount > 0, swipedRecordCount > 0 {
+                ProgressView(value: Double(swipedRecordCount), total: Double(libraryTotalCount)) {
                     Text("\(swipedRecordCount) of \(libraryTotalCount) reviewed")
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                        .padding(.top, 2)
+                        .font(.subheadline.weight(.semibold).monospacedDigit())
                 }
+                .tint(Color.actionText)
             }
 
             Button {
                 HapticHelper.impact(.light)
                 startSwipeSession(with: defaultFilterPreference.swipeFilter)
             } label: {
-                Label("Start with \(defaultFilterPreference.title)", systemImage: "play.fill")
-                    .font(.subheadline.bold())
-                    .padding(.horizontal, Spacing.xl)
-                    .padding(.vertical, Spacing.sm + 2)
-                    .background(Color.actionFill)
-                    .foregroundStyle(.white)
-                    .clipShape(Capsule())
+                if markedCount > 0 {
+                    VStack(spacing: Spacing.xs) {
+                        Text(defaultFilterPreference.title).font(.headline)
+                        Label(L10n.format("%lld item marked for deletion", fallback: "%lld items marked for deletion", markedCount),
+                              systemImage: "trash")
+                            .font(.subheadline)
+                        PrimaryActionLabel(title: "Resume Session", icon: "play.fill")
+                            .padding(.top, Spacing.sm)
+                    }
+                    .glassCard()
+                } else {
+                    Label("Start with \(defaultFilterPreference.title)", systemImage: "play.fill")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal, Spacing.lg)
+                        .padding(.vertical, Spacing.md + 2)
+                        .frame(minHeight: 48)
+                        .foregroundStyle(.white)
+                        .background(Color.actionFill, in: RoundedRectangle(cornerRadius: CornerRadius.medium))
+                }
             }
             .scaleOnPress()
+            .multilineTextAlignment(.center)
+
+            Button {
+                showSwipeGuide = true
+            } label: {
+                Label("Swipe Guide", systemImage: "questionmark.circle")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .foregroundStyle(Color.actionText)
+
+            Text("Choose a filter to start reviewing your photos")
+                .font(.subheadline)
+                .foregroundStyle(Color.footnoteText)
+                .accessibilityAddTraits(.isHeader)
         }
-        .padding(.top, Spacing.lg)
+        .padding(.horizontal, Spacing.lg)
     }
 
     // MARK: - Filter Card
@@ -275,7 +285,10 @@ struct SwipeHomeView: View {
                     .scaledSquare(40)
 
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    HStack(spacing: Spacing.sm) {
+                    let heading = dynamicTypeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
+                        : AnyLayout(HStackLayout(spacing: Spacing.sm))
+                    heading {
                         Text(title)
                             .font(.headline)
                             .foregroundStyle(.primary)
@@ -297,6 +310,9 @@ struct SwipeHomeView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.leading)
+                    if let count, dynamicTypeSize.isAccessibilitySize {
+                        Text(verbatim: "\(count)").font(.subheadline.monospacedDigit())
+                    }
                     if marked > 0 {
                         // Kept for later: nothing is deleted until the user confirms.
                         Label(
@@ -308,9 +324,11 @@ struct SwipeHomeView: View {
                     }
                 }
 
-                Spacer()
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
 
-                if let count {
+                if let count, !dynamicTypeSize.isAccessibilitySize {
                     Text(verbatim: "\(count)")
                         .font(.subheadline.monospacedDigit())
                         .foregroundStyle(.secondary)

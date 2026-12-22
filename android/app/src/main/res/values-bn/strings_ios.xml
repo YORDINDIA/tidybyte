@@ -643,6 +643,7 @@
     <string name="play_selection">নির্বাচিত অংশ চালান</string>
     <string name="play_video_2">ভিডিও চালান</string>
     <string name="playhead">প্লেব্যাক অবস্থান</string>
+    <string name="practice_swiping">সোয়াইপ অনুশীলন করুন</string>
     <string name="preparing_x_x">%1$s/%2$s প্রস্তুত করা হচ্ছে…</string>
     <string name="preparing_n_n">%1$d/%2$d প্রস্তুত করা হচ্ছে…</string>
     <string name="preview">প্রিভিউ</string>
@@ -738,6 +739,7 @@
     <string name="screenshots_and_favorites_are_not_included">স্ক্রিনশট ও প্রিয় ফটো এতে নেই।</string>
     <string name="screenshots_and_large_files_add_up_take_a_few_minutes_to_rev">স্ক্রিনশট ও বড় ফাইল জমতে থাকে. এগুলি দেখতে কয়েক মিনিট দিন.</string>
     <string name="search">খুঁজুন</string>
+    <string name="search_cleanup_tools">ক্লিনআপ টুল খুঁজুন</string>
     <string name="search_scanned_photos">স্ক্যান করা ফটো খুঁজুন</string>
     <string name="search_supports_visible_content_only_such_as_dogs_on_a_beach">অনুসন্ধান শুধু দৃশ্যমান বিষয়বস্তু সমর্থন করে, যেমন সৈকতে কুকুর. তারিখ, জায়গা, নাম ও লেখা ইনডেক্স করা হয় না.</string>
     <string name="searching_labels_across_all_scanned_categories">সব স্ক্যান করা শ্রেণিতে লেবেল খোঁজা হচ্ছে.</string>

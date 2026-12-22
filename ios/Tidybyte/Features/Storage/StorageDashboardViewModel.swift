@@ -38,7 +38,7 @@ struct ReclaimWin: Identifiable, Sendable {
     let id: String
     let title: String
     let detail: String
-    let bytes: Int64               // estimated reclaimable — drives sort + segment width
+    let bytes: Int64               // estimated reclaimable — drives sort and primary action
     let count: Int
     let color: Color
     let action: StorageAction
@@ -53,6 +53,19 @@ struct StorageBreakdownBucket: Identifiable, Sendable {
     let assetIds: [String]
 
     var swipeAction: StorageAction { .reviewBucket(id, assetIds: assetIds) }
+}
+
+enum StorageYearOrder: Hashable, Sendable {
+    case mostRecent, largestFirst
+
+    /// The model supplies newest first with undated items last. Swift's stable
+    /// sort preserves this ordering for equal sizes, including unavailable ones.
+    func apply(to years: [StorageBreakdownBucket]) -> [StorageBreakdownBucket] {
+        switch self {
+        case .mostRecent: years
+        case .largestFirst: years.sorted { $0.bytes > $1.bytes }
+        }
+    }
 }
 
 struct DeviceStorageInfo: Sendable {
@@ -207,14 +220,14 @@ final class StorageDashboardViewModel {
             StorageCategory(id: "screenshots", name: L10n.string("Screenshots"), bytes: stats.screenshotBytes, count: stats.screenshotCount, color: .yellow),
             StorageCategory(id: "livePhotos", name: L10n.string("Live Photos"), bytes: stats.livePhotoBytes, count: stats.livePhotoCount, color: .teal),
             StorageCategory(id: "other", name: L10n.string("Other"), bytes: stats.otherBytes, count: stats.otherCount, color: .gray),
-        ].filter { $0.bytes > 0 }
+        ].filter { $0.count > 0 }
     }
 
     /// Pure mapping from disjoint reclaim buckets → wins (testable without
     /// PhotoKit). The buckets come from the SHARED disjoint priority bucketing
     /// (`ReclaimBucketer`) — the same buckets that drive the widget's
     /// reclaimable figure, so the two surfaces can never disagree (APP-04).
-    /// Each asset contributes to at most one bucket, so the segmented bar and
+    /// Each asset contributes to at most one bucket, so the review rows and
     /// hero total are coherent. `compactMap` drops any key the switch doesn't recognize
     /// rather than crashing.
     nonisolated static func makeWins(buckets: [ReclaimBucketer.Bucket]) -> [ReclaimWin] {
@@ -253,14 +266,18 @@ final class StorageDashboardViewModel {
             return ReclaimWin(
                 id: bucket.key,
                 title: title,
-                detail: detail,
+                detail: bucket.bytes > 0 ? detail : L10n.string("Sizes unavailable"),
                 bytes: bucket.bytes,
                 count: bucket.count,
                 color: color,
                 action: action
             )
         }
-        .sorted { $0.bytes > $1.bytes }
+        .sorted { left, right in
+            // ReclaimBucketer iterates a dictionary. Keep the primary action
+            // stable across refreshes when multiple estimates are identical.
+            left.bytes == right.bytes ? left.id < right.id : left.bytes > right.bytes
+        }
     }
 
     /// Build by‑year and by‑source breakdowns for the "Where Your Storage Goes" card.

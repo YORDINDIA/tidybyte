@@ -6,6 +6,9 @@ struct CleanupHomeView: View {
     @Environment(LibraryChangeMonitor.self) private var libraryMonitor
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.locale) private var locale
+    @State private var query = ""
+    @State private var searching = false
     @State private var viewModel = CleanupHomeViewModel()
 
     /// Replacement-copy ids persisted by the compression flows. The badge must
@@ -33,29 +36,28 @@ struct CleanupHomeView: View {
             .0
     }
 
+    private enum ScrollTarget: Hashable { case top }
+
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.xl) {
-                // Limited access is the state that makes every tool look broken,
-                // so it is surfaced before the tools themselves.
-                LimitedLibraryBanner()
-
-                if viewModel.hasLoadedCounts, viewModel.reclaimableBytes > 0 {
-                    ReclaimableHeroCard(
-                        bytes: viewModel.reclaimableBytes,
-                        itemCount: viewModel.reclaimableItemCount
-                    )
-                    .fadeSlideIn()
-                }
-
-                ForEach(CleanupToolCategory.allCases) { category in
-                    section(for: category)
-                }
+        ScrollViewReader { reader in
+            ScrollView {
+                content.id(ScrollTarget.top)
             }
-            .padding(Spacing.lg)
-            .readableWidth(920)
+            // The user might have been browsing the last group, or scrolled
+            // down a longer results list before refining the query.
+            .onChange(of: query) { _, _ in
+                reader.scrollTo(ScrollTarget.top, anchor: .top)
+            }
         }
+        .scrollDismissesKeyboard(.interactively)
         .localizedNavigationTitle("Cleanup")
+        .searchable(
+            text: $query,
+            isPresented: $searching,
+            placement: .navigationBarDrawer(displayMode: .always),
+            prompt: Text(verbatim: L10n.string("Search cleanup tools"))
+        )
+        .onChange(of: locale) { _, _ in endSearch() }
         .pullToRefresh {
             await viewModel.refreshCounts(excludingCompressedCopies: savedReplacementIds())
         }
@@ -68,39 +70,80 @@ struct CleanupHomeView: View {
         }
     }
 
+    private var content: some View {
+        VStack(alignment: .leading, spacing: Spacing.xl) {
+            // Limited access is the state that makes every tool look broken,
+            // so it is surfaced before the tools themselves.
+            LimitedLibraryBanner()
+
+            if let results = CleanupToolSearch.results(for: query, locale: locale) {
+                searchResults(results)
+            } else {
+                if viewModel.hasLoadedCounts, viewModel.reclaimableBytes > 0 {
+                    ReclaimableHeroCard(
+                        bytes: viewModel.reclaimableBytes,
+                        itemCount: viewModel.reclaimableItemCount
+                    )
+                    .fadeSlideIn()
+                }
+
+                ForEach(CleanupToolCategory.allCases) { category in
+                    section(for: category)
+                }
+            }
+        }
+        .padding(Spacing.lg)
+        .readableWidth(920)
+    }
+
+    private func endSearch() {
+        searching = false
+        query = ""
+    }
+
+    @ViewBuilder
+    private func searchResults(_ results: [CleanupTool]) -> some View {
+        if results.isEmpty {
+            VStack(spacing: Spacing.md) {
+                ContentUnavailableView.search(text: query)
+                Button("Show All", action: endSearch)
+                    .buttonStyle(.bordered)
+                    .tint(Color.actionText)
+                    .accessibilityIdentifier("cleanup.showAll")
+            }
+            .frame(maxWidth: .infinity)
+        } else {
+            VStack(spacing: Spacing.md) {
+                ForEach(results) { tool in
+                    if let info = viewModel.info(for: tool) {
+                        toolButton(info, isResult: true)
+                    }
+                }
+            }
+            .readableWidth()
+        }
+    }
+
     // MARK: - Section
 
     private func section(for category: CleanupToolCategory) -> some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             VStack(alignment: .leading, spacing: 2) {
-                // `LocalizedStringKey` so the heading stays a key rather than a
-                // rendered `String`, which would opt out of the `\.locale`
-                // re-render on a language switch. See `RootView`.
-                Text(LocalizedStringKey(category.title))
+                Text(verbatim: category.title)
                     .font(.title3.bold())
 
-                Text(category.subtitle)
+                Text(verbatim: category.subtitle)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.footnoteText)
             }
             .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
 
             LazyVGrid(columns: columns, spacing: Spacing.md) {
                 ForEach(Array(category.tools.enumerated()), id: \.element) { index, tool in
                     if let info = viewModel.info(for: tool) {
-                        Button {
-                            appNavigation.showCleanup(tool: info.tool)
-                        } label: {
-                            cleanupToolCard(info, isStartHere: info.tool == startHereTool)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityAddTraits(.isButton)
-                        .accessibilityLabel(accessibilityName(info, isStartHere: info.tool == startHereTool))
-                        .accessibilityValue(accessibilityCount(info))
-                        .accessibilityIdentifier("cleanup.\(info.tool.rawValue)")
-                        .scaleOnPress()
-                        .fadeSlideIn(delay: Double(index) * 0.04)
+                        toolButton(info, isResult: false)
+                            .fadeSlideIn(delay: Double(index) * 0.04)
                     }
                 }
             }
@@ -108,6 +151,62 @@ struct CleanupHomeView: View {
     }
 
     // MARK: - Card
+
+    private func toolButton(_ info: CleanupToolInfo, isResult: Bool) -> some View {
+        let recommended = !isResult && info.tool == startHereTool
+        // The last scan status can replace a tool's explanation in the grid.
+        // Search always shows the description that was indexed.
+        let item = isResult
+            ? CleanupToolInfo(tool: info.tool, count: info.count, isLoading: info.isLoading)
+            : info
+        return Button {
+            endSearch()
+            appNavigation.showCleanup(tool: info.tool)
+        } label: {
+            if isResult && !dynamicTypeSize.isAccessibilitySize {
+                HStack(spacing: Spacing.md) {
+                    toolIcon(item)
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        toolDetails(item)
+                        badgeView(for: item)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "chevron.forward")
+                        .font(.caption.bold())
+                        .foregroundStyle(.tertiary)
+                }
+                .glassCard()
+            } else {
+                cleanupToolCard(item, isStartHere: recommended)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(accessibilityName(item, isStartHere: recommended))
+        .accessibilityValue(accessibilityCount(item))
+        .accessibilityIdentifier("cleanup.\(item.tool.rawValue)")
+        .scaleOnPress()
+    }
+
+    private func toolIcon(_ tool: CleanupToolInfo) -> some View {
+        Image(systemName: tool.icon)
+            .font(.title2)
+            .foregroundStyle(tool.color)
+            .scaledSquare(32)
+            .accessibilityHidden(true)
+    }
+
+    private func toolDetails(_ tool: CleanupToolInfo) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(verbatim: tool.name)
+                .font(.subheadline.bold())
+            Text(verbatim: tool.description)
+                .font(.caption)
+                .foregroundStyle(Color.footnoteText)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
 
     /// The VoiceOver name for a tool card: an optional "Start here." marker in
     /// front of the tool's own name and description.
@@ -135,33 +234,12 @@ struct CleanupHomeView: View {
     private func cleanupToolCard(_ tool: CleanupToolInfo, isStartHere: Bool) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             HStack {
-                // Bare glyph in the tool's color: no tile behind it.
-                // Fixed box: SF Symbols differ in height, and a taller glyph
-                // pushed one card's text below its neighbour's.
-                Image(systemName: tool.icon)
-                    .font(.title2)
-                    .foregroundStyle(tool.color)
-                    .scaledSquare(32)
-                    .accessibilityHidden(true)
-
+                toolIcon(tool)
                 Spacer()
-
                 badgeView(for: tool)
             }
 
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text(LocalizedStringKey(tool.name))
-                    .font(.subheadline.bold())
-                    .foregroundStyle(.primary)
-                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
-                    .minimumScaleFactor(0.8)
-
-                Text(tool.description)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
-                    .minimumScaleFactor(0.8)
-            }
+            toolDetails(tool)
 
             Spacer(minLength: 0)
 
@@ -186,11 +264,6 @@ struct CleanupHomeView: View {
         // edges even when one title wraps.
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .glassCard()
-        .opacity(tool.count == 0 ? 0.72 : 1.0)
-        // One element per card: VoiceOver otherwise reads the icon, the count
-        // badge, the title, the description, and "Start here" as five separate
-        // stops with the badge number stripped of its meaning.
-        .accessibilityElement(children: .combine)
     }
 
     /// Plain text, not a colored pill: the number in the primary ink, the
@@ -207,15 +280,14 @@ struct CleanupHomeView: View {
         } else if tool.count == 0 {
             Text("None")
                 .font(.caption.bold())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.footnoteText)
         } else {
             // These four tools cost a full scan to count, so the badge promises
             // a scan instead of implying the library contains none.
             Text("Not scanned")
                 .font(.caption.bold())
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .foregroundStyle(Color.footnoteText)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }
