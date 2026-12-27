@@ -532,15 +532,16 @@ if (verbose) {
 }
 
 if (findings.length) {
-  console.error(`\n✗ ${findings.length} layout violation(s):`);
+  console.error(`\n✗ ${findings.length} resizability violation(s):`);
   for (const f of findings) {
     console.error(`  ${f.file}:${f.line}: [${f.rule}] ${f.snippet}`);
     console.error(`      ${f.why}`);
   }
-  console.error(
-    "\nIf a hit is legitimate, either move it to a background layer or add" +
-      " `// duo-guard:allow <reason>` on the line.",
-  );
+  // A background layer excuses only the safe-area rule.
+  const layerHint = findings.some((f) => f.rule === "ignores-safe-area-horizontal")
+    ? "either move it to a background layer or add"
+    : "add";
+  console.error(`\nIf a hit is legitimate, ${layerHint} \`// duo-guard:allow <reason>\` on the line.`);
   process.exit(1);
 }
 

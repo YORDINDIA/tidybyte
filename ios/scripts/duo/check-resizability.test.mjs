@@ -40,4 +40,5 @@ test("device geometry in Swift expressions and interpolations is reported at its
   const reported = [...result.stderr.matchAll(/(Fixture\d+\.swift):(\d+): \[([\w-]+)\]/g)]
     .map(([, file, line, rule]) => `${file}:${line} [${rule}]`);
   assert.deepEqual(reported.sort(), expected.sort());
+  assert.doesNotMatch(result.stderr, /background layer/, "only the safe-area rule allows a background layer");
 });

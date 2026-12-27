@@ -157,8 +157,7 @@ actor VideoCompressionService {
         if let error = Self.loadError(for: load) { throw error }
         guard case .loaded(let avAssetBox) = load else { throw CompressionError.videoLoadTimedOut }
         let avAsset = avAssetBox.value
-        // The load does not stop on a cancel, so the user can press Stop during
-        // a long iCloud download and arrive here already cancelled.
+        // A cancel can land just after the load delivered the video.
         guard !Task.isCancelled else { throw CompressionError.cancelled }
 
         // Export to a temp file; guarantee it is removed on every exit path.
@@ -491,9 +490,11 @@ actor VideoCompressionService {
     /// seconds with no progress, not after a fixed time, so a slow iCloud
     /// download that keeps moving completes and a stalled one still fails
     /// (COMP-03). Reports the PhotoKit error detail when the request fails,
-    /// instead of folding it into the timeout.
+    /// instead of folding it into the timeout. Cancelling the task stops the
+    /// request, so Stop does not wait for an iCloud download to end.
     private func loadAVAsset(from phAsset: PHAsset) async -> AssetLoad {
-        await withCheckedContinuation { (continuation: CheckedContinuation<AssetLoad, Never>) in
+        guard !Task.isCancelled else { return .cancelled }
+        return await withCancellableContinuation { continuation, relay in
             let resumer = ContinuationResumer<AssetLoad>(continuation)
             let stall = StallWatch()
 
@@ -510,15 +511,15 @@ actor VideoCompressionService {
             // synchronously-delivered callback still cancels the timeout Task
             // (otherwise it lingers, orphaned, for the full timeout).
             let manager = PHImageManager.default()
-            // The cancel closure reads this on whichever queue resumes first.
-            let requestID = LockedValue<PHImageRequestID>(PHInvalidImageRequestID)
+            let request = PendingRequest { manager.cancelImageRequest($0) }
             let timeoutTask = watchForStall(stall) { resumer.resume(.timedOut) }
             resumer.onResume = {
-                manager.cancelImageRequest(requestID.withValue { $0 })
+                request.cancel()
                 timeoutTask.cancel()
             }
+            relay.install { resumer.resume(.cancelled) }
 
-            let id = manager.requestAVAsset(
+            request.started(manager.requestAVAsset(
                 forVideo: phAsset,
                 options: options
             ) { avAsset, _, info in
@@ -533,9 +534,7 @@ actor VideoCompressionService {
                 } else {
                     resumer.resume(.failed(L10n.string("Unknown error")))
                 }
-            }
-            // Stored after the call returns, never under the lock (see LockedValue).
-            requestID.withValue { $0 = id }
+            })
         }
     }
 
