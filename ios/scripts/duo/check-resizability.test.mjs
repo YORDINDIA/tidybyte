@@ -25,6 +25,7 @@ test("device geometry in Swift expressions and interpolations is reported at its
     ["UIScreen.main.bounds", "screen-main"], ["TestScreen.main.bounds", "screen-main"],
     ["UIDevice.current.orientation", "device-orientation"],
     ["UIDevice.current.userInterfaceIdiom", "device-idiom"],
+    ["UIButton(type: .custom)", "uikit-button"],
   ];
   let serial = 0;
   for (const [expr, rule] of expressions) {

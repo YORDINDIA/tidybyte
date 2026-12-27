@@ -157,6 +157,9 @@ actor VideoCompressionService {
         if let error = Self.loadError(for: load) { throw error }
         guard case .loaded(let avAssetBox) = load else { throw CompressionError.videoLoadTimedOut }
         let avAsset = avAssetBox.value
+        // The load does not stop on a cancel, so the user can press Stop during
+        // a long iCloud download and arrive here already cancelled.
+        guard !Task.isCancelled else { throw CompressionError.cancelled }
 
         // Export to a temp file; guarantee it is removed on every exit path.
         let tempURL = FileManager.default.temporaryDirectory
@@ -176,7 +179,7 @@ actor VideoCompressionService {
         exportSession.outputFileType = .mp4
         exportSession.shouldOptimizeForNetworkUse = true
 
-        try await run(exportSession, onProgress: onProgress)
+        try await Self.run(UncheckedSendableBox(exportSession), onProgress: onProgress)
 
         let compressedSize = try exportedSize(at: tempURL)
 
@@ -271,7 +274,7 @@ actor VideoCompressionService {
         exportSession.outputFileType = fileType
         exportSession.timeRange = range
 
-        try await run(exportSession, onProgress: onProgress)
+        try await Self.run(UncheckedSendableBox(exportSession), onProgress: onProgress)
         let clipSize = try exportedSize(at: tempURL)
         guard !Task.isCancelled else { throw CompressionError.cancelled }
 
@@ -310,15 +313,15 @@ actor VideoCompressionService {
 
     /// Runs an export, reporting progress, and maps a failed or cancelled
     /// export to `CompressionError`. Shared by compression and trimming.
-    private func run(
-        _ exportSession: AVAssetExportSession,
+    static func run(
+        _ sessionBox: UncheckedSendableBox<AVAssetExportSession>,
         onProgress: @escaping @MainActor @Sendable (Float) -> Void
     ) async throws {
         // Poll progress on a background-priority task that is always cancelled on scope exit.
         // AVAssetExportSession isn't Sendable, but reading `.progress` while the export
         // runs is the documented, thread-safe polling pattern (pre-iOS 18). Box it so the
         // capture across the isolation boundary is explicit rather than an unchecked leak.
-        let sessionBox = UncheckedSendableBox(exportSession)
+        let exportSession = sessionBox.value
         let progressTask = Task(priority: .utility) {
             var lastSent: Float = -1
             while !Task.isCancelled {
@@ -339,12 +342,14 @@ actor VideoCompressionService {
         // D4: task cancellation now actually stops the in-flight encode —
         // previously `cancelExport()` was never called, so "Cancel" let the
         // export run to completion (minutes for long videos) before the batch
-        // loop noticed. `cancelExport` is documented thread-safe and is the
-        // intended cross-thread stop.
-        try await withTaskCancellationHandler {
-            await exportSession.export()
+        // loop noticed. The gate keeps a cancel from landing before the start.
+        let gate = ExportGate(sessionBox)
+        await withTaskCancellationHandler {
+            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+                gate.start { continuation.resume() }
+            }
         } onCancel: {
-            exportSession.cancelExport()
+            gate.cancel()
         }
 
         guard exportSession.status == .completed else {
@@ -357,7 +362,40 @@ actor VideoCompressionService {
             guard let error = exportSession.error as NSError? else {
                 throw CompressionError.exportFailed(L10n.string("Unknown error"))
             }
-            throw Self.exportFailure(for: error)
+            throw exportFailure(for: error)
+        }
+    }
+
+    /// Orders the start and the cancel of one export. `cancelExport()` moves a
+    /// session that has not started to `.cancelled`, and starting it after that
+    /// raises an Objective-C exception, which Swift cannot catch: the app
+    /// crashes. `withTaskCancellationHandler` cancels first when the task is
+    /// already cancelled, so without this gate, that order was reachable.
+    private final class ExportGate: Sendable {
+        private enum Phase: Sendable { case ready, started, cancelled }
+        private let phase = LockedValue(Phase.ready)
+        private let session: UncheckedSendableBox<AVAssetExportSession>
+
+        init(_ session: UncheckedSendableBox<AVAssetExportSession>) { self.session = session }
+
+        /// Calls `onFinish` once: when the export ends, or at once if a cancel
+        /// came first and the export never starts. Both AVFoundation calls are
+        /// made under the lock; `onFinish` must not call back into the gate.
+        func start(onFinish: @escaping @Sendable () -> Void) {
+            let started = phase.withValue { phase in
+                guard phase == .ready else { return false }
+                phase = .started
+                session.value.exportAsynchronously(completionHandler: onFinish)
+                return true
+            }
+            if !started { onFinish() }
+        }
+
+        func cancel() {
+            phase.withValue { phase in
+                if phase == .started { session.value.cancelExport() }
+                phase = .cancelled
+            }
         }
     }
 
