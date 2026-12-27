@@ -220,8 +220,15 @@ actor FaceStore {
             return moved
         }
         next.binRows = ordered.count
-        try saveIndex(next)
+        // The file already has the new rows, so memory follows it even when the save fails.
         index = next
+        do {
+            try saveIndex(next)
+        } catch {
+            // The saved index names the old rows. Without it, the next launch scans again.
+            try? FileManager.default.removeItem(at: indexURL)
+            throw error
+        }
     }
 
     func savePerson(_ person: PersonRecord) throws {
@@ -273,6 +280,14 @@ actor FaceStore {
         try handle.write(contentsOf: bytes)
     }
 
+    /// Reads whole rows from the handle's position. Throws on a short read: the
+    /// callers index the result by row, so missing bytes would trap later.
+    private static func readRows(_ count: Int, from handle: FileHandle) throws -> Data {
+        let bytes = try handle.read(upToCount: count * rowBytes) ?? Data()
+        guard bytes.count == count * rowBytes else { throw CocoaError(.fileReadCorruptFile) }
+        return bytes
+    }
+
     /// The raw Float16 bytes of the given rows, in order.
     private func readRawRows(_ rows: [Int]) throws -> Data {
         guard !rows.isEmpty else { return Data() }
@@ -281,7 +296,7 @@ actor FaceStore {
         var bytes = Data(capacity: rows.count * Self.rowBytes)
         for row in rows {
             try handle.seek(toOffset: UInt64(row * Self.rowBytes))
-            bytes.append(try handle.read(upToCount: Self.rowBytes) ?? Data())
+            bytes.append(try Self.readRows(1, from: handle))
         }
         return bytes
     }
@@ -295,7 +310,7 @@ actor FaceStore {
         let handle = try FileHandle(forReadingFrom: binURL)
         defer { try? handle.close() }
         try handle.seek(toOffset: UInt64(rowStart * Self.rowBytes))
-        return Self.floats(from: try handle.read(upToCount: count * Self.rowBytes) ?? Data())
+        return Self.floats(from: try Self.readRows(count, from: handle))
     }
 
     private static func floats(from bytes: Data) -> [Float] {

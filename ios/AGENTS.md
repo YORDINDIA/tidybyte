@@ -58,6 +58,17 @@ Some users have 25,000 or more photos and videos. Reading one asset's resources 
 - Library-wide passes run off the main actor; PhotoKit requests stop when their task is cancelled.
 - A pull request that changes library loading gives `Summary build` numbers from a simulator seeded with `npm run perf:seed -- --count 27000`.
 
+## Crash safety
+
+Each rule below comes from a crash in the App Store reports or from the audit that followed. To read a crash report, see `docs/crash-reports.md`.
+
+- **No wrapped UIKit controls in list rows.** iOS 18 can lay out a `List` row on SwiftUI's background render thread, and measuring a wrapped `UIButton` there ends the app. Draw the control in SwiftUI. `npm run check:duo` bans `UIButton`.
+- **Order the start and the cancel of one-shot AVFoundation objects.** Starting an `AVAssetExportSession` after `cancelExport()` raises an exception. `withTaskCancellationHandler` runs the cancel first when the task is already cancelled, so put both calls behind one lock (`ExportGate` in `VideoCompressionService`).
+- **Swift cannot catch an Objective-C exception.** `do`/`catch` and `try?` do not help. Check before the call: `canPerform` on a `PHAsset` or `PHAssetCollection` before a delete, edit or album change, and `responds(to:)` before KVC.
+- **Copy the values out of SwiftData rows before an `await` or a delete.** Reading a model after it is deleted and saved can trap.
+- **Call UIKit delegate completion handlers on the main thread.** An `async` delegate method can return off the main thread. When UIKit needs main, use the completion-handler form.
+- **Diagnostics never store the composed message or the arguments of an exception.** They can hold user text.
+
 ## Key Conventions
 
 - **Actors for all services** — no locks, no dispatch queues

@@ -2,7 +2,6 @@ import SwiftUI
 import SwiftData
 
 struct RootView: View {
-    @EnvironmentObject private var shortcutScene: ShortcutSceneDelegate
     @State private var appNavigation = AppNavigation()
     @State private var permissionHandler = PhotoPermissionHandler()
     @State private var libraryMonitor = LibraryChangeMonitor()
@@ -167,14 +166,10 @@ struct RootView: View {
                 await widgetCoordinator.refreshAfterLibraryChange(modelContext: modelContext)
             }
         }
-        .onChange(of: shortcutScene.pendingShortcut.link, initial: true) { _, _ in
-            if let link = shortcutScene.pendingShortcut.consume() {
-                appNavigation.handle(link)
-            }
-        }
+        .modifier(WindowShortcutRouting(handle: { appNavigation.handle($0) }))
         .onChange(of: PendingRoute.shared.link) { _, newLink in
-            // An App Intent set a route while the app is alive (warm launch /
-            // foreground). Apply and clear it.
+            // An App Intent or reminder tap set a route while the app is alive
+            // (warm launch / foreground). Apply and clear it.
             if newLink != nil, let link = PendingRoute.shared.consume() {
                 appNavigation.handle(link)
             }

@@ -144,7 +144,8 @@ localization currently holds, existing events and custom product pages, and the
 full asset-library reference data. Run this before trusting anything else.
 
 **`archive`** regenerates the Xcode project and builds a Release archive, then
-exports a distribution IPA to `build/archive/export/Tidybyte.ipa`.
+exports a distribution IPA to `build/archive/export/Tidybyte.ipa`. It also keeps
+the build's dSYMs, see `docs/crash-reports.md`.
 
 **`build`** uploads that IPA with `xcrun altool`, authenticated by the same API
 key. The REST API can read build metadata but cannot create a build, so the

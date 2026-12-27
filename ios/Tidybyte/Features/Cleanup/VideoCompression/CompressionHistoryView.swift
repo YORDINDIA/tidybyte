@@ -2,7 +2,13 @@ import SwiftUI
 import SwiftData
 
 struct CompressionHistoryView: View {
-    @Query(sort: \CompressionRecord.compressedAt, order: .reverse) private var records: [CompressionRecord]
+    /// Without pending rows: they have no result yet, and reconcile can delete
+    /// one while this screen is open.
+    @Query(
+        filter: #Predicate<CompressionRecord> { $0.outcome != "pending" },
+        sort: \CompressionRecord.compressedAt,
+        order: .reverse
+    ) private var records: [CompressionRecord]
 
     private let displayPreset: @MainActor (String) -> String
 

@@ -252,11 +252,18 @@ final class VideoCompressionViewModel {
         await load(modelContext: modelContext)
     }
 
-    func load(modelContext: ModelContext) async {
+    func load(
+        modelContext: ModelContext,
+        fetchVideos: @MainActor () async -> [AssetSummary] = { await PhotoLibraryService.shared.fetchAssetsByMediaType(.video) }
+    ) async {
         isLoading = true
         errorMessage = nil
-        videos = await candidateVideos(presets: [:], modelContext: modelContext)
-        await restoreSelectionAfterFetch()
+        let fetched = await candidateVideos(presets: [:], modelContext: modelContext, fetchVideos: fetchVideos)
+        // A batch or a delete may have started while the fetch waited.
+        if !isCompressing, !isDeleting {
+            videos = fetched
+            await restoreSelectionAfterFetch()
+        }
         isLoading = false
     }
 
@@ -271,14 +278,20 @@ final class VideoCompressionViewModel {
     }
 
     /// Re-fetch without flipping `isLoading`, so existing content stays under the pull-to-refresh spinner.
-    func refresh(modelContext: ModelContext) async {
+    func refresh(
+        modelContext: ModelContext,
+        fetchVideos: @MainActor () async -> [AssetSummary] = { await PhotoLibraryService.shared.fetchAssetsByMediaType(.video) }
+    ) async {
         // Don't replace `videos` out from under an in-flight compression loop —
         // its per-id index lookups would miss and savings/records would be lost.
         guard !isCompressing else { return }
         errorMessage = nil
         // Per-row quality picks survive a refresh.
         let presets = Dictionary(videos.map { ($0.id, $0.selectedPreset) }, uniquingKeysWith: { first, _ in first })
-        videos = await candidateVideos(presets: presets, modelContext: modelContext)
+        let fetched = await candidateVideos(presets: presets, modelContext: modelContext, fetchVideos: fetchVideos)
+        // A batch or a delete may have started while the fetch waited.
+        guard !isCompressing, !isDeleting else { return }
+        videos = fetched
         hasLoadedVideos = true
     }
 
@@ -484,10 +497,10 @@ final class VideoCompressionViewModel {
         // instead of trapping the scan.
         let fileSizes = videos.reduce(into: [String: Int64]()) { $0[$1.id] = $1.asset.fileSize }
 
-        // O(1) row lookup for the batch: `refresh()` and per-item delete are
-        // both no-ops while `isCompressing`, so no structural mutation can
-        // reorder rows mid-batch and these indices stay valid until the
-        // terminal removeAll below.
+        // O(1) row lookup for the batch: per-item delete is a no-op while
+        // `isCompressing`, and `load()` / `refresh()` drop a fetch that lands
+        // during it, so no structural mutation can reorder rows mid-batch and
+        // these indices stay valid until the terminal removeAll below.
         let indexById = rowIndexById
 
         let handlers = CompressionBatchRunner.Handlers(
@@ -517,13 +530,14 @@ final class VideoCompressionViewModel {
             handlers: handlers,
             execute: { [weak self] id, index, report in
                 guard let self else { throw CancellationError() }
+                guard let item = self.item(id: id) else { throw CompressionError.assetNotFound }
                 // Captured before the await so the failure audit trail below stays
                 // accurate even if the row vanishes from `videos` mid-export.
-                let originalSize = self.videos[index].asset.fileSize
+                let originalSize = item.asset.fileSize
                 // COMP-10: never export with a preset larger than the source.
                 let preset = VideoCompressionService.effectivePreset(
-                    for: self.videos[index].asset,
-                    selected: self.videos[index].selectedPreset
+                    for: item.asset,
+                    selected: item.selectedPreset
                 )
                 // D1: journal the swap BEFORE it starts, so a crash mid-swap is
                 // recoverable on next load instead of leaving a permanent duplicate.

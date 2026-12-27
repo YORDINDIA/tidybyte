@@ -380,6 +380,7 @@ struct SwipeHomeView: View {
         guard !Task.isCancelled else { return }
         markedCounts = counts
         let total = await photoService.totalAssetCount()
+        guard !Task.isCancelled else { return }
         // Off the main actor: a long swipe history is tens of thousands of rows,
         // and this runs after every library change while the tab is open.
         let identifiers = await SwipeHistoryReader.load(container: modelContext.container)
@@ -530,12 +531,24 @@ struct SwipeDateCutoffSheet: View {
 /// `SwipeSessionViewModel` saves after every record, so every decision is in
 /// the store by the time a library change refreshes the home screen.
 enum SwipeHistoryReader {
+    /// Held while rows are read. Reading a row that another context has deleted
+    /// can trap, and `try?` does not catch that.
+    private static let rowsInUse = NSLock()
+
+    /// Runs a delete and its save while no background read holds rows.
+    static func whileIdle<T>(_ change: () throws -> T) rethrows -> T {
+        try rowsInUse.withLock(change)
+    }
+
     /// The distinct asset identifiers with a swipe record, in store order.
     /// A legacy duplicate record costs nothing extra downstream.
     static func identifiers(container: ModelContainer) -> [String] {
-        let context = ModelContext(container)
-        guard let records = try? context.fetch(FetchDescriptor<SwipeRecord>()) else { return [] }
-        return distinct(records.map(\.assetLocalIdentifier))
+        let stored = whileIdle { () -> [String] in
+            let context = ModelContext(container)
+            let records = (try? context.fetch(FetchDescriptor<SwipeRecord>())) ?? []
+            return records.map(\.assetLocalIdentifier)
+        }
+        return distinct(stored)
     }
 
     /// Runs `identifiers(container:)` on a background thread.

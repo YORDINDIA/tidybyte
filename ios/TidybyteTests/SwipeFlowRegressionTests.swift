@@ -74,7 +74,7 @@ final class SwipeFlowRegressionTests: XCTestCase {
         // Replay the mounted deck's targets through a populated session; only the PhotoKit I/O is replaced.
         for count in [1, 9, 12] {
             let session = try makeViewModel(assetCount: count)
-            let windowIDs = Set(session.assets.prefix(10).map(\.id))
+            let windowIDs = Set(session.assets.prefix(SwipeSessionViewModel.prefetchWindow).map(\.id))
             var starts = [CGSize](), stops = [CGSize]()
             session.startImageCache = { ids, target in
                 XCTAssertEqual(Set(ids), windowIDs)

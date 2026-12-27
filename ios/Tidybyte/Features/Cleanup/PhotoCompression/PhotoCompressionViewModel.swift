@@ -198,6 +198,7 @@ final class PhotoCompressionViewModel {
     }
 
     func setCompressionState(_ state: CompressionState, at index: Int) {
+        guard photos.indices.contains(index) else { return }
         editRows { $0[index].compressionState = state }
     }
 
@@ -619,10 +620,10 @@ final class PhotoCompressionViewModel {
         // Owned by CompressionBatchRunner.run; the VM only builds the inputs.
         let fileSizes = photos.reduce(into: [String: Int64]()) { $0[$1.id] = $1.asset.fileSize }
 
-        // O(1) row lookup for the batch: `refresh()` and per-item delete are
-        // both no-ops while `isCompressing`, so no structural mutation can
-        // reorder rows mid-batch and these indices stay valid until the
-        // terminal removeAll below.
+        // O(1) row lookup for the batch: per-item delete is a no-op while
+        // `isCompressing`, and `applyFilter` leaves the rows alone when a fetch
+        // lands during it, so no structural mutation can reorder rows mid-batch
+        // and these indices stay valid until the terminal removal below.
         let indexById = PhotoCompressionListLogic.indexByFirstId(photos.map(\.id))
 
         let handlers = CompressionBatchRunner.Handlers(
@@ -653,11 +654,12 @@ final class PhotoCompressionViewModel {
             deleteOriginals: deleteOriginals,
             execute: { [weak self] id, index, report in
                 guard let self else { throw CancellationError() }
-                let preset = self.photos[index].selectedPreset
-                let originalSize = self.photos[index].asset.fileSize
+                guard let item = self.item(id: id) else { throw PhotoCompressionError.assetNotFound }
+                let preset = item.selectedPreset
+                let originalSize = item.asset.fileSize
                 // Max size mode: a photo already under the limit is left as
                 // is. No journal row, no copy.
-                if Self.isAlreadyUnderTarget(self.photos[index].asset, preset: preset) {
+                if Self.isAlreadyUnderTarget(item.asset, preset: preset) {
                     self.setCompressionState(.keptOriginal(
                         reason: L10n.format("Already under %@", preset.targetBytes?.formattedFileSize ?? "")), at: index)
                     return .skipped

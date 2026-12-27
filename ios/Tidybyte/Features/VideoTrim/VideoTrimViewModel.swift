@@ -146,6 +146,7 @@ final class VideoTrimViewModel {
     @ObservationIgnored private var video: UncheckedSendableBox<AVAsset>?
     @ObservationIgnored private var timeObserver: Any?
     @ObservationIgnored private var saveTask: Task<TrimResult, Error>?
+    @ObservationIgnored private var isTornDown = false
     @ObservationIgnored private var previousAudio: (category: AVAudioSession.Category, mode: AVAudioSession.Mode)?
 
     init(asset: AssetSummary, service: VideoCompressionService) {
@@ -167,9 +168,18 @@ final class VideoTrimViewModel {
             return
         }
         guard case .loaded(let box) = load, !Task.isCancelled else { return }
+        await prepare(box)
+    }
+
+    /// Builds the player for a loaded video. Internal, not private, so tests can
+    /// run it without a photo library.
+    func prepare(_ box: UncheckedSendableBox<AVAsset>) async {
         video = box
 
         let loadedDuration = (try? await box.value.load(.duration).seconds) ?? 0
+        // `teardown` runs once, so a player made after it would keep its time
+        // observer. "Try Again" loads in a task that closing does not cancel.
+        guard !Task.isCancelled, !isTornDown else { return }
         selection = TrimSelection(duration: loadedDuration > 0 ? loadedDuration : asset.duration)
 
         let item = AVPlayerItem(asset: box.value)
@@ -287,6 +297,7 @@ final class VideoTrimViewModel {
     }
 
     func teardown() {
+        isTornDown = true
         pause()
         saveTask?.cancel()
         if let timeObserver { player?.removeTimeObserver(timeObserver) }

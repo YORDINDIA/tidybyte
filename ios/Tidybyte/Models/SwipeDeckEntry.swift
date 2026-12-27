@@ -40,6 +40,13 @@ final class SwipeDeckEntry {
     var deckDecision: SwipeDeckDecision? { SwipeDeckDecision(rawValue: decision) }
 }
 
+/// The values of one `SwipeDeckEntry` row. Safe to hold across an `await` or a
+/// delete, where reading the row itself can trap.
+struct SavedSwipeDecision: Sendable, Equatable {
+    let assetId: String
+    let decision: SwipeDeckDecision?
+}
+
 /// Reads and writes `SwipeDeckEntry` rows. Saves at once, so a quit or a crash
 /// keeps every decision made so far.
 @MainActor
@@ -51,6 +58,13 @@ enum SwipeDeckStore {
     static func decisions(deckKey: String, context: ModelContext) -> [SwipeDeckEntry] {
         let descriptor = FetchDescriptor<SwipeDeckEntry>(predicate: #Predicate { $0.deckKey == deckKey })
         return ((try? context.fetch(descriptor)) ?? []).sorted { $0.decidedAt < $1.decidedAt }
+    }
+
+    /// `decisions`, copied out of the store.
+    static func savedDecisions(deckKey: String, context: ModelContext) -> [SavedSwipeDecision] {
+        decisions(deckKey: deckKey, context: context).map {
+            SavedSwipeDecision(assetId: $0.assetLocalIdentifier, decision: $0.deckDecision)
+        }
     }
 
     /// Saves one decision, replacing an earlier one for the same photo in this

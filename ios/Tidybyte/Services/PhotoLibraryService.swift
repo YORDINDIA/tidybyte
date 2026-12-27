@@ -473,14 +473,14 @@ actor PhotoLibraryService {
 
     // MARK: - Image Loading
 
-    /// `targetSize` is in pixels (points × display scale). `resizeMode` `.none`
-    /// can return the full original (a 12 MP photo is a ~48 MB decode); pass
-    /// `.exact` to cap the decode at `targetSize`.
+    /// `targetSize` is in pixels (points × display scale). `.none` can return
+    /// the full original (a 48 MP photo is a ~190 MB decode), so the default is
+    /// `.exact`, at a target `pixelTarget` keeps from upscaling the photo.
     func loadImage(
         for assetId: String,
         targetSize: CGSize,
         contentMode: PHImageContentMode = .aspectFill,
-        resizeMode: PHImageRequestOptionsResizeMode = .none
+        resizeMode: PHImageRequestOptionsResizeMode = .exact
     ) async -> UIImage? {
         guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [assetId], options: allAssetsFetchOptions()).firstObject else {
             return nil
@@ -492,15 +492,59 @@ actor PhotoLibraryService {
         for asset: PHAsset,
         targetSize: CGSize,
         contentMode: PHImageContentMode = .aspectFill,
-        resizeMode: PHImageRequestOptionsResizeMode = .none
+        resizeMode: PHImageRequestOptionsResizeMode = .exact
     ) async -> UIImage? {
         await requestImage(
             for: asset,
-            targetSize: targetSize,
+            targetSize: Self.pixelTarget(for: asset, requested: targetSize, contentMode: contentMode),
             contentMode: contentMode,
             deliveryMode: .highQualityFormat,
             resizeMode: resizeMode
         )
+    }
+
+    /// The longest edge, in pixels, that `loadImage` decodes.
+    static let maxDecodedEdge: CGFloat = 4096
+
+    /// `requested`, shrunk with its aspect kept until the image it yields is no
+    /// larger than the asset's own pixels and no longer than `maxDecodedEdge`.
+    /// `.exact` upscales a small photo to an unclamped target.
+    static func pixelTarget(requested: CGSize, assetPixels: CGSize, contentMode: PHImageContentMode) -> CGSize {
+        guard requested.width > 0, requested.height > 0,
+              assetPixels.width > 0, assetPixels.height > 0 else { return requested }
+        let horizontal = requested.width / assetPixels.width
+        let vertical = requested.height / assetPixels.height
+        let imageScale = contentMode == .aspectFill ? max(horizontal, vertical) : min(horizontal, vertical)
+        let maxScale = min(1, maxDecodedEdge / max(assetPixels.width, assetPixels.height))
+        guard imageScale > maxScale else { return requested }
+        let shrink = maxScale / imageScale
+        return CGSize(
+            width: max(1, (requested.width * shrink).rounded()),
+            height: max(1, (requested.height * shrink).rounded())
+        )
+    }
+
+    private static func pixelTarget(for asset: PHAsset, requested: CGSize, contentMode: PHImageContentMode) -> CGSize {
+        pixelTarget(
+            requested: requested,
+            assetPixels: CGSize(width: asset.pixelWidth, height: asset.pixelHeight),
+            contentMode: contentMode
+        )
+    }
+
+    /// The defaults are the ones `loadImage` requests with. Prefetching uses the
+    /// same, because PhotoKit reuses a cached image only for matching options.
+    private static func imageOptions(
+        deliveryMode: PHImageRequestOptionsDeliveryMode = .highQualityFormat,
+        resizeMode: PHImageRequestOptionsResizeMode = .exact,
+        allowsNetworkAccess: Bool = true
+    ) -> PHImageRequestOptions {
+        let options = PHImageRequestOptions()
+        options.deliveryMode = deliveryMode
+        options.isNetworkAccessAllowed = allowsNetworkAccess
+        options.isSynchronous = false
+        options.resizeMode = resizeMode
+        return options
     }
 
     func loadThumbnail(
@@ -745,11 +789,9 @@ actor PhotoLibraryService {
         await withCancellableContinuation { continuation, relay in
             let resumer = ContinuationResumer<Bool>(continuation)
 
-            let options = PHImageRequestOptions()
-            options.deliveryMode = deliveryMode
-            options.isNetworkAccessAllowed = allowsNetworkAccess
-            options.isSynchronous = false
-            options.resizeMode = resizeMode
+            let options = Self.imageOptions(
+                deliveryMode: deliveryMode, resizeMode: resizeMode, allowsNetworkAccess: allowsNetworkAccess
+            )
 
             // The stall watch fires only after LoadStall.limit with no progress. Wired
             // before the request, so a synchronous callback still stops it.
@@ -888,22 +930,29 @@ actor PhotoLibraryService {
 
     // MARK: - Pre-fetching
 
+    /// Start, stop and the card's own `loadImage(contentMode: .aspectFit)` must
+    /// use one size and one set of options, or PhotoKit neither reuses nor
+    /// releases the entry. The size is per asset, so each gets its own call.
     func startCaching(assetIds: [String], targetSize: CGSize) {
-        let assets = PHAsset.fetchAssets(withLocalIdentifiers: assetIds, options: allAssetsFetchOptions())
-        var phAssets: [PHAsset] = []
-        assets.enumerateObjects { asset, _, _ in
-            phAssets.append(asset)
+        for asset in phAssetsById(assetIds).values {
+            imageManager.startCachingImages(
+                for: [asset],
+                targetSize: Self.pixelTarget(for: asset, requested: targetSize, contentMode: .aspectFit),
+                contentMode: .aspectFit,
+                options: Self.imageOptions()
+            )
         }
-        imageManager.startCachingImages(for: phAssets, targetSize: targetSize, contentMode: .aspectFit, options: nil)
     }
 
     func stopCaching(assetIds: [String], targetSize: CGSize) {
-        let assets = PHAsset.fetchAssets(withLocalIdentifiers: assetIds, options: allAssetsFetchOptions())
-        var phAssets: [PHAsset] = []
-        assets.enumerateObjects { asset, _, _ in
-            phAssets.append(asset)
+        for asset in phAssetsById(assetIds).values {
+            imageManager.stopCachingImages(
+                for: [asset],
+                targetSize: Self.pixelTarget(for: asset, requested: targetSize, contentMode: .aspectFit),
+                contentMode: .aspectFit,
+                options: Self.imageOptions()
+            )
         }
-        imageManager.stopCachingImages(for: phAssets, targetSize: targetSize, contentMode: .aspectFit, options: nil)
     }
 
     func stopAllCaching() {
@@ -917,34 +966,55 @@ actor PhotoLibraryService {
     @discardableResult
     func deleteAssets(identifiers: [String]) async throws -> PhotoDeletionOutcome {
         let requested = Set(identifiers)
-        let assets = PHAsset.fetchAssets(withLocalIdentifiers: Array(requested), options: allAssetsFetchOptions())
-        var present = Set<String>()
-        assets.enumerateObjects { asset, _, _ in present.insert(asset.localIdentifier) }
+        let found = phAssetsById(Array(requested))
+        let present = Set(found.keys)
         let absent = requested.subtracting(present)
         guard !present.isEmpty else { return PhotoDeletionOutcome(deletedIds: [], alreadyAbsentIds: absent) }
+        // PhotoKit can raise an uncatchable exception for an edit an asset does
+        // not allow (synced or shared photos), so those never reach a change.
+        let deletable = found.values.filter { $0.canPerform(.delete) }
+        let deletableIds = Set(deletable.map(\.localIdentifier))
+        let refused = present.subtracting(deletableIds)
+        guard !deletable.isEmpty else {
+            throw PhotoServiceError.partialDeletion(succeededIds: [], failedCount: refused.count, alreadyAbsentIds: absent)
+        }
         do {
             try Task.checkCancellation()
             try await PHPhotoLibrary.shared().performChanges {
-                PHAssetChangeRequest.deleteAssets(assets)
+                PHAssetChangeRequest.deleteAssets(deletable as NSArray)
             }
-            return PhotoDeletionOutcome(deletedIds: present, alreadyAbsentIds: absent)
         } catch {
             if error is CancellationError { throw error }
             if PhotoServiceError.isUserDeclined(error) { throw PhotoServiceError.userDeclined(alreadyAbsentIds: absent) }
-            return try await Self.retryDeletions(present: present, alreadyAbsent: absent) { ids in
+            return try await Self.retryDeletions(present: present, alreadyAbsent: absent, refused: refused) { ids in
                 // One change for the whole chunk, so one system prompt. Only
                 // what is still in the library goes in: another client may have
                 // removed some since the batch was fetched.
-                let current = PHAsset.fetchAssets(withLocalIdentifiers: ids, options: self.allAssetsFetchOptions())
-                var found = Set<String>()
-                current.enumerateObjects { asset, _, _ in found.insert(asset.localIdentifier) }
-                guard !found.isEmpty else { return [] }
-                try await PHPhotoLibrary.shared().performChanges {
-                    PHAssetChangeRequest.deleteAssets(current)
+                let current = self.phAssetsById(ids)
+                let deletable = current.values.filter { $0.canPerform(.delete) }
+                let deletableIds = Set(deletable.map(\.localIdentifier))
+                if !deletable.isEmpty {
+                    try await PHPhotoLibrary.shared().performChanges {
+                        PHAssetChangeRequest.deleteAssets(deletable as NSArray)
+                    }
                 }
-                return found
+                // Left out of the change, but still in the library: not gone.
+                let refusedCount = current.count - deletableIds.count
+                guard refusedCount == 0 else {
+                    throw PhotoServiceError.partialDeletion(
+                        succeededIds: deletableIds, failedCount: refusedCount,
+                        alreadyAbsentIds: Set(ids).subtracting(current.keys)
+                    )
+                }
+                return deletableIds
             }
         }
+        guard refused.isEmpty else {
+            throw PhotoServiceError.partialDeletion(
+                succeededIds: deletableIds, failedCount: refused.count, alreadyAbsentIds: absent
+            )
+        }
+        return PhotoDeletionOutcome(deletedIds: deletableIds, alreadyAbsentIds: absent)
     }
 
     /// The most deletion changes the fallback after a failed batch may make.
@@ -971,13 +1041,18 @@ actor PhotoLibraryService {
     /// its own. The old fallback deleted one asset per change: one prompt for
     /// each asset of a large batch.
     ///
-    /// - Parameter deleteChunk: Deletes the given ids in one change and returns
-    ///   the ones it deleted. An id it leaves out was already gone. It throws
-    ///   when the change fails.
+    /// - Parameters:
+    ///   - refused: Ids in `present` that PhotoKit does not allow to be deleted.
+    ///     They are never tried, and count as failed.
+    ///   - deleteChunk: Deletes the given ids in one change and returns the ones
+    ///     it deleted. An id it leaves out was already gone. It throws when the
+    ///     change fails, and `partialDeletion` when the change went through
+    ///     without some ids that cannot be deleted; those are not tried again.
     ///
     /// A user decline stops the fallback at once: no further change is made. A
     /// cancel stops it too.
     static func retryDeletions(present: Set<String>, alreadyAbsent: Set<String>,
+                               refused: Set<String> = [],
                                maxChanges: Int = PhotoLibraryService.maxRetryChanges,
                                deleteChunk: @Sendable ([String]) async throws -> Set<String>) async throws -> PhotoDeletionOutcome {
         var deleted = Set<String>()
@@ -992,7 +1067,7 @@ actor PhotoLibraryService {
         }
         // The chunks still to try, oldest first. A lone asset cannot be split,
         // so it is tried once as it is.
-        var queue = halves(of: present.sorted())
+        var queue = halves(of: present.subtracting(refused).sorted())
         var next = 0
         var changes = 0
         while next < queue.count, changes < maxChanges {
@@ -1006,6 +1081,11 @@ actor PhotoLibraryService {
                 absent.formUnion(Set(chunk).subtracting(done))
             } catch {
                 if error is CancellationError { throw stopped() }
+                if case .partialDeletion(let done, _, let gone)? = error as? PhotoServiceError {
+                    deleted.formUnion(done.intersection(chunk))
+                    absent.formUnion(gone.intersection(chunk))
+                    continue
+                }
                 if PhotoServiceError.isUserDeclined(error) {
                     guard !deleted.isEmpty else { throw PhotoServiceError.userDeclined(alreadyAbsentIds: absent) }
                     throw partialOutcome()
@@ -1027,6 +1107,8 @@ actor PhotoLibraryService {
         ).firstObject else {
             throw PhotoServiceError.albumNotFound
         }
+        // An unsupported edit raises an exception that `catch` cannot stop.
+        guard album.canPerform(.addContent) else { throw PhotoServiceError.albumChangeFailed }
 
         var changeRequestCreated = false
         try await PHPhotoLibrary.shared().performChanges {
@@ -1048,6 +1130,8 @@ actor PhotoLibraryService {
         ).firstObject else {
             throw PhotoServiceError.albumNotFound
         }
+        // An unsupported edit raises an exception that `catch` cannot stop.
+        guard album.canPerform(.removeContent) else { throw PhotoServiceError.albumChangeFailed }
 
         var changeRequestCreated = false
         try await PHPhotoLibrary.shared().performChanges {

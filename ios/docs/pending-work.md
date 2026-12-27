@@ -17,7 +17,7 @@ the follow-up fixes and did not profile a 25,000+ item library on a device.
 | V3 | Footer timing | Scan More should start only when the grid end scrolls into view (`LazyVStack` + `onAppear`), scroll position should hold across windows, and a short or empty result list should behave (see O4). |
 | V4 | Compression lists | Progress ticks should redraw only the visible rows; check Photo and Video Compression with thousands of rows. |
 | V5 | Swipe home | `SwipeHistoryReader` builds its own `ModelContext` in a detached task; confirm `ModelContainer` is `Sendable` and the counts match. |
-| V6 | Crash diagnostics | `MXMetricManager` delivery needs a real device and a prior crash or hang; the MetricKit JSON keys were coded from documentation. |
+| V6 | Crash diagnostics | On a real device: crash a build, open it again, and symbolicate the feedback email with `npm run symbolicate` ([crash-reports.md](crash-reports.md), section 5). The MetricKit JSON keys and the frame order come from documentation and one published payload, and `atos`, `dwarfdump` and `mdfind` were only tested with fakes. |
 | V7 | Test expectations written by hand | `PhotoDeletionRetryTests` call and delete counts, `LocalizedValueCacheTests` French and German strings, the `isHEIC` table against Foundation, `BestAssetSelector` tie-breaks in Duplicates restore tests. |
 
 ## 2. Needs a native speaker
@@ -36,7 +36,7 @@ New strings with self-written translations in all 20 languages
 | # | Decision | Current behaviour |
 |---|---|---|
 | D1 | Low Power Mode and launch scans | Does not defer the daily widget scan (warm pass is about 1 s). One line in `BackgroundScanGate.shouldDefer`. |
-| D2 | Crash entries in the feedback email | The last three local MetricKit entries (binary names and counts only) are appended to the diagnostics block the user reviews in the mail composer. Check against the privacy wording; revert one hunk in `HappyPathPromptCard.swift` to remove. |
+| D2 | Crash reports in the feedback email | Up to three local MetricKit reports, crashes first, are in the diagnostics block that the user reviews in the mail composer: binary names and UUIDs, offsets, codes, termination reason, and the name, class and format string of an Objective-C exception, never its composed message or arguments. The privacy page does not mention them. Decide whether to add a sentence to its sections 2 and 5 (20 translations). To remove them, revert one hunk in `HappyPathPromptCard.swift`. |
 | D3 | Collapsed exact group in Duplicates "all" view | The survivor appears in neither list. Pinned by `testACollapsedExactGroupsSurvivorStaysOutOfBothLists`. |
 | D4 | Text Photos on limited access | A relaunch auto-resumes the next window; Blurry and Smart Categories go idle. Not unified. |
 | D5 | Failed batch deletes | At most six retries splitting the batch in halves. One undeletable photo in a 5,000 batch leaves about 625 reported failed and needs a retry. Raise `PhotoLibraryService.maxRetryChanges` for finer isolation. |

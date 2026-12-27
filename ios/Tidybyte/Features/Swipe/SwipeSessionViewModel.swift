@@ -27,6 +27,9 @@ final class SwipeSessionViewModel {
     private(set) var analysisProgress: Float = 0
     private(set) var skippedAnalysisCount = 0
     private var loadGeneration = 0
+    /// Counts the decks put on screen. Unlike `loadGeneration`, a cancelled
+    /// load does not change it.
+    private var deckGeneration = 0
     private let visionService = VisionAnalysisService()
     private let intelligence = LocalPhotoIntelligence()
     private var cardReason: (asset: AssetSummary, text: String)?
@@ -200,6 +203,9 @@ final class SwipeSessionViewModel {
     /// Deletes a trimmed video's original and returns the ids PhotoKit
     /// confirmed deleted. Reads PhotoKit; replaced in tests.
     @ObservationIgnored var deleteTrimmedOriginal: @MainActor (String) async throws -> Set<String>
+    /// Album changes for one asset id and album id. Write to PhotoKit; replaced in tests.
+    @ObservationIgnored var addAssetToAlbum: @MainActor (String, String) async throws -> Void
+    @ObservationIgnored var removeAssetFromAlbum: @MainActor (String, String) async throws -> Void
     let filter: SwipeFilter
     /// The saved deck this session reads and writes. Nil: memory only.
     let deckKey: String?
@@ -231,6 +237,12 @@ final class SwipeSessionViewModel {
         self.startImageCache = { ids, target in await photoService.startCaching(assetIds: ids, targetSize: target) }
         self.stopImageCache = { ids, target in await photoService.stopCaching(assetIds: ids, targetSize: target) }
         self.deleteTrimmedOriginal = { id in try await photoService.deleteAssets(identifiers: [id]).deletedIds }
+        self.addAssetToAlbum = { id, album in
+            try await photoService.addToAlbum(assetIdentifiers: [id], albumIdentifier: album)
+        }
+        self.removeAssetFromAlbum = { id, album in
+            try await photoService.removeFromAlbum(assetIdentifiers: [id], albumIdentifier: album)
+        }
     }
 
     func loadAssetsIfNeeded() async {
@@ -265,7 +277,12 @@ final class SwipeSessionViewModel {
             let all = await photoService.fetchAllPhotos()
             guard !Task.isCancelled, token == loadGeneration else { return }
             let candidates = Self.collapsingBursts(all).filter(Self.isWorstShotCandidate)
-            let phByID = photoService.phAssetsById(candidates.map(\.id))
+            let candidateIds = candidates.map(\.id)
+            // Synchronous and library-sized: keep it off the main actor.
+            let phByID = await Task.detached(priority: .userInitiated) { [photoService] in
+                UncheckedSendableBox(photoService.phAssetsById(candidateIds))
+            }.value.value
+            guard !Task.isCancelled, token == loadGeneration else { return }
             var scored: [(asset: AssetSummary, result: AestheticsResult)] = []
             for (index, asset) in candidates.enumerated() {
                 guard !Task.isCancelled, token == loadGeneration else { return }
@@ -327,12 +344,12 @@ final class SwipeSessionViewModel {
         // delete marks come back as pending.
         var undecided = deck
         if let deckKey {
-            let saved = SwipeDeckStore.decisions(deckKey: deckKey, context: modelContext)
+            let saved = SwipeDeckStore.savedDecisions(deckKey: deckKey, context: modelContext)
             if !restoredSavedMarks {
                 await restoreSavedMarks(saved, generation: token)
                 guard !Task.isCancelled, token == loadGeneration else { return }
             }
-            undecided = Self.undecidedDeck(deck, decided: Set(saved.map(\.assetLocalIdentifier)))
+            undecided = Self.undecidedDeck(deck, decided: Set(saved.map(\.assetId)))
             deckFinished = !deck.isEmpty && undecided.isEmpty
         }
         var listed = Self.deckAssets(undecided, excludingPending: pendingDeletionIds)
@@ -371,6 +388,7 @@ final class SwipeSessionViewModel {
         // Undo entries point into the old deck; after a reload they would
         // rewind to cards that are no longer in it.
         undoStack.removeAll()
+        deckGeneration += 1
         hasLoadedInitialAssets = true
         isLoading = false
 
@@ -394,9 +412,9 @@ final class SwipeSessionViewModel {
 
     /// Puts the deck's saved delete marks back on the pending list and rebuilds
     /// the tally. A marked photo that is gone from the library is dropped.
-    private func restoreSavedMarks(_ saved: [SwipeDeckEntry], generation: Int) async {
+    private func restoreSavedMarks(_ saved: [SavedSwipeDecision], generation: Int) async {
         guard deckKey != nil else { return }
-        let markedIds = saved.filter { $0.deckDecision == .marked }.map(\.assetLocalIdentifier)
+        let markedIds = saved.filter { $0.decision == .marked }.map(\.assetId)
         let hadFullAccess = SavedScanStore.canTrustLibrary()
         let summaries = markedIds.isEmpty ? [:] : await fetchDetails(for: markedIds)
         guard !Task.isCancelled, generation == loadGeneration else { return }
@@ -411,7 +429,7 @@ final class SwipeSessionViewModel {
             pendingDeletionAssetById[id] = summary
         }
         let counts = saved.reduce(into: [SwipeDeckDecision: Int]()) { counts, entry in
-            if let kind = entry.deckDecision { counts[kind, default: 0] += 1 }
+            if let kind = entry.decision { counts[kind, default: 0] += 1 }
         }
         sessionStats.deletedCount = pendingDeletionIds.count
         sessionStats.deletedBytes = pendingDeletionBytes
@@ -439,7 +457,7 @@ final class SwipeSessionViewModel {
     /// "Start Over" on a finished deck: its keep, skip and album decisions go,
     /// so every photo shows again. Delete marks stay until the user decides.
     func startOver() async {
-        guard let deckKey else { return }
+        guard let deckKey, !isPerformingMutation else { return }
         SwipeDeckStore.remove([.keep, .skip, .album], deckKey: deckKey, context: modelContext)
         sessionStats.keptCount = 0
         sessionStats.organizedCount = 0
@@ -645,7 +663,7 @@ final class SwipeSessionViewModel {
         defer { isPerformingMutation = false }
 
         do {
-            try await photoService.addToAlbum(assetIdentifiers: [asset.id], albumIdentifier: albumId)
+            try await addAssetToAlbum(asset.id, albumId)
             unmarkPendingDeletion(asset)
             sessionStats.organizedCount += 1
             undoStack.append(SwipeUndoEntry(asset: asset, decision: .addedToAlbum, albumId: albumId))
@@ -724,13 +742,17 @@ final class SwipeSessionViewModel {
             guard let albumId = entry.albumId else { return }
             isPerformingMutation = true
             defer { isPerformingMutation = false }
+            let generation = deckGeneration
             do {
-                try await photoService.removeFromAlbum(assetIdentifiers: [entry.asset.id], albumIdentifier: albumId)
-                undoStack.removeLast()
+                try await removeAssetFromAlbum(entry.asset.id, albumId)
+                // The photo left the album whatever happened to the deck.
                 sessionStats.organizedCount = max(0, sessionStats.organizedCount - 1)
-                currentIndex = max(0, currentIndex - 1)
                 deleteSwipeRecord(for: entry.asset.id)
                 forget([entry.asset.id])
+                // A reload during the await emptied the stack and replaced the deck.
+                guard generation == deckGeneration, !undoStack.isEmpty else { return }
+                undoStack.removeLast()
+                currentIndex = max(0, currentIndex - 1)
             } catch {
                 errorMessage = L10n.format("Failed to undo album change: %@", error.localizedDescription)
                 return
@@ -1019,6 +1041,10 @@ final class SwipeSessionViewModel {
         }
     }
 
+    /// How many cards, from the current one, keep a prefetched image. Each is a
+    /// card-sized decode, so a wider window costs memory on every card.
+    static let prefetchWindow = 4
+
     /// Caches the images the deck is about to show, at the deck's own size.
     /// The window matches `releaseCachedAssetsOutsideWindow`'s, so a card is
     /// never released while it is still about to be shown. Sized from
@@ -1027,7 +1053,7 @@ final class SwipeSessionViewModel {
     private func prefetchUpcoming(includingCurrent: Bool) {
         guard renderTarget != .zero else { return }
         let start = includingCurrent ? currentIndex : currentIndex + 1
-        let end = min(max(currentIndex, 0) + 10, assets.count)
+        let end = min(max(currentIndex, 0) + Self.prefetchWindow, assets.count)
         guard start < end else { return }
         let ids = Array(assets[start..<end].map(\.id))
         guard !ids.isEmpty else { return }
@@ -1039,9 +1065,9 @@ final class SwipeSessionViewModel {
     }
 
     /// Stops caching every asset that is no longer in the visible + prefetch
-    /// window `[currentIndex, currentIndex + 10)` (SWIPE-01).
+    /// window `[currentIndex, currentIndex + prefetchWindow)` (SWIPE-01).
     private func releaseCachedAssetsOutsideWindow() {
-        let windowEnd = min(currentIndex + 10, assets.count)
+        let windowEnd = min(currentIndex + Self.prefetchWindow, assets.count)
         guard currentIndex < windowEnd else { return }
         let window = Set(assets[currentIndex..<windowEnd].map(\.id))
         let stale = cachedAssetIDs.subtracting(window)
@@ -1074,20 +1100,27 @@ final class SwipeSessionViewModel {
 
         if existingRecords.isEmpty {
             modelContext.insert(record)
-        } else if existingRecords.count > 1 {
-            for duplicate in existingRecords.dropFirst() {
+        }
+        let duplicates = existingRecords.dropFirst()
+        guard !duplicates.isEmpty else {
+            save(context: "upsert swipe record")
+            return
+        }
+        SwipeHistoryReader.whileIdle {
+            for duplicate in duplicates {
                 modelContext.delete(duplicate)
             }
+            save(context: "upsert swipe record")
         }
-        save(context: "upsert swipe record")
     }
 
     private func deleteSwipeRecord(for assetId: String) {
         let records = fetchSwipeRecords(matching: assetId)
-        for record in records {
-            modelContext.delete(record)
-        }
-        if !records.isEmpty {
+        guard !records.isEmpty else { return }
+        SwipeHistoryReader.whileIdle {
+            for record in records {
+                modelContext.delete(record)
+            }
             save(context: "delete swipe record")
         }
     }

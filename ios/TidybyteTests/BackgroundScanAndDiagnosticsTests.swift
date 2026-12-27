@@ -77,51 +77,64 @@ final class BackgroundScanAndDiagnosticsTests: XCTestCase {
 
     // MARK: - Call tree reduction
 
+    /// A crash tree: the root of each thread is its innermost frame.
     private static let tree = Data(#"""
     {"callStackPerThread":true,"callStacks":[
       {"threadAttributed":true,"callStackRootFrames":[
         {"binaryName":"Tidybyte","sampleCount":1,"subFrames":[
-          {"binaryName":"libsystem_kernel.dylib","sampleCount":1,"subFrames":[
-            {"binaryName":"Photos","sampleCount":1}]}]}]},
+          {"binaryName":"UIKitCore","sampleCount":1,"subFrames":[
+            {"binaryName":"dyld","sampleCount":1}]}]}]},
       {"threadAttributed":false,"callStackRootFrames":[
         {"binaryName":"Tidybyte","sampleCount":1},
         {"binaryName":"libdispatch.dylib","sampleCount":1}]}
     ]}
     """#.utf8)
 
-    func testRootFramesAreCountedByBinaryName() {
-        let roots = CrashDiagnosticsFormat.rootFrames(inCallStackTree: Self.tree)
-        XCTAssertEqual(roots, [
+    func testRootFramesAreCountedByBinaryName() throws {
+        let tree = try XCTUnwrap(CallStackTree(json: Self.tree))
+        XCTAssertEqual(tree.rootFrames(), [
             .init(name: "Tidybyte", count: 2),
             .init(name: "libdispatch.dylib", count: 1)
         ])
-        XCTAssertEqual(CrashDiagnosticsFormat.rootFrames(inCallStackTree: Self.tree, limit: 1).count, 1)
+        XCTAssertEqual(tree.rootFrames(limit: 1).count, 1)
     }
 
-    func testHangSamplesWeightTheRoots() {
+    func testHangSamplesWeightTheRootsAndThePath() throws {
         let json = Data(#"""
         {"callStacks":[{"threadAttributed":true,"callStackRootFrames":{"binaryName":"A","sampleCount":3,
           "subFrames":[{"binaryName":"B","sampleCount":1},{"binaryName":"C","sampleCount":2}]}},
          {"callStackRootFrames":[{"binaryName":"D","sampleCount":7}]}]}
         """#.utf8)
-        XCTAssertEqual(CrashDiagnosticsFormat.rootFrames(inCallStackTree: json), [
+        let tree = try XCTUnwrap(CallStackTree(json: json))
+        XCTAssertEqual(tree.rootFrames(), [
             .init(name: "D", count: 7),
             .init(name: "A", count: 3)
         ])
-        XCTAssertEqual(CrashDiagnosticsFormat.attributedLeaf(inCallStackTree: json), "C")
+        XCTAssertEqual(tree.attributedThread()?.frames.map(\.binary), ["A", "C"])
     }
 
-    func testAttributedLeafFollowsTheAttributedThread() {
-        XCTAssertEqual(CrashDiagnosticsFormat.attributedLeaf(inCallStackTree: Self.tree), "Photos")
+    func testCrashLeafIsTheInnermostFrameOfTheAttributedThread() {
+        var bare = entry(0)
+        bare.leaf = nil
+        let crash = CrashDiagnosticsFormat.adding(callStackTree: Self.tree, to: bare)
+        XCTAssertEqual(crash.leaf, "Tidybyte")
+        XCTAssertEqual(crash.thread?.frames.map(\.binary), ["Tidybyte", "UIKitCore", "dyld"])
+
+        // The frame order of the other kinds is not documented, so none is named.
+        bare.kind = "hang"
+        XCTAssertNil(CrashDiagnosticsFormat.adding(callStackTree: Self.tree, to: bare).leaf)
+
         let none = Data(#"{"callStacks":[{"callStackRootFrames":[{"binaryName":"A"}]}]}"#.utf8)
-        XCTAssertNil(CrashDiagnosticsFormat.attributedLeaf(inCallStackTree: none))
+        XCTAssertNil(CallStackTree(json: none)?.attributedThread())
     }
 
-    func testMalformedTreesReduceToNothing() {
+    func testMalformedTreesKeepTheRestOfTheEntry() {
         for text in ["", "not json", "[]", "{}", #"{"callStacks":"x"}"#] {
             let data = Data(text.utf8)
-            XCTAssertEqual(CrashDiagnosticsFormat.rootFrames(inCallStackTree: data), [], text)
-            XCTAssertNil(CrashDiagnosticsFormat.attributedLeaf(inCallStackTree: data), text)
+            XCTAssertNil(CallStackTree(json: data), text)
+            var expected = entry(3)
+            expected.unparsedTreeBytes = data.count
+            XCTAssertEqual(CrashDiagnosticsFormat.adding(callStackTree: data, to: entry(3)), expected, text)
         }
     }
 
@@ -155,7 +168,7 @@ final class BackgroundScanAndDiagnosticsTests: XCTestCase {
         XCTAssertEqual(CrashDiagnosticsFormat.capped(all, limit: 0), [])
     }
 
-    func testStoreKeepsTheLastTwentyAcrossAppends() async throws {
+    func testStoreKeepsTheLastTwentyAcrossAppends() throws {
         let directory = FileManager.default.temporaryDirectory
             .appending(path: "diagnostics-\(UUID().uuidString)", directoryHint: .isDirectory)
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -163,19 +176,15 @@ final class BackgroundScanAndDiagnosticsTests: XCTestCase {
         let store = CrashDiagnosticsStore(fileURL: file)
 
         XCTAssertEqual(CrashDiagnosticsStore.load(from: file), [])
-        await store.append((0..<15).map(entry))
-        await store.append((15..<25).map(entry))
-        await store.append([])
+        store.append((0..<15).map(entry))
+        store.append((15..<25).map(entry))
+        store.append([])
 
         let loaded = CrashDiagnosticsStore.load(from: file)
         XCTAssertEqual(loaded, (5..<25).map(entry))
-        XCTAssertEqual(CrashDiagnosticsStore.recentLines(limit: 2, from: file), [
-            CrashDiagnosticsFormat.line(for: entry(23)),
-            CrashDiagnosticsFormat.line(for: entry(24))
-        ])
     }
 
-    func testUnreadableFileIsEmptyAndIsReplacedByTheNextAppend() async throws {
+    func testUnreadableFileIsEmptyAndIsReplacedByTheNextAppend() throws {
         let directory = FileManager.default.temporaryDirectory
             .appending(path: "diagnostics-\(UUID().uuidString)", directoryHint: .isDirectory)
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -184,7 +193,7 @@ final class BackgroundScanAndDiagnosticsTests: XCTestCase {
         try Data("garbage".utf8).write(to: file)
 
         XCTAssertEqual(CrashDiagnosticsStore.load(from: file), [])
-        await CrashDiagnosticsStore(fileURL: file).append([entry(1)])
+        CrashDiagnosticsStore(fileURL: file).append([entry(1)])
         XCTAssertEqual(CrashDiagnosticsStore.load(from: file), [entry(1)])
     }
 }

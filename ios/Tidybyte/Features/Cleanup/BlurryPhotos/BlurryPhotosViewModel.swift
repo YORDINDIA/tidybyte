@@ -450,8 +450,11 @@ final class BlurryPhotosViewModel {
         let library = await photoService.fetchAllPhotos(sortByCreationDate: false)
         // One batched PhotoKit resolve for the whole scan — the per-image
         // loaders below would otherwise do one identifier lookup per photo
-        // (plus a second for every iCloud fallback).
-        let phById = photoService.phAssetsById(library.map(\.id))
+        // (plus a second for every iCloud fallback). Off the main actor: it
+        // reads the whole library.
+        let phById = await Task.detached(priority: .userInitiated) { [photoService] in
+            UncheckedSendableBox(photoService.phAssetsById(library.map(\.id)))
+        }.value.value
 
         // Start Over may cancel while PhotoKit is fetching. Do not create a
         // new run after cancellation, because its timestamp would be newer

@@ -30,7 +30,8 @@ enum DeepLink: Sendable, Equatable {
     }
 }
 
-/// App Intents share one queue. Each window owns a separate queue for icon shortcuts.
+/// App Intents and reminder taps share `link`; the first window to see it uses it.
+/// An icon shortcut is kept for the window that iOS delivered it to.
 /// Observable so the view reacts whether the intent's `perform()` runs before
 /// the view appears (drained by `.task`) or after (caught by `.onChange`) — the
 /// ordering isn't guaranteed for `openAppWhenRun` intents.
@@ -44,5 +45,16 @@ final class PendingRoute {
     func consume() -> DeepLink? {
         defer { link = nil }
         return link
+    }
+
+    /// Icon shortcuts by scene session identifier.
+    private(set) var windowLinks: [String: DeepLink] = [:]
+
+    func enqueue(_ link: DeepLink, window: String) {
+        windowLinks[window] = link
+    }
+
+    func consume(window: String) -> DeepLink? {
+        windowLinks.removeValue(forKey: window)
     }
 }

@@ -271,6 +271,11 @@ jobs:
         working-directory: ios
         run: npm run check:duo
 
+      # The Mac tools (atos, dwarfdump, mdfind) are fakes, so this needs no Mac.
+      - name: Test crash report symbolication
+        working-directory: ios
+        run: npm run check:crash
+
       - name: Check formal proofs and counterexamples
         working-directory: .
         run: |

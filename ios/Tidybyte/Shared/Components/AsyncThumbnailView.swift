@@ -12,6 +12,9 @@ struct AsyncThumbnailView: View {
     @State private var hasLoaded = false
     @Environment(LibraryChangeMonitor.self) private var libraryMonitor: LibraryChangeMonitor?
     @State private var loadedID: LoadID?
+    /// Above zero while on screen. A count, not a flag: when the placeholder is
+    /// swapped for the image, the new branch can appear before the old one goes.
+    @State private var appearances = 0
 
     private struct LoadID: Equatable {
         let key: ImageCache.Key
@@ -125,6 +128,16 @@ struct AsyncThumbnailView: View {
             guard !Task.isCancelled else { return }
             hasLoaded = true
             loadedID = loadID
+        }
+        .onAppear { appearances += 1 }
+        .onDisappear { appearances -= 1 }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)) { _ in
+            // A lazy grid keeps this state for cells scrolled away, out of
+            // reach of `ImageCache`. The task reloads the image on return.
+            guard appearances <= 0, image != nil else { return }
+            image = nil
+            hasLoaded = false
+            loadedID = nil
         }
     }
 }
