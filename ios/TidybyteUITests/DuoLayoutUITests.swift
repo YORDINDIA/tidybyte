@@ -8,6 +8,7 @@ import XCTest
 /// assertion is device-agnostic, so it passes on an ordinary iPhone and an iPad
 /// today and turns red the day a layout stops surviving a resizable window.
 /// Geometry, not idiom: `userInterfaceIdiom` no longer identifies the device.
+@MainActor
 final class DuoLayoutUITests: XCTestCase {
 
     private let timeout: TimeInterval = 20
