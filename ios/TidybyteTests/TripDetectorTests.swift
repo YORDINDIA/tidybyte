@@ -200,6 +200,6 @@ final class TripDetectorTests: XCTestCase {
             best = min(best, Support.seconds(ContinuousClock.now - started))
         }
         print("PERF TripDetector 100,000 photos, best of 3: \(best) s")
-        XCTAssertLessThan(best, 2.0)
+        XCTAssertLessThan(best, 2.0 * PerformanceLimit.hostScale)
     }
 }

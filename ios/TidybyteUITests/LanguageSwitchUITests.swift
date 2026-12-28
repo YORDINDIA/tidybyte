@@ -82,13 +82,7 @@ final class LanguageSwitchUITests: XCTestCase {
         XCTAssertTrue(allowAccess.waitForExistence(timeout: timeout), "the permission gate must appear")
         for _ in 0..<6 where !allowAccess.isHittable { app.swipeUp() }
         allowAccess.tap()
-        // A delayed system prompt needs an interaction to invoke the
-        // interruption handler above; an existence wait alone cannot catch an
-        // alert that arrives after the tap.
-        for _ in 0..<10 {
-            if allowAccess.waitForNonExistence(timeout: 1) { break }
-            app.buttons["Swipe"].firstMatch.tap()
-        }
+        app.answerPhotoPrompt(gate: allowAccess)
         XCTAssertFalse(allowAccess.exists, "Photos access must be granted before driving the Cleanup grid")
         return app
     }

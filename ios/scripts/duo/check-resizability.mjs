@@ -22,6 +22,9 @@
  *   ignores-safe-area-horizontal
  *                            .ignoresSafeArea(… .horizontal …) on content
  *   hardcoded-screen-size    device pixel/point sizes used as layout constants
+ *   uikit-button             UIButton in app code. Not a sizing rule: a wrapped
+ *                            UIButton crashes when iOS 18 lays out a List row on
+ *                            SwiftUI's background render thread
  *
  * Skipped: test bundles, the `xcode-skills/` tree, `Preview Content`,
  * `.build`/`DerivedData`, and comments/strings that merely *document* a ban
@@ -120,6 +123,11 @@ const RULES = [
     id: "status-bar-orientation",
     re: /\bstatusBarOrientation\b/,
     why: "statusBarOrientation is deprecated and wrong with a resizable window. Use the scene's interface orientation or the geometry of the view.",
+  },
+  {
+    id: "uikit-button",
+    re: /\bUIButton\b/,
+    why: "iOS 18 can measure a wrapped UIButton off the main thread and crash (SelectToggle in 1.4.4 to 1.5.1). Use a SwiftUI Button.",
   },
   {
     id: "ignores-safe-area-horizontal",
@@ -529,10 +537,11 @@ if (findings.length) {
     console.error(`  ${f.file}:${f.line}: [${f.rule}] ${f.snippet}`);
     console.error(`      ${f.why}`);
   }
-  console.error(
-    "\nIf a hit is legitimate, either move it to a background layer or add" +
-      " `// duo-guard:allow <reason>` on the line.",
-  );
+  // A background layer excuses only the safe-area rule.
+  const layerHint = findings.some((f) => f.rule === "ignores-safe-area-horizontal")
+    ? "either move it to a background layer or add"
+    : "add";
+  console.error(`\nIf a hit is legitimate, ${layerHint} \`// duo-guard:allow <reason>\` on the line.`);
   process.exit(1);
 }
 

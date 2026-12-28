@@ -123,6 +123,45 @@ final class VideoTrimTests: XCTestCase {
         XCTAssertEqual(clipCodec, kCMVideoCodecType_H264)
     }
 
+    /// The App Store crash in 1.4.1 to 1.5.1: Stop during an iCloud load
+    /// cancelled the session before it started, and starting it then raised an
+    /// Objective-C exception.
+    func testExportOfAnAlreadyCancelledTaskThrowsCancelledAndNeverStarts() async throws {
+        let (session, output) = try makeExport(of: try await makeVideo(seconds: 1))
+        let task = Task {
+            // Runs on only once the cancel below has landed.
+            while !Task.isCancelled { await Task.yield() }
+            try await VideoCompressionService.run(session) { _ in }
+        }
+        task.cancel()
+        await assertCancelled(task)
+        XCTAssertEqual(session.value.status, .unknown, "The export must not start")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: output.path))
+    }
+
+    /// Cancels at many moments around the start. Each run must end, either
+    /// cancelled or completed, and never raise.
+    func testCancelRacingTheExportStartAlwaysEnds() async throws {
+        let source = try await makeVideo(seconds: 1)
+        for step in 0..<40 {
+            let (session, _) = try makeExport(of: source)
+            let task = Task.detached { try await VideoCompressionService.run(session) { _ in } }
+            try await Task.sleep(for: .microseconds(step * 50))
+            task.cancel()
+            switch await task.result {
+            case .success: XCTAssertEqual(session.value.status, .completed)
+            case .failure: await assertCancelled(task)
+            }
+        }
+    }
+
+    func testExportCompletesWithoutACancel() async throws {
+        let (session, output) = try makeExport(of: try await makeVideo(seconds: 1))
+        try await VideoCompressionService.run(session) { _ in }
+        XCTAssertEqual(session.value.status, .completed)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: output.path))
+    }
+
     // MARK: - Swipe session
 
     func testReplaceRemovesTheOriginalAndUndoReturnsToTheCardBefore() async throws {
@@ -176,6 +215,26 @@ final class VideoTrimTests: XCTestCase {
     }
 
     // MARK: - Helpers
+
+    private func makeExport(of source: URL) throws -> (UncheckedSendableBox<AVAssetExportSession>, URL) {
+        let session = try XCTUnwrap(AVAssetExportSession(
+            asset: AVURLAsset(url: source), presetName: AVAssetExportPresetPassthrough
+        ))
+        let output = temporaryURL(extension: "mov")
+        session.outputURL = output
+        session.outputFileType = .mov
+        return (UncheckedSendableBox(session), output)
+    }
+
+    private func assertCancelled(_ task: Task<Void, Error>, file: StaticString = #filePath, line: UInt = #line) async {
+        do {
+            try await task.value
+            XCTFail("Expected a cancelled export", file: file, line: line)
+        } catch CompressionError.cancelled {
+        } catch {
+            XCTFail("Expected .cancelled, got \(error)", file: file, line: line)
+        }
+    }
 
     private func trim() -> TrimResult {
         TrimResult(clipId: "clip", clipSize: 30, originalSize: 100, reencoded: false)

@@ -8,6 +8,7 @@ import XCTest
 /// assertion is device-agnostic, so it passes on an ordinary iPhone and an iPad
 /// today and turns red the day a layout stops surviving a resizable window.
 /// Geometry, not idiom: `userInterfaceIdiom` no longer identifies the device.
+@MainActor
 final class DuoLayoutUITests: XCTestCase {
 
     private let timeout: TimeInterval = 20
@@ -81,10 +82,7 @@ final class DuoLayoutUITests: XCTestCase {
         XCTAssertTrue(allowAccess.waitForExistence(timeout: 15), "the permission gate must appear")
         for _ in 0..<6 where !allowAccess.isHittable { app.swipeUp() }
         allowAccess.tap()
-        for _ in 0..<10 {
-            if allowAccess.waitForNonExistence(timeout: 1) { break }
-            app.buttons["Swipe"].firstMatch.tap()
-        }
+        app.answerPhotoPrompt(gate: allowAccess)
         XCTAssertFalse(allowAccess.exists, "Photos access must be granted before driving the cleanup tools.")
         return app
     }

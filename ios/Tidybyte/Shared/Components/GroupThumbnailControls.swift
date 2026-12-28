@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 // Shared controls for the group tools (Duplicates, Similar Photos, Bursts), so
 // all three behave the same: tap a thumbnail to preview it, tap the circle to
@@ -44,86 +43,42 @@ struct SelectToggle: View {
     @Environment(LanguageStore.self) private var languageStore: LanguageStore?
     @ScaledMetric(relativeTo: .title3) private var symbolSize: CGFloat = 20
 
+    /// Drawn in SwiftUI on purpose, never as a wrapped `UIButton`. iOS 18 can lay
+    /// out a `List` row on SwiftUI's background render thread and asks a wrapped
+    /// button for its text baseline there. The button then touches its image
+    /// view, and UIKit ends the app because that is not the main thread.
     var body: some View {
         let side: CGFloat = max(44, symbolSize + (overPhoto ? 2 * Spacing.sm : 0))
-        let language = languageStore?.effectiveLanguage
-        let label = isSelected ? L10n.format("Deselect %@", language: language, itemName)
-                               : L10n.format("Select %@", language: language, itemName)
-        let target = HitTarget(isSelected: isSelected, overPhoto: overPhoto, reduceMotion: reduceMotion,
-                               symbolSize: symbolSize, label: label, action: { Self.activate(action) })
-        target.frame(width: side, height: side)
-            .anchorPreference(key: SelectionBoundsKey.self, value: Anchor<CGRect>.Source.bounds) { bounds in
-                Optional(bounds)
-            }
+        Button {
+            Self.activate(action)
+        } label: {
+            Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                .font(.system(size: symbolSize))
+                .foregroundStyle(isSelected ? .blue : (overPhoto ? .white : .secondary))
+                .shadow(color: .black.opacity(overPhoto ? 0.4 : 0), radius: 3)
+                .scaleEffect(isSelected ? 1 : 0.9)
+                .animation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.7), value: isSelected)
+                .frame(width: side, height: side)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: Self.label(
+            isSelected: isSelected, itemName: itemName, language: languageStore?.effectiveLanguage
+        )))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .anchorPreference(key: SelectionBoundsKey.self, value: Anchor<CGRect>.Source.bounds) { bounds in
+            Optional(bounds)
+        }
+    }
+
+    static func label(isSelected: Bool, itemName: String, language: AppLanguage?) -> String {
+        isSelected ? L10n.format("Deselect %@", language: language, itemName)
+                   : L10n.format("Select %@", language: language, itemName)
     }
 
     fileprivate static func activate(_ action: () -> Void) {
         HapticHelper.selection()
         action()
-    }
-
-    // One view owns the symbol, rectangular touch surface, keyboard and VoiceOver action.
-    private struct HitTarget: UIViewRepresentable {
-        let isSelected: Bool
-        let overPhoto: Bool
-        let reduceMotion: Bool
-        let symbolSize: CGFloat
-        let label: String
-        let action: () -> Void
-
-        final class Coordinator: NSObject {
-            var action: () -> Void
-            init(action: @escaping () -> Void) { self.action = action }
-            @objc func activate() { action() }
-        }
-
-        final class Button: UIButton {
-            override func point(inside point: CGPoint, with event: UIEvent?) -> Bool { bounds.contains(point) }
-        }
-
-        func makeCoordinator() -> Coordinator { Coordinator(action: action) }
-
-        func makeUIView(context: Context) -> Button {
-            let button = Button(type: .custom)
-            button.setImage(UIImage(systemName: "circle"), for: .normal)
-            button.setImage(UIImage(systemName: "checkmark.circle.fill"), for: .selected)
-            button.imageView?.clipsToBounds = false
-            button.imageView?.layer.shadowRadius = 3
-            button.imageView?.layer.shadowColor = UIColor.black.cgColor
-            button.imageView?.layer.shadowOffset = .zero
-            button.addTarget(context.coordinator, action: #selector(Coordinator.activate), for: .primaryActionTriggered)
-            return button
-        }
-
-        func sizeThatFits(_ proposal: ProposedViewSize, uiView: Button, context: Context) -> CGSize? {
-            proposal.replacingUnspecifiedDimensions(by: CGSize(width: 44, height: 44))
-        }
-
-        func updateUIView(_ button: Button, context: Context) {
-            context.coordinator.action = action
-            let changed = button.isSelected != isSelected
-            button.isEnabled = context.environment.isEnabled
-            button.isSelected = isSelected
-            button.accessibilityLabel = label
-            if isSelected {
-                button.accessibilityTraits.insert(.selected)
-            } else {
-                button.accessibilityTraits.remove(.selected)
-            }
-            let symbol = UIImage.SymbolConfiguration(pointSize: symbolSize)
-            button.setPreferredSymbolConfiguration(symbol, forImageIn: .normal)
-            button.setPreferredSymbolConfiguration(symbol, forImageIn: .selected)
-            button.tintColor = isSelected ? .systemBlue : (overPhoto ? .white : .secondaryLabel)
-            button.imageView?.layer.shadowOpacity = overPhoto ? 0.4 : 0
-            let scale: CGFloat = isSelected ? 1 : 0.9
-            let updateScale = { button.imageView?.transform = CGAffineTransform(scaleX: scale, y: scale) }
-            if changed && !reduceMotion && button.window != nil {
-                UIView.animate(withDuration: 0.25, delay: 0, usingSpringWithDamping: 0.7, initialSpringVelocity: 0,
-                               options: [.beginFromCurrentState, .allowUserInteraction], animations: { updateScale() })
-            } else {
-                updateScale()
-            }
-        }
     }
 }
 
