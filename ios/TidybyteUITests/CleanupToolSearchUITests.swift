@@ -30,12 +30,7 @@ final class CleanupToolSearchUITests: XCTestCase {
         XCTAssertTrue(gate.waitForExistence(timeout: timeout))
         for _ in 0..<6 where !gate.isHittable { app.swipeUp() }
         gate.tap()
-        // An interaction, rather than an existence wait alone, triggers the
-        // interruption monitor if the Photos prompt arrives after the tap.
-        for _ in 0..<10 {
-            if gate.waitForNonExistence(timeout: 1) { break }
-            app.buttons["Swipe"].firstMatch.tap()
-        }
+        app.answerPhotoPrompt(gate: gate)
         XCTAssertFalse(gate.exists)
         let cleanup = app.buttons["Cleanup"].firstMatch
         XCTAssertTrue(cleanup.waitForExistence(timeout: timeout))

@@ -31,12 +31,7 @@ final class CleanupFeaturesUITests: XCTestCase {
             app.swipeUp()
         }
         allowAccess.tap()
-        // A delayed prompt needs an interaction to invoke the interruption handler.
-        // An existence wait alone cannot handle an alert that arrives after the tap.
-        for _ in 0..<10 {
-            if allowAccess.waitForNonExistence(timeout: 1) { break }
-            app.buttons["Swipe"].firstMatch.tap()
-        }
+        app.answerPhotoPrompt(gate: allowAccess)
         XCTAssertFalse(allowAccess.exists, "Photos access must be granted before testing cleanup tools.")
         return app
     }

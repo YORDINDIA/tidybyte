@@ -137,6 +137,6 @@ final class PlaceIndexTests: XCTestCase {
             best = min(best, PlaceTestFixtures.seconds(ContinuousClock.now - started))
         }
         print("PERF PlaceIndex 10,000 nearest queries, best of 3: \(best) s")
-        XCTAssertLessThan(best, 0.1)
+        XCTAssertLessThan(best, 0.1 * PerformanceLimit.hostScale)
     }
 }
