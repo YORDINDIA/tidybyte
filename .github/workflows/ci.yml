@@ -54,10 +54,10 @@ jobs:
   build-and-test:
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.ios != 'false' }}
-    # macos-15 often gives no runner at all: the job waits 15 minutes and is
-    # cancelled (actions/runner-images#15291). macos-26 ships the same
-    # Xcode_26.3.app, and macos.yml already runs there.
-    runs-on: macos-26
+    # The Apple silicon images (macos-15, macos-26) often give no runner at all:
+    # the job waits 15 minutes and is cancelled (actions/runner-images#15291).
+    # The Intel image ships the same Xcode_26.3.app.
+    runs-on: macos-26-intel
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
       # One DerivedData for Build, the catalog refresh and Test. refresh.sh
