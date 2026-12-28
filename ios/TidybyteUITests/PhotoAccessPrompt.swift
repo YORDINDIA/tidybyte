@@ -8,7 +8,6 @@ extension XCUIApplication {
     /// The gate can drop out of the hierarchy for a moment while the prompt comes
     /// up, so its absence counts only when no prompt follows within two seconds and
     /// it is still away.
-    @MainActor
     func answerPhotoPrompt(gate: XCUIElement) {
         let prompt = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
         for _ in 0..<10 {
