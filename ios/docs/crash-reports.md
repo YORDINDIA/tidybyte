@@ -4,10 +4,10 @@ How to get from "the app crashed" to a file and a line.
 
 ## 1. Xcode Organizer first
 
-Open Xcode > Window > Organizer > Crashes, pick TidyByte and a version. Builds
-are uploaded with their symbols (`uploadSymbols` in
-`scripts/ExportOptions-export.plist`), so Xcode shows function names and lines
-without more work. It covers users who agreed to share analytics with
+Open Xcode > Window > Organizer > Crashes, pick TidyByte and a version.
+`npm run archive` puts the symbols in the exported IPA (`uploadSymbols` in
+`scripts/ExportOptions-export.plist`), and `npm run publish:build` uploads that
+IPA, so Xcode shows function names and lines without more work. It covers users who agreed to share analytics with
 developers, including people who never open the app again after a crash.
 
 Memory-limit kills are not listed under Crashes. Look at Terminations and Memory
@@ -43,7 +43,8 @@ that look right. The order is:
 `npm run archive` overwrites `build/archive`, so it first copies the dSYMs to
 `~/Library/Application Support/TidyByte/dSYMs/<version>-<build>/`.
 `TIDYBYTE_DSYM_DIR` changes the parent folder. A second archive of the same
-version and build goes to `<version>-<build>-<UUID>/`; nothing is overwritten.
+version and build with other UUIDs goes to `<version>-<build>-<UUID>/`; nothing is
+overwritten. With the same UUIDs, the first copy is kept.
 Back this folder up. A build archived before this existed is only in Xcode's
 archives, if it is anywhere.
 

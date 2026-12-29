@@ -1427,15 +1427,27 @@ actor PhotoLibraryService {
     /// loader overloads instead of the per-id loaders — one identifier lookup
     /// per image turned full-library scans into tens of thousands of fetches.
     /// Missing ids (deleted externally mid-scan) are simply absent.
-    nonisolated func phAssetsById(_ ids: [String]) -> [String: PHAsset] {
-        guard !ids.isEmpty else { return [:] }
+    /// `stopsWhenCancelled` returns a part of the result in a cancelled task, so
+    /// use it only where the caller then drops the result.
+    nonisolated func phAssetsById(_ ids: [String], stopsWhenCancelled: Bool = false) -> [String: PHAsset] {
+        guard !ids.isEmpty, !(stopsWhenCancelled && Task.isCancelled) else { return [:] }
         let fetched = PHAsset.fetchAssets(withLocalIdentifiers: ids, options: allAssetsFetchOptions())
         var byId: [String: PHAsset] = [:]
         byId.reserveCapacity(fetched.count)
-        fetched.enumerateObjects { asset, _, _ in
+        fetched.enumerateObjects { asset, _, stop in
+            if stopsWhenCancelled, Task.isCancelled {
+                stop.pointee = true
+                return
+            }
             byId[asset.localIdentifier] = asset
         }
         return byId
+    }
+
+    /// `phAssetsById` for a library-sized list: off the main actor, and stopped
+    /// when the calling task is cancelled. Check for that before using the result.
+    nonisolated func phAssetsByIdInBackground(_ ids: [String]) async -> UncheckedSendableBox<[String: PHAsset]> {
+        await runDetached { UncheckedSendableBox(self.phAssetsById(ids, stopsWhenCancelled: true)) }
     }
 
     /// Loads an image asset's full-resolution encoded data (with EXIF, including

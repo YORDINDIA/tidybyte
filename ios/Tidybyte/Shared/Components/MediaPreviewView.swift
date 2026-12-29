@@ -143,14 +143,17 @@ struct MediaPreviewView: View {
     // MARK: - Content
 
     private func contentView(assets: [AssetSummary]) -> some View {
-        VStack(spacing: 0) {
+        // A delete shortens the list before `currentIndex` is corrected, so one
+        // render would otherwise use a page that no longer exists.
+        let current = PreviewPage.clampedIndex(currentIndex, count: assets.count)
+        return VStack(spacing: 0) {
             if showChrome {
-                topBar(count: assets.count)
+                topBar(current: current, count: assets.count)
                     .padding(.horizontal, Spacing.lg)
                     .padding(.top, Spacing.sm)
             }
 
-            pagedViewer(assets: assets)
+            pagedViewer(assets: assets, current: current)
                 .contentShape(Rectangle())
                 .onTapGesture {
                     withAnimation(.easeInOut(duration: 0.2)) {
@@ -161,7 +164,7 @@ struct MediaPreviewView: View {
             Spacer(minLength: 0)
 
             if showChrome {
-                metadataAndActions(item: Self.item(at: currentIndex, in: assets))
+                metadataAndActions(item: Self.item(at: current, in: assets))
             }
         }
         .alert("Delete Item?", isPresented: $showDeleteConfirm) {
@@ -206,7 +209,7 @@ struct MediaPreviewView: View {
         }
     }
 
-    private func topBar(count: Int) -> some View {
+    private func topBar(current: Int, count: Int) -> some View {
         HStack {
             Button {
                 HapticHelper.impact(.light)
@@ -222,7 +225,7 @@ struct MediaPreviewView: View {
 
             Spacer()
 
-            Text("\(currentIndex + 1) of \(count)")
+            Text("\(current + 1) of \(count)")
                 .font(.subheadline.bold())
                 .foregroundStyle(.white)
                 .padding(.horizontal, Spacing.md)
@@ -231,9 +234,8 @@ struct MediaPreviewView: View {
         }
     }
 
-    private func pagedViewer(assets: [AssetSummary]) -> some View {
-        // A delete shortens the list before `currentIndex` is corrected, so one
-        // render would otherwise select a page that no longer exists.
+    private func pagedViewer(assets: [AssetSummary], current: Int) -> some View {
+        // Read live: the pager can ask for the selection right after it set it.
         let count = assets.count
         let selection = Binding(
             get: { PreviewPage.clampedIndex(currentIndex, count: count) },
@@ -245,7 +247,7 @@ struct MediaPreviewView: View {
             // pairs each asset with its index on demand, so no array of copied
             // assets is built per render.
             ForEach(PreviewPage.pages(of: assets), id: \.asset.id) { page in
-                pageContent(for: page.asset, index: page.index)
+                pageContent(for: page.asset, index: page.index, current: current)
                     .tag(page.index)
             }
         }
@@ -253,13 +255,13 @@ struct MediaPreviewView: View {
     }
 
     @ViewBuilder
-    private func pageContent(for asset: AssetSummary, index: Int) -> some View {
+    private func pageContent(for asset: AssetSummary, index: Int, current: Int) -> some View {
         if asset.mediaType == .video {
             VideoPlayerPageView(
                 assetId: asset.id,
                 photoService: photoService,
                 // Stops under the trim editor, which plays its own copy.
-                isActive: index == currentIndex && trimTarget == nil
+                isActive: index == current && trimTarget == nil
             )
         } else if asset.isLivePhoto {
             // COMP-14: pass page activity so the player tears down (nils its
@@ -269,14 +271,14 @@ struct MediaPreviewView: View {
                 assetId: asset.id,
                 photoService: photoService,
                 targetSize: CGSize(width: 1200, height: 1200),
-                isActive: index == currentIndex
+                isActive: index == current
             )
         } else {
             // The neighbours stay loaded so a page swipe shows a photo at once.
             ZoomableImageView(
                 assetId: asset.id,
                 photoService: photoService,
-                isActive: PreviewPage.isNear(index, current: currentIndex)
+                isActive: PreviewPage.isNear(index, current: current)
             )
         }
     }

@@ -44,7 +44,7 @@ final class SwipeDeckEntry {
 /// delete, where reading the row itself can trap.
 struct SavedSwipeDecision: Sendable, Equatable {
     let assetId: String
-    let decision: SwipeDeckDecision?
+    let decision: SwipeDeckDecision
 }
 
 /// Reads and writes `SwipeDeckEntry` rows. Saves at once, so a quit or a crash
@@ -60,10 +60,11 @@ enum SwipeDeckStore {
         return ((try? context.fetch(descriptor)) ?? []).sorted { $0.decidedAt < $1.decidedAt }
     }
 
-    /// `decisions`, copied out of the store.
+    /// `decisions`, copied out of the store. A row this version cannot read is
+    /// left out, so its photo comes back for review instead of staying hidden.
     static func savedDecisions(deckKey: String, context: ModelContext) -> [SavedSwipeDecision] {
-        decisions(deckKey: deckKey, context: context).map {
-            SavedSwipeDecision(assetId: $0.assetLocalIdentifier, decision: $0.deckDecision)
+        decisions(deckKey: deckKey, context: context).compactMap { entry in
+            entry.deckDecision.map { SavedSwipeDecision(assetId: entry.assetLocalIdentifier, decision: $0) }
         }
     }
 

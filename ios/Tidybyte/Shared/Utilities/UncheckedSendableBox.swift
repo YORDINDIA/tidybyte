@@ -16,3 +16,15 @@ struct UncheckedSendableBox<T>: @unchecked Sendable {
         self.value = value
     }
 }
+
+/// Runs blocking work off the caller's actor. A plain detached task ignores the
+/// caller's cancellation; this one passes it on, so `work` can stop early by
+/// checking `Task.isCancelled`.
+func runDetached<T: Sendable>(_ work: @escaping @Sendable () -> T) async -> T {
+    let task = Task.detached(priority: .userInitiated) { work() }
+    return await withTaskCancellationHandler {
+        await task.value
+    } onCancel: {
+        task.cancel()
+    }
+}

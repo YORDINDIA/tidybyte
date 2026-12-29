@@ -177,6 +177,7 @@ final class VideoCompressionViewModel {
     @ObservationIgnored private var rowIndexById: [String: Int] = [:]
     @ObservationIgnored private var sortedPositionById: [String: Int] = [:]
     @ObservationIgnored private var isEditingInPlace = false
+    @ObservationIgnored private var fetchOrder = ListFetchOrder()
 
     /// Rebuilds the display order and everything derived from the row list.
     /// O(n log n); runs when rows are added, removed or replaced, or the sort
@@ -240,6 +241,12 @@ final class VideoCompressionViewModel {
         return videos.firstIndex { $0.id == id }
     }
 
+    /// Drops rows that left the library, and any fetch that still lists them.
+    private func removeRows(_ ids: Set<String>) {
+        fetchOrder.rowsChanged()
+        videos.removeAll { ids.contains($0.id) }
+    }
+
     /// Sets the compression state of the row at `index` in `videos`. O(1), with
     /// no sort: this is the progress tick.
     func setCompressionState(_ state: CompressionState, at index: Int) {
@@ -258,9 +265,10 @@ final class VideoCompressionViewModel {
     ) async {
         isLoading = true
         errorMessage = nil
+        let fetch = fetchOrder.begin()
         let fetched = await candidateVideos(presets: [:], modelContext: modelContext, fetchVideos: fetchVideos)
-        // A batch or a delete may have started while the fetch waited.
-        if !isCompressing, !isDeleting {
+        // A batch or a delete may have started, or finished, while the fetch waited.
+        if !isCompressing, !isDeleting, fetchOrder.accept(fetch) {
             videos = fetched
             await restoreSelectionAfterFetch()
         }
@@ -288,9 +296,10 @@ final class VideoCompressionViewModel {
         errorMessage = nil
         // Per-row quality picks survive a refresh.
         let presets = Dictionary(videos.map { ($0.id, $0.selectedPreset) }, uniquingKeysWith: { first, _ in first })
+        let fetch = fetchOrder.begin()
         let fetched = await candidateVideos(presets: presets, modelContext: modelContext, fetchVideos: fetchVideos)
-        // A batch or a delete may have started while the fetch waited.
-        guard !isCompressing, !isDeleting else { return }
+        // A batch or a delete may have started, or finished, while the fetch waited.
+        guard !isCompressing, !isDeleting, fetchOrder.accept(fetch) else { return }
         videos = fetched
         hasLoadedVideos = true
     }
@@ -381,7 +390,7 @@ final class VideoCompressionViewModel {
             kind: .videoCompression,
             sizeById: [id: size],
             apply: { removed in
-                videos.removeAll { removed.contains($0.id) }
+                removeRows(removed)
                 selectedIds.subtract(removed)
             }
         )
@@ -428,7 +437,7 @@ final class VideoCompressionViewModel {
         success: () -> Void = { HapticHelper.notification(.success) }
     ) {
         let done = Set(outcome.committed.map(\.assetId))
-        videos.removeAll { done.contains($0.id) }
+        removeRows(done)
         selectedIds.subtract(done)
         isCompressing = false
         keptOriginals = outcome.kept
@@ -455,7 +464,7 @@ final class VideoCompressionViewModel {
     func applyRemovedCopies(_ outcome: OriginalsCommit.CopiesOutcome, to attempted: [PendingOriginal]) {
         if !outcome.allCopiesRemoved { errorMessage = OriginalsCommit.copiesKeptMessage }
         let completed = Set(outcome.completed.map(\.assetId))
-        videos.removeAll { completed.contains($0.id) }
+        removeRows(completed)
         selectedIds.subtract(completed)
         editInPlace { items in
             outcome.updateRemainingRows(&items, attempted: attempted, state: \.compressionState)
@@ -617,7 +626,7 @@ final class VideoCompressionViewModel {
 
         // COMP-04: remove only successfully compressed (and deleted) items;
         // skipped ones stay so the user can see why they were left alone.
-        videos.removeAll { successfulIds.contains($0.id) }
+        removeRows(successfulIds)
         // An id whose row vanished has nothing left to select, and leaving it in
         // the set made the toolbar claim more selected items than the list shows
         // and retried it on every batch.

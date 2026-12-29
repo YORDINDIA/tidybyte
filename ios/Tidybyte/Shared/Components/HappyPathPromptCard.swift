@@ -61,7 +61,7 @@ enum FeedbackMail {
         guard let reports = DiagnosticReportText.text(for: CrashDiagnosticsStore.load()) else { return base }
         return """
         \(base)
-        Recent crash and hang reports:
+        Recent diagnostics:
         \(reports)
         """
     }

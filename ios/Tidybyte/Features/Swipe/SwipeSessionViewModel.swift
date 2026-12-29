@@ -279,9 +279,7 @@ final class SwipeSessionViewModel {
             let candidates = Self.collapsingBursts(all).filter(Self.isWorstShotCandidate)
             let candidateIds = candidates.map(\.id)
             // Synchronous and library-sized: keep it off the main actor.
-            let phByID = await Task.detached(priority: .userInitiated) { [photoService] in
-                UncheckedSendableBox(photoService.phAssetsById(candidateIds))
-            }.value.value
+            let phByID = await photoService.phAssetsByIdInBackground(candidateIds).value
             guard !Task.isCancelled, token == loadGeneration else { return }
             var scored: [(asset: AssetSummary, result: AestheticsResult)] = []
             for (index, asset) in candidates.enumerated() {
@@ -429,7 +427,7 @@ final class SwipeSessionViewModel {
             pendingDeletionAssetById[id] = summary
         }
         let counts = saved.reduce(into: [SwipeDeckDecision: Int]()) { counts, entry in
-            if let kind = entry.decision { counts[kind, default: 0] += 1 }
+            counts[entry.decision, default: 0] += 1
         }
         sessionStats.deletedCount = pendingDeletionIds.count
         sessionStats.deletedBytes = pendingDeletionBytes

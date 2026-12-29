@@ -31,7 +31,8 @@ export function findDSYMs(path, depth = 4) {
     return [];
   }
   // Links are not followed, so a loop is not possible.
-  return entries.filter(entry => entry.isDirectory())
+  // `.partial-` is a copy that keep-dsyms.mjs did not finish.
+  return entries.filter(entry => entry.isDirectory() && !entry.name.startsWith('.partial-'))
     .sort((a, b) => a.name.localeCompare(b.name))
     .flatMap(entry => findDSYMs(join(path, entry.name), depth - 1));
 }

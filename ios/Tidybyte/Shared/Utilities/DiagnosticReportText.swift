@@ -60,7 +60,8 @@ enum DiagnosticReportText {
         var expected = 0
         for frame in thread.frames {
             if frame.index != expected { frameLines.append("omitted \(thread.omitted)") }
-            expected = frame.index + 1
+            // The index comes from a file, so it can be any number.
+            expected = frame.index == .max ? .max : frame.index + 1
             let image = "\(frame.uuid ?? "-") \(frame.binary)"
             let number = images[image] ?? images.count
             if images[image] == nil {

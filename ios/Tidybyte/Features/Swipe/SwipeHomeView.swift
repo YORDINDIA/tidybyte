@@ -542,19 +542,21 @@ enum SwipeHistoryReader {
 
     /// The distinct asset identifiers with a swipe record, in store order.
     /// A legacy duplicate record costs nothing extra downstream.
-    static func identifiers(container: ModelContainer) -> [String] {
+    /// `whileReading` runs with the rows in hand, for tests.
+    static func identifiers(container: ModelContainer, whileReading: () -> Void = {}) -> [String] {
         let stored = whileIdle { () -> [String] in
             let context = ModelContext(container)
             let records = (try? context.fetch(FetchDescriptor<SwipeRecord>())) ?? []
+            whileReading()
             return records.map(\.assetLocalIdentifier)
         }
         return distinct(stored)
     }
 
     /// Runs `identifiers(container:)` on a background thread.
-    static func load(container: ModelContainer) async -> [String] {
+    static func load(container: ModelContainer, whileReading: @escaping @Sendable () -> Void = {}) async -> [String] {
         await Task.detached(priority: .userInitiated) {
-            SwipeHistoryReader.identifiers(container: container)
+            SwipeHistoryReader.identifiers(container: container, whileReading: whileReading)
         }.value
     }
 

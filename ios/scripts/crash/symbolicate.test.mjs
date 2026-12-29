@@ -117,6 +117,7 @@ test('atos gets the DWARF file, a fixed load address and the frame address', t =
 test('looks in the saved folder and then asks Spotlight', t => {
   const { root, dsym, run, report } = fixture(t);
   dsym('spotlight/Tidybyte.app.dSYM', APP);
+  dsym('saved/.partial-x1/dSYMs/Tidybyte.app.dSYM', APP); // an interrupted copy is never used
   const spotlight = { MDFIND: join(root, 'spotlight') };
   let result = run(symbolicate, [report()], spotlight);
   assert.equal(result.status, 0, result.stderr);
@@ -192,7 +193,7 @@ test('each archive keeps its dSYMs and no other UUIDs are overwritten', t => {
     assert.equal(result.status, 0, result.stderr);
     assert.deepEqual(readdirSync(saved), ['1.5.2-24']);
   }
-  assert.deepEqual(readdirSync(join(saved, '1.5.2-24')), ['Tidybyte.app.dSYM', 'TidybyteWidget.appex.dSYM']);
+  assert.deepEqual(readdirSync(join(saved, '1.5.2-24')).sort(), ['Tidybyte.app.dSYM', 'TidybyteWidget.appex.dSYM']);
 
   const second = 'AAAAAAAA-2222-3333-4444-555555555555';
   dsym('Tidybyte.xcarchive/dSYMs/Tidybyte.app.dSYM', second);

@@ -54,10 +54,11 @@ jobs:
   build-and-test:
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.ios != 'false' }}
-    # The Apple silicon images (macos-15, macos-26) often give no runner at all:
-    # the job waits 15 minutes and is cancelled (actions/runner-images#15291).
-    # The Intel image ships the same Xcode_26.3.app.
-    runs-on: macos-26-intel
+    # GitHub sometimes has no Apple silicon runner: the job waits 15 minutes and
+    # is cancelled (actions/runner-images#15291). Re-run it then. macos-26-intel
+    # has the same Xcode, but its speed varies up to four times, and the UI tests
+    # and time limits then fail on code that is fine.
+    runs-on: macos-26
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
       # One DerivedData for Build, the catalog refresh and Test. refresh.sh

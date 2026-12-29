@@ -119,6 +119,17 @@ final class CrashReportTests: XCTestCase {
         """)
     }
 
+    /// The saved file can be damaged, and the feedback screen reads it.
+    func testExtremeFrameIndexesDoNotTrap() throws {
+        var crash = entry()
+        crash.thread = DiagnosticThread(frames: [Int.max, .max, .min].map {
+            DiagnosticFrame(index: $0, binary: "Tidybyte", uuid: Self.uuid, offset: 1)
+        }, omitted: 1)
+        let text = try XCTUnwrap(DiagnosticReportText.text(for: [crash]))
+        XCTAssertTrue(text.contains("frame \(Int.max) 0 1"))
+        XCTAssertTrue(text.contains("frame \(Int.min) 0 1"))
+    }
+
     func testMailTextIsNewestFirstAndBounded() throws {
         let reports = (0..<5).map { index -> DiagnosticEntry in
             var report = entry("hang")

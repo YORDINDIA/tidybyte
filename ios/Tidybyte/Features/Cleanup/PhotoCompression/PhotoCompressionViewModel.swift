@@ -245,6 +245,7 @@ final class PhotoCompressionViewModel {
     /// Every eligible photo from the last fetch; `photos` is this list after
     /// the candidate filter.
     private var allPhotoAssets: [AssetSummary] = []
+    @ObservationIgnored private var fetchOrder = ListFetchOrder()
     /// New copies this tool (or video / Live Photo conversion) already made.
     /// Compressing a copy again only loses quality, so they are never listed.
     private var compressedCopyIds: Set<String> = []
@@ -270,18 +271,29 @@ final class PhotoCompressionViewModel {
     }
 
     /// Re-fetch without flipping `isLoading`, so existing content stays under the pull-to-refresh spinner.
-    func refresh(modelContext: ModelContext) async {
+    func refresh(
+        modelContext: ModelContext,
+        fetchPhotos: @MainActor () async -> [AssetSummary] = { await PhotoLibraryService.shared.fetchAllPhotos(sortByCreationDate: false) }
+    ) async {
         // Don't replace `photos` out from under an in-flight compression loop —
         // its per-id index lookups would miss and savings/records would be lost.
         guard !isCompressing else { return }
         errorMessage = nil
-        await fetch(modelContext: modelContext)
+        await fetch(modelContext: modelContext, fetchPhotos: fetchPhotos)
     }
 
-    private func fetch(modelContext: ModelContext) async {
+    // Library (date added) order: `sortOrder` derives every display order from it.
+    private func fetch(
+        modelContext: ModelContext,
+        fetchPhotos: @MainActor () async -> [AssetSummary] = { await PhotoLibraryService.shared.fetchAllPhotos(sortByCreationDate: false) }
+    ) async {
+        let fetch = fetchOrder.begin()
+        let fetched = await fetchPhotos()
+        // A batch or a delete may have started, or finished, while the fetch waited.
+        guard !isCompressing, !isDeleting, fetchOrder.accept(fetch) else { return }
+        // Read after the wait: a compression can journal a copy meanwhile.
         compressedCopyIds = CompressionJournal.savedCopyIds(modelContext: modelContext)
-        // Library (date added) order: `sortOrder` derives every display order from it.
-        allPhotoAssets = await photoService.fetchAllPhotos(sortByCreationDate: false)
+        allPhotoAssets = fetched
         eligibleCount = PhotoCompressionPolicy.candidateCount(in: allPhotoAssets, excluding: compressedCopyIds, showAll: true)
         applyFilter()
         await restoreSelectionAfterFetch()
@@ -301,6 +313,7 @@ final class PhotoCompressionViewModel {
     /// from the list AND from the last fetch, so toggling the filter can
     /// never bring a deleted original back.
     func removePhotos(_ ids: Set<String>) {
+        fetchOrder.rowsChanged()
         guard !ids.isEmpty else { return }
         // The rows that stay keep their order: drop the ids from the order
         // instead of sorting again. Only a list whose order is not in step with
@@ -621,8 +634,8 @@ final class PhotoCompressionViewModel {
         let fileSizes = photos.reduce(into: [String: Int64]()) { $0[$1.id] = $1.asset.fileSize }
 
         // O(1) row lookup for the batch: per-item delete is a no-op while
-        // `isCompressing`, and `applyFilter` leaves the rows alone when a fetch
-        // lands during it, so no structural mutation can reorder rows mid-batch
+        // `isCompressing`, and `fetch` drops a result that lands during it, so
+        // no structural mutation can reorder rows mid-batch
         // and these indices stay valid until the terminal removal below.
         let indexById = PhotoCompressionListLogic.indexByFirstId(photos.map(\.id))
 

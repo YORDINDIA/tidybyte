@@ -70,6 +70,76 @@ final class CompressionRefreshRaceTests: XCTestCase {
         XCTAssertNil(model.item(id: "c"))
     }
 
+    /// A finished removal of "b". The tests apply it while a fetch that still
+    /// lists "b" waits.
+    private func removalOfB(in context: ModelContext) throws -> OriginalsCommit.Outcome {
+        let swap = try CompressionSwap(mediaType: .video, assetId: "b", originalSize: 2, exportPreset: "720p", modelContext: context)
+        return OriginalsCommit.Outcome(
+            committed: [PendingOriginal(assetId: "b", originalSize: 2, compressedSize: 1, swap: swap)], kept: []
+        )
+    }
+
+    func testARefreshFromBeforeAFinishedRemovalDoesNotBringTheVideoBack() async throws {
+        let container = try makeContainer()
+        let model = makeModel()
+        let removal = try removalOfB(in: container.mainContext)
+        let before = ["a", "b", "c"].map { asset($0) }
+        await model.refresh(modelContext: container.mainContext) {
+            model.applyOriginalRetry(removal, success: {})
+            return before
+        }
+        XCTAssertEqual(model.videos.map(\.id), ["a", "c"])
+        let after = ["a", "c", "d"].map { asset($0) }
+        await model.refresh(modelContext: container.mainContext) { after }
+        XCTAssertEqual(model.videos.map(\.id), ["a", "c", "d"], "a later refresh works again")
+    }
+
+    func testARefreshFromBeforeAFinishedRemovalDoesNotBringThePhotoBack() async throws {
+        let container = try makeContainer()
+        let model = PhotoCompressionViewModel()
+        model.showAllPhotos = true
+        let removal = try removalOfB(in: container.mainContext)
+        let photos = ["a", "b", "c"].map { makeTestAsset(id: $0, filename: "\($0).jpg") }
+        await model.refresh(modelContext: container.mainContext) { photos }
+        XCTAssertEqual(model.photos.map(\.id), ["a", "b", "c"])
+        await model.refresh(modelContext: container.mainContext) {
+            model.applyOriginalRetry(removal, success: {})
+            return photos
+        }
+        XCTAssertEqual(model.photos.map(\.id), ["a", "c"])
+        model.showAllPhotos = false
+        model.showAllPhotos = true
+        XCTAssertEqual(model.photos.map(\.id), ["a", "c"], "the filter reads the same list")
+    }
+
+    func testAnOlderFetchNeverReplacesANewerOne() {
+        var order = ListFetchOrder()
+        let older = order.begin()
+        let newer = order.begin()
+        XCTAssertTrue(order.accept(newer))
+        XCTAssertFalse(order.accept(older))
+        let running = order.begin()
+        order.rowsChanged()
+        XCTAssertFalse(order.accept(running))
+        XCTAssertTrue(order.accept(order.begin()))
+    }
+
+    func testDetachedWorkStopsWhenItsCallerIsCancelled() async {
+        let (started, signal) = AsyncStream.makeStream(of: Void.self)
+        let caller = Task {
+            await runDetached { () -> Bool in
+                signal.yield()
+                let deadline = Date().addingTimeInterval(30)
+                while !Task.isCancelled, Date() < deadline { Thread.sleep(forTimeInterval: 0.005) }
+                return Task.isCancelled
+            }
+        }
+        for await _ in started { break }
+        caller.cancel()
+        let sawCancel = await caller.value
+        XCTAssertTrue(sawCancel)
+    }
+
     func testAPhotoStateForAMissingRowIsIgnored() {
         let model = PhotoCompressionViewModel()
         model.photos = [PhotoItem(id: "a", asset: asset("a"))]

@@ -62,6 +62,21 @@ final class SwipeDeckReloadTests: XCTestCase {
                        ["present", "kept"])
     }
 
+    /// A row from a newer version, or a damaged one, must not hide its photo.
+    func testAnUnreadableDecisionIsLeftOut() throws {
+        let container = try ModelContainer(
+            for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)]
+        )
+        let context = container.mainContext
+        let unknown = SwipeDeckEntry(deckKey: "deck", assetLocalIdentifier: "b", decision: .keep)
+        unknown.decision = "from-the-future"
+        context.insert(unknown)
+        context.insert(SwipeDeckEntry(deckKey: "deck", assetLocalIdentifier: "a", decision: .keep))
+        try context.save()
+        XCTAssertEqual(SwipeDeckStore.savedDecisions(deckKey: "deck", context: context),
+                       [SavedSwipeDecision(assetId: "a", decision: .keep)])
+    }
+
     private func fileFirstCard(of session: SwipeSessionViewModel) async {
         session.assets = [makeAsset("a"), makeAsset("b")]
         session.keepWithAlbum()
