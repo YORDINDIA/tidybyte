@@ -17,7 +17,8 @@ func waitForRender(
         beforeEachCheck()
         if condition() { return true }
         guard turns < 100 || clock.now < deadline else { return false }
-        try? await Task.sleep(for: .milliseconds(10))
+        // A cancelled sleep returns at once, so going on would spin until the deadline.
+        do { try await Task.sleep(for: .milliseconds(10)) } catch { return false }
         turns += 1
     }
 }
