@@ -22,20 +22,11 @@ final class LivePhotoRenderingTests: XCTestCase {
         return nil
     }
 
-    private func waitForLayout(_ condition: () -> Bool) async -> Bool {
-        let clock = ContinuousClock()
-        let deadline = clock.now.advanced(by: .seconds(3))
-        while !condition() && clock.now < deadline {
-            try? await Task.sleep(for: .milliseconds(20))
-        }
-        return condition()
-    }
-
     func testStillStaysMountedAndAlignedWithThePlayerThroughPlaybackZoomAndPan() async throws {
         let state = CanvasState()
         let window = try window(showing: MountedCanvas(state: state))
         defer { window.isHidden = true }
-        let ready = await waitForLayout {
+        let ready = await waitForRender {
             guard let still = self.descendant(StillView.self, in: window) else { return false }
             let rect = still.convert(still.bounds, to: window)
             return abs(rect.width - 84) < 1 && abs(rect.height - 56) < 1
@@ -50,7 +41,7 @@ final class LivePhotoRenderingTests: XCTestCase {
                 state.scale = scale
                 state.offset = offset
                 state.play = true
-                let aligned = await waitForLayout {
+                let aligned = await waitForRender {
                     guard let player = self.descendant(PHLivePhotoView.self, in: window) else { return false }
                     let a = bounds(still), b = bounds(player)
                     return abs(a.width - original.width * scale) < 1 && abs(a.height - original.height * scale) < 1
@@ -72,7 +63,7 @@ final class LivePhotoRenderingTests: XCTestCase {
                 XCTAssertTrue(descendant(StillView.self, in: window) === still)
 
                 state.play = false
-                let stopped = await waitForLayout { self.descendant(PHLivePhotoView.self, in: window) == nil }
+                let stopped = await waitForRender { self.descendant(PHLivePhotoView.self, in: window) == nil }
                 XCTAssertTrue(stopped)
                 XCTAssertTrue(descendant(StillView.self, in: window) === still)
             }
@@ -130,7 +121,7 @@ final class LivePhotoRenderingTests: XCTestCase {
                 let (size, mode, _, channel) = variants[index]
                 state.size = size
                 state.mode = mode
-                let updated = await waitForLayout {
+                let updated = await waitForRender {
                     let pixel = self.samplePixel(host, at: CGPoint(x: host.bounds.midX, y: host.bounds.midY))
                     return pixel[channel] > 200 && (0..<3).allSatisfy { $0 == channel || pixel[$0] < 60 }
                 }
@@ -153,7 +144,7 @@ final class LivePhotoRenderingTests: XCTestCase {
         defer { window.isHidden = true }
         let host = try XCTUnwrap(window.rootViewController?.view)
         func waitForColor(channel: Int) async -> Bool {
-            await waitForLayout {
+            await waitForRender {
                 let pixel = self.samplePixel(host, at: CGPoint(x: host.bounds.midX, y: host.bounds.midY))
                 return pixel[channel] > 200 && (0..<3).allSatisfy { $0 == channel || pixel[$0] < 60 }
             }
@@ -180,7 +171,7 @@ final class LivePhotoRenderingTests: XCTestCase {
                     if isTop && (isLive || type == .video) {
                         let button = try XCTUnwrap(action)
                         let window = try window(showing: button.buttonStyle(ActivateOnAppearance()))
-                        let activated = await waitForLayout { activations == 1 }
+                        let activated = await waitForRender { activations == 1 }
                         window.isHidden = true
                         XCTAssertTrue(activated)
                     } else {

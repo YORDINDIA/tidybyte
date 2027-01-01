@@ -54,19 +54,14 @@ final class SwipeFlowRegressionTests: XCTestCase {
         window.rootViewController = UIHostingController(rootView: ScaledDeck(model: deck, input: input))
         window.isHidden = false
         defer { window.isHidden = true }
-        func waitFor(_ condition: () -> Bool) async -> Bool {
-            let deadline = ContinuousClock.now.advanced(by: .seconds(3))
-            while !condition(), ContinuousClock.now < deadline { try? await Task.sleep(for: .milliseconds(10)) }
-            return condition()
-        }
-        let measured = await waitFor { deck.renderTarget != .zero }
+        let measured = await waitForRender { deck.renderTarget != .zero }
         guard measured else { return XCTFail("The mounted deck did not publish its initial target") }
         let points = deck.renderTarget
         var observedTargets = [points]
         for scale: CGFloat in [2, 3, 1, 3, 2] {
             input.scale = scale
             let expected = CGSize(width: points.width * scale, height: points.height * scale)
-            let updated = await waitFor { deck.renderTarget == expected }
+            let updated = await waitForRender { deck.renderTarget == expected }
             guard updated else { return XCTFail("Scale \(scale): expected \(expected) pixels, observed \(deck.renderTarget)") }
             observedTargets.append(deck.renderTarget)
         }
@@ -87,7 +82,7 @@ final class SwipeFlowRegressionTests: XCTestCase {
             for (index, target) in observedTargets.enumerated() {
                 session.updateRenderTarget(target)
                 session.updateRenderTarget(target)
-                let delivered = await waitFor { starts.count >= index + 1 && stops.count >= index }
+                let delivered = await waitForRender { starts.count >= index + 1 && stops.count >= index }
                 XCTAssertTrue(delivered)
                 XCTAssertEqual(starts, Array(observedTargets.prefix(index + 1)))
                 XCTAssertEqual(stops, Array(observedTargets.prefix(index)))

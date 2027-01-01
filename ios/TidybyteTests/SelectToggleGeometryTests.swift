@@ -60,13 +60,10 @@ final class SelectToggleGeometryTests: XCTestCase {
         func views<T: UIView>(_ type: T.Type, in view: UIView) -> [T] {
             (view as? T).map { [$0] } ?? view.subviews.flatMap { views(type, in: $0) }
         }
-        let clock = ContinuousClock()
-        let deadline = clock.now.advanced(by: .seconds(3))
-        while views(UICollectionViewCell.self, in: window).count < 2 && clock.now < deadline {
-            window.layoutIfNeeded()
-            try await Task.sleep(for: .milliseconds(20))
-        }
-        XCTAssertGreaterThanOrEqual(views(UICollectionViewCell.self, in: window).count, 2, "The rows must be mounted")
+        let mounted = await waitForRender(beforeEachCheck: { window.layoutIfNeeded() }, until: {
+            views(UICollectionViewCell.self, in: window).count >= 2
+        })
+        XCTAssertTrue(mounted, "The rows must be mounted")
         XCTAssertTrue(views(UIButton.self, in: window).isEmpty)
     }
 }
