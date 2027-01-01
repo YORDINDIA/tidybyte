@@ -143,14 +143,17 @@ struct MediaPreviewView: View {
     // MARK: - Content
 
     private func contentView(assets: [AssetSummary]) -> some View {
-        VStack(spacing: 0) {
+        // A delete shortens the list before `currentIndex` is corrected, so one
+        // render would otherwise use a page that no longer exists.
+        let current = PreviewPage.clampedIndex(currentIndex, count: assets.count)
+        return VStack(spacing: 0) {
             if showChrome {
-                topBar(count: assets.count)
+                topBar(current: current, count: assets.count)
                     .padding(.horizontal, Spacing.lg)
                     .padding(.top, Spacing.sm)
             }
 
-            pagedViewer(assets: assets)
+            pagedViewer(assets: assets, current: current)
                 .contentShape(Rectangle())
                 .onTapGesture {
                     withAnimation(.easeInOut(duration: 0.2)) {
@@ -161,7 +164,7 @@ struct MediaPreviewView: View {
             Spacer(minLength: 0)
 
             if showChrome {
-                metadataAndActions(item: Self.item(at: currentIndex, in: assets))
+                metadataAndActions(item: Self.item(at: current, in: assets))
             }
         }
         .alert("Delete Item?", isPresented: $showDeleteConfirm) {
@@ -206,7 +209,7 @@ struct MediaPreviewView: View {
         }
     }
 
-    private func topBar(count: Int) -> some View {
+    private func topBar(current: Int, count: Int) -> some View {
         HStack {
             Button {
                 HapticHelper.impact(.light)
@@ -222,7 +225,7 @@ struct MediaPreviewView: View {
 
             Spacer()
 
-            Text("\(currentIndex + 1) of \(count)")
+            Text("\(current + 1) of \(count)")
                 .font(.subheadline.bold())
                 .foregroundStyle(.white)
                 .padding(.horizontal, Spacing.md)
@@ -231,14 +234,20 @@ struct MediaPreviewView: View {
         }
     }
 
-    private func pagedViewer(assets: [AssetSummary]) -> some View {
-        TabView(selection: $currentIndex) {
+    private func pagedViewer(assets: [AssetSummary], current: Int) -> some View {
+        // Read live: the pager can ask for the selection right after it set it.
+        let count = assets.count
+        let selection = Binding(
+            get: { PreviewPage.clampedIndex(currentIndex, count: count) },
+            set: { currentIndex = $0 }
+        )
+        return TabView(selection: selection) {
             // Pages keep the asset id as their identity (a delete slides the
             // next page in rather than re-using this one). `PreviewPage.pages`
             // pairs each asset with its index on demand, so no array of copied
             // assets is built per render.
             ForEach(PreviewPage.pages(of: assets), id: \.asset.id) { page in
-                pageContent(for: page.asset, index: page.index)
+                pageContent(for: page.asset, index: page.index, current: current)
                     .tag(page.index)
             }
         }
@@ -246,13 +255,13 @@ struct MediaPreviewView: View {
     }
 
     @ViewBuilder
-    private func pageContent(for asset: AssetSummary, index: Int) -> some View {
+    private func pageContent(for asset: AssetSummary, index: Int, current: Int) -> some View {
         if asset.mediaType == .video {
             VideoPlayerPageView(
                 assetId: asset.id,
                 photoService: photoService,
                 // Stops under the trim editor, which plays its own copy.
-                isActive: index == currentIndex && trimTarget == nil
+                isActive: index == current && trimTarget == nil
             )
         } else if asset.isLivePhoto {
             // COMP-14: pass page activity so the player tears down (nils its
@@ -262,10 +271,15 @@ struct MediaPreviewView: View {
                 assetId: asset.id,
                 photoService: photoService,
                 targetSize: CGSize(width: 1200, height: 1200),
-                isActive: index == currentIndex
+                isActive: index == current
             )
         } else {
-            ZoomableImageView(assetId: asset.id, photoService: photoService)
+            // The neighbours stay loaded so a page swipe shows a photo at once.
+            ZoomableImageView(
+                assetId: asset.id,
+                photoService: photoService,
+                isActive: PreviewPage.isNear(index, current: current)
+            )
         }
     }
 
@@ -448,6 +462,16 @@ struct PreviewPage {
     static func pages(of assets: [AssetSummary]) -> LazyMapCollection<Range<Int>, PreviewPage> {
         assets.indices.lazy.map { PreviewPage(index: $0, asset: assets[$0]) }
     }
+
+    /// `index` moved into a list of `count` pages (0 when it is empty).
+    static func clampedIndex(_ index: Int, count: Int) -> Int {
+        max(0, min(index, count - 1))
+    }
+
+    /// Whether a page is the visible one or right beside it.
+    static func isNear(_ index: Int, current: Int) -> Bool {
+        abs(index - current) <= 1
+    }
 }
 
 // MARK: - Zoomable photo page
@@ -462,6 +486,9 @@ struct ZoomableImageView: UIViewRepresentable {
     let assetId: String
     let photoService: PhotoLibraryService
     var targetSize: CGSize = CGSize(width: 2048, height: 2048)
+    /// False drops the image. A pager never dismantles its off-screen pages, so
+    /// each visited photo would otherwise keep its full decode.
+    var isActive = true
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -481,10 +508,29 @@ struct ZoomableImageView: UIViewRepresentable {
         _ scrollView: CenteringScrollView, coordinator: Coordinator,
         load: @escaping @MainActor (String, CGSize) async -> UIImage?
     ) {
+        guard isActive else {
+            coordinator.cancelLoads()
+            coordinator.loadedAssetId = nil
+            scrollView.setImage(nil)
+            return
+        }
         guard coordinator.loadedAssetId != assetId else { return }
+        coordinator.cancelLoads()
         coordinator.loadedAssetId = assetId
         scrollView.setImage(nil)
-        coordinator.loadTask?.cancel()
+        // At rest `targetSize` is enough. Zooming in needs more pixels, held only
+        // while zoomed.
+        scrollView.onZoomChange = { [assetId, weak scrollView, weak coordinator] isZoomedIn in
+            coordinator?.sharpTask?.cancel()
+            coordinator?.sharpTask = nil
+            guard isZoomedIn, let coordinator, let scrollView else { return }
+            let edge = PhotoLibraryService.maxDecodedEdge
+            coordinator.sharpTask = Task { @MainActor in
+                let image = await load(assetId, CGSize(width: edge, height: edge))
+                guard !Task.isCancelled, coordinator.loadedAssetId == assetId, let image else { return }
+                scrollView.sharpen(with: image)
+            }
+        }
         coordinator.loadTask = Task { @MainActor in
             let image = await load(assetId, targetSize)
             guard !Task.isCancelled, coordinator.loadedAssetId == assetId else { return }
@@ -495,7 +541,7 @@ struct ZoomableImageView: UIViewRepresentable {
     }
 
     static func dismantleUIView(_ uiView: CenteringScrollView, coordinator: Coordinator) {
-        coordinator.loadTask?.cancel()
+        coordinator.cancelLoads()
         uiView.setImage(nil)
     }
 
@@ -503,6 +549,14 @@ struct ZoomableImageView: UIViewRepresentable {
     final class Coordinator {
         fileprivate var loadedAssetId: String?
         fileprivate(set) var loadTask: Task<Void, Never>?
+        fileprivate(set) var sharpTask: Task<Void, Never>?
+
+        fileprivate func cancelLoads() {
+            loadTask?.cancel()
+            loadTask = nil
+            sharpTask?.cancel()
+            sharpTask = nil
+        }
     }
 }
 
@@ -520,6 +574,12 @@ final class CenteringScrollView: UIScrollView, UIScrollViewDelegate {
     /// Set when a new image is installed; consumed once bounds are known so the
     /// initial fit happens even if the view isn't laid out yet (off-screen page).
     private var needsInitialFit = false
+    /// The image the content is sized to. `imageView` shows a sharper decode of
+    /// the same photo while zoomed in.
+    private var restingImage: UIImage?
+    private var isZoomedIn = false
+    /// Called when the user zooms in from the fitted size, and back out to it.
+    var onZoomChange: ((Bool) -> Void)?
 
     func configure() {
         delegate = self
@@ -544,6 +604,8 @@ final class CenteringScrollView: UIScrollView, UIScrollViewDelegate {
     /// Installs a freshly-loaded image (or clears it). Sizes the content to the
     /// image's natural dimensions and schedules a fit-to-bounds reset.
     func setImage(_ image: UIImage?) {
+        restingImage = image
+        isZoomedIn = false
         imageView.image = image
         guard let image, image.size.width > 0, image.size.height > 0 else {
             contentSize = .zero
@@ -561,9 +623,17 @@ final class CenteringScrollView: UIScrollView, UIScrollViewDelegate {
         fitIfNeeded()
     }
 
+    /// Swaps in a sharper decode of the same photo without moving the zoom: the
+    /// image view keeps its frame and scales the new image into it.
+    func sharpen(with image: UIImage) {
+        guard isZoomedIn, let restingImage,
+              image.size.width * image.scale > restingImage.size.width * restingImage.scale else { return }
+        imageView.image = image
+    }
+
     /// The zoom scale at which the whole image fits inside the current bounds.
     private var fitScale: CGFloat {
-        guard let image = imageView.image,
+        guard let image = restingImage,
               image.size.width > 0, image.size.height > 0,
               bounds.width > 0, bounds.height > 0 else { return 1 }
         return min(bounds.width / image.size.width, bounds.height / image.size.height)
@@ -599,7 +669,14 @@ final class CenteringScrollView: UIScrollView, UIScrollViewDelegate {
 
     func viewForZooming(in scrollView: UIScrollView) -> UIView? { imageView }
 
-    func scrollViewDidZoom(_ scrollView: UIScrollView) { centerImage() }
+    func scrollViewDidZoom(_ scrollView: UIScrollView) {
+        centerImage()
+        let zoomedIn = restingImage != nil && !needsInitialFit && zoomScale > minimumZoomScale + 0.0001
+        guard zoomedIn != isZoomedIn else { return }
+        isZoomedIn = zoomedIn
+        if !zoomedIn { imageView.image = restingImage }
+        onZoomChange?(zoomedIn)
+    }
 
     /// Centers the (possibly smaller-than-bounds) content with symmetric insets —
     /// this is what produces the black bars when the image doesn't fill the frame.

@@ -522,7 +522,8 @@ struct SwipeSessionView: View {
         // permission change and the library generation), and `retryLoad()`
         // clears `isLoading`, so without this guard each one started a full
         // load and the second overwrote the first mid-read.
-        guard !viewModel.isLoading else { return }
+        // An album undo in flight still needs the deck it started on.
+        guard !viewModel.isLoading, !viewModel.isPerformingMutation else { return }
         viewModel.retryLoad()
         await viewModel.loadAssetsIfNeeded()
     }

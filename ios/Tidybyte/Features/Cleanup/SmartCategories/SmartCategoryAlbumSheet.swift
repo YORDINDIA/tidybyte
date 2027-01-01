@@ -171,7 +171,7 @@ struct SmartCategoryAlbumSheet: View {
                 candidates: inputs.candidates,
                 service: service,
                 fetchSummaries: { ids in
-                    Dictionary(uniqueKeysWithValues: ids.compactMap { id in summaries[id].map { (id, $0) } })
+                    Dictionary(ids.compactMap { id in summaries[id].map { (id, $0) } }, uniquingKeysWith: { first, _ in first })
                 }
             )
             isPreparing = false

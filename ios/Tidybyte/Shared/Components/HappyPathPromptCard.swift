@@ -55,14 +55,14 @@ enum FeedbackMail {
         iOS: \(UIDevice.current.systemVersion)
         Device: \(deviceModelIdentifier)
         """
-        // Crash and hang summaries iOS gave the app (binary names and counts
-        // only), so a report says what happened. Shown in the composer first.
-        let recent = CrashDiagnosticsStore.recentLines()
-        guard !recent.isEmpty else { return base }
+        // Crash and hang reports iOS gave the app, so a message says what
+        // happened. The user sees them in the composer before sending.
+        // `npm run symbolicate` reads this text.
+        guard let reports = DiagnosticReportText.text(for: CrashDiagnosticsStore.load()) else { return base }
         return """
         \(base)
-        Recent crash and hang reports:
-        \(recent.joined(separator: "\n"))
+        Recent diagnostics:
+        \(reports)
         """
     }
 

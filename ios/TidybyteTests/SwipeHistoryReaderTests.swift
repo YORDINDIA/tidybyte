@@ -52,6 +52,35 @@ final class SwipeHistoryReaderTests: XCTestCase {
         let afterReset = await SwipeHistoryReader.load(container: container)
         XCTAssertEqual(afterReset, [])
     }
+
+    /// Reset and undo delete rows on the main context while a read can run.
+    @MainActor
+    func testRowsDeletedDuringBackgroundReadsNeverTrap() async throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        for _ in 0..<3 {
+            for id in 0..<300 {
+                context.insert(SwipeRecord(assetLocalIdentifier: "\(id)", decision: .kept))
+            }
+            try context.save()
+            // The read holds its rows until the delete is done, or for as long
+            // as the lock keeps the delete out.
+            let (reading, signal) = AsyncStream.makeStream(of: Void.self)
+            let deleted = DispatchSemaphore(value: 0)
+            async let read = SwipeHistoryReader.load(container: container) {
+                signal.yield()
+                XCTAssertEqual(deleted.wait(timeout: .now() + 0.2), .timedOut, "deleted under a running read")
+            }
+            for await _ in reading { break }
+            try SwipeHistoryReader.whileIdle {
+                try context.delete(model: SwipeRecord.self)
+                try context.save()
+                deleted.signal()
+            }
+            let count = await read.count
+            XCTAssertEqual(count, 300)
+        }
+    }
 }
 
 /// `AssetSummary.isHEIC` must answer exactly as the Foundation search it

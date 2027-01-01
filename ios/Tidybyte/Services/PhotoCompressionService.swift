@@ -219,20 +219,34 @@ actor PhotoCompressionService {
     /// at or under `maxBytes`, and leaves that file at `url`.
     // shortcut: up to ~6 encodes per resolution step, upgrade to an adaptive search when large images feel slow.
     private func encode(_ source: CGImageSource, toMaxBytes maxBytes: Int64, at url: URL) throws -> Int64 {
-        let range = Self.targetQualityRange
         for dimension in Self.targetDimensionSteps {
-            let image = try makeImage(from: source, maxDimension: dimension)
-            let best = try writeHEIC(image, to: url, quality: range.upperBound)
-            if best <= maxBytes { return best }
-            guard try writeHEIC(image, to: url, quality: range.lowerBound) <= maxBytes else { continue }
-            var low = range.lowerBound, high = range.upperBound
-            for _ in 0..<4 {
-                let mid = (low + high) / 2
-                if try writeHEIC(image, to: url, quality: mid) <= maxBytes { low = mid } else { high = mid }
+            // Frees one step's bitmap and encoder buffers before the next decode.
+            let size = try autoreleasepool { () throws -> Int64? in
+                try encodeStep(source, maxDimension: dimension, toMaxBytes: maxBytes, at: url)
             }
-            return try writeHEIC(image, to: url, quality: low)
+            if let size { return size }
         }
         throw PhotoCompressionError.cannotReachTarget
+    }
+
+    /// The best encode at one resolution, or nil when even the lowest quality is too big.
+    private func encodeStep(
+        _ source: CGImageSource,
+        maxDimension: CGFloat?,
+        toMaxBytes maxBytes: Int64,
+        at url: URL
+    ) throws -> Int64? {
+        let range = Self.targetQualityRange
+        let image = try makeImage(from: source, maxDimension: maxDimension)
+        let best = try writeHEIC(image, to: url, quality: range.upperBound)
+        if best <= maxBytes { return best }
+        guard try writeHEIC(image, to: url, quality: range.lowerBound) <= maxBytes else { return nil }
+        var low = range.lowerBound, high = range.upperBound
+        for _ in 0..<4 {
+            let mid = (low + high) / 2
+            if try writeHEIC(image, to: url, quality: mid) <= maxBytes { low = mid } else { high = mid }
+        }
+        return try writeHEIC(image, to: url, quality: low)
     }
 
     /// Longest-edge cap for the "High Quality" (full-resolution) path. Without
@@ -279,24 +293,27 @@ actor PhotoCompressionService {
 
     /// Writes `image` as HEIC at `quality` (replacing `url`) and returns the file size.
     private func writeHEIC(_ image: CGImage, to url: URL, quality: CGFloat) throws -> Int64 {
-        try? FileManager.default.removeItem(at: url)
-        guard let destination = CGImageDestinationCreateWithURL(
-            url as CFURL,
-            UTType.heic.identifier as CFString,
-            1,
-            nil
-        ) else {
-            throw PhotoCompressionError.encodeFailed
-        }
+        // One photo can take several encodes in a row; free each one's buffers.
+        try autoreleasepool { () throws -> Int64 in
+            try? FileManager.default.removeItem(at: url)
+            guard let destination = CGImageDestinationCreateWithURL(
+                url as CFURL,
+                UTType.heic.identifier as CFString,
+                1,
+                nil
+            ) else {
+                throw PhotoCompressionError.encodeFailed
+            }
 
-        let properties: [CFString: Any] = [kCGImageDestinationLossyCompressionQuality: quality]
-        CGImageDestinationAddImage(destination, image, properties as CFDictionary)
-        guard CGImageDestinationFinalize(destination) else {
-            throw PhotoCompressionError.encodeFailed
+            let properties: [CFString: Any] = [kCGImageDestinationLossyCompressionQuality: quality]
+            CGImageDestinationAddImage(destination, image, properties as CFDictionary)
+            guard CGImageDestinationFinalize(destination) else {
+                throw PhotoCompressionError.encodeFailed
+            }
+            let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int64) ?? nil
+            guard let size, size > 0 else { throw PhotoCompressionError.fileSizeReadFailed }
+            return size
         }
-        let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int64) ?? nil
-        guard let size, size > 0 else { throw PhotoCompressionError.fileSizeReadFailed }
-        return size
     }
 
     // MARK: - Helpers

@@ -198,6 +198,7 @@ final class PhotoCompressionViewModel {
     }
 
     func setCompressionState(_ state: CompressionState, at index: Int) {
+        guard photos.indices.contains(index) else { return }
         editRows { $0[index].compressionState = state }
     }
 
@@ -244,6 +245,7 @@ final class PhotoCompressionViewModel {
     /// Every eligible photo from the last fetch; `photos` is this list after
     /// the candidate filter.
     private var allPhotoAssets: [AssetSummary] = []
+    @ObservationIgnored private var fetchOrder = ListFetchOrder()
     /// New copies this tool (or video / Live Photo conversion) already made.
     /// Compressing a copy again only loses quality, so they are never listed.
     private var compressedCopyIds: Set<String> = []
@@ -269,18 +271,29 @@ final class PhotoCompressionViewModel {
     }
 
     /// Re-fetch without flipping `isLoading`, so existing content stays under the pull-to-refresh spinner.
-    func refresh(modelContext: ModelContext) async {
+    func refresh(
+        modelContext: ModelContext,
+        fetchPhotos: @MainActor () async -> [AssetSummary] = { await PhotoLibraryService.shared.fetchAllPhotos(sortByCreationDate: false) }
+    ) async {
         // Don't replace `photos` out from under an in-flight compression loop —
         // its per-id index lookups would miss and savings/records would be lost.
         guard !isCompressing else { return }
         errorMessage = nil
-        await fetch(modelContext: modelContext)
+        await fetch(modelContext: modelContext, fetchPhotos: fetchPhotos)
     }
 
-    private func fetch(modelContext: ModelContext) async {
+    // Library (date added) order: `sortOrder` derives every display order from it.
+    private func fetch(
+        modelContext: ModelContext,
+        fetchPhotos: @MainActor () async -> [AssetSummary] = { await PhotoLibraryService.shared.fetchAllPhotos(sortByCreationDate: false) }
+    ) async {
+        let fetch = fetchOrder.begin()
+        let fetched = await fetchPhotos()
+        // A batch or a delete may have started, or finished, while the fetch waited.
+        guard !isCompressing, !isDeleting, fetchOrder.accept(fetch) else { return }
+        // Read after the wait: a compression can journal a copy meanwhile.
         compressedCopyIds = CompressionJournal.savedCopyIds(modelContext: modelContext)
-        // Library (date added) order: `sortOrder` derives every display order from it.
-        allPhotoAssets = await photoService.fetchAllPhotos(sortByCreationDate: false)
+        allPhotoAssets = fetched
         eligibleCount = PhotoCompressionPolicy.candidateCount(in: allPhotoAssets, excluding: compressedCopyIds, showAll: true)
         applyFilter()
         await restoreSelectionAfterFetch()
@@ -300,6 +313,7 @@ final class PhotoCompressionViewModel {
     /// from the list AND from the last fetch, so toggling the filter can
     /// never bring a deleted original back.
     func removePhotos(_ ids: Set<String>) {
+        fetchOrder.rowsChanged()
         guard !ids.isEmpty else { return }
         // The rows that stay keep their order: drop the ids from the order
         // instead of sorting again. Only a list whose order is not in step with
@@ -619,10 +633,10 @@ final class PhotoCompressionViewModel {
         // Owned by CompressionBatchRunner.run; the VM only builds the inputs.
         let fileSizes = photos.reduce(into: [String: Int64]()) { $0[$1.id] = $1.asset.fileSize }
 
-        // O(1) row lookup for the batch: `refresh()` and per-item delete are
-        // both no-ops while `isCompressing`, so no structural mutation can
-        // reorder rows mid-batch and these indices stay valid until the
-        // terminal removeAll below.
+        // O(1) row lookup for the batch: per-item delete is a no-op while
+        // `isCompressing`, and `fetch` drops a result that lands during it, so
+        // no structural mutation can reorder rows mid-batch
+        // and these indices stay valid until the terminal removal below.
         let indexById = PhotoCompressionListLogic.indexByFirstId(photos.map(\.id))
 
         let handlers = CompressionBatchRunner.Handlers(
@@ -653,11 +667,12 @@ final class PhotoCompressionViewModel {
             deleteOriginals: deleteOriginals,
             execute: { [weak self] id, index, report in
                 guard let self else { throw CancellationError() }
-                let preset = self.photos[index].selectedPreset
-                let originalSize = self.photos[index].asset.fileSize
+                guard let item = self.item(id: id) else { throw PhotoCompressionError.assetNotFound }
+                let preset = item.selectedPreset
+                let originalSize = item.asset.fileSize
                 // Max size mode: a photo already under the limit is left as
                 // is. No journal row, no copy.
-                if Self.isAlreadyUnderTarget(self.photos[index].asset, preset: preset) {
+                if Self.isAlreadyUnderTarget(item.asset, preset: preset) {
                     self.setCompressionState(.keptOriginal(
                         reason: L10n.format("Already under %@", preset.targetBytes?.formattedFileSize ?? "")), at: index)
                     return .skipped

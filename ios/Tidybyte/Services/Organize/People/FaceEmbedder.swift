@@ -94,9 +94,11 @@ enum FaceEmbedder {
               observation.elementType == .float,
               observation.elementCount == vectorLength,
               observation.data.count >= vectorLength * MemoryLayout<Float>.size else { return nil }
-        return observation.data.withUnsafeBytes { raw in
+        let vector = observation.data.withUnsafeBytes { raw in
             // `Data` gives no alignment guarantee, so read each value unaligned.
             (0..<vectorLength).map { Float16(raw.loadUnaligned(fromByteOffset: $0 * MemoryLayout<Float>.size, as: Float.self)) }
         }
+        // A value past the Float16 range becomes infinite, and no distance to it is usable.
+        return vector.allSatisfy(\.isFinite) ? vector : nil
     }
 }

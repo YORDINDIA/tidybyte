@@ -93,15 +93,17 @@ final class GoogleAuthService: NSObject {
         ]
 
         let callback: URL = try await withCheckedThrowingContinuation { continuation in
+            // A failed start may also call the completion handler. Only the first resume counts.
+            let resumer = ThrowingContinuationResumer<URL>(continuation)
             let session = ASWebAuthenticationSession(url: components.url!, callbackURLScheme: scheme) { url, error in
-                if let url { continuation.resume(returning: url) } else {
+                if let url { resumer.resume(returning: url) } else {
                     let cancelled = (error as? ASWebAuthenticationSessionError)?.code == .canceledLogin
-                    continuation.resume(throwing: cancelled ? GoogleAuthError.cancelled : GoogleAuthError.failed(error?.localizedDescription ?? ""))
+                    resumer.resume(throwing: cancelled ? GoogleAuthError.cancelled : GoogleAuthError.failed(error?.localizedDescription ?? ""))
                 }
             }
             session.presentationContextProvider = self
             self.session = session
-            if !session.start() { continuation.resume(throwing: GoogleAuthError.failed(L10n.string("Could not open the sign-in page."))) }
+            if !session.start() { resumer.resume(throwing: GoogleAuthError.failed(L10n.string("Could not open the sign-in page."))) }
         }
         session = nil
 

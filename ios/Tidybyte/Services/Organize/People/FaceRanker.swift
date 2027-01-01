@@ -137,7 +137,8 @@ enum FaceRanker {
 
     /// Average-linkage clusters cut at `cut`, found with the nearest-neighbour chain
     /// (average linkage is reducible, so the chain gives the same merges as the
-    /// greedy algorithm). Returns one label per row.
+    /// greedy algorithm). Returns one label per row. A row with no finite distance
+    /// to any other row keeps a label of its own.
     static func averageLinkageLabels(pairwise: [Float], count n: Int, cut: Float) -> [Int] {
         var distance = pairwise
         var size = [Int](repeating: 1, count: n)
@@ -150,7 +151,7 @@ enum FaceRanker {
             distance[pairIndex(min(i, j), max(i, j), count: n)]
         }
 
-        while remaining > 1 {
+        merging: while remaining > 1 {
             if chain.isEmpty, let start = active.firstIndex(of: true) {
                 chain.append(start)
             }
@@ -165,6 +166,13 @@ enum FaceRanker {
                 for k in 0..<n where active[k] && k != x && d(x, k) < best {
                     best = d(x, k)
                     nearest = k
+                }
+                if nearest < 0 {
+                    // Every distance is NaN or infinite. Only a chain of one gets here.
+                    active[x] = false
+                    remaining -= 1
+                    chain.removeAll()
+                    continue merging
                 }
                 if chain.count >= 2 && nearest == chain[chain.count - 2] { break }
                 chain.append(nearest)

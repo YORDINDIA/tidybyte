@@ -54,12 +54,9 @@ final class CompressionPresentationTests: XCTestCase {
             LanguagePreferenceStore.save(language)
             input.locale = Locale(identifier: language.rawValue)
             let expected = labels.mapValues { L10n.string($0, language: language) }
-            let clock = ContinuousClock()
-            let deadline = clock.now.advanced(by: .seconds(4))
-            while displayed != expected, clock.now < deadline {
-                window.layoutIfNeeded()
-                try await Task.sleep(for: .milliseconds(15))
-            }
+            _ = await waitForRender(seconds: 4, beforeEachCheck: { window.layoutIfNeeded() }, until: {
+                displayed == expected
+            })
             XCTAssertEqual(displayed, expected, language.rawValue)
         }
     }

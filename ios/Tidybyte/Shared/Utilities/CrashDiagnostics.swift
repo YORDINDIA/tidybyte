@@ -6,9 +6,21 @@ import MetricKit
 /// `AppLog` and to a small file (`CrashDiagnosticsStore`), and the user can send
 /// it only by choosing to email feedback.
 ///
-/// Call trees are reduced to binary names and sample counts. No file path, photo
-/// name, asset id or user text is kept, because MetricKit does not provide any.
+/// Kept: binary names, binary UUIDs, offsets, counts and codes, plus short copies
+/// of the termination reason and of an Objective-C exception's name, class and
+/// format string. MetricKit also supplies the composed exception message and its
+/// arguments. Those can contain file names or other user text, so they are never
+/// read (`CrashDiagnosticsFormat.entries(from:)`). A format string is normally a
+/// constant from the framework's or the app's code, but nothing guarantees it.
+///
+/// Fields added after the first version are optional, so older files still decode.
 struct DiagnosticEntry: Codable, Equatable, Sendable {
+    struct ObjCException: Codable, Equatable, Sendable {
+        var name: String
+        var className: String
+        var format: String
+    }
+
     /// "crash", "hang", "cpu" or "disk".
     var kind: String
     var date: Date
@@ -18,8 +30,16 @@ struct DiagnosticEntry: Codable, Equatable, Sendable {
     var detail: String
     /// Root frames of the call tree as `binary:samples`, most samples first.
     var roots: [String]
-    /// The binary at the bottom of the attributed thread, when the tree has one.
+    /// The binary that was running when the app crashed. Nil for other kinds.
+    /// Entries saved before `thread` existed hold the outermost binary instead.
     var leaf: String?
+    var build: String?
+    var device: String?
+    var termination: String?
+    var exception: ObjCException?
+    var thread: DiagnosticThread?
+    /// Size of a call tree that could not be read.
+    var unparsedTreeBytes: Int?
 }
 
 /// Pure formatting for `DiagnosticEntry`, kept apart from MetricKit so tests can
@@ -29,43 +49,25 @@ enum CrashDiagnosticsFormat {
     static let entryCap = 20
     /// Root frames listed per entry.
     static let rootLimit = 4
-    private static let nameLimit = 40
+    /// Characters kept of a version, model or exception name, and of longer text.
+    private static let shortLimit = 80
+    private static let longLimit = 300
 
-    struct RootFrame: Equatable, Sendable {
-        let name: String
-        let count: Int
-    }
-
-    /// Root frames of an `MXCallStackTree.jsonRepresentation()`, grouped by
-    /// binary name. The count is the frames' `sampleCount` (1 when absent), so a
-    /// hang tree shows where the samples were and a crash tree shows its threads.
-    static func rootFrames(inCallStackTree json: Data, limit: Int = rootLimit) -> [RootFrame] {
-        var counts: [String: Int] = [:]
-        for stack in callStacks(in: json) {
-            for frame in rootFrames(of: stack) {
-                counts[name(of: frame), default: 0] += samples(of: frame)
-            }
+    /// `entry` with the facts of its call tree. When the tree cannot be read the
+    /// rest of the entry stays, with the size of the tree as a note.
+    static func adding(callStackTree json: Data, to entry: DiagnosticEntry) -> DiagnosticEntry {
+        var entry = entry
+        guard let tree = CallStackTree(json: json) else {
+            entry.unparsedTreeBytes = json.count
+            return entry
         }
-        let sorted = counts
-            .map { RootFrame(name: $0.key, count: $0.value) }
-            .sorted { $0.count != $1.count ? $0.count > $1.count : $0.name < $1.name }
-        return Array(sorted.prefix(max(0, limit)))
+        entry.roots = tree.rootFrames().map { "\($0.name):\($0.count)" }
+        entry.thread = tree.attributedThread()
+        entry.leaf = entry.kind == "crash" ? entry.thread?.frames.first?.binary : nil
+        return entry
     }
 
-    /// The binary at the bottom of the heaviest path through the thread MetricKit
-    /// attributes the report to. Nil when the tree has no attributed thread.
-    static func attributedLeaf(inCallStackTree json: Data) -> String? {
-        guard let stack = callStacks(in: json).first(where: { ($0["threadAttributed"] as? Bool) == true }),
-              var frame = heaviest(rootFrames(of: stack)) else { return nil }
-        var depth = 0
-        while let next = heaviest(subFrames(of: frame)), depth < 2_000 {
-            frame = next
-            depth += 1
-        }
-        return name(of: frame)
-    }
-
-    /// One log line. No newline, so it is safe in a log and in a mail body.
+    /// One log line. No newline, so it is safe in a log.
     static func line(for entry: DiagnosticEntry) -> String {
         var parts = [
             entry.date.ISO8601Format(),
@@ -93,7 +95,17 @@ enum CrashDiagnosticsFormat {
         var result: [DiagnosticEntry] = []
         for diagnostic in payload.crashDiagnostics ?? [] {
             let detail = "signal=\(number(diagnostic.signal)) type=\(number(diagnostic.exceptionType)) code=\(number(diagnostic.exceptionCode))"
-            result.append(entry("crash", date, diagnostic, diagnostic.callStackTree, detail))
+            var crash = entry("crash", date, diagnostic, diagnostic.callStackTree, detail)
+            crash.termination = diagnostic.terminationReason.map { DiagnosticReportText.clean($0, limit: longLimit) }
+            // Never `composedMessage` or `arguments`: they can hold user text.
+            crash.exception = diagnostic.exceptionReason.map {
+                DiagnosticEntry.ObjCException(
+                    name: DiagnosticReportText.clean($0.exceptionName, limit: shortLimit),
+                    className: DiagnosticReportText.clean($0.className, limit: shortLimit),
+                    format: DiagnosticReportText.clean($0.formatString, limit: longLimit)
+                )
+            }
+            result.append(crash)
         }
         for diagnostic in payload.hangDiagnostics ?? [] {
             let seconds = diagnostic.hangDuration.converted(to: .seconds).value
@@ -112,68 +124,37 @@ enum CrashDiagnosticsFormat {
     }
 
     private static func entry(_ kind: String, _ date: Date, _ diagnostic: MXDiagnostic, _ callStackTree: MXCallStackTree, _ detail: String) -> DiagnosticEntry {
-        let tree = callStackTree.jsonRepresentation()
-        return DiagnosticEntry(
+        let metaData = diagnostic.metaData
+        let entry = DiagnosticEntry(
             kind: kind,
             date: date,
-            appVersion: diagnostic.applicationVersion,
-            osVersion: diagnostic.metaData.osVersion,
+            appVersion: DiagnosticReportText.clean(diagnostic.applicationVersion, limit: shortLimit),
+            osVersion: DiagnosticReportText.clean(metaData.osVersion, limit: shortLimit),
             detail: detail,
-            roots: rootFrames(inCallStackTree: tree).map { "\($0.name):\($0.count)" },
-            leaf: attributedLeaf(inCallStackTree: tree)
+            roots: [],
+            leaf: nil,
+            build: DiagnosticReportText.clean(metaData.applicationBuildVersion, limit: shortLimit),
+            device: DiagnosticReportText.clean(metaData.deviceType, limit: shortLimit)
         )
+        return adding(callStackTree: callStackTree.jsonRepresentation(), to: entry)
     }
 
     private static func number(_ value: NSNumber?) -> String {
-        value.map { String($0.intValue) } ?? "?"
-    }
-
-    // MARK: - Call tree JSON
-
-    private static func callStacks(in json: Data) -> [[String: Any]] {
-        guard let root = try? JSONSerialization.jsonObject(with: json) as? [String: Any] else { return [] }
-        return root["callStacks"] as? [[String: Any]] ?? []
-    }
-
-    /// MetricKit writes the roots as an array; a single object is accepted too.
-    private static func rootFrames(of stack: [String: Any]) -> [[String: Any]] {
-        frames(from: stack["callStackRootFrames"])
-    }
-
-    private static func subFrames(of frame: [String: Any]) -> [[String: Any]] {
-        frames(from: frame["subFrames"])
-    }
-
-    private static func frames(from value: Any?) -> [[String: Any]] {
-        if let list = value as? [[String: Any]] { return list }
-        if let one = value as? [String: Any] { return [one] }
-        return []
-    }
-
-    private static func heaviest(_ frames: [[String: Any]]) -> [String: Any]? {
-        var best: [String: Any]?
-        for frame in frames where best == nil || samples(of: frame) > samples(of: best ?? [:]) {
-            best = frame
-        }
-        return best
-    }
-
-    private static func samples(of frame: [String: Any]) -> Int {
-        max(1, frame["sampleCount"] as? Int ?? 1)
-    }
-
-    private static func name(of frame: [String: Any]) -> String {
-        let raw = (frame["binaryName"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        return raw.isEmpty ? "?" : String(raw.prefix(nameLimit))
+        value.map { String($0.int64Value) } ?? "?"
     }
 }
 
-/// The last `entryCap` entries, in `Application Support/Diagnostics`. An actor
-/// so two payloads delivered together cannot overwrite each other.
-actor CrashDiagnosticsStore {
+/// The last `entryCap` entries, in `Application Support/Diagnostics`.
+///
+/// A lock and not an actor: the write must finish before `didReceive` returns.
+/// iOS does not deliver a payload twice, and an app that crashes at launch may
+/// never reach a task that was queued for later. The lock also stops two payloads
+/// delivered together from overwriting each other.
+final class CrashDiagnosticsStore: Sendable {
     static let shared = CrashDiagnosticsStore()
 
     private let fileURL: URL
+    private let lock = NSLock()
 
     init(fileURL: URL = CrashDiagnosticsStore.defaultFileURL) {
         self.fileURL = fileURL
@@ -187,14 +168,16 @@ actor CrashDiagnosticsStore {
 
     func append(_ new: [DiagnosticEntry]) {
         guard !new.isEmpty else { return }
-        let merged = CrashDiagnosticsFormat.capped(Self.load(from: fileURL) + new)
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         do {
-            try FileManager.default.createDirectory(
-                at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true
-            )
-            try encoder.encode(merged).write(to: fileURL, options: .atomic)
+            try lock.withLock {
+                let merged = CrashDiagnosticsFormat.capped(Self.load(from: fileURL) + new)
+                try FileManager.default.createDirectory(
+                    at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true
+                )
+                try encoder.encode(merged).write(to: fileURL, options: .atomic)
+            }
         } catch {
             AppLog.app.error("Could not save diagnostics: \(error.localizedDescription, privacy: .public)")
         }
@@ -207,13 +190,6 @@ actor CrashDiagnosticsStore {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         return (try? decoder.decode([DiagnosticEntry].self, from: data)) ?? []
-    }
-
-    /// The newest entries as log lines, newest last, for the feedback email.
-    static func recentLines(
-        limit: Int = 3, from url: URL = CrashDiagnosticsStore.defaultFileURL
-    ) -> [String] {
-        load(from: url).suffix(max(0, limit)).map(CrashDiagnosticsFormat.line(for:))
     }
 }
 
@@ -240,11 +216,10 @@ final class CrashDiagnosticsSubscriber: NSObject, MXMetricManagerSubscriber, Sen
 
     func didReceive(_ payloads: [MXDiagnosticPayload]) {
         let entries = payloads.flatMap(CrashDiagnosticsFormat.entries(from:))
-        guard !entries.isEmpty else { return }
+        // Saved first, so a crash that follows at once cannot lose the report.
+        store.append(entries)
         for entry in entries {
             AppLog.app.error("MetricKit \(CrashDiagnosticsFormat.line(for: entry), privacy: .public)")
         }
-        let store = store
-        Task { await store.append(entries) }
     }
 }

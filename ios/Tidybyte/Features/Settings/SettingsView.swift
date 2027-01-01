@@ -747,9 +747,11 @@ struct SettingsView: View {
 
     private func resetSwipeHistory() {
         do {
-            try modelContext.delete(model: SwipeRecord.self)
-            try modelContext.delete(model: SwipeDeckEntry.self)
-            try modelContext.save()
+            try SwipeHistoryReader.whileIdle {
+                try modelContext.delete(model: SwipeRecord.self)
+                try modelContext.delete(model: SwipeDeckEntry.self)
+                try modelContext.save()
+            }
             swipedRecordCount = 0
             toast = ToastMessage.success(text: L10n.string("Swipe sessions cleared"))
         } catch {

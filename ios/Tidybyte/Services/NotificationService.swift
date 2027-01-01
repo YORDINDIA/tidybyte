@@ -151,12 +151,17 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate, Send
         [.banner, .sound]
     }
 
+    /// The completion-handler form, not `async`: UIKit requires its handler on
+    /// the main thread, and a nonisolated `async` method calls it from another.
     func userNotificationCenter(
         _ center: UNUserNotificationCenter,
-        didReceive response: UNNotificationResponse
-    ) async {
-        await MainActor.run {
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
+        let handler = UncheckedSendableBox(completionHandler)
+        DispatchQueue.main.async {
             PendingRoute.shared.link = .cleanupHome
+            handler.value()
         }
     }
 }
